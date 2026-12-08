@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Operate on one experiment directory. Never print input or service payloads."""
+
+import argparse, json, os, sys
+from pathlib import Path
+from benchmarks import adapter
+from core.errors import public
+from core import ledger, controller, reconcile, diagnostics
+from core.timing import timeline
+from core.files import read, encoded, sha, write
+from core.prepare import BASE, dependencies, prepare
+
+
+def main():
+    os.umask(0o077)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "action",
+        choices=[
+            "check",
+            "summary",
+            "report",
+            "export",
+            "run",
+            "resume-unconfirmed",
+            "release-infra",
+            "recover-quota",
+            "retire",
+        ],
+    )
+    parser.add_argument("experiment", type=Path)
+    parser.add_argument("--baseline", type=Path, help="previous report-samples.json")
+    parser.add_argument("--pilot")
+    parser.add_argument("--slot-limit", type=int)
+    parser.add_argument("--run-id")
+    parser.add_argument("--evidence", type=Path)
+    parser.add_argument("--judge", action="store_true")
+    parser.add_argument("--dataset")
+    parser.add_argument("--min-score", type=float, default=float("-inf"))
+    parser.add_argument("--max-score", type=float, default=float("inf"))
+    parser.add_argument("--min-variance", type=float)
+    parser.add_argument("--clean", action="store_true")
+    parser.add_argument("--quarantine", action="store_true")
+    args = parser.parse_args()
+    if args.slot_limit is not None and args.slot_limit < 1:
+        parser.error("positive slot limit required")
+    root = args.experiment.resolve()
+    with ledger.locked(root):
+        order = read(root / "schedule.json")["order"]
+        if args.action == "check":
+            if (root / "manifest.json").exists():
+                ledger.manifest(root, BASE)
+            ledger.check(
+                root,
+                BASE,
+                dependencies(order, read(root / "config.json").get("backends")),
+                prepare(root),
+            )
+        metrics = {
+            b: getattr(adapter(b)[0], "metrics", {"score": (0, 1)}) for b in order
+        }
+        samples = ledger.manifest(
+            root,
+            BASE,
+            historical=args.action == "summary" and (root / "runtime.json").exists(),
+        )
+        if args.action == "run":
+            controller.run(root, args.pilot, args.slot_limit)
+        elif args.action == "resume-unconfirmed":
+            reconcile.resume(root, args.run_id)
+        elif args.action == "release-infra":
+            reconcile.release(root, args.evidence)
+        elif args.action == "recover-quota":
+            controller.quota(
+                read(root / "schedule.json")["judge"]
+                if args.judge
+                else read(root / "config.json")
+            ).recover()
+        elif args.action == "retire":
+            reconcile.retire(root, metrics)
+        report = dict(
+            **ledger.summary(root, BASE, metrics, rows=samples),
+            timing=timeline(root),
+            protocol=ledger.protocol(root),
+            isolation_mode=controller.isolation_mode(read(root / "config.json")),
+            isolation_history=controller.mode_history(root),
+            manifest_sha256=read(root / "manifest.sha256"),
+        )
+        for name, group in report["groups"].items():
+            group["benchmark_sha256"] = sha(encoded(adapter(name)[1]))
+        report["holds"] = sorted(p.name for p in (root / "holds").glob("*"))
+        report["retired"] = (root / "retirement.json").exists()
+        if args.action in ("summary", "report", "run"):
+            rows = diagnostics.collect(root, samples, metrics)
+            previous = read(args.baseline) if args.baseline else []
+            report["diagnostics"] = diagnostics.summarize(rows, previous)
+            report["baseline_sha256"] = (
+                sha(encoded(previous)) if args.baseline else None
+            )
+            report["samples_sha256"] = sha(encoded(rows))
+        if args.action == "report":
+            write(root / "report-samples.json", encoded(rows), replace=True)
+            write(root / "report.json", encoded(report), replace=True)
+        if args.action == "export":
+            from core.trajectories import export
+
+            report = export(root, samples, report, args)
+        for group in report.get("groups", {}).values():
+            if "sampling" in group:
+                group["sampling"].pop("cases", None)
+        print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        sys.exit(public(exc))

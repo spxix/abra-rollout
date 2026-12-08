@@ -1,0 +1,6 @@
+[
+  {
+    "id": "deepseek-tool-roundtrip",
+    "query": "Please run a small reproducibility check in this sandbox. First use the shell to generate and print a fresh random 20-digit decimal integer using Python secrets. After observing the returned number, make a separate shell tool call using that exact decimal number as a literal to compute its SHA-256 digest (ASCII digits only, no newline). In your answer give the decimal number and its full lowercase hexadecimal digest."
+  }
+]

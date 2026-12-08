@@ -1,0 +1,21 @@
+{
+  "service": "ds41_metagross_tmp_router",
+  "model": "deepseek-v4.1-flash-1017",
+  "quota": "suwen-metagross",
+  "commit": "51d375fdf470e4246e31d0e7f3a71f75431190a1",
+  "image": "acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com/spx-sandbox/abranext@sha256:a028a8ba0a04d2688e12cdbb4d67bc6bc2e5a77c91b4173048f943bb734dc304",
+  "revision": "a486ee57fb972cb3",
+  "owner": "bcc019e4-1701-49ef-a291-87a51b5ea189",
+  "tenant": "0a4caf7c-87e8-4e3c-9846-20f6be66c2c8",
+  "slots": 128,
+  "grading_workers": 16,
+  "verification_slots": 16,
+  "sandbox_slots": null,
+  "isolation_mode": "strict",
+  "require_trajectory": true,
+  "judge_workers": 8,
+  "service_slots": 128,
+  "min_batch": 4,
+  "max_batch": 32,
+  "merge_seconds": 10
+}

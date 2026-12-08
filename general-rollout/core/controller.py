@@ -1,0 +1,783 @@
+"""The controller owns reservations. Only workers perform slow transfers and scoring."""
+
+import collections, json, shlex, time, uuid, traceback
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from backends import abra, analysis_host
+from backends.analysis_host import ssh
+from backends.cloud import cloud
+from benchmarks import adapter
+from . import ledger
+from .archive import capture, validate, material, stop_session, inputs as input_folder
+from .dispatch import TERMINAL, capacities, dispatch
+from .inventory import Inventory, strict, isolation_mode
+from .progress import Progress, Merge
+from .files import encoded, freeze, read, sha, write
+from .grade import grade, quota
+from .prepare import BASE
+from .quota import EXHAUSTED, QuotaPaused, exhausted
+from .workers import pools
+
+
+def save(path, value):
+    write(path, encoded(value), replace=True)
+
+
+def event(root, kind, **values):
+    with (root / "events.jsonl").open("a") as f:
+        f.write(json.dumps(dict(at=abra.now(), kind=kind, **values)) + "\n")
+
+
+def mode_history(root):
+    path = root / "events.jsonl"
+    if not path.exists():
+        return []
+    with path.open() as f:
+        return [
+            e
+            for line in f
+            if '"isolation_mode"' in line
+            and (e := json.loads(line)).get("kind") == "isolation_mode"
+        ]
+
+
+def activate_mode(root, config):
+    history = mode_history(root)
+    previous = history[-1]["current"] if history else None
+    current = isolation_mode(config)
+    if previous != current:
+        event(root, "isolation_mode", previous=previous, current=current)
+
+
+def receipts(root):
+    result = {}
+    for p in root.glob("runs/*/receipt.json"):
+        r = read(p)
+        rid = r["run_id"]
+        abra.require(
+            str(uuid.UUID(rid)) == p.parent.name
+            and r["experiment"] == root.name
+            and set(r["ids"]) == r["inputs"].keys()
+        )
+        result[rid] = r
+    return result
+
+
+def owners(root, records, rows):
+    used = {}
+    for rid, r in records.items():
+        for cid, m in r["inputs"].items():
+            s = ledger.Sample(**m["sample"])
+            k = (r["kind"], s)
+            abra.require(s in rows and m["backend"] == rows[s]["backend"])
+            if (root / "runs" / rid / (cid + ".released.json")).exists():
+                continue
+            abra.require(k not in used)
+            used[k] = rid
+    return used
+
+
+def templates(root, rows, dataset):
+    originals = {
+        m["image"]["tag"]: m["image"]["digest"]
+        for s, m in rows.items()
+        if s.dataset == dataset
+    }
+    return originals
+
+
+def request(root, rows, group, kind, c, schedule, clear):
+    inputs = {}
+    metadata = {}
+    name = group[0].dataset
+    backend = rows[group[0]]["backend"]
+    for s in group:
+        require = abra.require
+        require(s.dataset == name and rows[s]["backend"] == backend)
+        dest = input_folder(root, s, kind, backend)
+        if kind == "answer":
+            hashes = dict(rows[s]["files"])
+            if backend == "fc":
+                m = read(root / "resources" / name / "templates.json")
+                item = m["items"][rows[s]["image"]["tag"]]
+                require(
+                    item["ready"]
+                    and m["state"] == "ready"
+                    and item["source"] == rows[s]["image"]["digest"]
+                )
+                source = material(root, s) / "inputs"
+                spec = (source / "task_spec.json").read_bytes()
+                require(sha(spec) == hashes["task_spec.json"])
+                bound = encoded(dict(json.loads(spec), template_id=item["template_id"]))
+                hashes["task_spec.json"] = sha(bound)
+                for filename in hashes:
+                    target = dest / filename
+                    require(target.parent == dest and target.resolve() == target)
+                    if not target.exists():
+                        write(
+                            target,
+                            bound
+                            if filename == "task_spec.json"
+                            else (source / filename).read_bytes(),
+                        )
+        else:
+            hashes = read(root / s.path / "verify-ready.json")
+        cid = "s-" + sha(str(s.path).encode())[:32]
+        require(cid not in inputs)
+        inputs[cid] = (dest, hashes)
+        metadata[cid] = dict(sample=vars(s), files=hashes, backend=backend, clear=clear)
+    return metadata, abra.payload(
+        c, schedule, clear, name, backend, inputs, kind == "verify"
+    )
+
+
+def activity(root, c, sessions, q, unidentified=0):
+    path = root / "activity.json"
+    previous = read(path)["sessions"] if path.exists() else {}
+    payload = dict(
+        root=analysis_host.sessions(c),
+        pattern=EXHAUSTED,
+        sessions={sid: previous.get(sid, {}) for sid in sessions},
+    )
+    rows = (
+        json.loads(
+            ssh(
+                "python3 -c "
+                + shlex.quote((BASE / "backends/activity.py").read_text()),
+                encoded(payload),
+                timeout=45,
+            )
+        )
+        if sessions
+        else {}
+    )
+    for sid, r in rows.items():
+        for i in range(
+            previous.get(sid, {}).get("auth_failures", 0), r.get("auth_failures", 0)
+        ):
+            q.auth_failure(sid + str(i))
+        if r.get("quota"):
+            stop_session(root, sessions[sid], sid, q)
+    save(
+        path,
+        dict(
+            at=abra.now(),
+            sessions=rows,
+            pending=sum(bool(r.get("pending")) for r in rows.values()),
+            visible=sum(
+                r.get("guest_status") == "running" or bool(r.get("pending"))
+                for r in rows.values()
+            ),
+            limited=sum(r.get("limited", 0) for r in rows.values()),
+            new_limits=sum(
+                max(0, r.get("limited", 0) - previous.get(sid, {}).get("limited", 0))
+                for sid, r in rows.items()
+            ),
+            long_headers=sum(
+                bool(r.get("header_since") and time.time() - r["header_since"] >= 60)
+                for r in rows.values()
+            ),
+            missing=unidentified
+            + sum(
+                not r.get("guest_status") and not r.get("requests")
+                for r in rows.values()
+            ),
+        ),
+    )
+
+
+def run(root, pilot=None, limit=None):
+    rows = ledger.manifest(root, BASE)
+    c = read(root / "config.json")
+    schedule = read(root / "schedule.json")
+    order = schedule["order"]
+    if pilot:
+        abra.require(pilot in order)
+    abra.require(not (root / "retirement.json").exists())
+    analysis_host.configure(c)
+    activate_mode(root, c)
+    clear = abra.preflight(c)
+    q = quota(c)
+    jobs = {}
+    frozen = ledger.protocol(root)
+    retry = {}
+    failures = collections.Counter()
+    last_activity = 0
+    judge_quota = quota(schedule["judge"]) if schedule.get("judge") else None
+    recs = receipts(root)
+    for r in recs.values():
+        abra.require(
+            all(
+                r.get(k) == c.get(k)
+                for k in ("owner", "tenant", "commit", "image", "revision")
+            )
+        )
+    used = owners(root, recs, rows)
+    progress = Progress(root, rows, schedule, recs, used, c)
+    merge = Merge(c)
+    sample_mode = not strict(c)
+    modules = {b: adapter(b)[0] for b in order}
+    by_path = {str(s.path): s for s in rows}
+    shared = bool(
+        judge_quota
+        and (
+            schedule["judge"]["quota"] == c["quota"]
+            or schedule["judge"]["service"] == c["service"]
+        )
+    )
+    service_cap = c.get("service_slots", c["slots"])
+    if type(service_cap) is not int or service_cap < 1:
+        raise ValueError("service slots")
+    backoff_until = 0
+    dirty = dict(progress.unfinished)
+    queues = {k: {} for k in ("fast_grade", "judge", "verify")}
+    backlog = collections.Counter()
+
+    def remove(s):
+        for queue in queues.values():
+            if s in queue:
+                del queue[s]
+                backlog[s.dataset] -= 1
+
+    previous_snapshot = None
+    heartbeat = 0
+    finished = collections.deque()
+    for path in sorted(
+        (root / "incidents").glob("*.json"), key=lambda p: p.stat().st_mtime_ns
+    ):
+        problem = read(path)
+        if "key" in problem:
+            failures[tuple(problem["key"])] = problem["attempts"]
+
+    def isolate(s, problem):
+        if s not in progress.quarantine:
+            remove(s)
+            progress.isolate(s, problem)
+            if not progress.count[s.dataset] and progress.attempts[s.dataset] >= 3:
+                save(root / "holds" / s.dataset, problem)
+
+    def launch(key, pool, fn, *args):
+        if key not in jobs and time.monotonic() >= retry.get(key, 0):
+            jobs[key] = pool.submit(fn, *args)
+            jobs[key].add_done_callback(lambda _: finished.append(key))
+
+    with (
+        pools(c) as workers,
+        ThreadPoolExecutor(12) as poll,
+        ThreadPoolExecutor(1) as scans,
+    ):
+        inventory = Inventory(root, c, scans)
+        while True:
+            # Settle scores and incidents together in completion order.
+            while finished:
+                key = finished.popleft()
+                if key[0] in ("grade", "fc_verify"):
+                    dirty[by_path[key[1]]] = None
+                elif key[0] == "audit":
+                    rid, cid = key[1].split("/")
+                    dirty[ledger.Sample(**recs[rid]["inputs"][cid]["sample"])] = None
+                try:
+                    jobs.pop(key).result()
+                    failures.pop(key, None)
+                    event(root, "finished", stage=key[0], target=key[1])
+                except Exception as exc:
+                    if not isinstance(exc, QuotaPaused):
+                        failures[key] += 1
+                    problem = dict(
+                        at=abra.now(),
+                        stage=key[0],
+                        target=key[1],
+                        error=type(exc).__name__,
+                        locations=[
+                            [Path(f.filename).name, f.lineno]
+                            for f in traceback.extract_tb(exc.__traceback__)[-5:]
+                        ],
+                        attempts=failures[key],
+                        key=list(key),
+                    )
+                    freeze(root / "incidents" / (uuid.uuid4().hex + ".json"), problem)
+                    if isinstance(exc, QuotaPaused):
+                        continue
+                    retry[key] = time.monotonic() + min(
+                        120, 10 * 2 ** min(4, failures[key])
+                    )
+                    if failures[key] >= 3 and key[0] != "activity":
+                        retry[key] = float("inf")
+                    if key[0] in ("grade", "fc_verify", "audit", "archive"):
+                        if key[0] in ("audit", "archive"):
+                            rid, cid = key[1].split("/")
+                            sample = ledger.Sample(**recs[rid]["inputs"][cid]["sample"])
+                        else:
+                            sample = by_path[key[1]]
+                        if key[0] == "grade" and hasattr(
+                            modules[sample.dataset], "judge_payload"
+                        ):
+                            backoff_until = time.monotonic() + 90
+                        if (
+                            failures[key] >= 3
+                            or isinstance(exc, ValueError)
+                            or type(exc).__name__ == "TransportExhausted"
+                        ):
+                            if (root / sample.path / "score.json").exists():
+                                save(root / "holds" / sample.dataset, problem)
+                            elif sample_mode and not isinstance(exc, FileExistsError):
+                                isolate(sample, problem)
+                            else:
+                                save(root / "holds" / sample.dataset, problem)
+                            retry[key] = float("inf")
+                if key[0] in ("grade", "fc_verify"):
+                    s = by_path[key[1]]
+                    if (root / s.path / "score.json").exists():
+                        remove(s)
+                        progress.complete(s)
+            current = read(root / "schedule.json")
+            abra.require(ledger.protocol(root) == frozen)
+            config = read(root / "config.json")
+            if isolation_mode(config) != isolation_mode(c):
+                raise ValueError("pause before changing isolation_mode")
+            config["slots"] = current.get("generation_slots", config["slots"])
+            limits = capacities(config, 1 if pilot else limit)
+            if pilot:
+                limits = (1, 1, 1)
+            retained = collections.Counter()
+            by_dataset = collections.Counter()
+            states = collections.Counter()
+            sessions = {}
+            unknown = []
+            unobserved = 0
+            futures = {
+                poll.submit(abra.cli, "status", rid, "--json"): rid
+                for rid in progress.active
+            }
+            for f in as_completed(futures):
+                rid = futures[f]
+                r = recs[rid]
+                folder = root / "runs" / rid
+                kind = r["kind"]
+                try:
+                    status = f.result()
+                    abra.require(status["runId"] == rid)
+                    items = status.get("result") or (status.get("progress") or {}).get(
+                        "cases", []
+                    )
+                    by_id = {x["id"]: x for x in items}
+                    abra.require(
+                        len(by_id) == len(items) and by_id.keys() <= r["inputs"].keys()
+                    )
+                    terminal = status["status"] in TERMINAL
+                    if (
+                        kind == "answer"
+                        and exhausted(
+                            json.dumps(
+                                [
+                                    status.get("failure"),
+                                    [(x.get("failure"), x.get("error")) for x in items],
+                                ]
+                            )
+                        )
+                        and not (folder / "quota.json").exists()
+                    ):
+                        q.stop(rid, "answer")
+                        freeze(folder / "quota.json", dict(at=abra.now()))
+                    save(
+                        folder / "observed.json",
+                        dict(
+                            at=abra.now(),
+                            status=status["status"],
+                            cases=[
+                                {
+                                    k: x.get(k)
+                                    for k in (
+                                        "id",
+                                        "sample",
+                                        "state",
+                                        "sessionId",
+                                        "taskId",
+                                        "executionId",
+                                    )
+                                }
+                                for x in items
+                            ],
+                        ),
+                    )
+                except Exception as exc:
+                    if isinstance(exc, ValueError) and not (
+                        type(exc).__name__ == "RolloutError" and "http=404" in str(exc)
+                    ):
+                        unknown.append(rid)
+                    retained[kind] += len(r["ids"])
+                    by_dataset.update(
+                        m["sample"]["dataset"] for m in r["inputs"].values()
+                    )
+                    unobserved += len(r["ids"])
+                    continue
+                settled = terminal
+                for cid, m in r["inputs"].items():
+                    s = ledger.Sample(**m["sample"])
+                    item = by_id.get(cid, {})
+                    if (folder / (cid + ".released.json")).exists():
+                        continue
+                    if (folder / (cid + ".validated.json")).exists():
+                        if s in progress.unfinished and not any(
+                            s in queue for queue in queues.values()
+                        ):
+                            dirty[s] = None
+                        continue
+                    state = item.get("state", "unknown")
+                    states[state] += 1
+                    done = state in (
+                        "completed",
+                        "failed",
+                        "canceled",
+                        "cancelled",
+                        "timed_out",
+                    ) and (terminal or item.get("stats"))
+                    proof = folder / (cid + ".archive.json")
+                    if not done or (m["backend"] == "fc" and not proof.exists()):
+                        retained[kind] += 1
+                        by_dataset[s.dataset] += 1
+                    if (
+                        s in progress.quarantine
+                        and done
+                        and (m["backend"] != "fc" or proof.exists())
+                    ):
+                        continue
+                    settled = False
+                    if not done:
+                        if item.get("sessionId"):
+                            sessions[item["sessionId"]] = rid
+                        continue
+                    if (
+                        item.get("sample") != 1
+                        or not item.get("sessionId")
+                        or not item.get("taskId")
+                    ):
+                        save(
+                            root / "holds" / s.dataset, dict(run=rid, reason="identity")
+                        )
+                        continue
+                    if s in progress.quarantine:
+                        continue
+                    key = (rid + "/" + cid, s.dataset)
+                    if not proof.exists():
+                        launch(
+                            ("archive", *key),
+                            workers["archive"],
+                            capture,
+                            root,
+                            r,
+                            item,
+                            q,
+                        )
+                    else:
+                        launch(
+                            ("audit", *key), poll, validate, root, r, item, read(proof)
+                        )
+                if settled:
+                    freeze(folder / "settled.json", dict(at=abra.now()))
+                    del progress.active[rid]
+            if time.monotonic() - last_activity >= 60:
+                launch(
+                    ("activity", "sessions"),
+                    poll,
+                    activity,
+                    root,
+                    c,
+                    sessions,
+                    q,
+                    max(0, sum(retained.values()) - len(sessions)),
+                )
+                last_activity = time.monotonic()
+            scored = progress.scores
+            pending = []
+            grading_backlog = collections.Counter()
+            waiting = progress.waiting
+            held = {p.name for p in (root / "holds").glob("*")}
+            trace_path = root / "activity.json"
+            live = read(trace_path) if trace_path.exists() else {}
+            if retained["answer"] and (
+                live.get("long_headers") or live.get("new_limits")
+            ):
+                backoff_until = time.monotonic() + 90
+            judge_jobs = sum(
+                key[0] == "grade"
+                and hasattr(modules[by_path[key[1]].dataset], "judge_payload")
+                for key in jobs
+            )
+            judge_limit = c.get("judge_workers", 8)
+            if time.monotonic() < backoff_until:
+                judge_limit = 1
+            if shared:
+                pressure = retained["answer"] or any(waiting.values())
+                judge_limit = min(judge_limit, max(0, service_cap - retained["answer"]))
+                if pressure:
+                    judge_limit = min(
+                        judge_limit,
+                        c.get("busy_judge_workers", 2),
+                        max(0, service_cap - retained["answer"]),
+                    )
+            for s in dirty:
+                if s not in progress.unfinished:
+                    continue
+                remove(s)
+                folder = root / s.path
+                if (folder / "answer.json").exists():
+                    if (
+                        (folder / "verify-ready.json").exists()
+                        and not (folder / "verification.json").exists()
+                    ) or (
+                        rows[s]["backend"] == "fc"
+                        and hasattr(modules[s.dataset], "verification")
+                    ):
+                        lane = "verify"
+                    else:
+                        lane = (
+                            "judge"
+                            if hasattr(modules[s.dataset], "judge_payload")
+                            else "fast_grade"
+                        )
+                    queues[lane][s] = None
+                    backlog[s.dataset] += 1
+            dirty.clear()
+            grading_backlog = backlog.copy()
+            for lane, cap in (
+                ("fast_grade", c.get("grading_workers", 16)),
+                ("judge", judge_limit),
+            ):
+                if lane == "judge" and (not judge_quota or judge_quota.paused()):
+                    continue
+                busy = sum(
+                    k[0] == "grade" and by_path[k[1]] in queues[lane] for k in jobs
+                )
+                for s in queues[lane]:
+                    if busy >= cap:
+                        break
+                    key = ("grade", str(s.path))
+                    if key not in jobs:
+                        launch(key, workers[lane], grade, root, s, rows[s])
+                        if key in jobs:
+                            busy += 1
+                            if lane == "judge":
+                                judge_jobs += 1
+            for s in queues["verify"]:
+                if ("verify", s) not in used and s.dataset not in held:
+                    pending.append(s)
+                if len(pending) >= limits[1] + len(jobs) + len(held) * limits[1]:
+                    break
+            for key in jobs:
+                if key[0] == "fc_verify":
+                    retained["verify"] += 1
+                    by_dataset[key[1].split("/")[0]] += 1
+            pending = [
+                s
+                for s in pending
+                if ("fc_verify", str(s.path)) not in jobs and s.dataset not in held
+            ]
+            unknown.extend(inventory.blockers(recs))
+            isolation = {b: progress.journal.stats(b) for b in order}
+            groups = []
+            for b in order:
+                if isolation[b]["paused"]:
+                    continue
+                if b in held or (pilot and b != pilot) or q.paused():
+                    continue
+                ok = bool(progress.count[b])
+                if pilot and ok:
+                    continue
+                count = progress.attempts[b]
+                ready = progress.take(b, limits[0])
+                if ready and rows[ready[0]]["backend"] == "fc":
+                    path = root / "resources" / b / "templates.json"
+                    if not path.exists() or read(path)["state"] != "ready":
+                        if not unknown and not (root / "pause-controller").exists():
+                            launch(
+                                ("template", b),
+                                workers["submit"],
+                                cloud_template,
+                                root,
+                                rows,
+                                b,
+                                rows[ready[0]]["image"],
+                            )
+                        continue
+                isolated = progress.journal.isolated[b]
+                groups.append((b, ready, ok, count > isolated and not ok, count))
+            effective = limits
+            if shared:
+                effective = (
+                    min(limits[0], max(0, service_cap - judge_jobs)),
+                    *limits[1:],
+                )
+            waves, checks = dispatch(
+                groups, pending, effective, retained["answer"], retained["verify"]
+            )
+            batches = []
+            for b in order:
+                selected = [s for s in checks if s.dataset == b]
+                if not selected:
+                    continue
+                if rows[selected[0]]["backend"] == "fc":
+                    batches.extend(("verify", [s]) for s in selected)
+                else:
+                    batches.extend(
+                        ("verify", g)
+                        for g in merge.batches(
+                            ("verify", b),
+                            selected,
+                            not waiting[b] and not by_dataset[b],
+                            not retained["verify"],
+                        )
+                    )
+            for b, wave in waves:
+                batches.extend(
+                    ("answer", g)
+                    for g in merge.batches(
+                        ("answer", b),
+                        wave,
+                        len(wave) == len(waiting[b]),
+                        not retained["answer"] or not progress.count[b],
+                    )
+                )
+            paused = (root / "pause-controller").exists()
+            if not unknown and not paused:
+                for kind, group in batches:
+                    if kind == "answer" and q.paused():
+                        continue
+                    if kind == "verify" and rows[group[0]]["backend"] == "fc":
+                        s = group[0]
+                        launch(
+                            ("fc_verify", str(s.path)),
+                            workers["fc_verify"],
+                            grade,
+                            root,
+                            s,
+                            rows[s],
+                        )
+                    else:
+                        try:
+                            metadata, data = request(
+                                root, rows, group, kind, c, schedule, clear
+                            )
+                        except (ValueError, KeyError, OSError) as exc:
+                            save(
+                                root / "holds" / group[0].dataset,
+                                dict(
+                                    at=abra.now(),
+                                    stage="prepare",
+                                    sample=vars(group[0]),
+                                    error=type(exc).__name__,
+                                ),
+                            )
+                            continue
+                        rec = abra.reserve(root, c, kind, metadata, data)
+                        recs[rec["run_id"]] = rec
+                        progress.reserve(rec, used)
+                        launch(
+                            ("submit", rec["run_id"]),
+                            workers["submit"],
+                            abra.send,
+                            root,
+                            rec,
+                            data,
+                            q,
+                        )
+                        event(
+                            root,
+                            "reserve",
+                            run=rec["run_id"],
+                            dataset=group[0].dataset,
+                            lane=kind,
+                            count=len(group),
+                        )
+                    retained[kind] += len(group)
+                    by_dataset[group[0].dataset] += len(group)
+            trace = None
+            if (root / "activity.json").exists():
+                trace = {
+                    k: v
+                    for k, v in read(root / "activity.json").items()
+                    if k != "sessions"
+                }
+            idle_reason = (
+                "inventory"
+                if unknown
+                else "paused"
+                if paused
+                else "quota"
+                if q.paused()
+                else "audit"
+                if held
+                else "isolation_threshold"
+                if any(v["paused"] and waiting[b] for b, v in isolation.items())
+                else "pilot"
+                if pilot
+                else "ready"
+                if any(g[1] and g[2] for g in groups)
+                else "readiness"
+                if any(waiting.values())
+                else "tail"
+            )
+            snapshot = dict(
+                trace=trace,
+                idle_reason=idle_reason,
+                at=abra.now(),
+                limits=limits,
+                reserved=dict(retained),
+                reserved_by_dataset=dict(by_dataset),
+                states=dict(states),
+                unknown=unknown,
+                unobserved=unobserved,
+                holds=sorted(held),
+                quota_paused=q.paused(),
+                judge_paused=bool(judge_quota and judge_quota.paused()),
+                free=max(
+                    0,
+                    min(
+                        effective[0] - retained["answer"],
+                        limits[2] - sum(retained.values()),
+                    ),
+                ),
+                stalled=[list(key) for key, t in retry.items() if t == float("inf")],
+                grading_backlog=dict(grading_backlog),
+                workers=dict(collections.Counter(k[0] for k in jobs)),
+                scored=len(scored),
+                isolation_mode=isolation_mode(c),
+                isolation=isolation,
+                quarantined=len(progress.quarantine),
+                judge_limit=judge_limit,
+                planned=len(rows),
+                waiting={k: len(v) for k, v in waiting.items()},
+                pilot=pilot,
+            )
+            comparable = {k: v for k, v in snapshot.items() if k != "at"}
+            if comparable != previous_snapshot or time.monotonic() - heartbeat >= 60:
+                save(root / "status.json", snapshot)
+                event(root, "snapshot", snapshot=snapshot)
+                previous_snapshot = comparable
+                heartbeat = time.monotonic()
+            if paused:
+                if not any(k[0] in ("submit", "template") for k in jobs):
+                    return
+            complete = (
+                bool(progress.count[pilot])
+                if pilot
+                else len(scored) + len(progress.quarantine) == len(rows)
+            )
+            if (
+                complete
+                and not sum(retained.values())
+                and not progress.active
+                and not held
+                and not any(k[0] != "activity" for k in jobs)
+            ):
+                progress.journal.checkpoint()
+                if not pilot and not sample_mode and progress.quarantine:
+                    raise ValueError("strict collection has unresolved quarantine")
+                return
+            time.sleep(5)
+
+
+def cloud_template(root, rows, b, image):
+    return cloud(
+        "template", root, dataset=b, image=image, originals=templates(root, rows, b)
+    )

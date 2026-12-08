@@ -1,0 +1,176 @@
+import json, subprocess, sys
+from backends.abra import require, provider
+from backends.cloud import cloud
+from benchmarks import adapter
+from .archive import material, packet, inputs as input_folder
+from .files import declared, encoded, freeze, read, sha, write
+from .ledger import record_score
+from .prepare import BASE, PRIVATE, SOURCES
+from .quota import Quota
+
+
+def quota(config):
+    return Quota(PRIVATE.parent / "evaluation-quota", config["quota"], provider(config))
+
+
+def original(root, s, proof, kind):
+    dest = packet(root, s, kind) / proof["identity"]["run"]
+    raw = (dest / "archive.json").read_bytes()
+    require(sha(raw) == proof["archive_sha256"])
+    files = {k: (dest / "files" / k).read_bytes() for k in proof["files"]}
+    require(all(sha(v) == proof["files"][k] for k, v in files.items()))
+    return json.loads(raw), files
+
+
+def stop(a):
+    reasons = {
+        a["receipt"]["stop_reason"],
+        *a["stops"],
+        *(m["stopReason"] for m in a["assistants"]),
+    }
+    finishes = [v.get("finish_reason") for k, v in a["wire"] if k == "abra.response"]
+    if reasons & {"length", "max_tokens"} or "length" in finishes:
+        return "length"
+    r = a["receipt"]
+    if finishes and finishes[-1] == "content_filter":
+        require(not a["answer"].strip() and "error" in reasons)
+        return "content_filter"
+    stationary = r.get("required_artifact") and (
+        r.get("export_ok") or r.get("recovery")
+    )
+    if not stationary and not r.get("budget_exhausted"):
+        require(
+            r["stop_reason"] in ("stop", "end_turn")
+            and a["assistants"][-1]["stopReason"] == "stop"
+        )
+        if a["answer"].strip():
+            require(a.get("ready_matches", False))
+    elif r["stop_reason"] not in (
+        "stop",
+        "end_turn",
+        "error",
+        "aborted",
+        "toolUse",
+        "tool_use",
+        "cancelled",
+    ):
+        raise ValueError("unresolved termination")
+    return None
+
+
+def verification(root, s, meta, mod, ref, a, files):
+    data, v, timeout = mod.verify_input(SOURCES, s.case, ref, a, files)
+    spec = read(input_folder(root, s, "answer", meta["backend"]) / "task_spec.json")
+    prompt = b"Verify the frozen patch locally."
+    spec.update(
+        mode="verify",
+        tools=[],
+        timeout_sec=timeout,
+        verification=v,
+        prompt_sha256=sha(prompt),
+    )
+    dest = packet(root, s, "verify") / "inputs"
+    require(
+        set(data) == set(v["files"])
+        and not set(data) & {"instruction.md", "task_spec.json"}
+    )
+    inputs = data | {"instruction.md": prompt, "task_spec.json": encoded(spec)}
+    hashes = {name: sha(raw) for name, raw in inputs.items()}
+    for name, raw in inputs.items():
+        require((dest / name).parent == dest and (dest / name).resolve() == dest / name)
+        write(dest / name, raw)
+    declared(dest, hashes)
+    proof = root / s.path / "verification.json"
+    if meta["backend"] == "fc":
+        info = cloud(
+            "verify",
+            root,
+            sample=str(s.path),
+            private=str(dest),
+            tid=spec["template_id"],
+        )
+        folder = dest.parent / "verified"
+        raw = {k: (folder / k).read_bytes() for k in info["hashes"]}
+        require(all(sha(v) == info["hashes"][k] for k, v in raw.items()))
+        issues = info["issues"]
+        freeze(proof, info)
+    else:
+        if not proof.exists():
+            freeze(
+                root / s.path / "verify-ready.json",
+                hashes,
+            )
+            return None
+        archive, raw = original(root, s, read(proof), "verify")
+        issues = archive["receipt"]["verifier_issues"]
+    return mod.verified(raw, files, issues)
+
+
+def grade(root, s, meta):
+    proof = read(root / s.path / "answer.json")["artifacts"]
+    a, files = original(root, s, proof, "answer")
+    raw = (material(root, s) / "reference.json").read_bytes()
+    require(sha(raw) == meta["reference"])
+    ref = json.loads(raw)
+    mod, lock, _ = adapter(s.dataset)
+    reason = stop(a)
+    if reason:
+        result = dict.fromkeys(getattr(mod, "metrics", {"score": ()}), 0) | dict(
+            label=reason
+        )
+    elif hasattr(mod, "verification"):
+        result = verification(root, s, meta, mod, ref, a, files)
+    elif getattr(mod, "interpreter", None):
+        proc = subprocess.run(
+            [PRIVATE / mod.interpreter, "-B", "-m", "core.grade"],
+            cwd=BASE,
+            input=encoded(
+                [
+                    s.dataset,
+                    ref,
+                    str(packet(root, s, "answer") / proof["identity"]["run"] / "files"),
+                    proof["files"],
+                ]
+            ),
+            capture_output=True,
+            timeout=180,
+        )
+        require(proc.returncode == 0)
+        result = json.loads(proc.stdout)
+    elif meta["backend"] != "local":
+        result = mod.grade(ref, a, files, src=SOURCES, lock=lock)
+    elif not a["answer"].strip():
+        result = dict(score=0, label="empty")
+    elif hasattr(mod, "score_answer"):
+        result = mod.score_answer(SOURCES, lock, ref, a["answer"])
+    else:
+        from benchmarks._llm_judge import judge
+
+        cfg = read(root / "schedule.json")["judge"]
+        q = quota(cfg)
+        result = judge(
+            material(root, s) / s.path.name / "judge",
+            s.dataset,
+            ref,
+            a["answer"],
+            cfg["model"],
+            dict(provider(cfg), stream_recovery=True, auth_failure=q.auth_failure),
+            q.paused,
+            lambda: q.stop(proof["identity"]["run"], "judge"),
+        )
+    if result is not None:
+        record_score(root, s, result)
+
+
+if __name__ == "__main__":
+    import contextlib, io
+    from pathlib import Path
+
+    name, ref, folder, hashes = json.load(sys.stdin)
+    with contextlib.redirect_stdout(io.StringIO()):
+        mod, lock, _ = adapter(name)
+        mod.load(SOURCES, lock)
+        files = {k: (Path(folder) / k).read_bytes() for k in hashes}
+        require(all(sha(v) == hashes[k] for k, v in files.items()))
+        result = mod.grade(ref, None, files)
+    print(json.dumps(result))

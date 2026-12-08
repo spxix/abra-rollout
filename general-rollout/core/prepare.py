@@ -1,0 +1,143 @@
+"""Prepare selected private material independently of the public experiment ledger."""
+
+import os, sys, subprocess, json
+from pathlib import Path
+from benchmarks import adapter
+from core.files import encoded, read, sha, write
+from core.ledger import Sample
+
+BASE = Path(__file__).resolve().parents[1]
+PRIVATE = BASE.parent / ".private" / "general-rollout"
+SOURCES = PRIVATE / "sources"
+
+
+def dependencies(order, backends=None):
+    yield BASE / "rollout"
+    yield from (BASE / "core").glob("*.py")
+    yield BASE / "configs/service.py"
+    yield from (BASE / "backends").glob("*.py")
+    if "fc" in (backends or {}).values():
+        yield from (BASE / "backends/fc").glob("*.py")
+        yield BASE / "configs/cloud.txt"
+    yield BASE / "configs/models.json"
+    b = BASE / "benchmarks"
+    yield b / "__init__.py"
+    yield b / "material.py"
+    for name in order:
+        mod, _, _ = adapter(name)
+        yield Path(mod.__file__)
+        yield from (b / name).glob("*.json")
+        yield from (b / name).glob("*.txt")
+        for dep in getattr(mod, "dependencies", ()):
+            yield b / dep
+
+
+def prepare_one(
+    name,
+    folder,
+    ids,
+    backend,
+    limits=None,
+    registry="acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com",
+):
+    if limits is None:
+        limits = dict(cpu=2, memory_mib=8192)
+    if set(limits) != {"cpu", "memory_mib"} or not all(
+        type(v) is int and v > 0 for v in limits.values()
+    ):
+        raise ValueError("invalid guest limits")
+    mod, lock, default = adapter(name)
+    if backend not in (("local",) if default == "local" else ("dind", "fc")):
+        raise ValueError("incompatible backend")
+    cases = {}
+    wanted = None if ids is None else set(ids)
+    for cid, (files, spec, ref) in mod.prepare(SOURCES, lock, wanted):
+        Sample(name, cid, 1)
+        if cid in cases:
+            raise ValueError("duplicate source case")
+        if default != "local":
+            image = mod.image(lock, cid) if hasattr(mod, "image") else lock["image"]
+            spec = (
+                dict(
+                    mode="solve",
+                    execution_env=backend,
+                    instance_id=cid,
+                    cwd="/app",
+                    enable_subagent=False,
+                    prompt_sha256=sha(files["instruction.md"]),
+                    tools=["read", "bash", "edit", "write"],
+                )
+                | spec
+            )
+            if backend == "dind":
+                spec.update(
+                    image=registry + "/" + image["repo"] + "@" + image["digest"],
+                    limits=limits,
+                )
+        files["task_spec.json"] = encoded(spec)
+        dest = folder / name / cid
+        for k, data in files.items():
+            path = dest / "inputs" / k
+            if path.parent != dest / "inputs" or path.resolve() != path:
+                raise ValueError("invalid input path")
+            write(path, data)
+        write(dest / "reference.json", ref)
+        cases[cid] = dict(
+            backend=backend,
+            files={k: sha(v) for k, v in files.items()},
+            reference=sha(ref),
+        )
+        if default != "local":
+            cases[cid]["image"] = image
+    return cases
+
+
+def prepare(root):
+    config = read(root / "config.json")
+    schedule = read(root / "schedule.json")
+    order = schedule["order"]
+    overrides = config.get("backends", {})
+    if overrides.keys() - set(order):
+        raise ValueError("unused backend")
+    result = {}
+    from core.files import freeze
+
+    freeze(
+        PRIVATE / "experiments" / root.name / "owner.json",
+        dict(experiment=str(root.resolve())),
+    )
+    for name in order:
+        mod, _, default = adapter(name)
+        args = [
+            name,
+            str(PRIVATE / "experiments" / root.name),
+            schedule.get("ids", {}).get(name),
+            overrides.get(name, default),
+            config.get("limits_by_dataset", {}).get(name, config.get("limits")),
+            config.get("cloud", {}).get(
+                "registry", "acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com"
+            ),
+        ]
+        if getattr(mod, "interpreter", None):
+            proc = subprocess.run(
+                [PRIVATE / mod.interpreter, "-B", "-m", "core.prepare"],
+                cwd=BASE,
+                input=encoded(args),
+                capture_output=True,
+            )
+            if proc.returncode:
+                raise ValueError("isolated preparation failed")
+            result[name] = json.loads(proc.stdout)
+        else:
+            result[name] = prepare_one(name, Path(args[1]), *args[2:])
+    return result
+
+
+if __name__ == "__main__":
+    import contextlib, io
+
+    os.umask(0o077)
+    name, path, ids, backend, *limits = json.load(sys.stdin)
+    with contextlib.redirect_stdout(io.StringIO()):
+        rows = prepare_one(name, Path(path), ids, backend, *limits)
+    print(json.dumps(rows))
