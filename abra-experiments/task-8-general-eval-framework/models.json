@@ -1,0 +1,27 @@
+{
+  "providers": {
+    "suwen": {
+      "baseUrl": "https://suwen.chatfold.pro/suwen/v1",
+      "api": "openai-completions",
+      "authHeader": true,
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": true
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash-1017",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "max": "max"
+          },
+          "compat": {
+            "requiresReasoningContentOnAssistantMessages": true
+          },
+          "maxTokens": 262144,
+          "contextWindow": 1048576
+        }
+      ]
+    }
+  }
+}

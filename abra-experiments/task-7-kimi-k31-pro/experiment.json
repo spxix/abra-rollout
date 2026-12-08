@@ -1,0 +1,100 @@
+{
+  "output": "/SPXvePFS/users/wndai/abra-rollout/abra-experiments/task-7-kimi-k31-pro",
+  "order": [
+    "arxivmath",
+    "apex",
+    "hle",
+    "aa",
+    "deepswe",
+    "office",
+    "automation"
+  ],
+  "concurrency": 128,
+  "service": "kimi-k31-pro-official",
+  "model": {
+    "id": "kimi-k3.1-pro",
+    "reasoning": true,
+    "contextWindow": 1048576,
+    "maxTokens": 262144,
+    "thinkingLevelMap": {
+      "max": "max"
+    },
+    "compat": {
+      "requiresReasoningContentOnAssistantMessages": true
+    }
+  },
+  "endpoint_sha256": "58ba1172709772cd201c9f248ec1f89f9f93659add019df2a541e71d2a3b914a",
+  "judge": {
+    "service": "ds41_metagross_tmp_router",
+    "model": "deepseek-v4.1-flash-1017",
+    "effort": "medium",
+    "temperature": 0,
+    "endpoint_sha256": "7efe09839256a93cccb28e633f1d8ea68865793e258406ee3076ac663a510337"
+  },
+  "commit": "8ce797f1813320b41c15a6f1bbb107ae06637622",
+  "image": "acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com/spx-sandbox/abranext@sha256:935cdf587684d9e7675f607352261661a3802dce2e1a8367b26714753b4a6eff",
+  "inputs": {
+    "g2/formal/export-runtime/receipt.json": "9edb65ad963a6bdb837a853ecc6f0d8519b669938b139850461a3864dfde5ce4",
+    "g2/formal/export-runtime/verified.json": "f32d3e948026a69322382289790e2362c45c9a633b4349c86095f65d73b34407",
+    "g2/formal/export-runtime/smoke/verified.json": "fb6ab6e5dde1496f073992e9c760167f46d78b0a9e8b417957b669b6d954fbd6",
+    "g2/formal/export-runtime/drill/verified.json": "8b694b4d78d694aaf3ed81432bb94c1e5950ef1a50e268d5fb91ef4ecdd0a378",
+    "g2/abra-creation/policy.json": "1cf9963b5c0afbc7310419fc58b21432d57d77b22fd21d4c991abe52befa2698",
+    "g1/manifest.json": "4fcb0226c4c848e71684a45fdcd34a80c04baa06c76a8cbf889227cdb356c80c",
+    "g1/calibration.json": "010384b684d2542bc0eecae661ba9ab6401261fdc749550dd8090bd6894587fb",
+    "g1/protocol.json": "b513bdb5b677f0baca2de5a02b10d290900b4b05d5792394d073274671a9cf91",
+    "g2/sources.json": "816fbf567b8e6fc2d49de30fdd0292d914c6762a2cdeb8ec17b2fde40615f39c",
+    "g2/images.json": "997407a1fb700c64bcf5808900a72d1e8010935a77a286107fe29c6be65879c6",
+    "g2/image-baselines.json": "3307e1fe1b832aca49d61004de1ec892f94a18fdd7147519878a40d7aa36ccdc",
+    "g2/scope.json": "0297c30288f950200e9e22f92e904a2e1f025d2931e357b3b7107840909b0abe",
+    "g2/import/verified.json": "8f5daee319e13ce68c4b857af30a041f840f157a1be19a029cd181ee4af9803c",
+    "g3/office/image.json": "c02fd703495a74849479d3c3f9f1bcd4769b363458ce62c5b7b71a06f48102f6",
+    "g3/office/sources.json": "e423e9abd85fc0a9aa4bc9524c10cfc7f5d4e4a38e5111676031f224f0671fd1",
+    "g3/office/calibration.json": "41c7b87699e423dadfc6d6ef65071c4c74f92f620be2e7e508622a7487f50c4f",
+    "g3/automation/image.json": "07c3b9f55f859e888ebbd4d7fbec690d074b80bd7e642e945315324f80094ab7",
+    "g3/automation/sources.json": "35ccbea84315bff08da770933bdbbd63cdc017fb26510ba154c911e2b136a4cb",
+    "g3/automation/calibration.json": "4d5643aef8fb3269334d3b4a89b2ab4399f5c835cbbe58cfad690e066a9e7e74"
+  },
+  "scripts": {
+    "recovery.py": "30a604c884c25be776e2c206aedab32bcc3642731478ca5cde89a15b06847593",
+    "templates.py": "02fd38dc7fd2d4f80f0791e63d83021f8a0b9b705bcd2e0de0ce6568dc957d49",
+    "progress.py": "22587cb4b901a428bc9d2971076d9b8a64b388b785c41fa34cb13da57179a49e",
+    "operations.py": "9435c3ae563be54b33f1d2d7378bf0d90a18c44faea2dcefc0c4c5c0773a61e8",
+    "deep.py": "9676f415d647d9aa5e9fc7ada8a40043782af4614f4a3efe726e4295a59bbc05",
+    "g1_collect.py": "82d4f846c37d381ecb7fd72222543edab63f979f7c99bf3a017dd10671044da1",
+    "test_frontier.py": "e0644e2a774f9b02619fe469175fedba084d673465cc2a9955ace023319bfea1",
+    "suite.py": "2525c284d71e3402dc53bfd5eadbdd6e0b476ec37a3d0f040405306c7b60256e",
+    "shared_image.py": "6e770fdc527dadb99269b000c602d84030053e1fa2076f6d5e302c6c080c74b8",
+    "frontier.py": "391e3b2a9544eff5376389f926d66cd69fc2cbdf6575ad40d544b4729422984f",
+    "fc_inventory.py": "daa40e927a20c55f671cc8f23bf0cdaf919c58d0bd524d3d4ed1de46e27e8074",
+    "test_suite.py": "3ec932778d05e31b191ca07609e25b892314566e7e1113aea3643a15dbcc343e",
+    "shared.py": "5d2a8048f2b2285a8aa40386cd4d8abd0482c5ebd8ca6671cb281ff524b9aacc",
+    "g1_replay.py": "a4a47a00af1ad94cf535742333f565e229588de59614445fd44534463e66053e",
+    "fc_run.py": "97b414c973a6b1be42d2094308fb1e93338de6c1448f30b4a7d555e65dffea59",
+    "creation_probe.py": "8c7b54dfe419bb1277dcaa14236fa9e0ccc84debb41df4768b336c3dfaa6b738",
+    "g1.py": "8b306608d3859b9130119152f4f8aefdfd4f775f9f99f7556293ae04da170586",
+    "g1_sources.py": "22b379c08056bb0ee671f82134ddd3da4b675217dc0013892d91a18bdd207a1e",
+    "inventory.py": "8a819248388a07558d9c971bd88f5d6d6204db8ff56662b854ec93ffe64ea2c6",
+    "campaign.py": "20a9174555b2a5ea99470278e3e8714538931cfb31a7f738d3500eeb96e70da4",
+    "automation_offline.py": "476fbf9497d5876c0602a45934d371cd5ff045985143eadedc211039c427e0c5",
+    "exports.py": "e30932b5100ddf897b2dbca50d69e92e1d1d9d429151b33c25120f763fd9a1a6",
+    "check_automation.py": "e7b7df481f031b6d5d023535baca31f6148153217ea4c8658db9b5fe1410008d",
+    "closeout.py": "0ae2f78cf138fe952ce2feb37aca5b23a25fc3bb923fc99f8476ebade43b6334",
+    "g2_backfill.py": "0916244a94effde704a56a1e93dc306ed3902a0e6fbca72df2948a3595525704",
+    "g1_run.py": "43af0e897eab07ad9aa3959a11df3a2428402c4cafe57f3ec8c738f4234ff365",
+    "workflow.py": "159c8f9786e9faf3a5073bab790c91e77dc23e734e021ed9cd2ede8eb256f7e6",
+    "g1_gate.py": "a9657586b7c6e402641d75ae1f41068e4a13257ed8d2e0a4ad20bf0f6b1d935e",
+    "probe.py": "dbb1ca17c4a5da97517e034c9c26297ddc16f222392d76c29d8e377f04eb254f",
+    "abra_creation.py": "8ab86b8c36e0b4dc329e2afff7a5e2e322873b89cbb51d3d52f6ce17a4166e08",
+    "g1_judge.py": "20bcf548e9ba40fc5fdc08b9039d8fe8fca279cd03c8c255b50854173b7edb0e",
+    "world_replay.py": "b2f6b23ad916c7967fb4e724fe3b47bfbd447bbe512a90df1caec8d890367263",
+    "export_drill.py": "84e8057df4fc46b95cb5f16948f9d8806a8193ecceb7fe22f9e3be1a1e373638",
+    "fc_replay.py": "12213721aa52ef5d2f96150393d7549f3f6f2c32d33b2242f84312353f1143ae"
+  },
+  "private_reference_sha256": {
+    "aa": "28d00a441f9169a9f1f49f83d61df5c72a267f07c918b1494815a6a6d8952b8c",
+    "apex": "17a987971b6102f3eb7f0ce94dc693460e56d8559767f92552b06047d02ebd8d",
+    "arxiv": "9da34f6312a330628351c2ee591ba9570a64b407ad37f39b2878fd13ef7c7c1d",
+    "arxiv_june": "ed9febc212f06e7f95034c12194fc1f3076fa2f1da0c2b51a0b84189782fc645",
+    "hle_diamond": "d275e2676ba59d143fa91896735e0b13054e4d30cc06934224ebb1c7f2a653d2"
+  }
+}

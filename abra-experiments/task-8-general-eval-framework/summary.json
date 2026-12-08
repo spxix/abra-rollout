@@ -1,0 +1,185 @@
+{
+  "benchmarks": {
+    "arxivmath": {
+      "n": 151,
+      "submitted": 151,
+      "scored": 151,
+      "points": 80,
+      "reasons": {
+        "incorrect": 71,
+        "correct": 80
+      },
+      "input_tokens": 35436,
+      "output_tokens": 11122132,
+      "missing": 0,
+      "projected_ungraded_tokens": 0,
+      "known_contribution_pct": 52.980132450331126,
+      "score_pct": 52.980132450331126,
+      "possible_pct": [
+        52.980132450331126,
+        52.980132450331126
+      ]
+    },
+    "apex": {
+      "n": 12,
+      "submitted": 12,
+      "scored": 12,
+      "points": 7,
+      "reasons": {
+        "incorrect": 5,
+        "correct": 7
+      },
+      "input_tokens": 1786,
+      "output_tokens": 979519,
+      "missing": 0,
+      "projected_ungraded_tokens": 0,
+      "known_contribution_pct": 58.333333333333336,
+      "score_pct": 58.333333333333336,
+      "possible_pct": [
+        58.333333333333336,
+        58.333333333333336
+      ]
+    },
+    "hle_diamond": {
+      "n": 1000,
+      "submitted": 1000,
+      "scored": 1000,
+      "points": 254,
+      "reasons": {
+        "no": 733,
+        "yes": 254,
+        "judge_failed": 13
+      },
+      "input_tokens": 409134,
+      "output_tokens": 50565500,
+      "missing": 0,
+      "projected_ungraded_tokens": 0,
+      "known_contribution_pct": 25.4,
+      "score_pct": 25.4,
+      "possible_pct": [
+        25.4,
+        25.4
+      ]
+    },
+    "aa": {
+      "n": 300,
+      "submitted": 300,
+      "scored": 300,
+      "points": 3,
+      "reasons": {
+        "D": 49,
+        "B": 116,
+        "A": 119,
+        "C": 16
+      },
+      "input_tokens": 42561,
+      "output_tokens": 411613,
+      "missing": 0,
+      "projected_ungraded_tokens": 0,
+      "known_contribution_pct": 1.0,
+      "score_pct": 1.0,
+      "possible_pct": [
+        1.0,
+        1.0
+      ]
+    },
+    "office": {
+      "n": 133,
+      "submitted": 133,
+      "scored": 133,
+      "points": 95,
+      "reasons": {
+        "incorrect": 38,
+        "correct": 95
+      },
+      "input_tokens": 384062689,
+      "output_tokens": 3011192,
+      "exact": 79,
+      "missing": 0,
+      "projected_ungraded_tokens": 0,
+      "known_contribution_pct": 71.42857142857143,
+      "score_pct": 71.42857142857143,
+      "possible_pct": [
+        71.42857142857143,
+        71.42857142857143
+      ],
+      "exact_pct": 59.3984962406015
+    },
+    "automation": {
+      "n": 600,
+      "submitted": 600,
+      "scored": 600,
+      "points": 341,
+      "reasons": {
+        "incorrect": 259,
+        "correct": 341
+      },
+      "input_tokens": 1566414740,
+      "output_tokens": 25078507,
+      "missing": 0,
+      "projected_ungraded_tokens": 0,
+      "known_contribution_pct": 56.833333333333336,
+      "score_pct": 56.833333333333336,
+      "possible_pct": [
+        56.833333333333336,
+        56.833333333333336
+      ]
+    },
+    "deepswe": {
+      "n": 113,
+      "submitted": 113,
+      "scored": 113,
+      "points": 84,
+      "reasons": {
+        "correct": 84,
+        "tests_failed": 28,
+        "tests_timeout": 1
+      },
+      "input_tokens": 986159930,
+      "output_tokens": 8498397,
+      "missing": 0,
+      "projected_ungraded_tokens": 0,
+      "known_contribution_pct": 74.33628318584071,
+      "score_pct": 74.33628318584071,
+      "possible_pct": [
+        74.33628318584071,
+        74.33628318584071
+      ]
+    }
+  },
+  "timeline": {
+    "method": "Last scheduler snapshot plus subsequent reservations. Mark stale after three median poll intervals. Trace observations expire after 120 s. An open request need not be computing.",
+    "stale_seconds": 57.082117438316345,
+    "totals": {
+      "missing_seconds": 4091.96754860878,
+      "observed_interval": 23384.48854446411,
+      "reserved_slot_seconds": 2865950.302729845,
+      "eligible_idle_slot_seconds": 5794.211679697037,
+      "pending_readiness_idle_slot_seconds": 115167.89468860626,
+      "queue_unobserved_seconds": 164.35313081741333,
+      "trace_unobserved_seconds": 2083.8980255126953,
+      "platform_queued_slot_seconds": 2807615.8818917274,
+      "trace_seconds": 21300.590518951416,
+      "pending_response_slot_seconds": 2377729.091757059,
+      "missing_trace_slot_seconds": 27471.008355379105,
+      "tail_idle_slot_seconds": 6418.410205841064
+    },
+    "first": "2026-12-04T08:31:46.903851+00:00",
+    "last": "2026-12-04T16:09:43.359944+00:00",
+    "reservation_fraction": 0.9574824224828912,
+    "actual_model_busy_seconds": null,
+    "price": null,
+    "spent": null,
+    "estimated_remaining": null,
+    "estimated_total": null
+  },
+  "usage_scope": "scored answers",
+  "spent": null,
+  "estimated_total": null,
+  "sampled_and_scored": true,
+  "revised": 23,
+  "judge_failures": 13,
+  "audit_files": 0,
+  "retirement": true,
+  "released": false
+}

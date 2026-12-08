@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+set +x
+umask 077
+export PYTHONDONTWRITEBYTECODE=1
+exec "${ABRA_EVAL_PYTHON:-/root/.cache/abra-coding-eval/venv/bin/python}" -B "$(dirname "$0")/scheduler.py" "$@"
