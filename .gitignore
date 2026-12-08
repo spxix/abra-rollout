@@ -62,6 +62,8 @@
 .task*-runtime-*/
 .env
 .env.*
+# Per-repository GitHub credentials on shared machines.
+/.env.user
 *.pem
 *.key
 *.p12
