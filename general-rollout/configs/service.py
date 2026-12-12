@@ -74,22 +74,13 @@ def verify_body(model, actual):
         raise ValueError("Effective model parameters changed")
 
 
-def model_config(
-    service,
-    model,
-    private=PRIVATE,
-    specs=HERE / "models.json",
-    profile=None,
-    *,
-    sandbox=False,
-):
+def model_config(service, model, private=PRIVATE, specs=HERE / "models.json", profile=None):
     private_dir(private)
     private_dir(private / "llm")
     if not re.fullmatch(r"[A-Za-z0-9_-]+", service):
         raise ValueError("Invalid service identifier")
     settings = fields(private / "llm" / (service + ".env"))
-    key = "sandbox_url" if sandbox and "sandbox_url" in settings else "url"
-    url = urlsplit(settings[key])
+    url = urlsplit(settings["url"])
     if (
         url.scheme != "https"
         or not url.hostname
@@ -108,7 +99,7 @@ def model_config(
         raise ValueError("Model unavailable on requested service")
     matches = [
         (p, m)
-        for name, p in json.loads(specs.read_bytes())["providers"].items()
+        for name,p in json.loads(specs.read_bytes())["providers"].items()
         if profile is None or name == profile
         for m in p["models"]
         if m["id"] == model
