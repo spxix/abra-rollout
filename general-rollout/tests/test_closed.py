@@ -36,83 +36,52 @@ class ClosedBook(unittest.TestCase):
         with self.assertRaises((KeyError, ValueError)):
             mod.verdict('{"verdict":"unknown"}')
 
-    def test_pool_requires_matching_audit_and_separates_reference(self):
-        with tempfile.TemporaryDirectory() as tmp:
+    def test_indexed_pool_binding(self):
+        from core.pool import ENTRY
+        import hashlib
+
+        with tempfile.TemporaryDirectory() as tmp, patch("core.pool.DATA", Path(tmp)):
             root = Path(tmp)
-            audit = root / "abra-experiments/task-13-omni/data/clean.json"
-            audit.parent.mkdir(parents=True)
-            pool = root / "pools/clean/science_open.jsonl"
-            pool.parent.mkdir(parents=True)
-            pool.write_text(
-                json.dumps(
-                    dict(id="one", prompt="q", reference=dict(answer="private-answer"))
-                )
+            blob = root / "processed/records/science_open.bin"
+            blob.parent.mkdir(parents=True)
+            line = json.dumps(
+                dict(id="one", prompt="q", reference=dict(answer="private-answer"))
+            ).encode()
+            blob.write_bytes(line)
+            index = root / "pools/science_open" / (sha(line) + ".idx")
+            index.parent.mkdir(parents=True)
+            raw = ENTRY.pack(
+                0,
+                len(line),
+                hashlib.sha256(line).digest(),
+                hashlib.sha256(b"one").digest(),
             )
-            with (
-                patch.object(_closed, "BASE", root),
-                patch.object(_closed, "TASK", root),
+            index.write_bytes(raw)
+            binding = dict(
+                pool="science_open",
+                count=1,
+                rescan_hits=0,
+                sha256=sha(line),
+                index_sha256=sha(raw),
+            )
+            lock = dict(pool="science_open", pool_index=binding)
+            _, (files, spec, ref) = next(_pool.prepare_pool(None, lock, {"one"}))
+            self.assertEqual(files, {"instruction.md": b"q"})
+            self.assertIn(b"private-answer", ref)
+            for bad in (
+                dict(rescan_hits=1),
+                dict(index_sha256="bad"),
+                dict(pool="other"),
             ):
-                for status, digest, valid in [
-                    ("pending", sha(pool.read_bytes()), False),
-                    ("accepted", "bad", False),
-                    ("accepted", sha(pool.read_bytes()), True),
-                ]:
-                    audit.write_text(
-                        json.dumps(
-                            dict(
-                                science_open=dict(
-                                    status=status,
-                                    sha256=digest,
-                                    document_rescan_hits=0,
-                                    rescan_hits=0,
-                                    choice_filter_hits=0,
-                                )
-                            )
-                        )
-                    )
-                    if not valid:
-                        with self.assertRaises(ValueError):
-                            _closed.clean_pool("science_open")
-                        continue
-                    with self.assertRaises(ValueError):
-                        _closed.clean_pool("science_open", "stale")
-                    self.assertEqual(_closed.clean_pool("science_open"), pool)
-                    aligned = (
-                        root
-                        / "pools/alignment"
-                        / f"science_open-accepted-{digest}.jsonl"
-                    )
-                    aligned.parent.mkdir()
-                    aligned.write_bytes(pool.read_bytes())
-                    with self.assertRaises(ValueError):
-                        list(_pool.prepare_pool(None, dict(pool="science_open")))
-                    rows = _pool.prepare_pool(
-                        None, dict(pool="science_open", accepted_sha256=digest)
-                    )
-                    _, (files, spec, ref) = next(rows)
-                    aligned.write_bytes(b"changed")
-                    with self.assertRaises(ValueError):
+                with self.assertRaises(ValueError):
+                    list(
                         _closed.selected_pool(
-                            "science_open", dict(accepted_sha256=digest)
+                            "science_open", dict(pool_index=binding | bad)
                         )
-                    self.assertEqual(files, {"instruction.md": b"q"})
-                    self.assertEqual(spec["tools"], [])
-                    self.assertIn(b"private-answer", ref)
-                    proof = json.loads(audit.read_text())
-                    for key in (
-                        "choice_filter_hits",
-                        "rescan_hits",
-                        "document_rescan_hits",
-                    ):
-                        with self.subTest(key=key):
-                            record = dict(proof["science_open"], **{key: 1})
-                            audit.write_text(json.dumps({"science_open": record}))
-                            with self.assertRaises(ValueError):
-                                _closed.clean_pool("science_open")
-                    audit.unlink()
-                    audit.with_name("audit.json").write_text(json.dumps(proof))
-                    with self.assertRaises(FileNotFoundError):
-                        _closed.clean_pool("science_open")
+                    )
+            blob.write_bytes(b"drift")
+            with self.assertRaises(ValueError):
+                list(_pool.prepare_pool(None, lock))
 
     def test_code_protocol(self):
         ref = dict(source="taco", tests=dict(inputs=["2"], outputs=["4"]))

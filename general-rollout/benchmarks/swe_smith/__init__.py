@@ -3,7 +3,7 @@
 import json, os, shlex, subprocess
 from pathlib import Path
 from core.files import encoded, sha
-from .._closed import TASK, clean_pool
+from .._closed import LOCAL, TASK, clean_pool
 
 allow_internet = False
 backend = "dind"
@@ -17,48 +17,47 @@ def image(lock, cid):
 
 def prepare(src, lock, wanted=None):
     pool = clean_pool("swe_smith", lock["pool_sha256"])
-    with pool.open() as stream:
-        for line in stream:
-            row = json.loads(line)
-            cid = row["id"]
-            case = lock["cases"].get(sha(cid.encode()))
-            if not case or wanted is not None and cid not in wanted:
-                continue
-            path = (
-                TASK / "runtime/profiles" / (sha(row["image_name"].encode()) + ".json")
+    for line in pool:
+        row = json.loads(line)
+        cid = row["id"]
+        case = lock["cases"].get(sha(cid.encode()))
+        if not case or wanted is not None and cid not in wanted:
+            continue
+        path = (
+            TASK / "runtime/profiles" / (sha(row["image_name"].encode()) + ".json")
+        )
+        raw = path.read_bytes()
+        if sha(raw) != case["profile_sha256"]:
+            raise ValueError("profile changed")
+        ref = json.loads(raw)
+        inst = ref["instance"]
+        if (
+            cid != inst["instance_id"]
+            or row["prompt"] != inst["problem_statement"]
+            or any(
+                row["reference"][k] != inst[k]
+                for k in ("patch", "FAIL_TO_PASS", "PASS_TO_PASS")
             )
-            raw = path.read_bytes()
-            if sha(raw) != case["profile_sha256"]:
-                raise ValueError("profile changed")
-            ref = json.loads(raw)
-            inst = ref["instance"]
-            if (
-                cid != inst["instance_id"]
-                or row["prompt"] != inst["problem_statement"]
-                or any(
-                    row["reference"][k] != inst[k]
-                    for k in ("patch", "FAIL_TO_PASS", "PASS_TO_PASS")
-                )
-            ):
-                raise ValueError("case changed")
-            fault = path.with_suffix(".patch").read_bytes()
-            if not fault or sha(fault) != case["initial_sha256"]:
-                raise ValueError("initialization changed")
-            yield (
-                cid,
-                (
-                    {"instruction.md": row["prompt"].encode(), "initial.patch": fault},
-                    dict(
-                        cwd="/testbed",
-                        artifact_mode="git_patch",
-                        patch_source="worktree",
-                        max_steps=500,
-                        timeout_sec=3600,
-                        pre_solve=dict(file="initial.patch", sha256=sha(fault)),
-                    ),
-                    raw,
+        ):
+            raise ValueError("case changed")
+        fault = path.with_suffix(".patch").read_bytes()
+        if not fault or sha(fault) != case["initial_sha256"]:
+            raise ValueError("initialization changed")
+        yield (
+            cid,
+            (
+                {"instruction.md": row["prompt"].encode(), "initial.patch": fault},
+                dict(
+                    cwd="/testbed",
+                    artifact_mode="git_patch",
+                    patch_source="worktree",
+                    max_steps=500,
+                    timeout_sec=3600,
+                    pre_solve=dict(file="initial.patch", sha256=sha(fault)),
                 ),
-            )
+                raw,
+            ),
+        )
 
 
 def replay(ref, patch, *, control=None):
@@ -140,13 +139,13 @@ def verified_with_reference(raw, files, issues, ref):
     if status != "tested" or "test.log" in issues:
         raise ValueError("missing official test result")
     result = subprocess.run(
-        [TASK / "runtime/env/bin/python", "-B", Path(__file__).with_name("score.py")],
+        [LOCAL / "runtime/env/bin/python", "-B", Path(__file__).with_name("score.py")],
         input=encoded([ref["instance"], raw["test.log"].decode(errors="replace")]),
         capture_output=True,
         timeout=180,
         env=dict(
             os.environ,
-            PYTHONPATH=str(TASK / "upstream/SWE-smith"),
+            PYTHONPATH=str(LOCAL / "upstream/SWE-smith"),
             TMPDIR=str(TASK / "runtime"),
         ),
     )

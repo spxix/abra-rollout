@@ -5,7 +5,7 @@ from pathlib import Path
 from core.files import read
 
 
-def adapter(name):
+def adapter(name, binding=None):
     if not name.isidentifier() or name.startswith("_") or not name.isascii():
         raise ValueError("invalid benchmark name")
     directory = Path(__file__).parent / name
@@ -17,4 +17,15 @@ def adapter(name):
     backend = getattr(mod, "backend", "local")
     if backend not in ("local", "dind"):
         raise ValueError("invalid default backend")
-    return mod, read(path), backend
+    lock = read(path)
+    if binding is not None:
+        if not binding.keys() <= {"pool_index", "cases", "source_sha256"}:
+            raise ValueError("unknown binding")
+        from core.files import sha
+
+        if sha(path.read_bytes()) != binding["source_sha256"]:
+            raise ValueError("adapter source drift")
+        if "cases" in binding and ("cases" in lock or not hasattr(mod, "image")):
+            raise ValueError("unexpected image override")
+        lock = {**lock, **binding}
+    return mod, lock, backend

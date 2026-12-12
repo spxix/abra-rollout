@@ -127,20 +127,22 @@ def manifest(root, base, *, historical=False):
     if any(frozen[k] != v for k, v in protocol(root).items()):
         raise RolloutError("protocol_drift", "manifest", field="schedule")
     if historical:
-        import zipfile
+        import subprocess
 
-        versions = read(root / "runtime.json")
-        path = root.parent / versions["snapshot"]
-        if (
-            path.resolve() != path
-            or not path.is_relative_to(root.parent)
-            or sha(path.read_bytes()) != versions["sha256"]
-            or versions["manifest"] != read(root / "manifest.sha256")
-        ):
-            raise ValueError("historical snapshot drift")
-        with zipfile.ZipFile(path) as z:
-            if any(sha(z.read(k)) != v for k, v in m["versions"].items()):
-                raise ValueError("historical runtime drift")
+        source = read(root.parent / "sources.json")["batches"][root.name]
+        if source["manifest"] != read(root / "manifest.sha256"):
+            raise ValueError("historical manifest drift")
+        commit = source["commit"]
+        if not re.fullmatch("[a-f0-9]{40}", commit):
+            raise ValueError("invalid historical commit")
+        for path, expected in m["versions"].items():
+            raw = subprocess.check_output(
+                ["git", "show", f"{commit}:{base.name}/{path}"],
+                cwd=base,
+                stderr=subprocess.DEVNULL,
+            )
+            if sha(raw) != expected:
+                raise ValueError("historical source drift")
     elif snapshot(base, [base / p for p in m["versions"]]) != m["versions"]:
         raise ValueError("runtime changed")
     rows = {}

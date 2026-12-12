@@ -1,7 +1,7 @@
 import json, subprocess, os
 from pathlib import Path
 from core.files import encoded, sha
-from .._closed import TASK, selected_pool
+from .._closed import LOCAL, TASK, selected_pool
 
 allow_internet = False
 backend = "dind"
@@ -79,12 +79,11 @@ def material(row):
 
 
 def prepare(src, lock, wanted=None):
-    path = selected_pool("workplace", lock)
-    with path.open() as f:
-        for line in f:
-            row = json.loads(line)
-            if wanted is None or row["id"] in wanted:
-                yield row["id"], material(row)
+    stream = selected_pool("workplace", lock, wanted)
+    for line in stream:
+        row = json.loads(line)
+        if wanted is None or row["id"] in wanted:
+            yield row["id"], material(row)
 
 
 def grade(ref, a, files, *, src, lock):
@@ -99,8 +98,8 @@ def grade(ref, a, files, *, src, lock):
             score=value, label="correct" if value else "incorrect", origin="session"
         )
     p = subprocess.run(
-        [TASK / "workplace-env/bin/python", "-B", Path(__file__).with_name("score.py")],
-        env=dict(os.environ, PYTHONPATH=str(TASK / "upstream/Gym")),
+        [LOCAL / "workplace-env/bin/python", "-B", Path(__file__).with_name("score.py")],
+        env=dict(os.environ, PYTHONPATH=str(LOCAL / "upstream/Gym")),
         input=encoded([ref, evidence]),
         capture_output=True,
         timeout=120,

@@ -7,8 +7,9 @@ from core.files import encoded, read, sha, write
 from core.ledger import Sample
 
 BASE = Path(__file__).resolve().parents[1]
-PRIVATE = BASE.parent / ".private" / "general-rollout"
-SOURCES = PRIVATE / "sources"
+PRIVATE = BASE.parent / ".data/processed/general-rollout"
+SOURCES = BASE.parent / ".data/raw/general-rollout"
+ENVS = BASE.parent / ".local/general-rollout"
 
 
 def dependencies(order, backends=None):
@@ -32,6 +33,38 @@ def dependencies(order, backends=None):
             yield b / dep
 
 
+def validate_material(files, spec, backend):
+    hidden = spec.get("post_verify", {}).get("files", {})
+    mounts = spec.get("guest", {}).get("mounts", {})
+    if len(files) > 10 or hidden.keys() & mounts.keys():
+        raise ValueError("input isolation")
+    if "reference.json" in files and not (
+        "reference.json" in hidden and backend == "dind"
+    ):
+        raise ValueError("exposed reference")
+    for key, desc in hidden.items():
+        if sha(files[key]) != desc["sha256"]:
+            raise ValueError("hidden verification digest")
+    for image in spec.get("images", []):
+        if sha(files[image["filename"]]) != image["sha256"]:
+            raise ValueError("image digest")
+    if (
+        "system_prompt_sha256" in spec
+        and sha(files["system_prompt.md"]) != spec["system_prompt_sha256"]
+    ):
+        raise ValueError("system prompt digest")
+    if sha(files["instruction.md"]) != spec["prompt_sha256"]:
+        raise ValueError("prompt digest")
+    if backend == "local" and (
+        spec.get("tools") or spec.get("guest") or spec.get("enable_subagent")
+    ):
+        raise ValueError("local tool isolation")
+    if backend == "dind" and (
+        type(spec.get("allow_internet")) is not bool or "@sha256:" not in spec["image"]
+    ):
+        raise ValueError("guest binding")
+
+
 def prepare_one(
     name,
     folder,
@@ -40,6 +73,7 @@ def prepare_one(
     limits=None,
     registry=None,
     solve_timeout_sec=None,
+    binding=None,
 ):
     if registry is None:
         registry = "acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com"
@@ -53,7 +87,7 @@ def prepare_one(
         type(v) is int and v > 0 for v in limits.values()
     ):
         raise ValueError("invalid guest limits")
-    mod, lock, default = adapter(name)
+    mod, lock, default = adapter(name, binding)
     if backend not in (("local",) if default == "local" else ("dind", "fc")):
         raise ValueError("incompatible backend")
     cases = {}
@@ -86,6 +120,7 @@ def prepare_one(
         if solve_timeout_sec is not None:
             spec["timeout_sec"] = solve_timeout_sec
         files["task_spec.json"] = encoded(spec)
+        validate_material(files, spec, backend)
         dest = folder / name / cid
         for k, data in files.items():
             path = dest / "inputs" / k
@@ -129,10 +164,11 @@ def prepare(root):
             config.get("limits_by_dataset", {}).get(name, config.get("limits")),
             config.get("cloud", {}).get("registry"),
             config.get("solve_timeout_sec"),
+            schedule.get("bindings", {}).get(name),
         ]
         if getattr(mod, "interpreter", None):
             proc = subprocess.run(
-                [PRIVATE / mod.interpreter, "-B", "-m", "core.prepare"],
+                [ENVS / mod.interpreter, "-B", "-m", "core.prepare"],
                 cwd=BASE,
                 input=encoded(args),
                 capture_output=True,

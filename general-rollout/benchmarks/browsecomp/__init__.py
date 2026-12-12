@@ -3,7 +3,7 @@
 import ast, json, re
 from pathlib import Path
 from functools import lru_cache
-from .._closed import TASK, clean_answer, digest
+from .._closed import LOCAL, TASK, clean_answer, digest
 from core.files import encoded, read, sha
 
 allow_internet = False
@@ -17,7 +17,7 @@ def official():
     lock = read(Path(__file__).with_name("source.json"))
     env = {"re": re}
     for path, pins in lock["code"].items():
-        p = TASK / "upstream/BrowseComp-Plus" / path
+        p = LOCAL / "upstream/BrowseComp-Plus" / path
         if digest(p) != pins["sha256"]:
             raise ValueError("official source drift")
         tree = ast.parse(p.read_text())

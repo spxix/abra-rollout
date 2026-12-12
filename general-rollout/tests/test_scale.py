@@ -405,7 +405,7 @@ class Scale(unittest.TestCase):
         path = folder / "service.env"
         base = b"url=https://public.invalid/api/\ntoken=fixture\n"
         specs = self.root / "models.json"
-        freeze(specs, dict(providers=dict(p=dict(models=[dict(id="m")]))))
+        freeze(specs, dict(providers=dict(service=dict(models=[dict(id="m")]))))
 
         def provider(**kwargs):
             return model_config("service", "m", self.root, specs, **kwargs)[
@@ -450,12 +450,20 @@ class Scale(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             model_config("service", "same", private, specs)
-        self.assertEqual(
-            model_config("service", "same", private, specs, "b")["providers"][
-                "service"
-            ]["models"][0]["maxTokens"],
-            2,
-        )
+        with self.assertRaises(ValueError):
+            model_config("service", "same", private, specs, "b")
+        for name, n, route in [("a", 1, "v1"), ("b", 2, "v2")]:
+            url = f"https://{name}.invalid/api/{route}"
+            write(
+                private / "llm" / (name + ".env"),
+                f"url={url}\ntoken=fixture\n".encode(),
+            )
+            provider = model_config(name, "same", private, specs)["providers"][name]
+            self.assertEqual(
+                (provider["baseUrl"], provider["models"][0]["maxTokens"]), (url, n)
+            )
+            with self.assertRaises(ValueError):
+                model_config(name, "absent", private, specs)
 
 
 class RemoteSource(unittest.TestCase):

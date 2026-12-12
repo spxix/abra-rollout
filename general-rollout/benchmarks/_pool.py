@@ -1,15 +1,13 @@
 import base64, json
 from core.files import sha
-from ._closed import TASK, selected_pool, image
+from ._closed import raw_path, selected_pool, image
 from .material import local
 
 
 def original_image(row):
     import pyarrow.parquet as pq
 
-    path = (TASK / row["image_path"]).resolve()
-    if not path.is_relative_to(TASK):
-        raise ValueError("invalid image path")
+    path = raw_path(row["image_path"])
     i = row["image_row"]
     if i < 0:
         raise ValueError("invalid image offset")
@@ -37,44 +35,39 @@ def original_image(row):
 
 def prepare_pool(src, lock, wanted=None):
     name = lock["pool"]
-    path = selected_pool(name, lock)
-    with path.open() as f:
-        for line in f:
-            row = json.loads(line)
-            cid = str(row["id"])
-            if wanted is not None and cid not in wanted:
-                continue
-            prompt = row["prompt"]
-            ref = dict(row["reference"])
-            if name == "nemotron_if":
-                ref["prompt"] = prompt
-            pic = None
-            if name in ("finevision", "science_open"):
-                ref["question"] = prompt
-                if not ref["answer"].strip():
-                    raise ValueError("missing reference")
-            if name == "finevision":
-                pic = original_image(row)
-                ref["image_url"] = (
-                    "data:" + pic[0] + ";base64," + base64.b64encode(pic[1]).decode()
-                )
-            if name == "deepmath":
-                prompt += "\n\nPut your final answer in \\boxed{}."
-            if name == "deepcoder":
-                fn = ref.get("fn_name")
-                if fn:
-                    if not fn.isidentifier():
-                        raise ValueError("invalid function entry point")
-                    prompt += f"\n\nImplement {fn} as a top-level function or a method of Solution."
-                else:
-                    prompt += (
-                        "\n\nRead from standard input and write to standard output."
-                    )
-                prompt += "\n\nReturn the complete Python 3 solution in one fenced python code block."
-            system = row.get("system_prompt", row.get("system"))
-            yield (
-                cid,
-                local(
-                    cid, prompt.encode(), ref, system.encode() if system else None, pic
-                ),
+    stream = selected_pool(name, lock, wanted)
+    for line in stream:
+        row = json.loads(line)
+        cid = str(row["id"])
+        if wanted is not None and cid not in wanted:
+            continue
+        prompt = row["prompt"]
+        ref = dict(row["reference"])
+        if name == "nemotron_if":
+            ref["prompt"] = prompt
+        pic = None
+        if name in ("finevision", "science_open"):
+            ref["question"] = prompt
+            if not ref["answer"].strip():
+                raise ValueError("missing reference")
+        if name == "finevision":
+            pic = original_image(row)
+            ref["image_url"] = (
+                "data:" + pic[0] + ";base64," + base64.b64encode(pic[1]).decode()
             )
+        if name == "deepmath":
+            prompt += "\n\nPut your final answer in \\boxed{}."
+        if name == "deepcoder":
+            fn = ref.get("fn_name")
+            if fn:
+                if not fn.isidentifier():
+                    raise ValueError("invalid function entry point")
+                prompt += f"\n\nImplement {fn} as a top-level function or a method of Solution."
+            else:
+                prompt += "\n\nRead from standard input and write to standard output."
+            prompt += "\n\nReturn the complete Python 3 solution in one fenced python code block."
+        system = row.get("system_prompt", row.get("system"))
+        yield (
+            cid,
+            local(cid, prompt.encode(), ref, system.encode() if system else None, pic),
+        )

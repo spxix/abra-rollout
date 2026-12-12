@@ -1,13 +1,8 @@
 """Freeze Task-13 sampling manifests. Run with the private data venv. Never print samples."""
 
-import argparse
-
 import csv
 import json
-import os
-import subprocess
 import sys
-import tempfile
 import tomllib
 import traceback
 from collections import Counter, defaultdict
@@ -19,7 +14,7 @@ sys.path.insert(0, str(G))
 from benchmarks import adapter
 from benchmarks._closed import TASK, digest, source
 from core.files import encoded, freeze, read, sha
-from core.prepare import PRIVATE, SOURCES, prepare_one
+from core.prepare import SOURCES
 
 SEED = 20261211
 PUBLIC = {
@@ -220,31 +215,27 @@ def training(b, r):
 
 def pools(b, active):
     entry = active["pools"][b]
-    lock = adapter(b)[1]
-    need(
-        lock["accepted_sha256"] == entry["sha256"]
-        and lock["pool_version"] == "round3"
-        and entry["rescan_hits"] == 0
-    )
-    p = TASK / "pools/round3" / f"{b}-accepted-{entry['sha256']}.jsonl"
+    from core.pool import records
+
+    view = read(D / "data/indices.json")[b]
+    need(view["sha256"] == entry["sha256"] and entry["rescan_hits"] == 0)
     import hashlib
 
     h = hashlib.sha256()
     result = defaultdict(list)
     counts = Counter()
     seen = set()
-    with p.open("rb") as f:
-        for line in f:
-            h.update(line)
-            r = json.loads(line)
-            s = r["split"]
-            counts[s] += 1
-            item = s if b == "vqa" else "dr_tulu2_" + s if b == "dr_tulu2" else b
-            row = training(b, r)
-            need(item in TRAIN and row["id"] not in seen)
-            seen.add(row["id"])
-            row["material_sha256"] = sha(line)
-            result[item].append(row)
+    for line in records(b, view):
+        h.update(line)
+        r = json.loads(line)
+        s = r["split"]
+        counts[s] += 1
+        item = s if b == "vqa" else "dr_tulu2_" + s if b == "dr_tulu2" else b
+        row = training(b, r)
+        need(item in TRAIN and row["id"] not in seen)
+        seen.add(row["id"])
+        row["material_sha256"] = sha(line)
+        result[item].append(row)
     need(
         counts == entry["coverage"]
         and len(seen) == entry["accepted"]
@@ -354,34 +345,45 @@ def coverage(rows):
     return out
 
 
-
 def choose(item, rows, history, spec):
     b = dataset(item)
     seed = spec["seed"]
     need(len({r["id"] for r in rows}) == len(rows))
     stratify(item, rows, seed)
     for r in rows:
-        r.update(item=item, dataset=b, historical=(b,r["id"]) in history)
+        r.update(item=item, dataset=b, historical=(b, r["id"]) in history)
     target = min(spec["size"], len(rows))
     chosen = []
     for historical in (False, True):
         available = [r for r in rows if r["historical"] == historical]
-        n = min(target-len(chosen),len(available))
+        n = min(target - len(chosen), len(available))
         if not n:
             continue
-        groups = group(available,"group")
+        groups = group(available, "group")
         explicit = EXPLICIT.get(item) if n == 50 else None
         if explicit and explicit.keys() != groups.keys():
             explicit = None
-        main = quotas({k:len(v) for k,v in groups.items()},n,{},lambda k:rank(item,k,seed=seed),explicit,item in EQUAL)
-        for g,part in groups.items():
-            subs = group(part,"sub")
-            split = quotas({k:len(v) for k,v in subs.items()},main[g],{},lambda k:rank(item,g+"/"+k,seed=seed))
-            for k,v in subs.items():
-                chosen.extend(sorted(v,key=lambda r:r["order"])[:split[k]])
+        main = quotas(
+            {k: len(v) for k, v in groups.items()},
+            n,
+            {},
+            lambda k: rank(item, k, seed=seed),
+            explicit,
+            item in EQUAL,
+        )
+        for g, part in groups.items():
+            subs = group(part, "sub")
+            split = quotas(
+                {k: len(v) for k, v in subs.items()},
+                main[g],
+                {},
+                lambda k: rank(item, g + "/" + k, seed=seed),
+            )
+            for k, v in subs.items():
+                chosen.extend(sorted(v, key=lambda r: r["order"])[: split[k]])
     need(len(chosen) == target)
-    chosen.sort(key=lambda r:r["order"])
-    for i,r in enumerate(chosen,1):
+    chosen.sort(key=lambda r: r["order"])
+    for i, r in enumerate(chosen, 1):
         r["position"] = i
     return chosen
 
@@ -397,75 +399,125 @@ def history():
     return seen
 
 
-
 def build(cfg):
     black = read(D / "data/blacklist.json")
     active = read(D / "data/active.json")
-    need(active["blacklist_sha256"] == digest(D / "data/blacklist.json") and black["terminal"]["count"] == 89)
-    for b,x in black.items():
-        checked(TASK / "data/blacklist" / (b+".jsonl"),x["sha256"])
+    need(
+        active["blacklist_sha256"] == digest(D / "data/blacklist.json")
+        and black["terminal"]["count"] == 89
+    )
+    for b, x in black.items():
+        checked(TASK / "data/blacklist" / (b + ".jsonl"), x["sha256"])
     seen = history()
-    hashes = dict(active=digest(D/"data/active.json"),blacklist=active["blacklist_sha256"])
+    hashes = dict(
+        active=digest(D / "data/active.json"), blacklist=active["blacklist_sha256"]
+    )
     for prior in cfg["history"]:
-        summary=read(D/"data"/(prior+".json"))
-        path=HOME/prior/"manifest.json"
+        summary = read(D / "data" / (prior + ".json"))
+        path = HOME / prior / "manifest.json"
         if not path.exists():
-            path=TASK/prior/"manifest.json"
-        h=summary["manifest_sha256"]
-        old=read(checked(path,h))
-        hashes[prior]=h
-        for k in ("active","blacklist"):
-            need(old["sources"][k]==hashes[k])
-        if prior==cfg["history"][-1]:
-            need(hashobj(sorted(seen))==old["sources"]["history"],"history drift")
-        actual={(r["dataset"],r["id"]) for r in old["rows"]}
-        if prior==cfg["history"][-1]:
-            idx=read(D/"checks"/cfg["name"]/"historical.json")
-            actual={(r["dataset"],r["id"]) for r,v in zip(old["rows"],idx,strict=True) if v["state"]!="undispatched"}
+            path = TASK / prior / "manifest.json"
+        h = summary["manifest_sha256"]
+        old = read(checked(path, h))
+        hashes[prior] = h
+        for k in ("active", "blacklist"):
+            need(old["sources"][k] == hashes[k])
+        if prior == cfg["history"][-1]:
+            need(hashobj(sorted(seen)) == old["sources"]["history"], "history drift")
+        actual = {(r["dataset"], r["id"]) for r in old["rows"]}
+        if prior == cfg["history"][-1]:
+            idx = read(D / "checks" / cfg["name"] / "historical.json")
+            actual = {
+                (r["dataset"], r["id"])
+                for r, v in zip(old["rows"], idx, strict=True)
+                if v["state"] != "undispatched"
+            }
         seen.update(actual)
-    hashes["history"]=hashobj(sorted(seen))
-    parts={}
-    counts={}
-    for b in dict.fromkeys(map(dataset,[*PUBLIC,*TRAIN])):
-        _,lock,_=adapter(b)
-        hashes[b]=hashobj({k:v for k,v in lock.items() if k!="cases" or b not in ("swe_rebench","tmax")})
-        need(hashes[b]==old["sources"][b], "dataset source drift")
+    hashes["history"] = hashobj(sorted(seen))
+    parts = {}
+    counts = {}
+    for b in dict.fromkeys(map(dataset, [*PUBLIC, *TRAIN])):
+        _, lock, _ = adapter(b)
+        if b in active["pools"]:
+            lock = dict(
+                lock,
+                accepted_sha256=active["pools"][b]["sha256"],
+                pool_version="round3",
+            )
+        hashes[b] = hashobj(
+            {
+                k: v
+                for k, v in lock.items()
+                if k != "cases" or b not in ("swe_rebench", "tmax")
+            }
+        )
+        need(hashes[b] == old["sources"][b], "dataset source drift")
         if b in PUBLIC:
-            pop=list(public(b,lock,black))
-            need(len(pop)==PUBLIC[b])
+            pop = list(public(b, lock, black))
+            need(len(pop) == PUBLIC[b])
             for r in pop:
-                r["material_sha256"]=hashobj([hashes[b],black[b],r["id"]])
-            batches={b:pop}
+                r["material_sha256"] = hashobj([hashes[b], black[b], r["id"]])
+            batches = {b: pop}
         else:
-            batches=pools(b,active)
-        for item,rows in batches.items():
-            counts[item]=len(rows)
-            parts[item]=choose(item,rows,seen,cfg["deepseek"])
-        print(b,sum(len(parts[i]) for i in batches),flush=True)
-        del rows,batches
-    need(sum(counts[k] for k in TRAIN)==active["accepted"]==521957)
-    order=[*PUBLIC,*TRAIN]
-    pair={}
+            batches = pools(b, active)
+        for item, rows in batches.items():
+            counts[item] = len(rows)
+            parts[item] = choose(item, rows, seen, cfg["deepseek"])
+        print(b, sum(len(parts[i]) for i in batches), flush=True)
+        del rows, batches
+    need(sum(counts[k] for k in TRAIN) == active["accepted"] == 521957)
+    order = [*PUBLIC, *TRAIN]
+    pair = {}
     for item in order:
-        sub=sorted(parts[item],key=lambda r:rank(item,"paired",r["id"],seed=cfg["gemini"]["seed"]))
-        pair[item]=[dict(r,position=i) for i,r in enumerate(sub[:cfg["gemini"]["size"]],1)]
-    for model,unit in [("deepseek",parts),("gemini",pair)]:
-        rows=[r for k in order for r in unit[k]]
-        need(len(rows)==len({(r["dataset"],r["id"]) for r in rows}))
-        seed=cfg[model]["seed"]
-        manifest=dict(seed=seed,sources=hashes,rows=rows)
-        public_summary=dict(seed=seed,manifest_sha256=sha(encoded(manifest)),sources=hashes,selected=len(rows),
+        sub = sorted(
+            parts[item],
+            key=lambda r: rank(item, "paired", r["id"], seed=cfg["gemini"]["seed"]),
+        )
+        pair[item] = [
+            dict(r, position=i) for i, r in enumerate(sub[: cfg["gemini"]["size"]], 1)
+        ]
+    for model, unit in [("deepseek", parts), ("gemini", pair)]:
+        rows = [r for k in order for r in unit[k]]
+        need(len(rows) == len({(r["dataset"], r["id"]) for r in rows}))
+        seed = cfg[model]["seed"]
+        manifest = dict(seed=seed, sources=hashes, rows=rows)
+        public_summary = dict(
+            seed=seed,
+            manifest_sha256=sha(encoded(manifest)),
+            sources=hashes,
+            selected=len(rows),
             historical=sum(r["historical"] for r in rows),
-            items={k:dict(population=counts[k],selected=len(unit[k]),historical=sum(r["historical"] for r in unit[k]),
-                          order_sha256=hashobj([r["id"] for r in unit[k]]),strata=len(set(r["stratum"] for r in unit[k]))) for k in order})
-        freeze(HOME/cfg["name"]/model/"manifest.json",manifest)
-        freeze(D/"data"/(cfg["name"]+"-"+model+".json"),public_summary)
-        print(model,len(rows),public_summary["historical"],public_summary["manifest_sha256"],flush=True)
+            items={
+                k: dict(
+                    population=counts[k],
+                    selected=len(unit[k]),
+                    historical=sum(r["historical"] for r in unit[k]),
+                    order_sha256=hashobj([r["id"] for r in unit[k]]),
+                    strata=len(set(r["stratum"] for r in unit[k])),
+                )
+                for k in order
+            },
+        )
+        freeze(HOME / cfg["name"] / model / "manifest.json", manifest)
+        freeze(D / "data" / (cfg["name"] + "-" + model + ".json"), public_summary)
+        print(
+            model,
+            len(rows),
+            public_summary["historical"],
+            public_summary["manifest_sha256"],
+            flush=True,
+        )
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     try:
         build(read(Path(sys.argv[1])))
     except Exception as e:
-        print(type(e).__name__,[(Path(f.filename).name,f.lineno) for f in traceback.extract_tb(e.__traceback__)])
+        print(
+            type(e).__name__,
+            [
+                (Path(f.filename).name, f.lineno)
+                for f in traceback.extract_tb(e.__traceback__)
+            ],
+        )
         sys.exit(1)

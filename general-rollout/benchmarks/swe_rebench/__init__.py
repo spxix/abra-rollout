@@ -1,7 +1,7 @@
 """Use the pinned publisher renderer and the report produced by its grader."""
 
 import importlib.util, json, re, tomllib
-from .._closed import TASK, digest
+from .._closed import LOCAL, raw_path, digest
 from .._harbor import image, material, output, selected
 from core.errors import InconclusiveVerifier
 
@@ -10,7 +10,7 @@ dependencies = ("_closed.py", "_harbor.py")
 
 
 def publisher(lock):
-    root = TASK / "upstream/SWE-rebench-V2/lib/harbor_tasks"
+    root = LOCAL / "upstream/SWE-rebench-V2/lib/harbor_tasks"
     for name, h in lock["code"].items():
         if digest(root / name) != h:
             raise ValueError("renderer mismatch")
@@ -25,7 +25,7 @@ def publisher(lock):
 def source(row, lock):
     import pyarrow.parquet as pq
 
-    path = TASK / row["source"]
+    path = raw_path(row["source"])
     if digest(path) != lock["shards"][path.name]:
         raise ValueError("source mismatch")
     i = row["row"]

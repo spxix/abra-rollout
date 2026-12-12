@@ -75,7 +75,7 @@ def prepare(src, lock, wanted=None):
         from collections import Counter
 
         raw = (
-            base.parents[2] / ".private/task-13-omni/data/samples/automation.json"
+            base.parents[2] / ".data/processed/omni/data/samples/automation.json"
         ).read_bytes()
         if (
             sha(raw)

@@ -5,12 +5,14 @@ from benchmarks import adapter
 from .archive import material, packet, inputs as input_folder
 from .files import declared, encoded, freeze, read, sha, write
 from .ledger import record_score
-from .prepare import BASE, PRIVATE, SOURCES
+from .prepare import BASE, ENVS, SOURCES
 from .quota import Quota
 
 
 def quota(config):
-    return Quota(PRIVATE.parent / "evaluation-quota", config["quota"], provider(config))
+    return Quota(
+        BASE.parent / ".private/evaluation-quota", config["quota"], provider(config)
+    )
 
 
 def original(root, s, proof, kind):
@@ -27,10 +29,7 @@ def original(root, s, proof, kind):
     return archived, files
 
 
-TASK13_ROUND5 = "task13-round5"
-
-
-def round5_incomplete(a):
+def incomplete_reason(a):
     # The outer harness freezes the last model stop before adding any step-limit
     # error message. The requested output budget is independent of termination.
     r = a["receipt"]
@@ -40,6 +39,12 @@ def round5_incomplete(a):
         (r["stop_reason"], final_assistant, finishes[-1] if finishes else None)
     ):
         return "length"
+    if r.get("budget_exhausted") and r["stop_reason"] not in ("stop", "end_turn"):
+        require(
+            r["stop_reason"] in ("toolUse", "tool_use", "aborted", "cancelled", "error")
+        )
+        require(not a.get("ready_conflict"))
+        return "timeout"
     # The three capped adapters submit by final message. Their automatic state
     # exports and ordinary tool requests never stand in for that submission.
     if r.get("step_limit_reached") and r["stop_reason"] in ("toolUse", "tool_use"):
@@ -49,15 +54,15 @@ def round5_incomplete(a):
     return None
 
 
-def stop(a, *, protocol=None):
+def stop(a, *, require_complete=False):
     finishes = [v.get("finish_reason") for k, v in a["wire"] if k == "abra.response"]
     complete = ("stop", "end_turn", "length", "max_tokens")
     r = a["receipt"]
-    require(protocol in (None, TASK13_ROUND5))
+    require(type(require_complete) is bool)
     if a["answer"].strip():
         require(not a.get("ready_conflict"))
-    if protocol == TASK13_ROUND5:
-        reason = round5_incomplete(a)
+    if require_complete:
+        reason = incomplete_reason(a)
         if reason:
             return reason
     if finishes and finishes[-1] == "content_filter":
@@ -89,14 +94,12 @@ def stop(a, *, protocol=None):
     return None
 
 
-def round5_metric(dataset, subset, result):
-    if dataset == "ifevalg" or (
-        dataset == "vqa" and subset in ("docvqa", "infographicvqa", "textvqa")
-    ):
-        value = result["score"]
-        require(type(value) in (int, float) and 0 <= value <= 1)
-        return dict(result, raw_score=value, score=int(value == 1))
-    return result
+def metric(result, unit, binary_full_credit):
+    if unit not in binary_full_credit:
+        return result
+    value = result["score"]
+    require(type(value) in (int, float) and 0 <= value <= 1)
+    return dict(result, raw_score=value, score=int(value == 1))
 
 
 def verification(root, s, meta, mod, ref, a, files):
@@ -159,7 +162,7 @@ def verification(root, s, meta, mod, ref, a, files):
     return mod.verified(raw, files, issues)
 
 
-def evaluate(root, s, meta, *, verify, replay_judge=None, protocol=None):
+def evaluate(root, s, meta, *, verify, replay_judge=None, scoring=None):
     proof = read(root / s.path / "answer.json")["artifacts"]
     a, files = original(root, s, proof, "answer")
     raw = (material(root, s) / "reference.json").read_bytes()
@@ -168,10 +171,11 @@ def evaluate(root, s, meta, *, verify, replay_judge=None, protocol=None):
     mod, lock, _ = adapter(s.dataset)
     if s.dataset == "dr_tulu2" and not mod.enabled(ref.get("split")):
         raise ValueError("inactive DR subset")
-    if protocol is None:
-        protocol = read(root / "config.json").get("score_protocol")
-    reason = stop(a, protocol=protocol)
-    incomplete = protocol == TASK13_ROUND5 and reason in ("length", "step_limit")
+    if scoring is None:
+        scoring = read(root / "config.json").get("scoring", {})
+    strict = scoring.get("require_complete", False)
+    reason = stop(a, require_complete=strict)
+    incomplete = strict and reason in ("length", "step_limit", "timeout")
     if not reason and hasattr(mod, "clean_answer"):
         a = dict(a, answer=mod.clean_answer(a["answer"]))
         if not a["answer"].strip():
@@ -184,7 +188,7 @@ def evaluate(root, s, meta, *, verify, replay_judge=None, protocol=None):
         result = verify(root, s, meta, mod, ref, a, files)
     elif getattr(mod, "interpreter", None):
         proc = subprocess.run(
-            [PRIVATE / mod.interpreter, "-B", "-m", "core.grade"],
+            [ENVS / mod.interpreter, "-B", "-m", "core.grade"],
             cwd=BASE,
             input=encoded(
                 [
@@ -224,9 +228,9 @@ def evaluate(root, s, meta, *, verify, replay_judge=None, protocol=None):
         )
     if incomplete:
         return dict(result, incomplete=reason, training_eligible=False)
-    if protocol == TASK13_ROUND5 and result is not None:
-        subset = ref["kind"] if s.dataset == "vqa" else None
-        return round5_metric(s.dataset, subset, result)
+    if result is not None:
+        unit = ref["kind"] if s.dataset == "vqa" else s.dataset
+        return metric(result, unit, scoring.get("binary_full_credit", []))
     return result
 
 

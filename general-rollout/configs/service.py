@@ -100,22 +100,20 @@ def model_config(
     ):
         raise ValueError("Expected HTTPS service root without credentials")
     path = url.path.rstrip("/")
-    if not path.endswith("/v1"):
+    if not path.endswith(("/v1", "/v2")):
         path += "/v1"
     if "models" in settings and model not in {
         s.strip() for s in settings["models"].split(",")
     }:
         raise ValueError("Model unavailable on requested service")
-    matches = [
-        (p, m)
-        for name, p in json.loads(specs.read_bytes())["providers"].items()
-        if profile is None or name == profile
-        for m in p["models"]
-        if m["id"] == model
-    ]
+    providers = json.loads(specs.read_bytes())["providers"]
+    if service not in providers or profile not in (None, service):
+        raise ValueError("Missing matching service specification")
+    provider = providers[service]
+    matches = [m for m in provider["models"] if m["id"] == model]
     if len(matches) != 1:
-        raise ValueError("Expected a single public model specification")
-    provider, entry = matches[0]
+        raise ValueError("Expected one matching model on the requested service")
+    entry = matches[0]
     config = {
         **copy.deepcopy(provider),
         "baseUrl": urlunsplit((url.scheme, url.netloc, path, "", "")),

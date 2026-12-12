@@ -61,19 +61,18 @@ def material(cid, expected, case):
 
 def prepare(src, lock, wanted=None):
     pool = clean_pool("ultraterminal", lock["pool_sha256"])
-    with pool.open() as stream:
-        for line in stream:
-            row = json.loads(line)
-            cid = row["id"]
-            case = lock["cases"].get(sha(cid.encode()))
-            if not case or wanted is not None and cid not in wanted:
-                continue
-            if row["split"] != "hard":
-                raise ValueError("unexpected split")
-            result = material(cid, row["reference"]["archive_sha256"], case)
-            if result[0]["instruction.md"] != row["prompt"].encode():
-                raise ValueError("instruction identity")
-            yield cid, result
+    for line in pool:
+        row = json.loads(line)
+        cid = row["id"]
+        case = lock["cases"].get(sha(cid.encode()))
+        if not case or wanted is not None and cid not in wanted:
+            continue
+        if row["split"] != "hard":
+            raise ValueError("unexpected split")
+        result = material(cid, row["reference"]["archive_sha256"], case)
+        if result[0]["instruction.md"] != row["prompt"].encode():
+            raise ValueError("instruction identity")
+        yield cid, result
 
 
 def attachments(path, prefix):

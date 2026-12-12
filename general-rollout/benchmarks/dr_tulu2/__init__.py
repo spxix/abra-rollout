@@ -4,13 +4,13 @@ import json, math, sys
 from pathlib import Path
 from core.files import encoded, read, sha
 from .. import _closed
-from .._closed import clean_answer, TASK, digest
+from .._closed import clean_answer, LOCAL, TASK, digest
 
 allow_internet = False
 backend = "dind"
 metrics = {"score": None}
 dependencies = ("_closed.py", "_llm_judge.py", "dr_tulu2/bridge.py")
-ROOT = TASK / "upstream/dr-tulu2/drtulu2-client"
+ROOT = LOCAL / "upstream/dr-tulu2/drtulu2-client"
 CONFIG = ROOT / "drtulu2/configs/experiments"
 
 
@@ -88,18 +88,17 @@ def enabled(split):
     return split in read(Path(__file__).with_name("source.json"))["active_splits"]
 
 
-def active_rows(lock):
-    path = _closed.selected_pool("dr_tulu2", lock)
+def active_rows(lock, wanted=None):
+    stream = _closed.selected_pool("dr_tulu2", lock, wanted)
     allowed = read(Path(__file__).with_name("source.json"))["active_splits"]
-    with path.open() as f:
-        for line in f:
-            row = json.loads(line)
-            if row["split"] in allowed:
-                yield row
+    for line in stream:
+        row = json.loads(line)
+        if row["split"] in allowed:
+            yield row
 
 
 def prepare(src, lock, wanted=None):
-    rows = [row for row in active_rows(lock) if wanted is None or row["id"] in wanted]
+    rows = [row for row in active_rows(lock, wanted) if wanted is None or row["id"] in wanted]
     if wanted is not None and {row["id"] for row in rows} != set(wanted):
         raise ValueError("requested DR subset or sample is inactive")
     for row in rows:

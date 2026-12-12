@@ -59,6 +59,8 @@
 
 # Credentials, restricted inputs, runtime state and local tooling.
 .private/
+.data/
+.local/
 .task*-runtime-*/
 .env
 .env.*
@@ -83,3 +85,46 @@ __pycache__/
 .DS_Store
 
 env.json
+
+# Task-13 keeps scripts, configuration and small summaries in Git.
+# Round manifests and detailed acceptance results stay local.
+!/abra-experiments/task-13-omni/checks/
+!/abra-experiments/task-13-omni/checks/closeout.json
+!/abra-experiments/task-13-omni/checks/screen-final.json
+!/abra-experiments/task-13-omni/checks/alignment-pools.json
+!/abra-experiments/task-13-omni/checks/round3-pools.json
+!/abra-experiments/task-13-omni/checks/dr-assets.json
+!/abra-experiments/task-13-omni/checks/qwen-tokenizer.json
+
+!/abra-experiments/task-13-omni/data/
+!/abra-experiments/task-13-omni/data/*.py
+!/abra-experiments/task-13-omni/data/requirements.txt
+!/abra-experiments/task-13-omni/data/README.md
+!/abra-experiments/task-13-omni/data/sources.json
+!/abra-experiments/task-13-omni/data/alignment-sources.json
+!/abra-experiments/task-13-omni/data/downloads.json
+!/abra-experiments/task-13-omni/data/alignment-downloads.json
+!/abra-experiments/task-13-omni/data/active.json
+!/abra-experiments/task-13-omni/data/audit.json
+!/abra-experiments/task-13-omni/data/blacklist.json
+!/abra-experiments/task-13-omni/data/clean.json
+!/abra-experiments/task-13-omni/data/delivery.json
+!/abra-experiments/task-13-omni/data/lengths.json
+!/abra-experiments/task-13-omni/data/ultra.json
+
+!/abra-experiments/task-13-omni/scoring/
+!/abra-experiments/task-13-omni/scoring/*.py
+!/abra-experiments/task-13-omni/scoring/constraints.json
+!/abra-experiments/task-13-omni/scoring/calibration.json
+!/abra-experiments/task-13-omni/scoring/vision.json
+
+!/abra-experiments/task-13-omni/runtime/
+!/abra-experiments/task-13-omni/runtime/*.py
+!/abra-experiments/task-13-omni/runtime/*.sh
+
+!/abra-experiments/task-13-omni/shelved_datasets.json
+!/abra-experiments/task-13-omni/round6.json
+!/abra-experiments/task-13-omni/sources.json
+!/abra-experiments/task-13-omni/data/indices.json
+!/abra-experiments/task-13-omni/data/round6-deepseek.json
+!/abra-experiments/task-13-omni/data/round6-gemini.json

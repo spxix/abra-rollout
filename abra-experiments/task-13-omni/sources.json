@@ -1,0 +1,888 @@
+{
+  "head": "913d67b30177a7cbac11f0656efce84628e41e2e",
+  "batches": {
+    "round3-ifbench": {
+      "manifest": "2b1671a840e688d15add718896006bcc98ff3cdcd894633f09bc9a1d89f3b7c4",
+      "archive": "701475c42bb616dd6485cfe8f26b15a78ec4e2691eddc02ef9f54a9367f55ec2",
+      "commit": "ea75824672fcb3a410ea1741009d7e6ed293782d",
+      "files": 37
+    },
+    "omni-workplace": {
+      "manifest": "99d8edfddd9877f17b92d4606ec1b2188af62f53ab1909f80fbc01c8e4ad1710",
+      "archive": "aab8e453633b1a4991c5c47b6970b0b035e793b6209dcc0afd7d4c93f3e1aaa1",
+      "commit": "d1d33a04ac01c90e8c747ceb18c18b69cb694144",
+      "files": 36
+    },
+    "round4-train": {
+      "manifest": "e95a6335ecc4ac0e81208da72306d81cecd90ea7ec2fa161541a967ffa33a6ef",
+      "archive": "75dd766d7f131ee010835a140600e0929446db6ba06d3eb1e9f72094563a39d8",
+      "commit": "8ad6fc7c7846b8875a0b80609544586ba38a15cf",
+      "files": 50
+    },
+    "round3-science_python": {
+      "manifest": "4eef3cf7d3111d5263c60c32b730409e35cdf8b5d547a355333fe1a13863ca03",
+      "archive": "db9986fdb5ccceb9dd3d0f06b41b525eebc92537d4e303ea3ad0f55b48202704",
+      "commit": "e5478fc1f1df7517353e44f7a26564dd91167c4d",
+      "files": 41
+    },
+    "alignment-tmax": {
+      "manifest": "55f401daca0984202ba09da240208579f0d4e8466f866c3b2c7d7af099263962",
+      "archive": "72425d6c85969891356ed1f4ed0a46c30bf09ea26c5c4eedb3ebf1a650c6cc17",
+      "commit": "d4a3e62a1d08b8e57d17ec57e331a841e158b598",
+      "files": 35
+    },
+    "round5-tmax-09": {
+      "manifest": "6e629d2b6025d8b6b95d0662f6b3d751fa1d60f0ffb93100d114b3a86d61bce6",
+      "archive": "1556be777a57b23e3aad9b89bcc51370ad529f8c22ddfc9e4e6c3b47e38fae87",
+      "commit": "bcc63c7e4cd4a6b8b19cb38d563a7b9caedebb4a",
+      "files": 36
+    },
+    "round3-python-control": {
+      "manifest": "437c7f98b625e06a5de8dec5bcde81e0d709d4c1d7ce1603f4342a160369a692",
+      "archive": "0ee80da6895d397138ed201c6038b1989dc168c1801706714348e934465c925e",
+      "commit": "daecd9cccd964f95dabc5cf891da5abc122cec54",
+      "files": 41
+    },
+    "alignment-science-supplement": {
+      "manifest": "bc367c1ad763abdc14ebfd730814699fa43bd2460536e548cfc3fb2c18dcd47e",
+      "archive": "8649b3ef4a4e190176c730d629fd3352a83c11a28bd1a8ec615ac45a16ad7d33",
+      "commit": "e9581727ba6a35f1bf6ec1a2dd50ce3f06a3dacc",
+      "files": 36
+    },
+    "round5-swe-03": {
+      "manifest": "bf1d188cbcaaaf5821981eec97b923cf9cde26529c127b9ca6cb8cb961dcbde4",
+      "archive": "73dc5b02ec4cdc0668b535f0a6eb64fa37cdef83425defb1856f6f583b6f4608",
+      "commit": "4150f120b3e2cff7d94caad36c8728001137060e",
+      "files": 36
+    },
+    "round4-harbor-12101939": {
+      "manifest": "6a0be05726554875eb66aefbb9236fff2144b3949a3202df370b621ff6dd3360",
+      "archive": "098fe40fdfa675ea0f2ddcd81edb39492d37f3525e4381c2a0b0e12c96113877",
+      "commit": "867792a7fa1ebf3495eedcd6ff38f51457520e77",
+      "files": 36
+    },
+    "round5-tmax-10": {
+      "manifest": "640b0179387d06b6001101397b604f18fca39b9e7248086034ec9e7d496c1bce",
+      "archive": "45ae63d740f8ccba717360a8bbca2c742d75fcffba5ea16bb9d588bbfe1c3a0f",
+      "commit": "ce36ecd3c7cab12cb71027c0d68c6345afbef276",
+      "files": 36
+    },
+    "round4-harbor-12101930": {
+      "manifest": "ef893a1ad983c691b52b97f198fab8d752b5d0d6bbeb88adc54b537c05349837",
+      "archive": "5bba9bf30d2cbe0f8f67589c87e6b68e088544ce59166a92b9d6c5cfdfe74f02",
+      "commit": "0e116464157343da46acadc8a55c4b567fbdfcb2",
+      "files": 38
+    },
+    "round4-harbor-05": {
+      "manifest": "597752e1b41f58b534e8a1d9deb4a56d91ce09325e67b49b9ea31ca8fde1e509",
+      "archive": "387093d701037f7fcc7d6b6f683b3282d72f82d5c43277495a3fa8ed62877e0c",
+      "commit": "c486ed1afecfd4d8cf97af06d2b45b8f516e30f9",
+      "files": 38
+    },
+    "round5-swe-05": {
+      "manifest": "2f89125831e97dccee8e55ed8babb78c77d1d4d3794384124e4200ac62e9e7fd",
+      "archive": "7a82c2ce72f4357c5a49d99a61cfd9afbbad3e387405e605a80aa5b870eafc28",
+      "commit": "359a1124d62105c0653338cbe4a1da6c22bf8618",
+      "files": 36
+    },
+    "alignment-switch-kimi-k31-pro-infron": {
+      "manifest": "36b9da0a344ca0b38e956bf7709399f5f690ca5fdf0f6d876afec2e0bdcde859",
+      "archive": "27d24de87acc6972dfff2a6cc914a8e8624b032706659ffedacdc87c546243df",
+      "commit": "d100c7b75da11f54d13eb07eccd3bcb13e0c8ea1",
+      "files": 40
+    },
+    "round3-nemotron_if": {
+      "manifest": "780abc9d1cd752ae62997318874b30e37437a668bd3b641243e1a8fa3a938ea8",
+      "archive": "3fd0e6dfcc59114f9a6f020c1d29e85e82cc0bf341a8e99a28e9cc92c4a820f3",
+      "commit": "d3aebe1a101282d57d753f5d95f2f880ebf14418",
+      "files": 36
+    },
+    "round5-rules": {
+      "manifest": "c7e00e0666c314a0ec603b2165ef028e4827d36d94b69017ca7fad4c33674895",
+      "archive": "0c229e6ab634b45d9b446670f4609936140e5ab68f79916fa136453ef80a8d97",
+      "commit": "163319fbf7315aa9c7ae09446189c40b18a7e038",
+      "files": 47
+    },
+    "omni-deepswe": {
+      "manifest": "46f29b7b08abc2910b2e89ed151d37cf2bb58a668fc381c0d9b7b9c804a3d1ea",
+      "archive": "50fa38232020ed89e66fd54f23001b2e0d6f78569ac6962f906867241722d5fa",
+      "commit": "074140d96ed106d175bf0ec2d497db1eaede1886",
+      "files": 33
+    },
+    "round5-swe-16": {
+      "manifest": "83693f39f9b4729f0efdf52d6d5cd731f13f5921a45ad1e8572c83d9d317849a",
+      "archive": "fa6d1a5064bd5371005696e6871486d116ef45e526240984dd526106b740558f",
+      "commit": "9706a1c071b82532bbe5813f168fc3fd859e2c7f",
+      "files": 36
+    },
+    "round3-eval": {
+      "manifest": "271e84c84a0366c02646e37ef63d996979c3db0f2cdd8cf259a7fad35da444f6",
+      "archive": "96484cbc759b2232f202e2033a0cfef9e4275422309ee2e6a93e3c1a0154e77e",
+      "commit": "d44364155694554b76c80e498e5230855574118b",
+      "files": 63
+    },
+    "probe-metagross-vpc-20261211-0213": {
+      "manifest": "aaca82286dbd35acf1bb90e41f1abd88bc9cb0d6b70f86b8bd1db5a04e90c2d8",
+      "archive": "a2a7617e26480959e358ed32e709a3b5bb861f4056cc6a7411335651cb1595a1",
+      "commit": "b9e8c2c928e987546bb20b3a1a6281e983321838",
+      "files": 33
+    },
+    "round5-admission-05": {
+      "manifest": "1f4511821eaa7a98c4b63759e6cb7863b01ef1fe3479a7bcd4a0b570c26d9d4e",
+      "archive": "ff9214b5fceda1bab76a11bbe0fcf4a5a45138ee9eeee1a9868303c0844506cd",
+      "commit": "913d67b30177a7cbac11f0656efce84628e41e2e",
+      "files": 37
+    },
+    "alignment-continuation-409600-182000": {
+      "manifest": "d3fdf0d0e85846bc023f790c1e2c74b8b0e7d25fd9460ecb29e6643aed969d1e",
+      "archive": "05f6dccea3e709f3ed8143ebcbb2b4a3b3376fb1a45f025bc83a93d7f52d2a43",
+      "commit": "e3c91329f55052ed8be6497d3e3a75b2e15c112c",
+      "files": 33
+    },
+    "round4-tmax-01": {
+      "manifest": "5cc4af372f4b3c25393f01d743c08412e5e11f81d99a5230f38f60bdad316425",
+      "archive": "ebce9a958826e04aa196a362860a263a801f0dd5e6d381112df37181975d7ba2",
+      "commit": "70c7eeb8093f0649d760a75e25df1b12db963af1",
+      "files": 36
+    },
+    "round5-swe-04": {
+      "manifest": "cdb97004ba8b6bb489c0253ed64c30f66a978c5b033f5653d77fbbbb35a727a1",
+      "archive": "3b9729aa04711f0f1c669ad6b7e28a4a5fe3251af02f26592f422e0e6eefb5b3",
+      "commit": "2f948e1522f2434c060e61e606528bd3c3b424bd",
+      "files": 36
+    },
+    "round5-admission-03": {
+      "manifest": "b68b4d2a7aeed26bd9f64bb000ecb24c1e98240aa4c24659d54cd8407d0133c7",
+      "archive": "4e98c8ac5335c78d62918ca0b2354ab2587b9d9dff45ef67e33bb6b42014793b",
+      "commit": "f7b5013acae6fe2254aae4595a982adbd5c9242b",
+      "files": 42
+    },
+    "round5-swe-19": {
+      "manifest": "9e7a61db142a04cb8e9f30b209815e0ada5abc55bcae6413c17cc74d3d013593",
+      "archive": "44ad551cceba6ffa3c78bf2da6402adf77ae6334590ebd9dd984ddee5cd269bb",
+      "commit": "71ae9316388e1bbfa10c8aee9e3d4102971e5dc0",
+      "files": 36
+    },
+    "round5-swe-01": {
+      "manifest": "12e0e55f7adb4c4c465e3e8e54526bc773c33dad487e499a7756c43305d0792a",
+      "archive": "861cdcc633b245f42209998a200b59771b1c23bcc2121d9c9af973e957ab1b2c",
+      "commit": "5db999ab09e043f811fb0863442da2baab393dd8",
+      "files": 36
+    },
+    "round3-continuation-400000-176000-four": {
+      "manifest": "d4993b46de4182d988a03dae558d3b478b08fc19fd20916cc4cf8cc90f54e4d1",
+      "archive": "b08e4b2a9d75d4d66a4b2dc005075509f0bb9300accde3e1a1dee3df9232da7f",
+      "commit": "93a49cdf082a32c3fbdd4b28d320e04ae240713c",
+      "files": 33
+    },
+    "round3-deepcoder": {
+      "manifest": "b285e190261a185f6db442f54178af7c8cb8f7cb497afbc773b7e4981f122b9f",
+      "archive": "df0a1b3ad90bd0a51967c21ab939115fa50f8764f3915c895212deda9549ac20",
+      "commit": "112f5e5553abc6e4c598943e83583d621762ee7e",
+      "files": 36
+    },
+    "round3-continuation-400000-170000": {
+      "manifest": "7b25de469092286a97bde82207170372ddc16abb2d83924f6059ae71afff007f",
+      "archive": "78d2f9699b90956ed53997ff49b35d3ba4ddd1ebc4b86fdeb0186114d60685f9",
+      "commit": "11dedeaae76cbd84febb8b4541913a355ddfeaf6",
+      "files": 33
+    },
+    "round4-harbor-12101936": {
+      "manifest": "4bbd19dde188e6c00d2d6e4765decbf924b16dc6e5286a7b05ce16cd7f9b5e01",
+      "archive": "9ab80722167394eb8d5280dac5cacfb32c2289af9a9bd8a46d34f17d0db60cb7",
+      "commit": "b68a6b171c1b5a2ac547b13f2e8c89423b2bcad6",
+      "files": 38
+    },
+    "probe-metagross-20261211-0156": {
+      "manifest": "15966e570b6a4b2ff725614f59a8f4a5052f660e58512404c900bb5b0d49a460",
+      "archive": "6c9437b4e45f7a7b4866bbe288fb9d98ce0a14ba782e59027f4d7744b86037ff",
+      "commit": "8dd06aa5b9e89ff7414a3172f5457d0e3b3cf3a3",
+      "files": 33
+    },
+    "round4-vision": {
+      "manifest": "7dd19e00fcf6442f4e71945adc5b918efac5c156ff25b020503c01691688a29b",
+      "archive": "416b8f100d05c96bbfc503e60f0703323bf4ae4aea9a4fb46d2204a5a174abb9",
+      "commit": "5367bebd942b98c0d8d6e68924bd1c18875b9348",
+      "files": 36
+    },
+    "round4-tmax-03": {
+      "manifest": "3a53ad3cb7d6425877c14d80bf4df6ffe944d3e484e2d12be4d9fb8264f97bba",
+      "archive": "e161215864f7a0a28f6005970ac4b47be795ff6c242c1248d0113869ff7a0f1f",
+      "commit": "caf40c16d0a1a0fd30481df1e2b05876767d85fe",
+      "files": 36
+    },
+    "omni-browsecomp-attachment": {
+      "manifest": "5b2419402cc289bbac4eb170196a918dcb8e8ff42b435ba342b1d77fb4857735",
+      "archive": "a58cb5ab402f3c45b4ff857e258f9f24dabf3512de47ed5711edc6496a1b2dbd",
+      "commit": "d50d798d16d2b4b3a886a1b50157ea13b1b91745",
+      "files": 36
+    },
+    "omni-finevision": {
+      "manifest": "d1aee7e8313e8e0b8038e2e60ee1efe4cedaec346c772138f96a2226480390a5",
+      "archive": "00cfddffe43acb7d9053a4813bcdfc240654189c137524a651c08567b46a2430",
+      "commit": "72088a79b52855ebd23ba3ca4ab522175b80027d",
+      "files": 36
+    },
+    "round5-swe-02": {
+      "manifest": "3a77eb60f1d32f7c7c0619bde9d8eb50ddba5435fef67c002ee09bc20a02a36a",
+      "archive": "fa2bdfa90b18954481ca6c547b0ea55067fde8702d63860f3d437c0aea6b2a86",
+      "commit": "68fca6ee28d3ff4211e58f01428106a95629aa7e",
+      "files": 36
+    },
+    "round3-ifevalg": {
+      "manifest": "d2870e09b003622bc387030b20374f182ac05c5872e54231349e52e8f6a3d016",
+      "archive": "ca6c3540771e65455e32a9d986c95e1a973d75812ad94b8ae18e826602083e4c",
+      "commit": "67dc41e8d0c0c30b72e39b670a0839ed3a5d3654",
+      "files": 38
+    },
+    "round5-swe-early-review": {
+      "manifest": "33374497d74fdf929f26ecd9c2b3f04b0d1c77adb2e73491b1a706a76978ff9a",
+      "archive": "e75e66d747c6a9f1eb8f6351ebed650e4aeb42c0f41db7b5cd64124e48953f69",
+      "commit": "e4fe764a94fbc6cb809dd5adcfb68587ae520a02",
+      "files": 36
+    },
+    "round3-continuation-400000-50000-multi": {
+      "manifest": "dabeb80e0e9d776826ce2aad9e0e4c5c03c3ddc9be1a99b3b8984b62accd71b3",
+      "archive": "fb5482d9766c5965c61e72f9add34bc7719f38b9815f19d56eea900e937d5abc",
+      "commit": "e6a61b39783e2f49f6c57483f49625d59fd2238a",
+      "files": 33
+    },
+    "round3-continuation-320000-137000-four": {
+      "manifest": "26c3998cd90e32e3154e36cde2950dce2f82c8ab0e44e6b9be6abf32d3ed8db6",
+      "archive": "8632972810998bf1c1463a6101a22a2dbc314aa89fde5e2bc086d0e58b441461",
+      "commit": "6a99e20af4d8a727b93aa68a335deafd5bf438f5",
+      "files": 33
+    },
+    "alignment-science-extended": {
+      "manifest": "c449fb77efb9349948a7e0bf5156d8ea57db3f18ed07f978231b8350088f4359",
+      "archive": "6464d1d97be38659d2d41ca0f1220821522550008a863c6c56744de64794650d",
+      "commit": "f36ecacda1576b95d30169eb4fab1240d8144ada",
+      "files": 36
+    },
+    "round5-tmax-11": {
+      "manifest": "4003c64c39f048b12422430266dd089747aaa10bbbdaf5297e1a39781e0cfc2d",
+      "archive": "45ae63d740f8ccba717360a8bbca2c742d75fcffba5ea16bb9d588bbfe1c3a0f",
+      "commit": "ce36ecd3c7cab12cb71027c0d68c6345afbef276",
+      "files": 36
+    },
+    "round3-continuation-400000-50000-multi-four": {
+      "manifest": "461728330f74aa57225554fe61954a1f096b1e9df19556af8f1baca8e0caa0e8",
+      "archive": "e170b5297ee08c634ba93c4ac9f5691ccf5093d2224d9c18ded086a8bf0d0861",
+      "commit": "49d34e2a8adecd08c14856f61ad65c3824ed15da",
+      "files": 33
+    },
+    "alignment-swe-python": {
+      "manifest": "c058af845c15df0f5a8b79761e4e1bf380f8132d7a4dc6b3c31d59578891f748",
+      "archive": "1faf5c11a65249bfb3f1de33faa52a0cff57a451350f71c57ebaffd6d00a3d11",
+      "commit": "cb725a62fdb252dd42cf319e43c3f21b3b4d883d",
+      "files": 35
+    },
+    "round5-swe-13": {
+      "manifest": "902da36edb74a1161adf68d18e0a23d08507afaf325a0e34117c7f0b75096311",
+      "archive": "512145ed32c8c4e948c282be3c8d6621c71ed5e2b1bc7f65c860d8a9073988c1",
+      "commit": "9dd9e6f806db695facdee057dca9a6a0cca79b92",
+      "files": 36
+    },
+    "round5-admission-02": {
+      "manifest": "882b8c4668093a576bae53004bbd9221eb546fb492ecd52cd1721ca32fe35a8c",
+      "archive": "4e98c8ac5335c78d62918ca0b2354ab2587b9d9dff45ef67e33bb6b42014793b",
+      "commit": "f7b5013acae6fe2254aae4595a982adbd5c9242b",
+      "files": 42
+    },
+    "round5-swe-20": {
+      "manifest": "72a3014ff214c29d06fff51638d23e1abe806e13bc201c96188fbc4017c3872b",
+      "archive": "387b69c3c6b9da16db3ca450a2494c047b56737cb139d2847ab509eea9f22477",
+      "commit": "3e4c9dfa93ee59f948989c3cf26c1bc35a069217",
+      "files": 36
+    },
+    "round3-deepmath": {
+      "manifest": "b811d17d4a2fa02bdff2480399bbddb1f682d064cdf58697ef5951b8f19347be",
+      "archive": "0a4a1dd66b518df9afdd61ec71c1a5b5596c4ab60cd7fa828f8b6881c4bad319",
+      "commit": "9fbb8db81f8f92fe8d157dedd919c410c6b3463d",
+      "files": 38
+    },
+    "round5-tmax-03": {
+      "manifest": "f3a796d021386a7a71645cffaed402d286107ddde33ea01b3462837adcba2884",
+      "archive": "f3bf2c9e281d24053d6aa3fbefc45f51fe1d584ca338d57cbf5c9b895f65928b",
+      "commit": "bf434dac48c46b4f8f2dc0e2291baf3926a70218",
+      "files": 36
+    },
+    "round3-arena": {
+      "manifest": "5d2328774e2b0b81c3aaa6e2d00fd462188b1bf9e3c3196b3fb86d2d8b6a5d36",
+      "archive": "0c525ebb47120565fec9a5510dc3c34b41f30a2104aca9f98656231920bea833",
+      "commit": "6e084a1c1f3e60888818464faff87502373d87a7",
+      "files": 35
+    },
+    "omni-browsecomp": {
+      "manifest": "fcf5ba3183205c50cd904ed60c38f34c4565adfbb8f70716a80edf7f83e51ac6",
+      "archive": "5f73731adb0d38899ff77519c4d2ef211a11fa367934b214e6e078c0f7559d00",
+      "commit": "61a98e7f937897368f3f4152a2da7b6736bb93ae",
+      "files": 36
+    },
+    "alignment-continuation-320000-155000": {
+      "manifest": "972e8cd1b9d6217c3461d27e3e425ca128a1bcf22e805f182ecce449ccae4baa",
+      "archive": "c3b9e71fffaad5ea5e2831342537ebb1c0e0d4728ef01e1752beb224b85c5447",
+      "commit": "1efe0aa76a7e52fd3dfb5f75ae37bdc33241bd64",
+      "files": 33
+    },
+    "round4-tools": {
+      "manifest": "8f95f2a1ca1534ffb28d184e36ea7fccf6b13f47a409f7e3b3a5fe5793781078",
+      "archive": "f02410cee8b7aca8df236be54e0e011165d8ff1ea7c22e8c7a8dd17b107ddf13",
+      "commit": "10d9035f1ddc6b50ff9b4bf80709993c9bf4e65a",
+      "files": 52
+    },
+    "round5-tmax-02": {
+      "manifest": "a927de0d2102033ded7bd45dcbeb47f95372362e3f390cdab882c887c48a8263",
+      "archive": "37dd2865fe526d0fac52932c83be5d806695334896149f453319c54879767371",
+      "commit": "397b017a726acb6a8b48be73585dc3f1a31638ad",
+      "files": 36
+    },
+    "round5-common-control": {
+      "manifest": "440507631992767e2e376ae1274fde9d6f9404f7a2e608c69fa76c11f441c573",
+      "archive": "4d59fb9a2f2841e00ebd2237966c83a33593eae1ddf7947758f53b3a105358b2",
+      "commit": "47a682bfac0eac68fe18b6d98b38a102e231b50d",
+      "files": 36
+    },
+    "round3-vqa": {
+      "manifest": "a36f9ed2ca1efc41936f0a181e011a4e5eff1df72052c77a833d69d9e193b044",
+      "archive": "f9eb13da1cf79d63b6d17656e554623373a908c06f96cb3425b234fb52418f89",
+      "commit": "7651cf8734c341c894ecf5f519fbf07148a46024",
+      "files": 35
+    },
+    "round3-tools": {
+      "manifest": "eceb5dbd89bff71c636bef7df154faf3ca31877ecbea15b6440e3d372381601e",
+      "archive": "80d13a9b940e22f4ac7075ad4870452ded5e4e35de72a2291914cd376f76f9d2",
+      "commit": "6d8d53c9ee38a08ad66080df8e798f08b199c114",
+      "files": 40
+    },
+    "omni-code-py": {
+      "manifest": "4a8d85cfbf7eb60f81cac488ef568773aabe801b0237053d476afaca69beb490",
+      "archive": "d23811801eecdc5babddd07fe73f1f6f7de310200d181dc2cbca1eaf94a7316b",
+      "commit": "b1f09f4465a83706d08ca26322b644d08738a723",
+      "files": 35
+    },
+    "round5-swe-10": {
+      "manifest": "10c30de578f4be3138b18428078bd3396b9e82a0bf559402e39372cc5b16dc7d",
+      "archive": "9f2580a33efe9a7e45d714f3d821ac94fdd0b14f83edb64765567be88bad343d",
+      "commit": "206a6c5fad8b6ba13775a08c2a286ba19e038e92",
+      "files": 36
+    },
+    "round4-math": {
+      "manifest": "a7014cd1b435216b185f7d2b5c2344d8e3b1273fa0489130c83bb98b3c85160e",
+      "archive": "82755c9ec4b4941bc1ce9e182579e0af52141754aa2e979a57edb20723d84977",
+      "commit": "38a93604d615830fea8686e16962e7ce17cc092f",
+      "files": 52
+    },
+    "round3-continuation-400000-176000": {
+      "manifest": "bb691ff494eba94b8cbf8d84c1f20883a712609783db65b207ef0814ea1f879b",
+      "archive": "0f1f8ea93346f9f1d0e3c7e8433342d0b55aaacb6b008ea3036e236dc10b05f0",
+      "commit": "d4954a735f6a433e777ecb8a671d653bd1d4c7f0",
+      "files": 33
+    },
+    "round5-swe-17": {
+      "manifest": "563d798d48f3132dab51899ac3e97853ac48562ffb6eafec0f25f55c56931b02",
+      "archive": "c94421c00940667c4b86a47bdc5bc0eb36ad3813ee86a2f47163b399e8f44bd2",
+      "commit": "8671eb490d7a37270547cc4d846b51a9deb7c84a",
+      "files": 36
+    },
+    "round3-public": {
+      "manifest": "684e8749b69957c5d799593842f879a5c1cff8f22c951cbd2946c06373b6f9ea",
+      "archive": "df814a2f9dfc42f2acc5487682eae31479bb23d67586588c0c21f417ce4e9cb7",
+      "commit": "d653a5d810c483ae229d04f06270f192e40b1d21",
+      "files": 61
+    },
+    "round3-tmax": {
+      "manifest": "03d9420891fa19ce01d1d0030c2f00501a4b179bac4020fd85819833e37f24b3",
+      "archive": "a9e94f3017e7cef0da3bdffd988e0fabf5ad19b2699ecfbef2d315cede770e9e",
+      "commit": "9cf3e1a190145a0bae814dd56c384677671bdeea",
+      "files": 35
+    },
+    "round5-vision": {
+      "manifest": "807439045fe00c2ea193395e89105d030e4f1b3449b51ba8180a0401877c4f84",
+      "archive": "4d59fb9a2f2841e00ebd2237966c83a33593eae1ddf7947758f53b3a105358b2",
+      "commit": "47a682bfac0eac68fe18b6d98b38a102e231b50d",
+      "files": 36
+    },
+    "round4-harbor-06": {
+      "manifest": "629219b7f6fca2862447ff3dde1e8820c21ae3a2ecbbca63579f9e78006fc89d",
+      "archive": "dccda9f349a4243981c1e4b9bce39899c9ae2a7c8a06f69493c1ef552bf1f174",
+      "commit": "f03a88fd985a72d11810d8baa9bfc3931d16b313",
+      "files": 36
+    },
+    "round5-swe-09": {
+      "manifest": "c96b3d56d2fb7b895cc857237c7d70228aa3db5ba87ead1c50678f371ddbf27d",
+      "archive": "24287050a6702d90ff9436961d31c8800bbe130d49f1a2b8c1d337a10cffcaff",
+      "commit": "be8315eab52bc22b94fd32f7bab366deef454c6d",
+      "files": 36
+    },
+    "round5-deepswe": {
+      "manifest": "f23d62b9af7846052ca265d5b96e930c83e7ad1e1d31f3512cedff9af46674e5",
+      "archive": "f938a2381dda987cfb4dcbb77116f7725b385a7935d1ccdeed05fe080ba3c23c",
+      "commit": "81e4f23e5635df5a595259d4d4d907f2ad62bb8c",
+      "files": 34
+    },
+    "alignment-swe-rust": {
+      "manifest": "018e378c196a70e4eb5aa0ae2a6381cdefc233b2c81e7fed451217cd7f1d9fe3",
+      "archive": "cb68b006526957faaa2ebe6ca62c8e25869f759127e5ed5c078f5a6178971f3c",
+      "commit": "3f4f7e5f96138fa01fd20f8b49a342d5a4091c9e",
+      "files": 35
+    },
+    "round4-harbor-12101924": {
+      "manifest": "5d2f811b356cb5ec05c7b2c89d12c1efd6aeaa6c7fc2854b9233a0b65fdc78c4",
+      "archive": "1154c40c5a66fb1cedc2b100e6f6250836466300b4c1adedf8f1d0ada957c322",
+      "commit": "4e747df99665ebb10309800a5ac1ed72e0828697",
+      "files": 38
+    },
+    "alignment-train": {
+      "manifest": "ae0ef3f7a4e70d5cbeaa7621113c798a306a200265d84b1dc8d46cdce18ee254",
+      "archive": "071b195b119d50a093023b695df8bdcefc47524a445c0a6e323a850ecb4fb650",
+      "commit": "b3ad498fe587b1b18f9e0434f5d8683bf85d5509",
+      "files": 60
+    },
+    "round5-admission-06": {
+      "manifest": "db9e4f51e107549b7daf378cd95463f3b9725dc7a3762a12269151d07a758ab6",
+      "archive": "2e4a946bb0869869dfff7fc0d18705bfbade8c12d48a58073818ab9d7a787d41",
+      "commit": "5e4610255469c06d472c209d15a5d15580ec1090",
+      "files": 36
+    },
+    "omni-code-js": {
+      "manifest": "32e60d44ed466986f111b77c7afea6a1d00e691f2c186e4bf90c8683a99ecf2f",
+      "archive": "2aab17a84eaf03c04e864528c2816a27bfa2899444054dbcb755a425498e5bd8",
+      "commit": "f459771f04c219b0783e84b940483303bb26bf8b",
+      "files": 35
+    },
+    "omni-deepmath": {
+      "manifest": "d9f6cd09d9675fac75dff2ca695e67fd9651332b540c4c604135cde0c0f14b14",
+      "archive": "bade036a7ed5559c52192be746e91454adf9db7459c404fb92d1c39bbf56e61e",
+      "commit": "157f9cb1b52e77b4d98a347c4ef4408948c74003",
+      "files": 38
+    },
+    "round4-harbor-12101927": {
+      "manifest": "482e21afaf907d89c9686c628c5d06a3a3d5ce60912d68d9434dda3f6aee3fa9",
+      "archive": "1154c40c5a66fb1cedc2b100e6f6250836466300b4c1adedf8f1d0ada957c322",
+      "commit": "4e747df99665ebb10309800a5ac1ed72e0828697",
+      "files": 38
+    },
+    "round5-swe-11": {
+      "manifest": "3589268fedf5df69b6f0477e766fb6001215ac788ce7d45296ef214b2a79465b",
+      "archive": "8b50b3e3b4da35f8c56fc48e6d27e9058a0abf7535c5b373727813f9ff48e523",
+      "commit": "44893e50c8db69bde41aa64e49d8e64e04cfc23a",
+      "files": 36
+    },
+    "round5-open": {
+      "manifest": "82c530800f7a0acd4a8c7d298b6d355f16ebf36f7a5ca6e83aafc7b1d9ff0b17",
+      "archive": "93f97289cbc6c573c1d170c688e151dc82b38d53f1506a256cc441364f977f2a",
+      "commit": "55e8ee8ff44d7a2a5fd0b2acc269f719cff3e914",
+      "files": 44
+    },
+    "alignment-deepcoder": {
+      "manifest": "421249c6641d20bb4ea1d93f0fd59aef234b2140081e6d57ebdb84aa8e6afcaf",
+      "archive": "464d56e6c8f76c7c037c46d0f10b20dbfaa179f6a8f7159c968154503ca54e82",
+      "commit": "9a826fda909309af7f76d41c2a06774c49616445",
+      "files": 36
+    },
+    "round5-tmax-review": {
+      "manifest": "8ba2ef1a843331bd41d0e524394ad6d6e1c3bd765416f11e893091b39f4aef20",
+      "archive": "45ae63d740f8ccba717360a8bbca2c742d75fcffba5ea16bb9d588bbfe1c3a0f",
+      "commit": "ce36ecd3c7cab12cb71027c0d68c6345afbef276",
+      "files": 36
+    },
+    "round5-math": {
+      "manifest": "f74a8a7e1ba19f6b12a992b990faf0ca752099bf5c6ed5e031048944d4e51daa",
+      "archive": "f47dac022e4d47a8d94ad6445c2a42c18973a50e543757779462e03b7111ad31",
+      "commit": "399db25ed3a46dd8294816f7d9ec9222f64996fb",
+      "files": 42
+    },
+    "round3-continuation-400000-0": {
+      "manifest": "299780f211d20fb585eac6b60567997e41b987d8a05be168ab871f60af13ee5e",
+      "archive": "cf42a1a15229b318c35007614ec399c9cb374e7e3636bcc212405bead28d3bd1",
+      "commit": "9ffcb503cda9b6d83a063e380fd6b917b4cde8b0",
+      "files": 33
+    },
+    "round5-tmax-05": {
+      "manifest": "88d929eaf28546ae7f4ba1b005db86f3d38a539e97a62685f64abc568c6e14a8",
+      "archive": "438a764d1df484f299434019c9c075bb4002204f2f246761192f438aabf65389",
+      "commit": "762617f8d1b2929f218b885bf2aa914d6eb750c8",
+      "files": 36
+    },
+    "round5-swe-12": {
+      "manifest": "9d8e4e2dba84aebefcfb0e29ba6ce9f1a50cf8852d09b3b8f7c10c1a9f57f532",
+      "archive": "e75e66d747c6a9f1eb8f6351ebed650e4aeb42c0f41db7b5cd64124e48953f69",
+      "commit": "e4fe764a94fbc6cb809dd5adcfb68587ae520a02",
+      "files": 36
+    },
+    "round4-swe-01": {
+      "manifest": "7778f136c608b1ed08f9e129e468956c994631b141e03c3e615b65282c227b32",
+      "archive": "84c258446e8eac2ad48cf660c4fff7c038fa70b8839a6caf400b117b434dc303",
+      "commit": "be5585373f9660f61744aaf09beda685767dc336",
+      "files": 36
+    },
+    "alignment-swe-ts": {
+      "manifest": "8df71ddedf3688bfd4be52db17dc621b6e3a4f76bf30ca693fc19335398b1905",
+      "archive": "1faf5c11a65249bfb3f1de33faa52a0cff57a451350f71c57ebaffd6d00a3d11",
+      "commit": "cb725a62fdb252dd42cf319e43c3f21b3b4d883d",
+      "files": 35
+    },
+    "round5-science": {
+      "manifest": "8c1a99aa271ef4c1aec76570f8dbceeae023decc5907f246ac7a9dfcf7ae97dd",
+      "archive": "41490324f6dff06fb61544e1236d66ff7dfa6bfeac3e0b8b8e7d96dc796e10aa",
+      "commit": "0a9b797bb72400333d08954cb57529b414b3d2ac",
+      "files": 46
+    },
+    "round3-science_open": {
+      "manifest": "102145c0cd79c9e2b1b508c20c3f0c4ecd4d018336a197e4435f993af12ab2b2",
+      "archive": "1a8dd391898ce843463de0de12dfc94d644d598f2a26aabcf9bb0754b04f1187",
+      "commit": "42cf6bb6478d98bbb2981ced1afc9da831131444",
+      "files": 38
+    },
+    "round4-harbor-12102004": {
+      "manifest": "26689780df3d08c817171286555b9772252b39e02f6f1b7db40c9836272a1d8a",
+      "archive": "9dc2586d15c1dacfd080674063ad029c5dd826b44d55dd4f84a332e4d4bccffd",
+      "commit": "b39ae1bd499128612f1a229aed210dc95ab8eb55",
+      "files": 36
+    },
+    "alignment-eval": {
+      "manifest": "2815204fc211946ebda0f8523551e0134955d8adbf41e21e792890824a4b15bd",
+      "archive": "27d24de87acc6972dfff2a6cc914a8e8624b032706659ffedacdc87c546243df",
+      "commit": "d100c7b75da11f54d13eb07eccd3bcb13e0c8ea1",
+      "files": 63
+    },
+    "round5-swe-18": {
+      "manifest": "774568258bec27e9a05809f7b86bf07da09c079868b0c6fe114320cb8f036a47",
+      "archive": "ff4c5e0578e38a430e3f468602419d7b8e6ef68827bf794a1ef1d3682dd78e9a",
+      "commit": "e5a1cf3dedba74dc90a32b8d3a224ccd507b594f",
+      "files": 36
+    },
+    "round5-tmax-07": {
+      "manifest": "2eeea0f23b6bf8702c49da671d55d3aea83d6ba473945fc8637c5d548ba88e96",
+      "archive": "4fbf2010f4cb8271881bb7d8e5861094b3a56fa7f76fd01e8e025ec5bad85196",
+      "commit": "5c1c127c343c3a039cb58a0190c9a0e658927f14",
+      "files": 36
+    },
+    "round5-business": {
+      "manifest": "8c52d1d1cba98466feb6b51750aacc718039c20dd70f5ecef7fa9fc0af0cc522",
+      "archive": "a1af7837ed08e028c0a90afec01710475de044041a6ff72295fff48c9eb37a50",
+      "commit": "5848f59b4b6b9f73f42351a9900625978961c413",
+      "files": 44
+    },
+    "omni-code-rs": {
+      "manifest": "8b3f290bf8ae07db3db4cca814b48e6ef0aa68add6e1820a6e045fa7e9baac1a",
+      "archive": "cfc449fe7bc219cf994c9a2d02e7c7e7100b01221165e4611c7910f702d7fc05",
+      "commit": "cde48cecdaf3b355e925e2431da756755a741833",
+      "files": 35
+    },
+    "round5-research": {
+      "manifest": "f8a6f07cac4227c8c897bc079909ef9e0ea447ecf793a20d1b3891a1116b6537",
+      "archive": "058503f8d34066f96b8714a0591ad309a51ab4220a81670cc3a19c140e06738f",
+      "commit": "06da247abe5d7194db6bff5e3d0eef6843978f8b",
+      "files": 41
+    },
+    "alignment-continuation-320000-137000": {
+      "manifest": "873e52d03e60be7c20a94c08982686971c178628e86bc31c836c1d8bb898d2e7",
+      "archive": "d3ca0998dea2b8a2dc901dec09cca50d4a0f44eb12b77d4e656430b18a1445a4",
+      "commit": "e979de3ac2cb82ea093c515f32f4602ccd5ea8f1",
+      "files": 33
+    },
+    "round5-swe-15": {
+      "manifest": "ff5eaf6c728c284e808ccc03c66ad0c8b28e5c0eedcdef78ee1eb874e2a16bc5",
+      "archive": "db077617ee14f25d6562b1c7cec0459488bf560fbd3f8777ffb201b40bf77342",
+      "commit": "e7997d408d5619f21601eaded9031e93093a4eea",
+      "files": 36
+    },
+    "omni-code-go": {
+      "manifest": "e34d0675a6698286417818c66870eee2b8562644136d538cd7791e80a3ed9b99",
+      "archive": "b6fb83a40245212f86bb20ba8365119946b2e2f1012e21dae72c3dcdb3003ba3",
+      "commit": "e4ed3a604c935d502143a551e1af1801a46589d3",
+      "files": 35
+    },
+    "round4-swe-coverage": {
+      "manifest": "875e8b2d0671d8b1db40e56dd0c9e8b8567190d6b43d2900f298cc279236477d",
+      "archive": "6346a0ce5d4008e194e5b70af3ea7cb40882b97c9144014bd4d88f3f65aab84d",
+      "commit": "9e208300ea5eb1b4a496aad60f285605841d196f",
+      "files": 36
+    },
+    "omni-arena": {
+      "manifest": "d4973997d2f45bce7673c25cae9ca252bf5803023a11ea6ee3d59e4582984b31",
+      "archive": "5cf22d591c1b6a5b29253a0264be66d318adcead3363c2b657eba05a6a641fbe",
+      "commit": "6244b41202010fad431ec4e08abd798dd5aa311b",
+      "files": 35
+    },
+    "round4-tmax-02": {
+      "manifest": "c3644bc74e1dc8a1dda1bdd5bb1c99e3f675d4a808490fd755c72eb7647ac22a",
+      "archive": "7274ab68066f9ab7dfa0478cc5949c276425cad350ce1ddc27a0cbf024bfc685",
+      "commit": "eb066cca40d9ee2a5b8e9e977fd195967cbb13e8",
+      "files": 36
+    },
+    "round4-harbor-12102001": {
+      "manifest": "d79a14ae11b698f8c164e557fbfdffc4ffa9d585f66a918a88240f74489e0e31",
+      "archive": "9dc2586d15c1dacfd080674063ad029c5dd826b44d55dd4f84a332e4d4bccffd",
+      "commit": "b39ae1bd499128612f1a229aed210dc95ab8eb55",
+      "files": 36
+    },
+    "alignment-swe-js": {
+      "manifest": "5f423d49b31604f619d69de3ebf891426a1d047bdee25a5573c5825f7f6902b1",
+      "archive": "8e391c5f9a8e4ee07b1a50ac284d63390d191ef9a8413c0456a6cca35a6c463b",
+      "commit": "53f4f2560704ffbf18f3a54b84535e5960f9bc48",
+      "files": 35
+    },
+    "round5-swe-control": {
+      "manifest": "d2cbe20e9cf724b082064e30b8b5069e6053aff153b3d1223f852ba43131c095",
+      "archive": "49f9884bf201bc2f9a9a91e7fa6af2a4e3b3c3eb7c867d8d0b355e7c0eefc4c2",
+      "commit": "fe9b9db3f08cf5561771552fe97b48525f54a404",
+      "files": 36
+    },
+    "omni-code-mimo_code": {
+      "manifest": "b2a24ad24ccb37784a0bb12872f903047acb44096963efdc9ff59cabfa6f1aee",
+      "archive": "ef74c25ef5f2b596104b6bbcd24f89f78d5f353878034c8114a397e175187670",
+      "commit": "32bdf9378237ad6ccf0078bd7bcb7d126ed784c9",
+      "files": 34
+    },
+    "round4-harbor-12101933": {
+      "manifest": "ae944260c952175ccdabc88c19ae6b5eed16d57315828a1cc661afe6677b225f",
+      "archive": "4caa3858ffde14de8ac41b8e31705dfd6a041ffc7d8f726102e0e14069a8c025",
+      "commit": "17e3a4c41519a76b6ce063b4795776c515a5af46",
+      "files": 36
+    },
+    "round5-admission-07": {
+      "manifest": "c9a8e70d5366090b646ec2d9ff0f9e1752f0c7c64597d1db1b5a74516b934c9a",
+      "archive": "76fde58d648add934e3268027e3c6a17664910f98520e4d0441a23509c2bdbd7",
+      "commit": "d49dddb8d80f04d0cb882372147f3b44f163e9ee",
+      "files": 38
+    },
+    "round4-harbor-12101947": {
+      "manifest": "368cefcc26c5247be6487a4e11aadb324f7fa2a97a476b71cb1e2c940ec78291",
+      "archive": "9ab80722167394eb8d5280dac5cacfb32c2289af9a9bd8a46d34f17d0db60cb7",
+      "commit": "b68a6b171c1b5a2ac547b13f2e8c89423b2bcad6",
+      "files": 38
+    },
+    "round5-swe-08": {
+      "manifest": "eb2583c2ffa0f3dc9d25020ff16887e14077940f2f65aa947da788e43cb06fbd",
+      "archive": "3cc3e6ba28c7dd1f41778c134c65e6fbc56c2a21175d9b0e53aa7560cd3e0fab",
+      "commit": "82f089536e12fb422651b8599fd4d906d2b1c2fc",
+      "files": 36
+    },
+    "omni-closed": {
+      "manifest": "16e496b44e189d0dfa68810a4b2cfdba6755033e8083e17730924cdc1cf042b7",
+      "archive": "f32a5ff390302fe01d61a1f6419f9855e99119cdda036eaedb2d9216add2b565",
+      "commit": "23a89ab052c72039a801fea0567fbe0cff7e41cd",
+      "files": 45
+    },
+    "round4-public": {
+      "manifest": "3401efaaed3fd8baf52b5ead1690f9cfd02ba188e1819bbbc37388c351a82a5a",
+      "archive": "5c79c15b3eb2938a928c088858ba46788d280d6ea5a4ed8db6702b30c598b69b",
+      "commit": "4f1eb1b8323a5e3e9a3c56ac6f0f14cd849c94cd",
+      "files": 46
+    },
+    "omni-evaluation": {
+      "manifest": "d523d512ccdca9976332ef7cae0bc4cd7fee3f15c1f751d25b0f93cdd1c73f77",
+      "archive": "2c8063bce319289ffeb3904ffca4db6e40dc6bcf9d4f3e90ef462fbd15b385f1",
+      "commit": "7b2f200cca867558a80af02fcdf1e3540fbc71eb",
+      "files": 58
+    },
+    "round4-tmax-04": {
+      "manifest": "5669dba843ce0ce325f5bd7db779ae8193b78d62dcd33021229df82024a8d4d1",
+      "archive": "cabfef7e8ad11e7361b34fa4b92f5bd6c9153c8b4b14230fd26262e681a670b5",
+      "commit": "6565c4cfc2f4a39d646dfd1215777f71c516e836",
+      "files": 36
+    },
+    "probe-metagross-sandbox-url-20261211": {
+      "manifest": "844487b12ebcf17599071e4703e2fb4006fca3e1de03946f6cdac20ae98b5050",
+      "archive": "057dca80f10322121249a9c2a58986f408beacfb6f2c421baa56df39fbeb3603",
+      "commit": "7c1aef261e2d648fecec50dff32341b488478313",
+      "files": 33
+    },
+    "round5-swe-07": {
+      "manifest": "90aff1338db772fc8c739c1e86017614bb98006374575e242aa79def4fe59274",
+      "archive": "89b43717892ab1b9096509c59cc25d0c0f9fdbe8ba9209e0e1bb4641863b2dc6",
+      "commit": "7fd04889c6ad8acdaaff4a0a730a19f73d449efd",
+      "files": 36
+    },
+    "round3-swe_rebench": {
+      "manifest": "42ec4e846ba1d16c7fad2851e301c2b9d72bb32f28bc82a936a12b3a14ac0583",
+      "archive": "97b17c68b69b46c7e73cba6eb88e33bc5ccfd23c4ff21d86a4f474b939419cea",
+      "commit": "2a4b896c8b93c1332098909c1de24d76e54144c8",
+      "files": 35
+    },
+    "round5-swe-06": {
+      "manifest": "feeca691523e46d624e0a05b9a341b7711815de1e9ea53ad8799e1882acc4e83",
+      "archive": "424d868b2ecc89f0cd36b7f5a67e3f918c67a4cdf544ff775d51a9f50740f77a",
+      "commit": "a9eb3b128403dbb7bff5706a705201eecaef2b1a",
+      "files": 36
+    },
+    "round3-python-strict": {
+      "manifest": "280c5cbef0304872920bed8e5f0f128433f6d65170f8f6761a10edde62124e66",
+      "archive": "92a3d43b74dbcbb9f02eb06825526054c318ca470fe6e2206d7c2322386c0ef7",
+      "commit": "7e84e5cb834dbd864306c208a57b000a1931ac09",
+      "files": 41
+    },
+    "alignment-swe-go": {
+      "manifest": "78df7981d185c0feb3c89d2f53e4caeb385bd50473edde77c40a57a0d794c651",
+      "archive": "8e391c5f9a8e4ee07b1a50ac284d63390d191ef9a8413c0456a6cca35a6c463b",
+      "commit": "53f4f2560704ffbf18f3a54b84535e5960f9bc48",
+      "files": 35
+    },
+    "round5-tmax-06": {
+      "manifest": "292698a81d18f313af28fe2ce972508d0927fd447760e991ab80f831d2c6179c",
+      "archive": "438a764d1df484f299434019c9c075bb4002204f2f246761192f438aabf65389",
+      "commit": "762617f8d1b2929f218b885bf2aa914d6eb750c8",
+      "files": 36
+    },
+    "round4-harbor-12101958": {
+      "manifest": "31752970770e153216058036d43fb5f5f03404f063c0c9455f173ca01d91dbfa",
+      "archive": "9dc2586d15c1dacfd080674063ad029c5dd826b44d55dd4f84a332e4d4bccffd",
+      "commit": "b39ae1bd499128612f1a229aed210dc95ab8eb55",
+      "files": 36
+    },
+    "round5-tmax-04": {
+      "manifest": "3965f3e26d3dc541d9489d1be5c872e7941a824c7c0e9866440048b31ffef1b3",
+      "archive": "94f4d6cc0ca8c68ed694f7cbb31ff822f88e2d1431961711e361dcda03dcfdf1",
+      "commit": "4c5548b74510b42119dfe47c4fddda43cad696e7",
+      "files": 36
+    },
+    "omni-switch-kimi-k31-pro-infron": {
+      "manifest": "4cbee621533fe4745e15b981ac0b1cc77bdc85b24b0b0adb3f4ca9003cbfd564",
+      "archive": "2c8063bce319289ffeb3904ffca4db6e40dc6bcf9d4f3e90ef462fbd15b385f1",
+      "commit": "7b2f200cca867558a80af02fcdf1e3540fbc71eb",
+      "files": 40
+    },
+    "round3-continuation-400000-0-four": {
+      "manifest": "57caa7706613f74c3d4694a6ec9836ed0a5d70a194cf1aff3d6b640149e13ab1",
+      "archive": "cf42a1a15229b318c35007614ec399c9cb374e7e3636bcc212405bead28d3bd1",
+      "commit": "9ffcb503cda9b6d83a063e380fd6b917b4cde8b0",
+      "files": 33
+    },
+    "round5-swe-14": {
+      "manifest": "73b1da01069b96b671a8456a459be0ff352d31aed63d16810abe07c1fbe51337",
+      "archive": "99d2fcd61c80a394204116b9b23415a11d8cca2f9bd07427a34aaf2260d1b842",
+      "commit": "1cb2509c0c0a6d8c763e4d88757642f27e191735",
+      "files": 36
+    },
+    "omni-dr_tulu2": {
+      "manifest": "c54bdfc5e857471ff20ed393ed6471fd41af866775946f70f84f8fed92318642",
+      "archive": "88504d92e4b50543060d11b4672e2b47e9174097d8a9ddfae46e90455ad85471",
+      "commit": "68caee311054320a2e9f9a222e5feadfb1cc3bfb",
+      "files": 36
+    },
+    "round5-tmax-01": {
+      "manifest": "995e202e7a275e69092b07d601f126a9cdbdbf6c36bb66cc5e704152c95c5236",
+      "archive": "c5b94119545001042f7cee4c9e1379c060c7e8c5ed953b0b4e6f06fdac0c1abd",
+      "commit": "6bebbbeb740f60e01f333c31c36b1e2f761d7127",
+      "files": 36
+    }
+  },
+  "trees": {
+    "00cfddffe43acb7d9053a4813bcdfc240654189c137524a651c08567b46a2430": "72088a79b52855ebd23ba3ca4ab522175b80027d",
+    "057dca80f10322121249a9c2a58986f408beacfb6f2c421baa56df39fbeb3603": "7c1aef261e2d648fecec50dff32341b488478313",
+    "058503f8d34066f96b8714a0591ad309a51ab4220a81670cc3a19c140e06738f": "06da247abe5d7194db6bff5e3d0eef6843978f8b",
+    "05f6dccea3e709f3ed8143ebcbb2b4a3b3376fb1a45f025bc83a93d7f52d2a43": "e3c91329f55052ed8be6497d3e3a75b2e15c112c",
+    "071b195b119d50a093023b695df8bdcefc47524a445c0a6e323a850ecb4fb650": "b3ad498fe587b1b18f9e0434f5d8683bf85d5509",
+    "098fe40fdfa675ea0f2ddcd81edb39492d37f3525e4381c2a0b0e12c96113877": "867792a7fa1ebf3495eedcd6ff38f51457520e77",
+    "0a4a1dd66b518df9afdd61ec71c1a5b5596c4ab60cd7fa828f8b6881c4bad319": "9fbb8db81f8f92fe8d157dedd919c410c6b3463d",
+    "0c229e6ab634b45d9b446670f4609936140e5ab68f79916fa136453ef80a8d97": "163319fbf7315aa9c7ae09446189c40b18a7e038",
+    "0c525ebb47120565fec9a5510dc3c34b41f30a2104aca9f98656231920bea833": "6e084a1c1f3e60888818464faff87502373d87a7",
+    "0ee80da6895d397138ed201c6038b1989dc168c1801706714348e934465c925e": "daecd9cccd964f95dabc5cf891da5abc122cec54",
+    "0f1f8ea93346f9f1d0e3c7e8433342d0b55aaacb6b008ea3036e236dc10b05f0": "d4954a735f6a433e777ecb8a671d653bd1d4c7f0",
+    "1154c40c5a66fb1cedc2b100e6f6250836466300b4c1adedf8f1d0ada957c322": "4e747df99665ebb10309800a5ac1ed72e0828697",
+    "1556be777a57b23e3aad9b89bcc51370ad529f8c22ddfc9e4e6c3b47e38fae87": "bcc63c7e4cd4a6b8b19cb38d563a7b9caedebb4a",
+    "1a8dd391898ce843463de0de12dfc94d644d598f2a26aabcf9bb0754b04f1187": "42cf6bb6478d98bbb2981ced1afc9da831131444",
+    "1faf5c11a65249bfb3f1de33faa52a0cff57a451350f71c57ebaffd6d00a3d11": "cb725a62fdb252dd42cf319e43c3f21b3b4d883d",
+    "24287050a6702d90ff9436961d31c8800bbe130d49f1a2b8c1d337a10cffcaff": "be8315eab52bc22b94fd32f7bab366deef454c6d",
+    "27d24de87acc6972dfff2a6cc914a8e8624b032706659ffedacdc87c546243df": "d100c7b75da11f54d13eb07eccd3bcb13e0c8ea1",
+    "2aab17a84eaf03c04e864528c2816a27bfa2899444054dbcb755a425498e5bd8": "f459771f04c219b0783e84b940483303bb26bf8b",
+    "2c8063bce319289ffeb3904ffca4db6e40dc6bcf9d4f3e90ef462fbd15b385f1": "7b2f200cca867558a80af02fcdf1e3540fbc71eb",
+    "2e4a946bb0869869dfff7fc0d18705bfbade8c12d48a58073818ab9d7a787d41": "5e4610255469c06d472c209d15a5d15580ec1090",
+    "37dd2865fe526d0fac52932c83be5d806695334896149f453319c54879767371": "397b017a726acb6a8b48be73585dc3f1a31638ad",
+    "387093d701037f7fcc7d6b6f683b3282d72f82d5c43277495a3fa8ed62877e0c": "c486ed1afecfd4d8cf97af06d2b45b8f516e30f9",
+    "387b69c3c6b9da16db3ca450a2494c047b56737cb139d2847ab509eea9f22477": "3e4c9dfa93ee59f948989c3cf26c1bc35a069217",
+    "3b9729aa04711f0f1c669ad6b7e28a4a5fe3251af02f26592f422e0e6eefb5b3": "2f948e1522f2434c060e61e606528bd3c3b424bd",
+    "3cc3e6ba28c7dd1f41778c134c65e6fbc56c2a21175d9b0e53aa7560cd3e0fab": "82f089536e12fb422651b8599fd4d906d2b1c2fc",
+    "3fd0e6dfcc59114f9a6f020c1d29e85e82cc0bf341a8e99a28e9cc92c4a820f3": "d3aebe1a101282d57d753f5d95f2f880ebf14418",
+    "41490324f6dff06fb61544e1236d66ff7dfa6bfeac3e0b8b8e7d96dc796e10aa": "0a9b797bb72400333d08954cb57529b414b3d2ac",
+    "416b8f100d05c96bbfc503e60f0703323bf4ae4aea9a4fb46d2204a5a174abb9": "5367bebd942b98c0d8d6e68924bd1c18875b9348",
+    "424d868b2ecc89f0cd36b7f5a67e3f918c67a4cdf544ff775d51a9f50740f77a": "a9eb3b128403dbb7bff5706a705201eecaef2b1a",
+    "438a764d1df484f299434019c9c075bb4002204f2f246761192f438aabf65389": "762617f8d1b2929f218b885bf2aa914d6eb750c8",
+    "44ad551cceba6ffa3c78bf2da6402adf77ae6334590ebd9dd984ddee5cd269bb": "71ae9316388e1bbfa10c8aee9e3d4102971e5dc0",
+    "45ae63d740f8ccba717360a8bbca2c742d75fcffba5ea16bb9d588bbfe1c3a0f": "ce36ecd3c7cab12cb71027c0d68c6345afbef276",
+    "464d56e6c8f76c7c037c46d0f10b20dbfaa179f6a8f7159c968154503ca54e82": "9a826fda909309af7f76d41c2a06774c49616445",
+    "49f9884bf201bc2f9a9a91e7fa6af2a4e3b3c3eb7c867d8d0b355e7c0eefc4c2": "fe9b9db3f08cf5561771552fe97b48525f54a404",
+    "4caa3858ffde14de8ac41b8e31705dfd6a041ffc7d8f726102e0e14069a8c025": "17e3a4c41519a76b6ce063b4795776c515a5af46",
+    "4d59fb9a2f2841e00ebd2237966c83a33593eae1ddf7947758f53b3a105358b2": "47a682bfac0eac68fe18b6d98b38a102e231b50d",
+    "4e98c8ac5335c78d62918ca0b2354ab2587b9d9dff45ef67e33bb6b42014793b": "f7b5013acae6fe2254aae4595a982adbd5c9242b",
+    "4fbf2010f4cb8271881bb7d8e5861094b3a56fa7f76fd01e8e025ec5bad85196": "5c1c127c343c3a039cb58a0190c9a0e658927f14",
+    "50fa38232020ed89e66fd54f23001b2e0d6f78569ac6962f906867241722d5fa": "074140d96ed106d175bf0ec2d497db1eaede1886",
+    "512145ed32c8c4e948c282be3c8d6621c71ed5e2b1bc7f65c860d8a9073988c1": "9dd9e6f806db695facdee057dca9a6a0cca79b92",
+    "5bba9bf30d2cbe0f8f67589c87e6b68e088544ce59166a92b9d6c5cfdfe74f02": "0e116464157343da46acadc8a55c4b567fbdfcb2",
+    "5c79c15b3eb2938a928c088858ba46788d280d6ea5a4ed8db6702b30c598b69b": "4f1eb1b8323a5e3e9a3c56ac6f0f14cd849c94cd",
+    "5cf22d591c1b6a5b29253a0264be66d318adcead3363c2b657eba05a6a641fbe": "6244b41202010fad431ec4e08abd798dd5aa311b",
+    "5f73731adb0d38899ff77519c4d2ef211a11fa367934b214e6e078c0f7559d00": "61a98e7f937897368f3f4152a2da7b6736bb93ae",
+    "6346a0ce5d4008e194e5b70af3ea7cb40882b97c9144014bd4d88f3f65aab84d": "9e208300ea5eb1b4a496aad60f285605841d196f",
+    "6464d1d97be38659d2d41ca0f1220821522550008a863c6c56744de64794650d": "f36ecacda1576b95d30169eb4fab1240d8144ada",
+    "6c9437b4e45f7a7b4866bbe288fb9d98ce0a14ba782e59027f4d7744b86037ff": "8dd06aa5b9e89ff7414a3172f5457d0e3b3cf3a3",
+    "701475c42bb616dd6485cfe8f26b15a78ec4e2691eddc02ef9f54a9367f55ec2": "ea75824672fcb3a410ea1741009d7e6ed293782d",
+    "72425d6c85969891356ed1f4ed0a46c30bf09ea26c5c4eedb3ebf1a650c6cc17": "d4a3e62a1d08b8e57d17ec57e331a841e158b598",
+    "7274ab68066f9ab7dfa0478cc5949c276425cad350ce1ddc27a0cbf024bfc685": "eb066cca40d9ee2a5b8e9e977fd195967cbb13e8",
+    "73dc5b02ec4cdc0668b535f0a6eb64fa37cdef83425defb1856f6f583b6f4608": "4150f120b3e2cff7d94caad36c8728001137060e",
+    "75dd766d7f131ee010835a140600e0929446db6ba06d3eb1e9f72094563a39d8": "8ad6fc7c7846b8875a0b80609544586ba38a15cf",
+    "76fde58d648add934e3268027e3c6a17664910f98520e4d0441a23509c2bdbd7": "d49dddb8d80f04d0cb882372147f3b44f163e9ee",
+    "78d2f9699b90956ed53997ff49b35d3ba4ddd1ebc4b86fdeb0186114d60685f9": "11dedeaae76cbd84febb8b4541913a355ddfeaf6",
+    "7a82c2ce72f4357c5a49d99a61cfd9afbbad3e387405e605a80aa5b870eafc28": "359a1124d62105c0653338cbe4a1da6c22bf8618",
+    "80d13a9b940e22f4ac7075ad4870452ded5e4e35de72a2291914cd376f76f9d2": "6d8d53c9ee38a08ad66080df8e798f08b199c114",
+    "82755c9ec4b4941bc1ce9e182579e0af52141754aa2e979a57edb20723d84977": "38a93604d615830fea8686e16962e7ce17cc092f",
+    "84c258446e8eac2ad48cf660c4fff7c038fa70b8839a6caf400b117b434dc303": "be5585373f9660f61744aaf09beda685767dc336",
+    "861cdcc633b245f42209998a200b59771b1c23bcc2121d9c9af973e957ab1b2c": "5db999ab09e043f811fb0863442da2baab393dd8",
+    "8632972810998bf1c1463a6101a22a2dbc314aa89fde5e2bc086d0e58b441461": "6a99e20af4d8a727b93aa68a335deafd5bf438f5",
+    "8649b3ef4a4e190176c730d629fd3352a83c11a28bd1a8ec615ac45a16ad7d33": "e9581727ba6a35f1bf6ec1a2dd50ce3f06a3dacc",
+    "88504d92e4b50543060d11b4672e2b47e9174097d8a9ddfae46e90455ad85471": "68caee311054320a2e9f9a222e5feadfb1cc3bfb",
+    "89b43717892ab1b9096509c59cc25d0c0f9fdbe8ba9209e0e1bb4641863b2dc6": "7fd04889c6ad8acdaaff4a0a730a19f73d449efd",
+    "8b50b3e3b4da35f8c56fc48e6d27e9058a0abf7535c5b373727813f9ff48e523": "44893e50c8db69bde41aa64e49d8e64e04cfc23a",
+    "8e391c5f9a8e4ee07b1a50ac284d63390d191ef9a8413c0456a6cca35a6c463b": "53f4f2560704ffbf18f3a54b84535e5960f9bc48",
+    "92a3d43b74dbcbb9f02eb06825526054c318ca470fe6e2206d7c2322386c0ef7": "7e84e5cb834dbd864306c208a57b000a1931ac09",
+    "93f97289cbc6c573c1d170c688e151dc82b38d53f1506a256cc441364f977f2a": "55e8ee8ff44d7a2a5fd0b2acc269f719cff3e914",
+    "94f4d6cc0ca8c68ed694f7cbb31ff822f88e2d1431961711e361dcda03dcfdf1": "4c5548b74510b42119dfe47c4fddda43cad696e7",
+    "96484cbc759b2232f202e2033a0cfef9e4275422309ee2e6a93e3c1a0154e77e": "d44364155694554b76c80e498e5230855574118b",
+    "97b17c68b69b46c7e73cba6eb88e33bc5ccfd23c4ff21d86a4f474b939419cea": "2a4b896c8b93c1332098909c1de24d76e54144c8",
+    "99d2fcd61c80a394204116b9b23415a11d8cca2f9bd07427a34aaf2260d1b842": "1cb2509c0c0a6d8c763e4d88757642f27e191735",
+    "9ab80722167394eb8d5280dac5cacfb32c2289af9a9bd8a46d34f17d0db60cb7": "b68a6b171c1b5a2ac547b13f2e8c89423b2bcad6",
+    "9dc2586d15c1dacfd080674063ad029c5dd826b44d55dd4f84a332e4d4bccffd": "b39ae1bd499128612f1a229aed210dc95ab8eb55",
+    "9f2580a33efe9a7e45d714f3d821ac94fdd0b14f83edb64765567be88bad343d": "206a6c5fad8b6ba13775a08c2a286ba19e038e92",
+    "a1af7837ed08e028c0a90afec01710475de044041a6ff72295fff48c9eb37a50": "5848f59b4b6b9f73f42351a9900625978961c413",
+    "a2a7617e26480959e358ed32e709a3b5bb861f4056cc6a7411335651cb1595a1": "b9e8c2c928e987546bb20b3a1a6281e983321838",
+    "a58cb5ab402f3c45b4ff857e258f9f24dabf3512de47ed5711edc6496a1b2dbd": "d50d798d16d2b4b3a886a1b50157ea13b1b91745",
+    "a9e94f3017e7cef0da3bdffd988e0fabf5ad19b2699ecfbef2d315cede770e9e": "9cf3e1a190145a0bae814dd56c384677671bdeea",
+    "aab8e453633b1a4991c5c47b6970b0b035e793b6209dcc0afd7d4c93f3e1aaa1": "d1d33a04ac01c90e8c747ceb18c18b69cb694144",
+    "b08e4b2a9d75d4d66a4b2dc005075509f0bb9300accde3e1a1dee3df9232da7f": "93a49cdf082a32c3fbdd4b28d320e04ae240713c",
+    "b6fb83a40245212f86bb20ba8365119946b2e2f1012e21dae72c3dcdb3003ba3": "e4ed3a604c935d502143a551e1af1801a46589d3",
+    "bade036a7ed5559c52192be746e91454adf9db7459c404fb92d1c39bbf56e61e": "157f9cb1b52e77b4d98a347c4ef4408948c74003",
+    "c3b9e71fffaad5ea5e2831342537ebb1c0e0d4728ef01e1752beb224b85c5447": "1efe0aa76a7e52fd3dfb5f75ae37bdc33241bd64",
+    "c5b94119545001042f7cee4c9e1379c060c7e8c5ed953b0b4e6f06fdac0c1abd": "6bebbbeb740f60e01f333c31c36b1e2f761d7127",
+    "c94421c00940667c4b86a47bdc5bc0eb36ad3813ee86a2f47163b399e8f44bd2": "8671eb490d7a37270547cc4d846b51a9deb7c84a",
+    "ca6c3540771e65455e32a9d986c95e1a973d75812ad94b8ae18e826602083e4c": "67dc41e8d0c0c30b72e39b670a0839ed3a5d3654",
+    "cabfef7e8ad11e7361b34fa4b92f5bd6c9153c8b4b14230fd26262e681a670b5": "6565c4cfc2f4a39d646dfd1215777f71c516e836",
+    "cb68b006526957faaa2ebe6ca62c8e25869f759127e5ed5c078f5a6178971f3c": "3f4f7e5f96138fa01fd20f8b49a342d5a4091c9e",
+    "cf42a1a15229b318c35007614ec399c9cb374e7e3636bcc212405bead28d3bd1": "9ffcb503cda9b6d83a063e380fd6b917b4cde8b0",
+    "cfc449fe7bc219cf994c9a2d02e7c7e7100b01221165e4611c7910f702d7fc05": "cde48cecdaf3b355e925e2431da756755a741833",
+    "d23811801eecdc5babddd07fe73f1f6f7de310200d181dc2cbca1eaf94a7316b": "b1f09f4465a83706d08ca26322b644d08738a723",
+    "d3ca0998dea2b8a2dc901dec09cca50d4a0f44eb12b77d4e656430b18a1445a4": "e979de3ac2cb82ea093c515f32f4602ccd5ea8f1",
+    "db077617ee14f25d6562b1c7cec0459488bf560fbd3f8777ffb201b40bf77342": "e7997d408d5619f21601eaded9031e93093a4eea",
+    "db9986fdb5ccceb9dd3d0f06b41b525eebc92537d4e303ea3ad0f55b48202704": "e5478fc1f1df7517353e44f7a26564dd91167c4d",
+    "dccda9f349a4243981c1e4b9bce39899c9ae2a7c8a06f69493c1ef552bf1f174": "f03a88fd985a72d11810d8baa9bfc3931d16b313",
+    "df0a1b3ad90bd0a51967c21ab939115fa50f8764f3915c895212deda9549ac20": "112f5e5553abc6e4c598943e83583d621762ee7e",
+    "df814a2f9dfc42f2acc5487682eae31479bb23d67586588c0c21f417ce4e9cb7": "d653a5d810c483ae229d04f06270f192e40b1d21",
+    "e161215864f7a0a28f6005970ac4b47be795ff6c242c1248d0113869ff7a0f1f": "caf40c16d0a1a0fd30481df1e2b05876767d85fe",
+    "e170b5297ee08c634ba93c4ac9f5691ccf5093d2224d9c18ded086a8bf0d0861": "49d34e2a8adecd08c14856f61ad65c3824ed15da",
+    "e75e66d747c6a9f1eb8f6351ebed650e4aeb42c0f41db7b5cd64124e48953f69": "e4fe764a94fbc6cb809dd5adcfb68587ae520a02",
+    "ebce9a958826e04aa196a362860a263a801f0dd5e6d381112df37181975d7ba2": "70c7eeb8093f0649d760a75e25df1b12db963af1",
+    "ef74c25ef5f2b596104b6bbcd24f89f78d5f353878034c8114a397e175187670": "32bdf9378237ad6ccf0078bd7bcb7d126ed784c9",
+    "f02410cee8b7aca8df236be54e0e011165d8ff1ea7c22e8c7a8dd17b107ddf13": "10d9035f1ddc6b50ff9b4bf80709993c9bf4e65a",
+    "f32a5ff390302fe01d61a1f6419f9855e99119cdda036eaedb2d9216add2b565": "23a89ab052c72039a801fea0567fbe0cff7e41cd",
+    "f3bf2c9e281d24053d6aa3fbefc45f51fe1d584ca338d57cbf5c9b895f65928b": "bf434dac48c46b4f8f2dc0e2291baf3926a70218",
+    "f47dac022e4d47a8d94ad6445c2a42c18973a50e543757779462e03b7111ad31": "399db25ed3a46dd8294816f7d9ec9222f64996fb",
+    "f938a2381dda987cfb4dcbb77116f7725b385a7935d1ccdeed05fe080ba3c23c": "81e4f23e5635df5a595259d4d4d907f2ad62bb8c",
+    "f9eb13da1cf79d63b6d17656e554623373a908c06f96cb3425b234fb52418f89": "7651cf8734c341c894ecf5f519fbf07148a46024",
+    "fa2bdfa90b18954481ca6c547b0ea55067fde8702d63860f3d437c0aea6b2a86": "68fca6ee28d3ff4211e58f01428106a95629aa7e",
+    "fa6d1a5064bd5371005696e6871486d116ef45e526240984dd526106b740558f": "9706a1c071b82532bbe5813f168fc3fd859e2c7f",
+    "fb5482d9766c5965c61e72f9add34bc7719f38b9815f19d56eea900e937d5abc": "e6a61b39783e2f49f6c57483f49625d59fd2238a",
+    "ff4c5e0578e38a430e3f468602419d7b8e6ef68827bf794a1ef1d3682dd78e9a": "e5a1cf3dedba74dc90a32b8d3a224ccd507b594f",
+    "ff9214b5fceda1bab76a11bbe0fcf4a5a45138ee9eeee1a9868303c0844506cd": "913d67b30177a7cbac11f0656efce84628e41e2e"
+  }
+}

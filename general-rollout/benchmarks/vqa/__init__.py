@@ -3,7 +3,7 @@
 import ast
 import json
 from functools import lru_cache
-from .._closed import TASK, digest, selected_pool
+from .._closed import LOCAL, TASK, digest, selected_pool
 from .._pool import original_image
 from ..material import checked, local
 
@@ -20,7 +20,7 @@ def valid_metric(key, result):
 def official(path, checksum):
     # Load only the metric definitions. Pix2Struct's unrelated CIDEr scorer
     # imports a Java tokenizer and is never used for these datasets.
-    source = TASK / "upstream" / path
+    source = LOCAL / "upstream" / path
     tree = ast.parse(checked(source, checksum))
     names = {
         "aggregate_metrics",
@@ -85,15 +85,14 @@ def score_answer(src, lock, ref, answer):
 
 
 def prepare(src, lock, wanted=None):
-    path = selected_pool("vqa", lock)
-    with path.open() as f:
-        for line in f:
-            row = json.loads(line)
-            if wanted is None or row["id"] in wanted:
-                prompt = (row["prompt"] + "\nAnswer with a short answer only.").encode()
-                yield (
-                    row["id"],
-                    local(
-                        row["id"], prompt, row["reference"], image=original_image(row)
-                    ),
-                )
+    stream = selected_pool("vqa", lock, wanted)
+    for line in stream:
+        row = json.loads(line)
+        if wanted is None or row["id"] in wanted:
+            prompt = (row["prompt"] + "\nAnswer with a short answer only.").encode()
+            yield (
+                row["id"],
+                local(
+                    row["id"], prompt, row["reference"], image=original_image(row)
+                ),
+            )

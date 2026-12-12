@@ -64,7 +64,7 @@ def material(row):
 
 
 def prepare(src, lock, wanted=None):
-    with selected_pool(lock["pool"], lock).open() as stream:
-        for row in map(json.loads, stream):
-            if wanted is None or row["id"] in wanted:
-                yield row["id"], material(row)
+    stream = selected_pool(lock["pool"], lock, wanted)
+    for row in map(json.loads, stream):
+        if wanted is None or row["id"] in wanted:
+            yield row["id"], material(row)

@@ -2,7 +2,7 @@
 
 import json, os, subprocess
 from pathlib import Path
-from .._closed import TASK, digest
+from .._closed import LOCAL, TASK, digest
 from .._pool import prepare_pool as prepare
 
 dependencies = (
@@ -15,21 +15,21 @@ dependencies = (
 
 
 def call(*args):
-    root = TASK / "upstream/Gym-bba99447857d"
+    root = LOCAL / "upstream/Gym-bba99447857d"
     lock = json.loads(Path(__file__).with_name("source.json").read_bytes())
     for name, h in lock["files"].items():
         if digest(root / name) != h:
             raise ValueError("science verifier mismatch")
     p = subprocess.run(
         [
-            TASK / "workplace-env/bin/python",
+            LOCAL / "workplace-env/bin/python",
             "-B",
             Path(__file__).with_name("official.py"),
         ],
         env=dict(
             os.environ,
             PYTHONPATH=os.pathsep.join(
-                map(str, [root, TASK / "gym-extra", Path(__file__).parents[1]])
+                map(str, [root, LOCAL / "gym-extra", Path(__file__).parents[1]])
             ),
         ),
         input=json.dumps(args).encode(),

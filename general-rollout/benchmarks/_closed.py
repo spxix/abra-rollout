@@ -8,9 +8,17 @@ from pathlib import Path
 from core.files import encoded
 
 BASE = Path(__file__).resolve().parents[2]
-TASK = BASE / ".private/task-13-omni"
-ENV = BASE / ".private/general-rollout/omni"
-RAW = TASK / "data/raw"
+TASK = BASE / ".data/processed/omni"
+LOCAL = BASE / ".local/omni"
+ENV = BASE / ".local/general-rollout/omni"
+RAW = BASE / ".data/raw/omni"
+
+
+def raw_path(relative):
+    path = RAW / Path(relative).relative_to("data/raw")
+    if not path.resolve().is_relative_to(RAW):
+        raise ValueError("invalid source path")
+    return path
 
 
 def clean_answer(answer):
@@ -23,44 +31,29 @@ def digest(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def selected_pool(name, lock):
-    # A reviewed calibration slice has its own immutable digest, independent
-    # of the full training pool and its first-round audit.
-    if "pilot_sha256" not in lock:
-        expected = lock.get("accepted_sha256")
-        if not expected:
-            raise ValueError("aligned pool has not been frozen")
-        version = lock.get("pool_version", "alignment")
-        if version not in ("alignment", "round3"):
-            raise ValueError("unknown pool")
-        path = TASK / "pools" / version / f"{name}-accepted-{expected}.jsonl"
-        if digest(path) != expected:
-            raise ValueError("aligned pool digest mismatch")
-        return path
-    expected = lock["pilot_sha256"]
-    path = TASK / "pools/alignment" / f"{name}-pilot-{expected}.jsonl"
-    if digest(path) != expected:
-        raise ValueError("calibration slice mismatch")
-    return path
+def selected_pool(name, lock, wanted=None):
+    from core.pool import records
+
+    binding = lock.get("pool_index")
+    if not binding or binding.get("rescan_hits") != 0 or binding.get("pool") != name:
+        raise ValueError("missing verified pool")
+    return records(name, binding, wanted)
 
 
 def clean_pool(name, expected=None):
-    audit = json.loads(
-        (BASE / "abra-experiments/task-13-omni/data/clean.json").read_bytes()
-    )[name]
-    path = TASK / "pools/clean" / (name + ".jsonl")
+    from core.pool import records
+
+    audit = json.loads((TASK / "data/clean.json").read_bytes())[name]
     if (
         audit.get("status") != "accepted"
         or any(
-            audit.get(key) != 0
-            for key in ("rescan_hits", "document_rescan_hits", "choice_filter_hits")
+            audit.get(k) != 0
+            for k in ("rescan_hits", "document_rescan_hits", "choice_filter_hits")
         )
-        or expected is not None
-        and expected != audit["sha256"]
-        or digest(path) != audit["sha256"]
+        or (expected is not None and expected != audit["sha256"])
     ):
         raise ValueError("training pool has not passed the full audit")
-    return path
+    return records(name, audit)
 
 
 def source(lock, name):

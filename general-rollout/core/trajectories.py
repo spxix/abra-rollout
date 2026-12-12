@@ -241,3 +241,20 @@ def export(root, rows, report, args):
             )
         finally:
             path.unlink(missing_ok=True)
+
+
+def verify_index(root, rows, result):
+    """Compare an unfiltered export with the same immutable score and source records."""
+    path = material(root, next(iter(rows))).parents[1] / "exports" / result["file"]
+    raw = path.read_bytes()
+    if sha(raw) != result["sha256"]:
+        raise ValueError("export digest")
+    actual = [json.loads(line) for line in raw.splitlines()]
+    expected = [
+        index_row(scored(root, s))
+        for s in rows
+        if (root / s.path / "score.json").exists()
+    ]
+    if actual != expected or len(actual) != result["exported"]:
+        raise ValueError("export identity")
+    return len(actual)

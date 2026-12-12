@@ -56,6 +56,11 @@ def check_params(params, entry, output_limit=None):
             or sampling.keys() & extra.keys()
         )
     )
+    if entry.get("id") == "google/gemini-4-carbon":
+        require(
+            "response_format" not in params
+            and params.get("n", fingerprint(1)) == fingerprint(1)
+        )
     expected.update(sampling, **extra)
     require(field not in expected)
     exclusive = {
@@ -202,9 +207,9 @@ def audit_wire(wire, entry, allowed, skipped=()):
             requests += 1
             require(bool(data["tools"]) == bool(allowed))
             route = check_params(data["params"], entry, data.get("output_limit"))
-            if entry.get("compat", {}).get(
-                "requiresReasoningContentOnAssistantMessages"
-            ):
+            if entry.get("id") == "google/gemini-4-carbon" or entry.get(
+                "compat", {}
+            ).get("requiresReasoningContentOnAssistantMessages"):
                 require(data["replay"] == previous)
         elif kind == "abra.compaction":
             require(
@@ -229,7 +234,12 @@ def audit_wire(wire, entry, allowed, skipped=()):
                 history.append(None)
                 continue
             previous.append(
-                data.get("reasoning") or {"reasoning_content": fingerprint("")}
+                data.get("reasoning")
+                or (
+                    {}
+                    if entry.get("id") == "google/gemini-4-carbon"
+                    else {"reasoning_content": fingerprint("")}
+                )
             )
             history.append(previous[-1])
         elif kind == "abra.http":

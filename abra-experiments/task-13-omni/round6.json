@@ -1,0 +1,92 @@
+{
+  "name": "round6",
+  "history": [
+    "round4",
+    "round5"
+  ],
+  "deepseek": {
+    "seed": 20261217,
+    "size": 50,
+    "service": "ds41_metagross_tmp_router",
+    "model": "deepseek-v4.1-flash-1017",
+    "quota": "suwen-metagross",
+    "thinking_level": "max",
+    "commit": "880da4b73c5bc08db718f6a68384fde8b026a32e",
+    "pilot": [
+      "ifbench"
+    ]
+  },
+  "gemini": {
+    "seed": 20261218,
+    "size": 10,
+    "service": "gemini-4-carbon-infron",
+    "model": "google/gemini-4-carbon",
+    "quota": "gemini-4-carbon-infron",
+    "thinking_level": "high",
+    "pilot": [
+      "ifbench",
+      "docvqa",
+      "automation"
+    ]
+  },
+  "judge": {
+    "service": "ds41_metagross_tmp_router",
+    "model": "deepseek-v4.1-flash-1017",
+    "quota": "suwen-metagross"
+  },
+  "scoring": {
+    "require_complete": true,
+    "binary_full_credit": [
+      "ifevalg",
+      "docvqa",
+      "infographicvqa",
+      "textvqa"
+    ]
+  },
+  "solve_timeout_sec": 10800,
+  "image_units": [
+    "swe_rebench",
+    "tmax"
+  ],
+  "capacity": {
+    "deepseek": [
+      128,
+      16,
+      16
+    ],
+    "gemini": [
+      24,
+      4,
+      4
+    ]
+  },
+  "order": [
+    "arxivmath",
+    "apex",
+    "hle_diamond",
+    "aa",
+    "ifbench",
+    "aa_lcr",
+    "mmmu_pro",
+    "office",
+    "automation",
+    "deepswe",
+    "browsecomp",
+    "deepcoder",
+    "swe_rebench",
+    "tmax",
+    "deepmath",
+    "science_open",
+    "science_python",
+    "workplace",
+    "dr_tulu2_web",
+    "dr_tulu2_finance",
+    "nemotron_if",
+    "ifevalg",
+    "arena",
+    "docvqa",
+    "infographicvqa",
+    "chartqa",
+    "textvqa"
+  ]
+}

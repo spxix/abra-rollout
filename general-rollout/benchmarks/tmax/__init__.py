@@ -1,7 +1,7 @@
 """Retain the task workspace and inject only the original tests after solving."""
 
 import re, shlex, tomllib, zipfile
-from .._closed import TASK, digest
+from .._closed import RAW, digest
 from .._harbor import image, material, output, selected
 
 backend = "dind"
@@ -9,7 +9,7 @@ dependencies = ("_closed.py", "_harbor.py")
 
 
 def prepare(src, lock, wanted=None):
-    path = TASK / "data/raw/TMaxxx/tmax-13k-v1.1-harbor/tasks.zip"
+    path = RAW / "TMaxxx/tmax-13k-v1.1-harbor/tasks.zip"
     if digest(path) != lock["archive_sha256"]:
         raise ValueError("archive mismatch")
     with zipfile.ZipFile(path) as z:

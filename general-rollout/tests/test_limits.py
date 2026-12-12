@@ -108,7 +108,7 @@ class Limits(unittest.TestCase):
         a["receipt"].update(required_artifact=True, export_ok=True)
         self.assertIsNone(stop(a))
 
-    def test_task13_round5_completeness(self):
+    def test_scoring_completeness(self):
         from unittest.mock import patch
         from core import grade
         from core.files import encoded, freeze, sha
@@ -117,7 +117,7 @@ class Limits(unittest.TestCase):
         archive = dict(answer="complete", receipt={}, assistants=[], wire=[])
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            freeze(root / "config.json", dict(score_protocol=grade.TASK13_ROUND5))
+            freeze(root / "config.json", dict(scoring=dict(require_complete=True)))
             freeze(root / sample.path / "answer.json", dict(artifacts={}))
             ref = {}
             freeze(root / "reference.json", ref)
@@ -163,8 +163,36 @@ class Limits(unittest.TestCase):
                     grade.evaluate(root, sample, meta, verify=None)["score"], 1
                 )
 
-    def test_task13_round5_binary(self):
-        from core.grade import round5_metric
+                archive["receipt"].update(
+                    budget_exhausted=True,
+                    stop_reason="aborted",
+                    post_verify_sha256="recorded",
+                    step_limit_reached=False,
+                )
+                archive["assistants"] = [dict(stopReason="aborted")]
+                meta["backend"] = "dind"
+                with patch.object(
+                    grade.adapter("arena")[0],
+                    "grade",
+                    create=True,
+                    return_value={"score": 1},
+                ) as inplace:
+                    result = grade.evaluate(root, sample, meta, verify=None)
+                    self.assertEqual(
+                        (result["score"], result["incomplete"]), (0, "timeout")
+                    )
+                    inplace.assert_not_called()
+                    self.assertEqual(
+                        grade.evaluate(root, sample, meta, verify=None, scoring={})[
+                            "score"
+                        ],
+                        1,
+                    )
+
+    def test_scoring_binary(self):
+        from core.grade import metric
+
+        binary = ["ifevalg", "docvqa", "infographicvqa", "textvqa"]
 
         for dataset, subset in (
             ("ifevalg", None),
@@ -173,11 +201,11 @@ class Limits(unittest.TestCase):
             ("vqa", "textvqa"),
         ):
             for value in (0, 0.99, 1):
-                result = round5_metric(dataset, subset, {"score": value})
+                result = metric({"score": value}, subset or dataset, binary)
                 self.assertEqual(result, {"score": int(value == 1), "raw_score": value})
         for dataset, subset, value in (("aa", None, -1), ("vqa", "chartqa", 1)):
             self.assertEqual(
-                round5_metric(dataset, subset, {"score": value}), {"score": value}
+                metric({"score": value}, subset or dataset, binary), {"score": value}
             )
 
     def test_empty_transport_is_not_replayed(self):

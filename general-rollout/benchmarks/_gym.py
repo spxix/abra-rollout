@@ -1,23 +1,22 @@
 """Run pinned NeMo Gym verifiers in the Gym interpreter."""
 
 import asyncio, contextlib, io, json, os, subprocess, sys
-from pathlib import Path
 
 
 def score_answer(src, lock, ref, answer):
-    from ._closed import TASK, ENV
+    from ._closed import LOCAL, ENV
 
     official = ENV / "official/verifiable-instructions"
     env = dict(
         os.environ,
         PYTHONPATH=os.pathsep.join(
-            map(str, [TASK / "upstream/Gym", TASK / "gym-extra", official])
+            map(str, [LOCAL / "upstream/Gym", LOCAL / "gym-extra", official])
         ),
         NLTK_DATA=str(ENV / "nltk"),
         OPENBLAS_NUM_THREADS="1",
     )
     proc = subprocess.run(
-        [TASK / "workplace-env/bin/python", "-B", __file__],
+        [LOCAL / "workplace-env/bin/python", "-B", __file__],
         input=json.dumps([lock["kind"], ref, answer]).encode(),
         capture_output=True,
         env=env,

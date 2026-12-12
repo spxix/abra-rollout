@@ -62,7 +62,8 @@ def main():
         samples = ledger.manifest(
             root,
             BASE,
-            historical=args.action == "summary" and (root / "runtime.json").exists(),
+            historical=args.action == "summary" and (root.parent / "sources.json").exists()
+            and root.name in read(root.parent / "sources.json").get("batches",{}),
         )
         if args.action == "run":
             controller.run(root, args.pilot, args.slot_limit)

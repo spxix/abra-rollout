@@ -2,7 +2,7 @@
 
 import json
 from core.files import encoded, sha
-from ._closed import TASK, digest, selected_pool
+from ._closed import selected_pool
 
 
 def image(lock, cid):
@@ -10,21 +10,13 @@ def image(lock, cid):
 
 
 def selected(lock, wanted):
-    if lock.get("accepted_sha256"):
-        path = selected_pool(lock["pool"], lock)
-    else:
-        path = TASK / "pools/alignment" / (lock["pool"] + ".jsonl")
-        if digest(path) != lock["index_sha256"]:
-            raise ValueError("source index mismatch")
-    with path.open() as stream:
-        for line in stream:
-            row = json.loads(line)
-            cid = row["id"]
-            if wanted is not None and cid not in wanted:
-                continue
-            case = lock["cases"].get(sha(cid.encode()))
-            if case and not case.get("control_only"):
-                yield row
+    for line in selected_pool(lock["pool"], lock, wanted):
+        row = json.loads(line)
+        key = sha(row["id"].encode())
+        case = lock["cases"].get(key)
+        if not case or case.get("control_only"):
+            raise ValueError("missing image binding")
+        yield row
 
 
 def material(row, cfg, tests, outputs, reference, *, allow_internet=True):

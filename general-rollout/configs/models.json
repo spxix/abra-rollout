@@ -1,28 +1,5 @@
 {
   "providers": {
-    "suwen": {
-      "baseUrl": "https://suwen.chatfold.pro/suwen/v1",
-      "api": "openai-completions",
-      "authHeader": true,
-      "compat": {
-        "supportsDeveloperRole": false,
-        "supportsReasoningEffort": true
-      },
-      "models": [
-        {
-          "id": "deepseek-v4.1-flash-1017",
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "max": "max"
-          },
-          "compat": {
-            "requiresReasoningContentOnAssistantMessages": true
-          },
-          "maxTokens": 131072,
-          "contextWindow": 400000
-        }
-      ]
-    },
     "kimi-k31-pro-infron": {
       "api": "openai-completions",
       "authHeader": true,
@@ -82,6 +59,142 @@
           "samplingParams": {
             "temperature": 1,
             "top_p": 0.95
+          }
+        }
+      ]
+    },
+    "deepseek-v41-flash-1017-public": {
+      "api": "openai-completions",
+      "authHeader": true,
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": true
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash-1017",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "max": "max"
+          },
+          "compat": {
+            "requiresReasoningContentOnAssistantMessages": true
+          },
+          "maxTokens": 131072,
+          "contextWindow": 400000
+        }
+      ]
+    },
+    "deepseek-v41-flash-v6-four": {
+      "api": "openai-completions",
+      "authHeader": true,
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": true
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash-1017",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "max": "max"
+          },
+          "compat": {
+            "requiresReasoningContentOnAssistantMessages": true
+          },
+          "maxTokens": 131072,
+          "contextWindow": 400000
+        }
+      ]
+    },
+    "deepseek-v41-flash-v6-six": {
+      "api": "openai-completions",
+      "authHeader": true,
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": true
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash-1017",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "max": "max"
+          },
+          "compat": {
+            "requiresReasoningContentOnAssistantMessages": true
+          },
+          "maxTokens": 131072,
+          "contextWindow": 400000
+        }
+      ]
+    },
+    "deepseek-v41-flash-1017-infron": {
+      "api": "openai-completions",
+      "authHeader": true,
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": true
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash-1017",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "max": "max"
+          },
+          "compat": {
+            "requiresReasoningContentOnAssistantMessages": true
+          },
+          "maxTokens": 131072,
+          "contextWindow": 400000
+        }
+      ]
+    },
+    "ds41_metagross_tmp_router": {
+      "api": "openai-completions",
+      "authHeader": true,
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": true
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash-1017",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "max": "max"
+          },
+          "compat": {
+            "requiresReasoningContentOnAssistantMessages": true
+          },
+          "maxTokens": 131072,
+          "contextWindow": 400000
+        }
+      ]
+    },
+    "gemini-4-carbon-infron": {
+      "api": "openai-completions",
+      "authHeader": true,
+      "models": [
+        {
+          "id": "google/gemini-4-carbon",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high"
+          },
+          "maxTokens": 131072,
+          "contextWindow": 400000,
+          "compat": {
+            "supportsDeveloperRole": false,
+            "supportsReasoningEffort": true,
+            "maxTokensField": "max_tokens",
+            "thinkingFormat": "openrouter"
+          },
+          "extra_body": {
+            "usage": {
+              "include": true
+            }
           }
         }
       ]

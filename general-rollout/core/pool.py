@@ -1,6 +1,6 @@
 """Immutable ordered views into a dataset's deduplicated material store."""
+
 import hashlib
-import json
 import struct
 from pathlib import Path
 
@@ -19,7 +19,11 @@ def records(name, binding, wanted=None):
     raw = index.read_bytes()
     if sha(raw) != binding["index_sha256"] or len(raw) != ENTRY.size * binding["count"]:
         raise ValueError("pool index drift")
-    target = None if wanted is None else {hashlib.sha256(str(cid).encode()).digest() for cid in wanted}
+    target = (
+        None
+        if wanted is None
+        else {hashlib.sha256(str(cid).encode()).digest() for cid in wanted}
+    )
     found = set()
     digest = hashlib.sha256()
     with (DATA / "processed/records" / (name + ".bin")).open("rb") as f:

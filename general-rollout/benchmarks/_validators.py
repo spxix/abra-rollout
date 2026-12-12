@@ -13,7 +13,7 @@ import sys
 from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
-ENV = HERE.parents[1] / ".private/general-rollout/omni"
+ENV = HERE.parents[1] / ".local/general-rollout/omni"
 OFFICIAL = ENV / "official"
 
 
