@@ -158,6 +158,68 @@ def recheck(root, s, meta, proof):
     need(read(target) == fields)
 
 
+def filtered_attempt(root, s, meta):
+    """Reconcile a rejected text response when Pi retained an undelivered fragment."""
+    from core import grade
+
+    folder = root / s.path
+    incident = root / "quarantine" / s.path / "incident.json"
+    issue = read(incident)
+    answer = read(folder / "answer.json")
+    proof = original(root, s, read(root / "config.json"))
+    raw, files = grade.original(root, s, proof, "answer")
+    need(issue["sample"] == answer["sample"] == vars(s))
+    need(issue["incident"]["stage"] == "grade" and not (folder / "score.json").exists())
+    need(not files and not raw["tools"] and not raw["calls"] and not raw["stops"])
+    need(
+        raw["answer"].strip() and not raw["ready_matches"] and not raw["ready_conflict"]
+    )
+    need(proof["platform"] == "failed" and raw["receipt"]["stop_reason"] == "error")
+    need(not grade.incomplete_reason(raw))
+    need([v["status"] for k, v in raw["wire"] if k == "abra.http"] == [200])
+    need(
+        [v.get("finish_reason") for k, v in raw["wire"] if k == "abra.response"]
+        == ["content_filter"]
+    )
+    # Check the actual delivery events for this task. Do not use the partial text as a submission.
+    script = """import sys, pathlib, json
+p=pathlib.Path(sys.argv[1])/'.puck/journal'
+events=[x['event'] for f in p.glob('*.jsonl') for x in map(json.loads,f.open()) if x['event'].get('runId')==sys.argv[2]]
+print(json.dumps([e['type'] for e in events]))"""
+    events = json.loads(
+        analysis_host.ssh(
+            "python3 -c "
+            + shlex.quote(script)
+            + " "
+            + shlex.join([proof["source"]["path"], proof["identity"]["task"]])
+        )
+    )
+    need(events == ["run.started", "run.failed"])
+    base = archive.material(root, s)
+    need(sha((base / "reference.json").read_bytes()) == meta["reference"])
+    need(not list((base / s.path.name / "judge").glob("*.request")))
+    result = dict(score=0, label="content_filter", origin="independent_replay")
+    freeze(
+        folder / "adjudication.json",
+        dict(
+            sample=vars(s),
+            identity=proof["identity"],
+            manifest=read(root / "manifest.sha256"),
+            answer_sha256=sha((folder / "answer.json").read_bytes()),
+            archive_sha256=proof["archive_sha256"],
+            incident_sha256=sha(incident.read_bytes()),
+            reference=meta["reference"],
+            method="filtered_attempt",
+            version=sha(inspect.getsource(filtered_attempt).encode()),
+            events=events,
+            fragment_sha256=raw["answer_sha256"],
+            additional_generation=0,
+            result=result,
+        ),
+    )
+    return result
+
+
 def check(root, pilot=False):
     c = read(root / "config.json")
     analysis_host.configure(c)
@@ -217,7 +279,10 @@ def check(root, pilot=False):
             from workplace import workplace_replay
 
             need(s not in scored)
-            score = workplace_replay(root, s, rows[s])
+            if read(separate).get("method") == "filtered_attempt":
+                score = filtered_attempt(root, s, rows[s])
+            else:
+                score = workplace_replay(root, s, rows[s])
 
         result = dict(
             item=units[s.dataset, s.case],
