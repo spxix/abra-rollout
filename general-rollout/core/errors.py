@@ -58,11 +58,8 @@ class RolloutError(ValueError):
         parts = [code, stage]
         if field:
             parts.append("field=" + field)
-        self.http_status = (
-            status if type(status) is int and 100 <= status <= 599 else None
-        )
-        if self.http_status is not None:
-            parts.append(f"http={self.http_status}")
+        if type(status) is int and 100 <= status <= 599:
+            parts.append(f"http={status}")
         if type(index) is int and 0 < index <= 10**7:
             parts.append(f"index={index}")
         if run is not None:

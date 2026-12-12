@@ -129,8 +129,6 @@ def grade(root, s, meta):
     require(sha(raw) == meta["reference"])
     ref = json.loads(raw)
     mod, lock, _ = adapter(s.dataset)
-    if s.dataset == "dr_tulu2" and not mod.enabled(ref.get("split")):
-        raise ValueError("inactive DR subset")
     reason = stop(a)
     if not reason and hasattr(mod, "clean_answer"):
         a = dict(a, answer=mod.clean_answer(a["answer"]))
