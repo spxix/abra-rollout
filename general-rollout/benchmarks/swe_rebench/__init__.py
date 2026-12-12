@@ -3,7 +3,6 @@
 import importlib.util, json, re, tomllib
 from .._closed import TASK, digest
 from .._harbor import image, material, output, selected
-from core.errors import InconclusiveVerifier
 
 backend = "dind"
 dependencies = ("_closed.py", "_harbor.py")
@@ -56,21 +55,17 @@ def prepare(src, lock, wanted=None):
             outputs[k] = output(k, False, True)
         yield (
             row["id"],
-            material(row, cfg, tests, outputs, json.loads(mod.config_json(r)), allow_internet=False),
+            material(row, cfg, tests, outputs, json.loads(mod.config_json(r))),
         )
 
 
-def publisher_verdict(ref, files):
+def grade(ref, a, files, *, src, lock):
     # test.sh initializes reward to zero even when patching or launching the
     # grader fails. Only the completed official report can establish a verdict.
     if not {"reward.txt", "report.json", "test_results.json"} <= files.keys():
-        if re.search(rb"(?i)patch (?:does not apply|failed)|error: corrupt patch", files.get("test_patch_apply.log", b"")):
-            raise InconclusiveVerifier("test_patch_conflict")
-        raise InconclusiveVerifier("missing_official_files")
+        raise ValueError("missing completed publisher grading evidence")
     report = json.loads(files["report.json"])
     tests = json.loads(files["test_results.json"])
-    if not isinstance(tests, dict) or not all(isinstance(names, list) for names in tests.values()):
-        raise InconclusiveVerifier("invalid_test_results")
     counts = {key: len(names) for key, names in tests.items()}
     log = files.get("test_output.log", b"")
     # Go may fail during compilation of the publisher tests before emitting
@@ -95,15 +90,13 @@ def publisher_verdict(ref, files):
         and re.search(rb"error\[E[0-9]{4}\]", log) is not None
     )
     ran = counts.get("PASSED", 0) + counts.get("FAILED", 0)
-    if counts != report["parsed_counts"]:
-        raise InconclusiveVerifier("inconsistent_test_counts")
-    if not (ran or missing_api or cargo_compile):
-        raise InconclusiveVerifier("no_test_execution")
+    if counts != report["parsed_counts"] or not (ran or missing_api or cargo_compile):
+        raise ValueError("missing or inconsistent test execution")
     outcomes = []
     for key in ("FAIL_TO_PASS", "PASS_TO_PASS"):
         got = report[key.lower()]
         if set(got) != set(ref[key]) or any(type(v) != bool for v in got.values()):
-            raise InconclusiveVerifier("test_target_mismatch")
+            raise ValueError("test target mismatch")
         outcomes.extend(got.values())
     resolved = report["resolved"]
     if (
@@ -112,7 +105,7 @@ def publisher_verdict(ref, files):
         or resolved is not all(outcomes)
         or files["reward.txt"].strip() != str(int(resolved)).encode()
     ):
-        raise InconclusiveVerifier("inconsistent_publisher_verdict")
+        raise ValueError("inconsistent publisher verdict")
     return dict(
         score=int(resolved),
         label="resolved" if resolved else "unresolved",
@@ -123,25 +116,3 @@ def publisher_verdict(ref, files):
             else {}
         ),
     )
-
-
-def grade(ref, a, files, *, src, lock):
-    try:
-        return publisher_verdict(ref, files)
-    except InconclusiveVerifier:
-        raise
-    except (KeyError, UnicodeError, json.JSONDecodeError, AttributeError, TypeError):
-        raise InconclusiveVerifier("malformed_publisher_evidence") from None
-
-
-def verifier_observation(ref, receipt, files):
-    """An in-place test has its own verdict even when the answer is truncated."""
-    try:
-        result = grade(ref, {}, files, src=None, lock=None)
-    except InconclusiveVerifier as exc:
-        score, failure = None, exc.tag
-    else:
-        score = result["score"]
-        failure = result.get("failure") or ("failed_tests" if score == 0 else None)
-    return dict(network=receipt.get("network"), score=score, failure=failure,
-                transport=receipt.get("post_verify_status"), exit=receipt.get("command_exit"))
