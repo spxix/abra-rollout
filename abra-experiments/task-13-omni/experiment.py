@@ -213,6 +213,47 @@ def prepare(cfg, model, phase, units=None, limit=None):
     print(root.name, len(actual), read(root / "manifest.sha256"), flush=True)
 
 
+def peer_slots(root, peers):
+    """A partially completed Run can retain fewer slots than its original case count."""
+    from collections import Counter
+
+    totals = Counter()
+    for rec in peers.values():
+        if rec["kind"] == "answer":
+            totals[rec["experiment"]] += len(rec["ids"])
+    for path in root.parent.glob("*/selection.json"):
+        other = path.parent
+        if other == root or not (other / "config.json").is_file():
+            continue
+        config = read(other / "config.json")
+        if (
+            not config.get("monitor_inventory")
+            or not (other / "schedule.json").exists()
+            or "units" not in read(other / "schedule.json")
+        ):
+            continue
+        state = other / "status.json"
+        if not state.exists() and other.name in totals:
+            continue
+        status = read(state) if state.exists() else {}
+        retained = status.get("reserved", {}).get("answer", 0)
+        if (
+            status
+            and status["scored"] + status["quarantined"] == status["planned"]
+            and not retained
+            and other.name not in totals
+        ):
+            continue
+        cap = other / "capacity.json"
+        requested = read(cap)["slots"] if cap.exists() else config["slots"]
+        totals[other.name] = max(
+            requested,
+            retained,
+            (status.get("applied_capacity") or {}).get("slots", requested),
+        )
+    return dict(totals)
+
+
 def preflight(root):
     import subprocess, shutil
     from backends import abra
@@ -231,11 +272,8 @@ def preflight(root):
     require(not grade.quota(c).paused() and not grade.quota(judge).paused())
     require(not unknown and not (root / "retirement.json").exists())
     cap = read(root / "capacity.json") if (root / "capacity.json").exists() else c
-    require(
-        sum(len(rec["ids"]) for rec in peers.values() if rec["kind"] == "answer")
-        + cap["slots"]
-        <= 128
-    )
+    allocations = peer_slots(root, peers)
+    require(sum(allocations.values()) + cap["slots"] <= 128)
     require(
         read(root / "checks/material.json")["manifest"]
         == read(root / "manifest.sha256")
@@ -252,6 +290,7 @@ def preflight(root):
         identity_verified=True,
         clear={k: len(v) for k, v in clear.items()},
         active=len(active),
+        peer_slots=allocations,
         commit=c["commit"],
         image=c["image"],
         revision=c["revision"],
