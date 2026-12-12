@@ -159,13 +159,21 @@ def audit(a, spec, inputs, profile, entry, url, clear, allowed, resources=VM):
             for m in a["assistants"]
         )
     )
+    # Pi omits failed turns on replay. Keep their positions for compaction.
+    skipped = {
+        i
+        for i, m in enumerate(a["assistants"])
+        if m.get("empty_transport") and m["stopReason"] == "error"
+    }
+    if skipped:
+        require(sum(k == "abra.response" for k, _ in a["wire"]) == len(a["assistants"]))
     require(
         allowed
         or not (
             a["tool_events"]
             or a["tools"]
             or a.get("calls")
-            or len(a["assistants"]) != 1
+            or any(i not in skipped for i in range(len(a["assistants"]) - 1))
         )
     )
     # Only the installed tools can execute. A rejected unknown call must have a
@@ -180,10 +188,10 @@ def audit(a, spec, inputs, profile, entry, url, clear, allowed, resources=VM):
         and rejected == [(t["id"], t["name"]) for t in errors]
     )
     require(not rejected or not a["tool_events"])
-    audit_wire(a["wire"], entry, allowed)
+    audit_wire(a["wire"], entry, allowed, skipped)
 
 
-def audit_wire(wire, entry, allowed):
+def audit_wire(wire, entry, allowed, skipped=()):
     history = []
     previous = []
     requests = 0
@@ -202,6 +210,7 @@ def audit_wire(wire, entry, allowed):
             require(
                 data == sorted(set(data)) and all(0 <= i < len(history) for i in data)
             )
+            require(not any(i in skipped for i in data))
             previous = [history[i] for i in data]
         elif kind == "abra.response":
             if route.get("only"):
@@ -215,6 +224,10 @@ def audit_wire(wire, entry, allowed):
                         for h in (data.get("reasoning") or {}).values()
                     )
                 )
+            if len(history) in skipped:
+                require(not data.get("finish_reason"))
+                history.append(None)
+                continue
             previous.append(
                 data.get("reasoning") or {"reasoning_content": fingerprint("")}
             )
