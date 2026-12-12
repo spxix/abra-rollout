@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 
 from freeze import HERE, PRIVATE, RAW, ROOT, D, digest, dump, metadata
 
-SRC = ROOT / ".private/general-rollout/sources"
+SRC = ROOT / ".data/raw/general-rollout"
 BENCH = ROOT / "general-rollout/benchmarks"
 SEED = 20261208
 EXPECTED = dict(
@@ -201,7 +201,7 @@ def historic(slug):
 
 def decrypt():
     # Use upstream decryption unchanged. Feed local pinned shards instead of its unpinned Hub loader.
-    script = PRIVATE / "upstream/BrowseComp-Plus/scripts_build_index/decrypt_dataset.py"
+    script = ROOT / ".local/omni/upstream/BrowseComp-Plus/scripts_build_index/decrypt_dataset.py"
     checked(script, "d25c7565ee7c1d9c8ec37f610b1f67756db8f8924ac6b8175ffff6d261a0e32d")
     tree = ast.parse(script.read_text())
     tree.body = [

@@ -1,27 +1,11 @@
-"""Build and verify the three DR Tulu 2 offline domains.
-
-Run from the experiment directory after the data freeze and train-pool audit.
-The host needs Python 3.12, uv, Docker, dpkg-deb and the locked rg executable.
-Restore the pinned dependencies before reconstructing the small Parquet row groups.
-Use an empty search-env or the matching dependencies already shared with search.py.
-
-    python -B dr_search.py restore
-    ../../.private/task-13-omni/search-env/bin/python -B dr_search.py finance science web
-    ../../.private/task-13-omni/dr-env/bin/python -B dr_search.py controls
-    python -B shared.py dr_tulu2
-    python -B dr_search.py check
-
-The shared build uses the frozen tag receipt only once. Reuse built.json for checks.
-The host check runs trusted synthetic controls with an address-space cap and JVM heap cap.
-The eval-pre guest check independently measures the platform-enforced memory limit.
-"""
+"""Pinned offline DR Tulu assets and controls. Science remains suspended."""
 
 import ast, hashlib, json, os, sqlite3, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parents[1]
-V = BASE / ".private/task-13-omni"
+V = BASE / ".local/omni"
 B = BASE / "general-rollout/benchmarks/dr_tulu2"
 UP = V / "upstream/dr-tulu2/drtulu2-client"
 ASSETS = V / "dr-assets"
@@ -41,13 +25,15 @@ def require(value):
 
 def sources(domain):
     repo = "allenai/dr-tulu2-" + domain
-    meta = json.loads((V / "data/meta" / repo.replace("/", "__")).read_text())
+    meta = json.loads(
+        (BASE / ".data/processed/omni/data/meta" / repo.replace("/", "__")).read_text()
+    )
     result = {}
     for row in meta["siblings"]:
         rel = row["rfilename"]
         if not rel.startswith(("corpus/", "index/")):
             continue
-        path = V / "data/raw" / repo / rel
+        path = BASE / ".data/raw/omni" / repo / rel
         sha = digest(path)
         if "lfs" in row:
             require(sha == row["lfs"]["sha256"])
@@ -244,8 +230,21 @@ def native():
     shutil.copytree(src / "share/pandoc", lib / "pandoc-data", dirs_exist_ok=True)
 
 
+def tree(src, dst, python=False):
+    for p in sorted(src.rglob("*")):
+        rel = p.relative_to(src)
+        if (
+            not p.is_file()
+            or set(rel.parts) & {"tests", "test", "__pycache__", ".git", "examples"}
+            or p.suffix == ".pyc"
+        ):
+            continue
+        if python and p.suffix != ".py":
+            continue
+        yield p, dst + "/" + rel.as_posix()
+
+
 def context(name):
-    from shared import tree
 
     require(name == "dr_tulu2")
     render()
@@ -313,7 +312,8 @@ print(json.dumps(dict(passed=True,domains=result)))
 
 
 def check():
-    from shared import freeze, read
+    sys.path.insert(0, str(BASE / "general-rollout"))
+    from core.files import freeze, read
 
     root = HERE / "images/dr_tulu2"
     image = read(root / "built.json")["id"]

@@ -16,9 +16,9 @@ import requests
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-PRIVATE = ROOT / ".private/task-13-omni"
+PRIVATE = ROOT / ".data/processed/omni"
 D = PRIVATE / "data"
-RAW = D / "raw"
+RAW = ROOT / ".data/raw/omni"
 SOURCES = json.loads((HERE / "sources.json").read_text())
 
 

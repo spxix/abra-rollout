@@ -28,7 +28,7 @@ def bound(path, digest):
     return raw
 
 
-def check_one(pair):
+def check_one(pair, lookup=None):
     x, row = pair
     s = Sample(x["dataset"], x["id"], 1)
     key = sha(encoded(vars(s)))
@@ -43,7 +43,7 @@ def check_one(pair):
         require(row["held"] and "score" not in row and "batch" not in row)
         return dict(result, state="undispatched")
     (a,) = row["attempts"]
-    root = D / row["batch"]
+    root = D / (row["batch"] if lookup is None else lookup[row["batch"]])
     dest = root / s.path
     proof = read(D / a["proof_path"])
     require(a["run"] == row["archive_run"] == row["selected_run"])
@@ -125,8 +125,6 @@ def reconcile(stage):
     plan = read(D / "data/round5.json")
     require(plan["manifest_sha256"] == assessment["manifest_sha256"])
     path = DATA / "round5/manifest.json"
-    if not path.exists():
-        path = BASE / ".private/task-13-omni/round5/manifest.json"
     frozen = json.loads(bound(path, plan["manifest_sha256"]))["rows"]
     with ThreadPoolExecutor(8) as workers:
         results = list(workers.map(check_one, zip(frozen, rows, strict=True)))
@@ -175,6 +173,29 @@ def reconcile(stage):
             if r["item"] == "swe_rebench" and r["state"] != "undispatched"
         ),
     )
+    if stage == "renamed":
+        names = sorted(set(r["batch"] for r in results if "batch" in r))
+        rename = {name: f"batch-{i}" for i, name in enumerate(names)}
+        source = {alias: name for name, alias in rename.items()}
+        aliases = [
+            dict(row, batch=rename[row["batch"]]) if "batch" in row else row
+            for row in rows
+        ]
+        with ThreadPoolExecutor(8) as workers:
+            alternate = list(
+                workers.map(
+                    lambda x: check_one(x, source), zip(frozen, aliases, strict=True)
+                )
+            )
+        require(alternate == results)
+        fresh = {
+            r["sample_sha256"]: selection(
+                dict(row, incomplete=r["incomplete"], score=r["score"])
+            )
+            for r, row in zip(alternate, aliases, strict=True)
+            if r["sample_sha256"] in current
+        }
+        require(fresh == current)
     freeze(OUT / "historical.json", results)
     freeze(OUT / "reselection.json", current)
     freeze(OUT / "comparison.json", summary)

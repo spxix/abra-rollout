@@ -20,7 +20,7 @@ import ultra
 from blacklist import hf, parquet, require, rows
 from dedup import Blacklist, windows
 from filters import has_tools, original_repo, reject, sensitive
-from freeze import HERE, PRIVATE, D, digest, dump
+from freeze import HERE, PRIVATE, D, RAW, ROOT, digest, dump
 
 POOL = PRIVATE / "pools"
 LANGS = ("py", "go", "rs", "js", "cpp", "java")
@@ -207,7 +207,7 @@ class Extract:
         self.seen = set()
         if slug == "ifevalg":
             script = (
-                PRIVATE.parent
+                ROOT / ".local"
                 / "general-rollout/omni/official/open-instruct/open_instruct/ifeval_constraints.py"
             )
             require(
@@ -380,7 +380,7 @@ class Extract:
             if not ref["answer"]:
                 return "no_reference"
             extra.update(
-                image_path=str(p.relative_to(PRIVATE)),
+                image_path=str(Path("data/raw") / p.relative_to(RAW)),
                 image_row=i,
                 image_sha256=hashlib.sha256(image).hexdigest(),
             )

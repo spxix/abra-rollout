@@ -4,7 +4,7 @@ import concurrent.futures as cf, hashlib, json, os, urllib.request, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-ENV = ROOT / ".private/general-rollout/omni"
+ENV = ROOT / ".local/general-rollout/omni"
 LOCK = json.loads((ROOT / "general-rollout/benchmarks/validators.json").read_text())
 
 

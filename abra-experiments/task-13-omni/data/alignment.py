@@ -1,3 +1,4 @@
+from pathlib import Path
 """Build restricted source indexes without copying solutions into candidate rows."""
 
 import collections, fcntl, hashlib, json, os, re, sys, tomllib, traceback, zipfile
@@ -57,7 +58,7 @@ def swe(block, counts):
                     prompt=r["problem_statement"],
                     repo=repo_name(r["repo"]),
                     image=r["image_name"],
-                    source=str(p.relative_to(PRIVATE)),
+                    source=str(Path("data/raw") / p.relative_to(RAW)),
                     row=i,
                 )
     require(not index and counts["eligible"] == 18227)
@@ -174,7 +175,7 @@ def vision(block, counts):
                     variant=r.get("type"),
                     prompt=question,
                     reference=dict(kind=kind, answers=answers),
-                    image_path=str(p.relative_to(PRIVATE)),
+                    image_path=str(Path("data/raw") / p.relative_to(RAW)),
                     image_row=i,
                     image_column="image",
                     image_sha256=h,

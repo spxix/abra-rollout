@@ -1,6 +1,9 @@
 """Read-only FC, registry and Docker inventory. Keep full tag maps private."""
 
-from check import D, ROOT, abra, sha, encoded, freeze, os
+from experiment import D, ROOT, HOME, sha, encoded, freeze, read, manifest
+from backends import abra
+from pathlib import Path
+import os
 import subprocess, sys, json, traceback
 
 repos = "abranext deep-swe-v1.1 officeqa-pro-v1 automation-bench-v1.0.6 browsecomp-plus nemo-gym-workplace dr-tulu2-search terminal-bench-2.1 swe-smith ultraterminal deepcoder-rllm swe-rebench-v21 tmax-v11".split()
@@ -37,10 +40,10 @@ def snapshot():
             count=len(tags),
             sha256=sha(encoded(tags)),
         )
-    freeze(ROOT / ".private/task-13-omni/cloud" / (stamp + ".json"), details)
+    freeze(HOME / "cloud" / (stamp + ".json"), details)
     report.update(finish=abra.now(), snapshot_sha256=sha(encoded(details)))
     freeze(D / "checks" / ("cloud-" + stamp + ".json"), report)
-    print(json.dumps(report))
+    return D / "checks" / ("cloud-" + stamp + ".json")
 
 
 def mirror_ownership(name, repo, tags):
@@ -88,21 +91,19 @@ def mirror_ownership(name, repo, tags):
     return sorted(unpublished, key=lambda x: x["tag"])
 
 
-def reconcile_round5(path):
+def reconcile(path, cfg):
     """Audit frozen additions against the pre-run snapshot. No deletion calls."""
     from backends.analysis_host import ssh
     from core.files import read
-    from round4 import harbor_rows
-    from live import adapter
 
-    dest = D / "checks/round5"
+    dest = D / "checks" / cfg["name"]
     baseline = read(dest / "mirror-baseline.json")
     names = {"swe_rebench": "swe-rebench-v21", "tmax": "tmax-v11"}
     current = read(path)
     prior = read(D / "checks" / baseline["baseline"])
 
     def tags(snapshot_path, summary):
-        full = ROOT / ".private/task-13-omni/cloud" / snapshot_path.name.removeprefix("cloud-")
+        full = HOME / "cloud" / snapshot_path.name.removeprefix("cloud-")
         raw = full.read_bytes()
         abra.require(sha(raw) == summary["snapshot_sha256"])
         return json.loads(raw)
@@ -110,48 +111,91 @@ def reconcile_round5(path):
     before = tags(D / "checks" / baseline["baseline"], prior)
     after = tags(path, current)
     abra.require(prior["snapshot_sha256"] == baseline["snapshot_sha256"])
-    rows = list(harbor_rows("round5"))
-    registry_bindings = {group: adapter(group)[1]["cases"] for group in names}
+    summary, rows = manifest(cfg, "deepseek")
+    h = summary["manifest_sha256"]
+    jobs = HOME / cfg["name"] / "images.json"
+    abra.require(sha(jobs.read_bytes()) == baseline["jobs_sha256"])
+    frozen = {(j["group"], j["case_sha256"]): j for j in read(jobs)}
+    rows = [r for r in rows if r["item"] in names]
+    abra.require({(r["item"], sha(r["id"].encode())) for r in rows} == frozen.keys())
+    registry_bindings = {b: {} for b in names}
+    for batch in D.glob(cfg["name"] + "-*/schedule.json"):
+        for b, link in read(batch)["bindings"].items():
+            if b not in names:
+                continue
+            for key, binding in link["cases"].items():
+                abra.require(registry_bindings[b].setdefault(key, binding) == binding)
     expected = {name: set() for name in names.values()}
     referenced = {name: set() for name in names.values()}
     bindings = {name: [] for name in names.values()}
-    for index, (h, group, row) in enumerate(rows):
+    for row in rows:
+        group = row["item"]
         abra.require(h == baseline["manifest_sha256"])
         key = sha(row["id"].encode())
-        root = D / "runtime/mirror/round5" / key
+        root = D / "runtime/mirror" / cfg["name"] / group / key
         pin = root / "source.json"
         if not pin.is_file():
             abra.require(not (root / "bound.json").exists())
             continue
         source = read(pin)
         name = names[group]
-        abra.require((source["case_sha256"], source["index"], source["manifest_sha256"]) == (key, index, h))
-        base = "sha-" + source["manifest"][:24]
+        abra.require(
+            (source["case_sha256"], source["group"], source["manifest_sha256"])
+            == (key, group, h)
+        )
+        base = "sha-" + source["dev"]["manifest"]["sha256"][:24]
         expected[name].add(base)
-        tag = "task-" + key[:24] + "-" + source["manifest"][:12] if group == "tmax" else base
+        tag = (
+            "task-" + key[:24] + "-" + source["dev"]["manifest"]["sha256"][:12]
+            if group == "tmax"
+            else base
+        )
         expected[name].add(tag)
         if (root / "bound.json").exists():
             binding = read(root / "bound.json")
             image = binding["image"]
             abra.require(
-                binding["manifest_sha256"] == h and binding["case_sha256"] == key
-                and binding["index"] == index and binding["at"] <= current["finish"]
+                binding["manifest_sha256"] == h
+                and binding["case_sha256"] == key
+                and binding["group"] == group
+                and binding["at"] <= current["finish"]
                 and image["repo"].endswith("/" + name)
-                and image["tag"] == tag and after[name][tag] == image["digest"]
-                and registry_bindings[group][key]["image"] == image
-                and not registry_bindings[group][key].get("control_only")
+                and image["tag"] == tag
+                and after[name][tag] == image["digest"]
+                and registry_bindings[group].get(key, dict(image=image))["image"]
+                == image
+                and binding["recipe"] == frozen[group, key].get("recipe")
             )
             referenced[name].update((base, tag))
-            bindings[name].append(dict(case_sha256=key, tag=tag, digest=image["digest"]))
+            bindings[name].append(
+                dict(case_sha256=key, tag=tag, digest=image["digest"])
+            )
 
     summary = {}
     for name in sorted(expected):
         meta = current["repos"][name]
-        abra.require(meta["id"] == prior["repos"][name]["id"] and meta["private"] and meta["immutable"])
+        abra.require(
+            meta["id"] == prior["repos"][name]["id"]
+            and meta["private"]
+            and meta["immutable"]
+        )
         missing = mirror_ownership(name, meta, after[name])
-        abra.require(all(after[name].get(tag) == digest for tag, digest in before[name].items()))
-        added = {tag: digest for tag,digest in after[name].items() if tag not in before[name]}
+        abra.require(
+            all(after[name].get(tag) == digest for tag, digest in before[name].items())
+        )
+        added = {
+            tag: digest
+            for tag, digest in after[name].items()
+            if tag not in before[name]
+        }
         abra.require(set(added) <= expected[name])
+        for tag in added:
+            receipt = D / "runtime/mirror" / name / tag / "receipt.json"
+            if tag.startswith("task-"):
+                (receipt,) = (D / "runtime/mirror" / name).glob(
+                    "sha-*/" + tag + "/receipt.json"
+                )
+            abra.require(read(receipt)["batch"] == h)
         retained = set(added) & referenced[name]
         candidates = sorted(set(added) - retained)
         summary[name] = dict(
@@ -164,131 +208,44 @@ def reconcile_round5(path):
             bindings_sha256=sha(encoded(bindings[name])),
             unpublished=len(missing),
         )
-    local_tmp = ROOT / ".private/task-13-omni/runtime"
+    local_tmp = ROOT / ".local/omni/runtime"
     scratch = dict(
         observed_at=abra.now(),
         local=sum(p.is_dir() for p in local_tmp.glob("tmp*")),
         relay=int(ssh("find ~ -maxdepth 1 -type d -name 'omni-????????' | wc -l")),
     )
-    evidence = dest / ("mirror-audit-" + scratch["observed_at"].replace(":", "-") + ".json")
-    freeze(evidence, dict(
-        observed_at=current["finish"], source=path.name, manifest_sha256=baseline["manifest_sha256"],
-        baseline=baseline["baseline"], repositories=summary, temporary_directories=scratch, deleted=0))
-    print(json.dumps(summary))
-
-
-def reconcile(path, *, round4=False):
-    from core.files import read, write
-
-    report = read(path)
-    details = read(
-        ROOT / ".private/task-13-omni/cloud" / path.name.removeprefix("cloud-")
+    evidence = dest / (
+        "mirror-audit-" + scratch["observed_at"].replace(":", "-") + ".json"
     )
-    abra.require(sha(encoded(details)) == report["snapshot_sha256"])
-    state = ROOT / "abra-ops/state.json"
-    data = read(state)
-    task = data["tasks"][D.name]
-    extra = {}
-    if round4:
-        from accept import expansion, selections
-
-        digest, rows = expansion()
-        allocated = selections(digest, rows)
-        pending = task["pending_cloud_resources"]
-        abra.require(not pending["temporary_fc"] and not pending["temporary_tags"])
-        absent = {
-            name: mirror_ownership(name, report["repos"][name], details[name])
-            for name in ("swe-rebench-v21", "tmax-v11")
-        }
-        extra = dict(
-            manifest_sha256=digest,
-            unpublished=absent,
-            deleted=0,
-            batches=sorted({r.name for r in allocated.values()}),
-        )
-    tags = {}
-    for image in task["permanent_shared_images"]:
-        tags[(image["repo"].split("/")[-1], image["tag"])] = image["digest"]
-    for name in ("swe-rebench-v21", "tmax-v11"):
-        for p in (D / "runtime/mirror" / name).rglob("published.json"):
-            published = read(p)
-            receipt = read(p.parent / "receipt.json")
-            abra.require(receipt["tag"] == p.parent.name)
-            if "removed" in published:
-                abra.require(published["removed"])
-            else:
-                abra.require(published["repo_id"] == report["repos"][name]["id"])
-                transfers = [read(f) for f in p.parent.glob("20*.json")]
-                abra.require(
-                    any(
-                        x.get("removed") and x.get("digest") == published["digest"]
-                        for x in transfers
-                    )
-                )
-            tags[name, p.parent.name] = published["digest"]
-    abra.require(
-        (round4 or len(tags) == 13)
-        and all(details[n].get(t) == h for (n, t), h in tags.items())
-    )
-    previous = data["cloud_resources_snapshot"]
-    abra.require(
-        set(report["fc_templates"]) == set(previous["fc_protected_template_ids"])
-        and not report["fc_active"]
-    )
-    docker = int(subprocess.check_output(["docker", "info", "--format", "{{.Images}}"]))
-    abra.require(docker == 1)
-    evidence = D / "checks" / path.name.replace("cloud-", "registry-audit-")
-    if round4:
-        evidence = evidence.parent / "round4" / evidence.name
     freeze(
         evidence,
         dict(
-            observed_at=report["finish"],
-            source=str(path.relative_to(ROOT)),
-            retained=[
-                dict(repo=n, tag=t, digest=h) for (n, t), h in sorted(tags.items())
-            ],
-            docker=docker,
-            fc_templates=report["fc_templates"],
-            active_fc=[],
-            **extra,
+            observed_at=current["finish"],
+            source=path.name,
+            manifest_sha256=baseline["manifest_sha256"],
+            baseline=baseline["baseline"],
+            repositories=summary,
+            temporary_directories=scratch,
+            deleted=0,
         ),
     )
-    key = str(evidence.relative_to(ROOT))
-    previous["task13_newer_snapshot"] = dict(
-        observed_at=report["finish"],
-        is_historical_snapshot=True,
-        fc_ephemeral_templates_pending_cleanup=[],
-        acr_ephemeral_tags_pending_cleanup=[],
-        fc_active_sandbox_ids=[],
-        observed_template_ids=report["fc_templates"],
-        retained_alignment_tags=len(tags),
-        evidence=key,
-    )
-    task["pending_cloud_resources"] = dict(
-        temporary_fc=[], temporary_tags=[], evidence=key, is_historical_snapshot=True
-    )
-    write(state, encoded(data), replace=True)
+    print(json.dumps(summary))
 
 
 if __name__ == "__main__":
     os.umask(0o077)
     try:
-        if sys.argv[1:] == ["--reconcile", "--round5"]:
-            reconcile_round5(sorted((D / "checks").glob("cloud-20*.json"))[-1])
-        elif "--reconcile" in sys.argv:
-            reconcile(
-                sorted((D / "checks").glob("cloud-20*.json"))[-1],
-                round4="--round4" in sys.argv,
-            )
-        else:
-            snapshot()
-    except Exception as e:
+        cfg = read(Path(sys.argv[1]))
+        path = snapshot()
+        print(path.name, flush=True)
+        if sys.argv[2:] == ["reconcile"]:
+            reconcile(path, cfg)
+    except Exception as exc:
         print(
-            type(e).__name__,
+            type(exc).__name__,
             [
-                (os.path.basename(f.filename), f.lineno)
-                for f in traceback.extract_tb(e.__traceback__)[-5:]
+                (Path(f.filename).name, f.lineno)
+                for f in traceback.extract_tb(exc.__traceback__)
             ],
         )
         sys.exit(1)
