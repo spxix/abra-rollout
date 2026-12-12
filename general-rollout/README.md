@@ -71,11 +71,11 @@ general-rollout/
 
 ## 环境和材料
 
-在工作区根目录操作。主解释器使用 Python 3.12 和 [数据与数学依赖](configs/math.txt)。上海 FC 操作使用 `~/.cache/abra-coding-eval/venv/bin/python` 和[云依赖](configs/cloud.txt)。AutomationBench 使用 `.private/general-rollout/automation-env/bin/python`，以 Python 3.13 安装[锁定依赖](benchmarks/automation/requirements.txt)。符号判分由分析机执行，[安装入口](configs/install_math.py)从已验证的 Python 3.12 环境和发布方源码缓存安装到分析机受限目录，判分前检查源码摘要及 LaTeX 解析。
+在工作区根目录操作。主解释器使用 Python 3.12 和 [数据与数学依赖](configs/math.txt)。上海 FC 操作使用 `~/.cache/abra-coding-eval/venv/bin/python` 和[云依赖](configs/cloud.txt)。AutomationBench 使用 `.local/general-rollout/automation-env/bin/python`，以 Python 3.13 安装[锁定依赖](benchmarks/automation/requirements.txt)。符号判分由分析机执行，[安装入口](configs/install_math.py)从已验证的 Python 3.12 环境和发布方源码缓存安装到分析机受限目录，判分前检查源码摘要及 LaTeX 解析。
 
-发布方文件放在 `.private/general-rollout/sources/`。数学和知识题使用对应基准清单中的文件名。OfficeQA 使用 `office/table.csv` 和 `office/reward.py`，AutomationBench 使用 `automation/` 下的上游树，DeepSWE 使用 `deep/<题号>/` 下的任务材料。GPQA 使用 `gpqa/` 下的加密包、发布说明和 simple-evals 源码。受限目录和文件权限分别为 0700 和 0600。服务凭据沿用工作区 `.private/llm/`，模型声明见 [models.json](configs/models.json)。
+发布方文件放在 `.data/raw/general-rollout/`。数学和知识题使用对应基准清单中的文件名。OfficeQA 使用 `office/table.csv` 和 `office/reward.py`，AutomationBench 使用 `automation/` 下的上游树，DeepSWE 使用 `deep/<题号>/` 下的任务材料。GPQA 使用 `gpqa/` 下的加密包、发布说明和 simple-evals 源码。受限目录和文件权限分别为 0700 和 0600。服务凭据沿用工作区 `.private/llm/`，模型声明见 [models.json](configs/models.json)。
 
-每个服务的 `.env` 可用 `sandbox_url` 单独指定沙盒作答地址。省略时沿用 `url`。开发机裁判始终使用 `url`。地址冻结和核验见[通用手册](../docs/general-eval-mode.md)。
+模型配置先按服务名定位同名条目，再匹配模型 ID。裁判和作答分别加载，已有 `/v1` 或 `/v2` 后缀的地址保持原样。每个服务的 `.env` 可用 `sandbox_url` 单独指定沙盒作答地址。省略时沿用 `url`。开发机裁判始终使用 `url`。地址冻结和核验见[通用手册](../docs/general-eval-mode.md)。
 
 ## 实验入口
 
@@ -112,7 +112,7 @@ R=general-rollout/rollout
 
 首次检查冻结清单。在线前按[登录说明](../docs/abra-login.md)核对账号、在途与资源归属。用 `run "$D" --pilot 数据集` 单并发贯通，随后用 `run "$D" --slot-limit 数量` 分档扩量。运行中可调整日程的 `generation_slots`，命令行上限仍生效。创建 `pause-controller` 让控制器停止新增派发并等待工作线程退出，移除标记后原目录接续。
 
-每个 `数据集/题号/sample_序号/` 的 `answer.json` 关联 Run、Session、Task、实际归档布局和可用的 Execution ID。会话根布局可能没有执行 ID。按 Run 回查 `runs/<UUID>/receipt.json` 的样本映射。受限原件在 `.private/general-rollout/experiments/<实验名>/` 同构目录。评分通过答案记录哈希绑定原件。缺分时汇总保留分母，不发布百分比。用 `report "$D"` 保存脱敏的 `report.json`，其中列出服务、模型、后端、基准清单摘要、计分分母、暂停范围和核销状态。
+每个 `数据集/题号/sample_序号/` 的 `answer.json` 关联 Run、Session、Task、实际归档布局和可用的 Execution ID。会话根布局可能没有执行 ID。按 Run 回查 `runs/<UUID>/receipt.json` 的样本映射。新批次的受限输入与判分凭据在 `.data/processed/general-rollout/experiments/<实验名>/` 同构目录。采用 `agenticfs` 时按回执指向的原路径回源。评分通过答案记录哈希绑定原件。缺分时汇总保留分母，不发布百分比。用 `report "$D"` 保存脱敏的 `report.json`，其中列出服务、模型、后端、基准清单摘要、计分分母、暂停范围和核销状态。
 
 提交不明时先核对原 UUID。仅确认未受理后使用 `resume-unconfirmed --run-id`。运行中和终态归档均检查明确耗尽信号，普通 403 单独核实。同额度持久暂停，独立确定性判分继续累计失败并按原上限隔离或挂起。补额后使用 `recover-quota` 实测恢复，独立裁判用 `--judge`。经核实的基础设施故障由 `release-infra --evidence` 核验原件状态与证据摘要。保留旧回执，每阶段最多补两次。审计、在途和资源引用结清后执行 `retire`，检查删除后回读。
 

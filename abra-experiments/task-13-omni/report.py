@@ -1,0 +1,420 @@
+"""Join the frozen rosters, assessed results, platform receipts and timing observations."""
+
+import json, sys, os, traceback
+from pathlib import Path
+from collections import Counter, defaultdict
+from experiment import D, G, read, sha, encoded, freeze, ledger, manifest, require
+from core import archive, timing
+from core.files import write
+from core.trajectories import line
+from sample import TRAIN, PUBLIC
+
+
+def digest(s):
+    return sha(encoded(vars(s)))
+
+
+def charges(folder):
+    requests = list(folder.glob("*.request"))
+    entries = [
+        read(p.with_suffix(".json")) if p.with_suffix(".json").exists() else {}
+        for p in requests
+    ]
+    usage = [v.get("usage") or {} for v in entries]
+    available = [
+        u
+        for u in usage
+        if type(u.get("prompt_tokens")) is int
+        and type(u.get("completion_tokens")) is int
+    ]
+    return dict(
+        judge_requests=len(requests),
+        judge_billed=len(available),
+        judge_input=sum(u["prompt_tokens"] for u in available),
+        judge_output=sum(u["completion_tokens"] for u in available),
+        judge_transport=sum(bool(r.get("transport") or r.get("http")) for r in entries),
+    )
+
+
+def attempt(root, proof, s, kind):
+    ident = proof["identity"]
+    p = archive.packet(root, s, kind) / ident["run"] / "archive.json"
+    require(sha(p.read_bytes()) == proof["archive_sha256"])
+    packet = read(p)
+    receipt = packet["receipt"]
+    usage = proof["usage"]
+    span = proof["timing"]
+    return dict(
+        identity=ident,
+        platform=proof["platform"],
+        usage=usage,
+        run_ms=span["runMs"],
+        start=receipt.get("started_ms"),
+        end=receipt.get("answer_finished_ms"),
+        stop=receipt.get("stop_reason"),
+        backend=receipt["execution_env"],
+        kill_ok=receipt.get("kill_ok"),
+        executed_python=sum(
+            t["name"] == "stateful_python_code_exec" for t in packet.get("tools", [])
+        ),
+        http=Counter(
+            str(v.get("status")) for k, v in packet.get("wire", []) if k == "abra.http"
+        ),
+        timeout=receipt.get("timeout_sec"),
+        output_limits=sorted(
+            set(
+                v["output_limit"]
+                for k, v in packet.get("wire", [])
+                if k == "abra.request" and v.get("output_limit")
+            )
+        ),
+        archive=proof["archive_sha256"],
+    )
+
+
+def batches(cfg, model, final):
+    seen = {}
+    times = {}
+    runs = set()
+    for path in sorted(D.glob(cfg["name"] + "-" + model + "-*/manifest.sha256")):
+        root = path.parent
+        c = read(root / "config.json")
+        require(
+            all(
+                c[k] == cfg[model][k]
+                for k in ("commit", "model", "service", "thinking_level", "quota")
+            )
+        )
+        require(read(root / "schedule.json")["judge"] == cfg["judge"])
+        rows = ledger.manifest(root, G)
+        indexed = {}
+        report = (
+            root
+            / "checks"
+            / ("accepted.json" if root.name.endswith("-pilot") else "assessment.json")
+        )
+        if report.exists():
+            doc = read(report)
+            raw = (root / "checks" / doc["index"]).read_bytes()
+            require(
+                doc["index"] == "index-" + sha(raw) + ".jsonl"
+                and doc["commit"] == c["commit"]
+            )
+            indexed = {r["sample_sha256"]: r for r in map(json.loads, raw.splitlines())}
+            require(len(indexed) == len(raw.splitlines()))
+        elif final:
+            raise ValueError("unfinished assessment")
+        recs = defaultdict(list)
+        terminal = Counter()
+        for p in root.glob("runs/*/receipt.json"):
+            rec = read(p)
+            require(rec["run_id"] == p.parent.name and rec["run_id"] not in runs)
+            runs.add(rec["run_id"])
+            observed = p.parent / "observed.json"
+            if (p.parent / "settled.json").exists():
+                terminal[read(observed)["status"]] += 1
+            elif final:
+                raise ValueError("unsettled")
+            for cid, meta in rec["inputs"].items():
+                s = ledger.Sample(**meta["sample"])
+                require(s in rows)
+                folder = p.parent
+                evidence = folder / (cid + ".archive.json")
+                v = (
+                    attempt(root, read(evidence), s, rec["kind"])
+                    if evidence.exists()
+                    else {}
+                )
+                recs[s].append(
+                    dict(
+                        kind=rec["kind"],
+                        run=rec["run_id"],
+                        prepared=rec["prepared"],
+                        **v,
+                    )
+                )
+        for s, meta in rows.items():
+            key = digest(s)
+            require(key not in seen)
+            item = indexed.get(key)
+            folder = root / s.path
+            score = (
+                read(folder / "score.json")["result"]
+                if (folder / "score.json").exists()
+                else {}
+            )
+            identities = recs[s]
+            answers = [a for a in identities if a["kind"] == "answer"]
+            attempt_data = dict(
+                assigned=bool(answers),
+                runs=identities,
+                batch=root.name,
+                inputs=sha(encoded(meta)),
+                score=score.get("score"),
+                raw=score.get("raw_score"),
+                incomplete=score.get("incomplete"),
+                **charges(archive.material(root, s) / s.path.name / "judge"),
+            )
+            if item:
+                require(
+                    item["score"] == score.get("score")
+                    and item["replay_verified"] == bool(score)
+                )
+                require(any(v.get("identity") == item["identity"] for v in answers))
+                if item["item"] in TRAIN:
+                    require(isinstance(item["selected"], bool))
+                    attempt_data.update(
+                        selected=item["selected"], stages=item["stages"]
+                    )
+                attempt_data.update(
+                    identity=item["identity"],
+                    trace=item["attempts"][0]["trace"],
+                    k3=item["k3"],
+                    original=item["original"],
+                    termination=item["termination"],
+                )
+            elif final:
+                require(not score)
+            seen[key] = attempt_data
+        times[root.name] = dict(
+            timing=timing.timeline(root),
+            terminal=terminal,
+            manifest=read(path),
+            planned=len(rows),
+            batch_commit=c["source_commit"],
+        )
+    return seen, times, runs
+
+
+def counts(rows):
+    scores = [r["score"] for r in rows if r.get("score") is not None]
+    answers = [a for r in rows for a in r.get("runs", []) if a["kind"] == "answer"]
+    verified = [a for r in rows for a in r.get("runs", []) if a["kind"] == "verify"]
+    traces = [r["trace"] for r in rows if "trace" in r]
+    usage = [
+        a["usage"]
+        for a in answers
+        if "usage" in a
+        and all(k in a["usage"] for k in ("calls", "inputTokens", "outputTokens"))
+    ]
+    chosen = [r for r in rows if r.get("selected")]
+    stages = Counter()
+    for r in rows:
+        for k, v in r.get("stages", {}).items():
+            if not v:
+                stages[k] += 1
+                break
+    return dict(
+        planned=len(rows),
+        assigned=sum(bool(r.get("assigned")) for r in rows),
+        archived=sum(
+            any("archive" in a for a in r.get("runs", []) if a["kind"] == "answer")
+            for r in rows
+        ),
+        completed=sum("identity" in r and not r["incomplete"] for r in rows),
+        valid=len(scores),
+        pending=sum(bool(r.get("assigned")) and r.get("score") is None for r in rows),
+        undispatched=sum(not r.get("assigned") for r in rows),
+        full=scores.count(1),
+        zero=scores.count(0),
+        negative=sum(s < 0 for s in scores),
+        mean=sum(scores) / len(scores) if scores else None,
+        partial_binarized=sum(
+            0 < r["raw"] < 1 and r["score"] == 0
+            for r in rows
+            if r.get("raw") is not None
+        ),
+        raw_count=sum(r.get("raw") is not None for r in rows),
+        raw_sum=sum(r.get("raw") or 0 for r in rows),
+        incomplete=Counter(r.get("incomplete") for r in rows if r.get("incomplete")),
+        selected=len(chosen),
+        selection_losses=stages,
+        missing_thinking=sum(bool(r.get("missing")) for r in traces),
+        redacted=sum(bool(r.get("redacted")) for r in traces),
+        unpaired=sum(bool(r.get("unpaired")) for r in traces),
+        actual_python=sum(
+            any(
+                a.get("executed_python")
+                for a in r["runs"]
+                if a["run"] == r["identity"]["run"]
+            )
+            for r in chosen
+            if r["item"] == "science_python"
+        ),
+        selected_full=sum(r["k3"]["full_tokens"] for r in chosen),
+        selected_supervision=sum(r["k3"]["supervision_tokens"] for r in chosen),
+        attempts=len(answers),
+        platform_billed=len(usage),
+        calls=sum(a["calls"] for a in usage),
+        input_tokens=sum(a["inputTokens"] for a in usage),
+        output_tokens=sum(a["outputTokens"] for a in usage),
+        wire_requests=sum(r.get("requests", 0) for r in traces),
+        cost_entries=sum(r.get("cost_entries", 0) for r in traces),
+        wrapper_cost=sum(r["wrapper_cost"] for r in traces if "wrapper_cost" in r)
+        if any("wrapper_cost" in r for r in traces)
+        else None,
+        run_ms=sum(a.get("run_ms") or 0 for a in answers),
+        verify_ms=sum(a.get("run_ms") or 0 for a in verified),
+        verifications=len(verified),
+        **{
+            k: sum(r.get(k, 0) for r in rows)
+            for k in (
+                "judge_requests",
+                "judge_billed",
+                "judge_input",
+                "judge_output",
+                "judge_transport",
+            )
+        },
+    )
+
+
+def paired(pairs):
+    valid = [
+        (a["score"], b["score"])
+        for a, b in pairs
+        if a.get("score") is not None and b.get("score") is not None
+    ]
+    return dict(
+        planned=len(pairs),
+        both_valid=len(valid),
+        deepseek_higher=sum(a > b for a, b in valid),
+        equal=sum(a == b for a, b in valid),
+        gemini_higher=sum(b > a for a, b in valid),
+        missing=len(pairs) - len(valid),
+        both_chosen=sum(
+            bool(a.get("selected") and b.get("selected")) for a, b in pairs
+        ),
+        deepseek_chosen=sum(bool(a.get("selected")) for a, b in pairs),
+        gemini_chosen=sum(bool(b.get("selected")) for a, b in pairs),
+    )
+
+
+def assess(cfg, final):
+    dest = D / "checks" / cfg["name"]
+    docs = {}
+    groups = {}
+    runs = set()
+    for model in ("deepseek", "gemini"):
+        summary, roster = manifest(cfg, model)
+        active, times, ids = batches(cfg, model, final)
+        require(not runs.intersection(ids))
+        runs.update(ids)
+        group = defaultdict(list)
+        ordered = []
+        for x in roster:
+            s = ledger.Sample(x["dataset"], x["id"], 1)
+            key = digest(s)
+            record = dict(
+                item=x["item"],
+                sample_sha256=key,
+                case_sha256=sha(s.case.encode()),
+                sample=1,
+                historical=x["historical"],
+                **active.pop(key, {}),
+            )
+            group[x["item"]].append(record)
+            ordered.append(record)
+        require(not active)
+        docs[model] = dict(
+            manifest=summary["manifest_sha256"],
+            batches=times,
+            all=counts(ordered),
+            public=counts([r for r in ordered if r["item"] in PUBLIC]),
+            training=counts([r for r in ordered if r["item"] in TRAIN]),
+            items={k: counts(group[k]) for k in cfg["order"]},
+        )
+        groups[model] = {r["sample_sha256"]: r for r in ordered}
+        if final:
+            raw = b"".join(map(line, ordered))
+            name = model + "-" + sha(raw) + ".jsonl"
+            write(dest / name, raw)
+            docs[model]["index"] = name
+            raw = b"".join(line(r) for r in ordered if r.get("selected"))
+            selected = model + "-selected-" + sha(raw) + ".jsonl"
+            write(dest / selected, raw)
+            docs[model]["selected_index"] = selected
+            panel = []
+            for unit, items in group.items():
+                categories = set()
+                for r in items:
+                    if not r.get("identity"):
+                        continue
+                    category = r.get("incomplete") or (
+                        "unresolved"
+                        if r["score"] is None
+                        else "full"
+                        if r["score"] == 1
+                        else "loss"
+                    )
+                    if category in categories:
+                        continue
+                    panel.append(
+                        {
+                            k: r[k]
+                            for k in (
+                                "item",
+                                "case_sha256",
+                                "sample",
+                                "identity",
+                                "score",
+                                "batch",
+                                "sample_sha256",
+                            )
+                        }
+                        | dict(category=category)
+                    )
+                    categories.add(category)
+            freeze(dest / (model + "-panel.json"), panel)
+    byitem = defaultdict(list)
+    for key, b in groups["gemini"].items():
+        a = groups["deepseek"][key]
+        require(a["item"] == b["item"])
+        if "inputs" in a and "inputs" in b:
+            require(a["inputs"] == b["inputs"])
+        byitem[a["item"]].append((a, b))
+    docs["paired"] = {k: paired(v) for k, v in byitem.items()}
+    for kind, items in (("public", PUBLIC), ("training", TRAIN), ("all", cfg["order"])):
+        docs["paired"][kind] = paired([pair for k in items for pair in byitem[k]])
+    print("runs", len(runs))
+    for model in groups:
+        print(
+            model,
+            {
+                k: v
+                for k, v in docs[model]["all"].items()
+                if k
+                in (
+                    "planned",
+                    "assigned",
+                    "archived",
+                    "valid",
+                    "attempts",
+                    "selected",
+                    "calls",
+                    "input_tokens",
+                    "output_tokens",
+                    "judge_requests",
+                    "cost_entries",
+                    "wrapper_cost",
+                )
+            },
+        )
+    if final:
+        freeze(dest / ("assessment-" + sha(encoded(docs)) + ".json"), docs)
+    return docs
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    try:
+        assess(read(Path(sys.argv[1])), sys.argv[2:] == ["final"])
+    except Exception as e:
+        print(
+            type(e).__name__,
+            [
+                (Path(f.filename).name, f.lineno)
+                for f in traceback.extract_tb(e.__traceback__)
+            ],
+        )
+        sys.exit(1)
