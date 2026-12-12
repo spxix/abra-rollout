@@ -44,12 +44,19 @@ def attempt(root, proof, s, kind):
     receipt = packet["receipt"]
     usage = proof["usage"]
     span = proof["timing"]
+    obs = proof.get("observation") or {}
+    waits = obs.get("waits_ms") or []
+    start = obs.get("initialization_finished_ms")
+    guest = type(start) is int
+    if not guest:
+        start = waits[0][0] if waits else None
     return dict(
         identity=ident,
         platform=proof["platform"],
         usage=usage,
         run_ms=span["runMs"],
-        start=receipt.get("started_ms"),
+        start=start,
+        start_kind="guest" if guest else "first_request",
         end=receipt.get("answer_finished_ms"),
         stop=receipt.get("stop_reason"),
         backend=receipt["execution_env"],
@@ -290,6 +297,124 @@ def paired(pairs):
     )
 
 
+def occupancy(records, shared=False):
+    """Compare controller reservations with reconstructed answer intervals, in slot-seconds."""
+    from itertools import pairwise
+    from datetime import datetime, timezone
+
+    def stamp(t):
+        return datetime.fromtimestamp(t, timezone.utc).isoformat()
+
+    events = []
+    sessions = []
+    missing = 0
+    for name in sorted({r["batch"] for r in records if "batch" in r}):
+        p = D / name / "events.jsonl"
+        if not p.exists():
+            continue
+        with p.open("rb") as stream:
+            snapshots = list(timing.snapshots(stream, stream.seek(0, 2)))
+        if len(snapshots) < 2:
+            continue
+        times = [timing.seconds(x["at"]) for x in snapshots]
+        stale = 180  # Use the same observation gap as the previous round.
+        for i, x in enumerate(snapshots[:-1]):
+            n = x["reserved"].get("answer", 0)
+            trace = x.get("trace") or {}
+            events.append(
+                (
+                    times[i],
+                    name,
+                    dict(
+                        n=n,
+                        limit=x["limits"][0],
+                        queued=x["states_by_lane"].get("answer", {}).get("queued", 0),
+                        observed=trace.get("visible"),
+                        unknown=x["unobserved"],
+                        ready=x["dispatchable"],
+                        idle=x["idle_slots"],
+                        waiting=sum(x["waiting"].values()),
+                        stale=times[i + 1] - times[i] > stale,
+                    ),
+                )
+            )
+        events.append((times[-1], name, None))
+    for r in records:
+        for a in r.get("runs", []):
+            if a["kind"] != "answer":
+                continue
+            start, end = a.get("start"), a.get("end")
+            if start is None or end is None or end < start:
+                missing += 1
+            else:
+                sessions.extend([(start / 1000, 1), (end / 1000, -1)])
+    concurrency = peak = 0
+    for t, delta in sorted(sessions):
+        concurrency += delta
+        peak = max(peak, concurrency)
+    events.sort(key=lambda x: x[0])
+    if not events:
+        return {}
+    states = {}
+    totals = Counter()
+    high = Counter()
+    first_full = None
+    last = max(
+        (
+            timing.seconds(a["prepared"])
+            for r in records
+            for a in r.get("runs", [])
+            if a["kind"] == "answer"
+        ),
+        default=None,
+    )
+    for (at, name, record), (until, _, _) in pairwise(events):
+        if record is None:
+            states.pop(name, None)
+        else:
+            states[name] = record
+        dt = until - at
+        if not dt:
+            continue
+        values = {
+            k: sum(v[k] or 0 for v in states.values())
+            for k in ("n", "queued", "observed", "unknown", "ready")
+        }
+        for k, n in values.items():
+            high[k] = max(high[k], n)
+        if values["n"] == 128 and not first_full:
+            first_full = stamp(at)
+        if any(r["stale"] for r in states.values()):
+            totals["missing_seconds"] += dt
+            continue
+        totals["seconds"] += dt
+        for k, n in values.items():
+            totals[k] += n * dt
+        idle = (128 if shared else sum(v["limit"] for v in states.values())) - values[
+            "n"
+        ]
+        if last and at >= last:
+            totals["after_last_dispatch_idle"] += idle * dt
+        if idle < 0:
+            totals["overlap_seconds"] += dt
+        for v in states.values():
+            for reason, n in v["idle"].items():
+                totals[reason + "_idle"] += n * dt
+                idle -= n
+        totals["unallocated_idle"] += idle * dt
+    return dict(
+        start=stamp(events[0][0]),
+        end=stamp(events[-1][0]),
+        first_full=first_full,
+        last_dispatch=stamp(last) if last else None,
+        peak=dict(high),
+        integral=dict(totals),
+        answer_peak=peak,
+        answer_slot_seconds=-sum(t * d for t, d in sessions),
+        missing_intervals=missing,
+    )
+
+
 def assess(cfg, final):
     dest = D / "checks" / cfg["name"]
     docs = {}
@@ -319,6 +444,7 @@ def assess(cfg, final):
         docs[model] = dict(
             manifest=summary["manifest_sha256"],
             batches=times,
+            timing=occupancy(ordered),
             all=counts(ordered),
             public=counts([r for r in ordered if r["item"] in PUBLIC]),
             training=counts([r for r in ordered if r["item"] in TRAIN]),
@@ -376,6 +502,9 @@ def assess(cfg, final):
     docs["paired"] = {k: paired(v) for k, v in byitem.items()}
     for kind, items in (("public", PUBLIC), ("training", TRAIN), ("all", cfg["order"])):
         docs["paired"][kind] = paired([pair for k in items for pair in byitem[k]])
+    docs["timing"] = occupancy(
+        [r for rows in groups.values() for r in rows.values()], shared=True
+    )
     print("runs", len(runs))
     for model in groups:
         print(
