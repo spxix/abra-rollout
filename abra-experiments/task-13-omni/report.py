@@ -64,6 +64,7 @@ def attempt(root, proof, s, kind):
         executed_python=sum(
             t["name"] == "stateful_python_code_exec" for t in packet.get("tools", [])
         ),
+        compactions=sum(k == "abra.compaction" for k, _ in packet.get("wire", [])),
         http=Counter(
             str(v.get("status")) for k, v in packet.get("wire", []) if k == "abra.http"
         ),
@@ -306,6 +307,9 @@ def counts(rows):
         attempts=len(answers),
         platform_billed=len(usage),
         calls=sum(a["calls"] for a in usage),
+        model_errors=sum(a.get("errors", 0) for a in usage),
+        compactions=sum(a.get("compactions", 0) for a in answers),
+        http=sum(sum(a.get("http", {}).values()) for a in answers),
         input_tokens=sum(a["inputTokens"] for a in usage),
         output_tokens=sum(a["outputTokens"] for a in usage),
         wire_requests=sum(r.get("requests", 0) for r in traces),
