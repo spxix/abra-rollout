@@ -26,7 +26,10 @@ class Run(unittest.TestCase):
             quota="test",
         )
         self.model = dict(
-            id="test", maxTokens=128, contextWindow=256, thinkingLevelMap={"max": "max"}
+            id="test",
+            maxTokens=131072,
+            contextWindow=400000,
+            thinkingLevelMap={"max": "max"},
         )
         self.provider = dict(
             apiKey="private-fixture",
@@ -38,7 +41,7 @@ class Run(unittest.TestCase):
         self.q.paused.return_value = False
         for name, value in [
             ("core.archive.PRIVATE", Path(tmp.name) / "private"),
-            ("backends.abra.provider", lambda c: self.provider),
+            ("backends.abra.provider", lambda c, *, sandbox=False: self.provider),
             ("core.controller.quota", lambda c: self.q),
             ("backends.abra.preflight", lambda c: self.clear),
             ("core.controller.activity", lambda *a: None),
@@ -98,7 +101,7 @@ class Run(unittest.TestCase):
                 for k, v in dict(
                     model="test",
                     stream=True,
-                    max_completion_tokens=128,
+                    max_completion_tokens=131072,
                     reasoning_effort=level,
                 ).items()
             }
@@ -206,6 +209,10 @@ class Run(unittest.TestCase):
             min_variance=None,
         )
         with patch("core.trajectories.scored", return_value=dict(result=legacy)):
+            incident = self.root / "quarantine" / s.path / "incident.json"
+            freeze(incident, {})
+            self.assertEqual(export(self.root, [s], {}, args)["exported"], 0)
+            incident.unlink()
             self.assertEqual(export(self.root, [s], {}, args)["exported"], 1)
 
     def test_controller_settlements_and_capacity(self):
@@ -331,6 +338,47 @@ class Run(unittest.TestCase):
         self.assertTrue(status["judge_paused"])
         self.assertFalse(status["quota_paused"])
 
+    def test_separate_verifier_owner(self):
+        s = ledger.Sample("deepcoder", "fixture", 1)
+        rows = {s: dict(backend="local")}
+
+        def record(kind, backend):
+            return dict(
+                kind=kind, inputs={"fixture": dict(sample=vars(s), backend=backend)}
+            )
+
+        records = {"a": record("answer", "local"), "v": record("verify", "dind")}
+        self.assertEqual(
+            ctl.owners(self.root, records, rows),
+            {("answer", s): "a", ("verify", s): "v"},
+        )
+        for kind, backend in [("answer", "dind"), ("verify", "local")]:
+            with self.assertRaises(ValueError):
+                ctl.owners(self.root, {"bad": record(kind, backend)}, rows)
+
+    def test_sandbox_endpoint_is_bound_to_batch(self):
+        group = [next(iter(self.rows))]
+        schedule = read(self.root / "schedule.json")
+
+        def request(url):
+            def provider(c, *, sandbox=False):
+                return dict(self.provider, baseUrl=url) if sandbox else self.provider
+
+            with patch.object(abra, "provider", provider):
+                return ctl.request(
+                    self.root, self.rows, group, "answer", self.c, schedule, self.clear
+                )
+
+        url = "https://sandbox.invalid/v1"
+        meta, data = request(url)
+        rec = abra.reserve(self.root, self.c, "answer", meta, data)
+        self.assertEqual(rec["endpoint_sha256"], sha(url.encode()))
+        self.assertNotIn(url, json.dumps(rec))
+        meta, changed = request("https://other.invalid/v1")
+        with self.assertRaises(ValueError):
+            abra.reserve(self.root, self.c, "answer", meta, changed)
+        self.assertEqual(len(ctl.receipts(self.root)), 1)
+
     def test_resume(self):
         group = [next(iter(self.rows))]
         meta, data = ctl.request(
@@ -434,6 +482,7 @@ class Run(unittest.TestCase):
         def ssh(*args, **kw):
             receipt = dict(
                 self.spec,
+                compaction=dict(enabled=True, reserveTokens=16384),
                 uid=1001,
                 active_tools=[],
                 status="finished",
@@ -444,7 +493,7 @@ class Run(unittest.TestCase):
                 for k, v in dict(
                     model="test",
                     stream=True,
-                    max_completion_tokens=128,
+                    max_completion_tokens=131072,
                     reasoning_effort="max",
                 ).items()
             }
@@ -556,3 +605,59 @@ class Evidence(unittest.TestCase):
                 mod.grade(0, dict(reward=value))
         with self.assertRaises(ValueError):
             mod.grade(0, None)
+
+
+class Protocol(unittest.TestCase):
+    def test_budget_and_lifecycle(self):
+        from backends.audit import check_params
+
+        c = dict(commit="a" * 40, service="fixture", model="m")
+        provider = dict(models=[dict(id="m", thinkingLevelMap={"max": "max"})])
+        with patch.object(abra, "provider", return_value=provider):
+            for tools, window, cap in [(False, 400000, 131072), (True, 320000, 65536)]:
+                m = abra.entry(
+                    c, {"max_tokens_by_benchmark": {"x": 131072}}, "x", tools=tools
+                )
+                self.assertEqual((m["contextWindow"], m["maxTokens"]), (window, cap))
+                params = {
+                    k: fingerprint(v)
+                    for k, v in dict(
+                        model="m", stream=True, reasoning_effort="max"
+                    ).items()
+                }
+                for n in (cap, cap - 1, 1, 0, -1, cap + 1, True, 1.5):
+                    params["max_completion_tokens"] = fingerprint(n)
+                    if type(n) is int and 0 < n <= cap:
+                        check_params(params, m, n)
+                        check_params(params, m)
+                    else:
+                        with self.assertRaises(ValueError):
+                            check_params(params, m, n)
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp)
+                spec = encoded(
+                    dict(
+                        mode="solve",
+                        execution_env="dind",
+                        tools=[],
+                        guest={"custom_tools": {}},
+                        timeout_sec=3000,
+                        post_verify=dict(timeout_sec=2400),
+                    )
+                )
+                (path / "task_spec.json").write_bytes(spec)
+                request = json.loads(
+                    abra.payload(
+                        c,
+                        {},
+                        dict(env={}, secretEnv={}),
+                        "x",
+                        "dind",
+                        {"one": (path, {"task_spec.json": sha(spec)})},
+                    )
+                )
+                self.assertEqual(request["episodeTimeoutS"], 6600)
+                model = json.loads(request["env"]["ABRA_MODELS_JSON"])["providers"][
+                    "fixture"
+                ]["models"][0]
+                self.assertEqual(model["contextWindow"], 320000)

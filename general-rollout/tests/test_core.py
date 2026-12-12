@@ -6,7 +6,7 @@ from core.files import freeze, read
 from core.dispatch import capacities, dispatch
 from core.workers import pools
 from core.quota import Quota, QuotaPaused
-from benchmarks._llm_judge import judge
+from benchmarks._llm_judge import JudgeExhausted, judge
 
 
 class Contracts(unittest.TestCase):
@@ -53,7 +53,7 @@ class Contracts(unittest.TestCase):
                 urllib.error.HTTPError("url", 504, "", {}, io.BytesIO()),
                 TimeoutError(),
                 reply("{", "length"),
-                reply(valid, "stop"),
+                reply(valid, "max_tokens"),
             ]
             # Each transport failure returns control to the scheduler for backoff.
             for _ in range(2):
@@ -62,13 +62,21 @@ class Contracts(unittest.TestCase):
             self.assertEqual(call()["label"], "yes")
             self.assertEqual(call()["label"], "yes")
             self.assertEqual(send.call_count, 5)
+            for call_args in send.call_args_list:
+                payload = json.loads(call_args.args[0].data)
+                self.assertEqual(payload["reasoning_effort"], "minimal")
+                self.assertEqual(payload["temperature"], 0)
+                self.assertEqual(payload["max_completion_tokens"], 32768)
+            self.assertGreaterEqual(read(folder / "0.json")["timing"]["elapsed_s"], 0)
             self.assertEqual(read(folder / "1.json")["http"], 504)
             self.assertEqual(read(folder / "2.json")["transport"], "read_timeout")
             self.assertEqual(len({p.read_bytes() for p in folder.glob("*.request")}), 1)
 
             folder = self.root / "invalid"
             send.side_effect = [reply("{", "length") for _ in range(3)]
-            self.assertEqual(call()["label"], "judge_failed")
+            for _ in range(2):
+                with self.assertRaises(JudgeExhausted):
+                    call()
             self.assertEqual(send.call_count, 8)
 
     def setUp(self):
@@ -240,3 +248,27 @@ class Contracts(unittest.TestCase):
             self.assertEqual(call()["score"], 1)
             self.assertEqual(call()["score"], 1)
             self.assertEqual(send.call_count, 3)
+
+
+class JournalRotation(unittest.TestCase):
+    def test_chain_and_conflicts(self):
+        from pathlib import Path
+        from backends.collect import join_sessions
+
+        header = dict(type="session", id="s")
+        first = dict(id="a", parentId=None)
+        second = dict(id="b", parentId="a")
+        logs = [
+            (Path("late"), "2", [header, first, second]),
+            (Path("early"), "1", [header, first]),
+        ]
+        (merged,) = join_sessions(logs)
+        self.assertEqual(merged[2], [header, first, second])
+        self.assertEqual(len(merged[3]), 2)
+        for extra in (
+            dict(id="b", parentId="a", changed=True),
+            dict(id="c", parentId="a"),
+            dict(id="c", parentId="missing"),
+        ):
+            with self.assertRaises(ValueError):
+                list(join_sessions(logs + [(Path("other"), "3", [header, extra])]))

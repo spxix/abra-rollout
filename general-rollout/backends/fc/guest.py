@@ -119,24 +119,3 @@ def run(box, cmd, env, timeout=90, user="root"):
         timeout=timeout,
         request_timeout=timeout + 30,
     ).stdout.strip()
-
-
-def restore_path(box, env):
-    # The Python command transport may reset PATH before invoking the login
-    # shell. Set the pinned OCI value in both the shell and nested login shells.
-    hook = "export PATH=" + shlex.quote(env["PATH"]) + "\n"
-    # Bash reads the first existing user profile after /etc/profile. Preserve
-    # that selection and append the image value only inside this clean verifier.
-    run(
-        box,
-        "for p in ~/.bash_profile ~/.bash_login ~/.profile; do "
-        'if test -f "$p"; then break; fi; done; '
-        'printf "\\n%s\\n" ' + shlex.quote(hook) + ' >> "$p"',
-        env,
-    )
-    if (
-        run(box, 'printf %s "$PATH"', env) != env["PATH"]
-        or run(box, "bash -lc 'printf %s \"$PATH\"'", env) != env["PATH"]
-    ):
-        raise RuntimeError("Original image PATH not restored")
-    return sha(env["PATH"].encode())

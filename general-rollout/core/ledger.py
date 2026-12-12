@@ -239,7 +239,11 @@ def summary(root, base, metrics, *, rows=None):
             raise ValueError("score provenance mismatch")
         result = score["result"]
         for key, allowed in metrics[sample.dataset].items():
-            if type(result[key]) is not int or result[key] not in allowed:
+            if allowed is None:
+                # A continuous metric needs the adapter's scoring evidence for validation.
+                if not adapter(sample.dataset)[0].valid_metric(key, result):
+                    raise ValueError("invalid continuous metric")
+            elif type(result[key]) is not int or result[key] not in allowed:
                 raise ValueError("invalid metric")
             group["totals"][key] += result[key]
         values[-1] = result
@@ -254,7 +258,7 @@ def summary(root, base, metrics, *, rows=None):
             raise ValueError("settlement mismatch")
         if any(len(v) > 1 for v in cases[name].values()):
             passed = lambda r: r["score"] == 1
-            if "score" in metrics[name] and min(metrics[name]["score"]) < 0:
+            if metrics[name].get("score") and min(metrics[name]["score"]) < 0:
                 passed = adapter(name)[0].passed
             g["sampling"] = aggregate(
                 {

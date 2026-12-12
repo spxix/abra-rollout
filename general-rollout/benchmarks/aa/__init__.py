@@ -43,7 +43,5 @@ def judge_payload(ref, answer, model):
     )
     return dict(
         model=model,
-        reasoning_effort="medium",
-        temperature=0,
         messages=[dict(role="user", content=prompt)],
     )

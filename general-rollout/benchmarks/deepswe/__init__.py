@@ -19,7 +19,6 @@ def prepare(src, lock, wanted=None):
                 dict(
                     artifact_mode="git_patch",
                     patch_source="committed",
-                    max_steps=500,
                     timeout_sec=cfg["agent"]["timeout_sec"],
                 ),
                 encoded(row),
@@ -140,4 +139,5 @@ def anomalies(result):
     }
 
 
+allow_internet = False
 backend = "dind"

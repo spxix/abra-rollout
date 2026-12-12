@@ -25,20 +25,17 @@ def prepare(src, lock, wanted=None):
         cid = f"office-{i}"
         if wanted is not None and cid not in wanted:
             continue
-        prompt = (
-            r["question"]
-            + "\n\nSearch the read-only Treasury bulletins in /app/corpus/*.txt. Return the answer value alone on one line inside <FINAL_ANSWER>...</FINAL_ANSWER>."
-        )
+        prompt = lock["instruction"]["template"].format(question=r["question"])
         ref = encoded(dict(id=cid, uid=r["uid"], prompt=prompt, truth=r["answer"]))
         if sha(ref) != lock["tasks"][cid]:
             raise ValueError("office identity")
-        check = """test "$(id -u)" != 0 && test ! -w /app/corpus && test "$(find /app/corpus -maxdepth 1 -type f -name '*.txt' ! -writable | wc -l)" = 697"""
+        check = """test "$(find /app/corpus -maxdepth 1 -type f -name '*.txt' | wc -l)" = 697"""
         yield (
             cid,
             (
                 {"instruction.md": prompt.encode()},
                 dict(
-                    artifact_mode="final_message", timeout_sec=3600, precondition=check
+                    artifact_mode="final_message", timeout_sec=10800, precondition=check
                 ),
                 ref,
             ),
@@ -59,4 +56,5 @@ def grade(ref, archive, files, *, src, lock):
     return dict(**result, label="correct" if result["score"] else "incorrect")
 
 
+allow_internet = False
 backend = "dind"

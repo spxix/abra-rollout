@@ -1,0 +1,133 @@
+{
+  "accepted": 521957,
+  "blacklist_sha256": "50ffe7602d0b346e008e34067fb5188e6b9852ebe1e361dab1259dd7b469bc80",
+  "suspended": {
+    "dr_tulu2": {
+      "science": 99
+    }
+  },
+  "pools": {
+    "arena": {
+      "accepted": 111122,
+      "sha256": "9727b2743e86c86f321ba92073ca42aade7bbf64b24b8bad44e8e297431c71c9",
+      "coverage": {
+        "train": 111122
+      },
+      "rescan_hits": 0
+    },
+    "deepcoder": {
+      "accepted": 23894,
+      "sha256": "65aceeb25a2a2dc828227769856497da11f06c1ac1c834765609ef44400346da",
+      "coverage": {
+        "lcbv5": 590,
+        "primeintellect": 16031,
+        "taco": 7273
+      },
+      "rescan_hits": 0
+    },
+    "deepmath": {
+      "accepted": 31179,
+      "sha256": "1ae41ec1987730d04ae4c8f4df985082d8c5241384f4bc8ffc4597a37797088b",
+      "coverage": {
+        "train": 31179
+      },
+      "rescan_hits": 0
+    },
+    "dr_tulu2": {
+      "accepted": 1121,
+      "sha256": "a7aad17b0090a54c498512d5ea67a5afd9765981fcb167824e3db0e57d774f3a",
+      "coverage": {
+        "web": 1021,
+        "finance": 100
+      },
+      "rescan_hits": 0,
+      "subset_of_sha256": "5d5942d5887a79bcb0d5063b6f1804f9da26c1cbc738630b183d553523c08550",
+      "classification": {
+        "KEEP": 1121,
+        "UNRESOLVED": 103,
+        "REFUSAL_TEMPLATE": 2,
+        "RESTRICTED": 5
+      }
+    },
+    "ifevalg": {
+      "accepted": 79454,
+      "sha256": "7357f20dbc25205a1fc83f46896ba7518af9c38b536b9c7adfb81678972f43de",
+      "coverage": {
+        "train": 79454
+      },
+      "rescan_hits": 0
+    },
+    "nemotron_if": {
+      "accepted": 43805,
+      "sha256": "f86be78329647ac90d0edf1592989fc95331cbd2bd4419a50ae5a830f3e07bd1",
+      "coverage": {
+        "train": 43805
+      },
+      "rescan_hits": 0
+    },
+    "science_open": {
+      "accepted": 59805,
+      "sha256": "45d31624cd9e962ca36899fc31726ab024a913aaa23e648af5eed1897c967112",
+      "coverage": {
+        "train": 59805
+      },
+      "rescan_hits": 0
+    },
+    "science_python": {
+      "accepted": 90116,
+      "sha256": "a2ac23ba466c28454c742f1e0a4f9f99536de16d9cf35e3058d3ebde0661f5cb",
+      "coverage": {
+        "train": 90116
+      },
+      "rescan_hits": 0
+    },
+    "swe_rebench": {
+      "accepted": 18187,
+      "sha256": "abc4817afb542b1bb9da520f7448cc3874c3880d82f9f8ed1a54e94a4e91a5f6",
+      "coverage": {
+        "go": 2153,
+        "js": 1653,
+        "python": 11611,
+        "rust": 1112,
+        "ts": 1658
+      },
+      "rescan_hits": 0
+    },
+    "tmax": {
+      "accepted": 6851,
+      "sha256": "58a73cbee6768295454fb638d5225e8d6ffd0cb810f9a8d88e6b7963453a74f0",
+      "coverage": {
+        "data_processing": 967,
+        "data_querying": 1092,
+        "data_science": 905,
+        "debugging": 724,
+        "file_operations": 837,
+        "scientific_computing": 741,
+        "security": 517,
+        "software_engineering": 570,
+        "system_administration": 498
+      },
+      "rescan_hits": 0
+    },
+    "vqa": {
+      "accepted": 54623,
+      "sha256": "52043aba17532c791afe90db0cb27bd44c56154bb3a15f0cade60151ba9a98c2",
+      "coverage": {
+        "chartqa": 18137,
+        "docvqa": 10181,
+        "infographicvqa": 4354,
+        "textvqa": 21951
+      },
+      "rescan_hits": 0
+    },
+    "workplace": {
+      "accepted": 1800,
+      "sha256": "287a68a8b1e65ab340d3e58a33c36519fa23c253911fe0e18974409e716da556",
+      "coverage": {
+        "train": 1255,
+        "validation": 545
+      },
+      "rescan_hits": 0
+    }
+  }
+}

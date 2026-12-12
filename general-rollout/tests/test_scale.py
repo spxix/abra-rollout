@@ -116,6 +116,20 @@ class Scale(unittest.TestCase):
             dict(isolated=5, settled=23, rate=5 / 23),
         )
 
+    def test_inconclusive_verifiers_stay_local_after_restart(self):
+        freeze(self.root / "manifest.sha256", "identity")
+        journal = Journal(self.root)
+        for i in range(6):
+            s = ledger.Sample("swe_rebench", "case" + str(i), 1)
+            journal.isolate(s, dict(verifier_failure="no_test_execution"))
+        journal = Journal(self.root)
+        self.assertEqual(len(journal.verifier_pending), 6)
+        self.assertFalse(journal.hold("swe_rebench").exists())
+        for i in range(5):
+            s = ledger.Sample("swe_rebench", "infra" + str(i), 1)
+            journal.isolate(s, dict(error="infrastructure"))
+            self.assertEqual(journal.hold("swe_rebench").exists(), i == 4)
+
     def test_short_window_and_recovery(self):
         r = self.root
         freeze(r / "manifest.sha256", "identity")
@@ -383,6 +397,39 @@ class Scale(unittest.TestCase):
         self.assertTrue(b.paused())
         self.assertFalse(c.paused())
 
+    def test_sandbox_url(self):
+        from configs.service import model_config
+
+        folder = self.root / "llm"
+        folder.mkdir(mode=0o700)
+        path = folder / "service.env"
+        base = b"url=https://public.invalid/api/\ntoken=fixture\n"
+        specs = self.root / "models.json"
+        freeze(specs, dict(providers=dict(p=dict(models=[dict(id="m")]))))
+
+        def provider(**kwargs):
+            return model_config("service", "m", self.root, specs, **kwargs)[
+                "providers"
+            ]["service"]
+
+        write(path, base)
+        public = provider()
+        self.assertEqual(public["baseUrl"], "https://public.invalid/api/v1")
+        self.assertEqual(provider(sandbox=True), public)
+        write(
+            path,
+            base + b"sandbox_url=https://private.invalid/other/v1/\n",
+            replace=True,
+        )
+        self.assertEqual(provider(), public)
+        self.assertEqual(
+            provider(sandbox=True),
+            dict(public, baseUrl="https://private.invalid/other/v1"),
+        )
+        write(path, base + b"sandbox_url=http://invalid.invalid\n", replace=True)
+        with self.assertRaises(ValueError):
+            provider(sandbox=True)
+
     def test_same_model_profiles(self):
         from configs.service import model_config
 
@@ -409,3 +456,163 @@ class Scale(unittest.TestCase):
             ]["models"][0]["maxTokens"],
             2,
         )
+
+
+class RemoteSource(unittest.TestCase):
+    def test_index_replay(self):
+        from backends.collect import collect
+        from core import archive, grade
+        from types import SimpleNamespace
+        import json
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(archive, "PRIVATE", Path(tmp) / "private"),
+        ):
+            root = Path(tmp) / "run"
+            cfg = dict(
+                analysis=dict(mount=tmp),
+                tenant="t",
+                owner="o",
+                trajectory_storage="agenticfs",
+            )
+            freeze(root / "config.json", cfg)
+            s = ledger.Sample("arena", "fixture", 1)
+            spec = dict(
+                mode="solve",
+                execution_env="local",
+                instance_id="fixture",
+                prompt_sha256=sha(b"q"),
+            )
+            freeze(archive.inputs(root, s, "answer", "local") / "task_spec.json", spec)
+            rec = dict(
+                run_id="r",
+                kind="answer",
+                inputs={"c": dict(sample=vars(s), backend="local", files={})},
+            )
+            freeze(root / "runs/r/receipt.json", rec)
+            item = dict(
+                id="c",
+                sessionId="ses_s",
+                taskId="run_t",
+                executionId="exe_a",
+                state="completed",
+            )
+            session = Path(archive.analysis_host.sessions(cfg)) / "ses_s"
+            attempt = session / ".attempts/exe_a"
+            (session / ".attempts/exe_b").mkdir(parents=True)
+            freeze(
+                attempt / "work/outputs/sandbox_receipt.json",
+                dict(
+                    spec, status="finished", stop_reason="length", answer_finished_ms=0
+                ),
+            )
+
+            def lines(*rows):
+                return b"".join(trajectories.line(r) for r in rows)
+
+            write(
+                session / ".puck/journal/j.jsonl",
+                lines(
+                    dict(
+                        event=dict(
+                            runId="run_t",
+                            type="answer",
+                            data=dict(status="ready", text="42"),
+                        )
+                    )
+                ),
+            )
+            header = dict(type="session", id="a")
+            time = "2025-01-01T00:00:00Z"
+            context_hash = sha(b'{"messages":["private context"]}')
+            context = dict(
+                id="1",
+                timestamp=time,
+                customType="abra.context",
+                data=dict(hash=context_hash, messages=["private context"]),
+            )
+            request = dict(
+                id="2",
+                parentId="1",
+                timestamp=time,
+                customType="abra.request",
+                data=dict(context=context_hash),
+            )
+            answer = dict(
+                id="3",
+                parentId="2",
+                timestamp=time,
+                message=dict(
+                    role="assistant",
+                    stopReason="length",
+                    content=[
+                        dict(type="thinking", thinking="private reasoning"),
+                        dict(type="text", text="42"),
+                    ],
+                ),
+            )
+            write(attempt / "state/one.jsonl", lines(header, context, request))
+            last = attempt / "state/two.jsonl"
+            write(last, lines(header, answer))
+
+            def fetch(batch):
+                results = list(map(collect, batch))
+                for r in results:
+                    self.assertNotIn("trajectory", r)
+                    self.assertNotIn("private reasoning", json.dumps(r))
+                    self.assertNotIn("private context", json.dumps(r))
+                return results
+
+            with patch.object(archive, "fetch", fetch):
+                proof = archive.capture(root, rec, item)
+                self.assertEqual(proof["source"]["path"], str(attempt))
+                ledger.record_answer(root, s, proof["identity"], proof, "length")
+                ledger.record_score(root, s, dict(score=1, label="ok"))
+                a, _ = grade.original(root, s, proof, "answer")
+                self.assertEqual(a["answer"], "42")
+                self.assertIsNone(grade.stop(a))
+                args = SimpleNamespace(
+                    dataset=None,
+                    quarantine=False,
+                    clean=False,
+                    min_score=-1,
+                    max_score=1,
+                    min_variance=None,
+                )
+                out = trajectories.export(root, {s: {}}, {}, args)
+                path = archive.material(root, s).parents[1] / "exports" / out["file"]
+                self.assertEqual(
+                    read(path),
+                    dict(
+                        **vars(s),
+                        path=str(attempt),
+                        run="r",
+                        session="ses_s",
+                        task="run_t",
+                        score=1,
+                        termination="length",
+                    ),
+                )
+                self.assertFalse(list(archive.PRIVATE.rglob("*.gz")))
+                with self.assertRaises(ValueError):
+                    grade.original(
+                        root,
+                        s,
+                        dict(
+                            proof, identity=dict(proof["identity"], execution="exe_b")
+                        ),
+                        "answer",
+                    )
+                last.unlink()
+                with self.assertRaises(ValueError):
+                    grade.original(root, s, proof, "answer")
+
+    def test_python_cells(self):
+        from benchmarks.science_python.bridge import execute
+
+        first, other = {}, {}
+        self.assertEqual(execute("x=[]; x.append(1); len(x)", first), "1\n")
+        self.assertIn("ZeroDivisionError", execute("x.append(2); 1/0", first))
+        self.assertEqual(execute("print(x)", first), "[1, 2]\n")
+        self.assertIn("NameError", execute("x", other))

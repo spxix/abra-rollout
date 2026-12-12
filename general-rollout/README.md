@@ -2,6 +2,8 @@
 
 通用评测框架通过 Abra 批量运行基准任务，收集作答、判分并生成报告。每次实验使用独立目录保存配置、运行回执和逐样本结果。历史实验沿用原入口和冻结的源码快照。规模化验收见 [Task-12 报告](../abra-tasks/task-12-scalable-rollout/report.md)，历史基线见 [Task-11 报告](../abra-tasks/task-11-general-eval-refactor/report.md)。
 
+扩展评测、训练候选池和独立 Teacher 配置见 [Task-13 实验入口](../abra-experiments/task-13-omni/README.md)。新批按[有效候选池](../abra-experiments/task-13-omni/data/active.json)取题。正式 DeepSeek 裁判由[共用请求配置](benchmarks/_llm_judge.py)统一设置 minimal、温度 0 和 32,768 tokens 上限。适用范围见[数据集说明](../abra-tasks/task-13-omni/datasets.md)，第五轮实跑记录见[验收报告](../abra-tasks/task-13-omni/history/report-round5.md)。首轮挂起记录仅用于复现。
+
 ## 目录结构
 
 从 [rollout](rollout) 查看命令入口。修改运行流程看 `core/`，排查平台交互看 `backends/`，核对题目和评分规则看 `benchmarks/`，新建实验从 `configs/` 复制配置。
@@ -24,7 +26,7 @@ general-rollout/
 │   ├── inventory.py         严格模式的账号巡检与外部运行核对
 │   ├── progress.py          增量队列、完成记录与恢复检查点
 │   ├── groups.py            同题多采样统计与未决组
-│   ├── trajectories.py      受限轨迹分片、校验和带分导出
+│   ├── trajectories.py      AgenticFS 索引、核验和历史分片读取
 │   ├── dispatch.py          核算可用并发，选择下一批作答和独立测试
 │   ├── workers.py           分配提交、归档和判分线程池
 │   ├── quota.py             识别服务额度耗尽，记录暂停和恢复状态
@@ -73,9 +75,11 @@ general-rollout/
 
 发布方文件放在 `.private/general-rollout/sources/`。数学和知识题使用对应基准清单中的文件名。OfficeQA 使用 `office/table.csv` 和 `office/reward.py`，AutomationBench 使用 `automation/` 下的上游树，DeepSWE 使用 `deep/<题号>/` 下的任务材料。GPQA 使用 `gpqa/` 下的加密包、发布说明和 simple-evals 源码。受限目录和文件权限分别为 0700 和 0600。服务凭据沿用工作区 `.private/llm/`，模型声明见 [models.json](configs/models.json)。
 
+每个服务的 `.env` 可用 `sandbox_url` 单独指定沙盒作答地址。省略时沿用 `url`。开发机裁判始终使用 `url`。地址冻结和核验见[通用手册](../docs/general-eval-mode.md)。
+
 ## 实验入口
 
-使用唯一的实验目录名。将 [config.json](configs/config.json) 和 [schedule.json](configs/schedule.json) 复制到该目录，核对服务、提交 SHA、镜像和身份。日程按 `order` 排序，`ids` 可按数据集映射到所选题号字符串列表，`samples_per_case` 默认 1。工具题默认 DinD，显式 FC 在配置的 `backends` 中按数据集指定。裁判服务单独配置。
+使用唯一的实验目录名。将 [config.json](configs/config.json) 和 [schedule.json](configs/schedule.json) 复制到该目录，核对服务、提交 SHA、镜像和身份。日程按 `order` 排序，`ids` 可按数据集映射到所选题号字符串列表，`samples_per_case` 默认 1。工具题默认 DinD，显式 FC 在配置的 `backends` 中按数据集指定。裁判服务单独配置。所有 LLM 判分阶段共用 [configured](benchmarks/_llm_judge.py) 的 minimal、温度 0 和 32,768 tokens 单次上限。修改配置后对原答独立判分可用 [Task-13 复判入口](../abra-experiments/task-13-omni/README.md#独立复判)。
 
 ```bash
 umask 077
@@ -118,7 +122,9 @@ R=general-rollout/rollout
 
 在日程中设置每题次数 `samples_per_case`，可用 `samples_per_case_by_dataset` 按项覆盖。同题共用输入，各次作答、判分和故障证据独立保存。完整组按题统计均值、总体方差及不超过采样数的 Pass@k。后者表示从本题样本中不放回抽取 k 次至少一次通过的概率。未决组保留分母，完整组的分布单列。
 
-运行 `rollout export "$D"` 会核对评分、作答、原件和轨迹摘要，将已结清样本写入受限实验目录的 `exports/<摘要>.jsonl.gz`。每行含主会话消息、上下文、父子会话、工具往返、终止原因和评分。可按 `--min-score`、`--max-score`、`--min-variance` 和 `--clean` 筛选。方差筛选只使用完整组，正方差表示该题存在不同分值。单独使用 `--quarantine` 导出隔离事件。核对导出数、计划数、隔离数及审计状态后再判断覆盖率。受限文件不得入库或复制到公开结果目录。
+默认配置 `trajectory_storage=agenticfs` 时，完整轨迹留在分析机。采集在源端核对分段、请求上下文与工具往返，账本保存定位和摘要。判分与恢复按原执行目录回读末答，独立产物仍按摘要核对。`rollout export "$D"` 再次回源，向受限 `exports/<摘要>.jsonl` 写入已结清样本的身份、路径、分数与终止原因。未决和隔离样本另查账本。使用旧冻结版本的批次仍可读取原有分片和 `.jsonl.gz` 导出。可按 `--min-score`、`--max-score`、`--min-variance` 和 `--clean` 筛选。方差筛选只使用完整组，正方差表示该题存在不同分值。单独使用 `--quarantine` 导出隔离事件。核对导出数、计划数、隔离数及审计状态后再判断覆盖率。受限文件不得入库或复制到公开结果目录。
+
+IFEvalG 完整导出保留逐约束通过比例。单独生成满分训练候选时使用 `rollout export "$D" --dataset ifevalg --min-score 1`。两次导出分别按内容摘要保存。
 
 ## 默认报告中的异常
 

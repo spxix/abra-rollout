@@ -1,0 +1,325 @@
+{
+  "controls": 12,
+  "deep_repositories": 91,
+  "document_windows": 1361386,
+  "frozen_samples": {
+    "omni-arena": {
+      "arena": {
+        "identical": 1,
+        "missing": 0,
+        "scheduled": 1
+      }
+    },
+    "omni-closed": {
+      "ifevalg": {
+        "identical": 1,
+        "missing": 0,
+        "scheduled": 1
+      },
+      "nemotron_if": {
+        "identical": 1,
+        "missing": 0,
+        "scheduled": 1
+      },
+      "science_open": {
+        "identical": 1,
+        "missing": 0,
+        "scheduled": 1
+      },
+      "structured": {
+        "identical": 5,
+        "missing": 0,
+        "scheduled": 5
+      }
+    },
+    "omni-code-go": {
+      "swe_smith": {
+        "identical": 1,
+        "missing": 0,
+        "scheduled": 1
+      }
+    },
+    "omni-code-js": {
+      "swe_smith": {
+        "identical": 1,
+        "missing": 0,
+        "scheduled": 1
+      }
+    },
+    "omni-code-mimo_code": {
+      "ultraterminal": {
+        "identical": 1,
+        "missing": 0,
+        "scheduled": 1
+      }
+    },
+    "omni-code-py": {
+      "swe_smith": {
+        "identical": 1,
+        "missing": 0,
+        "scheduled": 1
+      }
+    },
+    "omni-code-rs": {
+      "swe_smith": {
+        "identical": 1,
+        "missing": 0,
+        "scheduled": 1
+      }
+    },
+    "omni-deepmath": {
+      "deepmath": {
+        "identical": 1,
+        "missing": 0,
+        "scheduled": 1
+      }
+    },
+    "omni-dr_tulu2": {
+      "dr_tulu2": {
+        "identical": 3,
+        "missing": 0,
+        "scheduled": 3
+      }
+    },
+    "omni-finevision": {
+      "finevision": {
+        "identical": 4,
+        "missing": 0,
+        "scheduled": 4
+      }
+    },
+    "omni-workplace": {
+      "workplace": {
+        "identical": 2,
+        "missing": 0,
+        "scheduled": 2
+      }
+    }
+  },
+  "historical_pools": {
+    "arena": {
+      "count": 44511,
+      "coverage": {
+        "train": 44511
+      },
+      "sha256": "735b7af59f8f38049322f4116c8d48cfaefdb419b5fea94792d87831c52234e4"
+    },
+    "deepcoder": {
+      "count": 22938,
+      "coverage": {
+        "lcbv5-function": 257,
+        "lcbv5-stdio": 286,
+        "primeintellect-function": 1218,
+        "primeintellect-stdio": 14162,
+        "taco-function": 1014,
+        "taco-stdio": 6001
+      },
+      "sha256": "d25c349a0b036010091146fbb7e70371723de8a64b83c5be1af37d8edacc03f3"
+    },
+    "deepmath": {
+      "count": 86892,
+      "coverage": {
+        "train": 86892
+      },
+      "sha256": "066e72f11b85e0fa2769586caeabf829508ad73818e6b4eb071ddefe0dd5d33e"
+    },
+    "dr_tulu2": {
+      "count": 1232,
+      "coverage": {
+        "finance": 100,
+        "science": 47,
+        "web": 1085
+      },
+      "sha256": "e9d8a07d6ae9bfea9396cf312212afaca7185ab965488e8e4a81337095565085"
+    },
+    "finevision": {
+      "count": 54251,
+      "coverage": {
+        "chartqa": 17980,
+        "docvqa": 10126,
+        "infographic_vqa": 4253,
+        "textvqa": 21892
+      },
+      "sha256": "88614bbd9f7181a1cb655a8a52db1a378b290feb367bc4e34b02196ee2438e38"
+    },
+    "ifevalg": {
+      "count": 86045,
+      "coverage": {
+        "train": 86045
+      },
+      "sha256": "6e963a515680573545154e46d9627795c08398819f720a346bf4dc8d53c6fdc2"
+    },
+    "nemotron_if": {
+      "count": 44637,
+      "coverage": {
+        "train": 44637
+      },
+      "sha256": "ae39b3f32ba48c9982640b15b74ae7867687f58225ca5aa4d007543f979c671e"
+    },
+    "science_open": {
+      "count": 144582,
+      "coverage": {
+        "train": 144582
+      },
+      "sha256": "fe3f1b088752548b43d0be7f69e3f4a4c81b6503393559a0ec5c6ab2c20e4ad9"
+    },
+    "structured": {
+      "count": 36175,
+      "coverage": {
+        "csv-other": 1653,
+        "json-other": 11692,
+        "toml-other": 1734,
+        "xml-other": 10388,
+        "yaml-other": 10708
+      },
+      "sha256": "d386adf8adc1b95bc88de6932f358d10b899e2d48b236be28840ddd452da0c1a"
+    },
+    "swe_smith": {
+      "count": 59904,
+      "coverage": {
+        "cpp": 4743,
+        "go": 1480,
+        "java": 6028,
+        "js": 5828,
+        "py": 36615,
+        "rs": 5210
+      },
+      "sha256": "05c5790aa9a43c7904741524c3f8bafe4d0dbbebf362eee21a330fbcf691c4fa"
+    },
+    "ultraterminal": {
+      "count": 784,
+      "coverage": {
+        "hard": 784
+      },
+      "sha256": "6521007edf6569450aeb157e2b6469dfeb6bcd06bf46d504206195a37aad243d"
+    },
+    "workplace": {
+      "count": 1800,
+      "coverage": {
+        "train": 1255,
+        "validation": 545
+      },
+      "sha256": "540f929b7111267c78588fa054493d8816f67a85cde9d10fdd63f6bc1d104193"
+    }
+  },
+  "pending": [],
+  "pools": {
+    "arena": {
+      "count": 44461,
+      "coverage": {
+        "train": 44461
+      },
+      "sha256": "5c65bb93fae3010a650a1959225e05314d8a6ade26172c3019d0a704d50dde04"
+    },
+    "deepcoder": {
+      "count": 22860,
+      "coverage": {
+        "lcbv5-function": 257,
+        "lcbv5-stdio": 285,
+        "primeintellect-function": 1217,
+        "primeintellect-stdio": 14109,
+        "taco-function": 1014,
+        "taco-stdio": 5978
+      },
+      "sha256": "321964f57372837835973cd5c24e367f4356e8bf35b34d69220fc8ad212a871a"
+    },
+    "deepmath": {
+      "count": 84792,
+      "coverage": {
+        "train": 84792
+      },
+      "sha256": "1422505acbb1b82727f9b969b8146b07eeeb0c255705b29a5d5f625286502413"
+    },
+    "dr_tulu2": {
+      "count": 1231,
+      "coverage": {
+        "finance": 100,
+        "science": 47,
+        "web": 1084
+      },
+      "sha256": "2f13d064195e46a545b8d94303f4e2f41b84b09fc322f31e260b5f6bd2dfa70e"
+    },
+    "finevision": {
+      "count": 54231,
+      "coverage": {
+        "chartqa": 17973,
+        "docvqa": 10126,
+        "infographic_vqa": 4240,
+        "textvqa": 21892
+      },
+      "sha256": "6f5a007321f9de63cde8abcd1499a6fda03f4c78841513c463f84e61944d843d"
+    },
+    "ifevalg": {
+      "count": 82987,
+      "coverage": {
+        "train": 82987
+      },
+      "sha256": "d859498338af6dbd5183c4a4d8edfdd40e98711502ec9a0d68920a44640af069"
+    },
+    "nemotron_if": {
+      "count": 44551,
+      "coverage": {
+        "train": 44551
+      },
+      "sha256": "5df5982d91f24f814f71a28ca6fb10825fdfd84a1c861e355fb54f0d57c4c697"
+    },
+    "science_open": {
+      "count": 144291,
+      "coverage": {
+        "train": 144291
+      },
+      "sha256": "254d9bf69e6935c30a743fb223b7c598f7e16a6cef4b0270840932f7cf5274a9"
+    },
+    "structured": {
+      "count": 35220,
+      "coverage": {
+        "csv-other": 1643,
+        "json-other": 11370,
+        "toml-other": 1720,
+        "xml-other": 10083,
+        "yaml-other": 10404
+      },
+      "sha256": "77728f1d9e54a116ddef83427cb29306ca029fa6b70ecb73e92f2268b199d1ec"
+    },
+    "swe_smith": {
+      "count": 59644,
+      "coverage": {
+        "cpp": 4700,
+        "go": 1480,
+        "java": 6020,
+        "js": 5785,
+        "py": 36509,
+        "rs": 5150
+      },
+      "sha256": "469e4ebcb63e70d2819f626504ecddd3e2fe5a6e59cf936d833182afa3ae4f9e"
+    },
+    "ultraterminal": {
+      "count": 778,
+      "coverage": {
+        "hard": 778
+      },
+      "sha256": "8e212fbc591b8f70c2da7b466a97b8a6d5e513b7db78a9b4a8419b0587da50e6"
+    },
+    "workplace": {
+      "count": 1800,
+      "coverage": {
+        "train": 1255,
+        "validation": 545
+      },
+      "sha256": "540f929b7111267c78588fa054493d8816f67a85cde9d10fdd63f6bc1d104193"
+    }
+  },
+  "question_windows": 777909,
+  "receipts": {
+    "audit.json": "cecb26c74754557513b4e69b2a4d0b3680735be749ebf5276caf094dea3ff0da",
+    "blacklist.json": "50ffe7602d0b346e008e34067fb5188e6b9852ebe1e361dab1259dd7b469bc80",
+    "clean.json": "61c69e49a0503540bdb48a78c4f65020af2db4b302d3e1a4b147794ed29f4b77",
+    "downloads.json": "b874a28042e62f678c2be19d15a568b578b9506cd05faaa17a95a5a1d5acd59d",
+    "lengths.json": "9df4b56ced6fa23b15e6ef3d9d5ba570ef9691d87859f1af99fe27239816e99d",
+    "ultra.json": "8c069401a1fcc7781fffaa07c7dc8975d7570c5ecae8f5dc22582cb35f5620aa"
+  },
+  "terminal_tasks": 89,
+  "verified_bytes": 43147603112,
+  "verified_files": 1482,
+  "verified_repositories": 27
+}

@@ -77,4 +77,142 @@ class Limits(unittest.TestCase):
         with self.assertRaises(ValueError):
             stop(a)
         a["stops"] = ["length"]
-        self.assertEqual(stop(a), "length")
+        with self.assertRaises(ValueError):
+            stop(a)
+        for reason in ("length", "max_tokens"):
+            a.update(
+                receipt=dict(stop_reason=reason),
+                assistants=[dict(stopReason="length")],
+                answer="42",
+            )
+            self.assertIsNone(stop(a))
+            with self.assertRaises(ValueError):
+                stop(dict(a, ready_conflict=True))
+
+    def test_step_limit(self):
+        a = dict(
+            receipt=dict(
+                stop_reason="toolUse", step_limit_reached=True, steps=100, max_steps=100
+            ),
+            stops=[],
+            assistants=[dict(stopReason="error")],
+            wire=[],
+            answer="",
+        )
+        self.assertEqual(stop(a), "step_limit")
+        a["receipt"]["steps"] = 99
+        with self.assertRaises(ValueError):
+            stop(a)
+        a["receipt"]["steps"] = 100
+        self.assertIsNone(stop(dict(a, answer="42")))
+        a["receipt"].update(required_artifact=True, export_ok=True)
+        self.assertIsNone(stop(a))
+
+    def test_task13_round5_completeness(self):
+        from unittest.mock import patch
+        from core import grade
+        from core.files import encoded, freeze, sha
+
+        sample = Sample("arena", "control", 1)
+        archive = dict(answer="complete", receipt={}, assistants=[], wire=[])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            freeze(root / "config.json", dict(score_protocol=grade.TASK13_ROUND5))
+            freeze(root / sample.path / "answer.json", dict(artifacts={}))
+            ref = {}
+            freeze(root / "reference.json", ref)
+            meta = dict(reference=sha(encoded(ref)), backend="local")
+            with (
+                patch.object(grade, "material", return_value=root),
+                patch.object(grade, "original", return_value=(archive, {})),
+            ):
+                for reason, limit, expected in (
+                    ("stop", 131072, 1),
+                    ("stop", 512, 1),
+                    ("length", 512, 0),
+                    ("max_tokens", 512, 0),
+                ):
+                    archive.update(
+                        receipt=dict(stop_reason=reason),
+                        assistants=[dict(stopReason=reason)],
+                        wire=[("abra.request", dict(output_limit=limit))],
+                    )
+                    result = grade.evaluate(root, sample, meta, verify=None)
+                    self.assertEqual(result["score"], expected)
+                    if not expected:
+                        self.assertIs(result["training_eligible"], False)
+                        self.assertEqual(result["incomplete"], "length")
+                archive["receipt"].update(
+                    stop_reason="toolUse",
+                    step_limit_reached=True,
+                    steps=50,
+                    max_steps=50,
+                    exports={"state": {}},
+                )
+                archive["assistants"] = [
+                    dict(stopReason="toolUse"),
+                    dict(stopReason="error"),
+                ]
+                self.assertEqual(
+                    grade.evaluate(root, sample, meta, verify=None)["incomplete"],
+                    "step_limit",
+                )
+                archive["receipt"]["stop_reason"] = "stop"
+                archive["assistants"] = [dict(stopReason="stop")]
+                self.assertEqual(
+                    grade.evaluate(root, sample, meta, verify=None)["score"], 1
+                )
+
+    def test_task13_round5_binary(self):
+        from core.grade import round5_metric
+
+        for dataset, subset in (
+            ("ifevalg", None),
+            ("vqa", "docvqa"),
+            ("vqa", "infographicvqa"),
+            ("vqa", "textvqa"),
+        ):
+            for value in (0, 0.99, 1):
+                result = round5_metric(dataset, subset, {"score": value})
+                self.assertEqual(result, {"score": int(value == 1), "raw_score": value})
+        for dataset, subset, value in (("aa", None, -1), ("vqa", "chartqa", 1)):
+            self.assertEqual(
+                round5_metric(dataset, subset, {"score": value}), {"score": value}
+            )
+
+    def test_empty_transport_is_not_replayed(self):
+        from backends.collect import assistant_summary
+        from backends.audit import audit_wire
+        from unittest.mock import patch
+
+        error = dict(
+            stopReason="error", content=[], errorMessage="502 stream timed out"
+        )
+        self.assertTrue(assistant_summary(error)["empty_transport"])
+        self.assertNotIn(
+            "empty_transport",
+            assistant_summary(
+                dict(error, content=[{"type": "text", "text": "partial"}])
+            ),
+        )
+        self.assertNotIn(
+            "empty_transport", assistant_summary(dict(error, errorMessage="invalid"))
+        )
+        entry = dict(
+            thinkingLevelMap={"max": "max"},
+            compat=dict(requiresReasoningContentOnAssistantMessages=True),
+        )
+        req = ("abra.request", dict(tools=0, params={}, replay=[]))
+        wire = [
+            req,
+            ("abra.response", {}),
+            req,
+            ("abra.response", {"finish_reason": "stop"}),
+            ("abra.http", {"status": 200}),
+        ]
+        with patch("backends.audit.check_params", return_value={}):
+            audit_wire(wire, entry, [], {0})
+            with self.assertRaises(ValueError):
+                audit_wire(wire, entry, [])
+            with self.assertRaises(ValueError):
+                audit_wire(wire + [("abra.compaction", [0])], entry, [], {0})

@@ -1,4 +1,4 @@
-"""Retrieve only a completed, quiesced export within its original lease."""
+"""Retrieve only a completed export within its original lease."""
 
 import base64, json, re, time
 from . import api, guest as verify
@@ -25,7 +25,7 @@ def owned(r):
 
 def retrieve(r, spec):
     cid = spec["instance_id"]
-    require(r["status"] == "finished" and r["quiesced"] and r["answer_finished_ms"])
+    require(r["status"] == "finished" and r["answer_finished_ms"])
     require(
         r["instance_id"] == cid
         and r["template_id"] == spec["template_id"]

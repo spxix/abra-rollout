@@ -56,12 +56,11 @@ def verdict(content):
 
 
 def judge_payload(ref, answer, model):
-    payload = dict(model=model, reasoning_effort="medium", temperature=0, messages=[])
+    payload = dict(model=model, messages=[])
     prompt = ref["template"].format(
         question=ref["question"], correct_answer=ref["answer"], response=answer
     )
     payload.update(
-        max_completion_tokens=4096,
         response_format={"type": "json_object"},
     )
     payload["messages"].append(
@@ -72,6 +71,3 @@ def judge_payload(ref, answer, model):
     )
     payload["messages"].append(dict(role="user", content=prompt))
     return payload
-
-
-invalid_judgments = dict(score=0, label="judge_failed", attempts=3)

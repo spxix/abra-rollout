@@ -12,6 +12,55 @@ from core.prepare import BASE
 
 
 class Diagnostics(unittest.TestCase):
+    def test_extended_solve_only_counts_timed_new_answers(self):
+        from unittest.mock import patch
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch("core.archive.PRIVATE", Path(tmp)),
+        ):
+            root = Path(tmp) / "ledger"
+            samples = {}
+            for i, (elapsed, score) in enumerate(
+                [(600000, 1), (600001, 0), (620000, 1), (700000, None), (None, 1)], 1
+            ):
+                sample = ledger.Sample("tmax", "test", i)
+                samples[sample] = dict(backend="dind", previous_timeout_sec=600)
+                identity = dict(run="r", session="s", task="t", layout="session")
+                proof = dict(
+                    identity=identity,
+                    timing=dict(runMs=3000000),
+                    observation=dict(
+                        initialization_finished_ms=20000
+                        if elapsed is not None
+                        else None,
+                        receipt=dict(
+                            started_ms=1000, answer_finished_ms=20000 + (elapsed or 0)
+                        ),
+                    ),
+                )
+                ledger.record_answer(root, sample, identity, proof, "stop")
+                if score is not None:
+                    ledger.record_score(root, sample, dict(score=score))
+            samples[ledger.Sample("tmax", "pending", 1)] = dict(
+                previous_timeout_sec=600
+            )
+            samples[ledger.Sample("tmax", "old", 1)] = {}
+            rows = d.collect(root, samples, {"tmax": ["score"]})
+            stats = d.summarize(rows)["tmax"]["solve_extension"]
+            self.assertEqual(
+                (stats["planned"], stats["missing_time"], stats["exceeded"]), (6, 2, 3)
+            )
+            self.assertEqual(stats["exceeded_share_measured"], 0.75)
+            self.assertEqual(stats["exceeded_share_planned_lower_bound"], 0.5)
+            self.assertEqual(stats["exceeded_mean_score"], 0.5)
+            self.assertEqual(stats["exceeded_missing_score"], 1)
+            self.assertAlmostEqual(stats["extra_sec"]["total"], 120.001)
+            self.assertIsNone(
+                d.extension_summary([rows[-2]])["exceeded_share_measured"]
+            )
+            self.assertNotIn("solve_extension", rows[-1])
+
     def test_headers_and_interruption(self):
         def event(tag, sec):
             return {

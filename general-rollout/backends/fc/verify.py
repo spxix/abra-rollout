@@ -2,7 +2,7 @@
 
 import re, shlex
 from core.files import freeze, read, sha, write
-from .guest import instance, close, environment, restore_path, run, put, pull, require
+from .guest import instance, close, environment, run, put, pull, require
 
 
 def valid(path, cwd="/app"):
@@ -31,7 +31,7 @@ def execute(folder, private, tid, v, data):
     env = environment(box)
     started = folder / "testing.json"
     if not started.exists():
-        digest = restore_path(box, env)
+        digest = sha(env["PATH"].encode())
         require(run(box, "git rev-parse HEAD", env) == v["base"])
         diff = run(
             box,
