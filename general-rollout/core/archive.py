@@ -215,12 +215,6 @@ def capture(root, rec, item, q=None):
         evidence["observation"]["initialization_finished_ms"] = (
             r.get("initialization") or {}
         ).get("finished_ms")
-    if kind == "answer" and s.dataset == "swe_rebench" and spec.get("allow_internet") is False:
-        from benchmarks.swe_rebench import verifier_observation
-
-        ref = read(material(root, s) / "reference.json")
-        raw_files = {name: (dest / "files" / name).read_bytes() for name in hashes}
-        evidence["observation"]["inplace_verifier"] = verifier_observation(ref, r, raw_files)
     if indexed:
         evidence["source"] = a.get("source")
     freeze(root / "runs" / rid / (item["id"] + ".archive.json"), evidence)
