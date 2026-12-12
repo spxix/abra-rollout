@@ -144,29 +144,13 @@ def collect(root, samples, metrics, trace=None):
             proof.get("timing", {}).get("runMs"),
             waits,
         )
-        previous_limit = samples[s].get("previous_timeout_sec")
-        if previous_limit is not None:
-            # DinD arms the solve timer immediately after saving initialization.
-            # Container start includes setup, and runMs also includes verification.
-            start = a.get("initialization_finished_ms")
-            end = a.get("receipt", {}).get("answer_finished_ms")
-            elapsed = extra = None
-            if type(start) is int and type(end) is int and 0 < start <= end:
-                elapsed = (end - start) / 1000
-                extra = max(0, end - start - previous_limit * 1000) / 1000
-            row["solve_extension"] = dict(
-                previous_sec=previous_limit, elapsed_sec=elapsed, extra_sec=extra
+        if a and not result:
+            row["flags"]["length"] = (
+                True
+                if a["receipt"].get("stop_reason") in ("length", "max_tokens")
+                or "length" in a.get("stops", [])
+                else None
             )
-        if a:
-            stops = [a["receipt"].get("stop_reason"), *a.get("stops", [])]
-            stops.extend(m.get("stopReason") for m in a.get("assistants", []))
-            stops.extend(
-                v.get("finish_reason")
-                for k, v in a.get("wire", [])
-                if k == "abra.response"
-            )
-            if a.get("truncated") or {"length", "max_tokens"}.intersection(stops):
-                row["flags"]["length"] = True
         rows.append(row)
         flags = row["flags"]
         times = row["seconds"]
@@ -284,29 +268,6 @@ def index(rows):
     return out
 
 
-def extension_summary(rows):
-    measured = [r for r in rows if r["solve_extension"]["extra_sec"] is not None]
-    over = [r for r in measured if r["solve_extension"]["extra_sec"] > 0]
-    scores = [
-        r["scores"]["score"] for r in over if r["scores"].get("score") is not None
-    ]
-    return dict(
-        planned=len(rows),
-        previous_limits_sec=sorted(
-            {r["solve_extension"]["previous_sec"] for r in rows}
-        ),
-        measured=len(measured),
-        missing_time=len(rows) - len(measured),
-        exceeded=len(over),
-        exceeded_share_measured=len(over) / len(measured) if measured else None,
-        exceeded_share_planned_lower_bound=len(over) / len(rows),
-        exceeded_missing_score=len(over) - len(scores),
-        exceeded_score=distribution(scores),
-        exceeded_mean_score=sum(scores) / len(scores) if scores else None,
-        extra_sec=distribution([r["solve_extension"]["extra_sec"] for r in over]),
-    )
-
-
 def summarize(rows, previous=()):
     old = index(previous)
     groups = defaultdict(list)
@@ -325,9 +286,6 @@ def summarize(rows, previous=()):
             **describe(current),
             anomalies=flags,
         )
-        extended = [r for r in current if "solve_extension" in r]
-        if extended:
-            report[b]["solve_extension"] = extension_summary(extended)
         for key in sorted(
             {k for a, r in items for row in (a, r) if row for k in row["flags"]}
         ):
