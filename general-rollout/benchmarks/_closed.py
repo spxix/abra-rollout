@@ -33,25 +33,6 @@ def digest(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def clean_pool(name, expected=None):
-    audit = json.loads(
-        (BASE / "abra-experiments/task-13-omni/data/clean.json").read_bytes()
-    )[name]
-    path = TASK / "pools/clean" / (name + ".jsonl")
-    if (
-        audit.get("status") != "accepted"
-        or any(
-            audit.get(key) != 0
-            for key in ("rescan_hits", "document_rescan_hits", "choice_filter_hits")
-        )
-        or expected is not None
-        and expected != audit["sha256"]
-        or digest(path) != audit["sha256"]
-    ):
-        raise ValueError("training pool has not passed the full audit")
-    return path
-
-
 def source(lock, name):
     path = RAW / lock["repo"] / name
     if digest(path) != lock["files"][name]:
