@@ -38,15 +38,8 @@ def prepare_one(
     ids,
     backend,
     limits=None,
-    registry=None,
-    solve_timeout_sec=None,
+    registry="acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com",
 ):
-    if registry is None:
-        registry = "acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com"
-    if solve_timeout_sec is not None and (
-        type(solve_timeout_sec) is not int or solve_timeout_sec <= 0
-    ):
-        raise ValueError("invalid solve timeout")
     if limits is None:
         limits = dict(cpu=2, memory_mib=8192)
     if set(limits) != {"cpu", "memory_mib"} or not all(
@@ -82,9 +75,6 @@ def prepare_one(
                     image=registry + "/" + image["repo"] + "@" + image["digest"],
                     limits=limits,
                 )
-        original = spec.get("timeout_sec", 10800)
-        if solve_timeout_sec is not None:
-            spec["timeout_sec"] = solve_timeout_sec
         files["task_spec.json"] = encoded(spec)
         dest = folder / name / cid
         for k, data in files.items():
@@ -100,8 +90,6 @@ def prepare_one(
         )
         if default != "local":
             cases[cid]["image"] = image
-        if solve_timeout_sec is not None and original < solve_timeout_sec:
-            cases[cid]["previous_timeout_sec"] = original
     return cases
 
 
@@ -127,8 +115,9 @@ def prepare(root):
             schedule.get("ids", {}).get(name),
             overrides.get(name, default),
             config.get("limits_by_dataset", {}).get(name, config.get("limits")),
-            config.get("cloud", {}).get("registry"),
-            config.get("solve_timeout_sec"),
+            config.get("cloud", {}).get(
+                "registry", "acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com"
+            ),
         ]
         if getattr(mod, "interpreter", None):
             proc = subprocess.run(
