@@ -4,6 +4,18 @@ import re, traceback, uuid
 from pathlib import Path
 
 
+class InconclusiveVerifier(ValueError):
+    """An archived publisher test lacks a verdict. Isolate only this sample."""
+
+    def __init__(self, tag):
+        if tag not in {"test_patch_conflict", "missing_official_files", "invalid_test_results",
+                       "inconsistent_test_counts", "no_test_execution", "test_target_mismatch",
+                       "inconsistent_publisher_verdict", "malformed_publisher_evidence"}:
+            raise ValueError("unknown publisher verifier tag")
+        self.tag = tag
+        super().__init__(tag)
+
+
 class RolloutError(ValueError):
     codes = {
         "platform_identity",
