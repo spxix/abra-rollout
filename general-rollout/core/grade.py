@@ -27,12 +27,39 @@ def original(root, s, proof, kind):
     return archived, files
 
 
-def stop(a):
+TASK13_ROUND5 = "task13-round5"
+
+
+def round5_incomplete(a):
+    # The outer harness freezes the last model stop before adding any step-limit
+    # error message. The requested output budget is independent of termination.
+    r = a["receipt"]
+    finishes = [v.get("finish_reason") for k, v in a["wire"] if k == "abra.response"]
+    final_assistant = a["assistants"][-1].get("stopReason") if a["assistants"] else None
+    if {"length", "max_tokens"}.intersection(
+        (r["stop_reason"], final_assistant, finishes[-1] if finishes else None)
+    ):
+        return "length"
+    # The three capped adapters submit by final message. Their automatic state
+    # exports and ordinary tool requests never stand in for that submission.
+    if r.get("step_limit_reached") and r["stop_reason"] in ("toolUse", "tool_use"):
+        require(r["steps"] == r["max_steps"] and r["steps"] > 0)
+        require(not a.get("ready_conflict"))
+        return "step_limit"
+    return None
+
+
+def stop(a, *, protocol=None):
     finishes = [v.get("finish_reason") for k, v in a["wire"] if k == "abra.response"]
     complete = ("stop", "end_turn", "length", "max_tokens")
     r = a["receipt"]
+    require(protocol in (None, TASK13_ROUND5))
     if a["answer"].strip():
         require(not a.get("ready_conflict"))
+    if protocol == TASK13_ROUND5:
+        reason = round5_incomplete(a)
+        if reason:
+            return reason
     if finishes and finishes[-1] == "content_filter":
         require(not a["answer"].strip() and r["stop_reason"] == "error")
         return "content_filter"
@@ -60,6 +87,16 @@ def stop(a):
     ):
         raise ValueError("unresolved termination")
     return None
+
+
+def round5_metric(dataset, subset, result):
+    if dataset == "ifevalg" or (
+        dataset == "vqa" and subset in ("docvqa", "infographicvqa", "textvqa")
+    ):
+        value = result["score"]
+        require(type(value) in (int, float) and 0 <= value <= 1)
+        return dict(result, raw_score=value, score=int(value == 1))
+    return result
 
 
 def verification(root, s, meta, mod, ref, a, files):
@@ -122,7 +159,7 @@ def verification(root, s, meta, mod, ref, a, files):
     return mod.verified(raw, files, issues)
 
 
-def evaluate(root, s, meta, *, verify, replay_judge=None):
+def evaluate(root, s, meta, *, verify, replay_judge=None, protocol=None):
     proof = read(root / s.path / "answer.json")["artifacts"]
     a, files = original(root, s, proof, "answer")
     raw = (material(root, s) / "reference.json").read_bytes()
@@ -131,7 +168,10 @@ def evaluate(root, s, meta, *, verify, replay_judge=None):
     mod, lock, _ = adapter(s.dataset)
     if s.dataset == "dr_tulu2" and not mod.enabled(ref.get("split")):
         raise ValueError("inactive DR subset")
-    reason = stop(a)
+    if protocol is None:
+        protocol = read(root / "config.json").get("score_protocol")
+    reason = stop(a, protocol=protocol)
+    incomplete = protocol == TASK13_ROUND5 and reason in ("length", "step_limit")
     if not reason and hasattr(mod, "clean_answer"):
         a = dict(a, answer=mod.clean_answer(a["answer"]))
         if not a["answer"].strip():
@@ -182,6 +222,11 @@ def evaluate(root, s, meta, *, verify, replay_judge=None):
             q.paused,
             lambda: q.stop(proof["identity"]["run"], "judge"),
         )
+    if incomplete:
+        return dict(result, incomplete=reason, training_eligible=False)
+    if protocol == TASK13_ROUND5 and result is not None:
+        subset = ref["kind"] if s.dataset == "vqa" else None
+        return round5_metric(s.dataset, subset, result)
     return result
 
 
