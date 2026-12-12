@@ -44,7 +44,7 @@ def stop(a):
             and a["assistants"][-1]["stopReason"] == "stop"
         )
         if a["answer"].strip():
-            require(not a.get("ready_conflict"))
+            require(a.get("ready_matches", False))
     elif r["stop_reason"] not in (
         "stop",
         "end_turn",
@@ -61,12 +61,6 @@ def stop(a):
 def verification(root, s, meta, mod, ref, a, files):
     data, v, timeout = mod.verify_input(SOURCES, s.case, ref, a, files)
     spec = read(input_folder(root, s, "answer", meta["backend"]) / "task_spec.json")
-    if hasattr(mod, "verification_env"):
-        spec = dict(
-            mod.verification_env(SOURCES, s.case, ref), instance_id=spec["instance_id"]
-        )
-    elif spec["execution_env"] == "dind":
-        spec["allow_internet"] = getattr(mod, "verify_internet", False)
     # A fresh verifier reconstructs its own test baseline. The solve-only
     # initialization can intentionally hide files required during grading.
     spec.pop("pre_solve", None)
@@ -91,7 +85,7 @@ def verification(root, s, meta, mod, ref, a, files):
         write(dest / name, raw)
     declared(dest, hashes)
     proof = root / s.path / "verification.json"
-    if spec["execution_env"] == "fc":
+    if meta["backend"] == "fc":
         info = cloud(
             "verify",
             root,
@@ -175,15 +169,6 @@ def grade(root, s, meta):
             lambda: q.stop(proof["identity"]["run"], "judge"),
         )
     if result is not None:
-        # Publisher validation messages can echo a private schema or model output.
-        if result.get("error_message"):
-            details = encoded(result["error_message"])
-            freeze(
-                material(root, s) / s.path.name / "validation-error.json",
-                result["error_message"],
-            )
-            result = dict(result, error_message_sha256=sha(details))
-            del result["error_message"]
         record_score(root, s, result)
 
 

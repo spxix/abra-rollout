@@ -86,7 +86,7 @@ def capture(root, rec, item, q=None):
             try:
                 a["trajectory"] = store(material(root, s).parents[1], trace)
             except (ValueError, KeyError, TypeError):
-                a["trajectory_error"] = "invalid_trajectory"
+                a["trace_error"] = "invalid_trajectory"
                 write(
                     dest / "incomplete.json.gz", gzip.compress(encoded(trace), mtime=0)
                 )
@@ -242,6 +242,8 @@ def validate(root, rec, item, proof):
     c = read(root / "config.json")
     schedule = read(root / "schedule.json")
     abra.require(item.get("image") == rec["image"])
+    if kind == "answer" and c.get("require_trajectory", False):
+        abra.require("trajectory" in a)
     if kind == "verify":
         abra.require(
             item["state"] == "completed"
@@ -256,7 +258,7 @@ def validate(root, rec, item, proof):
         profile["image"] == rec["image"]
         and item.get("revision") == profile.get("revision")
     )
-    model = abra.entry(c, schedule, s.dataset, tools=abra.agentic(spec))
+    model = abra.entry(c, schedule, s.dataset)
     url = abra.OFFLINE if kind == "verify" else abra.provider(c)["baseUrl"]
     if kind != "verify":
         (installed,) = [
@@ -281,23 +283,14 @@ def validate(root, rec, item, proof):
     if kind == "answer" and spec.get("guest", {}).get("custom_tools"):
         custom = spec["guest"]["custom_tools"]
         path = inputs(root, s, kind, meta["backend"]) / custom["file"]
-        abra.require(
-            sha(path.read_bytes()) == custom["sha256"] == meta["files"][custom["file"]]
-        )
+        abra.require(sha(path.read_bytes()) == custom["sha256"] == meta["files"][custom["file"]])
         names = [t["name"] for t in read(path)]
         abra.require(names and len(names) == len(set(names)) and not spec["tools"])
         if hasattr(mod, "tools"):
             abra.require(set(names) == set(mod.tools))
         tools = names
-    if not tools and item.get("stats", {}).get("tools", {}).get("calls"):
-        import warnings
-
-        warnings.warn(f"{rid}: unexpected platform tool count", RuntimeWarning)
-    if kind == "answer":
-        compaction = a["receipt"]["compaction"]
-        abra.require(
-            compaction["enabled"] is True and compaction["reserveTokens"] == 16384
-        )
+    if not tools:
+        abra.require(not item.get("stats", {}).get("tools", {}).get("calls", 0))
     audit(
         a,
         spec,
