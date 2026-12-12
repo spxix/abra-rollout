@@ -13,6 +13,49 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def join_sessions(logs):
+    # Rotate by the Pi parent chain. Equal timestamps and duplicated prefixes
+    # are common at file boundaries. Never select one of two answer branches.
+    groups = {}
+    for path, digest, rows in logs:
+        if not rows or rows[0].get("type") != "session":
+            continue
+        groups.setdefault(rows[0].get("id") or path, []).append((path, digest, rows))
+    aliases = {
+        p.name: parts[0][0].name for parts in groups.values() for p, _, _ in parts
+    }
+    for parts in groups.values():
+        path, digest, rows = parts[0]
+        sources = {p.name: h for p, h, _ in parts}
+        if len(parts) > 1:
+            require(len(sources) == len(parts) and bool(rows[0].get("id")))
+            entries = {}
+            children = {}
+            for _, _, fragment in parts:
+                require(
+                    fragment[0].get("parentSession") == rows[0].get("parentSession")
+                )
+                for entry in fragment[1:]:
+                    key = entry.get("id")
+                    parent = entry.get("parentId")
+                    require(key and entries.setdefault(key, entry) == entry)
+                    require(children.setdefault(parent, key) == key)
+            rows = [rows[0]]
+            key = None
+            while key in children:
+                key = children.pop(key)
+                rows.append(entries[key])
+            require(not children and len(rows) == len(entries) + 1)
+            digest = sha(json.dumps(sources, sort_keys=True).encode())
+        parent = rows[0].get("parentSession")
+        if parent:
+            rows = [
+                dict(rows[0], parentSession=aliases.get(Path(parent).name, parent)),
+                *rows[1:],
+            ]
+        yield path, digest, rows, sources
+
+
 def visible(msg):
     content = msg.get("content", [])
     return (
@@ -20,6 +63,32 @@ def visible(msg):
         if isinstance(content, str)
         else "".join(p.get("text", "") for p in content if p.get("type") == "text")
     )
+
+
+def wire_events(rows):
+    # Pi retains the suffix starting at firstKeptEntryId and omits failed
+    # assistant turns from the next provider request.
+    positions = {}
+    assistants = []
+    for row in rows:
+        if row.get("id"):
+            positions[row["id"]] = len(assistants)
+        msg = row.get("message") or {}
+        if msg.get("role") == "assistant":
+            assistants.append(msg.get("stopReason") not in ("error", "aborted"))
+    wire = []
+    seen = 0
+    for row in rows:
+        if (row.get("message") or {}).get("role") == "assistant":
+            seen += 1
+        if row.get("type") == "compaction":
+            start = positions[row["firstKeptEntryId"]]
+            wire.append(
+                ("abra.compaction", [i for i in range(start, seen) if assistants[i]])
+            )
+        elif row.get("customType") in ("abra.request", "abra.response", "abra.http"):
+            wire.append((row["customType"], row["data"]))
+    return wire
 
 
 def waits(rows, end):
@@ -147,7 +216,7 @@ def collect_attempt(c, signals):
         )
         journals = []
         sessions = []
-        for path, digest, rows in logs:
+        for path, digest, rows, sources in join_sessions(logs):
             if rows and rows[0].get("type") == "session":
                 header = rows[0]
                 parent = header.get("parentSession")
@@ -183,16 +252,44 @@ def collect_attempt(c, signals):
                             if any(b.get("type") == "thinking" for b in blocks)
                             else "unavailable"
                         )
-                    messages.append(dict(keep, at=row["timestamp"]))
+                    messages.append(
+                        dict(
+                            keep,
+                            at=row["timestamp"],
+                            entry_id=row.get("id"),
+                            parent_id=row.get("parentId"),
+                        )
+                    )
                 sessions.append(
                     dict(
                         id=path.name,
                         parent=Path(parent).name if parent else None,
                         session_id=header.get("id"),
+                        **(dict(fragments=sources) if len(sources) > 1 else {}),
                         sha256=digest,
                         messages=messages,
+                        compactions=[
+                            {
+                                k: row.get(k)
+                                for k in (
+                                    "id",
+                                    "parentId",
+                                    "timestamp",
+                                    "firstKeptEntryId",
+                                    "summary",
+                                )
+                            }
+                            for row in rows
+                            if row.get("type") == "compaction"
+                        ],
                         requests=[
-                            dict(at=x["timestamp"], context=x["data"].get("context"))
+                            dict(
+                                at=x["timestamp"],
+                                context=x["data"].get("context"),
+                                parent_id=x.get("parentId"),
+                                output_limit=x["data"].get("output_limit"),
+                                replay=x["data"].get("replay"),
+                            )
                             for x in rows
                             if x.get("customType") == "abra.request"
                         ],
@@ -210,6 +307,7 @@ def collect_attempt(c, signals):
                 and not rows[0].get("parentSession")
             ):
                 journals.append(rows)
+        require(len(journals) <= 1)
         rows = [row for journal in journals for row in journal]
         try:
             result["waits_ms"] = waits(rows, r["answer_finished_ms"])
@@ -247,11 +345,7 @@ def collect_attempt(c, signals):
                 for m in msgs
                 if m.get("role") == "toolResult"
             ],
-            wire=[
-                (x["customType"], x["data"])
-                for x in rows
-                if x.get("customType") in ("abra.request", "abra.response", "abra.http")
-            ],
+            wire=wire_events(rows),
         )
         events = [
             x["event"]
@@ -272,6 +366,11 @@ def collect_attempt(c, signals):
                 waits_ms=result["waits_ms"],
             )
         answers = [e["data"] for e in events if e["type"] == "answer"]
+        result["ready_conflict"] = bool(
+            answers
+            and answers[-1].get("status") == "ready"
+            and answers[-1].get("text", "").strip() != result["answer"].strip()
+        )
         result["ready_matches"] = bool(
             answers
             and answers[-1].get("status") == "ready"
