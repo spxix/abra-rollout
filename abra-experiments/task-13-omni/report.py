@@ -308,6 +308,7 @@ def counts(rows):
         wrapper_cost=sum(r["wrapper_cost"] for r in traces if "wrapper_cost" in r)
         if any("wrapper_cost" in r for r in traces)
         else None,
+        **answer_intervals(rows),
         run_ms=sum(a.get("run_ms") or 0 for a in answers),
         verify_ms=sum(a.get("run_ms") or 0 for a in verified),
         verifications=len(verified),
@@ -345,6 +346,29 @@ def paired(pairs):
     )
 
 
+def answer_intervals(records):
+    sessions = []
+    missing = 0
+    for r in records:
+        for a in r.get("runs", []):
+            if a["kind"] != "answer":
+                continue
+            start, end = a.get("start"), a.get("end")
+            if start is None or end is None or end < start:
+                missing += 1
+            else:
+                sessions.extend([(start / 1000, 1), (end / 1000, -1)])
+    concurrency = peak = 0
+    for t, delta in sorted(sessions):
+        concurrency += delta
+        peak = max(peak, concurrency)
+    return dict(
+        answer_peak=peak,
+        answer_slot_seconds=-sum(t * d for t, d in sessions),
+        missing_intervals=missing,
+    )
+
+
 def occupancy(records, shared=False):
     """Compare controller reservations with reconstructed answer intervals, in slot-seconds."""
     from itertools import pairwise
@@ -354,8 +378,6 @@ def occupancy(records, shared=False):
         return datetime.fromtimestamp(t, timezone.utc).isoformat()
 
     events = []
-    sessions = []
-    missing = 0
     batches = {r["batch"] for r in records if "batch" in r}
     batches.update(r["unstarted"]["batch"] for r in records if "unstarted" in r)
     for name in sorted(batches):
@@ -389,19 +411,6 @@ def occupancy(records, shared=False):
                 )
             )
         events.append((times[-1], name, None))
-    for r in records:
-        for a in r.get("runs", []):
-            if a["kind"] != "answer":
-                continue
-            start, end = a.get("start"), a.get("end")
-            if start is None or end is None or end < start:
-                missing += 1
-            else:
-                sessions.extend([(start / 1000, 1), (end / 1000, -1)])
-    concurrency = peak = 0
-    for t, delta in sorted(sessions):
-        concurrency += delta
-        peak = max(peak, concurrency)
     events.sort(key=lambda x: x[0])
     if not events:
         return {}
@@ -459,9 +468,7 @@ def occupancy(records, shared=False):
         last_dispatch=stamp(last) if last else None,
         peak=dict(high),
         integral=dict(totals),
-        answer_peak=peak,
-        answer_slot_seconds=-sum(t * d for t, d in sessions),
-        missing_intervals=missing,
+        **answer_intervals(records),
     )
 
 
