@@ -90,10 +90,12 @@ def request(root, rows, group, kind, c, schedule, clear):
     inputs = {}
     metadata = {}
     name = group[0].dataset
-    backend = rows[group[0]]["backend"]
+    backend = "dind" if kind == "verify" else rows[group[0]]["backend"]
     for s in group:
         require = abra.require
-        require(s.dataset == name and rows[s]["backend"] == backend)
+        require(
+            s.dataset == name and (kind == "verify" or rows[s]["backend"] == backend)
+        )
         dest = input_folder(root, s, kind, backend)
         if kind == "answer":
             hashes = dict(rows[s]["files"])
