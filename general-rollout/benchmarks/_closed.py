@@ -27,13 +27,7 @@ def selected_pool(name, lock):
     # A reviewed calibration slice has its own immutable digest, independent
     # of the full training pool and its first-round audit.
     if "pilot_sha256" not in lock:
-        expected = lock.get("accepted_sha256")
-        if not expected:
-            raise ValueError("aligned pool has not been frozen")
-        path = TASK / "pools/alignment" / f"{name}-accepted-{expected}.jsonl"
-        if digest(path) != expected:
-            raise ValueError("aligned pool digest mismatch")
-        return path
+        return clean_pool(name, lock.get("pool_sha256"))
     expected = lock["pilot_sha256"]
     path = TASK / "pools/alignment" / f"{name}-pilot-{expected}.jsonl"
     if digest(path) != expected:
