@@ -59,21 +59,9 @@ def capture(root, rec, item, q=None):
     identity = dict(run=rid, session=item["sessionId"], task=item["taskId"])
     dest = src / rid
     path = dest / "archive.json"
-    config = read(root / "config.json")
-    indexed = config.get("trajectory_storage") == "agenticfs" and kind == "answer"
-    if indexed:
-        freeze(
-            root / "runs" / rid / (item["id"] + ".origin.json"),
-            dict(
-                **identity,
-                execution=item.get("executionId"),
-                root=analysis_host.sessions(config),
-            ),
-        )
     if not path.exists():
         request = dict(
-            root=analysis_host.sessions(config),
-            index_only=indexed,
+            root=analysis_host.sessions(read(root / "config.json")),
             quota_pattern=EXHAUSTED if kind == "answer" else None,
             spec=spec,
             files=meta["files"],
@@ -88,8 +76,6 @@ def capture(root, rec, item, q=None):
             stop_session(root, rid, identity["session"], q)
         if "collection_error" in a:
             raise RuntimeError("remote collection failed")
-        if indexed:
-            abra.require("trajectory" not in a and "answer" not in a)
         if "trajectory" in a:
             from .trajectories import store
 
@@ -195,24 +181,9 @@ def capture(root, rec, item, q=None):
                 )
             },
             waits_ms=a.get("waits_ms"),
-            truncated=any(
-                v in ("length", "max_tokens")
-                for v in [
-                    r.get("stop_reason"),
-                    *a.get("stops", []),
-                    *(m.get("stopReason") for m in a.get("assistants", [])),
-                    *(
-                        v.get("finish_reason")
-                        for k, v in a.get("wire", [])
-                        if k == "abra.response"
-                    ),
-                ]
-            ),
         ),
         stop=r["stop_reason"],
     )
-    if indexed:
-        evidence["source"] = a.get("source")
     freeze(root / "runs" / rid / (item["id"] + ".archive.json"), evidence)
     return evidence
 
@@ -343,41 +314,3 @@ def validate(root, rec, item, proof):
     else:
         freeze(root / s.path / "verification.json", proof)
     freeze(root / "runs" / rid / (item["id"] + ".validated.json"), proof)
-
-
-def read_source(root, s, proof, archived):
-    identity = proof["identity"]
-    ref = proof["source"]
-    base = analysis_host.sessions(read(root / "config.json"))
-    expected = base + "/" + identity["session"]
-    if identity["layout"] == "attempt":
-        expected += "/.attempts/" + identity["execution"]
-    abra.require(
-        ref
-        and ref == archived["source"]
-        and ref["path"] == expected
-        and all(ref[k] == identity[k] for k in ("session", "task", "execution"))
-    )
-    rec = read(root / "runs" / identity["run"] / "receipt.json")
-    abra.require(rec["run_id"] == identity["run"] and rec["kind"] == "answer")
-    (meta,) = [v for v in rec["inputs"].values() if v["sample"] == vars(s)]
-    spec = read(inputs(root, s, "answer", meta["backend"]) / "task_spec.json")
-    request = dict(
-        root=base,
-        sessionId=identity["session"],
-        taskId=identity["task"],
-        executionId=identity["execution"],
-        spec=spec,
-        files=meta["files"],
-        index_only=True,
-        read_answer=True,
-        skip_files=True,
-    )
-    current = _archives.call(request, fetch)
-    abra.require(
-        not current.get("trace_error")
-        and current.get("source") == ref
-        and current["receipt"] == archived["receipt"]
-        and sha(current["answer"].encode()) == archived["answer_sha256"]
-    )
-    return current["answer"]

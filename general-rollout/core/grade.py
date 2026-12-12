@@ -19,39 +19,43 @@ def original(root, s, proof, kind):
     require(sha(raw) == proof["archive_sha256"])
     files = {k: (dest / "files" / k).read_bytes() for k in proof["files"]}
     require(all(sha(v) == proof["files"][k] for k, v in files.items()))
-    archived = json.loads(raw)
-    if "source" in proof:
-        from .archive import read_source
-
-        archived["answer"] = read_source(root, s, proof, archived)
-    return archived, files
+    return json.loads(raw), files
 
 
 def stop(a):
+    reasons = {
+        a["receipt"]["stop_reason"],
+        *a["stops"],
+        *(m["stopReason"] for m in a["assistants"]),
+    }
     finishes = [v.get("finish_reason") for k, v in a["wire"] if k == "abra.response"]
-    complete = ("stop", "end_turn", "length", "max_tokens")
+    if reasons & {"length", "max_tokens"} or "length" in finishes:
+        return "length"
     r = a["receipt"]
-    if a["answer"].strip():
-        require(not a.get("ready_conflict"))
     if finishes and finishes[-1] == "content_filter":
-        require(not a["answer"].strip() and r["stop_reason"] == "error")
+        require(not a["answer"].strip() and "error" in reasons)
         return "content_filter"
     stationary = r.get("required_artifact") and (
         r.get("export_ok") or r.get("recovery")
     )
-    stationary = stationary or bool(r.get("post_verify_sha256") or r.get("exports"))
-    if r.get("step_limit_reached") and r["stop_reason"] in ("toolUse", "tool_use"):
+    if (
+        not stationary
+        and r.get("step_limit_reached")
+        and r["stop_reason"] in ("toolUse", "tool_use")
+        and not a["answer"].strip()
+    ):
         require(r["steps"] == r["max_steps"] and r["steps"] > 0)
-        require(not a.get("ready_conflict"))
-        return "step_limit" if not stationary and not a["answer"].strip() else None
+        return "step_limit"
     if not stationary and not r.get("budget_exhausted"):
         require(
-            r["stop_reason"] in complete
-            and a["assistants"]
-            and a["assistants"][-1]["stopReason"] in complete
+            r["stop_reason"] in ("stop", "end_turn")
+            and a["assistants"][-1]["stopReason"] == "stop"
         )
+        if a["answer"].strip():
+            require(not a.get("ready_conflict"))
     elif r["stop_reason"] not in (
-        *complete,
+        "stop",
+        "end_turn",
         "error",
         "aborted",
         "toolUse",
