@@ -1,16 +1,15 @@
 """The controller owns reservations. Only workers perform slow transfers and scoring."""
 
-import collections, json, shlex, sys, time, uuid, traceback
+import collections, json, shlex, time, uuid, traceback
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from backends import abra, analysis_host
 from backends.analysis_host import ssh
 from backends.cloud import cloud
 from benchmarks import adapter
-from . import ledger, units
+from . import ledger
 from .archive import capture, validate, material, stop_session, inputs as input_folder
 from .dispatch import TERMINAL, capacities, dispatch
-from .errors import InconclusiveVerifier
 from .inventory import Inventory, strict, isolation_mode
 from .progress import Progress, Merge
 from .files import encoded, freeze, read, sha, write
@@ -140,8 +139,7 @@ def request(root, rows, group, kind, c, schedule, clear):
 
 def activity(root, c, sessions, q, unidentified=0):
     path = root / "activity.json"
-    prior = read(path) if path.exists() else {}
-    previous = prior.get("sessions", {})
+    previous = read(path)["sessions"] if path.exists() else {}
     payload = dict(
         root=analysis_host.sessions(c),
         pattern=EXHAUSTED,
@@ -166,27 +164,10 @@ def activity(root, c, sessions, q, unidentified=0):
             q.auth_failure(sid + str(i))
         if r.get("quota"):
             stop_session(root, sessions[sid], sid, q)
-    observed = time.time()
-    elapsed = observed - prior.get("observed_epoch", observed)
-    paired = [
-        sid
-        for sid, r in rows.items()
-        if sid in previous
-        and "unavailable" not in r
-        and "unavailable" not in previous[sid]
-    ]
-    delta = sum(
-        rows[sid].get("tokens", 0) - previous[sid].get("tokens", 0) for sid in paired
-    )
     save(
         path,
         dict(
             at=abra.now(),
-            observed_epoch=observed,
-            paired_sessions=len(paired),
-            observed_tokens_per_second=delta / elapsed
-            if paired and elapsed > 0
-            else None,
             sessions=rows,
             pending=sum(bool(r.get("pending")) for r in rows.values()),
             visible=sum(
@@ -216,19 +197,6 @@ def run(root, pilot=None, limit=None):
     c = read(root / "config.json")
     schedule = read(root / "schedule.json")
     order = schedule["order"]
-    grouped = units.partition(schedule) if "units" in schedule else None
-    validated = set(schedule.get("validated_units", {}))
-    if validated:
-        abra.require(grouped and validated <= grouped.keys())
-        for name, proof in schedule["validated_units"].items():
-            path = (root / proof["path"]).resolve()
-            abra.require(path.is_relative_to(root.parent) and sha(path.read_bytes()) == proof["sha256"])
-    if grouped:
-        abra.require(
-            not pilot
-            and {s for group in grouped.values() for s in group} == rows.keys()
-        )
-    tools = {s.dataset for s, m in rows.items() if m["backend"] != "local"}
     if pilot:
         abra.require(pilot in order)
     abra.require(not (root / "retirement.json").exists())
@@ -264,7 +232,7 @@ def run(root, pilot=None, limit=None):
         )
     )
     service_cap = c.get("service_slots", c["slots"])
-    if type(service_cap) is not int or service_cap < (0 if grouped else 1):
+    if type(service_cap) is not int or service_cap < 1:
         raise ValueError("service slots")
     backoff_until = 0
     dirty = dict(progress.unfinished)
@@ -291,12 +259,7 @@ def run(root, pilot=None, limit=None):
         if s not in progress.quarantine:
             remove(s)
             progress.isolate(s, problem)
-            if (
-                not grouped
-                and not problem.get("verifier_failure")
-                and not progress.count[s.dataset]
-                and progress.attempts[s.dataset] >= 3
-            ):
+            if not progress.count[s.dataset] and progress.attempts[s.dataset] >= 3:
                 save(root / "holds" / s.dataset, problem)
 
     def launch(key, pool, fn, *args):
@@ -305,13 +268,7 @@ def run(root, pilot=None, limit=None):
             jobs[key].add_done_callback(lambda _: finished.append(key))
 
     with (
-        # For live resizing the controller bounds submitted jobs each tick.
-        # Executors create threads lazily, so the initial allocation need not cap later increases.
-        pools(
-            dict(c, judge_workers=sys.maxsize, verification_slots=sys.maxsize)
-            if grouped
-            else c
-        ) as workers,
+        pools(c) as workers,
         ThreadPoolExecutor(12) as poll,
         ThreadPoolExecutor(1) as scans,
     ):
@@ -344,8 +301,6 @@ def run(root, pilot=None, limit=None):
                         attempts=failures[key],
                         key=list(key),
                     )
-                    if key[0] == "grade" and isinstance(exc, InconclusiveVerifier):
-                        problem["verifier_failure"] = exc.tag
                     freeze(root / "incidents" / (uuid.uuid4().hex + ".json"), problem)
                     if isinstance(exc, QuotaPaused):
                         continue
@@ -387,20 +342,12 @@ def run(root, pilot=None, limit=None):
             if isolation_mode(config) != isolation_mode(c):
                 raise ValueError("pause before changing isolation_mode")
             config["slots"] = current.get("generation_slots", config["slots"])
-            if grouped:
-                path = root / "capacity.json"
-                config = units.resize(config, read(path) if path.exists() else {})
-                service_cap = config["service_slots"]
-            limits = capacities(config, 1 if pilot else limit, allow_zero=bool(grouped))
+            limits = capacities(config, 1 if pilot else limit)
             if pilot:
                 limits = (1, 1, 1)
             retained = collections.Counter()
-            tool_busy = 0
-            archive_wait = []
-            reserved_runs = set()
             by_dataset = collections.Counter()
             states = collections.Counter()
-            states_by_lane = collections.defaultdict(collections.Counter)
             sessions = {}
             unknown = []
             unobserved = 0
@@ -464,17 +411,11 @@ def run(root, pilot=None, limit=None):
                         type(exc).__name__ == "RolloutError" and "http=404" in str(exc)
                     ):
                         unknown.append(rid)
-                    for cid, m in r["inputs"].items():
-                        if any(
-                            (folder / (cid + suffix)).exists()
-                            for suffix in (".released.json", ".validated.json")
-                        ):
-                            continue
-                        retained[kind] += 1
-                        reserved_runs.add(rid)
-                        tool_busy += kind == "verify" or m["backend"] != "local"
-                        by_dataset[m["sample"]["dataset"]] += 1
-                        unobserved += 1
+                    retained[kind] += len(r["ids"])
+                    by_dataset.update(
+                        m["sample"]["dataset"] for m in r["inputs"].values()
+                    )
+                    unobserved += len(r["ids"])
                     continue
                 settled = terminal
                 for cid, m in r["inputs"].items():
@@ -490,9 +431,6 @@ def run(root, pilot=None, limit=None):
                         continue
                     state = item.get("state", "unknown")
                     states[state] += 1
-                    states_by_lane[kind][state] += 1
-                    if state == "unknown":
-                        unobserved += 1
                     done = state in (
                         "completed",
                         "failed",
@@ -503,8 +441,6 @@ def run(root, pilot=None, limit=None):
                     proof = folder / (cid + ".archive.json")
                     if not done or (m["backend"] == "fc" and not proof.exists()):
                         retained[kind] += 1
-                        reserved_runs.add(rid)
-                        tool_busy += kind == "verify" or m["backend"] != "local"
                         by_dataset[s.dataset] += 1
                     if (
                         s in progress.quarantine
@@ -530,7 +466,6 @@ def run(root, pilot=None, limit=None):
                         continue
                     key = (rid + "/" + cid, s.dataset)
                     if not proof.exists():
-                        archive_wait.append(r.get("prepared"))
                         launch(
                             ("archive", *key),
                             workers["archive"],
@@ -575,13 +510,13 @@ def run(root, pilot=None, limit=None):
                 and hasattr(modules[by_path[key[1]].dataset], "judge_payload")
                 for key in jobs
             )
-            judge_limit = config.get("judge_workers", 8)
+            judge_limit = c.get("judge_workers", 8)
             if time.monotonic() < backoff_until:
-                judge_limit = min(judge_limit, 1)
+                judge_limit = 1
             if shared:
                 pressure = retained["answer"] or any(waiting.values())
                 judge_limit = min(judge_limit, max(0, service_cap - retained["answer"]))
-                if pressure and not grouped:
+                if pressure:
                     judge_limit = min(
                         judge_limit,
                         c.get("busy_judge_workers", 2),
@@ -638,7 +573,6 @@ def run(root, pilot=None, limit=None):
             for key in jobs:
                 if key[0] == "fc_verify":
                     retained["verify"] += 1
-                    tool_busy += 1
                     by_dataset[key[1].split("/")[0]] += 1
             pending = [
                 s
@@ -648,15 +582,10 @@ def run(root, pilot=None, limit=None):
             unknown.extend(inventory.blockers(recs))
             isolation = {b: progress.journal.stats(b) for b in order}
             groups = []
-            blocked = set()
             for b in order:
-                if (
-                    isolation[b]["paused"]
-                    or b in held
-                    or (pilot and b != pilot)
-                    or q.paused()
-                ):
-                    blocked.add(b)
+                if isolation[b]["paused"]:
+                    continue
+                if b in held or (pilot and b != pilot) or q.paused():
                     continue
                 ok = bool(progress.count[b])
                 if pilot and ok:
@@ -676,28 +605,17 @@ def run(root, pilot=None, limit=None):
                                 b,
                                 rows[ready[0]]["image"],
                             )
-                        blocked.add(b)
                         continue
                 isolated = progress.journal.isolated[b]
                 groups.append((b, ready, ok, count > isolated and not ok, count))
-            unit_status = {}
-            if grouped:
-                groups, unit_status = units.candidates(root, grouped, progress, blocked, validated)
             effective = limits
             if shared:
                 effective = (
                     min(limits[0], max(0, service_cap - judge_jobs)),
                     *limits[1:],
                 )
-            tool_limit = config.get("tool_slots")
             waves, checks = dispatch(
-                groups,
-                pending,
-                effective,
-                retained["answer"],
-                retained["verify"],
-                tools=tools if tool_limit is not None else None,
-                tool_free=max(0, (tool_limit or 0) - tool_busy),
+                groups, pending, effective, retained["answer"], retained["verify"]
             )
             batches = []
             for b in order:
@@ -729,7 +647,7 @@ def run(root, pilot=None, limit=None):
             paused = (root / "pause-controller").exists()
             if not unknown and not paused:
                 for kind, group in batches:
-                    if group[0].dataset in held or (kind == "answer" and q.paused()):
+                    if kind == "answer" and q.paused():
                         continue
                     if kind == "verify" and rows[group[0]]["backend"] == "fc":
                         s = group[0]
@@ -747,7 +665,6 @@ def run(root, pilot=None, limit=None):
                                 root, rows, group, kind, c, schedule, clear
                             )
                         except (ValueError, KeyError, OSError) as exc:
-                            held.add(group[0].dataset)
                             save(
                                 root / "holds" / group[0].dataset,
                                 dict(
@@ -759,8 +676,6 @@ def run(root, pilot=None, limit=None):
                             )
                             continue
                         rec = abra.reserve(root, c, kind, metadata, data)
-                        reserved_runs.add(rec["run_id"])
-                        unobserved += len(group)
                         recs[rec["run_id"]] = rec
                         progress.reserve(rec, used)
                         launch(
@@ -780,8 +695,6 @@ def run(root, pilot=None, limit=None):
                             lane=kind,
                             count=len(group),
                         )
-                    if kind == "verify" or group[0].dataset in tools:
-                        tool_busy += len(group)
                     retained[kind] += len(group)
                     by_dataset[group[0].dataset] += len(group)
             trace = None
@@ -791,29 +704,6 @@ def run(root, pilot=None, limit=None):
                     for k, v in read(root / "activity.json").items()
                     if k != "sessions"
                 }
-            if grouped:
-                groups, unit_status = units.candidates(
-                    root, grouped, progress, blocked | held, validated
-                )
-            free = max(
-                0,
-                min(
-                    effective[0] - retained["answer"],
-                    limits[2] - sum(retained.values()),
-                ),
-            )
-            dispatchable = 0
-            if not (unknown or paused or q.paused()):
-                more, _ = dispatch(
-                    groups,
-                    [],
-                    effective,
-                    retained["answer"],
-                    retained["verify"],
-                    tools=tools if tool_limit is not None else None,
-                    tool_free=max(0, (tool_limit or 0) - tool_busy),
-                )
-                dispatchable = sum(s in waiting[b] for b, group in more for s in group)
             idle_reason = (
                 "inventory"
                 if unknown
@@ -827,11 +717,8 @@ def run(root, pilot=None, limit=None):
                 if any(v["paused"] and waiting[b] for b, v in isolation.items())
                 else "pilot"
                 if pilot
-                else "tool_limit"
-                if tool_limit is not None
-                and tool_busy >= tool_limit
-                and groups
-                and all(b in tools for b, *_ in groups)
+                else "ready"
+                if any(g[1] and g[2] for g in groups)
                 else "readiness"
                 if any(waiting.values())
                 else "tail"
@@ -842,21 +729,6 @@ def run(root, pilot=None, limit=None):
                 at=abra.now(),
                 limits=limits,
                 reserved=dict(retained),
-                reserved_runs=sorted(reserved_runs),
-                unit_status=unit_status,
-                tool_reserved=tool_busy,
-                tool_limit=tool_limit,
-                service_limit=service_cap,
-                applied_capacity={k: config.get(k) for k in units.CAPACITY} if grouped else None,
-                judge_reserved=judge_jobs,
-                judge_backlog=len(queues["judge"]),
-                verify_backlog=len(queues["verify"]),
-                states_by_lane=dict(states_by_lane),
-                archive_backlog=len(archive_wait),
-                oldest_unarchived_prepared=min(
-                    filter(None, archive_wait), default=None
-                ),
-                earliest_expiry=None,
                 reserved_by_dataset=dict(by_dataset),
                 states=dict(states),
                 unknown=unknown,
@@ -864,14 +736,12 @@ def run(root, pilot=None, limit=None):
                 holds=sorted(held),
                 quota_paused=q.paused(),
                 judge_paused=bool(judge_quota and judge_quota.paused()),
-                free=free,
-                dispatchable=dispatchable,
-                idle_slots=dict(
-                    shared_limit=max(
-                        0, min(limits[0], limits[2]) - retained["answer"] - free
+                free=max(
+                    0,
+                    min(
+                        effective[0] - retained["answer"],
+                        limits[2] - sum(retained.values()),
                     ),
-                    ready=dispatchable,
-                    **{idle_reason: free - dispatchable},
                 ),
                 stalled=[list(key) for key, t in retry.items() if t == float("inf")],
                 grading_backlog=dict(grading_backlog),
