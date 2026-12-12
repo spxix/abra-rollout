@@ -196,6 +196,47 @@ def batches(cfg, model, final):
             planned=len(rows),
             batch_commit=c["source_commit"],
         )
+    # A replaced pilot can have a Session but no Task. Preserve its Run and reservation
+    # against the same sample without treating it as a model answer.
+    for note in (D / "checks" / cfg["name"] / "unstarted").glob(
+        cfg["name"] + "-" + model + "-*/checks/no-task.json"
+    ):
+        root = note.parents[1]
+        proof = read(note)
+        rid = proof["run"]
+        receipt = root / "runs" / rid / "receipt.json"
+        rec = read(receipt)
+        (release,) = receipt.parent.glob("*.released.json")
+        (meta,) = rec["inputs"].values()
+        key = digest(ledger.Sample(**meta["sample"]))
+        require(
+            rid not in runs
+            and rec["run_id"] == rid
+            and proof["receipt"] == sha(receipt.read_bytes())
+            and read(release)["sha256"] == sha(note.read_bytes())
+            and proof["status"] == "CANCELED"
+            and proof["cleanup"] == "completed"
+            and proof["task"] is None
+            and proof["no_journal"]
+            and proof["model_stats"] is None
+            and not list(root.rglob("answer.json"))
+        )
+        if key in seen:
+            require(
+                read(D / seen[key]["batch"] / "selection.json")
+                == read(root / "selection.json")
+            )
+            seen[key]["unstarted"] = dict(
+                batch=str(root.relative_to(D)),
+                run=rid,
+                session=proof["session"],
+                prepared=rec["prepared"],
+                commit=rec["commit"],
+                cause=proof["cause"],
+            )
+            runs.add(rid)
+        else:
+            require(not final)
     return seen, times, runs
 
 
@@ -256,6 +297,7 @@ def counts(rows):
         ),
         selected_full=sum(r["k3"]["full_tokens"] for r in chosen),
         selected_supervision=sum(r["k3"]["supervision_tokens"] for r in chosen),
+        unstarted=sum("unstarted" in r for r in rows),
         attempts=len(answers),
         platform_billed=len(usage),
         calls=sum(a["calls"] for a in usage),
@@ -314,7 +356,9 @@ def occupancy(records, shared=False):
     events = []
     sessions = []
     missing = 0
-    for name in sorted({r["batch"] for r in records if "batch" in r}):
+    batches = {r["batch"] for r in records if "batch" in r}
+    batches.update(r["unstarted"]["batch"] for r in records if "unstarted" in r)
+    for name in sorted(batches):
         p = D / name / "events.jsonl"
         if not p.exists():
             continue
