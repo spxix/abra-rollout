@@ -371,6 +371,7 @@ def read_source(root, s, proof, archived):
         files=meta["files"],
         index_only=True,
         read_answer=True,
+        skip_files=True,
     )
     current = _archives.call(request, fetch)
     abra.require(
