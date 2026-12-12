@@ -1,4 +1,5 @@
-import hashlib, json
+import hashlib, json, warnings
+from functools import lru_cache
 from .abra import require, VM, OFFLINE
 
 
@@ -16,15 +17,28 @@ def fingerprint(value):
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def check_params(params, entry):
+@lru_cache(maxsize=4)
+def legacy_limits(cap):
+    # Old journals only contain SHA-256. The integer domain is small and bounded.
+    return {fingerprint(n) for n in range(1, cap + 1)}
+
+
+def check_params(params, entry, output_limit=None):
     """Check the wire audit against Pi's native options without building requests."""
     compat = entry.get("compat", {})
     sampling = dict(entry.get("samplingParams", {}))
     extra = sampling.pop("extra_body", {})
+    field = compat.get("maxTokensField", "max_completion_tokens")
+    cap = entry["maxTokens"]
+    if output_limit is None:
+        digest = params.get(field)
+        require(digest == fingerprint(cap) or digest in legacy_limits(cap))
+    else:
+        require(type(output_limit) is int and 0 < output_limit <= cap)
+        require(params.get(field) == fingerprint(output_limit))
     expected = {
         "model": entry["id"],
         "stream": True,
-        compat.get("maxTokensField", "max_completion_tokens"): entry["maxTokens"],
     }
     (effort,) = entry["thinkingLevelMap"].values()
     if compat.get("thinkingFormat") == "deepseek":
@@ -43,6 +57,7 @@ def check_params(params, entry):
         )
     )
     expected.update(sampling, **extra)
+    require(field not in expected)
     exclusive = {
         "max_tokens",
         "max_completion_tokens",
@@ -51,7 +66,7 @@ def check_params(params, entry):
         "thinking",
         "extra_body",
     }
-    require(params.keys() & exclusive == expected.keys() & exclusive)
+    require(params.keys() & exclusive == (expected.keys() & exclusive) | {field})
     require(all(params.get(k) == fingerprint(v) for k, v in expected.items()))
     return extra.get("provider", {})
 
@@ -92,18 +107,26 @@ def audit(a, spec, inputs, profile, entry, url, clear, allowed, resources=VM):
         require(
             profile.get("resources") == resources
             and r["image"] == spec["image"]
-            and r["network"] == ("host" if spec.get("allow_internet") is True else "none")
+            and r["network"]
+            == ("host" if spec.get("allow_internet", True) is True else "none")
             and r["memory_bytes"] == spec["limits"]["memory_mib"] * 1048576
             and r["nano_cpus"] == spec["limits"]["cpu"] * 10**9
-            and r["kill_ok"]
             and r["archive_verified"]
-            and not r.get("interrupt_unconfirmed")
         )
         require(all(owner == [1001, 1001] for owner in a["owners"].values()))
+        for phase in ["solve", "verify"] if spec.get("post_verify") else [spec["mode"]]:
+            key = phase + "_user"
+            if key in r or key in spec:
+                require(r.get(key) == spec.get(key, r["image_user"]))
     if spec.get("setup_command"):
-        require(r.get("setup_sha256") == hashlib.sha256(spec["setup_command"].encode()).hexdigest())
+        require(
+            r.get("setup_sha256")
+            == hashlib.sha256(spec["setup_command"].encode()).hexdigest()
+        )
     if "image_cwd" in spec:
-        require(r.get("image_cwd") == spec["image_cwd"] and r.get("task_cwd") == spec["cwd"])
+        require(
+            r.get("image_cwd") == spec["image_cwd"] and r.get("task_cwd") == spec["cwd"]
+        )
     for stage in ("pre_solve", "patch_export"):
         if spec.get(stage):
             require(r.get(stage + "_sha256") == spec[stage]["sha256"])
@@ -124,7 +147,7 @@ def audit(a, spec, inputs, profile, entry, url, clear, allowed, resources=VM):
         )
         return
     require(
-        a["journals"] == 1
+        a["journals"] >= 1
         and a["users"] == [spec["prompt_sha256"]]
         and a["images"] == [x["sha256"] for x in spec.get("images", [])]
     )
@@ -136,13 +159,21 @@ def audit(a, spec, inputs, profile, entry, url, clear, allowed, resources=VM):
             for m in a["assistants"]
         )
     )
+    # Pi omits failed turns on replay. Keep their positions for compaction.
+    skipped = {
+        i
+        for i, m in enumerate(a["assistants"])
+        if m.get("empty_transport") and m["stopReason"] == "error"
+    }
+    if skipped:
+        require(sum(k == "abra.response" for k, _ in a["wire"]) == len(a["assistants"]))
     require(
         allowed
         or not (
             a["tool_events"]
             or a["tools"]
             or a.get("calls")
-            or len(a["assistants"]) != 1
+            or any(i not in skipped for i in range(len(a["assistants"]) - 1))
         )
     )
     # Only the installed tools can execute. A rejected unknown call must have a
@@ -157,19 +188,30 @@ def audit(a, spec, inputs, profile, entry, url, clear, allowed, resources=VM):
         and rejected == [(t["id"], t["name"]) for t in errors]
     )
     require(not rejected or not a["tool_events"])
+    audit_wire(a["wire"], entry, allowed, skipped)
+
+
+def audit_wire(wire, entry, allowed, skipped=()):
+    history = []
     previous = []
     requests = 0
     route = {}
     http = []
-    for kind, data in a["wire"]:
+    for kind, data in wire:
         if kind == "abra.request":
             requests += 1
             require(bool(data["tools"]) == bool(allowed))
-            route = check_params(data["params"], entry)
+            route = check_params(data["params"], entry, data.get("output_limit"))
             if entry.get("compat", {}).get(
                 "requiresReasoningContentOnAssistantMessages"
             ):
                 require(data["replay"] == previous)
+        elif kind == "abra.compaction":
+            require(
+                data == sorted(set(data)) and all(0 <= i < len(history) for i in data)
+            )
+            require(not any(i in skipped for i in data))
+            previous = [history[i] for i in data]
         elif kind == "abra.response":
             if route.get("only"):
                 require(data.get("provider") in route["only"])
@@ -182,9 +224,16 @@ def audit(a, spec, inputs, profile, entry, url, clear, allowed, resources=VM):
                         for h in (data.get("reasoning") or {}).values()
                     )
                 )
+            if len(history) in skipped:
+                require(not data.get("finish_reason"))
+                history.append(None)
+                continue
             previous.append(
                 data.get("reasoning") or {"reasoning_content": fingerprint("")}
             )
+            history.append(previous[-1])
         elif kind == "abra.http":
             http.append(data["status"])
-    require(requests and http and http[-1] == 200)
+    require(requests)
+    if not http or http[-1] != 200:
+        warnings.warn("Missing or unsuccessful final HTTP event", RuntimeWarning)

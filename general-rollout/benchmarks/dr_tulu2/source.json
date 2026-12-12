@@ -1,0 +1,38 @@
+{
+  "revision": "9ef5fd0db83cdd7b2c69f9670bd4bfc9e39c8c0a",
+  "files": {
+    "drtulu2/__init__.py": "3b819305e248d1dbd5cdd52c6658b344193df03650c8781d0994c453a648de2f",
+    "drtulu2/templates.py": "227f05f779f86b983edf8964e7867f9b94cc25eed03461e3560b927b7a5c78a5",
+    "drtulu2/training/__init__.py": "8457daabfdc1ad0647f32cefe736d7a13f3cdf86410c941d108fda60ed4de052",
+    "drtulu2/training/rubric_schema.py": "169fd2e45794a3890e0c07936c7a1f43a7600f18c9160f8662b971e9b3d9a0ca",
+    "drtulu2/environment.py": "98a7503d888036a712517678bd2e305cd5b16f7353e6f83c8829b921fff0ea36",
+    "drtulu2/services/bm25_server.py": "3e7deb269888b92b034091f27c219adb0dfee0c6cb1162d02367abd071454842",
+    "drtulu2/services/domains.py": "7d4cc0a06522facadf4a1eaeb869dbdaffadd34af6e5063ba021efbe9ccdf598",
+    "drtulu2/services/terminal_app.py": "081fac3dc27531e8217a2a045c9ea8911ef51ebb3d49236028c7db844c14122d",
+    "drtulu2/services/__init__.py": "a81656d49c633d282e61272095fd14faff4cadc0dca298feff767239b84f814f",
+    "drtulu2/configs/experiments/general-web/prompts/prompt.json": "f49da799caf0cc7d0536f2c40c6183f9b2c7e314065e41716641c6a5675ae348",
+    "drtulu2/configs/experiments/general-web/prompts/webterminal-description.txt": "f01384f74eb23b57aff174d0b2a110d932a19400479fff6bb6fb86a1d5746de9",
+    "drtulu2/configs/experiments/general-web/prompts/search-description.txt": "e8618c2ab3d903b2399eef62aaeaffabf438d64ba65fad06457fb902f8ddbe3d",
+    "drtulu2/configs/experiments/finance/prompts/prompt.json": "f49da799caf0cc7d0536f2c40c6183f9b2c7e314065e41716641c6a5675ae348",
+    "drtulu2/configs/experiments/finance/prompts/webterminal-description.txt": "f01384f74eb23b57aff174d0b2a110d932a19400479fff6bb6fb86a1d5746de9",
+    "drtulu2/configs/experiments/finance/prompts/search-description.txt": "e8618c2ab3d903b2399eef62aaeaffabf438d64ba65fad06457fb902f8ddbe3d",
+    "drtulu2/configs/experiments/science/prompts/prompt.json": "f49da799caf0cc7d0536f2c40c6183f9b2c7e314065e41716641c6a5675ae348",
+    "drtulu2/configs/experiments/science/prompts/webterminal-description.txt": "f01384f74eb23b57aff174d0b2a110d932a19400479fff6bb6fb86a1d5746de9",
+    "drtulu2/configs/experiments/science/prompts/judge-prompts.json": "ba19e8eda928c9ad08392d608adb6107a85daee0e95bfab1f285527d63400daa",
+    "drtulu2/training/judging.py": "099e5d13a1c7dd11b98579a5c280f5828bf0184b25f6d07557075620060116e5",
+    "drtulu2/training/protocol.py": "c6ff5bb8f5a5606a829983a6a3c53239d08e592e83eea24e95899b2685e11d34",
+    "drtulu2/prompts/browsecomp-judge.json": "1e24d8ea3a843d1269af4a9a797a4932bcb213971ca3f0a1573f8be13d823bac",
+    "drtulu2/configs/experiments/finance/prompts/judge-prompts.json": "af87a08f2cafb31cd759381e4f7783028fda839e8e877689dbfc1947f9a8ab79"
+  },
+  "image": {
+    "repo": "spx-sandbox/dr-tulu2-search",
+    "digest": "sha256:c29afa28cd5da85fd3bf146c0a922bcd16d10277eaceac2cae3780939e46c06b",
+    "tag": "original-bdb6031a4f50266d"
+  },
+  "active_splits": [
+    "web",
+    "finance"
+  ],
+  "accepted_sha256": "a7aad17b0090a54c498512d5ea67a5afd9765981fcb167824e3db0e57d774f3a",
+  "pool_version": "round3"
+}
