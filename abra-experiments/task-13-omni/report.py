@@ -247,11 +247,11 @@ def counts(rows):
     answers = [a for r in rows for a in r.get("runs", []) if a["kind"] == "answer"]
     verified = [a for r in rows for a in r.get("runs", []) if a["kind"] == "verify"]
     traces = [r["trace"] for r in rows if "trace" in r]
-    usage = [
-        a["usage"]
-        for a in answers
-        if "usage" in a
-        and all(k in a["usage"] for k in ("calls", "inputTokens", "outputTokens"))
+    usage = [a["usage"] for a in answers if "calls" in (a.get("usage") or {})]
+    tokens = [
+        u
+        for u in usage
+        if all(type(u.get(k)) is int for k in ("inputTokens", "outputTokens"))
     ]
     chosen = [r for r in rows if r.get("selected")]
     stages = Counter()
@@ -305,13 +305,16 @@ def counts(rows):
         selected_supervision=sum(r["k3"]["supervision_tokens"] for r in chosen),
         unstarted=sum("unstarted" in r for r in rows),
         attempts=len(answers),
-        platform_billed=len(usage),
+        platform_usage=len(usage),
+        token_coverage=len(tokens),
+        calls_without_token_report=sum(u["calls"] for u in usage)
+        - sum(u["calls"] for u in tokens),
         calls=sum(a["calls"] for a in usage),
         model_errors=sum(a.get("errors", 0) for a in usage),
         compactions=sum(a.get("compactions", 0) for a in answers),
         http=sum(sum(a.get("http", {}).values()) for a in answers),
-        input_tokens=sum(a["inputTokens"] for a in usage),
-        output_tokens=sum(a["outputTokens"] for a in usage),
+        input_tokens=sum(a["inputTokens"] for a in tokens),
+        output_tokens=sum(a["outputTokens"] for a in tokens),
         wire_requests=sum(r.get("requests", 0) for r in traces),
         cost_entries=sum(r.get("cost_entries", 0) for r in traces),
         wrapper_cost=sum(r["wrapper_cost"] for r in traces if "wrapper_cost" in r)
