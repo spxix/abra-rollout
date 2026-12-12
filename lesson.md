@@ -18,6 +18,8 @@
 
 **Suwen DeepSeek 多轮工具调用须显式开启 `requiresReasoningContentOnAssistantMessages`。** 在 `AbraNext` 的 Pi OpenAI-completions 适配器中，若未在模型条目的 `compat` 下设置 `requiresReasoningContentOnAssistantMessages: true`，第二轮带工具返回请求时不会回填历史 `reasoning_content` 签名块，会导致多轮推理异常或退化。单模型仅启用最大思考档位时固定 `thinkingLevelMap={"max": "max"}` 即可。[验证证据](abra-tasks/task-1-easy-bench/report.md#同分支的工具与思考历史验收) · [标准模型配置](examples/deepseek/models.json)
 
+**接入 Gemini Wrapper 时分开核验上游地址和沙盒内代理。** 在 `eval-pre`，提交端使用 HTTPS `/onerouter/v2`，沙盒内的 agentd 可将地址改写为本地 `/v1`。在提交端核验上游路由，运行时按模型 ID 校验生效的超时和重试设置。用本地 503 模拟确认 Provider 和 Agent 均未重发，再用清单内的多轮样本核对每个历史回合的 `reasoning_details` 摘要。[路由复现](abra-tasks/task-13-omni/plan.md#执行进展) · [请求与回传验收](abra-tasks/task-13-omni/report.md#模型配置用量与费用)
+
 **在 `eval-pre` v2 提交自定义视觉模型时，按模型 ID 绑定输入模态。** 模型文件的 `models[].input` 会触发 `config_invalid`，专享模型配置也会覆盖模板补丁中的同一字段。在已验收的 Task-5 通用 Harness 上，用 `ABRA_GENERAL_IMAGE_MODEL` 声明实际模型 ID，绑定时校验 ID 与宿主声明相容。验收需同时核对 OCI revision、图像原始字节的轨迹哈希及视觉回答。[平台字段核查](abra-experiments/task-5-frontier-bench/g0/profile-input/profile-check.json) · [最终镜像双探针](abra-experiments/task-5-frontier-bench/g0/ci-retry/verified.json)
 
 **验收推理参数时，逐层比较有效配置。** Pi 的逻辑档位、实际请求格式和供应商生效档位应分别记录。平台可能调整 JSON 键顺序并把 1.0 写为 1。核对对象内容后再比较请求摘要，保持布尔类型独立。沙盒配置可能随实例释放而消失，需在安装时回读并只保留非凭据字段摘要。[统一配置验证](abra-tasks/task-7-kimi-k31-pro/plan.md#infron-全量重评)
