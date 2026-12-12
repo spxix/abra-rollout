@@ -27,7 +27,7 @@ def selected(lock, wanted):
                 yield row
 
 
-def material(row, cfg, tests, outputs, reference, *, allow_internet=True):
+def material(row, cfg, tests, outputs, reference):
     env = cfg["environment"]
     agent = cfg["agent"]
     verifier = cfg["verifier"]
@@ -52,7 +52,7 @@ def material(row, cfg, tests, outputs, reference, *, allow_internet=True):
         artifact_mode="final_message",
         timeout_sec=int(agent["timeout_sec"]),
         post_verify=post,
-        allow_internet=allow_internet,
+        allow_internet=True,
     )
     for phase, source in [("solve", agent), ("verify", verifier)]:
         if source.get("user"):
