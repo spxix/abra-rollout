@@ -6,25 +6,5 @@
     "digest": "sha256:cb1a8a046f0f4b9487d4c1ad1ec7d7b747222083deb84b63cb84c32826f20fb1",
     "tag": "original-f852b554585b46da"
   },
-  "synthetic": true,
-  "tools": [
-    {
-      "type": "function",
-      "name": "stateful_python_code_exec",
-      "description": "Call this function to execute Python code in a stateful Jupyter notebook environment. Python will respond with the output of the execution or time out after 120.0 seconds.",
-      "parameters": {
-        "properties": {
-          "code": {
-            "description": "Code to execute",
-            "type": "string"
-          }
-        },
-        "required": [
-          "code"
-        ],
-        "type": "object"
-      },
-      "strict": true
-    }
-  ]
+  "accepted_sha256": "a2ac23ba466c28454c742f1e0a4f9f99536de16d9cf35e3058d3ebde0661f5cb"
 }

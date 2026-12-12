@@ -68,14 +68,3 @@ def prepare(src, lock, wanted=None):
         for row in map(json.loads, stream):
             if wanted is None or row["id"] in wanted:
                 yield row["id"], material(row)
-
-def prepare(src,lock,wanted=None):
-    prompts={
-      "state":"Call stateful_python_code_exec twice. First execute x=41 followed by x+=1 on a new line. In the second call print(x). Return result= followed by its value.",
-      "isolation":"Call stateful_python_code_exec once to print(int('x' in globals())). Return result= followed by the printed integer.",
-      "direct":"Do not use tools. Compute 17+25 and return result= followed by the integer."
-    }
-    for cid,prompt in prompts.items():
-        if wanted is not None and cid not in wanted:continue
-        ref=dict(input=[dict(role="user",content=prompt)],answer="0" if cid=="isolation" else "42",template_metadata=dict(output_regex=r"result=(\d+)"))
-        yield cid,material(dict(prompt=prompt,tools=lock["tools"],reference=ref))

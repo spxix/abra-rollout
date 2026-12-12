@@ -17,7 +17,7 @@ def verdict(benchmark, content):
 
 def configured(payload):
     return dict(
-        payload, temperature=0, reasoning_effort="minimal", max_completion_tokens=8192
+        payload, temperature=0, reasoning_effort="minimal", max_completion_tokens=32768
     )
 
 
@@ -130,6 +130,8 @@ def _judge(folder, b, ref, answer, model, provider, paused, stop):
                 # Holding the exclusive sample lock proves the preceding writer is gone.
                 write(result, encoded(dict(transport="interrupted")))
         else:
+            if b == "dr_tulu2" and not mod.enabled(ref.get("split")):
+                raise ValueError("inactive DR subset")
             if result.exists():
                 raise ValueError("judge result without request")
             if paused():
@@ -189,6 +191,7 @@ def _judge(folder, b, ref, answer, model, provider, paused, stop):
                 outcome = dict(http=exc.code)
             except (OSError, http.client.HTTPException) as exc:
                 outcome = dict(transport=type(exc).__name__)
+            timing["elapsed_s"] = time.monotonic() - started
             outcome["timing"] = timing
             write(result, encoded(outcome))
         outcome = json.loads(result.read_bytes())
