@@ -65,6 +65,17 @@ def visible(msg):
     )
 
 
+def assistant_summary(m):
+    row = {k: m.get(k) for k in ("model", "thinkingLevel", "stopReason", "usage")}
+    if (
+        m.get("stopReason") == "error"
+        and m.get("content") == []
+        and re.search(r"\b(408|502|504)\b", m.get("errorMessage") or "")
+    ):
+        row["empty_transport"] = True
+    return row
+
+
 def wire_events(rows):
     # Pi retains the suffix starting at firstKeptEntryId and omits failed
     # assistant turns from the next provider request.
@@ -202,8 +213,17 @@ def summarize(trace, attempt, receipt):
         validate(trace)
         for session in trace["sessions"]:
             for ctx in session["contexts"]:
-                raw = {k:ctx[k] for k in ("instructions","messages","tools") if k in ctx}
-                require(sha(json.dumps(raw,ensure_ascii=False,separators=(",",":")).encode()) == ctx["hash"])
+                raw = {
+                    k: ctx[k] for k in ("instructions", "messages", "tools") if k in ctx
+                }
+                require(
+                    sha(
+                        json.dumps(
+                            raw, ensure_ascii=False, separators=(",", ":")
+                        ).encode()
+                    )
+                    == ctx["hash"]
+                )
         ref["verified"] = True
     except (ValueError, KeyError, TypeError):
         ref["verified"] = False
@@ -443,10 +463,7 @@ def collect_attempt(c, signals):
                 if isinstance(p, dict) and p.get("type") == "image"
             ],
             answer=visible(assistants[-1]) if assistants else "",
-            assistants=[
-                {k: m.get(k) for k in ("model", "thinkingLevel", "stopReason", "usage")}
-                for m in assistants
-            ],
+            assistants=[assistant_summary(m) for m in assistants],
             calls=[
                 dict(id=part.get("id"), name=part.get("name"))
                 for m in assistants
