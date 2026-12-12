@@ -114,9 +114,6 @@ def verdict(content):
 def payload(model, system, user):
     return dict(
         model=model,
-        reasoning_effort="medium",
-        temperature=0,
-        max_completion_tokens=4096,
         response_format={"type": "json_object"},
         messages=[dict(role="system", content=system), dict(role="user", content=user)],
     )
