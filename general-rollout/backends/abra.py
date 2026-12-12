@@ -75,7 +75,7 @@ def agentic(spec):
 
 def entry(c, schedule, dataset, *, tools=False):
     (model,) = provider(c)["models"]
-    window, cap = (320000, 65536) if tools else (409600, 262144)
+    window, cap = (320000, 65536) if tools else (400000, 131072)
     level = schedule.get("thinking_by_dataset", {}).get(
         dataset, c.get("thinking_level", "max")
     )
