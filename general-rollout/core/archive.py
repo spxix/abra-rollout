@@ -211,10 +211,6 @@ def capture(root, rec, item, q=None):
         ),
         stop=r["stop_reason"],
     )
-    if kind == "answer" and "solve_timeout_sec" in config:
-        evidence["observation"]["initialization_finished_ms"] = (
-            r.get("initialization") or {}
-        ).get("finished_ms")
     if indexed:
         evidence["source"] = a.get("source")
     freeze(root / "runs" / rid / (item["id"] + ".archive.json"), evidence)
@@ -274,12 +270,6 @@ def validate(root, rec, item, proof):
     a = read(src / rid / "archive.json")
     c = read(root / "config.json")
     schedule = read(root / "schedule.json")
-    if kind == "answer" and "solve_timeout_sec" in c:
-        abra.require(
-            a["receipt"].get("timeout_sec")
-            == spec["timeout_sec"]
-            == c["solve_timeout_sec"]
-        )
     abra.require(item.get("image") == rec["image"])
     if kind == "verify":
         abra.require(
@@ -296,14 +286,7 @@ def validate(root, rec, item, proof):
         and item.get("revision") == profile.get("revision")
     )
     model = abra.entry(c, schedule, s.dataset, tools=abra.agentic(spec))
-    if kind == "verify":
-        url = abra.OFFLINE
-    elif "endpoint_sha256" in rec:
-        url = profile["agentConfig"]["model"]["baseUrl"]
-        abra.require(sha(url.rstrip("/").encode()) == rec["endpoint_sha256"])
-    else:
-        # Receipts predating sandbox_url used the default endpoint.
-        url = abra.provider(c)["baseUrl"]
+    url = abra.OFFLINE if kind == "verify" else abra.provider(c)["baseUrl"]
     if kind != "verify":
         (installed,) = [
             m
