@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -11,37 +12,25 @@ BASE = Path(__file__).resolve().parents[2]
 TASK = BASE / ".private/task-13-omni"
 ENV = BASE / ".private/general-rollout/omni"
 RAW = TASK / "data/raw"
+TAG = re.compile(r"<\s*/?\s*(think(?:ing)?|reasoning(?:_content)?|analysis)\b", re.I)
+PREFIX = re.compile(
+    r"^\s*<(?P<tag>think(?:ing)?|reasoning(?:_content)?|analysis)\s*>(?P<body>.*?)</(?P=tag)\s*>[ \t]*(?:\r?\n)*",
+    re.I | re.S,
+)
 
 
 def clean_answer(answer):
-    """The collector already selected the final text channel."""
-    return answer
+    """Accept only the final text channel. Reject ambiguous, nested or dangling tags."""
+    while match := PREFIX.match(answer):
+        if TAG.search(match["body"]):
+            return ""
+        answer = answer[match.end() :]
+    return "" if TAG.search(answer) else answer
 
 
 def digest(path):
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
-
-
-def selected_pool(name, lock):
-    # A reviewed calibration slice has its own immutable digest, independent
-    # of the full training pool and its first-round audit.
-    if "pilot_sha256" not in lock:
-        expected = lock.get("accepted_sha256")
-        if not expected:
-            raise ValueError("aligned pool has not been frozen")
-        version = lock.get("pool_version", "alignment")
-        if version not in ("alignment", "round3"):
-            raise ValueError("unknown pool")
-        path = TASK / "pools" / version / f"{name}-accepted-{expected}.jsonl"
-        if digest(path) != expected:
-            raise ValueError("aligned pool digest mismatch")
-        return path
-    expected = lock["pilot_sha256"]
-    path = TASK / "pools/alignment" / f"{name}-pilot-{expected}.jsonl"
-    if digest(path) != expected:
-        raise ValueError("calibration slice mismatch")
-    return path
 
 
 def clean_pool(name, expected=None):
@@ -84,7 +73,7 @@ def image(data):
 
 def score_answer(src, lock, ref, answer):
     answer = clean_answer(answer)
-    if not answer.strip() and lock["kind"] != "ifevalg":
+    if not answer.strip():
         return {"score": 0, "label": "empty"} | (
             {"strict": 0} if lock["kind"] == "ifbench" else {}
         )
@@ -114,6 +103,9 @@ def verdict(content):
 def payload(model, system, user):
     return dict(
         model=model,
+        reasoning_effort="medium",
+        temperature=0,
+        max_completion_tokens=4096,
         response_format={"type": "json_object"},
         messages=[dict(role="system", content=system), dict(role="user", content=user)],
     )
