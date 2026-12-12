@@ -1,0 +1,327 @@
+"""Replay archived grades and audit source journals. Only digests and counts leave the host."""
+
+import base64, concurrent.futures, inspect, io, json, os, shlex, subprocess, sys, traceback, zipfile
+from pathlib import Path
+from experiment import D, G, ROOT, read, encoded, freeze, sha, ledger, require as need
+from sample import hashobj, TRAIN
+from selection import selection
+from backends import analysis_host, collect, abra
+from core import archive, replay, trajectories
+import k3
+
+TOKENIZER = "da094bfd4ff32e85095ea62be5cf1f683bf6ff214767a6bf592419e53f5dd743"
+
+
+def tokenizer_bundle(wheels):
+    lock = read(D / "checks/round4" / ("tokenizer-" + TOKENIZER + ".json"))
+    need(hashobj(lock) == TOKENIZER)
+    joined = "import json,hashlib\nfrom pathlib import Path\n" + "\n".join(
+        inspect.getsource(f)
+        for f in (collect.require, collect.sha, collect.join_sessions)
+    )
+    need(sha(joined.encode()) == lock["join"])
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("joined.py", joined)
+        z.write(k3.__file__, "k3.py")
+        for name, digest in lock["assets"].items():
+            path = (wheels if name.endswith(".whl") else k3.MODEL) / name
+            need(sha(path.read_bytes()) == digest)
+            if name.endswith(".whl"):
+                with zipfile.ZipFile(path) as dep:
+                    for n in dep.namelist():
+                        if n.startswith(
+                            ("tiktoken/", "tiktoken_ext/", "regex/")
+                        ) and n.endswith((".py", ".so")):
+                            z.writestr(n, dep.read(n))
+            else:
+                z.write(path, name)
+    return base64.b64encode(buf.getvalue()).decode()
+
+
+def original(root, s, c):
+    folder = root / s.path
+    answer = read(folder / "answer.json")
+    proof = answer["artifacts"]
+    rid = answer["identity"]["run"]
+    run = root / "runs" / rid
+    rec = read(run / "receipt.json")
+    (cid,) = [k for k, v in rec["inputs"].items() if v["sample"] == vars(s)]
+    need(
+        proof == read(run / (cid + ".validated.json"))
+        and proof["identity"] == answer["identity"]
+    )
+    source = proof["source"]
+    ident = proof["identity"]
+    expected = Path(analysis_host.sessions(c)) / ident["session"]
+    if ident["layout"] == "attempt":
+        expected = expected / ".attempts" / ident["execution"]
+    need(
+        source["verified"]
+        and str(expected) == source["path"]
+        and all(source[k] == ident[k] for k in ("session", "task", "execution"))
+    )
+    need(
+        all(
+            Path(name).name == name and name.endswith(".jsonl")
+            for name in source["sources"]
+        )
+    )
+    url = abra.provider(c, sandbox=True)["baseUrl"].rstrip("/")
+    need(
+        rec["commit"] == c["commit"]
+        and rec["image"] == c["image"]
+        and sha(url.encode()) == rec["endpoint_sha256"]
+    )
+    if c["model"] == "google/gemini-4-carbon":
+        need(
+            url.startswith("https://")
+            and url.endswith("/onerouter/v2")
+            and c["thinking_level"] == "high"
+        )
+    return proof
+
+
+def measurement(root, c, inputs):
+    bundle = tokenizer_bundle(ROOT / ".local/omni/tokenizer-wheels")
+
+    def measure(chunk):
+        jobs = [inputs[s]["source"] for s in chunk]
+        result = json.loads(
+            analysis_host.ssh(
+                "umask 077; python3 -B -c " + shlex.quote(k3.BOOT),
+                encoded(dict(code=bundle, jobs=jobs)),
+                timeout=1800,
+            )
+        )
+        need(isinstance(result, list))
+        for s, job, value in zip(chunk, jobs, result, strict=True):
+            if "error" in value:
+                print(
+                    "trace",
+                    sha(encoded(vars(s)))[:12],
+                    value["error"],
+                    value.get("lines"),
+                    flush=True,
+                )
+                continue
+            need(
+                not value.keys() - {"trace", "k3"}
+                and all(
+                    type(n) in (int, float) and n >= 0
+                    for a in value.values()
+                    for n in a.values()
+                )
+            )
+            freeze(
+                root / s.path / "length.json",
+                dict(
+                    **value,
+                    source=sha(encoded(job)),
+                    worker=sha(Path(k3.__file__).read_bytes()),
+                    tokenizer=TOKENIZER,
+                ),
+            )
+
+    todo = [s for s in inputs if not (root / s.path / "length.json").exists()]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+        list(pool.map(measure, (todo[i : i + 40] for i in range(0, len(todo), 40))))
+
+
+def recheck(root, s, meta, proof):
+    folder = root / s.path
+    target = folder / "replay.json"
+    score = read(folder / "score.json")
+    judge = archive.material(root, s) / s.path.name / "judge"
+    fields = dict(
+        sample_sha256=sha(encoded(vars(s))),
+        source=sha(encoded(proof["source"])),
+        answer=sha((folder / "answer.json").read_bytes()),
+        ref=meta["reference"],
+        score=sha((folder / "score.json").read_bytes()),
+        manifest=read(root / "manifest.sha256"),
+        judge=sha(encoded(read(root / "schedule.json")["judge"])),
+        calls={
+            p.name: sha(p.read_bytes())
+            for p in sorted(judge.glob("*"))
+            if p.suffix in (".json", ".request")
+        },
+        replay=sha(Path(replay.__file__).read_bytes()),
+    )
+    if not target.exists():
+        need(
+            score["sample"] == vars(s)
+            and score["answer_sha256"] == fields["answer"]
+            and replay.recorded_score(root, s, meta) == score["result"]
+        )
+        freeze(target, fields)
+    need(read(target) == fields)
+
+
+def check(root, pilot=False):
+    c = read(root / "config.json")
+    analysis_host.configure(c)
+    rows = ledger.manifest(root, G)
+    schedule = read(root / "schedule.json")
+    units = {
+        (g["dataset"], case): u
+        for u, g in schedule["units"].items()
+        for case in g["ids"]
+    }
+    inputs = {
+        s: original(root, s, c)
+        for s in rows
+        if (root / s.path / "answer.json").exists()
+    }
+    scored = [s for s in inputs if (root / s.path / "score.json").exists()]
+    print(
+        root.name,
+        "planned,archived,scored",
+        len(rows),
+        len(inputs),
+        len(scored),
+        flush=True,
+    )
+    if pilot:
+        need(len(scored) == len(rows))
+
+    def verify(s):
+        try:
+            recheck(root, s, rows[s], inputs[s])
+        except Exception as exc:
+            problem(s, exc)
+            return False
+        return True
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=7) as pool:
+        f = pool.submit(measurement, root, c, inputs)
+        matches = list(pool.map(verify, scored))
+        f.result()
+        need(all(matches))
+    summaries = []
+    for s, proof in inputs.items():
+        path = root / s.path
+        stamp = read(path / "length.json")
+        need(
+            stamp["source"] == sha(encoded(proof["source"]))
+            and stamp["worker"] == sha(Path(k3.__file__).read_bytes())
+        )
+        trace = stamp["trace"]
+        counts = stamp["k3"]
+        if c["model"] == "google/gemini-4-carbon":
+            need(trace.get("transport", 0) > 0)
+        ident = proof["identity"]
+        score = read(path / "score.json")["result"] if s in scored else {}
+        result = dict(
+            item=units[s.dataset, s.case],
+            sample_sha256=sha(encoded(vars(s))),
+            batch=root.name,
+            identity=ident,
+            archive_run=ident["run"],
+            attempts=[dict(run=ident["run"], trace=trace, archive_verified=True)],
+            score=score.get("score"),
+            incomplete=score.get("incomplete"),
+            replay_verified=s in scored,
+            k3=counts,
+            k3_consistent=(
+                counts.get("assistant_turns") == trace.get("turns")
+                and counts.get("missing_thinking_turns") == trace.get("missing")
+            ),
+            usage=proof.get("usage"),
+            termination=proof["stop"],
+            timing=proof.get("timing"),
+            archive_sha256=proof["archive_sha256"],
+            original=proof["source"]["path"],
+        )
+        if result["item"] in TRAIN:
+            result.update(selection(result))
+        summaries.append(result)
+        if pilot:
+            need(
+                trace["turns"]
+                and trace["requests"]
+                and result["k3_consistent"]
+                and not trace["unpaired"]
+            )
+            print(
+                result["item"],
+                ident["run"],
+                "score",
+                result["score"],
+                "requests/calls/images",
+                trace["requests"],
+                trace["calls"],
+                counts["images"],
+                "missing",
+                trace["missing"],
+                flush=True,
+            )
+    if pilot:
+        need(all(r["replay_verified"] for r in summaries))
+        if c["model"] == "google/gemini-4-carbon":
+            need(
+                any(r["k3"]["images"] for r in summaries)
+                and any(
+                    r["attempts"][0]["trace"]["calls"]
+                    and r["attempts"][0]["trace"]["requests"] > 1
+                    for r in summaries
+                )
+            )
+    return rows, summaries
+
+
+def finish(root, pilot=False):
+    rows, results = check(root, pilot)
+    for action in ("report", "export"):
+        out = subprocess.run(
+            [sys.executable, "-B", G / "rollout", action, root], capture_output=True
+        )
+        need(out.returncode == 0)
+    info = json.loads(out.stdout)
+    count = trajectories.verify_index(root, rows, info)
+    need(count == sum(r["score"] is not None for r in results))
+    raw = b"".join(trajectories.line(r) for r in results)
+    from core.files import write
+
+    index = root / "checks" / ("index-" + sha(raw) + ".jsonl")
+    write(index, raw)
+    record = dict(
+        accepted=True,
+        commit=read(root / "config.json")["commit"],
+        manifest_sha256=read(root / "selection.json")["manifest_sha256"],
+        export=info,
+        index=index.name,
+        verified=count,
+        selected=sum(bool(r.get("selected")) for r in results),
+    )
+    freeze(root / "checks" / ("accepted.json" if pilot else "assessment.json"), record)
+    print(root.name, "verified", count, "selected", record["selected"], flush=True)
+
+
+def problem(s, exc):
+    print(
+        sha(encoded(vars(s)))[:12] if s else "batch",
+        type(exc).__name__,
+        [
+            (Path(f.filename).name, f.lineno)
+            for f in traceback.extract_tb(exc.__traceback__)[-7:]
+        ],
+        flush=True,
+    )
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    try:
+        action, name = sys.argv[1:]
+        root = D / name
+        need(root.resolve().parent == D)
+        if action == "audit":
+            check(root)
+        elif action in ("pilot", "finish"):
+            finish(root, action == "pilot")
+        else:
+            raise ValueError("command")
+    except Exception as e:
+        problem(None, e)
+        sys.exit(1)
