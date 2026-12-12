@@ -1,0 +1,58 @@
+{
+  "pool": "swe_rebench",
+  "index_sha256": "009ab377b5167979cb97179b1f58bab83223935384c4bdbd769efc6771f402a4",
+  "cases": {
+    "001827c0b3ea004e1ee753f0309ed285212b72ed1935e85571668c6360b03f4d": {
+      "image": {
+        "repo": "spx-sandbox/swe-rebench-v21",
+        "digest": "sha256:3fc5b37b8e0d935be725c976afcfda087135a29278aed4fb7b010558bc31c55a",
+        "tag": "sha-3fc5b37b8e0d935be725c976"
+      }
+    },
+    "003f9d46e3f664bc124c422ffdb7797925fd0cd43c8f11e82edf51fb9be6449f": {
+      "image": {
+        "repo": "spx-sandbox/swe-rebench-v21",
+        "digest": "sha256:5b9abba87a48eb2b15d5161c6fc48bd28073d41be7a07db61d3cd61ced0998b1",
+        "tag": "sha-5b9abba87a48eb2b15d5161c"
+      }
+    },
+    "0003f206440be8fff04a838f2e53d333025f775a127a95cd6e3889af3a330d81": {
+      "image": {
+        "repo": "spx-sandbox/swe-rebench-v21",
+        "digest": "sha256:56623bcb1ab1b9034247bfe3b589b1d2fca373f7c0299b0593bfdaadfa0b5e7f",
+        "tag": "sha-56623bcb1ab1b9034247bfe3"
+      }
+    },
+    "0047922f482dc7007a2153794bbc95d12409f237b96dcbdcdf254fe10fe054d3": {
+      "image": {
+        "repo": "spx-sandbox/swe-rebench-v21",
+        "digest": "sha256:1c6cd2cc78a264034ff70670435efb639acb67a26bb9416abbc1fb35f4616486",
+        "tag": "sha-1c6cd2cc78a264034ff70670"
+      }
+    },
+    "0043e9a373d8ab714161b77fcc731054294835282f444e0aa5ae77227029bf83": {
+      "image": {
+        "repo": "spx-sandbox/swe-rebench-v21",
+        "digest": "sha256:acd269acd7c2a8662b7df1cdc37698864669eba097fbc16a45da6c2bf560c5b6",
+        "tag": "sha-acd269acd7c2a8662b7df1cd"
+      }
+    }
+  },
+  "revision": "c24af324a648fe21673b253f628e42b5d596040f",
+  "code": {
+    "task_files.py": "ccea1ec84004ec4d0c08fd5e5f63b8e81ccf3f78d26af919a4907dce31b00c5f",
+    "log_parsers.py": "9085f262d399ab47c2603e1ca85365953c6c3634607e461802f5c025e4733701",
+    "templates/apply_patch.sh": "5088acc8212122525002de52f1c700f64eed6841d68aea8c579ed1cf2fa251ef",
+    "templates/grade.py": "2a609da368de1647de9c8323f1442c51691d7c2d9e2a7e5c6ceb63c3ad2897d8",
+    "templates/solve.sh": "55823cd75d2c7398c6e69ef65e762352caf1c30bf11a57cc31857867b3ad940a",
+    "templates/test.sh": "d2ac191ea33d4c894d95f1e5c22e905ea990e033f5df2295aa35b7d5ceec03a7"
+  },
+  "shards": {
+    "train-00000-of-00006.parquet": "9a4a24b796d29498053380c876d8c1edbbad53d6c302b654b152aaf242f40c61",
+    "train-00001-of-00006.parquet": "1a8fb567651234dec268b563a1b2d0ce5667355a25d179b236acf23f0fbf1026",
+    "train-00002-of-00006.parquet": "3fc11913c660c2c4ad28b187bf48babf325046c2c81f7bbdb1bbfc5d40aa0020",
+    "train-00003-of-00006.parquet": "313b5f447726a1dedc777d63bc21ebece9b7cd3a63a6f6c433c6a6c28172deff",
+    "train-00004-of-00006.parquet": "87a3a548168a5fcebc7250561f02a42a9a21d6f1491e0a8abc07d42cc423c34c",
+    "train-00005-of-00006.parquet": "4a111acda4b9be5479ffbf0217e5883e92dd43f9fe7e073685e2fb1f1684a897"
+  }
+}

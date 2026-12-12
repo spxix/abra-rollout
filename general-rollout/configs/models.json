@@ -18,8 +18,8 @@
           "compat": {
             "requiresReasoningContentOnAssistantMessages": true
           },
-          "maxTokens": 131072,
-          "contextWindow": 400000
+          "maxTokens": 262144,
+          "contextWindow": 409600
         }
       ]
     },
@@ -30,8 +30,8 @@
         {
           "id": "moonshotai/kimi-k3.1-pro",
           "reasoning": true,
-          "contextWindow": 400000,
-          "maxTokens": 131072,
+          "contextWindow": 409600,
+          "maxTokens": 262144,
           "thinkingLevelMap": {
             "max": "xhigh"
           },
@@ -68,8 +68,8 @@
         {
           "id": "kimi-k3.1-pro",
           "reasoning": true,
-          "contextWindow": 400000,
-          "maxTokens": 131072,
+          "contextWindow": 409600,
+          "maxTokens": 262144,
           "thinkingLevelMap": {
             "max": "max"
           },
