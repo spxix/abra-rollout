@@ -90,7 +90,8 @@ def integrate(rows, stale):
             totals[lane + "_open"] += cap * dt
             totals[lane + "_reserved"] += n * dt
         free = row.get("free", max(0, min(a - busy, total - busy - held)))
-        totals[row["idle_reason"] + "_idle"] += free * dt
+        for reason, count in row.get("idle_slots", {row["idle_reason"]: free}).items():
+            totals[reason + "_idle"] += count * dt
         if row["unobserved"]:
             totals["queue_missing_seconds"] += dt
         else:
