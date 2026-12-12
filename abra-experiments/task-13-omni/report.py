@@ -461,9 +461,11 @@ def occupancy(records, shared=False):
         totals["seconds"] += dt
         for k, n in values.items():
             totals[k] += n * dt
-        idle = (128 if shared else sum(v["limit"] for v in states.values())) - values[
-            "n"
-        ]
+        # A lower cap only affects new admissions. A retained slot stays allocated until release.
+        capacity = (
+            128 if shared else sum(max(v["limit"], v["n"]) for v in states.values())
+        )
+        idle = capacity - values["n"]
         if last and at >= last:
             totals["after_last_dispatch_idle"] += idle * dt
         if idle < 0:
