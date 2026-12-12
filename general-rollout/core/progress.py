@@ -15,6 +15,7 @@ class Journal:
         self.readonly = readonly
         self.window, self.threshold = isolation_limits(config or {})
         self.quarantine = set()
+        self.verifier_pending = set()
         self.isolated = Counter()
         self.count = Counter()
         self.recent = defaultdict(lambda: deque(maxlen=self.window))
@@ -93,6 +94,8 @@ class Journal:
     def add_incident(self, row):
         s = Sample(**row["sample"])
         self.quarantine.add(s)
+        if row.get("incident", {}).get("verifier_failure"):
+            self.verifier_pending.add(s)
         self.isolated[s.dataset] += 1
         self.recent[s.dataset].append(s)
         if "trigger" in row:
@@ -145,8 +148,15 @@ class Journal:
             sequence=self.sequence,
         )
         recent = (list(self.recent[b]) + [s])[-self.window :]
-        bad = [vars(x) for x in recent if x == s or x in self.quarantine]
-        if len(bad) >= self.threshold and not self.hold(b).exists():
+        bad = [
+            vars(x) for x in recent
+            if x == s or (x in self.quarantine and x not in self.verifier_pending)
+        ]
+        if (
+            not incident.get("verifier_failure")
+            and len(bad) >= self.threshold
+            and not self.hold(b).exists()
+        ):
             trigger = dict(
                 sample=vars(s),
                 isolated=bad,
