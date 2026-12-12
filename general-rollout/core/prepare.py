@@ -70,7 +70,6 @@ def prepare_one(
                 | spec
             )
             if backend == "dind":
-                spec.setdefault("allow_internet", getattr(mod, "allow_internet", True))
                 spec.update(
                     image=registry + "/" + image["repo"] + "@" + image["digest"],
                     limits=limits,

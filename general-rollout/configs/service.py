@@ -90,10 +90,6 @@ def model_config(service, model, private=PRIVATE, specs=HERE / "models.json", pr
         or url.fragment
     ):
         raise ValueError("Expected HTTPS service root without credentials")
-    if service == "ds41_metagross_tmp_router":
-        if not re.fullmatch(r"gw-[a-z0-9-]+[.]cn-wulanchabu[.]pai-eas[.]aliyuncs[.]com", url.netloc) or "-vpc." in url.netloc:
-            raise ValueError("Unexpected EAS public gateway")
-        url = url._replace(netloc=url.netloc.replace(".", "-vpc.", 1))
     path = url.path.rstrip("/")
     if not path.endswith("/v1"):
         path += "/v1"

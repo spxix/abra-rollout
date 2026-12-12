@@ -144,16 +144,13 @@ def collect(root, samples, metrics, trace=None):
             proof.get("timing", {}).get("runMs"),
             waits,
         )
-        if a:
-            stops = [a["receipt"].get("stop_reason"), *a.get("stops", [])]
-            stops.extend(m.get("stopReason") for m in a.get("assistants", []))
-            stops.extend(
-                v.get("finish_reason")
-                for k, v in a.get("wire", [])
-                if k == "abra.response"
+        if a and not result:
+            row["flags"]["length"] = (
+                True
+                if a["receipt"].get("stop_reason") in ("length", "max_tokens")
+                or "length" in a.get("stops", [])
+                else None
             )
-            if a.get("truncated") or {"length", "max_tokens"}.intersection(stops):
-                row["flags"]["length"] = True
         rows.append(row)
         flags = row["flags"]
         times = row["seconds"]

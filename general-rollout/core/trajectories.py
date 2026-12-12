@@ -2,7 +2,6 @@
 
 import fcntl, gzip, hashlib, json, os, tempfile
 from pathlib import Path
-from backends.collect import validate
 from .files import sha, read
 from .archive import material, packet
 
@@ -19,6 +18,73 @@ def directory(path):
     if path.resolve() != path or path.stat().st_mode & 0o077:
         raise ValueError("unsafe private directory")
     return path
+
+
+def validate(trace):
+    sessions = trace["sessions"]
+    ids = {s["id"] for s in sessions}
+    roots = [s["id"] for s in sessions if not s["parent"]]
+    if len(ids) != len(sessions) or len(roots) != 1 or not trace["events"]:
+        raise ValueError("trajectory identity")
+    parents = {s["id"]: s["parent"] for s in sessions}
+    for s in sessions:
+        current = s["id"]
+        seen = set()
+        while current != roots[0]:
+            if current in seen or current not in parents:
+                raise ValueError("broken parent link")
+            seen.add(current)
+            current = parents[current]
+        if not s["contexts"] or not s["messages"] or len(s["sha256"]) != 64:
+            raise ValueError("missing session context")
+        contexts = {x["hash"] for x in s["contexts"]}
+        if not s["requests"] or any(
+            r["context"] not in contexts for r in s["requests"]
+        ):
+            raise ValueError("missing request context")
+        calls = {}
+        used = set()
+        for m in s["messages"]:
+            if m["role"] == "assistant":
+                for block in m["content"]:
+                    if block["type"] == "toolCall":
+                        key = block["id"]
+                        if key in used:
+                            raise ValueError("duplicate tool call")
+                        used.add(key)
+                        calls[key] = block["name"]
+            elif m["role"] == "toolResult":
+                if calls.pop(m["toolCallId"], None) != m["toolName"]:
+                    raise ValueError("unmatched tool result")
+        if calls:
+            # Pi may append an aborted tool result and an empty error turn
+            # after the harness stops a multi-call turn. Only a trailing suffix
+            # of that turn can lack results. Earlier holes remain fatal.
+            messages = s["messages"]
+            end = len(messages) - 1
+            last = messages[end]
+            if (
+                last["role"] == "assistant"
+                and not last.get("content")
+                and last.get("stopReason") in ("error", "aborted", "cancelled")
+            ):
+                end -= 1
+            while end >= 0 and messages[end]["role"] == "toolResult":
+                end -= 1
+            if (
+                not trace.get("interrupted")
+                or end < 0
+                or messages[end]["role"] != "assistant"
+            ):
+                raise ValueError("missing tool result")
+            terminal = [
+                x["id"]
+                for x in messages[end]["content"]
+                if isinstance(x, dict) and x.get("type") == "toolCall"
+            ]
+            if terminal[-len(calls) :] != list(calls):
+                raise ValueError("missing tool result")
+            s["unexecuted_at_stop"] = sorted(calls)
 
 
 def store(base, trace):
@@ -82,25 +148,6 @@ def scored(root, s):
         sha((dest / "files" / k).read_bytes()) != v for k, v in proof["files"].items()
     ):
         raise ValueError("archive digest")
-    if "source" in proof:
-        from .archive import read_source
-
-        ref = proof["source"]
-        read_source(root, s, proof, json.loads(archive))
-        if not ref["verified"]:
-            raise ValueError("incomplete AgenticFS trajectory")
-        return dict(
-            sample=vars(s),
-            identity=identity,
-            termination=answer["termination"],
-            result=score["result"],
-            source=ref,
-            clean=answer["termination"] in ("stop", "end_turn")
-            and not any(
-                json.loads(archive)["receipt"].get(k)
-                for k in ("budget_exhausted", "step_limit_reached", "export_error")
-            ),
-        )
     ref = json.loads(archive)["trajectory"]
     trace = load(material(root, s).parents[1], ref)
     if (
@@ -133,60 +180,14 @@ def scored(root, s):
     )
 
 
-def index_row(entry):
-    result = entry["result"]
-    parts = {
-        k: v
-        for k, v in result.items()
-        if k
-        in (
-            "matched",
-            "weights",
-            "exact",
-            "strict",
-            "loose",
-            "instruction_strict",
-            "instruction_loose",
-            "follow_instruction_list",
-            "passed",
-            "total",
-            "results",
-            "parsed_counts",
-        )
-    }
-    identity = entry["identity"]
-    row = dict(
-        **entry["sample"],
-        path=entry["source"]["path"],
-        **{k: identity[k] for k in ("run", "session", "task")},
-        score=result["score"],
-        termination=entry["termination"],
-    )
-    if parts:
-        row["subscores"] = parts
-    return row
-
-
 def export(root, rows, report, args):
-    from contextlib import nullcontext
-
-    config = root / "config.json"
-    indexed = (
-        config.exists()
-        and read(config).get("trajectory_storage") == "agenticfs"
-        and not args.quarantine
-    )
     base = material(root, next(iter(rows))).parents[1]
     out = directory(base / "exports")
     count = 0
     with tempfile.NamedTemporaryFile(dir=out, delete=False) as tmp:
         path = Path(tmp.name)
         try:
-            with (
-                nullcontext(tmp)
-                if indexed
-                else gzip.GzipFile(fileobj=tmp, mode="wb", filename="", mtime=0)
-            ) as stream:
+            with gzip.GzipFile(fileobj=tmp, mode="wb", filename="", mtime=0) as stream:
                 for s in rows:
                     if args.dataset and s.dataset != args.dataset:
                         continue
@@ -201,7 +202,7 @@ def export(root, rows, report, args):
                         continue
                     if (
                         not (folder / "score.json").exists()
-                        or (root / "quarantine" / s.path / "incident.json").exists()
+                        or (root / "quarantine" / s.path).exists()
                     ):
                         continue
                     entry = scored(root, s)
@@ -223,13 +224,13 @@ def export(root, rows, report, args):
                             or group["metrics"]["score"]["variance"] < args.min_variance
                         ):
                             continue
-                    stream.write(line(index_row(entry) if indexed else entry))
+                    stream.write(line(entry))
                     count += 1
             tmp.flush()
             os.fsync(tmp.fileno())
             with path.open("rb") as f:
                 digest = hashlib.file_digest(f, "sha256").hexdigest()
-            target = out / (digest + (".jsonl" if indexed else ".jsonl.gz"))
+            target = out / (digest + ".jsonl.gz")
             try:
                 os.link(path, target)
             except FileExistsError:
