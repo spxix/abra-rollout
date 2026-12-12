@@ -4,18 +4,6 @@ import re, traceback, uuid
 from pathlib import Path
 
 
-class InconclusiveVerifier(ValueError):
-    """An archived publisher test lacks a verdict. Isolate only this sample."""
-
-    def __init__(self, tag):
-        if tag not in {"test_patch_conflict", "missing_official_files", "invalid_test_results",
-                       "inconsistent_test_counts", "no_test_execution", "test_target_mismatch",
-                       "inconsistent_publisher_verdict", "malformed_publisher_evidence"}:
-            raise ValueError("unknown publisher verifier tag")
-        self.tag = tag
-        super().__init__(tag)
-
-
 class RolloutError(ValueError):
     codes = {
         "platform_identity",
@@ -70,11 +58,8 @@ class RolloutError(ValueError):
         parts = [code, stage]
         if field:
             parts.append("field=" + field)
-        self.http_status = (
-            status if type(status) is int and 100 <= status <= 599 else None
-        )
-        if self.http_status is not None:
-            parts.append(f"http={self.http_status}")
+        if type(status) is int and 100 <= status <= 599:
+            parts.append(f"http={status}")
         if type(index) is int and 0 < index <= 10**7:
             parts.append(f"index={index}")
         if run is not None:

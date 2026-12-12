@@ -2,7 +2,7 @@
 
 import json
 from core.files import encoded, sha
-from ._closed import TASK, digest, selected_pool
+from ._closed import TASK, digest
 
 
 def image(lock, cid):
@@ -10,24 +10,20 @@ def image(lock, cid):
 
 
 def selected(lock, wanted):
-    if lock.get("accepted_sha256"):
-        path = selected_pool(lock["pool"], lock)
-    else:
-        path = TASK / "pools/alignment" / (lock["pool"] + ".jsonl")
-        if digest(path) != lock["index_sha256"]:
-            raise ValueError("source index mismatch")
+    path = TASK / "pools/alignment" / (lock["pool"] + ".jsonl")
+    if digest(path) != lock["index_sha256"]:
+        raise ValueError("source index mismatch")
     with path.open() as stream:
         for line in stream:
             row = json.loads(line)
             cid = row["id"]
             if wanted is not None and cid not in wanted:
                 continue
-            case = lock["cases"].get(sha(cid.encode()))
-            if case and not case.get("control_only"):
+            if sha(cid.encode()) in lock["cases"]:
                 yield row
 
 
-def material(row, cfg, tests, outputs, reference, *, allow_internet=True):
+def material(row, cfg, tests, outputs, reference):
     env = cfg["environment"]
     agent = cfg["agent"]
     verifier = cfg["verifier"]
@@ -52,7 +48,7 @@ def material(row, cfg, tests, outputs, reference, *, allow_internet=True):
         artifact_mode="final_message",
         timeout_sec=int(agent["timeout_sec"]),
         post_verify=post,
-        allow_internet=allow_internet,
+        allow_internet=True,
     )
     for phase, source in [("solve", agent), ("verify", verifier)]:
         if source.get("user"):
