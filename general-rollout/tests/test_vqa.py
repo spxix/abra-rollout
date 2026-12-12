@@ -8,7 +8,7 @@ class OriginalAnswers(unittest.TestCase):
     def score(self, kind, answers, answer):
         lock = json.loads(Path(vqa.__file__).with_name("source.json").read_text())
         pin = lock["code"]["mmf" if kind == "textvqa" else "pix2struct"]
-        if not (vqa.TASK / "upstream" / pin["file"]).exists():
+        if not (vqa.LOCAL / "upstream" / pin["file"]).exists():
             self.skipTest("pinned upstream metric unavailable")
         return vqa.score_answer(None, lock, dict(kind=kind, answers=answers), answer)
 

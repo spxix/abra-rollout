@@ -2,11 +2,11 @@
 
 import json, os, subprocess, unittest
 from benchmarks import _gym, science_open
-from benchmarks._closed import TASK, ENV
+from benchmarks._closed import LOCAL, ENV
 
 
 @unittest.skipUnless(
-    (TASK / "workplace-env/bin/python").exists(), "requires pinned Gym"
+    (LOCAL / "workplace-env/bin/python").exists(), "requires pinned Gym"
 )
 class Gym(unittest.TestCase):
     def test_equivalence(self):
@@ -39,8 +39,8 @@ class Gym(unittest.TestCase):
                 map(
                     str,
                     [
-                        TASK / "upstream/Gym",
-                        TASK / "gym-extra",
+                        LOCAL / "upstream/Gym",
+                        LOCAL / "gym-extra",
                         ENV / "official/verifiable-instructions",
                         os.path.dirname(_gym.__file__),
                     ],
@@ -66,7 +66,7 @@ except Exception:pass
 else:raise AssertionError("invalid schema scored")
 """
         p = subprocess.run(
-            [TASK / "workplace-env/bin/python", "-B", "-c", code],
+            [LOCAL / "workplace-env/bin/python", "-B", "-c", code],
             env=env,
             capture_output=True,
             timeout=120,
