@@ -19,7 +19,7 @@
             "requiresReasoningContentOnAssistantMessages": true
           },
           "maxTokens": 262144,
-          "contextWindow": 409600
+          "contextWindow": 1048576
         }
       ]
     },
@@ -30,7 +30,7 @@
         {
           "id": "moonshotai/kimi-k3.1-pro",
           "reasoning": true,
-          "contextWindow": 409600,
+          "contextWindow": 1048576,
           "maxTokens": 262144,
           "thinkingLevelMap": {
             "max": "xhigh"
@@ -68,7 +68,7 @@
         {
           "id": "kimi-k3.1-pro",
           "reasoning": true,
-          "contextWindow": 409600,
+          "contextWindow": 1048576,
           "maxTokens": 262144,
           "thinkingLevelMap": {
             "max": "max"

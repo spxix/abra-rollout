@@ -37,7 +37,6 @@ def stream_result(response, started, timing):
     last = time.monotonic()
     timing.update(headers_s=round(last - started, 3), max_gap_s=0, events=0)
     model = finish = usage = None
-    calls = {}
     text = []
     data = []
     done = False
@@ -74,15 +73,6 @@ def stream_result(response, started, timing):
             delta = choice.get("delta") or {}
             if delta.get("reasoning_content") or delta.get("reasoning"):
                 timing.setdefault("first_reasoning_s", round(now - started, 3))
-            for part in delta.get("tool_calls") or []:
-                call = calls.setdefault(
-                    part["index"], dict(function=dict(name="", arguments=""))
-                )
-                for key in ("id", "type"):
-                    if part.get(key):
-                        call[key] = part[key]
-                for key in ("name", "arguments"):
-                    call["function"][key] += part.get("function", {}).get(key) or ""
             if delta.get("content"):
                 require(isinstance(delta["content"], str))
                 timing.setdefault("first_content_s", round(now - started, 3))
@@ -90,13 +80,12 @@ def stream_result(response, started, timing):
             if choice.get("finish_reason"):
                 require(finish is None)
                 finish = choice["finish_reason"]
-    require(done and model and finish in ("stop", "length", "tool_calls"))
+    require(done and model and finish in ("stop", "length"))
     return {
         "model": model,
         "finish": finish,
         "content": "".join(text).strip(),
         "usage": usage,
-        **({"tool_calls": [calls[i] for i in sorted(calls)]} if calls else {}),
     }
 
 
@@ -108,11 +97,8 @@ def _judge(folder, b, ref, answer, model, provider, paused, stop):
     import urllib.request, urllib.error, time
 
     folder.mkdir(parents=True, exist_ok=True)
-    mod = adapter(b)[0]
-    payload = judge_payload(b, ref, answer, model)
-    completed = {}
-    body = encoded(payload)
-    stage = replies = failures = 0
+    body = encoded(judge_payload(b, ref, answer, model))
+    replies = failures = 0
     for i in count():
         key = folder / f"{i}.request"
         result = folder / f"{i}.json"
@@ -163,8 +149,6 @@ def _judge(folder, b, ref, answer, model, provider, paused, stop):
                             content=(choice["message"].get("content") or "").strip(),
                             usage=data.get("usage"),
                         )
-                        if choice["message"].get("tool_calls"):
-                            outcome["tool_calls"] = choice["message"]["tool_calls"]
             except ArithmeticError:
                 stop()
                 key.rename(folder / f"{i}.quota-{uuid.uuid4().hex}")
@@ -204,46 +188,17 @@ def _judge(folder, b, ref, answer, model, provider, paused, stop):
             continue
         if "http" in outcome:
             raise ValueError("judge service")
-        finishes = (
-            ("stop", "length", "tool_calls")
-            if payload.get("tools")
-            else ("stop", "length")
-        )
-        if outcome["model"] != model or outcome["finish"] not in finishes:
+        if outcome["model"] != model or outcome["finish"] not in ("stop", "length"):
             raise ValueError("judge route or stop")
         replies += 1
         try:
-            if outcome["finish"] == "length" and getattr(
-                mod, "reject_truncated_judge", False
-            ):
-                raise ValueError("truncated judge reply")
-            if payload.get("tools"):
-                if outcome["finish"] == "length":
-                    raise ValueError("truncated tool response")
-                result, pending = mod.tool_verdict(ref, outcome, completed)
-                if not pending:
-                    return result
-                payload = mod.judge_payload(ref, answer, model, pending=pending)
-                body = encoded(payload)
-                if replies >= 3:
-                    break
-                continue
-            if hasattr(mod, "next_judgment"):
-                result, following = mod.next_judgment(
-                    ref, outcome["content"], model, stage
-                )
-                if following is None:
-                    return result
-                stage += 1
-                replies = 0
-                payload = following
-                body = encoded(payload)
-                continue
-            with_reference = getattr(mod, "verdict_with_reference", None)
+            with_reference = getattr(adapter(b)[0], "verdict_with_reference", None)
             if with_reference is not None:
                 return with_reference(ref, outcome["content"])
             return verdict(b, outcome["content"])
         except (ValueError, KeyError, TypeError, AttributeError):
             if replies == 3:
                 break
+    if (fallback := getattr(adapter(b)[0], "invalid_judgments", None)) is not None:
+        return dict(fallback)
     raise JudgeExhausted("judge attempts exhausted")

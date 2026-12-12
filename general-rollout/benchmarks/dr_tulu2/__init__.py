@@ -6,7 +6,6 @@ from core.files import encoded, read, sha
 from .. import _closed
 from .._closed import clean_answer, TASK, digest
 
-allow_internet = False
 backend = "dind"
 metrics = {"score": None}
 dependencies = ("_closed.py", "_llm_judge.py", "dr_tulu2/bridge.py")
@@ -77,15 +76,11 @@ def material(row):
         system_prompt_sha256=sha(files["system_prompt.md"]),
         guest=guest,
     )
-    return (
-        files,
-        spec,
-        encoded(dict(question=row["prompt"], split=split, **row["reference"])),
-    )
+    return files, spec, encoded(dict(question=row["prompt"], **row["reference"]))
 
 
 def prepare(src, lock, wanted=None):
-    path = _closed.selected_pool("dr_tulu2", lock)
+    path = _closed.clean_pool("dr_tulu2", lock["pool_sha256"])
     with path.open() as f:
         for line in f:
             row = json.loads(line)
@@ -93,22 +88,19 @@ def prepare(src, lock, wanted=None):
                 yield row["id"], material(row)
 
 
-def judge_payload(ref, answer, model, *, pending=None):
+def judge_payload(ref, answer, model):
     if "rubrics" not in ref:
-        return short_payload(ref, answer, model)
+        return _closed.judge_payload(ref, answer, model)
     templates, api = official()
     answer = clean_answer(answer)
     if not answer.strip() or not ref["question"].strip():
         raise ValueError("missing evidence")
     rubrics = api.normalize_rubrics(ref["rubrics"])
-    if pending is None:
-        pending = list(range(len(rubrics)))
     indexed = "\n\n".join(
         f"rubric_id: {r['rubric_id']}\nallowed_labels: pass, fail\ncriterion: "
         + (api.PENALTY_CONDITION_PREFIX if r["weight"] < 0 else "")
         + r["text"]
         for r in rubrics
-        if r["rubric_id"] in pending
     )
     system, user = templates.render_chat_template(
         read(CONFIG / "science/prompts/judge-prompts.json"),
@@ -116,91 +108,37 @@ def judge_payload(ref, answer, model, *, pending=None):
         output=answer,
         indexed_rubrics=indexed,
     )
-    return dict(
-        model=model,
-        reasoning_effort="medium",
-        temperature=0,
-        max_completion_tokens=8192,
-        messages=[system, user],
-        tools=[api.judgment_tool(pending)],
-        tool_choice=dict(type="function", function=dict(name=api.TOOL_NAME)),
+    # The common judge transport accepts JSON text. Keep all grading instructions,
+    # replacing only the output envelope with the official function argument schema.
+    system = system["content"].split(
+        " Finish with exactly one submit_grouped_judgments", 1
+    )[0]
+    user, footer = user["content"].rsplit("# REQUIRED FINAL TOOL CALL", 1)
+    if api.TOOL_NAME not in footer:
+        raise ValueError("unexpected rubric template")
+    schema = api.judgment_tool(list(range(len(rubrics))))["function"]["parameters"]
+    payload = _closed.payload(
+        model,
+        system + " Return one JSON object matching this schema: " + json.dumps(schema),
+        user,
     )
+    payload["max_completion_tokens"] = 8192
+    return payload
 
 
-def short_api(ref):
-    import ast, re
-    from typing import Any
-
-    official()
-    base = ROOT / "drtulu2"
-    tree = ast.parse((base / "training/judging.py").read_bytes())
-    cls = next(
-        n
-        for n in tree.body
-        if isinstance(n, ast.ClassDef) and n.name == "BrowseCompJudgeRubric"
-    )
-    methods = [
-        n
-        for n in cls.body
-        if getattr(n, "name", None) in ("_parse_extraction", "_parse_verdict")
-    ]
-    for n in methods:
-        n.decorator_list = []
-    protocol = ast.parse((base / "training/protocol.py").read_bytes())
-    tree.body = methods + [
-        n
-        for n in protocol.body
-        if getattr(n, "name", None) == "format_reference_answer"
-    ]
-    api = dict(re=re, json=json, Any=Any)
-    exec(compile(tree, "judging.py", "exec"), api)
-    path = (
-        CONFIG / "finance/prompts/judge-prompts.json"
-        if ref.get("split") == "finance"
-        else base / "prompts/browsecomp-judge.json"
-    )
-    return read(path), api
-
-
-def short_payload(ref, answer, model, *, extracted=False):
-    prompts, api = short_api(ref)
-    if extracted:
-        text = prompts["BROWSECOMP_EXTRACTED_ANSWER_CORRECTNESS_JUDGE_PROMPT"].format(
-            question=ref["question"],
-            correct_answer=api["format_reference_answer"](ref["answer"]),
-            response=answer,
-        )
-    else:
-        text = prompts["BROWSECOMP_ANSWER_EXTRACTION_PROMPT"].format(
-            question=ref["question"], response=answer
-        )
-    return dict(
-        model=model,
-        temperature=0,
-        max_completion_tokens=8192,
-        messages=[dict(role="user", content=text)],
-    )
-
-
-def next_judgment(ref, content, model, stage):
-    _, api = short_api(ref)
-    if stage == 0:
-        answer = api["_parse_extraction"](content)
-        if not answer:
-            return dict(score=0, label="extraction_failed"), None
-        return None, short_payload(ref, answer, model, extracted=True)
-    value = int(api["_parse_verdict"](content))
-    return dict(score=value, label="correct" if value else "incorrect"), None
-
-
-def tool_verdict(ref, message, judgments):
+def verdict_with_reference(ref, content):
+    if "rubrics" not in ref:
+        return _closed.verdict(content)
     _, api = official()
     rubrics = api.normalize_rubrics(ref["rubrics"])
-    pending = [i for i in range(len(rubrics)) if i not in judgments]
-    valid, missing = api.parse_judgments(message, pending)
-    judgments.update(valid)
-    if missing:
-        return None, missing
+    message = dict(
+        tool_calls=[
+            dict(type="function", function=dict(name=api.TOOL_NAME, arguments=content))
+        ]
+    )
+    judgments, missing = api.parse_judgments(message, list(range(len(rubrics))))
+    if missing or len(json.loads(content)["judgments"]) != len(rubrics):
+        raise ValueError("incomplete rubric judgments")
     result = api.score_rubrics(rubrics, judgments)
     return dict(
         score=result["base_score"],
@@ -211,7 +149,7 @@ def tool_verdict(ref, message, judgments):
         else "fail",
         weights=[r["weight"] for r in rubrics],
         matched=[judgments[i]["label"] == "pass" for i in range(len(rubrics))],
-    ), []
+    )
 
 
 def valid_metric(key, result):
