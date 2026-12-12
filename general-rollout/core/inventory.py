@@ -30,7 +30,7 @@ def scan():
 class Inventory:
     def __init__(self, root, config, executor):
         self.root, self.config, self.executor = root, config, executor
-        self.enabled = strict(config) or config.get("monitor_inventory", False)
+        self.enabled = strict(config)
         self.future = None
         self.active = None
         self.failures = 0

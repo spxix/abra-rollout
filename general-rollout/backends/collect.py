@@ -65,17 +65,6 @@ def visible(msg):
     )
 
 
-def assistant_summary(m):
-    row = {k: m.get(k) for k in ("model", "thinkingLevel", "stopReason", "usage")}
-    if (
-        m.get("stopReason") == "error"
-        and m.get("content") == []
-        and re.search(r"\b(408|502|504)\b", m.get("errorMessage") or "")
-    ):
-        row["empty_transport"] = True
-    return row
-
-
 def wire_events(rows):
     # Pi retains the suffix starting at firstKeptEntryId and omits failed
     # assistant turns from the next provider request.
@@ -129,132 +118,6 @@ def waits(rows, end):
     return result
 
 
-def validate(trace):
-    sessions = trace["sessions"]
-    ids = {s["id"] for s in sessions}
-    roots = [s["id"] for s in sessions if not s["parent"]]
-    if len(ids) != len(sessions) or len(roots) != 1 or not trace["events"]:
-        raise ValueError("trajectory identity")
-    parents = {s["id"]: s["parent"] for s in sessions}
-    for s in sessions:
-        current = s["id"]
-        seen = set()
-        while current != roots[0]:
-            if current in seen or current not in parents:
-                raise ValueError("broken parent link")
-            seen.add(current)
-            current = parents[current]
-        if not s["contexts"] or not s["messages"] or len(s["sha256"]) != 64:
-            raise ValueError("missing session context")
-        contexts = {x["hash"] for x in s["contexts"]}
-        if not s["requests"] or any(
-            r["context"] not in contexts for r in s["requests"]
-        ):
-            raise ValueError("missing request context")
-        calls = {}
-        used = set()
-        for m in s["messages"]:
-            if m["role"] == "assistant":
-                for block in m["content"]:
-                    if block["type"] == "toolCall":
-                        key = block["id"]
-                        if key in used:
-                            raise ValueError("duplicate tool call")
-                        used.add(key)
-                        calls[key] = block["name"]
-            elif m["role"] == "toolResult":
-                if calls.pop(m["toolCallId"], None) != m["toolName"]:
-                    raise ValueError("unmatched tool result")
-        if calls:
-            # Pi may append an aborted tool result and an empty error turn
-            # after the harness stops a multi-call turn. Only a trailing suffix
-            # of that turn can lack results. Earlier holes remain fatal.
-            messages = s["messages"]
-            end = len(messages) - 1
-            last = messages[end]
-            if (
-                last["role"] == "assistant"
-                and not last.get("content")
-                and last.get("stopReason") in ("error", "aborted", "cancelled")
-            ):
-                end -= 1
-            while end >= 0 and messages[end]["role"] == "toolResult":
-                end -= 1
-            if (
-                not trace.get("interrupted")
-                or end < 0
-                or messages[end]["role"] != "assistant"
-            ):
-                raise ValueError("missing tool result")
-            terminal = [
-                x["id"]
-                for x in messages[end]["content"]
-                if isinstance(x, dict) and x.get("type") == "toolCall"
-            ]
-            if terminal[-len(calls) :] != list(calls):
-                raise ValueError("missing tool result")
-            s["unexecuted_at_stop"] = sorted(calls)
-
-
-def summarize(trace, attempt, receipt):
-    trace["interrupted"] = any(
-        receipt.get(k) for k in ("budget_exhausted", "step_limit_reached")
-    ) or receipt.get("stop_reason") in ("length", "max_tokens", "aborted", "cancelled")
-    (primary,) = [s for s in trace["sessions"] if not s["parent"]]
-    ref = dict(
-        path=str(attempt),
-        session=trace["session"],
-        task=trace["task"],
-        execution=trace["execution"],
-        sources={s["id"]: s["sha256"] for s in trace["sessions"]},
-        events=trace["events"],
-    )
-    try:
-        validate(trace)
-        for session in trace["sessions"]:
-            for ctx in session["contexts"]:
-                raw = {
-                    k: ctx[k] for k in ("instructions", "messages", "tools") if k in ctx
-                }
-                require(
-                    sha(
-                        json.dumps(
-                            raw, ensure_ascii=False, separators=(",", ":")
-                        ).encode()
-                    )
-                    == ctx["hash"]
-                )
-        ref["verified"] = True
-    except (ValueError, KeyError, TypeError):
-        ref["verified"] = False
-
-    def digest(x):
-        return sha(
-            json.dumps(
-                x, sort_keys=True, ensure_ascii=False, separators=(",", ":")
-            ).encode()
-        )
-
-    ref["contexts"] = [
-        dict(
-            at=x["at"],
-            sha256=digest(x["messages"]),
-            tools=sorted(t.get("function", t)["name"] for t in x.get("tools", [])),
-        )
-        for x in primary["contexts"]
-    ]
-    actions = [
-        dict(name=c["name"], arguments=c["arguments"])
-        for m in primary["messages"]
-        if m["role"] == "assistant"
-        for c in m.get("content", [])
-        if c.get("type") == "toolCall"
-    ]
-    ref["actions_sha256"] = digest(actions)
-    ref["compactions"] = len(primary["compactions"])
-    return ref
-
-
 def collect(c):
     signals = {}
     try:
@@ -295,7 +158,7 @@ def collect_attempt(c, signals):
     # Even a failed attempt without a receipt can carry a provider quota error.
     logs = []
     trace_error = None
-    for path in sorted((attempt / "state").glob("*.jsonl")):
+    for path in (attempt / "state").glob("*.jsonl"):
         if path.name in ("runner.jsonl", "events.jsonl"):
             continue
         try:
@@ -340,7 +203,7 @@ def collect_attempt(c, signals):
         )
         st = (output / name).stat()
         owners[name] = [st.st_uid, st.st_gid]
-        if name != rp.name and not c.get("skip_files"):
+        if name != rp.name:
             files[name] = base64.b64encode(read(output / name)).decode()
     result = dict(execution=eid, layout=layout, receipt=r, files=files, owners=owners)
     if trace_error:
@@ -463,7 +326,10 @@ def collect_attempt(c, signals):
                 if isinstance(p, dict) and p.get("type") == "image"
             ],
             answer=visible(assistants[-1]) if assistants else "",
-            assistants=[assistant_summary(m) for m in assistants],
+            assistants=[
+                {k: m.get(k) for k in ("model", "thinkingLevel", "stopReason", "usage")}
+                for m in assistants
+            ],
             calls=[
                 dict(id=part.get("id"), name=part.get("name"))
                 for m in assistants
@@ -488,7 +354,7 @@ def collect_attempt(c, signals):
             if x["event"].get("runId") == tid
         ]
         if c["spec"]["mode"] == "solve":
-            trace = dict(
+            result["trajectory"] = dict(
                 session=sid,
                 task=tid,
                 execution=eid,
@@ -499,12 +365,6 @@ def collect_attempt(c, signals):
                 },
                 waits_ms=result["waits_ms"],
             )
-            if c.get("index_only"):
-                require(events)
-                result["source"] = summarize(trace, attempt, r)
-                result["answer_sha256"] = sha(result["answer"].encode())
-            else:
-                result["trajectory"] = trace
         answers = [e["data"] for e in events if e["type"] == "answer"]
         result["ready_conflict"] = bool(
             answers
@@ -522,8 +382,6 @@ def collect_attempt(c, signals):
         result["tool_events"] = sum(e["type"].startswith("tool.") for e in events)
     except Exception as exc:
         result["trace_error"] = type(exc).__name__
-    if c.get("index_only") and not c.get("read_answer"):
-        result.pop("answer", None)
     return result
 
 
