@@ -50,6 +50,16 @@ PYTHONPATH="$PWD/$G" "$C" -B -m backends.mirror "$E/runtime" "$E/checks/round6/m
 
 [K3 计数](k3.py)在分析机从首轮上下文重建含工具和图片的整轨，并按来源散列校验。逐题记录只返回计数与运行身份。训练轨迹的六项判定由 [selection.py](selection.py) 生成。导出由框架执行并按原件复核，批次 `checks` 下的索引保存判定及对应的 Session、Task、Run。诊断数据不用于二次筛选。
 
+## 批次汇总
+
+所有批次验收后，使用 [report.py](report.py) 按题单顺序汇总判分、入选、同题对照、并发及平台用量。在工作区根目录沿用上述环境执行。去除 `final` 可在运行中查看进度。
+
+```bash
+"$P" -B "$E/report.py" "$E/round6.json" final
+```
+
+[第六轮报告](../../abra-tasks/task-13-omni/report.md)链接两组逐题记录和入选索引，归档原件留在 AgenticFS。最终摘要与逐题核对保存在 [checks/round6](checks/round6/)。
+
 ## 历史复现
 
 [历史对账](checks/round6/comparison.json)分别记录第五轮历史名单和现行规则重选的差集。[sources.json](sources.json) 将历轮清单映射到本地 Git 分支 `codex/task13-history` 的具体提交，原有实验脚本可在编排仓库提交 `da888eca1041b93f2ea3c19d03563d615ac83e8a` 查阅。核验历史清单用 `general-rollout/rollout summary`。旧脚本涉及旧路径和旧规则，不作为新批次的依赖。
