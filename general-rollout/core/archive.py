@@ -195,19 +195,6 @@ def capture(root, rec, item, q=None):
                 )
             },
             waits_ms=a.get("waits_ms"),
-            truncated=any(
-                v in ("length", "max_tokens")
-                for v in [
-                    r.get("stop_reason"),
-                    *a.get("stops", []),
-                    *(m.get("stopReason") for m in a.get("assistants", [])),
-                    *(
-                        v.get("finish_reason")
-                        for k, v in a.get("wire", [])
-                        if k == "abra.response"
-                    ),
-                ]
-            ),
         ),
         stop=r["stop_reason"],
     )
@@ -359,7 +346,6 @@ def read_source(root, s, proof, archived):
         and all(ref[k] == identity[k] for k in ("session", "task", "execution"))
     )
     rec = read(root / "runs" / identity["run"] / "receipt.json")
-    abra.require(rec["run_id"] == identity["run"] and rec["kind"] == "answer")
     (meta,) = [v for v in rec["inputs"].values() if v["sample"] == vars(s)]
     spec = read(inputs(root, s, "answer", meta["backend"]) / "task_spec.json")
     request = dict(
@@ -371,7 +357,6 @@ def read_source(root, s, proof, archived):
         files=meta["files"],
         index_only=True,
         read_answer=True,
-        skip_files=True,
     )
     current = _archives.call(request, fetch)
     abra.require(

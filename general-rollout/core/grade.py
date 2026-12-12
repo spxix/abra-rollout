@@ -31,8 +31,6 @@ def stop(a):
     finishes = [v.get("finish_reason") for k, v in a["wire"] if k == "abra.response"]
     complete = ("stop", "end_turn", "length", "max_tokens")
     r = a["receipt"]
-    if a["answer"].strip():
-        require(not a.get("ready_conflict"))
     if finishes and finishes[-1] == "content_filter":
         require(not a["answer"].strip() and r["stop_reason"] == "error")
         return "content_filter"
@@ -50,6 +48,8 @@ def stop(a):
             and a["assistants"]
             and a["assistants"][-1]["stopReason"] in complete
         )
+        if a["answer"].strip():
+            require(not a.get("ready_conflict"))
     elif r["stop_reason"] not in (
         *complete,
         "error",

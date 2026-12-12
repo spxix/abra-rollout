@@ -152,7 +152,7 @@ def collect(root, samples, metrics, trace=None):
                 for k, v in a.get("wire", [])
                 if k == "abra.response"
             )
-            if a.get("truncated") or {"length", "max_tokens"}.intersection(stops):
+            if {"length", "max_tokens"}.intersection(stops):
                 row["flags"]["length"] = True
         rows.append(row)
         flags = row["flags"]

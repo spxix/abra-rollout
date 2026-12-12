@@ -65,17 +65,6 @@ def visible(msg):
     )
 
 
-def assistant_summary(m):
-    row = {k: m.get(k) for k in ("model", "thinkingLevel", "stopReason", "usage")}
-    if (
-        m.get("stopReason") == "error"
-        and m.get("content") == []
-        and re.search(r"\b(408|502|504)\b", m.get("errorMessage") or "")
-    ):
-        row["empty_transport"] = True
-    return row
-
-
 def wire_events(rows):
     # Pi retains the suffix starting at firstKeptEntryId and omits failed
     # assistant turns from the next provider request.
@@ -211,19 +200,6 @@ def summarize(trace, attempt, receipt):
     )
     try:
         validate(trace)
-        for session in trace["sessions"]:
-            for ctx in session["contexts"]:
-                raw = {
-                    k: ctx[k] for k in ("instructions", "messages", "tools") if k in ctx
-                }
-                require(
-                    sha(
-                        json.dumps(
-                            raw, ensure_ascii=False, separators=(",", ":")
-                        ).encode()
-                    )
-                    == ctx["hash"]
-                )
         ref["verified"] = True
     except (ValueError, KeyError, TypeError):
         ref["verified"] = False
@@ -340,7 +316,7 @@ def collect_attempt(c, signals):
         )
         st = (output / name).stat()
         owners[name] = [st.st_uid, st.st_gid]
-        if name != rp.name and not c.get("skip_files"):
+        if name != rp.name:
             files[name] = base64.b64encode(read(output / name)).decode()
     result = dict(execution=eid, layout=layout, receipt=r, files=files, owners=owners)
     if trace_error:
@@ -463,7 +439,10 @@ def collect_attempt(c, signals):
                 if isinstance(p, dict) and p.get("type") == "image"
             ],
             answer=visible(assistants[-1]) if assistants else "",
-            assistants=[assistant_summary(m) for m in assistants],
+            assistants=[
+                {k: m.get(k) for k in ("model", "thinkingLevel", "stopReason", "usage")}
+                for m in assistants
+            ],
             calls=[
                 dict(id=part.get("id"), name=part.get("name"))
                 for m in assistants
