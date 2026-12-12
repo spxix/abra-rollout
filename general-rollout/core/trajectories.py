@@ -147,6 +147,11 @@ def index_row(entry):
             "loose",
             "instruction_strict",
             "instruction_loose",
+            "follow_instruction_list",
+            "passed",
+            "total",
+            "results",
+            "parsed_counts",
         )
     }
     identity = entry["identity"]

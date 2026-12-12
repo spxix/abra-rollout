@@ -61,10 +61,10 @@ def preflight(config):
     return {k: dict.fromkeys(profile["agentConfig"][k]) for k in ("env", "secretEnv")}
 
 
-def provider(c):
-    return model_config(c["service"], c["model"], profile=c.get("model_profile"))[
-        "providers"
-    ][c["service"]]
+def provider(c, *, sandbox=False):
+    return model_config(
+        c["service"], c["model"], profile=c.get("model_profile"), sandbox=sandbox
+    )["providers"][c["service"]]
 
 
 def agentic(spec):
@@ -75,7 +75,7 @@ def agentic(spec):
 
 def entry(c, schedule, dataset, *, tools=False):
     (model,) = provider(c)["models"]
-    window, cap = (400000, 131072)
+    window, cap = (320000, 65536) if tools else (400000, 131072)
     level = schedule.get("thinking_by_dataset", {}).get(
         dataset, c.get("thinking_level", "max")
     )
@@ -173,7 +173,7 @@ def payload(c, schedule, clear, dataset, backend, inputs, verify=False):
             )
         }
         if verify
-        else {c["service"]: dict(provider(c), models=[model])}
+        else {c["service"]: dict(provider(c, sandbox=True), models=[model])}
     )
     env = dict(
         ABRA_HARNESS_MODE="general",
@@ -220,6 +220,11 @@ def reserve(root, c, kind, inputs, data):
         payload_sha256=sha(data),
         **{k: c[k] for k in ("owner", "tenant", "commit", "image", "revision")},
     )
+    if kind == "answer":
+        models = json.loads(json.loads(data)["env"]["ABRA_MODELS_JSON"])
+        url = models["providers"][c["service"]]["baseUrl"]
+        receipt["endpoint_sha256"] = sha(url.rstrip("/").encode())
+        freeze(root / "answer-endpoint.sha256", receipt["endpoint_sha256"])
     freeze(root / "runs" / rid / "receipt.json", receipt)
     return receipt
 
