@@ -150,6 +150,12 @@ def batches(cfg, model, final):
                 if (folder / "score.json").exists()
                 else {}
             )
+            separate = folder / "adjudication.json"
+            if separate.exists():
+                require(not score and read(separate)["sample"] == vars(s))
+                if item:
+                    require(item["adjudication_sha256"] == sha(separate.read_bytes()))
+                score = read(separate)["result"]
             identities = recs[s]
             answers = [a for a in identities if a["kind"] == "answer"]
             attempt_data = dict(

@@ -212,6 +212,13 @@ def check(root, pilot=False):
             need(trace.get("transport", 0) > 0)
         ident = proof["identity"]
         score = read(path / "score.json")["result"] if s in scored else {}
+        separate = path / "adjudication.json"
+        if separate.exists():
+            from workplace import workplace_replay
+
+            need(s not in scored)
+            score = workplace_replay(root, s, rows[s])
+
         result = dict(
             item=units[s.dataset, s.case],
             sample_sha256=sha(encoded(vars(s))),
@@ -221,7 +228,7 @@ def check(root, pilot=False):
             attempts=[dict(run=ident["run"], trace=trace, archive_verified=True)],
             score=score.get("score"),
             incomplete=score.get("incomplete"),
-            replay_verified=s in scored,
+            replay_verified=bool(score),
             k3=counts,
             k3_consistent=(
                 counts.get("assistant_turns") == trace.get("turns")
@@ -233,6 +240,8 @@ def check(root, pilot=False):
             archive_sha256=proof["archive_sha256"],
             original=proof["source"]["path"],
         )
+        if separate.exists():
+            result["adjudication_sha256"] = sha(separate.read_bytes())
         if result["item"] in TRAIN:
             result.update(selection(result))
         summaries.append(result)
@@ -279,7 +288,8 @@ def finish(root, pilot=False):
         need(out.returncode == 0)
     info = json.loads(out.stdout)
     count = trajectories.verify_index(root, rows, info)
-    need(count == sum(r["score"] is not None for r in results))
+    independent = sum("adjudication_sha256" in r for r in results)
+    need(count + independent == sum(r["score"] is not None for r in results))
     raw = b"".join(trajectories.line(r) for r in results)
     from core.files import write
 
@@ -291,7 +301,8 @@ def finish(root, pilot=False):
         manifest_sha256=read(root / "selection.json")["manifest_sha256"],
         export=info,
         index=index.name,
-        verified=count,
+        verified=count + independent,
+        **({"independent": independent} if independent else {}),
         selected=sum(bool(r.get("selected")) for r in results),
     )
     freeze(root / "checks" / ("accepted.json" if pilot else "assessment.json"), record)
