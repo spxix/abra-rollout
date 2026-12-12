@@ -19,35 +19,39 @@ def original(root, s, proof, kind):
     require(sha(raw) == proof["archive_sha256"])
     files = {k: (dest / "files" / k).read_bytes() for k in proof["files"]}
     require(all(sha(v) == proof["files"][k] for k, v in files.items()))
-    return json.loads(raw), files
+    archived = json.loads(raw)
+    if "source" in proof:
+        from .archive import read_source
+
+        archived["answer"] = read_source(root, s, proof, archived)
+    return archived, files
 
 
 def stop(a):
-    reasons = {
-        a["receipt"]["stop_reason"],
-        *a["stops"],
-        *(m["stopReason"] for m in a["assistants"]),
-    }
     finishes = [v.get("finish_reason") for k, v in a["wire"] if k == "abra.response"]
-    if reasons & {"length", "max_tokens"} or "length" in finishes:
-        return "length"
+    complete = ("stop", "end_turn", "length", "max_tokens")
     r = a["receipt"]
+    if a["answer"].strip():
+        require(not a.get("ready_conflict"))
     if finishes and finishes[-1] == "content_filter":
-        require(not a["answer"].strip() and "error" in reasons)
+        require(not a["answer"].strip() and r["stop_reason"] == "error")
         return "content_filter"
     stationary = r.get("required_artifact") and (
         r.get("export_ok") or r.get("recovery")
     )
+    stationary = stationary or bool(r.get("post_verify_sha256") or r.get("exports"))
+    if r.get("step_limit_reached") and r["stop_reason"] in ("toolUse", "tool_use"):
+        require(r["steps"] == r["max_steps"] and r["steps"] > 0)
+        require(not a.get("ready_conflict"))
+        return "step_limit" if not stationary and not a["answer"].strip() else None
     if not stationary and not r.get("budget_exhausted"):
         require(
-            r["stop_reason"] in ("stop", "end_turn")
-            and a["assistants"][-1]["stopReason"] == "stop"
+            r["stop_reason"] in complete
+            and a["assistants"]
+            and a["assistants"][-1]["stopReason"] in complete
         )
-        if a["answer"].strip():
-            require(not a.get("ready_conflict"))
     elif r["stop_reason"] not in (
-        "stop",
-        "end_turn",
+        *complete,
         "error",
         "aborted",
         "toolUse",
@@ -118,13 +122,15 @@ def verification(root, s, meta, mod, ref, a, files):
     return mod.verified(raw, files, issues)
 
 
-def grade(root, s, meta):
+def evaluate(root, s, meta, *, verify, replay_judge=None):
     proof = read(root / s.path / "answer.json")["artifacts"]
     a, files = original(root, s, proof, "answer")
     raw = (material(root, s) / "reference.json").read_bytes()
     require(sha(raw) == meta["reference"])
     ref = json.loads(raw)
     mod, lock, _ = adapter(s.dataset)
+    if s.dataset == "dr_tulu2" and not mod.enabled(ref.get("split")):
+        raise ValueError("inactive DR subset")
     reason = stop(a)
     if not reason and hasattr(mod, "clean_answer"):
         a = dict(a, answer=mod.clean_answer(a["answer"]))
@@ -135,7 +141,7 @@ def grade(root, s, meta):
             label=reason
         )
     elif hasattr(mod, "verification"):
-        result = verification(root, s, meta, mod, ref, a, files)
+        result = verify(root, s, meta, mod, ref, a, files)
     elif getattr(mod, "interpreter", None):
         proc = subprocess.run(
             [PRIVATE / mod.interpreter, "-B", "-m", "core.grade"],
@@ -159,6 +165,8 @@ def grade(root, s, meta):
         result = dict(score=0, label="empty")
     elif hasattr(mod, "score_answer"):
         result = mod.score_answer(SOURCES, lock, ref, a["answer"])
+    elif replay_judge is not None:
+        result = replay_judge(root, s, ref, a["answer"])
     else:
         from benchmarks._llm_judge import judge
 
@@ -174,6 +182,11 @@ def grade(root, s, meta):
             q.paused,
             lambda: q.stop(proof["identity"]["run"], "judge"),
         )
+    return result
+
+
+def grade(root, s, meta):
+    result = evaluate(root, s, meta, verify=verification)
     if result is not None:
         # Publisher validation messages can echo a private schema or model output.
         if result.get("error_message"):

@@ -39,7 +39,11 @@ def prepare(src, lock, wanted=None):
                 if (z.getinfo(base + n).external_attr >> 16) & 0o111
             ]
             spec["post_verify"]["command"] = " && ".join(
-                modes + ["bash /tests/test.sh >/logs/verifier/test.log 2>&1"]
+                modes
+                + [
+                    "rm -f /logs/verifier/reward.txt",
+                    "bash /tests/test.sh >/logs/verifier/test.log 2>&1",
+                ]
             )
             yield row["id"], (files, spec, ref)
 
@@ -49,13 +53,13 @@ def grade(ref, a, files, *, src, lock):
     if reward not in (b"0", b"1"):
         raise ValueError("invalid TMax reward")
     log = files.get("test.log", b"")
-    # The selected publisher scripts use pytest. An import or collection failure
-    # can also write 0. Preserve the original log for manual adjudication.
-    summaries = re.findall(rb"(?m)^=+ (.+?) in [0-9.]+s(?: .*?)? =+\s*$", log)
-    if not summaries or not re.search(
-        rb"\b[1-9]\d* " + (b"passed" if reward == b"1" else b"failed") + rb"\b",
-        summaries[-1],
+    receipt = a["receipt"]
+    if receipt.get("command_exit") != 0 or receipt.get("verifier_issues"):
+        raise ValueError("incomplete TMax verification")
+    if re.search(
+        rb"(?im)^(?:E\s+)?(?:ImportError|ModuleNotFoundError|ERROR collecting)\b|: command not found$",
+        log,
     ):
-        raise ValueError("verify TMax test execution")
+        raise ValueError("verify TMax environment")
     value = int(reward)
     return dict(score=value, label="pass" if value else "fail")
