@@ -1,8 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-set +x
-umask 077
-export ABRA_EVAL_CALLER="$PWD"
-cd -- "$(dirname -- "$0")"
-export PYTHONDONTWRITEBYTECODE=1
-exec "${ABRA_EVAL_PYTHON:-/root/.cache/abra-coding-eval/venv/bin/python}" workflow.py "$@"
