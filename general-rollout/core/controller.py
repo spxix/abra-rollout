@@ -10,7 +10,6 @@ from benchmarks import adapter
 from . import ledger, units
 from .archive import capture, validate, material, stop_session, inputs as input_folder
 from .dispatch import TERMINAL, capacities, dispatch
-from .errors import InconclusiveVerifier
 from .inventory import Inventory, strict, isolation_mode
 from .progress import Progress, Merge
 from .files import encoded, freeze, read, sha, write
@@ -217,12 +216,6 @@ def run(root, pilot=None, limit=None):
     schedule = read(root / "schedule.json")
     order = schedule["order"]
     grouped = units.partition(schedule) if "units" in schedule else None
-    validated = set(schedule.get("validated_units", {}))
-    if validated:
-        abra.require(grouped and validated <= grouped.keys())
-        for name, proof in schedule["validated_units"].items():
-            path = (root / proof["path"]).resolve()
-            abra.require(path.is_relative_to(root.parent) and sha(path.read_bytes()) == proof["sha256"])
     if grouped:
         abra.require(
             not pilot
@@ -293,7 +286,6 @@ def run(root, pilot=None, limit=None):
             progress.isolate(s, problem)
             if (
                 not grouped
-                and not problem.get("verifier_failure")
                 and not progress.count[s.dataset]
                 and progress.attempts[s.dataset] >= 3
             ):
@@ -344,8 +336,6 @@ def run(root, pilot=None, limit=None):
                         attempts=failures[key],
                         key=list(key),
                     )
-                    if key[0] == "grade" and isinstance(exc, InconclusiveVerifier):
-                        problem["verifier_failure"] = exc.tag
                     freeze(root / "incidents" / (uuid.uuid4().hex + ".json"), problem)
                     if isinstance(exc, QuotaPaused):
                         continue
@@ -400,7 +390,6 @@ def run(root, pilot=None, limit=None):
             reserved_runs = set()
             by_dataset = collections.Counter()
             states = collections.Counter()
-            states_by_lane = collections.defaultdict(collections.Counter)
             sessions = {}
             unknown = []
             unobserved = 0
@@ -490,7 +479,6 @@ def run(root, pilot=None, limit=None):
                         continue
                     state = item.get("state", "unknown")
                     states[state] += 1
-                    states_by_lane[kind][state] += 1
                     if state == "unknown":
                         unobserved += 1
                     done = state in (
@@ -682,7 +670,7 @@ def run(root, pilot=None, limit=None):
                 groups.append((b, ready, ok, count > isolated and not ok, count))
             unit_status = {}
             if grouped:
-                groups, unit_status = units.candidates(root, grouped, progress, blocked, validated)
+                groups, unit_status = units.candidates(root, grouped, progress, blocked)
             effective = limits
             if shared:
                 effective = (
@@ -793,7 +781,7 @@ def run(root, pilot=None, limit=None):
                 }
             if grouped:
                 groups, unit_status = units.candidates(
-                    root, grouped, progress, blocked | held, validated
+                    root, grouped, progress, blocked | held
                 )
             free = max(
                 0,
@@ -847,11 +835,8 @@ def run(root, pilot=None, limit=None):
                 tool_reserved=tool_busy,
                 tool_limit=tool_limit,
                 service_limit=service_cap,
-                applied_capacity={k: config.get(k) for k in units.CAPACITY} if grouped else None,
                 judge_reserved=judge_jobs,
                 judge_backlog=len(queues["judge"]),
-                verify_backlog=len(queues["verify"]),
-                states_by_lane=dict(states_by_lane),
                 archive_backlog=len(archive_wait),
                 oldest_unarchived_prepared=min(
                     filter(None, archive_wait), default=None
