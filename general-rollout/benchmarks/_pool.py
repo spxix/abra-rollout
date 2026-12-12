@@ -1,6 +1,6 @@
 import base64, json
-from core.files import sha
-from ._closed import TASK, selected_pool, image
+from core.files import read, sha
+from ._closed import BASE, TASK, digest, image
 from .material import local
 
 
@@ -21,23 +21,28 @@ def original_image(row):
         i -= size
     else:
         raise ValueError("missing image")
-    column = row.get("image_column", "images")
-    for batch in table.iter_batches(row_groups=[group], batch_size=8, columns=[column]):
+    for batch in table.iter_batches(
+        row_groups=[group], batch_size=8, columns=["images"]
+    ):
         if i < len(batch):
-            pictures = batch.column(0)[i].as_py()
-            if column == "images":
-                (pictures,) = pictures
-            raw = pictures if isinstance(pictures, bytes) else pictures["bytes"]
-            if sha(raw) != row["image_sha256"]:
+            (pictures,) = batch.column(0)[i].as_py()
+            if sha(pictures["bytes"]) != row["image_sha256"]:
                 raise ValueError("original image digest mismatch")
-            return image(raw)
+            return image(pictures["bytes"])
         i -= len(batch)
     raise ValueError("missing image")
 
 
 def prepare_pool(src, lock, wanted=None):
     name = lock["pool"]
-    path = selected_pool(name, lock)
+    audit = read(BASE / "abra-experiments/task-13-omni/data/audit.json")[name]
+    path = TASK / "pools" / (name + ".jsonl")
+    if (
+        audit.get("document_rescan_hits") != 0
+        or audit["status"] != "accepted"
+        or digest(path) != audit["sha256"]
+    ):
+        raise ValueError("training pool has not passed the full audit")
     with path.open() as f:
         for line in f:
             row = json.loads(line)
@@ -46,8 +51,6 @@ def prepare_pool(src, lock, wanted=None):
                 continue
             prompt = row["prompt"]
             ref = dict(row["reference"])
-            if name == "nemotron_if":
-                ref["prompt"] = prompt
             pic = None
             if name in ("finevision", "science_open"):
                 ref["question"] = prompt
