@@ -30,7 +30,10 @@ def selected_pool(name, lock):
         expected = lock.get("accepted_sha256")
         if not expected:
             raise ValueError("aligned pool has not been frozen")
-        path = TASK / "pools/alignment" / f"{name}-accepted-{expected}.jsonl"
+        version = lock.get("pool_version", "alignment")
+        if version not in ("alignment", "round3"):
+            raise ValueError("unknown pool")
+        path = TASK / "pools" / version / f"{name}-accepted-{expected}.jsonl"
         if digest(path) != expected:
             raise ValueError("aligned pool digest mismatch")
         return path
@@ -111,9 +114,6 @@ def verdict(content):
 def payload(model, system, user):
     return dict(
         model=model,
-        reasoning_effort="medium",
-        temperature=0,
-        max_completion_tokens=4096,
         response_format={"type": "json_object"},
         messages=[dict(role="system", content=system), dict(role="user", content=user)],
     )
