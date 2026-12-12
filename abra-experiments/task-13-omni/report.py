@@ -165,6 +165,7 @@ def batches(cfg, model, final):
                 inputs=sha(encoded(meta)),
                 score=score.get("score"),
                 raw=score.get("raw_score"),
+                content_filter=score.get("label") == "content_filter",
                 incomplete=score.get("incomplete"),
                 **charges(archive.material(root, s) / s.path.name / "judge"),
             )
@@ -265,7 +266,11 @@ def counts(rows):
             any("archive" in a for a in r.get("runs", []) if a["kind"] == "answer")
             for r in rows
         ),
-        completed=sum("identity" in r and not r["incomplete"] for r in rows),
+        completed=sum(
+            r.get("termination") in ("stop", "end_turn") and not r["incomplete"]
+            for r in rows
+        ),
+        content_filter=sum(bool(r.get("content_filter")) for r in rows),
         valid=len(scores),
         pending=sum(bool(r.get("assigned")) and r.get("score") is None for r in rows),
         undispatched=sum(not r.get("assigned") for r in rows),
