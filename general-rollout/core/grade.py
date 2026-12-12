@@ -31,6 +31,8 @@ def stop(a):
     finishes = [v.get("finish_reason") for k, v in a["wire"] if k == "abra.response"]
     complete = ("stop", "end_turn", "length", "max_tokens")
     r = a["receipt"]
+    if a["answer"].strip():
+        require(not a.get("ready_conflict"))
     if finishes and finishes[-1] == "content_filter":
         require(not a["answer"].strip() and r["stop_reason"] == "error")
         return "content_filter"
@@ -48,8 +50,6 @@ def stop(a):
             and a["assistants"]
             and a["assistants"][-1]["stopReason"] in complete
         )
-        if a["answer"].strip():
-            require(not a.get("ready_conflict"))
     elif r["stop_reason"] not in (
         *complete,
         "error",
@@ -122,13 +122,15 @@ def verification(root, s, meta, mod, ref, a, files):
     return mod.verified(raw, files, issues)
 
 
-def grade(root, s, meta):
+def evaluate(root, s, meta, *, verify, replay_judge=None):
     proof = read(root / s.path / "answer.json")["artifacts"]
     a, files = original(root, s, proof, "answer")
     raw = (material(root, s) / "reference.json").read_bytes()
     require(sha(raw) == meta["reference"])
     ref = json.loads(raw)
     mod, lock, _ = adapter(s.dataset)
+    if s.dataset == "dr_tulu2" and not mod.enabled(ref.get("split")):
+        raise ValueError("inactive DR subset")
     reason = stop(a)
     if not reason and hasattr(mod, "clean_answer"):
         a = dict(a, answer=mod.clean_answer(a["answer"]))
@@ -139,7 +141,7 @@ def grade(root, s, meta):
             label=reason
         )
     elif hasattr(mod, "verification"):
-        result = verification(root, s, meta, mod, ref, a, files)
+        result = verify(root, s, meta, mod, ref, a, files)
     elif getattr(mod, "interpreter", None):
         proc = subprocess.run(
             [PRIVATE / mod.interpreter, "-B", "-m", "core.grade"],
@@ -163,6 +165,8 @@ def grade(root, s, meta):
         result = dict(score=0, label="empty")
     elif hasattr(mod, "score_answer"):
         result = mod.score_answer(SOURCES, lock, ref, a["answer"])
+    elif replay_judge is not None:
+        result = replay_judge(root, s, ref, a["answer"])
     else:
         from benchmarks._llm_judge import judge
 
@@ -178,6 +182,11 @@ def grade(root, s, meta):
             q.paused,
             lambda: q.stop(proof["identity"]["run"], "judge"),
         )
+    return result
+
+
+def grade(root, s, meta):
+    result = evaluate(root, s, meta, verify=verification)
     if result is not None:
         # Publisher validation messages can echo a private schema or model output.
         if result.get("error_message"):
