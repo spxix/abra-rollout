@@ -63,13 +63,19 @@ def receipts(root):
     return result
 
 
+def run_backend(kind, row):
+    # FC verification is handled directly, outside the Abra Run ledger.
+    abra.require(kind in ("answer", "verify"))
+    return "dind" if kind == "verify" else row["backend"]
+
+
 def owners(root, records, rows):
     used = {}
     for rid, r in records.items():
         for cid, m in r["inputs"].items():
             s = ledger.Sample(**m["sample"])
             k = (r["kind"], s)
-            abra.require(s in rows and m["backend"] == rows[s]["backend"])
+            abra.require(s in rows and m["backend"] == run_backend(r["kind"], rows[s]))
             if (root / "runs" / rid / (cid + ".released.json")).exists():
                 continue
             abra.require(k not in used)
@@ -90,10 +96,10 @@ def request(root, rows, group, kind, c, schedule, clear):
     inputs = {}
     metadata = {}
     name = group[0].dataset
-    backend = rows[group[0]]["backend"]
+    backend = run_backend(kind, rows[group[0]])
     for s in group:
         require = abra.require
-        require(s.dataset == name and rows[s]["backend"] == backend)
+        require(s.dataset == name and run_backend(kind, rows[s]) == backend)
         dest = input_folder(root, s, kind, backend)
         if kind == "answer":
             hashes = dict(rows[s]["files"])
