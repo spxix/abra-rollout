@@ -134,12 +134,18 @@ def retire(root, metrics):
         require(active["answer", s] == answer["identity"]["run"])
         from .grade import original
 
-        original(root, s, answer["artifacts"], "answer")
+        def settled(proof, kind):
+            archive, _ = original(root, s, proof, kind)
+            receipt = archive["receipt"]
+            if receipt.get("execution_env") == "dind":
+                require(receipt.get("kill_ok") is True)
+
+        settled(answer["artifacts"], "answer")
         verified = root / s.path / "verification.json"
         if ("verify", s) in active:
             proof = read(verified)
             require(proof["identity"]["run"] == active["verify", s])
-            original(root, s, proof, "verify")
+            settled(proof, "verify")
         elif verified.exists():
             from .archive import packet
 

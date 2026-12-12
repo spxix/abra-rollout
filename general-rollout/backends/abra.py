@@ -61,16 +61,21 @@ def preflight(config):
     return {k: dict.fromkeys(profile["agentConfig"][k]) for k in ("env", "secretEnv")}
 
 
-def provider(c):
-    return model_config(c["service"], c["model"], profile=c.get("model_profile"))[
-        "providers"
-    ][c["service"]]
+def provider(c, *, sandbox=False):
+    return model_config(
+        c["service"], c["model"], profile=c.get("model_profile"), sandbox=sandbox
+    )["providers"][c["service"]]
 
 
-def entry(c, schedule, dataset):
+def agentic(spec):
+    return bool(
+        spec.get("tools", True) or spec.get("guest") or spec.get("enable_subagent")
+    )
+
+
+def entry(c, schedule, dataset, *, tools=False):
     (model,) = provider(c)["models"]
-    cap = schedule.get("max_tokens_by_benchmark", {}).get(dataset, model["maxTokens"])
-    require(type(cap) is int and 0 < cap <= model["maxTokens"])
+    window, cap = (320000, 65536) if tools else (400000, 131072)
     level = schedule.get("thinking_by_dataset", {}).get(
         dataset, c.get("thinking_level", "max")
     )
@@ -80,7 +85,12 @@ def entry(c, schedule, dataset):
         and level in mapping
         and mapping[level]
     )
-    model = dict(model, maxTokens=cap, thinkingLevelMap={level: mapping[level]})
+    model = dict(
+        model,
+        contextWindow=window,
+        maxTokens=cap,
+        thinkingLevelMap={level: mapping[level]},
+    )
     if c.get("thinking_format"):
         model["compat"] = {
             **model.get("compat", {}),
@@ -125,6 +135,8 @@ def payload(c, schedule, clear, dataset, backend, inputs, verify=False):
     )
     require(inputs and (not verify or backend == "dind"))
     cases = []
+    modes = set()
+    durations = []
     for cid, (folder, hashes) in inputs.items():
         files = []
         for name, digest in hashes.items():
@@ -141,10 +153,16 @@ def payload(c, schedule, clear, dataset, backend, inputs, verify=False):
             spec["execution_env"] == backend
             and spec["mode"] == ("verify" if verify else "solve")
         )
+        modes.add(agentic(spec))
+        durations.append(
+            spec.get("timeout_sec", 10800)
+            + spec.get("post_verify", {}).get("timeout_sec", 0)
+        )
         cases.append(
             dict(id=cid, query="Use the attached instruction.md.", files=files)
         )
-    model = entry(c, schedule, dataset)
+    (tools,) = modes
+    model = entry(c, schedule, dataset, tools=tools)
     route = (
         {
             "offline": dict(
@@ -155,7 +173,7 @@ def payload(c, schedule, clear, dataset, backend, inputs, verify=False):
             )
         }
         if verify
-        else {c["service"]: dict(provider(c), models=[model])}
+        else {c["service"]: dict(provider(c, sandbox=True), models=[model])}
     )
     env = dict(
         ABRA_HARNESS_MODE="general",
@@ -171,32 +189,18 @@ def payload(c, schedule, clear, dataset, backend, inputs, verify=False):
         config.update(dind=True, resources=resources(c, dataset))
     else:
         require(backend == "local")
-    timeout = (
-        max(
-            2400,
-            max(
-                read(folder / "task_spec.json")["timeout_sec"]
-                for folder, _ in inputs.values()
-            )
-            + 1200,
-        )
-        if verify
-        else max(
-            read(folder / "task_spec.json").get("timeout_sec", 10800)
-            for folder, _ in inputs.values()
-        )
-        + 1200
-    )
+    timeout = max(2400 if verify else 0, max(durations) + 1200)
     return encoded(
         dict(
             mode="rollout",
+            repo="abranext",
             sandbox="v2",
             commit=c["commit"],
             buildFlags={"disable-dag-filter": True},
             concurrency=len(cases),
             samplesPerCase=1,
             episodeTimeoutS=timeout,
-            deadlineS=27600 if backend == "local" else timeout + 3600,
+            deadlineS=max(27600 if backend == "local" else 0, timeout + 3600),
             cases=cases,
             config=config,
             env=env,
@@ -216,6 +220,11 @@ def reserve(root, c, kind, inputs, data):
         payload_sha256=sha(data),
         **{k: c[k] for k in ("owner", "tenant", "commit", "image", "revision")},
     )
+    if kind == "answer":
+        models = json.loads(json.loads(data)["env"]["ABRA_MODELS_JSON"])
+        url = models["providers"][c["service"]]["baseUrl"]
+        receipt["endpoint_sha256"] = sha(url.rstrip("/").encode())
+        freeze(root / "answer-endpoint.sha256", receipt["endpoint_sha256"])
     freeze(root / "runs" / rid / "receipt.json", receipt)
     return receipt
 
@@ -247,9 +256,17 @@ def send(root, receipt, data, quota):
     if receipt["kind"] == "answer" and exhausted(p.stderr.decode(errors="replace")):
         quota.stop(rid, "answer")
     accepted = p.returncode == 0 and p.stdout.strip() == rid.encode()
+    diagnostic = {}
+    if not accepted:
+        match = re.search(rb"POST api/lab/runs: ([45]\d\d) ([a-z_]{2,48})\b", p.stderr)
+        trace = re.search(rb"\btrace ([a-f0-9-]{16,40})\b", p.stderr)
+        if match:
+            diagnostic.update(http=int(match[1]), code=match[2].decode())
+        if trace:
+            diagnostic["trace"] = trace[1].decode()
     freeze(
         folder / ("submit-" + uuid.uuid4().hex + ".json"),
-        dict(at=now(), accepted=accepted, exit=p.returncode),
+        dict(at=now(), accepted=accepted, exit=p.returncode, **diagnostic),
     )
     return accepted
 
