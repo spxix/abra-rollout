@@ -55,7 +55,7 @@ def run(root, kind, metadata, data):
 def default():
     root = out / "default"
     clear = abra.preflight(c)
-    provider = abra.provider(c)
+    provider = abra.provider(c, sandbox=True)
     body = dict(
         mode="rollout",
         sandbox="v2",

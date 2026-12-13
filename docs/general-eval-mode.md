@@ -150,7 +150,9 @@
 3. **清空默认模板环境变量**：先通过 `abra profile --json` 读取默认模板中预置的 `agentConfig.env`（29 项）与 `agentConfig.secretEnv`（24 项），在提交体的 `config.agentConfig` 中将全部键显式置为 `null`，避免默认生物服务地址或公用密钥串入。
 4. **注入模型配置（`ABRA_MODELS_JSON`）**：
    - 模型服务端点与密钥按服务文件维护在 `.private/llm/<service>.env`（权限 `0600`，最小包含 `url` 与 `token`），加载后在内存合成单 provider 单 model 的 `ABRA_MODELS_JSON`，通过 `/dev/shm` 匿名文件描述符交给 `abra submit`，不落盘明文密钥。
-   - 公开回执只保留脱敏后的 `service_id`、`base_url`、`model_id` 与配置哈希。当前 `deepseek-v4.1-flash-1017` 优先使用高容量专享服务 `ds41_metagross_tmp_router`（设计容量 670 并发），`eval-pre` 单批闭卷实测并发 128 运行平稳。
+   - `general-rollout` 和 DeepSeek 示例启动器支持按服务选填 `sandbox_url`。沙盒作答优先使用该 HTTPS 地址，未配置时使用 `url`。开发机分类、裁判和本地探测继续使用 `url`。两条路径共用 `token`，请求失败时不自动切换。只为已核实的服务填写覆盖地址。
+   - `general-rollout` 在首次作答提交前冻结该批地址摘要，按 Run 回执核对平台实际地址。切换地址时另开新批。历史冻结快照沿用各自的加载逻辑。
+   - `ds41_metagross_tmp_router` 在 `eval-pre` 沙盒使用乌兰察布 EAS 私网地址，开发机使用公网地址。历史设计容量为 670 并发，曾完成 128 并发闭卷批次。新批按实测余量放量。
 5. **FC 凭据最小化注入**：
    - `local` 模式严禁传入 `E2B_SANDBOX_API_KEY`；
    - `fc` 模式仅传入评测专用隔离 Team Key（`.private/direct-e2b.key`），扩展启动后会立即将其移入进程私有槽位并从 `process.env` 删除；整轮任务结项后在云端轮换密钥并验证旧值 `HTTP 401` / 新值 `HTTP 200`（详见 [阿里云上海 FC/E2B 云沙盒手册](aliyun-fc-e2b-sandbox.md)）。
