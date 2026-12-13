@@ -22,10 +22,15 @@ def packet(root, s, kind):
     return material(root, s) / s.path.name / kind
 
 
+def repair_path(root, s):
+    return root / "repairs" / (sha(encoded(vars(s))) + ".json")
+
+
 def inputs(root, s, kind, backend):
     if kind == "verify":
         return packet(root, s, kind) / "inputs"
-    return material(root, s) / ("bound-inputs" if backend == "fc" else "inputs")
+    bound = backend == "fc" or (backend == "dind" and repair_path(root, s).exists())
+    return material(root, s) / ("bound-inputs" if bound else "inputs")
 
 
 _archives = Batch(6)

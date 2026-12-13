@@ -338,7 +338,7 @@ def accepted(batch):
     shard = p["shards"][batch.name]
     cfg = config_for(root, shard)
     require(shard["pilot"] is None and cfg == read(batch / "config.json"))
-    rows = ledger.manifest(batch, BASE)
+    rows = ledger.manifest(batch, BASE, archived=True)
     result = decisions.effective(batch, rows)
     checks = []
     for s, row in result.items():
@@ -436,7 +436,7 @@ def deliver(root):
     found = {}
     for name, shard in p["shards"].items():
         batch = root / name
-        rows = ledger.manifest(batch, BASE)
+        rows = ledger.manifest(batch, BASE, archived=True)
         decisions_map = decisions.effective(batch, rows)
         trajectories.verify_index(batch, rows, read(batch / "evaluation.json"))
         for s, row in decisions_map.items():

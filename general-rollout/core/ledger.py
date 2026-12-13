@@ -114,7 +114,7 @@ def check(root, base, files, cases):
     freeze(root / "manifest.sha256", sha((root / "manifest.json").read_bytes()))
 
 
-def manifest(root, base, *, historical=False):
+def manifest(root, base, *, historical=False, archived=False):
     if read(root / "manifest.sha256") != sha((root / "manifest.json").read_bytes()):
         raise RolloutError("protocol_drift", "manifest", field="manifest")
     m = read(root / "manifest.json")
@@ -126,6 +126,23 @@ def manifest(root, base, *, historical=False):
     )
     if any(frozen[k] != v for k, v in protocol(root).items()):
         raise RolloutError("protocol_drift", "manifest", field="schedule")
+    repairs = list((root / "repairs").glob("*.json"))
+    if repairs:
+        from . import campaign, reconcile
+
+        if not (historical or archived):
+            version = campaign.source_version()
+            if any(read(p)["source_commit"] != version for p in repairs):
+                raise ValueError("recovery runtime changed")
+        historical = True
+    if (
+        not historical
+        and snapshot(base, [base / p for p in m["versions"]]) != m["versions"]
+    ):
+        # A post-run audit can be fixed independently of the frozen dispatcher.
+        if not (archived and m["config"].get("campaign")):
+            raise ValueError("runtime changed")
+        historical = True
     if historical:
         import subprocess
 
@@ -146,8 +163,6 @@ def manifest(root, base, *, historical=False):
             )
             if sha(raw) != expected:
                 raise ValueError("historical source drift")
-    elif snapshot(base, [base / p for p in m["versions"]]) != m["versions"]:
-        raise ValueError("runtime changed")
     rows = {}
     if m.get("schema", 1) == 1 and "cases" not in m:
         for row in m["rows"]:
@@ -169,6 +184,8 @@ def manifest(root, base, *, historical=False):
                 rows[sample] = group["inputs"]
     if not rows:
         raise ValueError("invalid manifest")
+    for p in repairs:
+        reconcile.apply_repair(root, rows, p)
     return rows
 
 

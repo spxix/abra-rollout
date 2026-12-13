@@ -27,14 +27,14 @@ def recorded_verification(batch, s, meta, mod, ref, a, files):
 
 def recorded_judge(batch, s, ref, answer, *, folder=None):
     """Use the production stage parser on a private copy. Missing calls cannot go online."""
-    from benchmarks._llm_judge import judge
+    from benchmarks._llm_judge import judge, JudgeExhausted, TransportExhausted
     from core.quota import QuotaPaused
 
     if folder is None:
         folder = material(batch, s) / s.path.name / "judge"
     model = read(batch / "schedule.json")["judge"]["model"]
     n = len(list(folder.glob("*.request")))
-    need(n > 0)
+    need(n > 0 and n == len(list(folder.glob("*.json"))))
     with tempfile.TemporaryDirectory(dir="/dev/shm") as tmp:
         copy = Path(tmp)
         before = {}
@@ -51,6 +51,12 @@ def recorded_judge(batch, s, ref, answer, *, folder=None):
             except QuotaPaused:
                 # The next recorded call is allowed only if the protocol needed it.
                 need(i + 1 < n)
+            except (JudgeExhausted, TransportExhausted):
+                need(i + 1 == n)
+                need(
+                    all(sha((folder / k).read_bytes()) == v for k, v in before.items())
+                )
+                raise
             else:
                 need(i + 1 == n)
         need(all(sha((folder / k).read_bytes()) == v for k, v in before.items()))

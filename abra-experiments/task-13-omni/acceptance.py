@@ -357,14 +357,12 @@ if __name__ == "__main__":
                 capacity=capacity,
                 scale=scale,
             )[key]()
-            freeze(
-                OUT
-                / (
-                    (key + "-" + sha(encoded(result))[:12] if key == "scale" else key)
-                    + ".json"
-                ),
-                result,
-            )
+            path = OUT / (key + ".json")
+            if key == "scale" or (
+                key == "tests" and path.exists() and read(path) != result
+            ):
+                path = OUT / (key + "-" + sha(encoded(result))[:12] + ".json")
+            freeze(path, result)
             print(key, result)
         except Exception as exc:
             print(

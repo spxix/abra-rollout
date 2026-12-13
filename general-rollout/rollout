@@ -102,6 +102,7 @@ def main():
         samples = ledger.manifest(
             root,
             BASE,
+            archived=args.action in ("summary", "report", "retire", "release-infra"),
             historical=(
                 args.action == "summary"
                 and (root.parent / "sources.json").exists()

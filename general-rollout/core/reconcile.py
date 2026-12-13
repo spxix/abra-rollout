@@ -6,7 +6,7 @@ from . import ledger
 from .inventory import strict
 from .controller import owners, receipts, request, activate_mode
 from .dispatch import TERMINAL, external_runs
-from .files import freeze, read, sha
+from .files import declared, encoded, freeze, read, sha, write
 from .grade import quota
 from .prepare import BASE
 
@@ -35,16 +35,69 @@ def resume(root, rid):
     require(abra.send(root, r, data, quota(c)))
 
 
+def repaired_files(root, s, meta):
+    """Rebuild only the post-solve transport from immutable original bytes."""
+    import json
+    from benchmarks import adapter
+    from .archive import material
+    from .prepare import validate_material
+
+    require(meta["backend"] == "dind")
+    data = declared(material(root, s) / "inputs", meta["files"])
+    spec = json.loads(data["task_spec.json"])
+    before = encoded(spec["post_verify"])
+    adapter(s.dataset)[0].verifier_paths(spec["post_verify"])
+    require(encoded(spec["post_verify"]) != before)
+    data["task_spec.json"] = encoded(spec)
+    validate_material(data, spec, "dind")
+    return data
+
+
+def apply_repair(root, rows, path):
+    from .archive import material, repair_path
+
+    info = read(path)
+    folder = root / "runs" / info["run"]
+    cid = info["id"]
+    require(folder.parent == root / "runs" and folder.resolve() == folder)
+    require((folder / cid).parent == folder)
+    release = read(folder / (cid + ".released.json"))
+    record = read(folder / "receipt.json")["inputs"][cid]
+    s = ledger.Sample(**record["sample"])
+    require(
+        path == repair_path(root, s)
+        and info["manifest"] == read(root / "manifest.sha256")
+        and release["failure"] == "verifier_path"
+        and release["run"] == folder.name
+        and release["id"] == cid
+        and info["release"] == sha(encoded(release))
+        and info["incident"] == sha((folder / (cid + ".quarantine.json")).read_bytes())
+        and (root / release["proof"]).resolve().is_relative_to(root)
+        and sha((root / release["proof"]).read_bytes()) == release["sha256"]
+        and record["files"] == rows[s]["files"]
+    )
+    files = {k: sha(v) for k, v in repaired_files(root, s, rows[s]).items()}
+    require(files["task_spec.json"] == info["spec_sha256"])
+    declared(material(root, s) / "bound-inputs", files)
+    rows[s] = dict(rows[s], files=files)
+
+
 def release(root, evidence):
-    rows = ledger.manifest(root, BASE)
-    recs = receipts(root)
     e = read(evidence)
+    repair = e["failure"] == "verifier_path"
+    rows = ledger.manifest(root, BASE, archived=repair)
+    recs = receipts(root)
     rid = e["run"]
     cid = e["id"]
     r = recs[rid]
     kind = r["kind"]
     s = ledger.Sample(**r["inputs"][cid]["sample"])
-    require(owners(root, recs, rows)[kind, s] == rid)
+    released = root / "runs" / rid / (cid + ".released.json")
+    owner = owners(root, recs, rows).get((kind, s))
+    require(
+        owner == rid
+        or (repair and owner is None and released.exists() and read(released) == e)
+    )
     require(
         e["infra_confirmed"] is True
         and e["failure"]
@@ -54,6 +107,7 @@ def release(root, evidence):
             "image_pull",
             "daemon",
             "unrecoverable_guest",
+            "verifier_path",
             "verification_environment",
         )
     )
@@ -63,6 +117,8 @@ def release(root, evidence):
         and proof.is_file()
         and sha(proof.read_bytes()) == e["sha256"]
     )
+    if repair:
+        abra.preflight(read(root / "config.json"))
     status = abra.cli("status", rid, "--json")
     require(status["runId"] == rid and status["status"] in TERMINAL)
     folder = root / "runs" / rid
@@ -103,14 +159,55 @@ def release(root, evidence):
     require(attempts <= 2)
     if kind == "verify" and verified.exists():
         verified.rename(folder / (cid + ".superseded.json"))
-    freeze(folder / (cid + ".released.json"), e)
+    if repair:
+        from . import campaign
+        from .archive import material, repair_path
+
+        (item,) = (v for v in status["result"] if v["id"] == cid)
+        require(
+            kind == "answer"
+            and item["state"] == "failed"
+            and item["failure"] == {"source": "sandbox", "code": "harness_error"}
+            and "Invalid verifier path" in item["error"]
+            and item["stats"]["model"]["calls"] == 0
+            and not (root / "decisions.json").exists()
+            and not (root / "retirement.json").exists()
+        )
+        rejected = root / "quarantine" / s.path / "incident.json"
+        prior = folder / (cid + ".quarantine.json")
+        incident = read(rejected if rejected.exists() else prior)
+        require(
+            incident["sample"] == vars(s)
+            and incident["incident"]["key"] == ["archive", rid + "/" + cid, s.dataset]
+        )
+        data = repaired_files(root, s, dict(rows[s], files=r["inputs"][cid]["files"]))
+        for name, raw in data.items():
+            write(material(root, s) / "bound-inputs" / name, raw)
+        record = dict(
+            run=rid,
+            id=cid,
+            manifest=read(root / "manifest.sha256"),
+            source_commit=campaign.source_version(),
+            spec_sha256=sha(data["task_spec.json"]),
+            release=sha(encoded(e)),
+            incident=sha(encoded(incident)),
+        )
+        freeze(released, e)
+        freeze(prior, incident)
+        freeze(repair_path(root, s), record)
+        rejected.unlink(missing_ok=True)
+    else:
+        freeze(released, e)
 
 
 def retire(root, metrics):
+    from concurrent.futures import ThreadPoolExecutor
+    from .grade import original
+
     activate_mode(root, read(root / "config.json"))
     from .decisions import effective
 
-    rows = ledger.manifest(root, BASE)
+    rows = ledger.manifest(root, BASE, archived=True)
     final = effective(root, rows)
     if final is None:
         require(not any((root / "quarantine").glob("*/*/*/incident.json")))
@@ -144,10 +241,10 @@ def retire(root, metrics):
                 (folder / (cid + ".validated.json")).exists()
                 or (folder / (cid + ".released.json")).exists()
             )
-    for s in rows:
+
+    def verify_settlement(s):
         answer = read(root / s.path / "answer.json")
         require(active["answer", s] == answer["identity"]["run"])
-        from .grade import original
 
         def settled(proof, kind):
             archive, _ = original(root, s, proof, kind)
@@ -173,6 +270,9 @@ def retire(root, metrics):
                     for name, digest in hashes.items()
                 )
             )
+
+    with ThreadPoolExecutor(6) as pool:
+        list(pool.map(verify_settlement, rows))
     require(
         all(read(p).get("termination_http") == 404 for p in root.rglob("sandbox.json"))
     )

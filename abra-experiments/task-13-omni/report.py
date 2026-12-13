@@ -443,7 +443,7 @@ def answer_intervals(records):
     )
 
 
-def occupancy(records, shared=False):
+def occupancy(records, shared=False, *, coverage=False):
     """Compare controller reservations with reconstructed answer intervals, in slot-seconds."""
     from itertools import pairwise
     from datetime import datetime, timezone
@@ -480,6 +480,10 @@ def occupancy(records, shared=False):
                         ready=x["dispatchable"],
                         idle=x["idle_slots"],
                         waiting=sum(x["waiting"].values()),
+                        trace_time=timing.seconds(trace["at"])
+                        if "at" in trace
+                        else None,
+                        trace_missing=trace.get("missing"),
                         stale=times[i + 1] - times[i] > stale,
                     ),
                 )
@@ -521,6 +525,14 @@ def occupancy(records, shared=False):
             totals["missing_seconds"] += dt
             continue
         totals["seconds"] += dt
+        if coverage:
+            if not states:
+                totals["between_batches_seconds"] += dt
+            for v in states.values():
+                if v["trace_time"] is None or until - v["trace_time"] > 120:
+                    totals["unobserved_trace_slot_seconds"] += v["n"] * dt
+                elif v["trace_missing"] is not None:
+                    totals["unidentified_trace_slot_seconds"] += v["trace_missing"] * dt
         for k, n in values.items():
             totals[k] += n * dt
         # A lower cap only affects new admissions. A retained slot stays allocated until release.
@@ -546,6 +558,46 @@ def occupancy(records, shared=False):
         integral=dict(totals),
         **answer_intervals(records),
     )
+
+
+def spot_checks(groups, extra=()):
+    panel = []
+    for unit, items in groups.items():
+        categories = set()
+        for r in items:
+            if not r.get("identity"):
+                continue
+            category = (
+                r.get("verification_issue")
+                or r.get("incomplete")
+                or (
+                    "unresolved"
+                    if r["score"] is None
+                    else "full"
+                    if r["score"] == 1
+                    else "loss"
+                )
+            )
+            if category in categories:
+                continue
+            panel.append(
+                {
+                    k: r[k]
+                    for k in (
+                        "item",
+                        "case_sha256",
+                        "sample",
+                        "identity",
+                        "score",
+                        "batch",
+                        "sample_sha256",
+                    )
+                }
+                | dict(category=category)
+                | {k: r.get(k) for k in extra}
+            )
+            categories.add(category)
+    return panel
 
 
 def assess(cfg, final, *, cache=None):
@@ -597,41 +649,7 @@ def assess(cfg, final, *, cache=None):
             selected = model + "-selected-" + sha(raw) + ".jsonl"
             write(dest / selected, raw)
             docs[model]["selected_index"] = selected
-            panel = []
-            for unit, items in group.items():
-                categories = set()
-                for r in items:
-                    if not r.get("identity"):
-                        continue
-                    category = (
-                        r.get("verification_issue")
-                        or r.get("incomplete")
-                        or (
-                            "unresolved"
-                            if r["score"] is None
-                            else "full"
-                            if r["score"] == 1
-                            else "loss"
-                        )
-                    )
-                    if category in categories:
-                        continue
-                    panel.append(
-                        {
-                            k: r[k]
-                            for k in (
-                                "item",
-                                "case_sha256",
-                                "sample",
-                                "identity",
-                                "score",
-                                "batch",
-                                "sample_sha256",
-                            )
-                        }
-                        | dict(category=category)
-                    )
-                    categories.add(category)
+            panel = spot_checks(group)
             freeze(dest / (model + "-panel.json"), panel)
     byitem = defaultdict(list)
     for key, b in groups["gemini"].items():
@@ -675,13 +693,264 @@ def assess(cfg, final, *, cache=None):
     return docs
 
 
+def readback(cfg):
+    """Bind one platform terminal-state observation to the exact receipt set."""
+    from backends import abra
+    from core import campaign, controller, dispatch
+
+    root = D / cfg["name"]
+    require(campaign.experiment(root)["config"] == cfg)
+    abra.preflight(read(root / "runtime.json"))
+    expected = {read(root / "build.json")["run"]: "build"}
+    for name in campaign.experiment(root)["shards"]:
+        for rid, rec in controller.receipts(root / name).items():
+            require(rid not in expected)
+            expected[rid] = rec["kind"]
+    runs = abra.cli("list", "--all")
+    at = abra.now()
+    states = {r["runId"]: r["status"] for r in runs}
+    require(len(states) == len(runs) and expected.keys() <= states.keys())
+    require(all(states[rid] in dispatch.TERMINAL for rid in expected))
+    result = dict(
+        at=at,
+        active=sum(x not in dispatch.TERMINAL for x in states.values()),
+        totals={
+            kind: Counter(states[rid] for rid, k in expected.items() if k == kind)
+            for kind in sorted(set(expected.values()))
+        },
+        runs={rid: states[rid] for rid in sorted(expected)},
+    )
+    digest = sha(encoded(result))
+    freeze(D / "checks" / cfg["name"] / ("readback-" + digest + ".json"), result)
+    print(at, result["active"], result["totals"], digest)
+
+
+def compare(cfg):
+    """Task-specific comparison. All scores and membership come from certified evidence."""
+    from core import campaign, decisions, trajectories, controller
+
+    root = D / cfg["name"]
+    protocol = campaign.experiment(root)
+    require(protocol["config"] == cfg)
+    raw = (campaign.private(root) / "index.json").read_bytes()
+    require(sha(raw) == cfg["index_sha256"])
+    new = {}
+    ids = set()
+    wire = Counter()
+    dispatched = Counter()
+    released = []
+    for name in protocol["shards"]:
+        batch = root / name
+        rows = ledger.manifest(batch, G, historical=True)
+        final = decisions.effective(batch, rows)
+        trajectories.verify_index(batch, rows, read(batch / "evaluation.json"))
+        runs = controller.receipts(batch)
+        require(not ids.intersection(runs))
+        ids.update(runs)
+        owner = controller.owners(batch, runs, rows)
+        for rid, rec in runs.items():
+            dispatched[rec["kind"]] += len(rec["inputs"])
+            for cid, meta in rec["inputs"].items():
+                release = batch / "runs" / rid / (cid + ".released.json")
+                if release.exists():
+                    proof = read(release)
+                    s = ledger.Sample(**meta["sample"])
+                    require(owner[rec["kind"], s] != rid)
+                    require(
+                        sha((batch / proof["proof"]).read_bytes()) == proof["sha256"]
+                    )
+                    released.append(
+                        dict(
+                            run=rid,
+                            kind=rec["kind"],
+                            reason=proof["failure"],
+                            sample_sha256=digest(s),
+                            replacement=owner[rec["kind"], s],
+                        )
+                    )
+        for s, r in final.items():
+            key = digest(s)
+            require(key not in new and key == r["sample_sha256"])
+            score = r["result"] or {}
+            completed = []
+            for kind in ("answer", "verify"):
+                if (kind, s) not in owner:
+                    continue
+                rid = owner[kind, s]
+                proof = read(
+                    batch
+                    / s.path
+                    / ("answer.json" if kind == "answer" else "verification.json")
+                )
+                if kind == "answer":
+                    proof = proof["artifacts"]
+                require(rid == proof["identity"]["run"])
+                completed.append(
+                    dict(
+                        kind=kind,
+                        run=rid,
+                        prepared=runs[rid]["prepared"],
+                        **attempt(batch, proof, s, kind),
+                    )
+                )
+            require(
+                any(
+                    a["identity"] == r["identity"] and a["kind"] == "answer"
+                    for a in completed
+                )
+            )
+            for kind, attempts in r["http"].items():
+                keys = {(a["call"], a["attempt"]) for a in attempts}
+                require(len(keys) == len(attempts))
+                calls = Counter(call for call, _ in keys)
+                require(
+                    keys == {(k, i) for k, n in calls.items() for i in range(1, n + 1)}
+                )
+                wire[kind + "_logical_calls"] += len(calls)
+                wire[kind + "_retried_calls"] += sum(n > 1 for n in calls.values())
+                if kind == "answer":
+                    require(
+                        len(calls)
+                        == r["trace"]["requests"] + r["trace"].get("compactions", 0)
+                    )
+                else:
+                    require(
+                        len(attempts)
+                        == sum(k.endswith(".request") for k in r["evidence"])
+                    )
+                for a in attempts:
+                    wire[kind + "_attempts"] += 1
+                    wire[kind + "_with_id"] += int(bool(a["request_id"]))
+                    wire[kind + "_status_" + str(a["status"])] += 1
+                    if a.get("route"):
+                        wire[kind + "_" + a["route"]] += 1
+            new[key] = dict(
+                r,
+                batch=str(batch.relative_to(D)),
+                assigned=True,
+                runs=completed,
+                content_filter=score.get("label") == "content_filter",
+                incomplete=score.get("incomplete"),
+                verification_issue=r["review"].get("issue"),
+                **charges(archive.material(batch, s) / s.path.name / "judge"),
+            )
+    current = []
+    for x in json.loads(raw)["rows"]:
+        s = ledger.Sample(x["dataset"], x["id"], 1)
+        r = new.pop(digest(s))
+        require(x["item"] == r["item"])
+        current.append(dict(r, historical=x["historical"]))
+    require(not new)
+    (baseline,) = (D / "checks/round6/offline/partial-thinking").glob(
+        "deepseek-[0-9a-f]*.jsonl"
+    )
+    previous = baseline.read_bytes()
+    require(baseline.stem == "deepseek-" + sha(previous))
+    old = list(map(json.loads, previous.splitlines()))
+    require(Counter(x["item"] for x in old) == Counter(x["item"] for x in current))
+    index = read(root / "training.json")
+    from core.prepare import PRIVATE
+
+    training = (
+        PRIVATE / "experiments" / root.name / "exports" / index["file"]
+    ).read_bytes()
+    require(
+        sha(training) == index["sha256"]
+        and [x["sample_sha256"] for x in map(json.loads, training.splitlines())]
+        == [x["sample_sha256"] for x in current if x.get("selected")]
+    )
+
+    def metrics(rows):
+        data = counts(rows)
+        for k in (
+            "thinking_by_turn",
+            "upstream_timeouts",
+            "stream_errors",
+            "wrapper_cost",
+            "cost_entries",
+        ):
+            data.pop(k, None)
+        data.update(
+            platform=Counter(
+                a["platform"]
+                for row in rows
+                for a in row["runs"]
+                if a["kind"] == "answer"
+            ),
+            termination=Counter(r.get("termination") for r in rows),
+        )
+        return data
+
+    def panel(rows):
+        by = defaultdict(list)
+        for row in rows:
+            by[row["item"]].append(row)
+        return dict(
+            all=metrics(rows),
+            public=metrics([r for r in rows if r["item"] not in cfg["training"]]),
+            training=metrics([r for r in rows if r["item"] in cfg["training"]]),
+            items={k: metrics(by[k]) for k in cfg["order"]},
+            occupancy=occupancy(rows, shared=True, coverage=True),
+        )
+
+    common = {r["sample_sha256"]: r for r in old}
+    pairs = [
+        (common[r["sample_sha256"]], r) for r in current if r["sample_sha256"] in common
+    ]
+    require(all(a["item"] == b["item"] for a, b in pairs))
+    paired_valid = [(a, b) for a, b in pairs if None not in (a["score"], b["score"])]
+    groups = defaultdict(list)
+    for r in current:
+        groups[r["item"]].append(r)
+    checks = spot_checks(groups, ("raw", "termination", "selected"))
+    limits = read(root / "limits.json")["limits"]
+    from core import allocation
+
+    peak = Counter()
+    with (root / "allocations.jsonl").open("rb") as stream:
+        for line_bytes in stream:
+            event = json.loads(line_bytes)
+            require(event["occupied"] == allocation.totals(event["batches"]))
+            for k, n in event["occupied"].items():
+                require(0 <= n <= limits[k])
+                peak[k] = max(peak[k], n)
+    doc = dict(
+        baseline=sha(previous),
+        index=cfg["index_sha256"],
+        http=wire,
+        runs=len(ids),
+        dispatched=dispatched,
+        released=released,
+        peak_granted_or_retained=peak,
+        paired=dict(
+            cases=len(pairs),
+            valid=len(paired_valid),
+            higher=sum(a["score"] < b["score"] for a, b in paired_valid),
+            lower=sum(a["score"] > b["score"] for a, b in paired_valid),
+            both_selected=sum(
+                bool(a.get("selected") and b.get("selected")) for a, b in pairs
+            ),
+        ),
+        previous=panel(old),
+        current=panel(current),
+    )
+    out = D / "checks" / cfg["name"]
+    freeze(out / "panel.json", checks)
+    freeze(out / "comparison.json", doc)
+    print("comparison", sha(encoded(doc)), len(current), len(ids))
+
+
 if __name__ == "__main__":
     os.umask(0o077)
     try:
         import tempfile
 
         cfg = read(Path(sys.argv[1]))
-        if sys.argv[2:] == ["offline"]:
+        if sys.argv[2:] == ["compare"]:
+            compare(cfg)
+        elif sys.argv[2:] == ["readback"]:
+            readback(cfg)
+        elif sys.argv[2:] == ["offline"]:
             with tempfile.TemporaryDirectory() as cache:
                 from regression import renamed
 

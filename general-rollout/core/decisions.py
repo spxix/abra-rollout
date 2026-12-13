@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from backends import abra, analysis_host
 from backends.audit import audit_wire
+from benchmarks._llm_judge import JudgeExhausted, TransportExhausted
 from . import archive, grade, ledger, replay
 from .errors import InconclusiveVerifier
 from .files import encoded, read, sha, freeze, write
@@ -44,6 +45,7 @@ def evidence(root, s):
         for k in ("answer.json", "score.json", "adjudication.json", "verification.json")
     ]
     files.append(root / "quarantine" / s.path / "incident.json")
+    files.append(archive.repair_path(root, s))
     judge = archive.material(root, s) / s.path.name / "judge"
     files.extend(
         sorted(f for f in judge.glob("*") if f.suffix in (".json", ".request", ".http"))
@@ -208,6 +210,19 @@ def resolve(root, s, meta, measurement, unit, c, schedule):
     except InconclusiveVerifier as exc:
         result = None
         detail = dict(issue=exc.tag)
+    except (JudgeExhausted, TransportExhausted) as exc:
+        # Only accept the exact exhaustion reproduced by the recorded requests.
+        abra.require(
+            "incident.json" in links
+            and original is None
+            and incident["incident"]["error"] == type(exc).__name__
+        )
+        result = None
+        detail = dict(
+            issue="judge_exhausted"
+            if isinstance(exc, JudgeExhausted)
+            else "judge_transport_exhausted"
+        )
     complete = bool(
         proof["stop"] in ("stop", "end_turn")
         and a["ready_matches"]
@@ -247,7 +262,7 @@ def assess(root, cache, training_units, *, historical=False):
 
     c = read(root / "config.json")
     analysis_host.configure(c)
-    rows = ledger.manifest(root, BASE, historical=historical)
+    rows = ledger.manifest(root, BASE, historical=historical, archived=True)
     schedule = read(root / "schedule.json")
     units = {
         (v["dataset"], cid): u for u, v in schedule["units"].items() for cid in v["ids"]

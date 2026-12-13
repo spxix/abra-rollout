@@ -9,6 +9,29 @@ backend = "dind"
 dependencies = ("_closed.py", "_harbor.py")
 
 
+def verifier_paths(post):
+    """Transport dotfiles under a plain basename. Restore them only after solving."""
+    paths = {v["path"] for v in post["files"].values()}
+    if len(paths) != len(post["files"]):
+        raise ValueError("duplicate test path")
+    plain = r"[A-Za-z0-9_][A-Za-z0-9_.-]*"
+    moves = []
+    for i, desc in enumerate(post["files"].values()):
+        name = desc["path"]
+        if re.fullmatch(rf"/tests/(?:{plain}/)*{plain}", name):
+            continue
+        if not re.fullmatch(rf"/tests/(?:{plain}/)*\.{plain}", name):
+            raise ValueError("unsupported test path")
+        alias = name.rsplit("/",1)[0] + f"/_transfer_{i}"
+        if alias in paths or any(p.startswith(alias + "/") for p in paths):
+            raise ValueError("ambiguous test transfer")
+        paths.add(alias)
+        desc["path"] = alias
+        moves.append("mv -T -- " + shlex.quote(alias) + " " + shlex.quote(name))
+    if moves:
+        post["command"] = " && ".join([*moves, post["command"]])
+
+
 def prepare(src, lock, wanted=None):
     path = RAW / "TMaxxx/tmax-13k-v1.1-harbor/tasks.zip"
     if digest(path) != lock["archive_sha256"]:
@@ -46,6 +69,7 @@ def prepare(src, lock, wanted=None):
                     "bash /tests/test.sh >/logs/verifier/test.log 2>&1",
                 ]
             )
+            verifier_paths(spec["post_verify"])
             yield row["id"], (files, spec, ref)
 
 

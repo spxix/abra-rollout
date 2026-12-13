@@ -16,6 +16,185 @@ class Protocol(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
 
+    def test_exhausted_replay_requires_all_and_only_recorded_calls(self):
+        from core import ledger, replay
+        from core.files import sha, freeze
+        from benchmarks._llm_judge import judge_payload, JudgeExhausted
+        from unittest.mock import patch
+
+        s = ledger.Sample("aa", "fixture", 1)
+        ref = dict(template="{question}", question="q", answer="a")
+        freeze(self.root / "schedule.json", dict(judge=dict(model="model")))
+        payload = sha(encoded(judge_payload("aa", ref, "x", "model"))).encode()
+        for outcome, error in [
+            (dict(model="model", finish="length", content=""), JudgeExhausted),
+            (dict(http=503), TransportExhausted),
+        ]:
+            folder = self.root / error.__name__
+            folder.mkdir()
+
+            def run():
+                return replay.recorded_judge(self.root, s, ref, "x", folder=folder)
+
+            with patch("urllib.request.build_opener") as remote:
+                for i in range(4):
+                    (folder / f"{i}.request").write_bytes(payload)
+                    freeze(folder / f"{i}.json", outcome)
+                    with self.assertRaises(error if i == 2 else ValueError) as raised:
+                        run()
+                    self.assertEqual(isinstance(raised.exception, error), i == 2)
+                remote.assert_not_called()
+
+    def test_archived_campaign_checks_the_dispatch_commit(self):
+        from core import ledger
+        from core.files import freeze
+        from unittest.mock import patch
+
+        root = self.root
+        source = root / "module.py"
+        source.write_bytes(b"old")
+        freeze(root / "config.json", dict(campaign="fixture", source_commit="a" * 40))
+        freeze(root / "schedule.json", dict(order=["aa"]))
+        ledger.check(root, root, [source], {"aa": {"fixture": {}}})
+        source.write_bytes(b"new")
+        with self.assertRaisesRegex(ValueError, "runtime changed"):
+            ledger.manifest(root, root)
+        with patch("subprocess.check_output", return_value=b"old") as git:
+            self.assertEqual(len(ledger.manifest(root, root, archived=True)), 1)
+            self.assertEqual(
+                git.call_args.args[0][2], "a" * 40 + ":" + root.name + "/module.py"
+            )
+            git.return_value = b"wrong"
+            with self.assertRaisesRegex(ValueError, "historical source drift"):
+                ledger.manifest(root, root, archived=True)
+
+    def test_dotfile_transport(self):
+        import subprocess
+        from benchmarks.tmax import verifier_paths
+        from core.files import sha
+
+        original = dict(path="/tests/.fixture", sha256=sha(b"fixture"))
+        post = dict(files={"test-0": dict(original)}, command="test -f /tests/.fixture")
+        verifier_paths(post)
+        with self.assertRaises(ValueError):
+            verifier_paths(
+                dict(files={"x": dict(original), "y": post["files"]["test-0"]})
+            )
+        for path in ("/tests/../etc", "/tmp/.test", "/tests/..", "/tests/.x;echo"):
+            with self.assertRaises(ValueError):
+                verifier_paths(dict(files={"test-0": dict(original, path=path)}))
+        (self.root / "_transfer_0").write_bytes(b"fixture")
+        subprocess.run(
+            ["bash", "-c", post["command"].replace("/tests/", "./")],
+            cwd=self.root,
+            check=True,
+        )
+        self.assertEqual(sha((self.root / ".fixture").read_bytes()), original["sha256"])
+        self.assertFalse((self.root / "_transfer_0").exists())
+
+    def test_recovery_is_limited_to_an_unstarted_verifier_path_failure(self):
+        from unittest.mock import patch
+        from uuid import uuid4
+        from core import archive, campaign, ledger, reconcile
+        from core.files import freeze, sha
+
+        root = self.root
+        s = ledger.Sample("tmax", "fixture", 1)
+        rid, cid = str(uuid4()), "case"
+        run = root / "runs" / rid
+        freeze(root / "manifest.sha256", "manifest")
+        freeze(root / "config.json", {})
+        freeze(root / "evidence.json", {"run": rid})
+        path = root / "release.json"
+        freeze(
+            path,
+            dict(
+                sha256=sha((root / "evidence.json").read_bytes()),
+                proof="evidence.json",
+                run=rid,
+                id=cid,
+                no_valid_answer=True,
+                infra_confirmed=True,
+                failure="verifier_path",
+            ),
+        )
+        quarantine = root / "quarantine" / s.path / "incident.json"
+        freeze(
+            quarantine,
+            dict(
+                sample=vars(s),
+                incident=dict(key=["archive", rid + "/" + cid, s.dataset]),
+            ),
+        )
+        spec = dict(
+            execution_env="dind",
+            mode="solve",
+            prompt_sha256=sha(b"q"),
+            allow_internet=True,
+            image="img@sha256:" + "0" * 64,
+            post_verify=dict(
+                files={"test-0": dict(path="/tests/.fixture", sha256=sha(b"x"))},
+                command="true",
+            ),
+        )
+        files = {
+            "task_spec.json": encoded(spec),
+            "instruction.md": b"q",
+            "test-0": b"x",
+        }
+        record = dict(
+            sample=vars(s), files={k: sha(v) for k, v in files.items()}, backend="dind"
+        )
+        freeze(
+            run / "receipt.json",
+            dict(
+                experiment=root.name,
+                kind="answer",
+                run_id=rid,
+                ids=[cid],
+                inputs={cid: record},
+            ),
+        )
+        item = dict(
+            id=cid,
+            state="failed",
+            failure=dict(source="sandbox", code="harness_error"),
+            error="Invalid verifier path",
+            stats=dict(model=dict(calls=1)),
+        )
+        status = dict(status="COMPLETED", result=[item], runId=rid)
+        rows = {s: record}
+        with (
+            patch.object(archive, "PRIVATE", root / "private"),
+            patch.object(ledger, "manifest", return_value=rows),
+            patch.object(campaign, "source_version", return_value="a" * 40),
+            patch.object(reconcile.abra, "cli", return_value=status),
+            patch.object(reconcile.abra, "preflight"),
+        ):
+            original = archive.inputs(root, s, "answer", "dind")
+            original.mkdir(parents=True)
+            for k, v in files.items():
+                (original / k).write_bytes(v)
+            with self.assertRaises(ValueError):
+                reconcile.release(root, path)
+            self.assertTrue(quarantine.exists())
+            self.assertFalse((run / "case.released.json").exists())
+            item["stats"]["model"]["calls"] = 0
+            reconcile.release(root, path)
+            reconcile.release(root, path)
+            self.assertFalse(quarantine.exists())
+            self.assertTrue((run / "case.quarantine.json").exists())
+            updated = dict(rows)
+            reconcile.apply_repair(root, updated, archive.repair_path(root, s))
+            self.assertEqual(
+                [k for k, v in record["files"].items() if updated[s]["files"][k] != v],
+                ["task_spec.json"],
+            )
+            self.assertEqual(read(original / "task_spec.json"), spec)
+            (archive.inputs(root, s, "answer", "dind") / "test-0").write_bytes(b"y")
+            with self.assertRaises(ValueError):
+                reconcile.apply_repair(root, dict(rows), archive.repair_path(root, s))
+
     def test_selection(self):
         row = dict(
             trace=dict(
