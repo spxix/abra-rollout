@@ -47,7 +47,7 @@ PYTHONPATH="$PWD/$G" "$C" -B -m backends.mirror "$E/runtime" "$E/checks/round6/m
 
 [assess.py](assess.py) 的 `audit <批次目录名>` 可在运行期间复验已归档原件。`pilot` 和 `finish` 用于结束后的首批验收和整批对账。[公用复判器](../../general-rollout/core/replay.py)只复用冻结的原件、裁判调用和测试证据，复判记录绑定摘要。模型作答和判分原件留在各自的受限路径。缺少有效判定的样本保留原分母并进入审计。
 
-[K3 计数](k3.py)在分析机从首轮上下文重建含工具和图片的整轨，并按来源散列校验。逐题记录只返回计数与运行身份。训练轨迹的六项判定由 [selection.py](selection.py) 生成。导出由框架执行并按原件复核，批次 `checks` 下的索引保存判定及对应的 Session、Task、Run。诊断数据不用于二次筛选。
+[K3 计数](k3.py)在分析机从首轮上下文重建含工具和图片的整轨，并按来源散列校验。逐题记录只返回计数与运行身份。训练轨迹的六项判定由 [selection.py](selection.py) 生成。部分正常回合可以没有可见思考，整条轨迹至少一个助手回合须有非空思考。按回合核对响应中已有的可见思考文本摘要，按整轨核对归档和 K3 的回合数与空思考数。已返回的思考内容被遮蔽、截断或丢失时排除，不重采或补写。导出由框架执行并按原件复核，批次 `checks` 下的索引保存判定及对应的 Session、Task、Run。诊断数据不用于二次筛选。
 
 ## 批次汇总
 
@@ -57,8 +57,8 @@ PYTHONPATH="$PWD/$G" "$C" -B -m backends.mirror "$E/runtime" "$E/checks/round6/m
 "$P" -B "$E/report.py" "$E/round6.json" offline
 ```
 
-[第六轮报告](../../abra-tasks/task-13-omni/report.md)链接两组逐题记录和入选索引，归档原件留在 AgenticFS。[首次记录](checks/round6/)保持冻结。以[复核结果](checks/round6/offline/)中的模型索引读取当前得分及入选记录。`score` 为空的题目保留未决。若有复核分歧，`recorded_score` 保留首次判分，`verification_issue` 指明原因。公用导出保留原判及已核验的独立裁决。
+[第六轮报告](../../abra-tasks/task-13-omni/report.md)链接两组逐题记录和入选索引，归档原件留在 AgenticFS。[首次记录](checks/round6/)保持冻结。[原筛选结果](checks/round6/offline/)保留逐回合非空的历史口径。现行得分与入选名单使用[允许部分回合无思考的复核索引](checks/round6/offline/partial-thinking/)，按正常、报错和截断回合分别统计。`score` 为空的题目保留未决。若有复核分歧，`recorded_score` 保留首次判分，`verification_issue` 指明原因。公用导出保留原判及已核验的独立裁决。
 
 ## 历史复现
 
-[历史对账](checks/round6/comparison.json)分别记录第五轮历史名单和现行规则重选的差集。[sources.json](sources.json) 将历轮清单映射到本地 Git 分支 `codex/task13-history` 的具体提交，原有实验脚本可在编排仓库提交 `da888eca1041b93f2ea3c19d03563d615ac83e8a` 查阅。核验历史清单用 `general-rollout/rollout summary`。旧脚本涉及旧路径和旧规则，不作为新批次的依赖。
+[第五轮对账](checks/round6/offline/partial-thinking/round5/comparison.json)记录第五轮历史名单与现行规则重选的差集。[原重选结果](checks/round6/comparison.json)保留调整思考规则前的口径。[sources.json](sources.json) 将历轮清单映射到本地 Git 分支 `codex/task13-history` 的具体提交，原有实验脚本可在编排仓库提交 `da888eca1041b93f2ea3c19d03563d615ac83e8a` 查阅。核验历史清单用 `general-rollout/rollout summary`。旧脚本涉及旧路径和旧规则，不作为新批次的依赖。

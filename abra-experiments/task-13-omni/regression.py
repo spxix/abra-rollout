@@ -6,7 +6,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from selection import selection
+from selection import POLICY, selection
 
 D = Path(__file__).resolve().parent
 BASE = D.parents[1]
@@ -187,6 +187,7 @@ def reconcile(stage, cfg):
         ),
     )
     freeze(out / "historical.json", results)
+    out = out / "offline" / POLICY / entry["summary"]
     freeze(out / "reselection.json", current)
     freeze(out / "comparison.json", summary)
     freeze(
@@ -203,7 +204,7 @@ def renamed(cfg, cache, docs):
     import experiment, report
     from core import archive
 
-    out = D / "checks" / cfg["name"] / "offline"
+    out = D / "checks" / cfg["name"] / "offline" / POLICY
     compared = {}
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)

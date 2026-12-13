@@ -9,6 +9,7 @@ from core import archive, timing
 from core.files import write
 from core.trajectories import line
 from sample import TRAIN, PUBLIC
+from selection import POLICY
 
 
 def digest(s):
@@ -123,15 +124,23 @@ def batches(cfg, model, final, summary, cache=None):
             else:
                 require(original.keys() == indexed.keys())
                 for key, r in indexed.items():
+                    before = original[key]
+                    if before.get("selected") != r.get("selected"):
+                        require(
+                            before["selected"] is False
+                            and r["selected"] is True
+                            and {k for k, ok in before["stages"].items() if not ok}
+                            == {"thinking"}
+                            and r["attempts"][0]["trace"]["normal_missing"] > 0
+                        )
                     require(
                         all(
-                            r.get(k) == original[key].get(k)
+                            r.get(k) == before.get(k)
                             for k in (
                                 "identity",
                                 "archive_sha256",
                                 "score",
                                 "k3",
-                                "selected",
                                 "adjudication_sha256",
                             )
                         )
@@ -330,6 +339,16 @@ def counts(rows):
         selected=len(chosen),
         selection_losses=stages,
         missing_thinking=sum(bool(r.get("missing")) for r in traces),
+        thinking_by_turn={
+            kind: {
+                "turns": sum(t.get(kind + "_turns", 0) for t in traces),
+                "missing": sum(t.get(kind + "_missing", 0) for t in traces),
+                "affected": sum(bool(t.get(kind + "_missing")) for t in traces),
+            }
+            for kind in ("normal", "error", "length")
+        },
+        thinking_mismatch=sum(t.get("thinking_mismatch", 0) for t in traces),
+        selected_partial_thinking=sum(bool(r["trace"].get("missing")) for r in chosen),
         redacted=sum(bool(r.get("redacted")) for r in traces),
         unpaired=sum(bool(r.get("unpaired")) for r in traces),
         python_calls=sum(t.get("python_calls", 0) for t in traces),
@@ -532,7 +551,7 @@ def occupancy(records, shared=False):
 def assess(cfg, final, *, cache=None):
     dest = D / "checks" / cfg["name"]
     if cache is not None:
-        dest /= "offline"
+        dest = dest / "offline" / POLICY
     docs = {}
     groups = {}
     runs = set()

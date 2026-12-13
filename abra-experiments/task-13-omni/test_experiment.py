@@ -26,6 +26,33 @@ class Contracts(unittest.TestCase):
             k3=dict(full_tokens=400000, missing_thinking_turns=0, redacted=0),
         )
         self.assertTrue(selection(row)["selected"])
+
+        def with_thinking(missing, **extra):
+            trace = dict(a["trace"], missing=missing, normal_missing=missing) | extra
+            return dict(
+                row,
+                attempts=[dict(a, trace=trace)],
+                k3=dict(row["k3"], assistant_turns=2, missing_thinking_turns=missing),
+            )
+
+        partial = with_thinking(1)
+        self.assertTrue(selection(partial)["selected"])
+        for rejected in (
+            with_thinking(2),
+            with_thinking(-1),
+            with_thinking(1, normal_missing=0, error_missing=1),
+            with_thinking(1, normal_missing=0, length_missing=1),
+            with_thinking(1, thinking_mismatch=1),
+            with_thinking(1, pi_missing=0),
+            with_thinking(1, projection_missing=0),
+            with_thinking(1, redacted=1),
+            dict(partial, k3=dict(partial["k3"], redacted=1)),
+            dict(partial, k3=dict(partial["k3"], missing_thinking_turns=0)),
+            dict(partial, k3=dict(partial["k3"], assistant_turns=1)),
+            dict(partial, score=0),
+            dict(partial, incomplete="length"),
+        ):
+            self.assertFalse(selection(rejected)["selected"])
         for key, value in (
             ("incomplete", "timeout"),
             ("termination", "error"),
@@ -42,6 +69,49 @@ class Contracts(unittest.TestCase):
                     dict(row, attempts=[dict(a, trace=dict(a["trace"], **{key: 1}))])
                 )["selected"]
             )
+
+    def test_thinking_evidence(self):
+        from collections import Counter
+
+        from k3 import observe
+
+        def measure(stop, source, visible):
+            response = (
+                {} if source is None else {"reasoning_content": sha(source.encode())}
+            )
+            rows = [
+                {"customType": "abra.request"},
+                {"customType": "abra.response", "data": {"reasoning": response}},
+                {
+                    "message": {
+                        "role": "assistant",
+                        "stopReason": stop,
+                        "content": [{"type": "thinking", "thinking": visible}],
+                    }
+                },
+            ]
+            stats = Counter()
+            list(observe(rows, stats))
+            return stats
+
+        for stop, group in (
+            ("toolUse", "normal"),
+            ("stop", "normal"),
+            ("error", "error"),
+            ("length", "length"),
+        ):
+            stats = measure(stop, None, "")
+            self.assertEqual(
+                (
+                    stats[group + "_turns"],
+                    stats[group + "_missing"],
+                    stats["thinking_mismatch"],
+                ),
+                (1, 1, 0),
+            )
+        self.assertEqual(measure("stop", "abc", "abc")["thinking_mismatch"], 0)
+        for visible in ("", "ab"):
+            self.assertEqual(measure("toolUse", "abc", visible)["thinking_mismatch"], 1)
 
     def test_request_accounting(self):
         from collections import Counter

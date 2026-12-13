@@ -1,5 +1,8 @@
 """One decision per archived training sample. All consumers use this record."""
 
+# Keep prior offline decisions immutable when the training policy changes.
+POLICY = "partial-thinking"
+
 
 def complete(row):
     return (
@@ -16,6 +19,7 @@ def selection(row):
     a = selected[0] if len(selected) == 1 else {}
     trace = a.get("trace", {})
     tokens = k3.get("full_tokens")
+    turns, missing = trace.get("turns"), trace.get("missing")
     stages = dict(
         complete=complete(row),
         full_score=row.get("score") == 1,
@@ -26,11 +30,17 @@ def selection(row):
         ),
         length=type(tokens) is int and tokens <= 400000,
         thinking=bool(
-            trace.get("turns")
-            and trace.get("missing") == 0
-            and trace.get("redacted") == 0
-            and k3.get("missing_thinking_turns") == 0
-            and not k3.get("redacted")
+            type(turns) is int
+            and type(missing) is int
+            and 0 <= missing < turns
+            and trace.get("normal_missing", 0) == missing
+            and trace.get("pi_missing", missing)
+            == trace.get("projection_missing", missing)
+            == missing
+            and not trace.get("thinking_mismatch")
+            and trace.get("redacted") == k3.get("redacted") == 0
+            and k3.get("missing_thinking_turns") == missing
+            and k3.get("assistant_turns", turns) == turns
         ),
         tools=trace.get("unpaired") == 0,
     )

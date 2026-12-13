@@ -292,6 +292,7 @@ def observe(rows, stats):
     previous = None
     duplicate = False
     finish = None
+    response = None
     for row in rows:
         data = row.get("data") or {}
         kind = row.get("customType")
@@ -319,7 +320,7 @@ def observe(rows, stats):
                 stats["duplicate_responses"] += 1
             else:
                 pending = False
-                previous = data
+                previous = response = data
                 finish = data.get("finish_reason")
                 stats["responses"] += 1
                 if not all(
@@ -345,12 +346,32 @@ def observe(rows, stats):
                 duplicate = False
             stats["turns"] += 1
             blocks = [b for b in m.get("content") or [] if isinstance(b, dict)]
-            stats["missing"] += int(
-                not any(
-                    b.get("type") == "thinking" and (b.get("thinking") or "").strip()
-                    for b in blocks
-                )
+            text = "".join(
+                b.get("thinking") or "" for b in blocks if b.get("type") == "thinking"
             )
+            stop = m.get("stopReason")
+            group = (
+                "length"
+                if stop in ("length", "max_tokens")
+                or finish in ("length", "max_tokens")
+                else "normal"
+                if stop in ("stop", "end_turn", "toolUse", "tool_use")
+                else "error"
+            )
+            missing = int(not text.strip())
+            stats["missing"] += missing
+            stats[group + "_turns"] += 1
+            stats[group + "_missing"] += missing
+            # Compare visible text only. A provider signature is not a thinking block.
+            hashes = (response or {}).get("reasoning") or {}
+            visible = {
+                hashes[key]
+                for key in ("reasoning_content", "reasoning", "reasoning_text")
+                if key in hashes
+            }
+            if visible and hashlib.sha256(text.encode()).hexdigest() not in visible:
+                stats["thinking_mismatch"] += 1
+            response = None
             stats["calls"] += sum(b.get("type") == "toolCall" for b in blocks)
             if (
                 m.get("stopReason") == "error"
