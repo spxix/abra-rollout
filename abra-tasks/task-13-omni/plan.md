@@ -62,10 +62,23 @@ DeepSeek 沿用[第五轮分层抽样方法](history/plan-round5.md#分项容量
 | 编排与实验 | `/SPXvePFS/users/wndai/abra-rollout`，`main`，起点 `1fdae40d83d99e93be9b2343fac6c1e41beacfd3`。第五轮实跑以各批冻结清单和源码摘要为准，第六轮框架固定于 `601ea6e4782a3baa5850e962824e70110baa5f09`，主批编排与验收入口固定于 `e38bfda9d7b76690bce98b6b0ee9c026ad9a6118` |
 | 外层运行时 | 仓库 `/SPXvePFS/users/wndai/AbraNext`，工作树 `/SPXvePFS/users/wndai/.codex/worktrees/task-13-omni/AbraNext`，分支 `wndai/task-13-omni`，派生基线 `51d375fdf470e4246e31d0e7f3a71f75431190a1` |
 | 外层实跑版本 | 第五轮已推送提交 `880da4b73c5bc08db718f6a68384fde8b026a32e`，见[构建回执](../../abra-experiments/task-13-omni/g1/880da4b73c5b/build.json)。第六轮 DeepSeek 复用此版本。Gemini 在同一任务分支推送 `337f3be85aacb65a4abc626b436e97dfeff45016`，构建对照 Run 为 `c757174c-2f79-4aaf-a741-a50690e2d053`。实际作答使用修复版 `2221a6f7371bd81bbeb82a54775cbb5355754d11` |
+| 质检后离线整改 | 编排仓库 `main` 从 `d23d84a883a3cece2b1667a1722beb52b0e3e3ef` 固定至 `0b1540051d741deec712f5dbf7992b3f873de1cb`。外层同一分支从 Gemini 实跑提交推送至 `3549cf8180c0b41b107d25207d8ad858b269dfc4`。新外层仅做离线验证，未构建或投放 |
 
 ## 执行进展
 
-2026 年 12 月 12 日至 13 日，北京时间。编排仓库在原分支固定既有实现 `da888eca1041b93f2ea3c19d03563d615ac83e8a`，选题、核对与镜像同步入口固定为 `7e11de399800ca520491a9b69d389efdcccd7924`。
+### 12 月 13 日离线整改与复核
+
+**[复核结果](../../abra-experiments/task-13-omni/checks/round6/offline/assessment-a60462c7cb5ec3ea15620b1e85dc70b0a313d570ed412a1ac4ed2398f8ba5f6e.json)覆盖 1,582 题，1,574 份有效、8 份未决。** DeepSeek 一份 TMax 原始零分在测试收集阶段中断，复核列为未决。其余原判一致。两组入选仍为 510 条和 127 条。未追加作答、裁判请求、付费调用或云资源，原始回执、原分和首次索引保留。
+
+- [原件和导出核对](../../abra-experiments/task-13-omni/checks/round6/offline/verified-53da4356b3df3946621dcb9d5d625bd4b574acc67fc2efbd94b3f68c7e476243.json)逐条比对身份、判分、K3 和六项选样条件。公用导出包含两份独立裁决，原判共 1,575 份。验收和汇总共用正式交付判断。Gemini 训练题首次排除 1 条未提交、32 条其余未满分，637 条入选轨迹无增减。
+- 新外层在模型请求后只写一次响应。复核历史轨迹时排除 34 条重复响应，保留终止回合。Gemini 逐请求核出 6 次上游超时、1 次服务错误，均缺用量。科学简答按工具返回统计 Python 执行，分别为 16 次、9 次。
+- [更名回归](../../abra-experiments/task-13-omni/checks/round6/offline/renamed.json)用 6 个新目录执行首批凭证查找、验收、汇总和导出核对，逐题一致。[准备入口](../../abra-experiments/task-13-omni/checks/round6/offline/preparation.json)使用冻结环境信息和模拟额度，在更名目录准备四个分项，首批凭证摘要一致，19 份材料均复用原文件。[历史题单](../../abra-experiments/task-13-omni/checks/round6/offline/history.json)按派发索引合并两组记录。重建第六轮两份题单，顺序和摘要未变。复验[第五轮对照](../../abra-experiments/task-13-omni/checks/round6/comparison.json)仍为历史 517 条、现行规则 518 条。
+- MMMU-Pro、BrowseComp 和 AutomationBench 的公用适配器不再读取实验题单。[按源重建](../../abra-experiments/task-13-omni/checks/round6/offline/materials.json)覆盖这三项共 180 份材料及全部 270 对同题。经权限、身份、输入和参考摘要核验，1,125 对相同文件改用硬链接，回读摘要不变。
+- [离线测试](../../abra-experiments/task-13-omni/checks/round6/offline/tests.json)通过框架 87 项、FC 模拟 4 项、实验 4 项、数据 14 项、外层 48 项。外层类型检查和静态检查通过。[离线入口](../../abra-experiments/task-13-omni/README.md#批次汇总)只读回源，复核结果与首次索引分开保存。
+
+### 12 月 12 日实跑
+
+以下均为北京时间。编排仓库在原分支固定既有实现 `da888eca1041b93f2ea3c19d03563d615ac83e8a`，选题、核对与镜像同步入口固定为 `7e11de399800ca520491a9b69d389efdcccd7924`。
 
 - [第五轮迁移前对账](../../abra-experiments/task-13-omni/checks/round6/comparison.json)逐题绑定冻结清单、46 批作答身份、归档摘要、正式计分和独立处置。1,303 题有效、3 题未决、6 题未派，历史入选 517 条。按六项规则重算 794 条归档训练轨迹，入选 518 条。唯一新增为 SWE 样本 `e3df29d2ba4d`，历史代码来源处置不再参与选样。48 份官方测试中 42 份满分、3 份零分、3 份未决。
 - [DeepSeek 清单](../../abra-experiments/task-13-omni/data/round6-deepseek.json)种子 20261217，1,312 题中 196 题与历史实跑重合。[Gemini 清单](../../abra-experiments/task-13-omni/data/round6-gemini.json)种子 20261218，从前者每项抽 10 题，270 题中 45 题与历史实跑重合。未派样本没有历史作答，仍按新题处理。
@@ -73,7 +86,7 @@ DeepSeek 沿用[第五轮分层抽样方法](history/plan-round5.md#分项容量
 - [迁移后复核](../../abra-experiments/task-13-omni/checks/round6/after.json)与迁移前逐题摘要一致。第五轮 1,315 份批次材料全部按文件摘要重建，覆盖 1,306 个已派样本和 9 份未采用的批次材料。用索引重建本轮两份清单，题序和摘要未变。历史源码固定在本地分支 `codex/task13-history` 的 [版本映射](../../abra-experiments/task-13-omni/sources.json)，分支提交 `913d67b30177a7cbac11f0656efce84628e41e2e`。核对 [284 个文件对象和 128 份清单](../../abra-experiments/task-13-omni/checks/round6/sources-verified.json) 后，已删除 113 个包及 128 份旧绑定。
 - 20:06 DeepSeek [IFBench 首题](../../abra-experiments/task-13-omni/round6-deepseek-pilot/checks/accepted.json) Run `d3d9a80e-4588-41eb-9812-a9461ba4fd5f` 得 1 分。归档、复判、分词和索引逐条一致。其余无需逐题镜像的 [1,211 题](../../abra-experiments/task-13-omni/round6-deepseek-main/checks/material.json) 已冻结。主批与构建对照共享 128 个名额。
 - Gemini 使用 HTTPS v2，按本轮确认设置将客户端单请求超时设为 3,600 秒，Provider 重试为 0，Agent 自动重试关闭且重试为 0，Wrapper 保留默认重试。整题时限不变。外层 48 项测试通过，含 Pi 加载真实配置文件的本地模拟。首轮图片和工具调用后第二轮返回 503，两轮各发一次，零自动重试，核对 `high`、65,536 输出上限及结构化思考回传。运行时在请求发出前再次校验两层设置。未发起清单外付费探针。
-- [更名回归](../../abra-experiments/task-13-omni/checks/round6/renamed.json)将第五轮 46 批映射到新名称，原件和协议固定，成绩、未决、未派与选样逐条一致。[独立配置验证](../../abra-experiments/task-13-omni/checks/round6/independent.json)在三个新目录直接调用公用入口，复用 IFBench 首题，换目录后清单不变，仅更换作答服务后材料和裁判不变。两套索引、镜像、二值计分选项另用[边界测试](../../abra-experiments/task-13-omni/test_experiment.py)验证。
+- [独立配置验证](../../abra-experiments/task-13-omni/checks/round6/independent.json)在三个新目录直接调用公用入口，复用 IFBench 首题，换目录后清单不变，仅更换作答服务后材料和裁判不变。两套索引、镜像、二值计分选项另用[边界测试](../../abra-experiments/task-13-omni/test_experiment.py)验证。
 - [题池迁移](../../abra-experiments/task-13-omni/checks/round6/pools-verified.json)逐字节重建 85 个题池文件，两份额外题号索引按摘要迁入 `.data/pools`，移除原副本。12 个有效池回读共 521,957 题。[批次材料](../../abra-experiments/task-13-omni/checks/round6/materials-verified.json)共核对 2,743 份，移除 2,620 份可完整重建的输入与参考共 10,810 个文件。另 123 份涉及旧协议或停用来源的材料保留原件，182 个重复文件共享存储。恢复入口见[数据说明](../../abra-experiments/task-13-omni/data/README.md)。
 - 20:10 由公用控制器为 DeepSeek 主批预留 127 个作答名额，另 1 个用于构建对照。主批与镜像同步、Gemini 接入并行。
 - 20:24 [Gemini 外层构建](../../abra-experiments/task-13-omni/g1/337f3be85aac/build.json)通过。镜像 `sha256:b62df46a922ce1f34d4e28317a7c6b5358402eee48941b13e65a3588dc53b313` 的 revision 与推送提交一致。[客户端复验](../../abra-experiments/task-13-omni/checks/round6/carbon-offline.json)使用同一版本加载 Pi 设置，在模拟 503 下确认没有重发。主批调度和清理期间，同一份公用运行代码保持冻结。历史入口精简和汇总程序分别固定于 `2e7b38982de283a79021affea48d8e6b37e92a17`、`663f9794f92f66c07c02547eb8314a924c5dfdf2`。
@@ -92,11 +105,11 @@ DeepSeek 沿用[第五轮分层抽样方法](history/plan-round5.md#分项容量
 - 21:59 Gemini 270 题全部派发。TMax 有 1 题被服务过滤，框架计零。AA-OmniScience 样本 `4e1ac8733234` 同样收到 `content_filter`，会话保留中途文本。回读确认只有启动和失败事件，无正式交付。按未提交的过滤结果独立计零，未向裁判发送中途文本。复核入口 `3a5708358ff410a750beb3ee750bd4b81e4a4700`。汇总 `a93cd7ffd1441e22da5c04fa4a6a8bb110ef5322` 区分完整提交、内容过滤、平台调用和压缩记录。
 - 22:15 回源核对的[五份上游超时证据](../../abra-experiments/task-13-omni/checks/round6/upstream-timeout-bec72549cd48436a8bd764b281eafd31d88ead34772772d149a10f69f879fc35.json)分别来自 ArXivMath 2 题、Apex 1 题、HLE 2 题。单次请求约 1,800 秒，已收 HTTP 200 和流内超时，均无交付。保留未决，未重发付费请求。
 
-### 12 月 13 日收尾
+### 12 月 13 日首次汇总与核销
 
-- 00:03 [Gemini 主批](../../abra-experiments/task-13-omni/round6-gemini-main/checks/assessment.json)收齐。加首批 3 题共 270 份，264 份有效，5 份上游超时和 [1 份 OfficeQA 服务错误](../../abra-experiments/task-13-omni/checks/round6/service-ed2f6d8fd25d25772968a90283f7bb423beb0af2085983475766f610e48926fa.json)保留未决。没有重发付费作答。
-- 00:09 全部调度结束。DeepSeek 1,312 题归档，1,311 份有效，1 份 SWE 未决。[汇总](../../abra-experiments/task-13-omni/checks/round6/assessment-65d58d6f10f6e059fcb499739afea1cd023892789232146a4b1213b497f97ec1.json)与[独立索引核对](../../abra-experiments/task-13-omni/checks/round6/verified-e6a88cf68b5f8bd86b52c7ae05b8707cb2704c0045cb0e20a01c2dcc505fd67e.json)覆盖 1,582 题、270 对同题和两份入选名单。训练分别入选 510/800、127/160。按保留和原件重建的作答峰值分别为 128 和 125，详见[并发与耗时](report.md#并发与耗时)。
-- 00:09 [云端回读](../../abra-experiments/task-13-omni/checks/round6/mirror-audit-2026-12-12T16-09-26.564523+00-00.json)确认新增 150 个标签均有绑定，保留原有 300 个标签和 2 个受保护模板。00:12 [661 个 Run 回读](../../abra-experiments/task-13-omni/checks/round6/readback-a30cec5eae7a2a8eada90a2bb245252e8504a06a29bed341951f8841bf0c8564.json)完成，660 个完成、1 个未进入作答即取消，容器清理通过，账号在途与待核销临时资源均为零。7 题未决保留原分母。
+- 00:03 [Gemini 主批](../../abra-experiments/task-13-omni/round6-gemini-main/checks/assessment.json)收齐。加首批 3 题共 270 份，264 份有效，6 次上游超时中 1 题有可核验的空补丁，另 5 题和 [1 题 OfficeQA 服务错误](../../abra-experiments/task-13-omni/checks/round6/service-ed2f6d8fd25d25772968a90283f7bb423beb0af2085983475766f610e48926fa.json)保留未决。没有重发付费作答。
+- 00:09 全部调度结束。DeepSeek 1,312 题归档，首次判分 1,311 份，1 份 SWE 未决。[首次汇总](../../abra-experiments/task-13-omni/checks/round6/assessment-65d58d6f10f6e059fcb499739afea1cd023892789232146a4b1213b497f97ec1.json)与[独立索引核对](../../abra-experiments/task-13-omni/checks/round6/verified-e6a88cf68b5f8bd86b52c7ae05b8707cb2704c0045cb0e20a01c2dcc505fd67e.json)覆盖 1,582 题、270 对同题和两份入选名单。训练分别入选 510/800、127/160。按保留和原件重建的作答峰值分别为 128 和 125，详见[并发与耗时](report.md#并发与耗时)。
+- 00:09 [云端回读](../../abra-experiments/task-13-omni/checks/round6/mirror-audit-2026-12-12T16-09-26.564523+00-00.json)确认新增 150 个标签均有绑定，保留原有 300 个标签和 2 个受保护模板。00:12 [661 个 Run 回读](../../abra-experiments/task-13-omni/checks/round6/readback-a30cec5eae7a2a8eada90a2bb245252e8504a06a29bed341951f8841bf0c8564.json)完成，660 个完成、1 个未进入作答即取消，容器清理通过，账号在途与待核销临时资源均为零。
 - 汇总固定于 `64e1fcabb9a6a2c38b3d255ca53a4c1256d09043`，保留缺失用量的调用以及缩减额度时仍占用的名额。测试路径修正固定于 `6c3750974374bef606bd40b79d7a75549a541dfd`。框架 85 项全部通过，无跳过。FC 模拟 4 项、实验 3 项、数据 14 项均通过，含[超时未提交但原地测试满分](../../general-rollout/tests/test_limits.py)、[第三次传输失败](../../general-rollout/tests/test_scale.py#L224)、[同模型跨服务](../../general-rollout/tests/test_scale.py)及两种批次配置。重建验收汇总摘要未变。
 
 ## 共用配置

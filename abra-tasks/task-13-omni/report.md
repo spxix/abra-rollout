@@ -2,21 +2,21 @@
 
 **Gemini 4 Carbon 适合保留为候选 Teacher。** 在相同的 160 道训练题上，Gemini 入选 127 条，DeepSeek V4.1 Flash 1017 入选 89 条，差 38 条（23.75 个百分点）。Gemini 多获得 26 个满分，另有 12 条差异来自 DeepSeek 满分轨迹缺失思考。两组都入选 87 题，仅 Gemini 入选 40 题，仅 DeepSeek 入选 2 题。按题数计，每条合格轨迹平均需要 Gemini 作答 1.26 题，DeepSeek 作答 1.80 题。
 
-**建议优先考虑 SWE-rebench、DeepMath、TMax 和 ChartQA。** 同题入选分别增加 7、5、4 和 4 条，InfographicVQA 也增加 4 条。科学简答 Python 少 1 条。每项仅 10 对，Arena 只校验非空，分项差异用于确定优先级。Gemini 在同题训练集的累计运行时间较长，公开题又有 6 次服务故障，平台缺少金额。正式采集前应先核清上游超时与计费。本轮止于验证和索引交付。
+**建议优先考虑 SWE-rebench、DeepMath、TMax 和 ChartQA。** 同题入选分别增加 7、5、4 和 4 条，InfographicVQA 也增加 4 条。科学简答 Python 少 1 条。每项仅 10 对，Arena 只校验非空，分项差异用于确定优先级。Gemini 在同题训练集的累计运行时间较长，公开题又有 6 次上游超时和 1 次服务错误，平台缺少金额。正式采集前应先核清上游超时与计费。本轮止于验证和索引交付。
 
-**两组共派发并归档 1,582 份首次作答，1,575 份取得有效成绩，7 份未决，未派 0 题。** 作答保留名额峰值 128，按原件重建的同时作答峰值 125。12 月 13 日 00:12 复查时账号在途与待核销临时资源均为零。以下时间均为北京时间。
+**两组共派发并归档 1,582 份首次作答，复核后 1,574 份有效、8 份未决、未派 0 题。** DeepSeek 一道 TMax 的测试在收集阶段中断，原零分转为未决。两组入选仍为 510 条和 127 条，270 对同题比较结果不变。详见[剩余问题](traj-audit.md)。 作答保留名额峰值 128，按原件重建的同时作答峰值 125。12 月 13 日 00:12 复查时账号在途与待核销临时资源均为零。以下时间均为北京时间。
 
-[需求和筛选规则](brief.md) · [版本和实测记录](plan.md#执行进展) · [数据集与协议](datasets.md) · [验收总表](../../abra-experiments/task-13-omni/checks/round6/assessment-65d58d6f10f6e059fcb499739afea1cd023892789232146a4b1213b497f97ec1.json) · [逐题索引核对](../../abra-experiments/task-13-omni/checks/round6/verified-e6a88cf68b5f8bd86b52c7ae05b8707cb2704c0045cb0e20a01c2dcc505fd67e.json)
+[需求和筛选规则](brief.md) · [版本和实测记录](plan.md#执行进展) · [数据集与协议](datasets.md) · [验收总表](../../abra-experiments/task-13-omni/checks/round6/offline/assessment-a60462c7cb5ec3ea15620b1e85dc70b0a313d570ed412a1ac4ed2398f8ba5f6e.json) · [逐题索引核对](../../abra-experiments/task-13-omni/checks/round6/offline/verified-53da4356b3df3946621dcb9d5d625bd4b574acc67fc2efbd94b3f68c7e476243.json)
 
 ## 两组固定分母
 
-按正常提交终止且无截断、超步或超时统计完成。有效判分含可确认的零分和负分。完成率、有效判分率和训练入选率均以对应冻结题数为分母。7 份未决保留空分。各项主指标不同，不合并计算总均分。
+按协议正式交付、正常终止且无截断、超步或超时的作答计入完成。有效判分含可确认的零分和负分。完成率、有效判分率和训练入选率均以对应冻结题数为分母。8 份未决在复核索引中留空。各项主指标不同，不合并计算总均分。
 
 | 模型与范围 | 题数 | 完成 | 有效判分 | 满分 | 零分 | 负分 | 未决 | 训练入选 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | DeepSeek 公开 | 512 | 482（94.14%） | 512（100.00%） | 322 | 172 | 18 | 0 | — |
-| DeepSeek 训练 | 800 | 788（98.50%） | 799（99.88%） | 577 | 222 | 0 | 1 | 510（63.75%） |
-| DeepSeek 全部 | 1,312 | 1,270（96.80%） | 1,311（99.92%） | 899 | 394 | 18 | 1 | — |
+| DeepSeek 训练 | 800 | 788（98.50%） | 798（99.75%） | 577 | 221 | 0 | 2 | 510（63.75%） |
+| DeepSeek 全部 | 1,312 | 1,270（96.80%） | 1,310（99.85%） | 899 | 393 | 18 | 2 | — |
 | Gemini 公开 | 110 | 102（92.73%） | 104（94.55%） | 88 | 15 | 1 | 6 | — |
 | Gemini 训练 | 160 | 159（99.38%） | 160（100.00%） | 127 | 33 | 0 | 0 | 127（79.38%） |
 | Gemini 全部 | 270 | 261（96.67%） | 264（97.78%） | 215 | 48 | 1 | 6 | — |
@@ -31,7 +31,7 @@
 
 ### DeepSeek 分项结果
 
-[逐题记录](../../abra-experiments/task-13-omni/checks/round6/deepseek-4e5aeecc5956212611c700a8783ae7788bbbc8e5d9cc3caa64c8c817bba4b7f4.jsonl) · [入选索引](../../abra-experiments/task-13-omni/checks/round6/deepseek-selected-b01f8076459edd862d5ddb7cb82f04e5dab951fc66325f6f3fa483f5c68ac2ea.jsonl) · [分项抽查](../../abra-experiments/task-13-omni/checks/round6/deepseek-panel.json)
+[逐题记录](../../abra-experiments/task-13-omni/checks/round6/offline/deepseek-2ac19c39482a7de67c42f70e423a61aad893983677f0ebe8c407781a07328f9c.jsonl) · [入选索引](../../abra-experiments/task-13-omni/checks/round6/offline/deepseek-selected-a1377fffc242784d60735b9dd775c5d559d0116b47fe847a05df8dfc03490155.jsonl) · [分项抽查](../../abra-experiments/task-13-omni/checks/round6/offline/deepseek-panel.json)
 
 | 分项 | 题数 | 完成 | 有效判分 | 满分 | 均分 | 未决 | 训练入选 | 峰值 | 秒/题 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -48,7 +48,7 @@
 | BrowseComp-Plus | 50 | 34（68.00%） | 50（100.00%） | 32 | 0.640 | 0 | — | 31 | 309.0 |
 | DeepCoder | 50 | 50（100.00%） | 50（100.00%） | 46 | 0.920 | 0 | 46（92.00%） | 16 | 50.5 |
 | SWE-rebench | 50 | 50（100.00%） | 49（98.00%） | 43 | 0.878 | 1 | 14（28.00%） | 46 | 282.6 |
-| TMax | 50 | 47（94.00%） | 50（100.00%） | 43 | 0.860 | 0 | 17（34.00%） | 38 | 923.9 |
+| TMax | 50 | 47（94.00%） | 49（98.00%） | 43 | 0.878 | 1 | 17（34.00%） | 38 | 923.9 |
 | DeepMath | 50 | 50（100.00%） | 50（100.00%） | 15 | 0.300 | 0 | 15（30.00%） | 32 | 142.0 |
 | 科学简答无工具 | 50 | 50（100.00%） | 50（100.00%） | 38 | 0.760 | 0 | 38（76.00%） | 39 | 134.7 |
 | 科学简答 Python | 50 | 50（100.00%） | 50（100.00%） | 36 | 0.720 | 0 | 36（72.00%） | 25 | 85.4 |
@@ -65,7 +65,7 @@
 
 ### Gemini 分项结果
 
-[逐题记录](../../abra-experiments/task-13-omni/checks/round6/gemini-ee0a5ff250e0d075e6874e19fc7711800f7efd56f70786213a4185deeded5fa7.jsonl) · [入选索引](../../abra-experiments/task-13-omni/checks/round6/gemini-selected-362b3784641e939b85ecd79ab6264ee9883d06356b94e75b9f967a4fe7166889.jsonl) · [分项抽查](../../abra-experiments/task-13-omni/checks/round6/gemini-panel.json)
+[逐题记录](../../abra-experiments/task-13-omni/checks/round6/offline/gemini-a4661b9a4bfcf73ba3a80b3b580b2e0ce6b1406fa2e90002061efc084eb5a386.jsonl) · [入选索引](../../abra-experiments/task-13-omni/checks/round6/offline/gemini-selected-d60c5e8969ac457051111a409ad3f64d568d243bea9ef2bd1bac8ae03d1eba70.jsonl) · [分项抽查](../../abra-experiments/task-13-omni/checks/round6/offline/gemini-panel.json)
 
 | 分项 | 题数 | 完成 | 有效判分 | 满分 | 均分 | 未决 | 训练入选 | 峰值 | 秒/题 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -145,33 +145,41 @@
 | 模型 | 起始 | 不完整 | 未获满分 | 原件不全 | 超 400,000 | 缺失思考 | 工具不配对 | 入选 | 整轨 tokens | 监督 tokens |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | DeepSeek | 800 | 12 | 211 | 0 | 1 | 66 | 0 | 510 | 10,433,370 | 4,342,188 |
-| Gemini | 160 | 0 | 33 | 0 | 0 | 0 | 0 | 127 | 3,153,959 | 1,165,052 |
+| Gemini | 160 | 1 | 32 | 0 | 0 | 0 | 0 | 127 | 3,153,959 | 1,165,052 |
 
-DeepSeek 满分中 1 条 TMax 超长，缺失思考的 66 条分别为 SWE 29、TMax 25、Workplace 7、DR Web 4、DR Finance 1。含公开题在内，两组思考缺失分别为 166 条（训练 87）和 8 条（训练 1），遮蔽均为零。按要求继续排除，暂停本地排查。DeepSeek 13 条工具未配对，含训练 3 条，缺失整轨计数，均已在此前条件排除或属于公开题。可计数中 DeepSeek 7 条、Gemini 1 条超长。Gemini 的 TMax 过滤题在得分条件排除，未触发长度截断、步限或整题超时。
+DeepSeek 满分中 1 条 TMax 超长，缺失思考的 66 条分别为 SWE 29、TMax 25、Workplace 7、DR Web 4、DR Finance 1。含公开题在内，两组思考缺失分别为 166 条（训练 87）和 8 条（训练 1），遮蔽均为零。按要求继续排除，暂停本地排查。DeepSeek 13 条工具未配对，含训练 3 条，缺失整轨计数，均已在此前条件排除或属于公开题。可计数中 DeepSeek 7 条、Gemini 1 条超长。Gemini 的 TMax 过滤题没有正式交付，首次淘汰原因是作答不完整。
 
-科学简答 Python 入选 36 条和 4 条，实际调用 Python 的入选轨迹各有 2 条。按最终答案判分。Arena 两组非空完成率均为 100%，该列只表示作答完成。四项部分分保留在逐题索引的 `raw` 字段，IFEvalG、DocVQA、InfographicVQA、TextVQA 分别有 DeepSeek 17、12、10、7 题和 Gemini 4、1、1、0 题从部分分记为零。
+科学简答 Python 按最终答案判分。DeepSeek 有 5/50 题实际调用 Python，共 16 次，Gemini 有 3/10 题调用，共 9 次。分别入选 36 条和 4 条，其中各 2 条调用过 Python。Arena 两组非空完成率均为 100%，该列只表示作答完成。四项部分分保留在逐题索引的 `raw` 字段，IFEvalG、DocVQA、InfographicVQA、TextVQA 分别有 DeepSeek 17、12、10、7 题和 Gemini 4、1、1、0 题从部分分记为零。
 
 ## 失败与未决
 
 **DeepSeek 的 42 份不完整作答均判零。** 长度截断 8 份，分布为 ArXivMath 3、Apex 2、HLE 2、BrowseComp-Plus 1。到步限未提交 31 份，分布为 BrowseComp-Plus 15、AutomationBench 7、DR Web 9。整题超时 3 份均在 TMax。完整性先于原地测试分判定。末步正常提交照常计分。
 
-**DeepSeek 的 1 份未决来自 SWE-rebench。** [50 题对账](../../abra-experiments/task-13-omni/round6-deepseek-swe/checks/assessment.json)得到 43 满分、6 零分。样本 `31be483f86d6` 在断网原地测试时 Cargo 下载失败，复核官方日志和结果文件仍无测试执行记录，保留 `no_test_execution`。未运行额外镜像探针或追查 Git 历史。另有 Workplace 样本 `ce9322bb2391` 的一次调用在执行前被参数校验拒绝。[独立 Gym 重放](../../abra-experiments/task-13-omni/workplace.py)核实 20 个已执行动作的返回值一致，与原地奖励均为 1。沿用原件，保留隔离记录。
+**DeepSeek 两份未决均缺少有效测试结论。** TMax 样本 [`9281c24b8ef6`](../../abra-experiments/task-13-omni/checks/round6/offline/deepseek-2ac19c39482a7de67c42f70e423a61aad893983677f0ebe8c407781a07328f9c.jsonl#L647) 的 pytest 收集到 0 项，因 `ChildProcessError` 中断。脚本退出码为 0，原始奖励为 0，无法判定是作答改动还是验证环境导致。复核按 `test_collection_error` 单列，分项均分由 43/50 改为 43/49。该题不在同题对照中。
 
-**Gemini 的 6 份未决均为公开题。** [5 次上游超时](../../abra-experiments/task-13-omni/checks/round6/upstream-timeout-bec72549cd48436a8bd764b281eafd31d88ead34772772d149a10f69f879fc35.json)分布为 ArXivMath 2、Apex 1、HLE 2。HTTP 200 后约 1,800 秒收到流内超时，未取得交付。[OfficeQA 另 1 题](../../abra-experiments/task-13-omni/checks/round6/service-ed2f6d8fd25d25772968a90283f7bb423beb0af2085983475766f610e48926fa.json)在 20 次调用后服务报错，仅有启动和失败事件。六者均无有效交付，未重发付费请求。另有 3 份失败会话可核验为零分，分别为 TMax 与 AA 的内容过滤、DeepSWE 的空补丁。AA 样本 `4e1ac8733234` 有中途文字，回读事件确认无正式提交，按未尝试独立计零，未将片段送交裁判。
+SWE-rebench [50 题对账](../../abra-experiments/task-13-omni/round6-deepseek-swe/checks/assessment.json)得到 43 满分、6 零分。样本 `31be483f86d6` 在断网原地测试时 Cargo 下载失败，复核官方日志和结果文件仍无测试执行记录，保留 `no_test_execution`。未运行额外镜像探针或追查 Git 历史。
+
+Workplace 样本 `ce9322bb2391` 的一次调用在执行前被参数校验拒绝。[独立 Gym 重放](../../abra-experiments/task-13-omni/workplace.py)核实 20 个已执行动作的返回值一致，与原地奖励均为 1。沿用原件，保留隔离记录。
+
+**Gemini 的 110 道公开题中有 7 次服务中断，6 题未决。** [5 次导致未决的上游超时](../../abra-experiments/task-13-omni/checks/round6/upstream-timeout-bec72549cd48436a8bd764b281eafd31d88ead34772772d149a10f69f879fc35.json)分布为 ArXivMath 2、Apex 1、HLE 2。HTTP 200 后约 1,800 秒收到流内超时，未取得交付。[OfficeQA 另 1 题](../../abra-experiments/task-13-omni/checks/round6/service-ed2f6d8fd25d25772968a90283f7bb423beb0af2085983475766f610e48926fa.json)在 20 次调用后服务报错，仅有启动和失败事件。六者均无有效交付，未重发付费请求。第 6 次上游超时发生在 DeepSWE 样本 [`562b4059500f`](../../abra-experiments/task-13-omni/checks/round6/offline/gemini-a4661b9a4bfcf73ba3a80b3b580b2e0ce6b1406fa2e90002061efc084eb5a386.jsonl#L100)。第 33 次请求等待约 1,800 秒后中断，已归档的空补丁按协议计零。该题同时计入服务中断和零分。
+
+**Gemini 另有两题因内容过滤计零。** TMax 和 AA 均无正式交付。AA 样本 `4e1ac8733234` 有中途文字，回读事件确认无正式提交，按未尝试独立计零，未将片段送交裁判。
 
 ### 样本抽查
 
-[DeepSeek 62 条](../../abra-experiments/task-13-omni/checks/round6/deepseek-panel.json)与[Gemini 51 条](../../abra-experiments/task-13-omni/checks/round6/gemini-panel.json)各覆盖 27 项。以下补列关键判定，case、sample 显示各自 SHA-256 的前 12 位，样本序号均为 1。按逐题记录中的 Run、Session、Task 在 `eval-pre` 同一 owner 回源。
+[DeepSeek 63 条](../../abra-experiments/task-13-omni/checks/round6/offline/deepseek-panel.json)与[Gemini 51 条](../../abra-experiments/task-13-omni/checks/round6/offline/gemini-panel.json)各覆盖 27 项。以下补列关键判定，case、sample 显示各自 SHA-256 的前 12 位，样本序号均为 1。按逐题记录中的 Run、Session、Task 在 `eval-pre` 同一 owner 回源。
 
 | 模型与判定 | case | sample | Session ID | Task ID |
 |---|---|---|---|---|
 | DeepSeek Workplace 满分入选 | `d3723fbd944e` | `ce9322bb2391` | `ses_01M9N4TSQ67FSASKN8WSJRMNZ6` | `run_01M9N4VKXVHC3J0A5P3FX2RC1H` |
 | DeepSeek TMax 超时零分 | `3474c494b37d` | `04a08bdc8978` | `ses_01M9N5V2TRKKZHRVB5M9DYR5TQ` | `run_01M9N5W6NJAK77HCAH4P5ASZ0V` |
+| DeepSeek TMax 收集错误未决 | `c5dbe80cc07a` | `9281c24b8ef6` | `ses_01M9N5W8GVZ3CS0QEKEWMYJ3SS` | `run_01M9N5WCPTCZRZH6PFYZW24HAD` |
 | DeepSeek SWE 未决 | `9eabca327b35` | `31be483f86d6` | `ses_01M9N5PMR8A7J46FY7410ZV3NY` | `run_01M9N5QRB0P299367TMB56DJ8B` |
 | DeepSeek AA 负分 | `4b3c20c43338` | `4e1ac8733234` | `ses_01M9N2PMZQ9KA36C966G8QJ7DE` | `run_01M9N2QMMKSX7Q41AXX0FMED7W` |
 | Gemini AA 过滤零分 | `4b3c20c43338` | `4e1ac8733234` | `ses_01M9N7Z3ACJJVHAA2ZZF7J5KTZ` | `run_01M9N7Z9YQJBPA06N233ACCNK9` |
 | Gemini DocVQA 满分入选 | `30cb0b4568b5` | `0f6347133582` | `ses_01M9N6XKX0D3X9ZCSB20PZE7MC` | `run_01M9N6XR405BVHMY7XJRDF1H2D` |
 | Gemini IFEvalG 部分分记零 | `62f44645fa07` | `ed38bf0c4c94` | `ses_01M9N8KNFMHGMF75VNWFTCGQ5X` | `run_01M9N8KSYS39BPMTVEJSSP300V` |
+| Gemini DeepSWE 超时空补丁 | `936842642d2a` | `562b4059500f` | `ses_01M9N80BCGHDWCQKKE2MAHKNMB` | `run_01M9N81F5KTM878GRZY9Y85S1S` |
 | Gemini OfficeQA 未决 | `21b556141deb` | `399098e443d2` | `ses_01M9N7ZQNHCF7C2H0FJZWBN8F7` | `run_01M9N80X59J7939Y64301YHGNH` |
 
 ## 模型配置、用量与费用
@@ -183,11 +191,13 @@ DeepSeek 作答使用 `max`，Gemini 使用 HTTPS `/onerouter/v2` 和 `high`。�
 | 账本 | 平台调用或裁判请求 | 输入 tokens | 输出 tokens | 用量覆盖 |
 |---|---:|---:|---:|---|
 | DeepSeek 作答 | 19,692 | 1,712,995,158 | 25,763,301 | 1,312/1,312 题 |
-| Gemini 作答 | 2,217 | 195,397,739 | 5,138,363 | 265/270 题 |
+| Gemini 作答 | 2,217 | 195,397,739 | 5,138,363 | 265/270 题有回报，263 题普通请求用量齐全 |
 | DeepSeek 组裁判 | 464 | 342,087 | 371,900 | 464/464 次 |
 | Gemini 组裁判 | 97 | 90,797 | 135,194 | 97/97 次 |
 
-Gemini 的 2,208 条 HTTP 回执加 9 次压缩与平台调用数相符，5 次上游超时缺 token 计数。DeepSeek 有 19,648 条 HTTP 回执和 40 次压缩，与平台调用数相差 4 次，OfficeQA 差 3 次、DR Web 差 1 次。按平台口径保留总数。两组裁判传输失败均为 0。平台未返回作答金额，无法据此核定实际费用、服务端内部重试次数或每条合格轨迹的单价。调用数不等同于独立计费笔数。
+Gemini 的 2,208 次普通请求中，2,201 次有输入和输出计数。6 次上游超时和 1 次 OfficeQA 服务错误均缺计数，其中 DeepSWE 和 OfficeQA 只缺末次请求。另有 9 次压缩，两者相加与平台调用数一致。缺失用量不能按免费处理。
+
+DeepSeek 的 31 条步限和 3 条超时轨迹在本地追加终止消息时各重复记录一次末条响应。按实际请求核对后，19,648 次普通请求对应 19,648 条响应，保留全部助手回合。另有 40 条压缩记录，与平台调用数相差 4 次，OfficeQA 差 3 次、DR Web 差 1 次。按平台口径保留总数。两组裁判传输失败均为 0。平台未返回作答金额，无法据此核定实际费用、服务端内部重试次数或每条合格轨迹的单价。调用数不等同于独立计费笔数。
 
 ## 并发与耗时
 
@@ -209,11 +219,15 @@ Gemini 的 2,208 条 HTTP 回执加 9 次压缩与平台调用数相符，5 次�
 
 12 月 13 日 00:12:49 完成账号回读，在途 0，容器清理核验通过。[00:09 云端快照](../../abra-experiments/task-13-omni/checks/cloud-2026-12-12T16-09-10.812524+00-00.json)保留上海 FC 2 个既有受保护模板，活跃沙盒 0。[镜像逐项核对](../../abra-experiments/task-13-omni/checks/round6/mirror-audit-2026-12-12T16-09-26.564523+00-00.json)保留两仓 300 个原有标签及 150 个有绑定引用的新增长期标签（SWE 50、TMax 100）。待核销临时资源、未绑定新增标签、本机和中继暂存目录均为 0。云端删除调用 0 次。
 
-## 第五轮复现与迁移
+## 导出与复现
 
-**历史结果逐题一致。** [迁移前](../../abra-experiments/task-13-omni/checks/round6/before.json)、[迁移后](../../abra-experiments/task-13-omni/checks/round6/after.json)和[批次更名回归](../../abra-experiments/task-13-omni/checks/round6/renamed.json)覆盖固定 1,312 题、46 批。按原协议有效 1,303、未决 3、未派 6，历史入选 517 条，名单身份相同。SWE 48 份官方结果中 42 份满分、3 份零分、3 份未决。
+**第六轮公用导出保留 1,575 份原判，复核索引列出 1,574 份有效成绩。** [逐条核验](../../abra-experiments/task-13-omni/checks/round6/offline/verified-53da4356b3df3946621dcb9d5d625bd4b574acc67fc2efbd94b3f68c7e476243.json)覆盖两份独立裁决，Workplace 满分样本已入选，AA 过滤样本为零分。TMax 收集错误的原分保存在 `recorded_score`，当前 `score` 留空。训练取数使用两组入选索引，637 条样本身份、原件和 K3 长度与首次名单一致。
 
-**现行规则重选 518 条。** [对照差集](../../abra-experiments/task-13-omni/checks/round6/comparison.json)来自 794 条已有训练轨迹。只增加 SWE 样本 `e3df29d2ba4d`，该轨迹满足现行六项条件，历史来源核查不再参与选样。第五轮账本保持原判。第六轮更换题单，完整性前置，四项只认原指标满分，取消额外分类、镜像探针与来源核查，跨轮条数变化不能直接归因于模型。
+[更名回归](../../abra-experiments/task-13-omni/checks/round6/offline/renamed.json)在 6 个新目录中按冻结清单和首批凭证重做验收与汇总，1,582 题逐条一致。[同题材料](../../abra-experiments/task-13-omni/checks/round6/offline/materials.json)按源数据重建后合并 1,125 对重复文件，减少约 34 MiB。作答、判分及验证记录各自独立。[历史题单](../../abra-experiments/task-13-omni/checks/round6/offline/history.json)合并两组已派记录，去重后新增 1,116 题。
+
+**第五轮历史结果逐题一致。** [迁移前](../../abra-experiments/task-13-omni/checks/round6/before.json)与[迁移后](../../abra-experiments/task-13-omni/checks/round6/after.json)的检查覆盖固定 1,312 题、46 批。按原协议有效 1,303、未决 3、未派 6，历史入选 517 条，名单身份相同。SWE 48 份官方结果中 42 份满分、3 份零分、3 份未决。
+
+**按现行规则重选第五轮轨迹，入选 518 条。** [对照差集](../../abra-experiments/task-13-omni/checks/round6/comparison.json)来自 794 条已有训练轨迹。只增加 SWE 样本 `e3df29d2ba4d`，该轨迹满足现行六项条件，历史来源核查不再参与选样。第五轮账本保持原判。第六轮更换题单，完整性前置，四项只认原指标满分，取消额外分类、镜像探针与来源核查，跨轮条数变化不能直接归因于模型。
 
 **迁移与代码收尾。** 题库和题池索引按版本迁入 Git 忽略的 `.data`，私密配置保留在 `.private`，受限目录和文件分别按 0700 和 0600 隔离。[题池](../../abra-experiments/task-13-omni/checks/round6/pools-retired.json)与[材料](../../abra-experiments/task-13-omni/checks/round6/materials-retired.json)核对后清除旧副本。2,743 份材料可重建 2,620 份，含第五轮全部 1,315 份。清除 10,810 个冗余文件。123 份旧协议或停用来源材料无法按当前版本等价重建，保留原件。[源码映射](../../abra-experiments/task-13-omni/sources.json)经 284 个对象和 128 份清单核对后，[移除](../../abra-experiments/task-13-omni/checks/round6/sources-retired.json)历轮 113 个源码包、解压副本和旧 `runtime.json`。
 
