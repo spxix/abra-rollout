@@ -1,6 +1,6 @@
 # Task-13 数据与历史材料
 
-第六轮使用 [12 个有效题池](active.json)和[有序索引摘要](indices.json)，合计 521,957 题。[题型清洗及防污染规则](../../../abra-tasks/task-13-omni/datasets.md#filters)在建池时执行。冻结清单后不再分类、复筛或换题。
+第六、七轮共用 [12 个有效题池](active.json)和[有序索引摘要](indices.json)，合计 521,957 题。[题型清洗及防污染规则](../../../abra-tasks/task-13-omni/datasets.md#filters)在建池时执行。第六轮口径见[历史协议](../../../abra-tasks/task-13-omni/history/datasets-round6.md#filters)。冻结清单后不再分类、复筛或换题。
 
 ## 数据位置
 
@@ -18,7 +18,7 @@
 
 [active.py](active.py) 校验[防污染母表](blacklist.json)、清洗凭据、索引、材料和整体题序。用[实验入口](../README.md#执行环境)中的主解释器运行。历史建池版本在 Git 提交 `da888eca1041b93f2ea3c19d03563d615ac83e8a`，本轮没有新的分类请求。DR Science 的离线资产和[处理代码](../dr_search.py)保留。
 
-[题池迁移凭证](../checks/round6/pools-verified.json)绑定各版记录数和全量回读摘要。[历史材料凭证](../checks/round6/materials-verified.json)覆盖每个批次样本及文件集合。需要恢复历史批次时，在工作区根目录用主解释器执行 `data/restore.py <历史批次目录名>`，脚本路径相对本实验目录。脚本在隔离目录重建，按冻结清单验证后才写回。不能完整重建的原始版本仍在原批次材料目录内，相同内容共享存储。
+[题池迁移凭证](../checks/round6/pools-verified.json)绑定各版记录数和全量回读摘要。[历史材料凭证](../checks/round6/materials-verified.json)覆盖每个批次样本及文件集合。需要恢复历史批次时，在工作区根目录用主解释器执行 `"$P" -B "$E/data/restore.py" <历史批次目录名>`，变量沿用实验入口。脚本在隔离目录重建，按冻结清单验证后才写回。不能完整重建的原始版本仍在原批次材料目录内，相同内容共享存储。
 
 ## 建池代码
 

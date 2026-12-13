@@ -2,11 +2,11 @@
 
 通用评测框架通过 Abra 批量运行基准任务，收集作答、判分并生成报告。每次实验使用独立目录保存配置、运行回执和逐样本结果。历史实验沿用原入口和冻结的源码快照。规模化验收见 [Task-12 报告](../abra-tasks/task-12-scalable-rollout/report.md)，历史基线见 [Task-11 报告](../abra-tasks/task-11-general-eval-refactor/report.md)。
 
-新批按[版本目录](configs/pools.json)核验数据来源、池索引与清洗证明。正式 DeepSeek 裁判由[共用请求配置](benchmarks/_llm_judge.py)统一设置 minimal、温度 0 和 32,768 tokens 上限。适用范围见[数据集说明](../abra-tasks/task-13-omni/datasets.md)，第五轮实跑记录见[验收报告](../abra-tasks/task-13-omni/history/report-round5.md)。首轮挂起记录仅用于复现。
+新批按[版本目录](configs/pools.json)核验数据来源、池索引与清洗证明。正式 DeepSeek 裁判由[共用请求配置](benchmarks/_llm_judge.py)统一设置 minimal、温度 0 和 32,768 tokens 上限。适用范围见[数据集说明](../abra-tasks/task-13-omni/datasets.md)。新任务沿用现有数据和协议时，从[跨批采集入口](#跨批采集入口)开始。两份输入、运行结果与已知限制见[第七轮验收](../abra-tasks/task-13-omni/report.md)及[独立质检](../abra-tasks/task-13-omni/traj-audit.md#问题总表)。
 
 ## 目录结构
 
-从 [rollout](rollout) 查看命令入口。修改运行流程看 `core/`，排查平台交互看 `backends/`，核对题目和评分规则看 `benchmarks/`，新建实验从 `configs/` 复制配置。
+从 [rollout](rollout) 查看命令入口。修改运行流程看 `core/`，排查平台交互看 `backends/`，核对题目和评分规则看 `benchmarks/`，单批评测配置样例位于 `configs/`。
 
 ```text
 general-rollout/
@@ -78,6 +78,8 @@ general-rollout/
 
 在工作区根目录操作。主解释器使用 Python 3.12 和 [数据与数学依赖](configs/math.txt)。上海 FC 操作使用 `~/.cache/abra-coding-eval/venv/bin/python` 和[云依赖](configs/cloud.txt)。AutomationBench 使用 `.local/general-rollout/automation-env/bin/python`，以 Python 3.13 安装[锁定依赖](benchmarks/automation/requirements.txt)。符号判分由分析机执行，[安装入口](configs/install_math.py)从已验证的 Python 3.12 环境和发布方源码缓存安装到分析机受限目录，判分前检查源码摘要及 LaTeX 解析。
 
+SWE-rebench 和 TMax 在 `prepare` 和 `run` 时也会加载云 SDK。使用上述评测解释器时，在现有 `PYTHONPATH` 末尾追加 `$HOME/.cache/abra-coding-eval/venv/lib/python3.12/site-packages`。
+
 发布方文件放在 `.data/raw/general-rollout/`。数学和知识题使用对应基准清单中的文件名。OfficeQA 使用 `office/table.csv` 和 `office/reward.py`，AutomationBench 使用 `automation/` 下的上游树，DeepSWE 使用 `deep/<题号>/` 下的任务材料。GPQA 使用 `gpqa/` 下的加密包、发布说明和 simple-evals 源码。受限目录和文件权限分别为 0700 和 0600。服务凭据沿用工作区 `.private/llm/`，模型声明见 [models.json](configs/models.json)。
 
 模型配置先按服务名定位同名条目，再匹配模型 ID。裁判和作答分别加载，已有 `/v1` 或 `/v2` 后缀的地址保持原样。每个服务的 `.env` 可用 `sandbox_url` 单独指定沙盒作答地址。省略时沿用 `url`。开发机裁判始终使用 `url`。地址冻结和核验见[通用手册](../docs/general-eval-mode.md)。
@@ -86,14 +88,14 @@ general-rollout/
 
 [批次管理](core/campaign.py) 从两份输入准备实验。可参考[一份完整配置](../abra-experiments/task-13-omni/round7.json)。题目索引保存在受限目录，文件摘要写入配置的 `index_sha256`。索引 `sources` 指明有效池、黑名单和各数据集版本。每行用 `dataset`、`id`、`item` 和 `material_sha256` 标识有序材料。训练材料摘要对应池记录原字节。按身份排除历史时可直接取 [exclusion_index](core/assets.py) 的去重摘要集。题单产生后不再按成绩换题。
 
-配置用 `order` 固定分项顺序，`training` 标明训练分项，`teachers` 分别指定模型和分片，`judge` 单独指定裁判。按批次依次取尚未分配的样本。用 `units`、`exclude` 指定分项，用 `take` 指定每项取数。先验收小批，再用 `pilot` 引用其批名。同一模型、服务的同一逻辑作答只能分到一批。配置还应固定外层提交 `commit`、构建对照使用的 `control`、整题时限、判分协议与共享上限。采样器参数只供题单生产方使用。
+配置用 `order` 固定分项顺序，`training` 标明训练分项。框架校验训练分项属于总清单，公开评测和训练来源的划分由配置方负责。`teachers` 分别指定模型和分片，`judge` 单独指定裁判。按批次依次取尚未分配的样本。用 `units`、`exclude` 指定分项，用 `take` 指定每项取数。先验收小批，再用 `pilot` 引用其批名。同一模型、服务的同一逻辑作答只能分到一批。配置还应固定外层提交 `commit`、构建对照使用的 `control`、整题时限、判分协议与共享上限。采样器参数只供题单生产方使用。
 
-以下操作均经 `general-rollout/rollout`。实验目录和每个批次目录使用唯一名称。控制器与评分用评测环境，构建、镜像和云端盘点使用装有云 SDK 的环境。依赖目录见下文。批次运行时保持源码、配置、清单和私有目录位置固定。
+以下操作均经 `general-rollout/rollout`。实验目录和每个批次目录使用唯一名称。控制器与评分用评测环境，构建、镜像和云端盘点使用装有云 SDK 的环境。逐题镜像的附加依赖见[环境和材料](#环境和材料)。批次运行时保持源码、配置、清单和私有目录位置固定。
 
 | 操作 | 范围与结果 |
 |---|---|
 | `init ROOT --index INDEX --config CONFIG` | 校验来源和分片覆盖，冻结实验与镜像清单。初始配额为零 |
-| `build ROOT --harness CHECKOUT --upstream REMOTE_REF` | 校验版本与账号、盘点存量，提交一次真实构建对照，验证回答和镜像 |
+| `build ROOT --harness CHECKOUT --upstream REMOTE_REF` | 首次构建校验版本与账号、盘点存量，提交真实构建对照并验证回答和镜像。已有 `build.json` 时复用摘要 |
 | `sync-images ROOT [--dataset NAME]` | 为镜像分项按需同步。可信存量只引用，新增标签有独立归属回执。相同命令可续做 |
 | `prepare ROOT/BATCH` | 按分片固化材料和运行清单。引用首题凭证的批次在首题验收后准备 |
 | `allocate ROOT --changes JSON` | 以批名为键按[服务与额度关系](#环境档位与并发)分配容量。先缩容，等控制器确认且实际占用释放后再扩容。按 `allocation.json` 和 `allocations.jsonl` 查当前及历次占用 |
@@ -107,11 +109,11 @@ general-rollout/
 
 每题的 `http.answer` 与 `http.judge` 按服务、调用和尝试序号记录时间、状态和可见请求标识，共用本行的 Run、Session 和 Task 身份。经过本地代理时记录客户端收到的响应头，不能据此区分代理改写和上游原值。没有收到响应头或 ID 的字段留空。
 
-**复判与恢复。** `certify` 只回放已归档的裁判返回。若原隔离原因与全部尝试复现的耗尽原因相符，按已审计未决入账。缺少返回、额外返回或请求摘要错配会中止发布。复判、交付、汇总和只读核销可以按批次记录的编排提交回查原文件，所在 Git 仓库须能读取该提交。首次派发和普通续跑仍校验工作目录源码。
+**复判与恢复。** 需要复判的模型裁判题只回放已归档的返回。若原隔离原因与全部尝试复现的耗尽原因相符，按已审计未决入账。回放时遇到缺少返回、额外返回或请求摘要错配会中止发布。中断续做可以复用逐题判定缓存，命中时不会完整重验原件和原判。复判、交付、汇总和只读核销可以按批次记录的编排提交回查原文件，所在 Git 仓库须能读取该提交。首次派发和普通续跑仍校验工作目录源码。
 
 TMax 的隐藏测试文件在验证阶段经普通文件名传输，随后在原测试目录恢复点号开头的文件名。遇到既有批次的 `Invalid verifier path`，先核实原 Run 终态、该样本零模型调用、无回答和无产物。仅在这些条件都满足且可按原文件重建时，以 `release-infra BATCH --evidence FILE` 留存故障证明，类型为 `verifier_path`。原始清单和输入留存。恢复绑定在 `repairs/`，重启时核对修复提交、原隔离记录及新旧输入散列。重新分配并发 1 后执行 `run BATCH --slot-limit 1`，只接续待派样本。
 
-**共享账号。** 归属不明的活动 Run 阻止新增派发和云端删除。全部额度归零、正式判定已封存且没有 FC 资源时，可只读核对本实验终态和容器退出回执。`settle` 覆盖构建、作答及验证的全部 UUID，另列账号的其他活动数。镜像仓库按绑定和批前快照核实增量，不删除仍被引用的标签。
+**共享账号。** 归属不明的活动 Run 阻止新增派发和云端删除。全部额度归零、正式判定已封存且没有 FC 资源时，可只读核对本实验终态和容器退出回执。`settle` 覆盖构建、作答及验证的全部 UUID，另列账号的其他活动数。没有外部在途时，整批入口检查分片核销文件是否存在，具体回读结果保存在各分片的 `retirement.json`。镜像仓库按绑定和批前快照核实增量，不删除仍被引用的标签。
 
 
 ## 单批实验入口
@@ -161,7 +163,7 @@ R=general-rollout/rollout
 
 在日程中设置每题次数 `samples_per_case`，可用 `samples_per_case_by_dataset` 按项覆盖。同题共用输入，各次作答、判分和故障证据独立保存。完整组按题统计均值、总体方差及不超过采样数的 Pass@k。后者表示从本题样本中不放回抽取 k 次至少一次通过的概率。未决组保留分母，完整组的分布单列。
 
-默认配置 `trajectory_storage=agenticfs` 时，完整轨迹留在分析机。采集在源端核对分段、请求上下文与工具往返，账本保存定位和摘要。判分与恢复按原执行目录回读末答，独立产物仍按摘要核对。`rollout export "$D"` 再次回源，向受限 `exports/<摘要>.jsonl` 写入已结清样本的身份、路径、分数与终止原因。未决和隔离样本另查账本。使用旧冻结版本的批次仍可读取原有分片和 `.jsonl.gz` 导出。可按 `--min-score`、`--max-score`、`--min-variance` 和 `--clean` 筛选。方差筛选只使用完整组，正方差表示该题存在不同分值。单独使用 `--quarantine` 导出隔离事件。核对导出数、计划数、隔离数及审计状态后再判断覆盖率。受限文件不得入库或复制到公开结果目录。
+默认配置 `trajectory_storage=agenticfs` 时，完整轨迹留在分析机。采集在源端核对分段、请求上下文与工具往返，账本保存定位和摘要。判分与恢复按原执行目录回读末答，独立产物仍按摘要核对。`rollout export "$D"` 再次回源，向受限 `exports/<摘要>.jsonl` 写入已结清样本的身份、路径、分数与终止原因。未决和隔离样本另查账本。跨批训练名单由 `certify` 和 `deliver` 按[六项规则](../abra-tasks/task-13-omni/brief.md#rollout-前后固定筛选规则)生成，单批导出中的满分或 `--clean` 不足以判断训练资格。使用旧冻结版本的批次仍可读取原有分片和 `.jsonl.gz` 导出。可按 `--min-score`、`--max-score`、`--min-variance` 和 `--clean` 筛选。方差筛选只使用完整组，正方差表示该题存在不同分值。单独使用 `--quarantine` 导出隔离事件。核对导出数、计划数、隔离数及审计状态后再判断覆盖率。受限文件不得入库或复制到公开结果目录。
 
 IFEvalG 完整导出保留逐约束通过比例。单独生成满分训练候选时使用 `rollout export "$D" --dataset ifevalg --min-score 1`。两次导出分别按内容摘要保存。
 

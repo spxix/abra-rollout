@@ -18,13 +18,17 @@
 
 **Suwen DeepSeek 多轮工具调用须显式开启 `requiresReasoningContentOnAssistantMessages`。** 在 `AbraNext` 的 Pi OpenAI-completions 适配器中，若未在模型条目的 `compat` 下设置 `requiresReasoningContentOnAssistantMessages: true`，第二轮带工具返回请求时不会回填历史 `reasoning_content` 签名块，会导致多轮推理异常或退化。单模型仅启用最大思考档位时固定 `thinkingLevelMap={"max": "max"}` 即可。[验证证据](abra-tasks/task-1-easy-bench/report.md#同分支的工具与思考历史验收) · [标准模型配置](examples/deepseek/models.json)
 
-**接入 Gemini Wrapper 时分开核验上游地址和沙盒内代理。** 在 `eval-pre`，提交端使用 HTTPS `/onerouter/v2`，沙盒内的 agentd 可将地址改写为本地 `/v1`。在提交端核验上游路由，运行时按模型 ID 校验生效的超时和重试设置。用本地 503 模拟确认 Provider 和 Agent 均未重发，再用清单内的多轮样本核对每个历史回合的 `reasoning_details` 摘要。[路由复现](abra-tasks/task-13-omni/plan.md#执行进展) · [请求与回传验收](abra-tasks/task-13-omni/report.md#模型配置用量与费用)
+**接入 Gemini Wrapper 时分开核验上游地址和沙盒内代理。** 在 `eval-pre`，提交端使用 HTTPS `/onerouter/v2`，沙盒内的 agentd 可将地址改写为本地 `/v1`。在提交端核验上游路由，运行时按模型 ID 校验生效的超时和重试设置。用本地 503 模拟确认 Provider 和 Agent 均未重发，再用清单内的多轮样本核对每个历史回合的 `reasoning_details` 摘要。[路由复现](abra-tasks/task-13-omni/history/plan-round6.md#执行进展) · [请求与回传验收](abra-tasks/task-13-omni/history/report-round6.md#模型配置用量与费用)
 
 **在 `eval-pre` v2 提交自定义视觉模型时，按模型 ID 绑定输入模态。** 模型文件的 `models[].input` 会触发 `config_invalid`，专享模型配置也会覆盖模板补丁中的同一字段。在已验收的 Task-5 通用 Harness 上，用 `ABRA_GENERAL_IMAGE_MODEL` 声明实际模型 ID，绑定时校验 ID 与宿主声明相容。验收需同时核对 OCI revision、图像原始字节的轨迹哈希及视觉回答。[平台字段核查](abra-experiments/task-5-frontier-bench/g0/profile-input/profile-check.json) · [最终镜像双探针](abra-experiments/task-5-frontier-bench/g0/ci-retry/verified.json)
 
 **验收推理参数时，逐层比较有效配置。** Pi 的逻辑档位、实际请求格式和供应商生效档位应分别记录。平台可能调整 JSON 键顺序并把 1.0 写为 1。核对对象内容后再比较请求摘要，保持布尔类型独立。沙盒配置可能随实例释放而消失，需在安装时回读并只保留非凭据字段摘要。[统一配置验证](abra-tasks/task-7-kimi-k31-pro/plan.md#infron-全量重评)
 
 ## CLI 提交、版本锁定与归档
+
+**独立判分和作答可以使用不同底座。** 恢复和核销时按 Run 阶段核对回执。DeepCoder 本地作答、无网 DinD 判分，若两阶段都与作答底座比较，会在已收分且导出成功后误报归属冲突。复用派发时的底座选择规则，按冻结输入回读两阶段原件及终态，不重跑模型。[实测核销](abra-experiments/task-13-omni/alignment-deepcoder/checks/ownership.json)与[回归用例](general-rollout/tests/test_run.py)。
+
+**eval-pre 提交需显式指定源码仓库。** 旧版 `abra submit` 透传请求，只有 `commit` 时可能返回 `400 bad_request`。私仓 CLI 0.1.15 的运行配置要求 `repo`。AbraNext 请求顶层填 `repo=abranext`，保留完整提交 SHA。先按原 UUID 查状态，确认未受理后为变更后的请求另存回执。见[缺少字段时的拒绝记录](abra-experiments/task-13-omni/g1/b6a7caeaa6c5/default/runs/cf5a1dc5-9888-4f5b-a014-dc1482557367/)和[补齐后的受理记录](abra-experiments/task-13-omni/g1/b6a7caeaa6c5/default-abranext/runs/81dbdae6-28a3-43db-8443-1fa33bc7e66b/)。
 
 **同账号并行时，用实验回执识别在途 Run，并按资源归属核销。** 两个控制器放在同一父目录，各自保存唯一 Run 回执和云资源账本。后启动的实验可能将前者的临时标签记入创建前快照。先结束的一方核销后，以仓库、归属、摘要及删除意图解释这些标签的消失，原始镜像仍须逐一核对。双边核销前保留目录。[双实验验证](abra-experiments/task-8-general-eval-framework/validation/parallel/README.md)记录另一方仍在途时的派发和核销。
 
@@ -44,7 +48,7 @@
 
 **平台失败状态需要和任务预算一起核对。** AutomationBench 第 50 轮终止可能显示失败。核对截止轮未继续执行工具、终止原因、工具白名单和原始状态摘要后，按官方断言判分，禁止因预算耗尽重采。未注册调用只有能逐一配对到调度器拒绝记录时才可判为未执行。[首行证据](abra-tasks/task-5-frontier-bench/report.md#失败归因与协议差异)
 
-**使用 `abra submit` 时须在请求体顶层显式传入 40 位小写 `commit` SHA 与固定 UUID。** `abra run` 会校验并构造 `commit` 字段，但底层 `abra submit <run-id> <input-json>` 仅透传 JSON，不会自动补齐 `commit`（漏传会回退至平台共享默认镜像）。分批调度脚本统一采用文件锁 + 提交前落盘脱敏 `receipt.json` + 固定 UUID 幂等提交，网络或状态不明时先用原 UUID 查 `abra status`，避免像 `examples/deepseek/run.py` 随机生成 UUID 造成重复提交。此外，通过 `/proc/self/fd/<fd>` 匿名描述符传入请求体时，`cases[].files[].src` 必须写为普通文件的绝对路径（否则 CLI 相对 `/proc/self/fd` 解析附件路径会失败）。[Task-2 批次实现](abra-experiments/task-2-math-knowledge/run.py)
+**使用 `abra submit` 时须在请求体顶层显式传入 40 位小写 `commit` SHA 与固定 UUID。** `abra run` 会校验并构造 `commit` 字段，但底层 `abra submit <run-id> <input-json>` 仅透传 JSON，不会自动补齐 `commit`（漏传会回退至平台共享默认镜像）。分批调度脚本统一采用文件锁 + 提交前落盘脱敏 `receipt.json` + 固定 UUID 幂等提交，网络或状态不明时先用原 UUID 查 `abra status`，避免像 `examples/deepseek/run.py` 随机生成 UUID 造成重复提交。此外，通过 `/proc/self/fd/<fd>` 匿名描述符传入请求体时，`cases[].files[].src` 必须写为普通文件的绝对路径（否则 CLI 相对 `/proc/self/fd` 解析附件路径会失败）。第五轮有两个独立验证样本的同一提交回执为 `accepted=false`，且一直没有平台观测。原 UUID 返回 404、账号分页清单无此 Run 后，按归档原件重建相同请求并验明摘要，以原 UUID 恢复提交，保留了两道题的首次作答。[Task-2 批次实现](abra-experiments/task-2-math-knowledge/run.py) · [第五轮同 UUID 的查询与两次提交回执](abra-experiments/task-13-omni/round5-deepswe/runs/82728d24-e12f-40a5-8e78-8d0b8a018111/)
 
 **核对 `abra profile --run` 时严禁直接打印原始 `env` 字典。** 顶层注入的自定义环境变量（如模型配置 JSON 或沙盒凭据）在任务保留期内会原样出现在 `abra profile --run <id> --json` 返回体中；验收脚本只能在进程内存比对键名集合或做脱敏断言，禁止向终端或日志回显值。
 
@@ -52,7 +56,17 @@
 
 **单样本出现多次服务请求时，以回执和轨迹区分失败请求与有效回答。** 在 `eval-pre` 的一条 AA 样本中，平台记录两次请求和一次错误，Pi 只有一轮以 `stop` 正常结束，Puck 也仅生成一个回答。以原 UUID 归档这次回答，服务请求错误数与正式补跑次数分别记账。[逐项回执](abra-experiments/task-5-frontier-bench/g1/aa/provider-retry.json)
 
+**跨批调度要同时核对就绪标记和容量账本。** 第五轮有一批 177 道已通过预检的题，控制器保持零容量，调度器仅扫描容量文件导致整批未进入需求统计。发现就绪批未登记时，先核对冻结清单、初始零配额、零回执和零占用，再补初始登记；已有在途或非零历史占用时按原账本恢复。用下一调度周期的实际保留量确认补位。本例从首次登记到占用 44 个槽用了约 10 秒。[补登记回执](abra-experiments/task-13-omni/round5-science/checks/capacity-initialized.json) · [调度记录](abra-experiments/task-13-omni/checks/round5/capacity/events.jsonl)
+
+**派发和记账要使用同一个服务共享判断。** 作答与裁判的服务名和额度标识都不同时，作答占作答槽和物理槽，裁判占裁判槽。若账本仍把两者计入共享槽，首个回执写出后就可能确认失败。用共享槽为零的[双模式对照](abra-tasks/task-13-omni/traj-audit.md#独立额度专项复验)验证共用模式零新增、独立模式可派发且共享占用为零，再核对缩容和重启时旧占用未被提前转让。
+
 ## 基准提示构造与评分器
+
+**验证器在模型调用前报 `Invalid verifier path` 时，先核对发布方的隐藏文件名。** TMax 一题的测试文件名以点号开头，外层在作答前拒绝了该路径。仅在验证阶段通过安全别名传输，再恢复原名并执行原测试命令。用[材料重建对照](abra-experiments/task-13-omni/checks/round7/transport.json)核实文件内容和影响范围。按[零调用故障凭证](abra-experiments/task-13-omni/round7/r7-tmax/checks/verifier-path-release.json)确认无模型请求、作答或产物，保留原回执后才可恢复派发。
+
+**断网环境里的依赖缓存也可能含参考修复。** 仅凭工作树回到题目起点、网络关闭或正负对照通过，无法判断作答时可见的内容。按已归档工具调用顺序比对首次编辑前的读取、返回差异段和后续修改，区分单行重合、确实看到和实际采用。[第四轮联网暴露](abra-tasks/task-13-omni/history/traj-audit-round4.md)和[第七轮离线缓存](abra-tasks/task-13-omni/traj-audit.md#污染泄漏和串样)的路径不同。按当轮协议和用户决定处理样本，保留原始证据。
+
+**服务中断后按交付物分别对账。** Task-13 的 HTTP 405 在办公问答中留下无末答的未决题，在原地验证中仍可能留下可核验的奖励。保留服务异常标签，核对动作、补丁、测试和奖励身份再判分。已判题的中断率另报，避免把服务故障解释为模型能力。[第四轮验收](abra-tasks/task-13-omni/history/report-round4.md#第四轮扩测)
 
 **MathArena 竞赛 YAML 模板必须经 `.format(problem=...)` 转义双花括号。** MathArena 的 `aime_2026.yaml` 与 `hmmt_feb_2026.yaml` 中 `instruction` 原文写为 `\\boxed{{}}`；准备脚本必须按上游 `runner.py` 调用 `.format(problem=...)` 还原为单花括号 `\boxed{}`，直接字符串拼接会把双花括号原样发给模型。[Task-2 协议说明](abra-tasks/task-2-math-knowledge/plan.md#各列如何出题评分)
 
@@ -60,7 +74,7 @@
 
 **Go verifier 返回 0 且测试列表为空时，先核对模块下载错误。** 上海 FC 上的 HARD-51 有三题连不上题目脚本指定的 `proxy.golang.org`。保留原补丁，按模块版本从官方代理取件并核对 Go 校验和，仅在判分实例预置对应依赖。用禁网 `go list -deps -test` 检查官方目标包后再重放。首批 case-018 和 case-024 都据此恢复了有效测试与官方判分。[网络探针](abra-experiments/task-3-coding/batches/hard51-01/verifier-go-network.json) · [依赖及校验记录](abra-experiments/task-3-coding/batches/hard51-01/verifier-go-modules/) · [原始判分与重放](abra-experiments/task-3-coding/runs/hard51-01/grades.json)
 
-**离线裁判返回空正文时，先分别核对裁判和外层首答的终止原因。** Task-5 两道 HLE 首答归档完整，外层为 `stop`，固定裁判在 4,096 token 时以 `length` 结束且未给出分类。保留原答案哈希、服务、模型、提示、思考档和温度，将裁判回放预算提高到 32,768 后，两题均获得五字段有效判定。按题记录裁判请求次数、预算和终止原因，可复核判分恢复全过程。[脱敏逐次记录](abra-experiments/task-5-frontier-bench/g1/hle-1/judge-replays.json)
+**离线裁判返回空正文时，先分别核对裁判和外层首答的终止原因。** Task-5 两道 HLE 首答归档完整，外层为 `stop`，固定裁判在 4,096 token 时以 `length` 结束且未给出分类。保留原答案哈希、服务、模型、提示、思考档和温度，将裁判回放预算提高到 32,768 后，两题均获得五字段有效判定。按题记录裁判请求次数、预算和终止原因，可复核判分恢复全过程。[脱敏逐次记录](abra-experiments/task-5-frontier-bench/g1/hle-1/judge-replays.json)。对工具型裁判还要逐次核对工具调用和量表覆盖。[Task-13 Science](abra-experiments/task-13-omni/alignment-science-extended/checks/acceptance.json) 提高裁判预算后第一次仍截断，第二次才返回全部 25 项。复算时跳过截断回复，保留原件和各次请求摘要。
 
 ## 阿里云上海云沙盒与跨机镜像同步
 
