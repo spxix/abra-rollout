@@ -95,8 +95,7 @@ def release(root, evidence):
     released = root / "runs" / rid / (cid + ".released.json")
     owner = owners(root, recs, rows).get((kind, s))
     require(
-        owner == rid
-        or (repair and owner is None and released.exists() and read(released) == e)
+        owner == rid or (owner is None and released.exists() and read(released) == e)
     )
     require(
         e["infra_confirmed"] is True
@@ -157,6 +156,28 @@ def release(root, evidence):
         for m in x["inputs"].values()
     )
     require(attempts <= 2)
+    rejected = root / "quarantine" / s.path / "incident.json"
+    prior = folder / (cid + ".quarantine.json")
+    if not repair and (rejected.exists() or prior.exists()):
+        incident = read(rejected if rejected.exists() else prior)
+        key = incident["incident"]["key"]
+        require(
+            incident["sample"] == vars(s)
+            and (
+                key
+                in (
+                    [stage, rid + "/" + cid, s.dataset]
+                    for stage in ("archive", "audit")
+                )
+                or (kind == "verify" and key == ["grade", str(s.path)])
+            )
+            and not (root / "decisions.json").exists()
+            and not (root / "retirement.json").exists()
+        )
+        # A live circuit breaker would restore this incident on restart.
+        hold = root / "answer-holds" / s.dataset
+        require(not hold.exists() or read(hold)["sample"] != vars(s))
+        freeze(prior, incident)
     if kind == "verify" and verified.exists():
         verified.rename(folder / (cid + ".superseded.json"))
     if repair:
@@ -173,8 +194,6 @@ def release(root, evidence):
             and not (root / "decisions.json").exists()
             and not (root / "retirement.json").exists()
         )
-        rejected = root / "quarantine" / s.path / "incident.json"
-        prior = folder / (cid + ".quarantine.json")
         incident = read(rejected if rejected.exists() else prior)
         require(
             incident["sample"] == vars(s)
@@ -198,6 +217,8 @@ def release(root, evidence):
         rejected.unlink(missing_ok=True)
     else:
         freeze(released, e)
+        if prior.exists():
+            rejected.unlink(missing_ok=True)
 
 
 def retire(root, metrics):

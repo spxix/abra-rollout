@@ -99,12 +99,24 @@ def instructions(kind, ref, answer):
             },
             scope,
         )
-        label = repr([dict(instruction_id=ids, kwargs=ref["kwargs"])])
-        value = official["IFEvalVerifier"]()(
-            [], answer, label, selected_input=True
-        ).score
+        verifier = official["IFEvalVerifier"]()
+
+        def evaluate(keys, kwargs):
+            label = repr([dict(instruction_id=keys, kwargs=kwargs)])
+            return verifier([], answer, label, selected_input=True).score
+
+        value = evaluate(ids, ref["kwargs"])
+        constraints = [
+            evaluate([key], [args])
+            for key, args in zip(ids, ref["kwargs"], strict=True)
+        ]
+        if any(x not in (0, 1) for x in constraints) or (
+            sum(constraints) / len(ids) != value
+        ):
+            raise ValueError("IFEvalG constraint score drift")
         return dict(
             score=value,
+            constraints=constraints,
             training_eligible=value == 1,
             label="pass" if value == 1 else "partial" if value else "fail",
         )

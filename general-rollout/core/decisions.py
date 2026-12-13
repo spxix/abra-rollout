@@ -229,7 +229,9 @@ def resolve(root, s, meta, measurement, unit, c, schedule):
         and not a.get("ready_conflict")
         and not grade.incomplete_reason(a)
     )
+    transport = [data for kind, data in a["wire"] if kind == "abra.transport"]
     return dict(
+        **({"transport": transport} if transport else {}),
         sample_sha256=sha(encoded(vars(s))),
         case_sha256=sha(s.case.encode()),
         sample=s.index,

@@ -128,3 +128,8 @@ env.json
 !/abra-experiments/task-13-omni/data/indices.json
 !/abra-experiments/task-13-omni/data/round6-deepseek.json
 !/abra-experiments/task-13-omni/data/round6-gemini.json
+
+# Task-14 keeps the pool release and batch configuration, never the restricted manifests.
+!/abra-experiments/task-14-general-rollout/batch.json
+!/abra-experiments/task-14-general-rollout/pool/
+!/abra-experiments/task-14-general-rollout/pool/*.json

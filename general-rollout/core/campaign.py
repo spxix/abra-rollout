@@ -30,6 +30,11 @@ def private(root):
     return PRIVATE / "campaigns" / name_ok(root.name)
 
 
+def pilot_names(shard):
+    pilot = shard.get("pilot")
+    return pilot if isinstance(pilot, list) else ([pilot] if pilot else [])
+
+
 def plan(cfg, index):
     """Generate disjoint shards in submitted order, independently for each teacher."""
     order = cfg["order"]
@@ -65,13 +70,27 @@ def plan(cfg, index):
                 selected[unit] = dict(dataset=dataset, ids=[r["id"] for r in part])
                 used.update((dataset, r["id"]) for r in part)
             require(selected)
+            names = pilot_names(spec)
             if "pilot" in spec:
-                pilot = shards[spec["pilot"]]
+                require(1 <= len(names) <= 3 and len(set(names)) == len(names))
+            for key_name in names:
+                pilot = shards[key_name]
                 require(pilot["teacher"] == teacher and not pilot.get("pilot"))
                 require(1 <= sum(len(v["ids"]) for v in pilot["units"].values()) <= 3)
+                if len(names) > 1:
+                    first = shards[names[0]]
+                    require(
+                        pilot["units"].keys() == first["units"].keys()
+                        and len(pilot["units"]) == 1
+                        and len(next(iter(pilot["units"].values()))["ids"]) == 1
+                        and pilot.get("require_tool") == first.get("require_tool")
+                    )
             shards[name] = dict(
                 teacher=teacher, pilot=spec.get("pilot"), units=selected
             )
+            if spec.get("require_tool"):
+                require(not names)
+                shards[name]["require_tool"] = True
         require(len(used) == len(rows))
     return shards
 
@@ -289,6 +308,60 @@ def schedule_for(root, shard):
     )
 
 
+def pilot_path(root, shard):
+    """Only an ordered, preassigned pilot for this shard may authorize dispatch."""
+    for name in pilot_names(shard):
+        batch = root / name
+        path = batch / "accepted.json"
+        if path.exists():
+            return path
+        # An unresolved singleton may advance only after a recorded isolation.
+        rows = ledger.manifest(batch, BASE, archived=True)
+        (s,) = rows
+        result = decisions.effective(batch, rows)
+        if result is None:
+            incident = read(batch / "quarantine" / s.path / "incident.json")
+            require(incident["sample"] == vars(s))
+        else:
+            require(not ready_for_approval(experiment(root)["shards"][name], result[s]))
+    raise ValueError("no approved pilot")
+
+
+def ready_for_approval(shard, row):
+    t = row["trace"]
+    if row.get("teacher", {}).get("model") == "google/gemini-4-carbon":
+        settings = row.get("transport", [])
+        expected = dict(
+            enabled=False,
+            maxRetries=0,
+            providerRetries=0,
+            timeoutMs=7200000,
+            httpIdleTimeoutMs=7200000,
+        )
+        require(
+            settings
+            and all(
+                x == expected
+                and all(type(x[k]) is type(v) for k, v in expected.items())
+                for x in settings
+            )
+        )
+    return bool(
+        row["complete"]
+        and row["result"]
+        and row["identity"]
+        and row["http"]["answer"]
+        and row["archive_verified"]
+        and row["replay_verified"]
+        and row["k3"].get("full_tokens", 0) > 0
+        and t["unpaired"] == 0
+        and not t.get("thinking_mismatch")
+        and (
+            not shard.get("require_tool") or (t.get("calls", 0) > 0 and t["turns"] >= 2)
+        )
+    )
+
+
 def prepare_batch(batch):
     root = batch.parent
     shard = experiment(root)["shards"][batch.name]
@@ -296,7 +369,8 @@ def prepare_batch(batch):
     require(c["source_commit"] == source_version())
     schedule = schedule_for(root, shard)
     if shard["pilot"]:
-        path = root / shard["pilot"] / "accepted.json"
+        path = pilot_path(root, shard)
+        require(read(path) == accepted(path.parent))
         schedule["validated_units"] = {
             u: dict(path=os.path.relpath(path, batch), sha256=sha(path.read_bytes()))
             for u in shard["units"]
@@ -304,7 +378,7 @@ def prepare_batch(batch):
     units.partition(schedule)
     for n in schedule["order"]:
         abra.entry(c, schedule, n, tools=False)
-    if any(s["pilot"] == batch.name for s in experiment(root)["shards"].values()):
+    if any(batch.name in pilot_names(s) for s in experiment(root)["shards"].values()):
         require(shard["pilot"] is None)
     freeze(batch / "config.json", c)
     freeze(batch / "schedule.json", schedule)
@@ -346,7 +420,8 @@ def accepted(batch):
         path = batch / s.path / "pilot.json"
         rec = read(path)
         require(
-            not rec["advance"]
+            ready_for_approval(shard, row)
+            and not rec["advance"]
             and row["replay_verified"]
             and row["archive_verified"]
             and rec == units.decision(batch, unit, s, rec["evidence"], False)
@@ -364,17 +439,20 @@ def accepted(batch):
         checks=checks,
         manifest=read(batch / "manifest.sha256"),
         export=export,
-        scope=[k for k, s in p["shards"].items() if s["pilot"] == batch.name],
+        scope=[k for k, s in p["shards"].items() if batch.name in pilot_names(s)],
     )
 
 
 def verify_approval(batch, unit, proof):
     root = batch.parent
     shard = experiment(root)["shards"][batch.name]
-    pilot = root / shard["pilot"]
     path = (batch / proof["path"]).resolve()
+    pilot = path.parent
     require(
-        path == pilot / "accepted.json" and sha(path.read_bytes()) == proof["sha256"]
+        pilot.parent == root
+        and pilot.name in pilot_names(shard)
+        and path == pilot / "accepted.json"
+        and sha(path.read_bytes()) == proof["sha256"]
     )
     a = read(path)
     require(
@@ -404,10 +482,13 @@ def certify(batch):
     )
     freeze(batch / "evaluation.json", exported)
     if any(
-        s["pilot"] == batch.name for s in experiment(batch.parent)["shards"].values()
+        batch.name in pilot_names(s)
+        for s in experiment(batch.parent)["shards"].values()
     ):
+        shard = experiment(batch.parent)["shards"][batch.name]
+        if not all(ready_for_approval(shard, row) for row in rows.values()):
+            return exported
         for s, row in rows.items():
-            require(row["complete"] and row["k3"] and row["result"] and row["identity"])
             evidence = batch / s.path / "acceptance.json"
             freeze(
                 evidence,

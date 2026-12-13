@@ -97,6 +97,15 @@ def wire_events(rows):
             wire.append(
                 ("abra.compaction", [i for i in range(start, seen) if assistants[i]])
             )
+        elif row.get("customType") == "abra.transport":
+            fields = (
+                "enabled",
+                "maxRetries",
+                "providerRetries",
+                "timeoutMs",
+                "httpIdleTimeoutMs",
+            )
+            wire.append(("abra.transport", {k: row["data"].get(k) for k in fields}))
         elif row.get("customType") in ("abra.request", "abra.response", "abra.http"):
             wire.append((row["customType"], row["data"]))
     return wire

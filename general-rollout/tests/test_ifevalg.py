@@ -19,6 +19,10 @@ class ConstraintFraction(unittest.TestCase):
         ]:
             result = ifevalg.score_answer(None, dict(kind="ifevalg"), ref, answer)
             self.assertEqual(result["score"], expected)
+            self.assertEqual(
+                result["constraints"],
+                [int(x in answer) for x in "red blue green pink gold".split()],
+            )
             self.assertTrue(ifevalg.valid_metric("score", result))
             self.assertEqual(result["training_eligible"], expected == 1)
 
