@@ -242,7 +242,8 @@ def retire(root, metrics):
     require(not list((root / "holds").glob("*")))
     c = read(root / "config.json")
     abra.preflight(c)
-    if strict(c) or c.get("monitor_inventory"):
+    fc = sorted({s.dataset for s, m in rows.items() if m["backend"] == "fc"})
+    if strict(c) or c.get("monitor_inventory") or fc:
         runs = abra.cli("list", "--all")
     else:
         runs = []
@@ -253,7 +254,6 @@ def retire(root, metrics):
     states = {r["runId"]: r["status"] for r in runs}
     require(len(states) == len(runs))
     peers, unknown = external_runs(root, c, recs, runs)
-    fc = sorted({s.dataset for s, m in rows.items() if m["backend"] == "fc"})
     # Unidentified peers always block cloud mutations. A sealed campaign
     # with no remaining grants can still read its own terminal receipts.
     if unknown:
@@ -329,7 +329,9 @@ def retire(root, metrics):
                     at=abra.now(),
                     readback=True,
                     readback_at=observed_at,
-                    outside_active=len(unknown),
+                    outside_active=len(unknown)
+                    if strict(c) or c.get("monitor_inventory")
+                    else None,
                     cloud_delete_calls=0,
                 ),
             )

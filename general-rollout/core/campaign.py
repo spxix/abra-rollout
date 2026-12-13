@@ -159,6 +159,15 @@ def source_version():
     return git("rev-parse", "HEAD")
 
 
+def exclusive_account(root, cfg):
+    # Before scoped dispatch, frozen preflights always required an idle account.
+    previous = root / "preflight.json"
+    legacy = previous.exists() and "active" in read(previous)
+    exclusive = cfg.get("exclusive_account", legacy)
+    require(type(exclusive) is bool)
+    return exclusive
+
+
 def control(root, worktree, upstream):
     from backends import mirror
     from .grade import quota
@@ -177,13 +186,19 @@ def control(root, worktree, upstream):
     c = dict(base, **cfg["teachers"][cfg["control"]]["provider"])
     configure(c)
     clear = abra.preflight(c)
-    active = inventory.scan()
+    exclusive = exclusive_account(root, cfg)
     allowed = {p.parent.name for p in root.glob("default/runs/*/receipt.json")}
-    require(
-        all(r["runId"] in allowed for r in active)
-        and not quota(c).paused()
-        and not quota(cfg["judge"]).paused()
-    )
+    if exclusive:
+        require(all(r["runId"] in allowed for r in inventory.scan()))
+    if not (root / "runtime.json").exists():
+        require(
+            all(
+                p.parent.name in allowed and p.parents[2].name == "default"
+                for p in root.glob("*/runs/*/receipt.json")
+            )
+        )
+        require(allocation.totals(read(root / "allocation.json")) == allocation.ZERO)
+    require(not quota(c).paused() and not quota(cfg["judge"]).paused())
     jobs = job_list(root)
     folder = private(root) / "images"
     if not (folder / "before.json").exists():
@@ -202,7 +217,7 @@ def control(root, worktree, upstream):
             tenant=c["tenant"],
             before=sha((folder / "before.json").read_bytes()),
             cleared={k: len(v) for k, v in clear.items()},
-            active=0,
+            **({"active": 0} if exclusive else {"scope": "campaign"}),
             quota_paused=False,
         ),
     )
@@ -218,7 +233,7 @@ def control(root, worktree, upstream):
         max_batch=4,
         merge_seconds=0,
         share_material=True,
-        monitor_inventory=True,
+        monitor_inventory=exclusive,
         campaign=read(root / "experiment.sha256"),
         **allocation.ZERO,
     )
@@ -270,7 +285,8 @@ def config_for(root, shard):
     cfg = experiment(root)["config"]
     runtime = read(root / "runtime.json")
     require(
-        runtime["campaign"] == read(root / "experiment.sha256")
+        runtime["monitor_inventory"] is exclusive_account(root, cfg)
+        and runtime["campaign"] == read(root / "experiment.sha256")
         and runtime["commit"] == cfg["commit"]
         and runtime["image"] == build.verified(root, cfg["commit"])
         and runtime["build_sha256"] == sha((root / "build.json").read_bytes())

@@ -255,7 +255,12 @@ def run():
         ]
         == 3
     )
-    campaign.control(root, None, None)
+    with patch(
+        "core.inventory.scan", side_effect=AssertionError("unexpected account scan")
+    ):
+        campaign.control(root, None, None)
+    assert read(root / "runtime.json")["monitor_inventory"] is False
+    assert read(root / "preflight.json")["scope"] == "campaign"
     submitted_cases = 0
     negative = 0
     for shard in campaign.experiment(root)["shards"]:
@@ -353,7 +358,13 @@ def run():
             sleep(0.01)
 
         sleep = time.sleep
-        with patch("core.controller.time.sleep", tick):
+        with (
+            patch("core.controller.time.sleep", tick),
+            patch(
+                "core.inventory.scan",
+                return_value=[dict(runId="other", status="RUNNING")],
+            ) as account_scan,
+        ):
             try:
                 controller.run(batch)
             except InterruptedError:
@@ -364,6 +375,7 @@ def run():
             )
             == count
         )
+        account_scan.assert_not_called()
         submitted_cases += count
         campaign.certify(batch)
         metrics = {name: dict(score=(0, 1))}
@@ -379,7 +391,8 @@ def run():
         patch("backends.abra.cli", return_value=settled + [outside]),
         patch("core.reconcile.cloud") as delete,
     ):
-        reconcile.retire(batch, metrics)
+        with patch("backends.abra.cli", side_effect=cli):
+            reconcile.retire(batch, metrics)
         delete.assert_not_called()
         for i in (0, -1):
             settled[i]["status"] = "RUNNING"

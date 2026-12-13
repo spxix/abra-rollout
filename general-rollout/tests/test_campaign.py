@@ -431,3 +431,53 @@ class Protocol(unittest.TestCase):
                 )
             )
             self.assertNotIn("no-leak", str(attempts))
+
+
+class CampaignAccountScope(unittest.TestCase):
+    def test_shared_default_and_frozen_exclusive(self):
+        from core import campaign, inventory
+        from core.files import freeze
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertFalse(campaign.exclusive_account(root, {}))
+            freeze(root / "preflight.json", dict(active=0))
+            self.assertTrue(campaign.exclusive_account(root, {}))
+            with patch.object(
+                inventory, "scan", return_value=[dict(runId="other", status="RUNNING")]
+            ):
+                watch = inventory.Inventory(
+                    root, dict(isolation_mode="sample", monitor_inventory=True), None
+                )
+                self.assertEqual(watch.blockers({}), ["other"])
+
+    def test_exclusive_blocks_unowned_run(self):
+        from core import campaign
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cfg = dict(
+                commit="a" * 40,
+                control="model",
+                teachers={"model": {"provider": {}}},
+                exclusive_account=True,
+            )
+            with (
+                patch.object(campaign, "experiment", return_value={"config": cfg}),
+                patch.object(campaign.build, "version", return_value=cfg["commit"]),
+                patch.object(campaign, "source_version", return_value="b" * 40),
+                patch.object(campaign.abra, "cli", return_value={"revision": "v"}),
+                patch.object(campaign.abra, "preflight", return_value={}),
+                patch.object(
+                    campaign.inventory, "scan", return_value=[dict(runId="other")]
+                ),
+                patch.object(campaign.build, "default") as submit,
+            ):
+                with self.assertRaises(ValueError):
+                    campaign.control(root, None, None)
+                cfg["exclusive_account"] = "false"
+                with self.assertRaises(ValueError):
+                    campaign.control(root, None, None)
+                submit.assert_not_called()
