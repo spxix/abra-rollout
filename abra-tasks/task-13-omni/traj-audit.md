@@ -2,20 +2,22 @@
 
 | 问题 | 对本轮结果的影响 | 处理意见 |
 |---|---|---|
-| [1. TMax 两题缺少完整的测试记录](#tmax-两题缺少完整的测试记录) | 1 题从零分改为未决，另 1 题保留满分 | 维持本轮判定，建议下一轮保留可重放的作答产物 |
+| [1. TMax 和 SWE-rebench 的测试异常](#tmax-和-swe-rebench-的测试异常) | 2 题未决，另 1 题日志为空但判分有效 | 已结案，维持现有归档方式，未决轨迹不入选 |
 | [2. Gemini 七次服务中断](#gemini-七次服务中断) | 6 题未决，1 题因空补丁计零 | 正式采集前向服务方核对超时上限、重试次数及实际扣费 |
 | [3. DeepSeek 平台调用数比本地多四次](#deepseek-平台调用数比本地多四次) | 差额涉及 2 题，不影响成绩或入选名单 | 用量以平台记录为准，结束专项排查 |
 | [4. 三条 SWE 轨迹在工具报错后直接提交](#三条-swe-轨迹在工具报错后直接提交) | 三题均通过官方测试，三条轨迹均入选 | 保留三条轨迹，不增加筛选条件 |
 | [5. 部分正常回合缺少思考内容](#部分正常回合缺少思考内容) | 按现行规则，DeepSeek 多入选 66 条，Gemini 名单不变 | 已结案，允许部分正常回合没有可见思考 |
 
-## TMax 两题缺少完整的测试记录
+## TMax 和 SWE-rebench 的测试异常
 
-DeepSeek 的 50 道 TMax 中，1 题未能执行测试，另 1 题有奖励记录但测试日志为空。
+两组模型在 TMax 和 SWE-rebench 各作答 60 题次，共 120 题次。其中 2 题因测试未能执行而保留未决，均来自 DeepSeek。
 
-- **测试中断，改列未决。** [`9281c24b8ef6`](../../abra-experiments/task-13-omni/checks/round6/offline/partial-thinking/deepseek-7ed22e6c474d98f23e3aeca4120f00038eb7d0bd49f78f56778837012335683a.jsonl#L647) 在收集测试用例时因 `ChildProcessError` 中断，没有执行任何用例。原始奖励虽为 0，但无法判断是作答改动还是验证环境导致中断。原容器已清理，只留下奖励文件和测试日志，没有可重放的作答目录或补丁。该题不在两组同题对照中。
-- **日志为空，保留满分。** [`94adb7c549c5`](../../abra-experiments/task-13-omni/checks/round6/offline/partial-thinking/deepseek-7ed22e6c474d98f23e3aeca4120f00038eb7d0bd49f78f56778837012335683a.jsonl#L639) 的测试脚本正常退出并给出满分。日志为空，无法核对具体执行了哪些用例。该题符合现行筛选规则，已入选。
+- **TMax** [`9281c24b8ef6`](../../abra-experiments/task-13-omni/checks/round6/offline/partial-thinking/deepseek-7ed22e6c474d98f23e3aeca4120f00038eb7d0bd49f78f56778837012335683a.jsonl#L647) 在收集测试用例时因 `ChildProcessError` 中断。脚本虽给出零分，但没有执行任何测试用例，复核后改列未决。
+- **SWE-rebench** [`31be483f86d6`](../../abra-experiments/task-13-omni/checks/round6/offline/partial-thinking/deepseek-7ed22e6c474d98f23e3aeca4120f00038eb7d0bd49f78f56778837012335683a.jsonl#L591) 在断网环境中用 Cargo 下载依赖失败。官方日志和结果文件均无测试执行记录，无法判定作答是否正确。
 
-**维持本轮判定。** 建议下一轮在清理容器前记录实际执行的测试用例数、退出状态和日志，尽可能保留作答目录或补丁，方便在测试中断后独立复验首次作答。
+DeepSeek 的另一道 TMax 题 [`94adb7c549c5`](../../abra-experiments/task-13-omni/checks/round6/offline/partial-thinking/deepseek-7ed22e6c474d98f23e3aeca4120f00038eb7d0bd49f78f56778837012335683a.jsonl#L639) 测试日志为空，但脚本正常退出并给出满分。[该项协议](datasets.md#tmax)不要求提供 pytest 摘要，保留满分和入选结果。
+
+**维持现有归档方式，按现行规则结案。** 测试异常导致无法判分时，样本保留在原分母中，记为未决，不入选训练集。接受由此造成的少量采集损耗，不重采，也不为重放测试额外保存工作区快照或模型补丁。
 
 ## Gemini 七次服务中断
 
