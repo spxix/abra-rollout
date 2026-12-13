@@ -16,6 +16,35 @@ def selected(lock, wanted):
         case = lock["cases"].get(key)
         if not case or case.get("control_only"):
             raise ValueError("missing image binding")
+        from core.assets import identity, REPOS
+
+        job = dict(
+            case_sha256=key,
+            group=lock["pool"],
+            image=row["image"],
+            repo=REPOS[lock["pool"]],
+            recipe=case.get("recipe"),
+            manifest_sha256=case.get("manifest_sha256"),
+        )
+        if not job["manifest_sha256"] or any(
+            case.get(k) != v for k, v in identity(job).items()
+        ):
+            raise ValueError("wrong case image")
+        import re
+
+        base = case["base_sha256"]
+        tag = (
+            "task-" + key[:24] + "-" + base[:12]
+            if job["recipe"]
+            else "sha-" + base[:24]
+        )
+        if not (
+            re.fullmatch("[0-9a-f]{64}", base)
+            and case["image"]["tag"] == tag
+            and case["image"]["repo"] == "spx-sandbox/" + job["repo"]
+            and (job["recipe"] or case["image"]["digest"] == "sha256:" + base)
+        ):
+            raise ValueError("image drift")
         yield row
 
 

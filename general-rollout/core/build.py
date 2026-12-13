@@ -1,4 +1,4 @@
-"""Build and validate an immutable outer image, using a non-billable control service."""
+"""Build and validate an immutable outer image, using the configured control service."""
 
 import json, re, shlex, time, subprocess
 from backends import abra
@@ -26,8 +26,9 @@ def version(worktree, upstream, commit):
 def verified(out, commit):
     b = read(out / "build.json")
     require(
-        b["commit"] == commit
-        and b["answer_verified"]
+        re.fullmatch("[a-f0-9]{40}", commit)
+        and b["commit"] == commit
+        and b["answer_verified"] is True
         and b["platform"] == "linux/amd64"
         and re.fullmatch(r"[^@]+@sha256:[0-9a-f]{64}", b["image"])
     )

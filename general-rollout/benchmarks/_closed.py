@@ -37,6 +37,13 @@ def selected_pool(name, lock, wanted=None):
     binding = lock.get("pool_index")
     if not binding or binding.get("rescan_hits") != 0 or binding.get("pool") != name:
         raise ValueError("missing verified pool")
+    from core.assets import binding as published
+
+    expected = published(name)
+    if not binding.get("audit_sha256") or (
+        expected and binding != expected["pool_index"]
+    ):
+        raise ValueError("unverified pool binding")
     return records(name, binding, wanted)
 
 

@@ -114,10 +114,19 @@ def collect(root, samples, metrics, trace=None):
     starts = []
     ends = []
     first = []
+    from .decisions import effective
+
+    final = effective(root, samples)
     for s in samples:
         folder = root / s.path
         score = folder / "score.json"
-        result = read(score)["result"] if score.exists() else {}
+        result = (
+            (final[s]["result"] or {})
+            if final is not None
+            else read(score)["result"]
+            if score.exists()
+            else {}
+        )
         proof = {}
         a = {}
         waits = None

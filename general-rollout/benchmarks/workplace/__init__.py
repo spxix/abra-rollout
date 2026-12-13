@@ -5,7 +5,12 @@ from .._closed import LOCAL, TASK, selected_pool
 
 allow_internet = False
 backend = "dind"
-dependencies = ("_closed.py", "workplace/score.py", "workplace/bridge.py")
+dependencies = (
+    "_closed.py",
+    "workplace/score.py",
+    "workplace/bridge.py",
+    "workplace/replay.py",
+)
 
 
 def material(row):
@@ -42,7 +47,9 @@ def material(row):
             init=invoke + " init",
             invoke=invoke,
         ),
-        exports={"actions.json": dict(name="actions.json", required=True, max_bytes=33554432)},
+        exports={
+            "actions.json": dict(name="actions.json", required=True, max_bytes=33554432)
+        },
     )
     # Older rows lack metadata unused by the official action comparator.
     ref = dict(
@@ -98,7 +105,11 @@ def grade(ref, a, files, *, src, lock):
             score=value, label="correct" if value else "incorrect", origin="session"
         )
     p = subprocess.run(
-        [LOCAL / "workplace-env/bin/python", "-B", Path(__file__).with_name("score.py")],
+        [
+            LOCAL / "workplace-env/bin/python",
+            "-B",
+            Path(__file__).with_name("score.py"),
+        ],
         env=dict(os.environ, PYTHONPATH=str(LOCAL / "upstream/Gym")),
         input=encoded([ref, evidence]),
         capture_output=True,

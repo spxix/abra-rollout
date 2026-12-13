@@ -1,0 +1,137 @@
+{
+  "name": "round7",
+  "history": [
+    "round4",
+    "round5",
+    "round6"
+  ],
+  "deepseek": {
+    "seed": 20261219,
+    "size": 50,
+    "service": "ds41_metagross_tmp_router",
+    "model": "deepseek-v4.1-flash-1017",
+    "quota": "suwen-metagross",
+    "thinking_level": "max",
+    "pilot": [
+      "ifbench"
+    ]
+  },
+  "judge": {
+    "service": "ds41_metagross_tmp_router",
+    "model": "deepseek-v4.1-flash-1017",
+    "quota": "suwen-metagross"
+  },
+  "scoring": {
+    "require_complete": true,
+    "binary_full_credit": [
+      "ifevalg",
+      "docvqa",
+      "infographicvqa",
+      "textvqa"
+    ]
+  },
+  "solve_timeout_sec": 10800,
+  "image_units": [
+    "swe_rebench",
+    "tmax"
+  ],
+  "order": [
+    "arxivmath",
+    "apex",
+    "hle_diamond",
+    "aa",
+    "ifbench",
+    "aa_lcr",
+    "mmmu_pro",
+    "office",
+    "automation",
+    "deepswe",
+    "browsecomp",
+    "deepcoder",
+    "swe_rebench",
+    "tmax",
+    "deepmath",
+    "science_open",
+    "science_python",
+    "workplace",
+    "dr_tulu2_web",
+    "dr_tulu2_finance",
+    "nemotron_if",
+    "ifevalg",
+    "arena",
+    "docvqa",
+    "infographicvqa",
+    "chartqa",
+    "textvqa"
+  ],
+  "index_sha256": "3103bf398dca57606d71c4ce4007bb4624ba4fba71fed9a6dc45458926d5c3fa",
+  "training": [
+    "deepcoder",
+    "swe_rebench",
+    "tmax",
+    "deepmath",
+    "science_open",
+    "science_python",
+    "workplace",
+    "dr_tulu2_web",
+    "dr_tulu2_finance",
+    "nemotron_if",
+    "ifevalg",
+    "arena",
+    "docvqa",
+    "infographicvqa",
+    "chartqa",
+    "textvqa"
+  ],
+  "limits": {
+    "slots": 128,
+    "service_slots": 144,
+    "verification_slots": 16,
+    "judge_workers": 16,
+    "sandbox_slots": 144,
+    "tool_slots": 144
+  },
+  "control": "deepseek",
+  "teachers": {
+    "deepseek": {
+      "provider": {
+        "service": "ds41_metagross_tmp_router",
+        "model": "deepseek-v4.1-flash-1017",
+        "quota": "suwen-metagross",
+        "thinking_level": "max"
+      },
+      "batches": [
+        {
+          "name": "r7-pilot",
+          "units": [
+            "ifbench"
+          ],
+          "take": 1
+        },
+        {
+          "name": "r7-main",
+          "exclude": [
+            "swe_rebench",
+            "tmax"
+          ],
+          "pilot": "r7-pilot"
+        },
+        {
+          "name": "r7-swe",
+          "units": [
+            "swe_rebench"
+          ],
+          "pilot": "r7-pilot"
+        },
+        {
+          "name": "r7-tmax",
+          "units": [
+            "tmax"
+          ],
+          "pilot": "r7-pilot"
+        }
+      ]
+    }
+  },
+  "commit": "257a67623ee1cbf0bb98f15806075146bbacda28"
+}

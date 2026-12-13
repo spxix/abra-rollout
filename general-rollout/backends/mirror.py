@@ -100,6 +100,7 @@ def receive():
 
 from core.files import sha
 from core.pool import DATA
+
 CACHE = DATA / "processed/registry"
 from backends import analysis_host as host
 from backends.fc import api
@@ -592,6 +593,13 @@ def stage(tmp, ref, m, available=()):
     return reuse
 
 
+def inventory_tag(name, tag):
+    before = D / "before.json"
+    if before.exists():
+        return read(before)["repos"][name]["tags"].get(tag)
+    return None
+
+
 def mirror(item, ref, name):
     m = "sha256:" + item["dev"]["manifest"]["sha256"]
     tag = "sha-" + m[7:31]
@@ -605,6 +613,15 @@ def mirror(item, ref, name):
         if before.code not in ("success", "REPO_NOT_EXIST"):
             raise RuntimeError("lookup")
         tags = api.tags(acr, acr.repository(repo)) if before.code == "success" else {}
+        existing = inventory_tag(name, tag)
+        if existing is not None:
+            rid = acr.repository(repo)
+            if existing != m or tags.get(tag) != m:
+                raise ValueError("preexisting digest")
+            freeze(
+                path / "reused.json", dict(digest=m, repo=repo, repo_id=rid, tag=tag)
+            )
+            return
         receipt = path / "receipt.json"
         if not receipt.exists():
             if tag in tags:
@@ -707,7 +724,7 @@ def mirror(item, ref, name):
 
 
 def wrap_remote():
-    import base64, io, json, os, subprocess, sys, tarfile, tempfile
+    import base64, json, os, subprocess, sys, tarfile, tempfile
     from pathlib import Path
 
     req = json.load(sys.stdin)
@@ -780,14 +797,16 @@ WRAP_SOURCE = inspect.getsource(wrap_remote)
 
 
 def bind(item, name):
-    import zipfile, inspect, shlex
+    import shlex
 
-    group = item["group"]
     manifest = "sha256:" + item["dev"]["manifest"]["sha256"]
     tag = "sha-" + manifest[7:31]
     folder = D / "mirror" / name / tag
-    rec = read(folder / "receipt.json")
-    published = read(folder / "published.json")
+    if inventory_tag(name, tag) is not None:
+        rec = published = read(folder / "reused.json")
+    else:
+        rec = read(folder / "receipt.json")
+        published = read(folder / "published.json")
     repo = rec["repo"]
     acr = api.ACR()
     rid = acr.repository(repo)
@@ -800,7 +819,11 @@ def bind(item, name):
         out = folder / tag
         with locked(out):
             tags = api.tags(acr, rid)
-            if not (out / "receipt.json").exists():
+            existing = inventory_tag(name, tag)
+            if existing is not None:
+                if tags.get(tag) != existing:
+                    raise ValueError("wrapper mismatch")
+            elif not (out / "receipt.json").exists():
                 assert tag not in tags
                 freeze(
                     out / "receipt.json",
@@ -810,11 +833,17 @@ def bind(item, name):
                         base=manifest,
                         repo_id=rid,
                         tag=tag,
-                        recipe=item["recipe"], batch=item["manifest_sha256"], before_sha256=sha(encoded(tags)),
+                        recipe=item["recipe"],
+                        batch=item["manifest_sha256"],
+                        before_sha256=sha(encoded(tags)),
                         before=tags,
                     ),
                 )
-            owner = read(out / "receipt.json")
+            owner = (
+                dict(repo_id=rid, base=manifest, recipe=item["recipe"])
+                if existing
+                else read(out / "receipt.json")
+            )
             assert (
                 owner["repo_id"] == rid
                 and owner["base"] == manifest
@@ -856,7 +885,7 @@ print('idle')"""
                     )
                 else:
                     freeze(out / "publishing.json", dict(at=now()))
-            else:
+            elif not existing:
                 assert (out / "publishing.json").exists()
             user, token = acr.token()
             prefix = api.REGISTRY + "/" + repo
@@ -905,8 +934,19 @@ except Exception as exc:
                 built["config"]["User"] == "root"
                 and built["config"]["WorkingDir"] == "/app"
             )
-            freeze(out / "published.json", dict(digest=actual, **proof))
-    return dict(repo=repo,digest=actual,tag=tag)
+            if existing:
+                if actual != existing:
+                    raise ValueError("wrapper digest")
+                freeze(
+                    out / "reused.json",
+                    dict(digest=actual, repo_id=rid, recipe=item["recipe"], **proof),
+                )
+            elif (out / "published.json").exists():
+                if read(out / "published.json")["digest"] != actual:
+                    raise ValueError("wrapper readback")
+            else:
+                freeze(out / "published.json", dict(digest=actual, **proof))
+    return dict(repo=repo, digest=actual, tag=tag)
 
 
 def sync(job):
@@ -914,58 +954,187 @@ def sync(job):
     raw = job["image"]
     ref = raw if "." in raw.split("/")[0] else "docker.io/" + raw
     name = job["repo"]
-    if not re.fullmatch("[a-f0-9]{64}",key) or not re.fullmatch("[a-z0-9_.-]+",name):
+    if not re.fullmatch("[a-f0-9]{64}", key) or not re.fullmatch("[a-z0-9_.-]+", name):
         raise ValueError("image identity")
     folder = DEST / job["group"] / key
     with locked(folder):
         try:
-            source=folder/"source.json"
-            identity=dict(manifest_sha256=job["manifest_sha256"], group=job["group"],
-                          case_sha256=key, source_sha256=sha(ref.encode()),recipe=job.get("recipe"),repo=name)
+            source = folder / "source.json"
+            identity = dict(
+                manifest_sha256=job["manifest_sha256"],
+                group=job["group"],
+                case_sha256=key,
+                source_sha256=sha(ref.encode()),
+                recipe=job.get("recipe"),
+                repo=name,
+            )
             if not source.exists():
-                metadata=docker_probe(ref) if ref.startswith("docker.io/") else probe(ref,False)
-                if metadata.get("platform")!="linux/amd64":
-                    freeze(folder/(now().replace(":","-")+".json"),metadata)
+                metadata = (
+                    docker_probe(ref)
+                    if ref.startswith("docker.io/")
+                    else probe(ref, False)
+                )
+                if metadata.get("platform") != "linux/amd64":
+                    freeze(folder / (now().replace(":", "-") + ".json"), metadata)
                     raise ValueError("source manifest")
-                freeze(source,dict(identity,dev=metadata))
-            item=read(source)
-            if not all(item[k]==v for k,v in identity.items()):
+                freeze(source, dict(identity, dev=metadata))
+            item = read(source)
+            if not all(item[k] == v for k, v in identity.items()):
                 raise ValueError("binding drift")
-            bound=folder/"bound.json"
+            bound = folder / "bound.json"
             if not bound.exists():
-                mirror(item,ref,name)
-                image=bind(item,name)
-                freeze(bound,dict(identity,at=now(),image=image))
+                mirror(item, ref, name)
+                image = bind(item, name)
+                freeze(bound, dict(identity, at=now(), image=image))
             else:
-                receipt=read(bound)
-                if not all(receipt[k]==v for k,v in identity.items()):
+                receipt = read(bound)
+                if not all(receipt[k] == v for k, v in identity.items()):
                     raise ValueError("bound drift")
-                acr=api.ACR()
-                image=receipt["image"]
-                if acr.tag(acr.repository(image["repo"]),image["tag"])["digest"]!=image["digest"]:
+                acr = api.ACR()
+                image = receipt["image"]
+                if (
+                    acr.tag(acr.repository(image["repo"]), image["tag"])["digest"]
+                    != image["digest"]
+                ):
                     raise ValueError("published digest")
-            print(job["group"],key[:12],"bound",flush=True)
+            print(job["group"], key[:12], "bound", flush=True)
             return True
         except Exception as exc:
             import traceback
-            failure=dict(error=type(exc).__name__,lines=[(Path(f.filename).name,f.lineno) for f in traceback.extract_tb(exc.__traceback__)[-4:]])
-            freeze(folder/("failure-"+now().replace(":","-")+".json"),failure)
-            print(job["group"],key[:12],failure,flush=True)
+
+            failure = dict(
+                error=type(exc).__name__,
+                lines=[
+                    (Path(f.filename).name, f.lineno)
+                    for f in traceback.extract_tb(exc.__traceback__)[-4:]
+                ],
+            )
+            freeze(folder / ("failure-" + now().replace(":", "-") + ".json"), failure)
+            print(job["group"], key[:12], failure, flush=True)
             return False
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     import concurrent.futures as cf
+
     os.umask(0o077)
-    D, baseline, pending = map(lambda p:Path(p).resolve(),sys.argv[1:4])
-    batch=read(baseline)
-    if not re.fullmatch("[a-z0-9_-]+",batch["batch"]) or sha(pending.read_bytes())!=batch["jobs_sha256"]:
+    D, baseline, pending = map(lambda p: Path(p).resolve(), sys.argv[1:4])
+    batch = read(baseline)
+    if (
+        not re.fullmatch("[a-z0-9_-]+", batch["batch"])
+        or sha(pending.read_bytes()) != batch["jobs_sha256"]
+    ):
         raise ValueError("image manifest")
-    DEST=D/"mirror"/batch["batch"]
-    jobs=read(pending)
-    if not all(job["manifest_sha256"]==batch["manifest_sha256"] for job in jobs):
+    DEST = D / "mirror" / batch["batch"]
+    jobs = read(pending)
+    if not all(job["manifest_sha256"] == batch["manifest_sha256"] for job in jobs):
         raise ValueError("sample manifest")
     with cf.ThreadPoolExecutor(int(sys.argv[4])) as pool:
-        ok=list(pool.map(sync,jobs))
-    print("verified",sum(ok),"of",len(ok))
+        ok = list(pool.map(sync, jobs))
+    print("verified", sum(ok), "of", len(ok))
     sys.exit(0 if all(ok) else 1)
+
+
+def snapshot(names):
+    acr = api.ACR()
+    repos = {}
+    for name in names:
+        rid = acr.repository("spx-sandbox/" + name)
+        repos[name] = dict(rid=rid, tags=api.tags(acr, rid))
+    return dict(
+        at=now(), repos=repos, templates=api.inventory(), sandboxes=api.live_sandboxes()
+    )
+
+
+def synchronize(folder, jobs, selected, workers=6):
+    """Use a single process per invocation, just as for the standalone mirror CLI."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    global D, DEST
+    D, DEST = folder, folder / "bindings"
+    with locked(folder):
+        before = read(folder / "before.json")
+        if sha(encoded(jobs)) != before["jobs_sha256"] or before["sandboxes"]:
+            raise ValueError("inventory")
+        CACHE.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with ThreadPoolExecutor(workers) as pool:
+            ok = list(pool.map(sync, [j for j in jobs if j["group"] in selected]))
+        if not ok or not all(ok):
+            raise ValueError("incomplete synchronization")
+
+
+def reconcile(folder, jobs, current):
+    """Bound immutable evaluation inputs remain referenced by the frozen protocol."""
+    from core.assets import binding_for
+    from backends.abra import require
+
+    before = read(folder / "before.json")
+    require(before["jobs_sha256"] == sha(encoded(jobs)))
+    verified = {}
+    for job in jobs:
+        name = job["repo"]
+        prev = before["repos"][name]
+        after = current["repos"][name]
+        require(after["rid"] == prev["rid"])
+        proof = binding_for(job, folder / "bindings", after["tags"])
+        base = "sha-" + proof["base_sha256"][:24]
+        folder_base = folder / "mirror" / name / base
+        for tag in {base, proof["image"]["tag"]}:
+            loc = folder_base if tag == base else folder_base / tag
+            digest = after["tags"][tag]
+            created = tag not in prev["tags"]
+            if created:
+                rec = read(loc / "receipt.json")
+                pub = read(loc / "published.json")
+                start = read(loc / "publishing.json")
+                require(
+                    rec["batch"] == job["manifest_sha256"]
+                    and rec["tag"] == tag
+                    and pub["digest"] == digest
+                )
+                if tag == base:
+                    require(
+                        rec["tags_sha256"] == sha(encoded(rec["tags_before"]))
+                        and tag not in rec["tags_before"]
+                        and start["uuid"] == rec["uuid"]
+                        and start["repo_id"] == pub["repo_id"] == prev["rid"]
+                        and rec["manifest"] == digest
+                    )
+                else:
+                    require(
+                        rec["before_sha256"] == sha(encoded(rec["before"]))
+                        and tag not in rec["before"]
+                        and rec["recipe"] == job["recipe"]
+                        and rec["repo_id"] == prev["rid"]
+                        and start["at"]
+                    )
+            else:
+                require(
+                    prev["tags"][tag] == digest == read(loc / "reused.json")["digest"]
+                    and not (loc / "receipt.json").exists()
+                )
+            verified[name, tag] = created
+    result = {}
+    for name, prev in before["repos"].items():
+        tags = current["repos"][name]["tags"]
+        require(prev["tags"].items() <= tags.items())
+        known = {
+            tag for (repo, tag), created in verified.items() if name == repo and created
+        }
+        result[name] = dict(
+            before=len(prev["tags"]),
+            after=len(tags),
+            created=len(known),
+            reused=sum(
+                repo == name and not created
+                for (repo, tag), created in verified.items()
+            ),
+            unowned=len(tags.keys() - prev["tags"].keys() - known),
+            retained=len(known),
+        )
+    return dict(
+        repos=result,
+        templates_unchanged=current["templates"] == before["templates"],
+        live=len(current["sandboxes"]),
+        cloud_delete_calls=0,
+    )

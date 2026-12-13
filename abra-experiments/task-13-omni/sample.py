@@ -444,6 +444,9 @@ def build(cfg):
         active=digest(D / "data/active.json"), blacklist=active["blacklist_sha256"]
     )
     seen, previous = history(cfg["history"], hashes)
+    if "teachers" in cfg:
+        from core.assets import exclusion_index
+        freeze(HOME/cfg["name"]/"excluded.json",exclusion_index(seen))
     parts = {}
     counts = {}
     for b in dict.fromkeys(map(dataset, [*PUBLIC, *TRAIN])):
@@ -482,16 +485,16 @@ def build(cfg):
         del rows, batches
     need(sum(counts[k] for k in TRAIN) == active["accepted"] == 521957)
     order = [*PUBLIC, *TRAIN]
-    pair = {}
-    for item in order:
-        sub = sorted(
-            parts[item],
-            key=lambda r: rank(item, "paired", r["id"], seed=cfg["gemini"]["seed"]),
-        )
-        pair[item] = [
-            dict(r, position=i) for i, r in enumerate(sub[: cfg["gemini"]["size"]], 1)
-        ]
-    for model, unit in [("deepseek", parts), ("gemini", pair)]:
+    groups = {"deepseek": parts}
+    if "gemini" in cfg:
+        spec = cfg["gemini"]
+        groups["gemini"] = {}
+        for item in order:
+            sub = sorted(parts[item], key=lambda r: rank(item,"paired",r["id"],seed=spec["seed"]))
+            groups["gemini"][item] = [
+                dict(r, position=i) for i,r in enumerate(sub[:spec["size"]],1)
+            ]
+    for model,unit in groups.items():
         rows = [r for k in order for r in unit[k]]
         need(len(rows) == len({(r["dataset"], r["id"]) for r in rows}))
         seed = cfg[model]["seed"]

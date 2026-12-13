@@ -211,16 +211,27 @@ def capture(root, rec, item, q=None):
         ),
         stop=r["stop_reason"],
     )
+    if kind == "answer" and "campaign" in config:
+        evidence["observation"]["http_attempts"] = len(a["http_attempts"])
+        evidence["observation"]["request_ids"] = sum(
+            bool(x["request_id"]) for x in a["http_attempts"]
+        )
     if kind == "answer" and "solve_timeout_sec" in config:
         evidence["observation"]["initialization_finished_ms"] = (
             r.get("initialization") or {}
         ).get("finished_ms")
-    if kind == "answer" and s.dataset == "swe_rebench" and spec.get("allow_internet") is False:
+    if (
+        kind == "answer"
+        and s.dataset == "swe_rebench"
+        and spec.get("allow_internet") is False
+    ):
         from benchmarks.swe_rebench import verifier_observation
 
         ref = read(material(root, s) / "reference.json")
         raw_files = {name: (dest / "files" / name).read_bytes() for name in hashes}
-        evidence["observation"]["inplace_verifier"] = verifier_observation(ref, r, raw_files)
+        evidence["observation"]["inplace_verifier"] = verifier_observation(
+            ref, r, raw_files
+        )
     if indexed:
         evidence["source"] = a.get("source")
     freeze(root / "runs" / rid / (item["id"] + ".archive.json"), evidence)

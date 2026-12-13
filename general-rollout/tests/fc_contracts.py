@@ -151,3 +151,149 @@ class Retirement(unittest.TestCase):
                 self.assertEqual(len(set(deletes)), 6)
                 self.assertEqual(len(deletes), 6)
                 self.assertEqual(retire.read(path)["state"], "retired")
+
+
+class Mirror(unittest.TestCase):
+    def test_incremental(self):
+        import tempfile, zipfile, json
+        from unittest.mock import patch, Mock
+        from pathlib import Path
+        from contextlib import ExitStack, redirect_stdout
+        from types import SimpleNamespace
+        from io import StringIO
+        from core import assets
+        from core.files import encoded, sha, read, freeze
+        from backends import mirror
+        from benchmarks import tmax
+
+        with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
+            root = Path(tmp)
+            fake = [
+                dict(id=str(i), folder=str(i) + "/", image="example/fixture:v" + str(i))
+                for i in (1, 2)
+            ]
+            path = root / "TMaxxx/tmax-13k-v1.1-harbor/tasks.zip"
+            path.parent.mkdir(parents=True)
+            with zipfile.ZipFile(path, "w") as z:
+                for row in fake:
+                    z.writestr(
+                        row["folder"] + "environment/Dockerfile",
+                        "FROM --platform=linux/amd64 "
+                        + row["image"]
+                        + "\nUSER root\nRUN mkdir -p /workspace /output /logs/verifier /root && ([ -d /app ] || ln -sf /workspace /app)\nWORKDIR /app\n",
+                    )
+            lock = dict(pool_index={}, archive_sha256=sha(path.read_bytes()))
+            adapter = assets.adapter
+            stack.enter_context(patch.object(tmax, "RAW", root))
+            stack.enter_context(
+                patch.object(assets, "records", lambda *args: map(encoded, fake))
+            )
+            stack.enter_context(
+                patch.object(
+                    assets,
+                    "adapter",
+                    lambda name, b: (adapter(name, b)[0], lock, "dind"),
+                )
+            )
+            jobs = [
+                j
+                for name in assets.REPOS
+                for j in assets.jobs_for(name, ["1", "2"], "a" * 64)
+            ]
+            h1 = "1" * 64
+            wrapped = "sha256:" + "b" * 64
+            existing = "sha-" + h1[:24]
+            tags = {n: {existing: "sha256:" + h1} for n in assets.REPOS.values()}
+            tags["tmax-v11"]["task-" + sha(b"1")[:24] + "-" + h1[:12]] = wrapped
+            acr = Mock()
+            acr.repository.side_effect = lambda repo: repo.split("/")[-1]
+            acr.tag.side_effect = lambda rid, tag: dict(
+                digest=tags[rid].get(tag),
+                code="success" if tag in tags[rid] else "IMAGE_NOT_EXIST",
+            )
+            acr.call.side_effect = lambda action, **args: SimpleNamespace(
+                code="success", repo_id=args["repo_name"]
+            )
+            acr.token.return_value = ("mock", "mock")
+            publications = []
+
+            def transfer(path, dst, token, reuse):
+                n, tag = dst.split("/")[-1].split(":")
+                publications.append(tag)
+                tags[n][tag] = "sha256:" + "2" * 64
+                return dict(digest=tags[n][tag], removed=True)
+
+            def wrap(cmd, payload, timeout):
+                data = json.loads(payload)
+                n, tag = data["dst"].split("/")[-1].split(":")
+                if not data["check_only"]:
+                    publications.append(tag)
+                    tags[n][tag] = "sha256:" + "c" * 64
+                return encoded(dict(layer="f" * 64, removed=True))
+
+            for attr, value in {
+                "ACR": lambda: acr,
+                "tags": lambda acr, rid: tags[rid].copy(),
+                "inventory": lambda: {},
+                "live_sandboxes": lambda: {},
+                "registry": lambda a, n, d: dict(
+                    last="sha256:" + "f" * 64,
+                    layers=["layer"] + ([1] if d[7] in ("b", "c") else []),
+                    config=dict(User="root", WorkingDir="/app"),
+                ),
+            }.items():
+                stack.enter_context(patch.object(api, attr, value))
+            for attr, value in {
+                "CACHE": root / "cache",
+                "stage": lambda *args: None,
+                "transfer": transfer,
+                "docker_probe": lambda ref: dict(
+                    platform="linux/amd64", manifest=dict(sha256=ref[-1] * 64)
+                ),
+            }.items():
+                stack.enter_context(patch.object(mirror, attr, value))
+            stack.enter_context(patch.object(mirror.host, "ssh", wrap))
+            for iteration in range(2):
+                d = root / str(iteration)
+                freeze(
+                    d / "before.json",
+                    dict(**mirror.snapshot(tags), jobs_sha256=sha(encoded(jobs))),
+                )
+                with redirect_stdout(StringIO()):
+                    for _ in range(2):
+                        mirror.synchronize(d, jobs, assets.REPOS, 2)
+                        self.assertEqual(len(publications), 3)
+                report = mirror.reconcile(d, jobs, mirror.snapshot(tags))
+                self.assertEqual(
+                    sum(v["created"] for v in report["repos"].values()),
+                    3 if iteration == 0 else 0,
+                )
+                self.assertEqual(report["cloud_delete_calls"], 0)
+                for n in assets.REPOS:
+                    bound = assets.attached(
+                        n, ["1", "2"], "a" * 64, d / "bindings", tags[assets.REPOS[n]]
+                    )
+                    self.assertEqual(len(bound["cases"]), 2)
+                attempts = []
+                job = jobs[0]
+                for change in (
+                    dict(image="wrong"),
+                    dict(recipe="bad"),
+                    dict(case_sha256=jobs[1]["case_sha256"], image=jobs[0]["image"]),
+                    dict(manifest_sha256="c" * 64),
+                ):
+                    with self.assertRaises(ValueError):
+                        attempts.append(
+                            assets.binding_for(
+                                job | change, d / "bindings", tags[job["repo"]]
+                            )
+                        )
+                with self.assertRaises(ValueError):
+                    attempts.append(
+                        assets.binding_for(
+                            job,
+                            d / "bindings",
+                            dict.fromkeys(tags[job["repo"]], "sha256:" + "0" * 64),
+                        )
+                    )
+                self.assertEqual(attempts, [])

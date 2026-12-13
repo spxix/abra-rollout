@@ -217,12 +217,22 @@ def run(root, pilot=None, limit=None):
     schedule = read(root / "schedule.json")
     order = schedule["order"]
     grouped = units.partition(schedule) if "units" in schedule else None
+    from . import allocation, campaign
+
+    managed = "campaign" in c
+    denied = set()
     validated = set(schedule.get("validated_units", {}))
-    if validated:
-        abra.require(grouped and validated <= grouped.keys())
-        for name, proof in schedule["validated_units"].items():
-            path = (root / proof["path"]).resolve()
-            abra.require(path.is_relative_to(root.parent) and sha(path.read_bytes()) == proof["sha256"])
+    if managed:
+        campaign.verify_batch(root, c, schedule)
+        if validated:
+            for name, proof in schedule["validated_units"].items():
+                try:
+                    campaign.verify_approval(root, name, proof)
+                except (OSError, KeyError, TypeError, ValueError):
+                    denied.add(name)
+            validated -= denied
+    elif validated:
+        raise ValueError("unscoped pilot evidence")
     if grouped:
         abra.require(
             not pilot
@@ -285,7 +295,12 @@ def run(root, pilot=None, limit=None):
     ):
         problem = read(path)
         if "key" in problem:
-            failures[tuple(problem["key"])] = problem["attempts"]
+            key = tuple(problem["key"])
+            failures[key] = problem["attempts"]
+            if "retry_after" in problem:
+                retry[key] = time.monotonic() + max(
+                    0, problem["retry_after"] - time.time()
+                )
 
     def isolate(s, problem):
         if s not in progress.quarantine:
@@ -316,6 +331,7 @@ def run(root, pilot=None, limit=None):
         ThreadPoolExecutor(1) as scans,
     ):
         inventory = Inventory(root, c, scans)
+        snapshot = None
         while True:
             # Settle scores and incidents together in completion order.
             while finished:
@@ -346,6 +362,10 @@ def run(root, pilot=None, limit=None):
                     )
                     if key[0] == "grade" and isinstance(exc, InconclusiveVerifier):
                         problem["verifier_failure"] = exc.tag
+                    if not isinstance(exc, QuotaPaused):
+                        problem["retry_after"] = time.time() + min(
+                            120, 10 * 2 ** min(4, failures[key])
+                        )
                     freeze(root / "incidents" / (uuid.uuid4().hex + ".json"), problem)
                     if isinstance(exc, QuotaPaused):
                         continue
@@ -389,7 +409,14 @@ def run(root, pilot=None, limit=None):
             config["slots"] = current.get("generation_slots", config["slots"])
             if grouped:
                 path = root / "capacity.json"
-                config = units.resize(config, read(path) if path.exists() else {})
+                config = units.resize(
+                    config,
+                    allocation.acquire(root, snapshot)
+                    if managed
+                    else read(path)
+                    if path.exists()
+                    else {},
+                )
                 service_cap = config["service_slots"]
             limits = capacities(config, 1 if pilot else limit, allow_zero=bool(grouped))
             if pilot:
@@ -682,7 +709,9 @@ def run(root, pilot=None, limit=None):
                 groups.append((b, ready, ok, count > isolated and not ok, count))
             unit_status = {}
             if grouped:
-                groups, unit_status = units.candidates(root, grouped, progress, blocked, validated)
+                groups, unit_status = units.candidates(
+                    root, grouped, progress, blocked, validated, denied
+                )
             effective = limits
             if shared:
                 effective = (
@@ -793,7 +822,7 @@ def run(root, pilot=None, limit=None):
                 }
             if grouped:
                 groups, unit_status = units.candidates(
-                    root, grouped, progress, blocked | held, validated
+                    root, grouped, progress, blocked | held, validated, denied
                 )
             free = max(
                 0,
@@ -847,7 +876,9 @@ def run(root, pilot=None, limit=None):
                 tool_reserved=tool_busy,
                 tool_limit=tool_limit,
                 service_limit=service_cap,
-                applied_capacity={k: config.get(k) for k in units.CAPACITY} if grouped else None,
+                applied_capacity={k: config.get(k) for k in units.CAPACITY}
+                if grouped
+                else None,
                 judge_reserved=judge_jobs,
                 judge_backlog=len(queues["judge"]),
                 verify_backlog=len(queues["verify"]),
@@ -906,6 +937,8 @@ def run(root, pilot=None, limit=None):
                 and not held
                 and not any(k[0] != "activity" for k in jobs)
             ):
+                if managed:
+                    allocation.acquire(root, snapshot, done=True)
                 progress.journal.checkpoint()
                 if not pilot and not sample_mode and progress.quarantine:
                     raise ValueError("strict collection has unresolved quarantine")

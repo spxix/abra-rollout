@@ -210,6 +210,10 @@ def summary(root, base, metrics, *, rows=None):
     rows = rows if rows is not None else manifest(root, base)
     journal = Journal(root, read(root / "config.json"), readonly=True)
     missing = []
+    from .decisions import effective
+
+    final = effective(root, rows)
+    recorded = Counter()
     isolated = journal.quarantine
     if not isolated.issubset(rows):
         raise ValueError("invalid quarantine membership")
@@ -230,19 +234,24 @@ def summary(root, base, metrics, *, rows=None):
         values = cases.setdefault(sample.dataset, {}).setdefault(sample.case, [])
         values.append(None)
         folder = root / sample.path
-        if not (folder / "score.json").exists():
+        result = None
+        if (folder / "score.json").exists():
+            recorded[sample.dataset] += 1
+            if sample not in journal.scores:
+                missing.append((folder / "score.json", sample))
+            score = read(folder / "score.json")
+            answer = folder / "answer.json"
+            if (
+                score["sample"] != vars(sample)
+                or read(answer)["sample"] != vars(sample)
+                or score["answer_sha256"] != sha(answer.read_bytes())
+            ):
+                raise ValueError("score provenance mismatch")
+            result = score["result"]
+        if final is not None:
+            result = final[sample]["result"]
+        if result is None:
             continue
-        if sample not in journal.scores:
-            missing.append((folder / "score.json", sample))
-        score = read(folder / "score.json")
-        answer = folder / "answer.json"
-        if (
-            score["sample"] != vars(sample)
-            or read(answer)["sample"] != vars(sample)
-            or score["answer_sha256"] != sha(answer.read_bytes())
-        ):
-            raise ValueError("score provenance mismatch")
-        result = score["result"]
         for key, allowed in metrics[sample.dataset].items():
             if allowed is None:
                 # A continuous metric needs the adapter's scoring evidence for validation.
@@ -257,7 +266,7 @@ def summary(root, base, metrics, *, rows=None):
     journal.recover_scores(missing)
     for name, g in groups.items():
         if (
-            journal.count[name] != g["scored"]
+            journal.count[name] != recorded[name]
             or journal.isolated[name] != g["quarantined"]
         ):
             raise ValueError("settlement mismatch")
@@ -273,6 +282,9 @@ def summary(root, base, metrics, *, rows=None):
                 metrics[name],
             )
         g["pending"] = g["planned"] - g["scored"]
+        if final is not None:
+            g["audited_pending"] = g["pending"]
+            g["original_regular"] = recorded[name]
         g["percent"] = (
             {k: 100 * v / g["planned"] for k, v in g["totals"].items()}
             if not g["pending"]

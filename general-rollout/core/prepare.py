@@ -16,6 +16,9 @@ def dependencies(order, backends=None):
     yield BASE / "rollout"
     yield from (BASE / "core").glob("*.py")
     yield BASE / "configs/service.py"
+    yield BASE / "configs/pools.json"
+    yield from (BASE / "training").glob("*.py")
+    yield BASE / "training/tokenizer.json"
     yield from (BASE / "backends").glob("*.py")
     if "fc" in (backends or {}).values():
         yield from (BASE / "backends/fc").glob("*.py")
@@ -174,13 +177,16 @@ def prepare_one(
             spec["timeout_sec"] = solve_timeout_sec
         files["task_spec.json"] = encoded(spec)
         validate_material(files, spec, backend)
-        dest = folder / name / cid
+        dest = folder / name / cid if folder is not None else None
         for k, data in files.items():
+            if dest is None:
+                break
             path = dest / "inputs" / k
             if path.parent != dest / "inputs" or path.resolve() != path:
                 raise ValueError("invalid input path")
             write(path, data)
-        write(dest / "reference.json", ref)
+        if dest is not None:
+            write(dest / "reference.json", ref)
         cases[cid] = dict(
             backend=backend,
             files={k: sha(v) for k, v in files.items()},

@@ -1,0 +1,19 @@
+{
+  "model": "Kimi-K3.1-Pro",
+  "assets": {
+    "encoding_k3.py": "367f0a7ab8800f78f7e09dc31e58544ee7fc46eea992ea05b32d53506a921cc5",
+    "tokenization_kimi.py": "204ee39fbf13a6d6608b0d3ca1b4b04a14ac5f0a062a7fdee02e61f5d936f9c6",
+    "tokenizer_config.json": "9fc322181b8ec44236e148916aea4b6c2467b66ded7bfaff0efe623ad750b852",
+    "tiktoken.model": "b6c497a7469b33ced9c38afb1ad6e47f03f5e5dc05f15930799210ec050c5103",
+    "media_utils.py": "78403540328f9847d6b7ebc5c44eb2e6a752863de0afb7d0710728bb161dc60d",
+    "kimi_k3_vision_processing.py": "d122b30bfd3a51a6f05d4bfcfda1e657827322b1353f7caefeebc2835d7736b5",
+    "preprocessor_config.json": "4be333605990c53a816e586dee9d5dd545afb7a59947c17f8f7ef26b4782668e",
+    "kimi_k3_processor.py": "ec9f7e86d2ab0eee07a8e7e7c037046e77ac3c25a710ad1298ec13be3b585b54",
+    "tiktoken-0.12.0-cp311-cp311-manylinux_2_28_x86_64.whl": "47a5bc270b8c3db00bb46ece01ef34ad050e364b51d406b6f9730b64ac28eded",
+    "regex-2026.5.9-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl": "2a661a7d270a61f7cf460caee8b9fa2d5ef9e5c681234bcb9e0fe14f488e7dfc"
+  },
+  "join": "d057a057bfa3e6ef796f9a96f299086db3788c8d18beff6009cdb2010328fea9",
+  "template": "K3 XTML thinking=max, no generation prompt or truncation. Initial wire context and tools once, then original assistant and paired tool results in journal order, retaining pre-compaction history. Replace one image pad by native resized patch count. Tool images retain journal order. No length for unmatched actions.",
+  "mask": "Assistant generated suffix after opening think, including reasoning, calls, response, closing tags and end-of-turn. Exclude role prefix, system, user, tool returns and image inputs. Scenario only. Missing or redacted reasoning is never imputed.",
+  "projection": "pi-k3-xtml-1"
+}

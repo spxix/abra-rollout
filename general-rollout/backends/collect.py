@@ -102,6 +102,38 @@ def wire_events(rows):
     return wire
 
 
+def http_attempts(rows):
+    """Keep only attempt metadata. Empty journals from old harnesses remain valid."""
+    attempts = {}
+    for row in rows:
+        kind = row.get("customType")
+        if kind not in ("abra.http.start", "abra.http.headers"):
+            continue
+        data = row["data"]
+        key = data["call"], data["attempt"]
+        require(all(type(i) is int and i > 0 for i in key))
+        base = {k: data[k] for k in ("call", "attempt", "started_ms", "route")}
+        require(
+            type(base["started_ms"]) is int
+            and base["route"] in ("local_proxy", "endpoint")
+        )
+        if kind == "abra.http.start":
+            require(key not in attempts)
+            attempts[key] = dict(base, status=None, request_id=None)
+        else:
+            event = attempts[key]
+            rid = data["request_id"]
+            require(
+                event["status"] is None and all(event[k] == v for k, v in base.items())
+            )
+            require(type(data["headers_ms"]) is int and type(data["status"]) is int)
+            require(rid is None or re.fullmatch(r"[a-zA-Z0-9_.:/+=-]{1,256}", rid))
+            event.update(
+                headers_ms=data["headers_ms"], status=data["status"], request_id=rid
+            )
+    return list(attempts.values())
+
+
 def waits(rows, end):
     """Milliseconds from request to first header, or observed lower bound at interruption."""
     from datetime import datetime
@@ -480,6 +512,7 @@ def collect_attempt(c, signals):
                 if m.get("role") == "toolResult"
             ],
             wire=wire_events(rows),
+            http_attempts=http_attempts(rows),
         )
         events = [
             x["event"]

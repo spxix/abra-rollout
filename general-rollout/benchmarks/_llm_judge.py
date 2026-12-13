@@ -1,4 +1,4 @@
-import json, uuid
+import json, uuid, re, time
 from itertools import count
 from core.files import encoded, write, sha
 from core.quota import QuotaPaused, exhausted
@@ -110,6 +110,25 @@ class TransportExhausted(RuntimeError):
     pass
 
 
+def http_event(folder, i, meta, response=None):
+    if response is not None:
+        value = (getattr(response, "headers", None) or {}).get("X-Request-ID")
+        meta = dict(
+            meta,
+            status=getattr(response, "status", getattr(response, "code", None)),
+            headers_ms=time.time_ns() // 1000000,
+            request_id=value
+            if value and re.fullmatch(r"[a-zA-Z0-9_.:/+=-]{1,256}", value)
+            else None,
+        )
+    write(
+        folder / (str(i) + "." + meta["event"] + ".http"),
+        encoded(meta),
+        replace=response is not None,
+    )
+    return meta
+
+
 def _judge(folder, b, ref, answer, model, provider, paused, stop):
     import urllib.request, urllib.error, time
 
@@ -118,8 +137,9 @@ def _judge(folder, b, ref, answer, model, provider, paused, stop):
     payload = judge_payload(b, ref, answer, model)
     completed = {}
     body = encoded(payload)
-    stage = replies = failures = 0
+    stage = replies = failures = attempts = calls = 0
     for i in count():
+        attempts += 1
         key = folder / f"{i}.request"
         result = folder / f"{i}.json"
         recorded = key.exists()
@@ -152,11 +172,26 @@ def _judge(folder, b, ref, answer, model, provider, paused, stop):
                     "Content-Type": "application/json",
                 },
             )
+            meta = http_event(
+                folder,
+                i,
+                dict(
+                    call=calls + 1,
+                    attempt=attempts,
+                    stage=stage + 1,
+                    started_ms=time.time_ns() // 1000000,
+                    event=uuid.uuid4().hex,
+                    status=None,
+                    request_id=None,
+                    **provider.get("audit", {}),
+                ),
+            )
             started = time.monotonic()
             try:
                 with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(
                     request, timeout=960
                 ) as f:
+                    timing["http"] = http_event(folder, i, meta, f)
                     timing["headers_s"] = time.monotonic() - started
                     if streaming:
                         outcome = stream_result(f, started, timing)
@@ -182,6 +217,7 @@ def _judge(folder, b, ref, answer, model, provider, paused, stop):
             except TimeoutError:
                 outcome = dict(transport="read_timeout")
             except urllib.error.HTTPError as exc:
+                timing["http"] = http_event(folder, i, meta, exc)
                 if exhausted(exc.read().decode(errors="replace")):
                     stop()
                     key.rename(folder / f"{i}.quota-{uuid.uuid4().hex}")
@@ -220,6 +256,8 @@ def _judge(folder, b, ref, answer, model, provider, paused, stop):
         )
         if outcome["model"] != model or outcome["finish"] not in finishes:
             raise ValueError("judge route or stop")
+        calls += 1
+        attempts = 0
         replies += 1
         try:
             if payload.get("tools"):

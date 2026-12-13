@@ -193,6 +193,8 @@ def index_row(entry):
         score=result["score"],
         termination=entry["termination"],
     )
+    if "decision" in entry:
+        row.update(entry["decision"])
     if parts:
         row["subscores"] = parts
     return row
@@ -202,6 +204,9 @@ def export(root, rows, report, args):
     from contextlib import nullcontext
     from concurrent.futures import ThreadPoolExecutor
 
+    from . import decisions
+
+    final = decisions.effective(root, rows)
     config = root / "config.json"
     indexed = (
         config.exists()
@@ -226,10 +231,24 @@ def export(root, rows, report, args):
                     s
                     for s in rows
                     if (not args.dataset or s.dataset == args.dataset)
-                    and (args.quarantine or score_path(root, s))
+                    and (
+                        args.quarantine
+                        or (
+                            final[s]["result"]
+                            if final is not None
+                            else score_path(root, s)
+                        )
+                    )
                 ]
                 if indexed:
-                    entries = pool.map(lambda s: scored(root, s), samples)
+                    entries = pool.map(
+                        lambda s: (
+                            decisions.entry(root, s, final[s])
+                            if final is not None
+                            else scored(root, s)
+                        ),
+                        samples,
+                    )
                 for s in samples:
                     if args.quarantine:
                         incident = root / "quarantine" / s.path / "incident.json"
@@ -285,7 +304,16 @@ def verify_index(root, rows, result, *, assessed=None):
     if sha(raw) != result["sha256"]:
         raise ValueError("export digest")
     actual = [json.loads(line) for line in raw.splitlines()]
-    if assessed is None:
+    from . import decisions
+
+    final = decisions.effective(root, rows)
+    if final is not None:
+        expected = [
+            index_row(decisions.entry(root, s, r))
+            for s, r in final.items()
+            if r["state"] == "scored"
+        ]
+    elif assessed is None:
         expected = [index_row(scored(root, s)) for s in rows if score_path(root, s)]
     else:
         # Derive membership from independent replay, including adjudicated incidents.

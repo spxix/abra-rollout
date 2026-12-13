@@ -71,3 +71,25 @@ def grade(ref, a, files, *, src, lock):
         raise ValueError("verify TMax environment")
     value = int(reward)
     return dict(score=value, label="pass" if value else "fail")
+
+
+def recipes(data, lock):
+    from core.files import sha
+
+    path = RAW / "TMaxxx/tmax-13k-v1.1-harbor/tasks.zip"
+    if digest(path) != lock["archive_sha256"]:
+        raise ValueError("task archive drift")
+    result = {}
+    with zipfile.ZipFile(path) as files:
+        for cid, row in data.items():
+            raw = files.read(row["folder"] + "environment/Dockerfile")
+            expected = [
+                "FROM --platform=linux/amd64 " + row["image"],
+                "USER root",
+                "RUN mkdir -p /workspace /output /logs/verifier /root && ([ -d /app ] || ln -sf /workspace /app)",
+                "WORKDIR /app",
+            ]
+            if raw.decode().strip().splitlines() != expected:
+                raise ValueError("unsupported publisher recipe")
+            result[cid] = sha(raw)
+    return result

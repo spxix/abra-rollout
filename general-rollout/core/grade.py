@@ -222,7 +222,15 @@ def evaluate(root, s, meta, *, verify, replay_judge=None, scoring=None):
             ref,
             a["answer"],
             cfg["model"],
-            dict(provider(cfg), stream_recovery=True, auth_failure=q.auth_failure),
+            dict(
+                provider(cfg),
+                stream_recovery=True,
+                auth_failure=q.auth_failure,
+                audit=dict(
+                    service=cfg["service"],
+                    **{k: proof["identity"][k] for k in ("run", "session", "task")},
+                ),
+            ),
             q.paused,
             lambda: q.stop(proof["identity"]["run"], "judge"),
         )

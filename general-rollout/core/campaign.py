@@ -1,0 +1,484 @@
+"""One pinned question index and experiment configuration, shared across batches."""
+
+from collections import defaultdict
+from types import SimpleNamespace
+import json, os, re, subprocess
+
+from backends import abra
+from backends.abra import require
+from . import (
+    allocation,
+    assets,
+    build,
+    decisions,
+    inventory,
+    ledger,
+    prepare,
+    trajectories,
+    units,
+)
+from .files import encoded, read, sha, freeze, write
+from .prepare import BASE, PRIVATE
+
+
+def name_ok(name):
+    require(re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9_-]*", name))
+    return name
+
+
+def private(root):
+    return PRIVATE / "campaigns" / name_ok(root.name)
+
+
+def plan(cfg, index):
+    """Generate disjoint shards in submitted order, independently for each teacher."""
+    order = cfg["order"]
+    rows = index["rows"]
+    require(
+        list(dict.fromkeys(x["item"] for x in rows)) == order
+        and set(cfg["training"]) <= set(order)
+    )
+    groups = defaultdict(list)
+    for r in rows:
+        groups[r["item"]].append(r)
+    shards = {}
+    teachers = set()
+    for teacher, model in cfg["teachers"].items():
+        key = (model["provider"]["service"], model["provider"]["model"])
+        require(key not in teachers)
+        teachers.add(key)
+        used = set()
+        for spec in model["batches"]:
+            name = name_ok(spec["name"])
+            require(name not in shards)
+            selected = {}
+            for unit in spec.get("units", order):
+                if unit in spec.get("exclude", []):
+                    continue
+                require(unit in groups and unit not in selected)
+                part = [r for r in groups[unit] if (r["dataset"], r["id"]) not in used][
+                    : spec.get("take")
+                ]
+                if not part:
+                    continue
+                (dataset,) = {r["dataset"] for r in part}
+                selected[unit] = dict(dataset=dataset, ids=[r["id"] for r in part])
+                used.update((dataset, r["id"]) for r in part)
+            require(selected)
+            if "pilot" in spec:
+                pilot = shards[spec["pilot"]]
+                require(pilot["teacher"] == teacher and not pilot.get("pilot"))
+                require(1 <= sum(len(v["ids"]) for v in pilot["units"].values()) <= 3)
+            shards[name] = dict(
+                teacher=teacher, pilot=spec.get("pilot"), units=selected
+            )
+        require(len(used) == len(rows))
+    return shards
+
+
+def initialize(root, index_path, config):
+    name_ok(root.name)
+    cfg = read(config)
+    require(re.fullmatch("[a-f0-9]{40}", cfg["commit"]))
+    raw = index_path.read_bytes()
+    require(sha(raw) == cfg["index_sha256"])
+    index = json.loads(raw)
+    groups = assets.check_index(index)
+    shards = plan(cfg, index)
+    dest = private(root)
+    freeze(dest / "owner.json", dict(path=str(root)))
+    write(dest / "index.json", raw)
+    jobs = [
+        j
+        for n, ids in groups.items()
+        for j in assets.jobs_for(n, ids, cfg["index_sha256"])
+    ]
+    freeze(dest / "images.json", jobs)
+    protocol = dict(
+        config=cfg,
+        shards=shards,
+        jobs_sha256=sha(encoded(jobs)),
+        catalog=sha(assets.CATALOG.read_bytes()),
+    )
+    freeze(root / "experiment.json", protocol)
+    freeze(root / "experiment.sha256", sha(encoded(protocol)))
+    allocation.init(root, shards, cfg["limits"])
+    return dict(
+        rows=len(index["rows"]),
+        shards={
+            k: sum(len(x["ids"]) for x in v["units"].values())
+            for k, v in shards.items()
+        },
+        images=len(jobs),
+    )
+
+
+def experiment(root):
+    protocol = read(root / "experiment.json")
+    cfg = protocol["config"]
+    require(
+        sha(encoded(protocol)) == read(root / "experiment.sha256")
+        and protocol["catalog"] == sha(assets.CATALOG.read_bytes())
+        and read(root / "limits.json")
+        == dict(batches=list(protocol["shards"]), limits=cfg["limits"])
+        and read(private(root) / "owner.json") == dict(path=str(root))
+    )
+    return protocol
+
+
+def job_list(root):
+    raw = (private(root) / "images.json").read_bytes()
+    require(sha(raw) == experiment(root)["jobs_sha256"])
+    return json.loads(raw)
+
+
+def source_version():
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=BASE, text=True).strip()
+
+    require(not git("status", "--porcelain", "--", "."))
+    return git("rev-parse", "HEAD")
+
+
+def control(root, worktree, upstream):
+    from backends import mirror
+    from .grade import quota
+    from backends.analysis_host import configure
+
+    protocol = experiment(root)
+    cfg = protocol["config"]
+    commit = build.version(worktree, upstream, cfg["commit"])
+    source = source_version()
+    base = read(BASE / "configs/config.json")
+    base.update(
+        commit=commit,
+        revision=abra.cli("profile", "--json")["revision"],
+        source_commit=source,
+    )
+    c = dict(base, **cfg["teachers"][cfg["control"]]["provider"])
+    configure(c)
+    clear = abra.preflight(c)
+    active = inventory.scan()
+    allowed = {p.parent.name for p in root.glob("default/runs/*/receipt.json")}
+    require(
+        all(r["runId"] in allowed for r in active)
+        and not quota(c).paused()
+        and not quota(cfg["judge"]).paused()
+    )
+    jobs = job_list(root)
+    folder = private(root) / "images"
+    if not (folder / "before.json").exists():
+        before = mirror.snapshot(sorted({j["repo"] for j in jobs}))
+        require(not before["sandboxes"])
+        freeze(
+            folder / "before.json", dict(**before, jobs_sha256=protocol["jobs_sha256"])
+        )
+    freeze(
+        root / "preflight.json",
+        dict(
+            source=source,
+            commit=commit,
+            revision=c["revision"],
+            owner=c["owner"],
+            tenant=c["tenant"],
+            before=sha((folder / "before.json").read_bytes()),
+            cleared={k: len(v) for k, v in clear.items()},
+            active=0,
+            quota_paused=False,
+        ),
+    )
+    freeze(root / "default/config.json", c)
+    if not (root / "build.json").exists():
+        build.default(root, c)
+    base.update(
+        image=build.verified(root, commit),
+        scoring=cfg["scoring"],
+        solve_timeout_sec=cfg["solve_timeout_sec"],
+        isolation_mode="sample",
+        min_batch=1,
+        max_batch=4,
+        merge_seconds=0,
+        share_material=True,
+        monitor_inventory=True,
+        campaign=read(root / "experiment.sha256"),
+        **allocation.ZERO,
+    )
+    base["build_sha256"] = sha((root / "build.json").read_bytes())
+    freeze(root / "runtime.json", base)
+    return read(root / "build.json")
+
+
+def synchronized(root, selected):
+    from backends import mirror
+
+    c = read(root / "runtime.json")
+    require(build.verified(root, c["commit"]) == c["image"])
+    abra.preflight(c)
+    folder = private(root) / "images"
+    require(
+        sha((folder / "before.json").read_bytes())
+        == read(root / "preflight.json")["before"]
+    )
+    jobs = job_list(root)
+    mirror.synchronize(folder, jobs, selected or set(assets.REPOS))
+    return dict(bound=sum(not selected or j["group"] in selected for j in jobs))
+
+
+def binding(root, n, ids):
+    if n not in assets.REPOS:
+        return assets.binding(n)
+    from backends.fc import api
+
+    acr = api.ACR()
+    repo = assets.REPOS[n]
+    folder = private(root) / "images"
+    rid = acr.repository("spx-sandbox/" + repo)
+    require(
+        sha((folder / "before.json").read_bytes())
+        == read(root / "preflight.json")["before"]
+        and read(folder / "before.json")["repos"][repo]["rid"] == rid
+    )
+    return assets.attached(
+        n,
+        ids,
+        experiment(root)["config"]["index_sha256"],
+        folder / "bindings",
+        api.tags(acr, rid),
+    )
+
+
+def config_for(root, shard):
+    cfg = experiment(root)["config"]
+    runtime = read(root / "runtime.json")
+    require(
+        runtime["campaign"] == read(root / "experiment.sha256")
+        and runtime["commit"] == cfg["commit"]
+        and runtime["image"] == build.verified(root, cfg["commit"])
+        and runtime["build_sha256"] == sha((root / "build.json").read_bytes())
+    )
+    provider = cfg["teachers"][shard["teacher"]]["provider"]
+    require(
+        set(provider)
+        <= set(
+            (
+                "model",
+                "service",
+                "quota",
+                "thinking_level",
+                "model_profile",
+                "sampling_params",
+                "thinking_map",
+                "thinking_format",
+            )
+        )
+    )
+    return dict(runtime, **provider)
+
+
+def schedule_for(root, shard):
+    ids = defaultdict(list)
+    for spec in shard["units"].values():
+        ids[spec["dataset"]].extend(spec["ids"])
+    return dict(
+        order=list(ids),
+        ids=dict(ids),
+        units=shard["units"],
+        unit_order=list(shard["units"]),
+        judge=experiment(root)["config"]["judge"],
+        bindings={n: v for n, cids in ids.items() if (v := binding(root, n, cids))},
+    )
+
+
+def prepare_batch(batch):
+    root = batch.parent
+    shard = experiment(root)["shards"][batch.name]
+    c = config_for(root, shard)
+    require(c["source_commit"] == source_version())
+    schedule = schedule_for(root, shard)
+    if shard["pilot"]:
+        path = root / shard["pilot"] / "accepted.json"
+        schedule["validated_units"] = {
+            u: dict(path=os.path.relpath(path, batch), sha256=sha(path.read_bytes()))
+            for u in shard["units"]
+        }
+    units.partition(schedule)
+    for n in schedule["order"]:
+        abra.entry(c, schedule, n, tools=False)
+    if any(s["pilot"] == batch.name for s in experiment(root)["shards"].values()):
+        require(shard["pilot"] is None)
+    freeze(batch / "config.json", c)
+    freeze(batch / "schedule.json", schedule)
+    if (batch / "manifest.json").exists():
+        ledger.manifest(batch, BASE)
+    ledger.check(
+        batch, BASE, prepare.dependencies(schedule["order"]), prepare.prepare(batch)
+    )
+    return dict(
+        rows=len(ledger.manifest(batch, BASE)), manifest=read(batch / "manifest.sha256")
+    )
+
+
+def verify_batch(batch, c, schedule):
+    root = batch.parent
+    shard = experiment(root)["shards"][batch.name]
+    require(c == config_for(root, shard))
+    require(
+        {k: v for k, v in schedule.items() if k != "validated_units"}
+        == schedule_for(root, shard)
+    )
+    require(
+        set(schedule.get("validated_units", {}))
+        == (set(shard["units"]) if shard["pilot"] else set())
+    )
+
+
+def accepted(batch):
+    root = batch.parent
+    p = experiment(root)
+    shard = p["shards"][batch.name]
+    cfg = config_for(root, shard)
+    require(shard["pilot"] is None and cfg == read(batch / "config.json"))
+    rows = ledger.manifest(batch, BASE)
+    result = decisions.effective(batch, rows)
+    checks = []
+    for s, row in result.items():
+        unit = row["item"]
+        path = batch / s.path / "pilot.json"
+        rec = read(path)
+        require(
+            not rec["advance"]
+            and row["replay_verified"]
+            and row["archive_verified"]
+            and rec == units.decision(batch, unit, s, rec["evidence"], False)
+        )
+        checks.append(sha(path.read_bytes()))
+    require(1 <= len(checks) <= 3)
+    export = read(batch / "evaluation.json")
+    require(trajectories.verify_index(batch, rows, export) == len(checks))
+    return dict(
+        accepted=True,
+        campaign=cfg["campaign"],
+        teacher=shard["teacher"],
+        index=p["config"]["index_sha256"],
+        runtime=sha(encoded(cfg)),
+        checks=checks,
+        manifest=read(batch / "manifest.sha256"),
+        export=export,
+        scope=[k for k, s in p["shards"].items() if s["pilot"] == batch.name],
+    )
+
+
+def verify_approval(batch, unit, proof):
+    root = batch.parent
+    shard = experiment(root)["shards"][batch.name]
+    pilot = root / shard["pilot"]
+    path = (batch / proof["path"]).resolve()
+    require(
+        path == pilot / "accepted.json" and sha(path.read_bytes()) == proof["sha256"]
+    )
+    a = read(path)
+    require(
+        a.get("accepted") is True
+        and unit in shard["units"]
+        and batch.name in a["scope"]
+        and a["runtime"] == sha(encoded(read(batch / "config.json")))
+        and a == accepted(pilot)
+    )
+
+
+def certify(batch):
+    cfg = experiment(batch.parent)["config"]
+    rows = decisions.assess(batch, batch / "checks", cfg["training"])
+    args = SimpleNamespace(
+        quarantine=False,
+        dataset=None,
+        clean=False,
+        min_variance=None,
+        min_score=-float("inf"),
+        max_score=float("inf"),
+    )
+    exported = trajectories.export(batch, rows, {}, args)
+    require(
+        trajectories.verify_index(batch, rows, exported)
+        == sum(r["score"] is not None for r in rows.values())
+    )
+    freeze(batch / "evaluation.json", exported)
+    if any(
+        s["pilot"] == batch.name for s in experiment(batch.parent)["shards"].values()
+    ):
+        for s, row in rows.items():
+            require(row["complete"] and row["k3"] and row["result"] and row["identity"])
+            evidence = batch / s.path / "acceptance.json"
+            freeze(
+                evidence,
+                dict(
+                    sample=vars(s),
+                    identity=row["identity"],
+                    request_ok=bool(row["http"]["answer"]),
+                    termination_ok=row["complete"],
+                    artifact_ok=row["archive_verified"],
+                    score_ok=row["replay_verified"],
+                    trajectory_ok=not row["trace"]["unpaired"]
+                    and row["k3"]["full_tokens"] > 0,
+                ),
+            )
+            units.approve(batch, row["item"], s.case, evidence)
+        freeze(batch / "accepted.json", accepted(batch))
+    return exported
+
+
+def deliver(root):
+    from training import verify_index
+
+    p = experiment(root)
+    data = (private(root) / "index.json").read_bytes()
+    require(sha(data) == p["config"]["index_sha256"])
+    found = {}
+    for name, shard in p["shards"].items():
+        batch = root / name
+        rows = ledger.manifest(batch, BASE)
+        decisions_map = decisions.effective(batch, rows)
+        trajectories.verify_index(batch, rows, read(batch / "evaluation.json"))
+        for s, row in decisions_map.items():
+            key = (shard["teacher"], s)
+            require(key not in found)
+            found[key] = batch, s, row
+    ordered = [
+        found.pop((teacher, ledger.Sample(r["dataset"], r["id"], 1)))
+        for teacher in p["config"]["teachers"]
+        for r in json.loads(data)["rows"]
+    ]
+    require(not found)
+    path = decisions.delivery(root, ordered)
+    summary = verify_index(path, sha(path.read_bytes()))
+    freeze(root / "training.json", dict(file=path.name, **summary))
+    return summary
+
+
+def settle(root):
+    from backends import mirror
+
+    p = experiment(root)
+    require(
+        all((root / k / "retirement.json").exists() for k in p["shards"])
+        and allocation.totals(read(root / "allocation.json")) == allocation.ZERO
+        and not inventory.scan()
+    )
+    folder = private(root) / "images"
+    if (root / "resources.json").exists():
+        return read(root / "resources.json")
+    before = read(folder / "before.json")
+    require(sha(encoded(before)) == read(root / "preflight.json")["before"])
+    current = mirror.snapshot(before["repos"])
+    report = mirror.reconcile(folder, job_list(root), current)
+    freeze(folder / ("after-" + sha(encoded(current)) + ".json"), current)
+    freeze(
+        root / "resources.json",
+        dict(
+            **report,
+            at=current["at"],
+            after=sha(encoded(current)),
+            before=sha(encoded(before)),
+        ),
+    )
+    return report

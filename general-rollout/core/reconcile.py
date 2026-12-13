@@ -16,6 +16,13 @@ require = abra.require
 def resume(root, rid):
     c = read(root / "config.json")
     activate_mode(root, c)
+    if "campaign" in c:
+        from . import campaign
+
+        schedule = read(root / "schedule.json")
+        campaign.verify_batch(root, c, schedule)
+        for unit, proof in schedule.get("validated_units", {}).items():
+            campaign.verify_approval(root, unit, proof)
     r = abra.reconcile_absent(root, c, rid)
     rows = ledger.manifest(root, BASE)
     group = [ledger.Sample(**r["inputs"][k]["sample"]) for k in r["ids"]]
@@ -101,15 +108,23 @@ def release(root, evidence):
 
 def retire(root, metrics):
     activate_mode(root, read(root / "config.json"))
-    require(not any((root / "quarantine").glob("*/*/*/incident.json")))
-    ledger.require_scored(root, BASE, metrics)
+    from .decisions import effective
+
     rows = ledger.manifest(root, BASE)
+    final = effective(root, rows)
+    if final is None:
+        require(not any((root / "quarantine").glob("*/*/*/incident.json")))
+        ledger.require_scored(root, BASE, metrics)
+    else:
+        ledger.summary(root, BASE, metrics, rows=rows)
+        require(all(v["result"] or v["review"].get("issue") for v in final.values()))
+        require(not any((root / "unit-holds").glob("*")))
     recs = receipts(root)
     active = owners(root, recs, rows)
     require(not list((root / "holds").glob("*")))
     c = read(root / "config.json")
     abra.preflight(c)
-    if strict(c):
+    if strict(c) or c.get("monitor_inventory"):
         runs = abra.cli("list", "--all")
     else:
         runs = []

@@ -136,16 +136,21 @@ class ClosedBook(unittest.TestCase):
             index.write_bytes(raw)
             binding = dict(
                 pool="science_open",
+                audit_sha256="a"*64,
                 count=1,
                 rescan_hits=0,
                 sha256=sha(line),
                 index_sha256=sha(raw),
             )
+            published=patch("core.assets.binding",return_value={"pool_index":binding.copy()})
+            published.start()
+            self.addCleanup(published.stop)
             lock = dict(pool="science_open", pool_index=binding)
             _, (files, spec, ref) = next(_pool.prepare_pool(None, lock, {"one"}))
             self.assertEqual(files, {"instruction.md": b"q"})
             self.assertIn(b"private-answer", ref)
             for bad in (
+                dict(audit_sha256=None),
                 dict(rescan_hits=1),
                 dict(index_sha256="bad"),
                 dict(pool="other"),

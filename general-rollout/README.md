@@ -2,7 +2,7 @@
 
 通用评测框架通过 Abra 批量运行基准任务，收集作答、判分并生成报告。每次实验使用独立目录保存配置、运行回执和逐样本结果。历史实验沿用原入口和冻结的源码快照。规模化验收见 [Task-12 报告](../abra-tasks/task-12-scalable-rollout/report.md)，历史基线见 [Task-11 报告](../abra-tasks/task-11-general-eval-refactor/report.md)。
 
-扩展评测、训练候选池和独立 Teacher 配置见 [Task-13 实验入口](../abra-experiments/task-13-omni/README.md)。新批按[有效候选池](../abra-experiments/task-13-omni/data/active.json)取题。正式 DeepSeek 裁判由[共用请求配置](benchmarks/_llm_judge.py)统一设置 minimal、温度 0 和 32,768 tokens 上限。适用范围见[数据集说明](../abra-tasks/task-13-omni/datasets.md)，第五轮实跑记录见[验收报告](../abra-tasks/task-13-omni/history/report-round5.md)。首轮挂起记录仅用于复现。
+新批按[版本目录](configs/pools.json)核验数据来源、池索引与清洗证明。正式 DeepSeek 裁判由[共用请求配置](benchmarks/_llm_judge.py)统一设置 minimal、温度 0 和 32,768 tokens 上限。适用范围见[数据集说明](../abra-tasks/task-13-omni/datasets.md)，第五轮实跑记录见[验收报告](../abra-tasks/task-13-omni/history/report-round5.md)。首轮挂起记录仅用于复现。
 
 ## 目录结构
 
@@ -19,7 +19,12 @@ general-rollout/
 │   ├── math.txt             数学判分与数据处理依赖
 │   ├── install_math.py      在分析机安装并检查数学判分环境
 │   └── cloud.txt            云资源管理依赖
+├── training/                可选的 K3 整轨测量和训练索引读取器
 ├── core/                    跨基准共用的实验流程
+│   ├── campaign.py          从题目索引和实验配置生成跨批日程，核验构建、首题与交付
+│   ├── allocation.py        各批共享的容量上限、控制器确认值与保留量
+│   ├── assets.py            版本绑定、去重指纹与逐题镜像任务
+│   ├── decisions.py         原件复判、六项判定与生效记录
 │   ├── prepare.py           准备样本材料，确定需要冻结的源码和配置
 │   ├── ledger.py            管理实验锁、清单、作答与评分记录，按固定分母汇总
 │   ├── controller.py        运行主循环，跟踪在途任务，协调提交、归档和判分
@@ -77,7 +82,32 @@ general-rollout/
 
 模型配置先按服务名定位同名条目，再匹配模型 ID。裁判和作答分别加载，已有 `/v1` 或 `/v2` 后缀的地址保持原样。每个服务的 `.env` 可用 `sandbox_url` 单独指定沙盒作答地址。省略时沿用 `url`。开发机裁判始终使用 `url`。地址冻结和核验见[通用手册](../docs/general-eval-mode.md)。
 
-## 实验入口
+## 跨批采集入口
+
+[批次管理](core/campaign.py) 从两份输入准备实验。可参考[一份完整配置](../abra-experiments/task-13-omni/round7.json)。题目索引保存在受限目录，文件摘要写入配置的 `index_sha256`。索引 `sources` 指明有效池、黑名单和各数据集版本。每行用 `dataset`、`id`、`item` 和 `material_sha256` 标识有序材料。训练材料摘要对应池记录原字节。按身份排除历史时可直接取 [exclusion_index](core/assets.py) 的去重摘要集。题单产生后不再按成绩换题。
+
+配置用 `order` 固定分项顺序，`training` 标明训练分项，`teachers` 分别指定模型和分片，`judge` 单独指定裁判。按批次依次取尚未分配的样本。用 `units`、`exclude` 指定分项，用 `take` 指定每项取数。先验收小批，再用 `pilot` 引用其批名。同一模型、服务的同一逻辑作答只能分到一批。配置还应固定外层提交 `commit`、构建对照使用的 `control`、整题时限、判分协议与共享上限。采样器参数只供题单生产方使用。
+
+以下操作均经 `general-rollout/rollout`。实验目录和每个批次目录使用唯一名称。控制器与评分用评测环境，构建、镜像和云端盘点使用装有云 SDK 的环境。依赖目录见下文。批次运行时保持源码、配置、清单和私有目录位置固定。
+
+| 操作 | 范围与结果 |
+|---|---|
+| `init ROOT --index INDEX --config CONFIG` | 校验来源和分片覆盖，冻结实验与镜像清单。初始配额为零 |
+| `build ROOT --harness CHECKOUT --upstream REMOTE_REF` | 校验版本与账号、盘点存量，提交一次真实构建对照，验证回答和镜像 |
+| `sync-images ROOT [--dataset NAME]` | 为镜像分项按需同步。可信存量只引用，新增标签有独立归属回执。相同命令可续做 |
+| `prepare ROOT/BATCH` | 按分片固化材料和运行清单。引用首题凭证的批次在首题验收后准备 |
+| `allocate ROOT --changes JSON` | 以批名为键更新容量。先缩容，等控制器确认且实际占用释放后再扩容。按 `allocation.json` 和 `allocations.jsonl` 查当前及历次占用 |
+| `run ROOT/BATCH` | 持锁执行或恢复。先以并发一跑首题。放量凭证必须匹配模型、清单、版本和适用范围 |
+| `certify ROOT/BATCH` | 回源复判，生成 `decisions.json` 和带分索引。首题通过后另写 `accepted.json`。零分可以通过链路验收 |
+| `report ROOT/BATCH` | 基于生效结论生成统计，分列原常规分、隔离与已审未决 |
+| `deliver ROOT` | 按 Teacher 和原始题序导出训练索引，逐条独立读取。文件和摘要见 `training.json` |
+| `retire ROOT/BATCH`、`settle ROOT` | 对账终态和执行实例，再对整批镜像、模板与沙盒盘点。仍被冻结协议引用的长期标签留存 |
+
+训练索引在 `.data/processed/general-rollout/experiments/<实验目录名>/exports/`，评测索引在对应批名的 `exports/`。训练端只需索引、外部核对的 SHA-256、[读取器](training/reader.py)、[锁定资产](training/tokenizer.json)和对应原件的读取权限。用 `read-training INDEX --sha256 HASH` 独立读取，无需批次账本。可用 `K3_MODEL_DIR` 和 `K3_WHEELS_DIR` 指定资产目录。分词在分析机按真实消息、图片展开和助手监督区间逐一核对。普通评测不加载分词依赖。
+
+每题的 `http.answer` 与 `http.judge` 按服务、调用和尝试序号记录时间、状态和可见请求标识，共用本行的 Run、Session 和 Task 身份。经过本地代理时记录客户端收到的响应头，不能据此区分代理改写和上游原值。没有收到响应头或 ID 的字段留空。
+
+## 单批实验入口
 
 使用唯一的实验目录名。将 [config.json](configs/config.json) 和 [schedule.json](configs/schedule.json) 复制到该目录，核对服务、提交 SHA、镜像和身份。日程按 `order` 排序，`ids` 可按数据集映射到所选题号字符串列表，`samples_per_case` 默认 1。工具题默认 DinD，显式 FC 在配置的 `backends` 中按数据集指定。裁判服务单独配置。所有 LLM 判分阶段共用 [configured](benchmarks/_llm_judge.py) 的 minimal、温度 0 和 32,768 tokens 单次上限。修改配置后对原答独立判分可用 [Task-13 复判入口](../abra-experiments/task-13-omni/README.md#独立复判)。
 

@@ -35,7 +35,7 @@ def recorded_judge(batch, s, ref, answer, *, folder=None):
     model = read(batch / "schedule.json")["judge"]["model"]
     n = len(list(folder.glob("*.request")))
     need(n > 0)
-    with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
+    with tempfile.TemporaryDirectory(dir="/dev/shm") as tmp:
         copy = Path(tmp)
         before = {}
         for i in range(n):

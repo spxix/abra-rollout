@@ -17,6 +17,15 @@ def main():
     parser.add_argument(
         "action",
         choices=[
+            "init",
+            "build",
+            "sync-images",
+            "prepare",
+            "allocate",
+            "certify",
+            "deliver",
+            "settle",
+            "read-training",
             "check",
             "summary",
             "report",
@@ -29,6 +38,12 @@ def main():
         ],
     )
     parser.add_argument("experiment", type=Path)
+    parser.add_argument("--index", type=Path)
+    parser.add_argument("--config", type=Path)
+    parser.add_argument("--sha256")
+    parser.add_argument("--harness", type=Path)
+    parser.add_argument("--upstream")
+    parser.add_argument("--changes", type=json.loads)
     parser.add_argument("--baseline", type=Path, help="previous report-samples.json")
     parser.add_argument("--pilot")
     parser.add_argument("--slot-limit", type=int)
@@ -45,7 +60,32 @@ def main():
     if args.slot_limit is not None and args.slot_limit < 1:
         parser.error("positive slot limit required")
     root = args.experiment.resolve()
+    from core import campaign, allocation
+
+    if args.action == "read-training":
+        from training import verify_index
+
+        print(json.dumps(verify_index(root, args.sha256)))
+        return
+    if args.action == "allocate":
+        campaign.experiment(root)
+        print(json.dumps(allocation.grant(root, args.changes)))
+        return
     with ledger.locked(root):
+        operations = {
+            "init": lambda: campaign.initialize(root, args.index, args.config),
+            "build": lambda: campaign.control(root, args.harness, args.upstream),
+            "sync-images": lambda: campaign.synchronized(
+                root, [args.dataset] if args.dataset else []
+            ),
+            "prepare": lambda: campaign.prepare_batch(root),
+            "certify": lambda: campaign.certify(root),
+            "deliver": lambda: campaign.deliver(root),
+            "settle": lambda: campaign.settle(root),
+        }
+        if args.action in operations:
+            print(json.dumps(operations[args.action](), indent=2))
+            return
         order = read(root / "schedule.json")["order"]
         if args.action == "check":
             if (root / "manifest.json").exists():
@@ -66,7 +106,11 @@ def main():
                 args.action == "summary"
                 and (root.parent / "sources.json").exists()
                 and root.name in read(root.parent / "sources.json").get("batches", {})
-            ) or (args.action == "export" and bool(read(root / "config.json").get("source_commit"))),
+            )
+            or (
+                args.action == "export"
+                and bool(read(root / "config.json").get("source_commit"))
+            ),
         )
         if args.action == "run":
             controller.run(root, args.pilot, args.slot_limit)
@@ -114,6 +158,22 @@ def main():
         for group in report.get("groups", {}).values():
             if "sampling" in group:
                 group["sampling"].pop("cases", None)
+        if "campaign" in read(root / "config.json"):
+            report = {
+                k: report[k]
+                for k in (
+                    "groups",
+                    "scored_all",
+                    "quarantined",
+                    "retired",
+                    "manifest_sha256",
+                    "planned",
+                    "exported",
+                    "sha256",
+                    "file",
+                )
+                if k in report
+            }
         print(json.dumps(report, indent=2))
 
 
