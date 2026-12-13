@@ -1,39 +1,45 @@
 # Task-13 第六轮轨迹质检
 
-| 问题 | 影响 |
-|---|---|
-| [1. TMax 两份测试记录不足以核验执行情况](#tmax-两份测试记录不足以核验执行情况) | 高，1 题未决，另 1 题缺少测试明细 |
-| [2. Gemini 七次服务中断缺少用量和扣费明细](#gemini-七次服务中断缺少用量和扣费明细) | 高，正式采集前需核清费用 |
-| [3. DeepSeek 平台调用数多出四次](#deepseek-平台调用数多出四次) | 中，差额来源待确认 |
-| [4. DeepSeek 满分轨迹因思考缺失落选](#deepseek-满分轨迹因思考缺失落选) | 已接受，66 条落选，等待服务侧修复 |
-| [5. 两条入选轨迹在工具报错后直接交答](#两条入选轨迹在工具报错后直接交答) | 中，示范质量风险 |
+| 问题 | 对本轮结果的影响 | 处理情况与建议 |
+|---|---|---|
+| [1. TMax 两题缺少完整的测试记录](#tmax-两题缺少完整的测试记录) | 1 题从零分改为未决，另 1 题保留满分 | 未决题的原容器已清理，现有产物不足以重放测试 |
+| [2. Gemini 七次服务中断](#gemini-七次服务中断) | 6 题未决，1 题因空补丁计零 | 正式采集前需向服务方核对超时、重试和扣费 |
+| [3. DeepSeek 平台调用数比本地多四次](#deepseek-平台调用数比本地多四次) | 差额涉及 2 题，不影响成绩或入选名单 | 总量沿用平台统计，差额原因待核实 |
+| [4. DeepSeek 满分轨迹缺少思考内容](#deepseek-满分轨迹缺少思考内容) | 66 条满分轨迹因此落选 | 按现行规则继续排除，等待服务侧修复 |
+| [5. 两条 SWE 轨迹在工具报错后直接提交](#两条-swe-轨迹在工具报错后直接提交) | 两条均入选，但未展示如何从错误中恢复 | 建议分析工具恢复能力时单列这两条 |
 
-## TMax 两份测试记录不足以核验执行情况
+## TMax 两题缺少完整的测试记录
 
-DeepSeek 50 道 TMax 中，[`9281c24b8ef6`](../../abra-experiments/task-13-omni/checks/round6/offline/deepseek-2ac19c39482a7de67c42f70e423a61aad893983677f0ebe8c407781a07328f9c.jsonl#L647) 收集到 0 个用例，因 `ChildProcessError` 中断。原始奖励为 0，复核列为未决。现有日志无法区分作答改动和验证环境故障。该题不在同题对照中。原容器已清理，验证产物只有奖励文件和测试日志，没有可直接重放的作答目录或补丁。建议维持未决。
+DeepSeek 的 50 道 TMax 中，有两题需要区分测试中断和日志缺失。
 
-另 1 题 [`94adb7c549c5`](../../abra-experiments/task-13-omni/checks/round6/offline/deepseek-2ac19c39482a7de67c42f70e423a61aad893983677f0ebe8c407781a07328f9c.jsonl#L639) 的测试脚本正常退出并给出满分，但测试日志为空。保留发布方奖励，因缺少思考未入选。
+- **测试中断，改列未决。** [`9281c24b8ef6`](../../abra-experiments/task-13-omni/checks/round6/offline/deepseek-2ac19c39482a7de67c42f70e423a61aad893983677f0ebe8c407781a07328f9c.jsonl#L647) 在收集测试用例时因 `ChildProcessError` 中断，没有执行任何用例。原始奖励虽为 0，但无法判断是作答改动还是验证环境导致中断。原容器已清理，只留下奖励文件和测试日志，没有可重放的作答目录或补丁。该题不在两组同题对照中。
+- **日志为空，保留满分。** [`94adb7c549c5`](../../abra-experiments/task-13-omni/checks/round6/offline/deepseek-2ac19c39482a7de67c42f70e423a61aad893983677f0ebe8c407781a07328f9c.jsonl#L639) 的测试脚本正常退出并给出满分。日志为空，无法核对具体执行了哪些用例。该题因缺少思考内容未入选。
 
-## Gemini 七次服务中断缺少用量和扣费明细
+## Gemini 七次服务中断
 
-Gemini 110 道公开题中，6 次请求在约 1,800 秒时上游超时，另有 1 次 OfficeQA 服务错误。5 道超时题和 OfficeQA 未决，DeepSWE [`562b4059500f`](../../abra-experiments/task-13-omni/checks/round6/offline/gemini-a4661b9a4bfcf73ba3a80b3b580b2e0ce6b1406fa2e90002061efc084eb5a386.jsonl#L100) 有可核验的空补丁，按协议计零。
+Gemini 的 110 道公开题中，6 题在等待约 1,800 秒后收到上游超时错误，另有 1 题 OfficeQA [`399098e443d2`](../../abra-experiments/task-13-omni/checks/round6/offline/gemini-a4661b9a4bfcf73ba3a80b3b580b2e0ce6b1406fa2e90002061efc084eb5a386.jsonl#L72) 遇到服务错误。**其中 6 题未决。** 另 1 题 DeepSWE [`562b4059500f`](../../abra-experiments/task-13-omni/checks/round6/offline/gemini-a4661b9a4bfcf73ba3a80b3b580b2e0ce6b1406fa2e90002061efc084eb5a386.jsonl#L100) 虽然超时，但已归档的补丁为空，按协议计零。
 
-这 7 次请求均缺 token 计数，占普通请求的 7/2,208。DeepSWE 和 OfficeQA [`399098e443d2`](../../abra-experiments/task-13-omni/checks/round6/offline/gemini-a4661b9a4bfcf73ba3a80b3b580b2e0ce6b1406fa2e90002061efc084eb5a386.jsonl#L72) 均只缺末次用量。客户端已关闭重试，平台没有返回 Wrapper 的内部重试和实际扣费明细。正式采集前建议按这 7 次请求向服务方核对扣费、重试和[上游时限](../../docs/gemini-api-wrapper-v5.0.md#L83)，再估算每条合格轨迹的成本。
+2,208 次普通请求中，只有这 7 次缺少 token 计数。DeepSWE 和 OfficeQA 都只缺最后一次请求的用量。客户端已关闭重试，平台未提供服务端重试次数和实际扣费明细。建议正式采集前向服务方逐笔核对这 7 次请求，并确认[上游超时限制](../../docs/gemini-api-wrapper-v5.0.md#L83)，再估算每条合格轨迹的成本。
 
-## DeepSeek 平台调用数多出四次
+## DeepSeek 平台调用数比本地多四次
 
-[平台统计](../../abra-experiments/task-13-omni/checks/round6/offline/assessment-a60462c7cb5ec3ea15620b1e85dc70b0a313d570ed412a1ac4ed2398f8ba5f6e.json)为 19,692 次，普通请求 19,648 次，另有 40 条压缩记录。差额集中在 1,312 题中的两题。OfficeQA [`63a5a41ec753`](../../abra-experiments/task-13-omni/checks/round6/offline/deepseek-2ac19c39482a7de67c42f70e423a61aad893983677f0ebe8c407781a07328f9c.jsonl#L353) 差 3 次，平台记录比本地多出输入 174,327、输出 39,321 tokens。DR Web [`1e8ef545180f`](../../abra-experiments/task-13-omni/checks/round6/offline/deepseek-2ac19c39482a7de67c42f70e423a61aad893983677f0ebe8c407781a07328f9c.jsonl#L865) 差 1 次，平台有一次错误，token 总数一致。
+[平台记录](../../abra-experiments/task-13-omni/checks/round6/offline/assessment-a60462c7cb5ec3ea15620b1e85dc70b0a313d570ed412a1ac4ed2398f8ba5f6e.json)共 19,692 次调用。本地有 19,648 次普通请求和 40 条上下文压缩记录，合计 19,688 条。DeepSeek 共作答 1,312 题，只有两题存在差额。
 
-一条压缩记录可能对应多次摘要调用。总量沿用平台统计，逐笔归因需要压缩和失败请求的明细。该差额不影响判分和入选。
+- **OfficeQA 多 3 次。** [`63a5a41ec753`](../../abra-experiments/task-13-omni/checks/round6/offline/deepseek-2ac19c39482a7de67c42f70e423a61aad893983677f0ebe8c407781a07328f9c.jsonl#L353) 的平台记录比本地多出 174,327 个输入 token 和 39,321 个输出 token。
+- **DR Web 多 1 次。** [`1e8ef545180f`](../../abra-experiments/task-13-omni/checks/round6/offline/deepseek-2ac19c39482a7de67c42f70e423a61aad893983677f0ebe8c407781a07328f9c.jsonl#L865) 的平台记录包含一次错误，两边的 token 总数一致。
 
-## DeepSeek 满分轨迹因思考缺失落选
+一次上下文压缩可能需要多次调用模型生成摘要。要确认这 4 次差额的来源，还需核对压缩和失败请求的逐次调用记录。
 
-DeepSeek 166/1,312 条缺思考，其中 134 条涉及正常助手回合，32 条仅在附加错误回合缺失。800 道训练题中有 66 条满分轨迹仅因此落选，涉及 SWE 29、TMax 25、Workplace 7、DR Web 4、DR Finance 1，例见 [`642817895521`](../../abra-experiments/task-13-omni/checks/round6/offline/deepseek-2ac19c39482a7de67c42f70e423a61aad893983677f0ebe8c407781a07328f9c.jsonl#L563)。Gemini 8/270 条缺失均在错误末轮，没有满分轨迹因此落选。
+## DeepSeek 满分轨迹缺少思考内容
 
-同题训练集上，Gemini 多入选的 38 条中有 12 条来自 DeepSeek 满分轨迹缺思考。SWE 两组满分为 8 对 9，入选为 2 对 9。比较解题能力时应分开看满分和入选差距。按[现行规则](brief.md#rollout-前后固定筛选规则)继续排除缺思考轨迹，暂停本地排查，等待服务侧修复。
+**DeepSeek 的 800 道训练题中，66 条满分轨迹仅因缺少思考内容落选。** 其中 SWE 29 条、TMax 25 条、Workplace 7 条、DR Web 4 条、DR Finance 1 条，例见 [`642817895521`](../../abra-experiments/task-13-omni/checks/round6/offline/deepseek-2ac19c39482a7de67c42f70e423a61aad893983677f0ebe8c407781a07328f9c.jsonl#L563)。
 
-## 两条入选轨迹在工具报错后直接交答
+DeepSeek 的 1,312 条轨迹中有 166 条缺少思考内容，其中 134 条在正常助手回合缺失，32 条仅在系统追加的错误回合缺失。Gemini 的 270 条轨迹中有 8 条缺失，均发生在报错的最后一轮，没有满分轨迹因此落选。
 
-[入选记录](../../abra-experiments/task-13-omni/checks/round6/offline/verified-53da4356b3df3946621dcb9d5d625bd4b574acc67fc2efbd94b3f68c7e476243.json)中，DeepSeek 23/510 条、Gemini 14/127 条含工具错误。两组各有 1 条 SWE 轨迹在最后一次工具报错后直接交答。DeepSeek [`d34845148ba6`](../../abra-experiments/task-13-omni/checks/round6/offline/deepseek-2ac19c39482a7de67c42f70e423a61aad893983677f0ebe8c407781a07328f9c.jsonl#L603) 有 2/53 次调用报错，Gemini [`9e1938e98132`](../../abra-experiments/task-13-omni/checks/round6/offline/gemini-a4661b9a4bfcf73ba3a80b3b580b2e0ce6b1406fa2e90002061efc084eb5a386.jsonl#L122) 有 11/123 次调用报错。
+同题训练集上，Gemini 比 DeepSeek 多入选 38 条，其中 12 条来自 DeepSeek 满分轨迹缺少思考内容。以 10 道 SWE 同题为例，DeepSeek 和 Gemini 分别拿到 8 个和 9 个满分，最终分别入选 2 条和 9 条。比较解题能力时，应将满分差距与入选差距分开看。按[现行规则](brief.md#rollout-前后固定筛选规则)继续排除缺少思考内容的轨迹，暂停本地排查，等待服务侧修复。
 
-两题均达到官方测试目标，工具调用和返回正确配对。轨迹缺少后续成功操作，不能用于示范错误恢复。建议保留现有入选结果，分析工具恢复能力时单列这两条。
+## 两条 SWE 轨迹在工具报错后直接提交
+
+[入选轨迹](../../abra-experiments/task-13-omni/checks/round6/offline/verified-53da4356b3df3946621dcb9d5d625bd4b574acc67fc2efbd94b3f68c7e476243.json)中，DeepSeek 有 23/510 条、Gemini 有 14/127 条出现过工具错误。两组各有 1 条 SWE 轨迹在最后一次工具报错后直接提交答案。DeepSeek [`d34845148ba6`](../../abra-experiments/task-13-omni/checks/round6/offline/deepseek-2ac19c39482a7de67c42f70e423a61aad893983677f0ebe8c407781a07328f9c.jsonl#L603) 的 53 次调用中有 2 次报错，Gemini [`9e1938e98132`](../../abra-experiments/task-13-omni/checks/round6/offline/gemini-a4661b9a4bfcf73ba3a80b3b580b2e0ce6b1406fa2e90002061efc084eb5a386.jsonl#L122) 的 123 次调用中有 11 次报错。
+
+两题均通过官方测试，工具调用和返回也正确配对。建议保留入选结果，分析工具恢复能力时单列这两条。
