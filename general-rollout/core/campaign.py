@@ -457,13 +457,25 @@ def deliver(root):
 
 def settle(root):
     from backends import mirror
+    from .dispatch import TERMINAL
 
     p = experiment(root)
     require(
         all((root / k / "retirement.json").exists() for k in p["shards"])
         and allocation.totals(read(root / "allocation.json")) == allocation.ZERO
-        and not inventory.scan()
     )
+    abra.preflight(read(root / "runtime.json"))
+    runs = abra.cli("list", "--all")
+    states = {r["runId"]: r["status"] for r in runs}
+    owned = {r.parent.name for r in root.glob("*/runs/*/receipt.json")}
+    owned.add(read(root / "build.json")["run"])
+    require(len(states) == len(runs) and all(states.get(k) in TERMINAL for k in owned))
+    outside = sum(v not in TERMINAL for v in states.values())
+    if outside:
+        for name in p["shards"]:
+            rec = read(root / name / "retirement.json")
+            require(rec.get("readback") is True and rec.get("cloud_delete_calls") == 0)
+    platform = dict(at=abra.now(), terminal=len(owned), outside_active=outside)
     folder = private(root) / "images"
     if (root / "resources.json").exists():
         return read(root / "resources.json")
@@ -476,6 +488,7 @@ def settle(root):
         root / "resources.json",
         dict(
             **report,
+            platform=platform,
             at=current["at"],
             after=sha(encoded(current)),
             before=sha(encoded(before)),

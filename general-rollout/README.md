@@ -107,6 +107,13 @@ general-rollout/
 
 每题的 `http.answer` 与 `http.judge` 按服务、调用和尝试序号记录时间、状态和可见请求标识，共用本行的 Run、Session 和 Task 身份。经过本地代理时记录客户端收到的响应头，不能据此区分代理改写和上游原值。没有收到响应头或 ID 的字段留空。
 
+**复判与恢复。** `certify` 只回放已归档的裁判返回。若原隔离原因与全部尝试复现的耗尽原因相符，按已审计未决入账。缺少返回、额外返回或请求摘要错配会中止发布。复判、交付、汇总和只读核销可以按批次记录的编排提交回查原文件，所在 Git 仓库须能读取该提交。首次派发和普通续跑仍校验工作目录源码。
+
+TMax 的隐藏测试文件在验证阶段经普通文件名传输，随后在原测试目录恢复点号开头的文件名。遇到既有批次的 `Invalid verifier path`，先核实原 Run 终态、该样本零模型调用、无回答和无产物。仅在这些条件都满足且可按原文件重建时，以 `release-infra BATCH --evidence FILE` 留存故障证明，类型为 `verifier_path`。原始清单和输入留存。恢复绑定在 `repairs/`，重启时核对修复提交、原隔离记录及新旧输入散列。重新分配并发 1 后执行 `run BATCH --slot-limit 1`，只接续待派样本。
+
+**共享账号。** 归属不明的活动 Run 阻止新增派发和云端删除。全部额度归零、正式判定已封存且没有 FC 资源时，可只读核对本实验终态和容器退出回执。`settle` 覆盖构建、作答及验证的全部 UUID，另列账号的其他活动数。镜像仓库按绑定和批前快照核实增量，不删除仍被引用的标签。
+
+
 ## 单批实验入口
 
 使用唯一的实验目录名。将 [config.json](configs/config.json) 和 [schedule.json](configs/schedule.json) 复制到该目录，核对服务、提交 SHA、镜像和身份。日程按 `order` 排序，`ids` 可按数据集映射到所选题号字符串列表，`samples_per_case` 默认 1。工具题默认 DinD，显式 FC 在配置的 `backends` 中按数据集指定。裁判服务单独配置。所有 LLM 判分阶段共用 [configured](benchmarks/_llm_judge.py) 的 minimal、温度 0 和 32,768 tokens 单次上限。修改配置后对原答独立判分可用 [Task-13 复判入口](../abra-experiments/task-13-omni/README.md#独立复判)。

@@ -232,7 +232,21 @@ def retire(root, metrics):
     states = {r["runId"]: r["status"] for r in runs}
     require(len(states) == len(runs))
     peers, unknown = external_runs(root, c, recs, runs)
-    require(not unknown)
+    fc = sorted({s.dataset for s, m in rows.items() if m["backend"] == "fc"})
+    # Unidentified peers always block cloud mutations. A sealed campaign
+    # with no remaining grants can still read its own terminal receipts.
+    if unknown:
+        from . import allocation
+
+        require(
+            not fc
+            and not peers
+            and c.get("campaign")
+            and final is not None
+            and allocation.totals(read(root.parent / "allocation.json"))
+            == allocation.ZERO
+        )
+    observed_at = abra.now()
     for rid, r in recs.items():
         folder = root / "runs" / rid
         require(states.get(rid) in TERMINAL and (folder / "settled.json").exists())
@@ -276,7 +290,6 @@ def retire(root, metrics):
     require(
         all(read(p).get("termination_http") == 404 for p in root.rglob("sandbox.json"))
     )
-    fc = sorted({s.dataset for s, m in rows.items() if m["backend"] == "fc"})
     if fc:
         require(
             not any(
@@ -291,5 +304,11 @@ def retire(root, metrics):
         if not (root / "retirement.json").exists():
             freeze(
                 root / "retirement.json",
-                dict(at=abra.now(), readback=True, cloud_delete_calls=0),
+                dict(
+                    at=abra.now(),
+                    readback=True,
+                    readback_at=observed_at,
+                    outside_active=len(unknown),
+                    cloud_delete_calls=0,
+                ),
             )

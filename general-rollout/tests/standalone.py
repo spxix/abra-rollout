@@ -93,7 +93,7 @@ def send(batch, r, payload, quota):
 
 def cli(cmd, *args):
     if cmd == "list":
-        return [dict(runId=k, status="COMPLETED") for k in submitted]
+        return [dict(runId=k, status="COMPLETED") for k in [*submitted, "build"]]
     if cmd == "profile":
         if "--run" not in args:
             return dict(revision="rev")
@@ -235,6 +235,7 @@ def fake_build(out, c):
     freeze(
         out / "build.json",
         dict(
+            run="build",
             commit=c["commit"],
             image=image,
             answer_verified=True,
@@ -369,7 +370,25 @@ def run():
         reconcile.retire(batch, metrics)
     stats = campaign.deliver(root)
     assert stats["rows"] == 4 and submitted_cases == 6
-    result = campaign.settle(root)
+    settled = cli("list")
+    outside = dict(runId="other", status="RUNNING")
+    with (
+        patch("backends.abra.cli", return_value=settled + [outside]),
+        patch("core.reconcile.cloud") as delete,
+    ):
+        reconcile.retire(batch, metrics)
+        delete.assert_not_called()
+        for i in (0, -1):
+            settled[i]["status"] = "RUNNING"
+            try:
+                campaign.settle(root)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("settled active campaign")
+            settled[i]["status"] = "COMPLETED"
+        result = campaign.settle(root)
+        assert read(root / "resources.json")["platform"]["outside_active"] == 1
     assert result["cloud_delete_calls"] == 0
     src = source("ses_long", "run_long", True)
     ((_, stamp),) = training.measure({"long": src}, root / "long")
