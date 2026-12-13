@@ -96,7 +96,7 @@ general-rollout/
 | `build ROOT --harness CHECKOUT --upstream REMOTE_REF` | 校验版本与账号、盘点存量，提交一次真实构建对照，验证回答和镜像 |
 | `sync-images ROOT [--dataset NAME]` | 为镜像分项按需同步。可信存量只引用，新增标签有独立归属回执。相同命令可续做 |
 | `prepare ROOT/BATCH` | 按分片固化材料和运行清单。引用首题凭证的批次在首题验收后准备 |
-| `allocate ROOT --changes JSON` | 以批名为键更新容量。先缩容，等控制器确认且实际占用释放后再扩容。按 `allocation.json` 和 `allocations.jsonl` 查当前及历次占用 |
+| `allocate ROOT --changes JSON` | 以批名为键按[服务与额度关系](#环境档位与并发)分配容量。先缩容，等控制器确认且实际占用释放后再扩容。按 `allocation.json` 和 `allocations.jsonl` 查当前及历次占用 |
 | `run ROOT/BATCH` | 持锁执行或恢复。先以并发一跑首题。放量凭证必须匹配模型、清单、版本和适用范围 |
 | `certify ROOT/BATCH` | 回源复判，生成 `decisions.json` 和带分索引。首题通过后另写 `accepted.json`。零分可以通过链路验收 |
 | `report ROOT/BATCH` | 基于生效结论生成统计，分列原常规分、隔离与已审未决 |
@@ -132,7 +132,9 @@ R=general-rollout/rollout
 - 在首次 `check` 前核对 `platform_url`、`email`、`tenant`、`owner`、共享模板 `revision`、外层 `commit` 和镜像摘要。项目使用 eval-pre。分析机参数放在 `analysis`，可指定 `host`、`host_key`、`user`、受限凭据文件名 `password_file` 和挂载根 `mount`。若需自动定位，先运行 `python -B general-rollout/configs/resolve_mount.py "$D" --environment eval-pre`。它从远端 `~/MOUNTS.txt` 匹配环境和唯一的租户、owner 会话目录，把根路径写回配置再冻结。冲突或多解时拒绝写入。
 - 同名模型按 `model_profile` 选档案。`thinking_level`、`thinking_map` 和 `sampling_params` 控制思考及采样，日程可用 `thinking_by_dataset` 和 `sampling_by_dataset` 分项覆盖。新服务先核实原生字段、关闭语义和工具回传。Task-12 服务关闭档实测使用 `off` 到 `none` 的显式映射。其他服务须按实际请求定标。归档逐次核对响应思考字段指纹。目标为 `off` 时，非空思考按协议异常处理。其他档位允许单次响应无思考。
 - 外层 `resources` 用毫核和 MiB，内层 `limits` 用 CPU 核数和 MiB。对应的 `resources_by_dataset`、`limits_by_dataset` 可分项覆盖。显式 FC 可在 `cloud` 设置账号 `account`、区域 `region`、实例 `acr_instance`、仓库 `registry` 和追加保护的 `protected_templates`。
-- `slots` 限制作答，`verification_slots` 限制独立验证，`sandbox_slots` 可另设物理总限。共用服务时，控制器在本实验内将作答与裁判合计限制在 `service_slots`。多实验并行须事先划分预算。同额度使用相同 `quota`，额度耗尽暂停跨实验生效。确定性判分走独立线程池。
+- `slots` 限制作答，`judge_workers` 限制裁判，`verification_slots` 限制独立验证，`sandbox_slots` 限制作答与独立验证的物理总量。确定性判分走独立线程池。多实验并行须事先划分预算。同额度使用相同 `quota`，额度耗尽暂停跨实验生效。
+- 作答和裁判的 `service` 或 `quota` 任一相同，`status.json` 中的 `shared_service` 为真。两者合计还受 `service_slots` 限制，分片共享槽为零时两边都停止新增。两者均不同时各用自己的并发上限，作答侧限流不压低裁判并发。独立分片将 `service_slots` 分配为 0，全部独立时实验总上限也可设为 0。
+- 账本对每个维度取目标、已生效和仍在途占用的最大值。独立分片的实际共享槽占用为 0，显式分给它的共享槽仍会预留，调回 0 并经控制器确认后可转给其他分片。缩容和重启不会提前释放未确认的占用。
 - `status.json` 的 `free` 是本轮预留后还容得下的作答数。它同时受作答上限、物理总槽和共享服务剩余额度限制，共享裁判已占用的并发会扣除。首题、挂起、额度暂停等门禁仍可能阻止派发。时间线按该余量累计空闲槽秒，作答预留率仍按原作答容量加权，不缩小分母。
 
 ### 模式切换和恢复

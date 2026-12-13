@@ -25,6 +25,7 @@ root = base.parent / "renamed"
 image = "fixture@sha256:" + "f" * 64
 commit = "c" * 40
 caps = {k: 2 for k in units.CAPACITY}
+caps["service_slots"] = 0  # Neither teacher shares the judge's service or quota.
 catalog = read(assets.CATALOG)
 name = "gpqa_diamond"
 index = dict(
@@ -261,7 +262,7 @@ def run():
         batch = root / shard
         before = len(submitted)
         count = campaign.prepare_batch(batch)["rows"]
-        allocation.grant(root, {shard: {k: count for k in caps}})
+        allocation.grant(root, {shard: {k: min(count, v) for k, v in caps.items()}})
         good = read(root / "build.json")
         for bad in (
             None,
@@ -368,6 +369,8 @@ def run():
         metrics = {name: dict(score=(0, 1))}
         assert ledger.summary(batch, base, metrics)["scored_all"]
         reconcile.retire(batch, metrics)
+    assert (root / "restarted").exists()
+    assert allocation.totals(read(root / "allocation.json")) == allocation.ZERO
     stats = campaign.deliver(root)
     assert stats["rows"] == 4 and submitted_cases == 6
     settled = cli("list")

@@ -8,7 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from core import controller, ledger, units
+from core import allocation, controller, ledger, units
 from core.dispatch import capacities, dispatch
 from core.files import encoded, freeze, read, write
 
@@ -120,21 +120,7 @@ class Units(unittest.TestCase):
         )
         freeze(root / "config.json", config)
         freeze(root / "capacity.json", {"slots": 0, "judge_workers": 0})
-        rows = {s: {"backend": "local"} for s in self.samples}
-        q = Mock()
-        q.paused.return_value = False
-        inventory = Mock()
-        inventory.blockers.return_value = []
         calls = []
-        pool = Mock()
-        pool.submit.return_value = Future()
-
-        def request(root, rows, group, kind, *args):
-            calls.append(group)
-            return {s.case: {"sample": vars(s), "backend": "local"} for s in group}, b""
-
-        def reserve(root, c, kind, meta, data):
-            return {"run_id": str(len(calls)), "kind": kind, "inputs": meta}
 
         def tick(_):
             status = read(root / "status.json")
@@ -145,22 +131,7 @@ class Units(unittest.TestCase):
             self.assertEqual(status["limits"][0], 0)
             write(root / "capacity.json", encoded({"service_slots": 2}), replace=True)
 
-        with (
-            patch.object(ledger, "manifest", return_value=rows),
-            patch.object(controller, "owners", return_value={("answer", a): "r"}),
-            patch.object(controller, "quota", return_value=q),
-            patch.object(controller, "Inventory", return_value=inventory),
-            patch.object(controller, "activity"),
-            patch.object(
-                controller, "pools", return_value=nullcontext({"submit": pool})
-            ),
-            patch.object(controller, "request", request),
-            patch.object(controller.abra, "preflight", return_value={}),
-            patch.object(controller.abra, "reserve", reserve),
-            patch.object(controller.time, "sleep", tick),
-            self.assertRaises(StopIteration),
-        ):
-            controller.run(root)
+        self.run_controller(root, [a], calls, tick)
         self.assertEqual(calls, [[d], [b]])
         status = read(root / "status.json")
         self.assertEqual(status["dispatchable"], 0)
@@ -172,3 +143,114 @@ class Units(unittest.TestCase):
         totals = integrate([(status, 10)], 30)["totals"]
         self.assertEqual(totals["shared_limit_idle"], 1260)
         self.assertEqual(totals["queue_missing_seconds"], 10)
+
+    def run_controller(self, root, answered, calls, tick):
+        rows = {s: {"backend": "local"} for s in self.samples}
+        q = Mock()
+        q.paused.return_value = False
+        inventory = Mock()
+        inventory.blockers.return_value = []
+        pool = Mock()
+        pool.submit.return_value = Future()
+
+        def request(root, rows, group, kind, *args):
+            calls.append(group)
+            return {s.case: {"sample": vars(s), "backend": "local"} for s in group}, b""
+
+        def reserve(root, c, kind, meta, data):
+            return {"run_id": str(len(calls)), "kind": kind, "inputs": meta}
+
+        with (
+            patch.object(ledger, "manifest", return_value=rows),
+            patch.object(
+                controller,
+                "owners",
+                return_value={("answer", s): "r" for s in answered},
+            ),
+            patch("core.campaign.verify_batch"),
+            patch.object(controller.abra, "cli", side_effect=TimeoutError),
+            patch.object(controller, "quota", return_value=q),
+            patch.object(controller, "Inventory", return_value=inventory),
+            patch.object(controller, "activity"),
+            patch.object(
+                controller,
+                "pools",
+                return_value=nullcontext({"submit": pool, "judge": pool}),
+            ),
+            patch.object(controller, "request", request),
+            patch.object(controller.abra, "preflight", return_value={}),
+            patch.object(controller.abra, "reserve", reserve),
+            patch.object(controller.time, "sleep", tick),
+            self.assertRaises(StopIteration),
+        ):
+            controller.run(root)
+
+    def test_service_allocation(self):
+        for service, quota, cap, slots, judges, expected in [
+            # Expected answer, judge and shared service reservations.
+            ("test", "test", 0, 1, 2, (0, 0, 0)),
+            ("other", "test", 2, 1, 2, (0, 2, 2)),
+            ("test", "other", 2, 1, 1, (1, 1, 2)),
+            ("test", "test", 3, 1, 2, (1, 2, 3)),
+            ("other", "other", 0, 1, 2, (1, 2, 0)),
+            ("other", "other", 0, 0, 2, (0, 2, 0)),
+            ("other", "other", 0, 1, 0, (1, 0, 0)),
+            ("other", "other", 1, 1, 2, (1, 2, 0)),
+        ]:
+            with self.subTest(service=service, quota=quota, expected=expected, cap=cap):
+                self.check_service_allocation(
+                    service, quota, cap, slots, judges, expected
+                )
+
+    def check_service_allocation(self, service, quota, cap, slots, judges, expected):
+        # Two completed answers need judging, the other unit has a ready pilot.
+        a, b, _c, d, _e, _f = self.samples
+        root = self.root / f"{service}-{quota}-{cap}-{slots}-{judges}" / "a"
+        limits = dict(
+            units.CAPACITY, slots=slots, judge_workers=judges, service_slots=cap
+        )
+        config = dict(
+            limits,
+            service=service,
+            quota=quota,
+            campaign="fixture",
+            isolation_mode="sample",
+            min_batch=1,
+            max_batch=4,
+        )
+        freeze(root / "config.json", config)
+        freeze(root / "schedule.json", self.schedule)
+        freeze(root / "manifest.sha256", "fixture")
+        freeze(root / "activity.json", {"new_limits": 1})
+        for sample in [a, b]:
+            ledger.record_answer(root, sample, self.identity, {}, "stop")
+        allocation.init(root.parent, ["a"], limits)
+        allocation.grant(root.parent, {"a": limits})
+        calls = []
+        snapshots = []
+
+        def tick(_):
+            snapshots.append(read(root / "status.json"))
+            if len(snapshots) == 3:
+                raise StopIteration
+            # Shrink and restore while status is unknown and judges are busy.
+            target = allocation.ZERO if len(snapshots) == 1 else limits
+            allocation.grant(root.parent, {"a": target})
+
+        self.run_controller(root, [a, b], calls, tick)
+        self.assertEqual(calls, [[d]] if expected[0] else [])
+        for status, applied in zip(
+            snapshots, [limits, allocation.ZERO, limits], strict=True
+        ):
+            self.assertEqual(status["applied_capacity"], applied)
+            self.assertEqual(status["reserved"].get("answer", 0), expected[0])
+            self.assertEqual(status["judge_reserved"], expected[1])
+        if expected[0]:
+            # Only a shared judge backs off on answer-side rate limits.
+            self.assertEqual(snapshots[-1]["judge_limit"], 1 if expected[2] else judges)
+        used = read(root.parent / "allocation.json")["a"]["retained"]
+        self.assertEqual(
+            (used["slots"], used["judge_workers"], used["service_slots"]),
+            expected,
+        )
+        self.assertEqual(used["sandbox_slots"], expected[0])

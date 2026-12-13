@@ -274,7 +274,9 @@ def run(root, pilot=None, limit=None):
         )
     )
     service_cap = c.get("service_slots", c["slots"])
-    if type(service_cap) is not int or service_cap < (0 if grouped else 1):
+    if type(service_cap) is not int or service_cap < (
+        1 if shared and not grouped else 0
+    ):
         raise ValueError("service slots")
     backoff_until = 0
     dirty = dict(progress.unfinished)
@@ -593,8 +595,10 @@ def run(root, pilot=None, limit=None):
             held = {p.name for p in (root / "holds").glob("*")}
             trace_path = root / "activity.json"
             live = read(trace_path) if trace_path.exists() else {}
-            if retained["answer"] and (
-                live.get("long_headers") or live.get("new_limits")
+            if (
+                shared
+                and retained["answer"]
+                and (live.get("long_headers") or live.get("new_limits"))
             ):
                 backoff_until = time.monotonic() + 90
             judge_jobs = sum(
@@ -875,6 +879,7 @@ def run(root, pilot=None, limit=None):
                 unit_status=unit_status,
                 tool_reserved=tool_busy,
                 tool_limit=tool_limit,
+                shared_service=shared,
                 service_limit=service_cap,
                 applied_capacity={k: config.get(k) for k in units.CAPACITY}
                 if grouped

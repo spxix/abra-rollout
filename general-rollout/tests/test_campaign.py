@@ -281,6 +281,47 @@ class Protocol(unittest.TestCase):
             )
         )
 
+    def test_resize_across_service_modes(self):
+        root = self.root
+        limits = dict(
+            allocation.ZERO, slots=1, judge_workers=1, sandbox_slots=1, service_slots=2
+        )
+        allocation.init(root, ["a", "b"], limits)
+        separate = dict(limits, service_slots=0)
+        allocation.grant(root, {"a": separate, "b": {"service_slots": 2}})
+        a = root / "a"
+        busy = {"reserved": {"answer": 1}, "judge_reserved": 1, "tool_reserved": 0}
+        self.assertEqual(allocation.acquire(a), separate)
+        allocation.grant(root, {"a": allocation.ZERO})
+        # Restart before acknowledging the shrink. The last grant is still held.
+        self.assertEqual(allocation.acquire(a), allocation.ZERO)
+        for key in ("slots", "judge_workers", "sandbox_slots"):
+            with self.assertRaises(ValueError):
+                allocation.grant(root, {"b": {key: 1}})
+        snapshot = dict(busy, applied_capacity=allocation.ZERO, shared_service=False)
+        allocation.acquire(a, snapshot)
+        with self.assertRaises(ValueError):
+            allocation.grant(root, {"b": limits})
+        allocation.acquire(a, dict(snapshot, reserved={}, judge_reserved=0), done=True)
+        self.assertEqual(allocation.grant(root, {"b": limits}), limits)
+
+        b = root / "b"
+        applied = allocation.acquire(b)
+        allocation.grant(root, {"b": allocation.ZERO})
+        allocation.acquire(b, dict(busy, applied_capacity=applied, shared_service=True))
+        allocation.acquire(b)
+        with self.assertRaises(ValueError):
+            allocation.grant(root, {"a": {"service_slots": 1}})
+        # A legacy snapshot without the sharing flag still charges both lanes.
+        allocation.acquire(b, dict(busy, applied_capacity=allocation.ZERO))
+        self.assertEqual(allocation.totals(read(root / "allocation.json")), limits)
+        allocation.acquire(
+            b,
+            dict(snapshot, shared_service=True, reserved={}, judge_reserved=0),
+            done=True,
+        )
+        self.assertEqual(allocation.grant(root, {"a": limits}), limits)
+
     def test_history_and_gaps(self):
         self.assertEqual(
             collect.http_attempts([dict(customType="abra.http", data={"status": 200})]),

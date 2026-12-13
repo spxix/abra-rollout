@@ -18,7 +18,8 @@ def usage(snapshot):
         slots=a,
         verification_slots=v,
         sandbox_slots=a + v,
-        service_slots=a + j,
+        # Use the controller's admission decision. Older snapshots charged both.
+        service_slots=a + j if snapshot.get("shared_service", True) else 0,
         judge_workers=j,
         tool_slots=snapshot["tool_reserved"],
     )

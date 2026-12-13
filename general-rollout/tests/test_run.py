@@ -310,7 +310,11 @@ class Run(unittest.TestCase):
         freeze(
             r / "incidents/previous.json", dict(key=["grade", str(s.path)], attempts=2)
         )
-        write(r / "config.json", encoded(dict(self.c, mode="sample")), replace=True)
+        write(
+            r / "config.json",
+            encoded(dict(self.c, mode="sample", service_slots=0)),
+            replace=True,
+        )
         schedule = dict(order=[s.dataset], judge=dict(quota="other", service="other"))
         write(r / "schedule.json", encoded(schedule), replace=True)
         paused = Mock()
