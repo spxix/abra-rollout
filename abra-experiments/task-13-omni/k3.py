@@ -287,6 +287,85 @@ def journal(source):
         require(actual == source["sources"])
 
 
+def observe(rows, stats):
+    pending = False
+    previous = None
+    duplicate = False
+    finish = None
+    for row in rows:
+        data = row.get("data") or {}
+        kind = row.get("customType")
+        if kind == "abra.transport":
+            require(
+                data
+                == dict(
+                    enabled=False,
+                    maxRetries=0,
+                    providerRetries=0,
+                    timeoutMs=3600000,
+                )
+            )
+            stats["transport"] += 1
+        if kind == "abra.request":
+            require(not pending and not stats["duplicate_responses"])
+            stats["requests"] += 1
+            pending = True
+            finish = None
+        if kind == "abra.response":
+            if not pending:
+                # Older harnesses repeated the cached response on the synthetic final error.
+                require(data == previous and not stats["duplicate_responses"])
+                duplicate = True
+                stats["duplicate_responses"] += 1
+            else:
+                pending = False
+                previous = data
+                finish = data.get("finish_reason")
+                stats["responses"] += 1
+                if not all(
+                    type(data.get(k)) is int
+                    for k in ("prompt_tokens", "completion_tokens")
+                ):
+                    stats["missing_usage"] += 1
+                if type(data.get("cost")) in (float, int):
+                    stats["wrapper_cost"] += data["cost"]
+                    stats["cost_entries"] += 1
+        m = row.get("message") or {}
+        if (
+            m.get("role") == "toolResult"
+            and m.get("toolName") == "stateful_python_code_exec"
+        ):
+            stats["python_calls"] += 1
+        if m.get("role") == "assistant":
+            if duplicate:
+                require(
+                    m.get("stopReason") == "error"
+                    and not m.get("usage", {}).get("totalTokens")
+                )
+                duplicate = False
+            stats["turns"] += 1
+            blocks = [b for b in m.get("content") or [] if isinstance(b, dict)]
+            stats["missing"] += int(
+                not any(
+                    b.get("type") == "thinking" and (b.get("thinking") or "").strip()
+                    for b in blocks
+                )
+            )
+            stats["calls"] += sum(b.get("type") == "toolCall" for b in blocks)
+            if (
+                m.get("stopReason") == "error"
+                and m.get("model") == "google/gemini-4-carbon"
+                and not finish
+            ):
+                error = (m.get("errorMessage") or "").lower()
+                upstream = "upstream" in error and (
+                    "timed out" in error or "timeout" in error
+                )
+                stats["upstream_timeouts" if upstream else "stream_errors"] += 1
+        yield row
+    require(not pending and not duplicate)
+
+
 def worker(root, jobs):
     import traceback
 
@@ -296,51 +375,9 @@ def worker(root, jobs):
         try:
             stats = Counter()
 
-            def observe():
-                for row in journal(source):
-                    data = row.get("data") or {}
-                    kind = row.get("customType")
-                    if kind == "abra.transport":
-                        require(
-                            data
-                            == dict(
-                                enabled=False,
-                                maxRetries=0,
-                                providerRetries=0,
-                                timeoutMs=3600000,
-                            )
-                        )
-                        stats["transport"] += 1
-                    if kind == "abra.request":
-                        stats["requests"] += 1
-                    if kind == "abra.response":
-                        stats["responses"] += 1
-                        if type(data.get("cost")) in (float, int):
-                            stats["wrapper_cost"] += data["cost"]
-                            stats["cost_entries"] += 1
-                    m = row.get("message") or {}
-                    if m.get("role") == "assistant":
-                        stats["turns"] += 1
-                        blocks = [
-                            b for b in m.get("content") or [] if isinstance(b, dict)
-                        ]
-                        stats["missing"] += int(
-                            not any(
-                                b.get("type") == "thinking"
-                                and (b.get("thinking") or "").strip()
-                                for b in blocks
-                            )
-                        )
-                        stats["calls"] += sum(
-                            b.get("type") == "toolCall" for b in blocks
-                        )
-                        stats["python_calls"] += sum(
-                            b.get("type") == "toolCall" and b.get("name") == "python"
-                            for b in blocks
-                        )
-                    yield row
-
-            messages, tools, redacted, unpaired = project(observe())
+            messages, tools, redacted, unpaired = project(
+                observe(journal(source), stats)
+            )
             stats.update(dict(unpaired=unpaired, redacted=redacted))
             if unpaired:
                 rows.append(dict(trace=stats, k3={}))

@@ -71,21 +71,8 @@ def prepare(src, lock, wanted=None):
     base = Path(__file__).parent
     bridge = (base / "bridge.py").read_bytes()
     definitions = (base / "tools.json").read_bytes()
-    if wanted is None:
-        from collections import Counter
-
-        raw = (
-            base.parents[2] / ".data/processed/omni/data/samples/automation.json"
-        ).read_bytes()
-        if (
-            sha(raw)
-            != "4624e16306e326573141f8c30215255fc0b7cc5b8beba9a10d5864406f1f9ec5"
-        ):
-            raise ValueError("AutomationBench sample digest")
-        wanted = set(json.loads(raw))
-        domains = Counter(cid.split("-")[0] for cid in wanted)
-        if not wanted <= lock["tasks"].keys() or sorted(domains.values()) != [20] * 6:
-            raise ValueError("AutomationBench sample membership")
+    if wanted is not None and not wanted <= lock["tasks"].keys():
+        raise ValueError("AutomationBench sample membership")
     for row in automation_rows(wanted):
         cid = row["id"]
         ref = json.dumps(row, separators=(",", ":")).encode()

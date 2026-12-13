@@ -171,7 +171,19 @@ def audit(a, spec, inputs, profile, entry, url, clear, allowed, resources=VM):
         if m.get("empty_transport") and m["stopReason"] == "error"
     }
     if skipped:
-        require(sum(k == "abra.response" for k, _ in a["wire"]) == len(a["assistants"]))
+        responses = sum(k == "abra.response" for k, _ in a["wire"])
+        # A local terminal error after a deadline or step limit has no model response.
+        terminal = (r.get("budget_exhausted") or r.get("step_limit_reached")) and a[
+            "assistants"
+        ][-1]["stopReason"] == "error"
+        require(
+            responses == len(a["assistants"])
+            or (
+                terminal
+                and responses + 1 == len(a["assistants"])
+                and responses == sum(k == "abra.request" for k, _ in a["wire"])
+            )
+        )
     require(
         allowed
         or not (

@@ -16,12 +16,11 @@ E=abra-experiments/task-13-omni
 G=general-rollout
 "$P" -B "$E/test_experiment.py"
 "$P" -B "$E/data/active.py"
-"$P" -B "$E/regression.py" after
-"$P" -B "$E/regression.py" renamed
+"$P" -B "$E/regression.py" after "$E/round6.json"
 .local/omni/data/venv/bin/python -B "$E/sample.py" "$E/round6.json"
 ```
 
-[选题](sample.py)只读取核验过的来源、既有题池及历史身份。再次生成同一清单时逐字节核对。两组的清单摘要分别在 [DeepSeek](data/round6-deepseek.json) 和 [Gemini](data/round6-gemini.json)，原始索引在 `.data/processed/omni/round6/<模型>/manifest.json`。历史数据和重建入口见[数据说明](data/README.md)。
+[选题](sample.py)只读取核验过的来源、既有题池及历史身份。再次生成同一清单时逐字节核对。两组的清单摘要分别在 [DeepSeek](data/round6-deepseek.json) 和 [Gemini](data/round6-gemini.json)，原始索引在 `.data/processed/omni/round6/<模型>/manifest.json`。[历史来源](data/history.json)按轮次列出各模型的冻结题单和派发索引。未派题不计入历史，同题跨模型只计一次。历史数据和重建入口见[数据说明](data/README.md)。
 
 ## 批次与运行
 
@@ -33,7 +32,7 @@ G=general-rollout
 "$P" -B "$E/assess.py" pilot round6-deepseek-pilot
 ```
 
-模型参数取 `deepseek` 或 `gemini`。首批并发为 1，计入各自分母。首批验收凭证绑定模型提交和题单摘要。`main` 默认处理其余不依赖逐题镜像的分项。逐题镜像批次在批次名后传入分项名。由 `capacity.json` 给各实验预分作答、裁判、验证、工具和沙盒额度。调整时先回收空出的额度，核对 `status.json`、`events.jsonl` 和 `inventory.jsonl` 后再增配，全部实验保留的作答槽位合计不超过 128。未确认提交按原 UUID 查状态，恢复入口见[框架说明](../../general-rollout/README.md)。
+模型参数取 `deepseek` 或 `gemini`。首批并发为 1，计入各自分母。首批验收凭证绑定模型提交和题单摘要。模型配置中的 `batches` 可按阶段指定目录名，验收及汇总按题单摘要和批次阶段定位凭证。同题且全部输入及参考摘要一致时，准备入口用硬链接共享材料，各次作答、判分和验证记录独立保存。`main` 默认处理其余不依赖逐题镜像的分项。逐题镜像批次在批次名后传入分项名。由 `capacity.json` 给各实验预分作答、裁判、验证、工具和沙盒额度。调整时先回收空出的额度，核对 `status.json`、`events.jsonl` 和 `inventory.jsonl` 后再增配，全部实验保留的作答槽位合计不超过 128。未确认提交按原 UUID 查状态，恢复入口见[框架说明](../../general-rollout/README.md)。
 
 ## 镜像与资源
 
@@ -52,13 +51,13 @@ PYTHONPATH="$PWD/$G" "$C" -B -m backends.mirror "$E/runtime" "$E/checks/round6/m
 
 ## 批次汇总
 
-所有批次验收后，使用 [report.py](report.py) 按题单顺序汇总判分、入选、同题对照、并发及平台用量。在工作区根目录沿用上述环境执行。去除 `final` 可在运行中查看进度。
+所有批次验收后，使用 [report.py](report.py) 按题单顺序汇总判分、入选、同题对照、并发及平台用量。在工作区根目录沿用上述环境执行。去除 `final` 可在运行中查看进度。已归档批次使用 `offline`，按冻结提交核对原件、重放已有判分、重新计量并核对导出。离线复核同时在更名目录验证首批凭证、分批验收和汇总。运行时需能只读访问分析机，复核不请求模型。
 
 ```bash
-"$P" -B "$E/report.py" "$E/round6.json" final
+"$P" -B "$E/report.py" "$E/round6.json" offline
 ```
 
-[第六轮报告](../../abra-tasks/task-13-omni/report.md)链接两组逐题记录和入选索引，归档原件留在 AgenticFS。最终摘要与逐题核对保存在 [checks/round6](checks/round6/)。
+[第六轮报告](../../abra-tasks/task-13-omni/report.md)链接两组逐题记录和入选索引，归档原件留在 AgenticFS。[首次记录](checks/round6/)保持冻结。以[复核结果](checks/round6/offline/)中的模型索引读取当前得分及入选记录。`score` 为空的题目保留未决。若有复核分歧，`recorded_score` 保留首次判分，`verification_issue` 指明原因。公用导出保留原判及已核验的独立裁决。
 
 ## 历史复现
 

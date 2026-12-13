@@ -4,7 +4,8 @@ import base64, concurrent.futures, inspect, io, json, os, shlex, subprocess, sys
 from pathlib import Path
 from experiment import D, G, ROOT, read, encoded, freeze, sha, ledger, require as need
 from sample import hashobj, TRAIN
-from selection import selection
+from selection import complete, selection
+from core.errors import InconclusiveVerifier
 from backends import analysis_host, collect, abra
 from core import archive, replay, trajectories
 import k3
@@ -13,7 +14,7 @@ TOKENIZER = "da094bfd4ff32e85095ea62be5cf1f683bf6ff214767a6bf592419e53f5dd743"
 
 
 def tokenizer_bundle(wheels):
-    lock = read(D / "checks/round4" / ("tokenizer-" + TOKENIZER + ".json"))
+    lock = read(D / "data/tokenizer.json")
     need(hashobj(lock) == TOKENIZER)
     joined = "import json,hashlib\nfrom pathlib import Path\n" + "\n".join(
         inspect.getsource(f)
@@ -82,7 +83,16 @@ def original(root, s, c):
     return proof
 
 
-def measurement(root, c, inputs):
+def cache_path(root, s, name, cache):
+    if cache is None:
+        return root / s.path / name
+    return cache / root.name / sha(encoded(vars(s))) / name
+
+
+def measurement(root, c, inputs, cache=None):
+    todo = [s for s in inputs if not cache_path(root, s, "length.json", cache).exists()]
+    if not todo:
+        return
     bundle = tokenizer_bundle(ROOT / ".local/omni/tokenizer-wheels")
 
     def measure(chunk):
@@ -114,7 +124,7 @@ def measurement(root, c, inputs):
                 )
             )
             freeze(
-                root / s.path / "length.json",
+                cache_path(root, s, "length.json", cache),
                 dict(
                     **value,
                     source=sha(encoded(job)),
@@ -123,14 +133,13 @@ def measurement(root, c, inputs):
                 ),
             )
 
-    todo = [s for s in inputs if not (root / s.path / "length.json").exists()]
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         list(pool.map(measure, (todo[i : i + 40] for i in range(0, len(todo), 40))))
 
 
-def recheck(root, s, meta, proof):
+def recheck(root, s, meta, proof, cache=None):
     folder = root / s.path
-    target = folder / "replay.json"
+    target = cache_path(root, s, "replay.json", cache)
     score = read(folder / "score.json")
     judge = archive.material(root, s) / s.path.name / "judge"
     fields = dict(
@@ -149,13 +158,17 @@ def recheck(root, s, meta, proof):
         replay=sha(Path(replay.__file__).read_bytes()),
     )
     if not target.exists():
-        need(
-            score["sample"] == vars(s)
-            and score["answer_sha256"] == fields["answer"]
-            and replay.recorded_score(root, s, meta) == score["result"]
-        )
+        need(score["sample"] == vars(s) and score["answer_sha256"] == fields["answer"])
+        try:
+            need(replay.recorded_score(root, s, meta) == score["result"])
+        except InconclusiveVerifier as exc:
+            if cache is None:
+                raise
+            # Historical scores stay immutable. Flag an inconclusive replay separately.
+            return exc.tag
         freeze(target, fields)
     need(read(target) == fields)
+    return None
 
 
 def filtered_attempt(root, s, meta):
@@ -220,10 +233,10 @@ print(json.dumps([e['type'] for e in events]))"""
     return result
 
 
-def check(root, pilot=False):
+def check(root, pilot=False, *, cache=None):
     c = read(root / "config.json")
     analysis_host.configure(c)
-    rows = ledger.manifest(root, G)
+    rows = ledger.manifest(root, G, historical=cache is not None)
     schedule = read(root / "schedule.json")
     units = {
         (g["dataset"], case): u
@@ -249,21 +262,33 @@ def check(root, pilot=False):
 
     def verify(s):
         try:
-            recheck(root, s, rows[s], inputs[s])
+            return recheck(root, s, rows[s], inputs[s], cache)
         except Exception as exc:
             problem(s, exc)
-            return False
-        return True
+            raise
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=7) as pool:
-        f = pool.submit(measurement, root, c, inputs)
-        matches = list(pool.map(verify, scored))
+        f = pool.submit(measurement, root, c, inputs, cache)
+        issues = dict(zip(scored, pool.map(verify, scored), strict=True))
         f.result()
-        need(all(matches))
     summaries = []
     for s, proof in inputs.items():
         path = root / s.path
-        stamp = read(path / "length.json")
+        stamp = read(cache_path(root, s, "length.json", cache))
+        if cache is not None:
+            prior = read(path / "length.json")
+            need(
+                stamp["k3"] == prior["k3"]
+                and stamp["tokenizer"] == prior["tokenizer"] == TOKENIZER
+            )
+        packet = (
+            archive.packet(root, s, "answer")
+            / proof["identity"]["run"]
+            / "archive.json"
+        )
+        data = packet.read_bytes()
+        need(sha(data) == proof["archive_sha256"])
+        original_packet = json.loads(data)
         need(
             stamp["source"] == sha(encoded(proof["source"]))
             and stamp["worker"] == sha(Path(k3.__file__).read_bytes())
@@ -293,7 +318,9 @@ def check(root, pilot=False):
             attempts=[dict(run=ident["run"], trace=trace, archive_verified=True)],
             score=score.get("score"),
             incomplete=score.get("incomplete"),
-            replay_verified=bool(score),
+            replay_verified=bool(score) and not issues.get(s),
+            ready_matches=original_packet["ready_matches"]
+            and not original_packet.get("ready_conflict"),
             k3=counts,
             k3_consistent=(
                 counts.get("assistant_turns") == trace.get("turns")
@@ -305,6 +332,9 @@ def check(root, pilot=False):
             archive_sha256=proof["archive_sha256"],
             original=proof["source"]["path"],
         )
+        if issues.get(s):
+            result["verification_issue"] = issues[s]
+        result["complete"] = complete(result)
         if separate.exists():
             result["adjudication_sha256"] = sha(separate.read_bytes())
         if result["item"] in TRAIN:
@@ -344,7 +374,40 @@ def check(root, pilot=False):
     return rows, summaries
 
 
+def offline_export(root, rows, cache):
+    from types import SimpleNamespace
+
+    target = cache / root.name / "export.json"
+    if not target.exists():
+        args = SimpleNamespace(
+            dataset=None,
+            quarantine=False,
+            min_score=float("-inf"),
+            max_score=float("inf"),
+            min_variance=None,
+            clean=False,
+        )
+        freeze(target, trajectories.export(root, rows, {}, args))
+    return read(target)
+
+
+def verify_export(root, rows, results, info):
+    indexed = {r["sample_sha256"]: r for r in results}
+    assessed = {
+        s: indexed[sha(encoded(vars(s)))]
+        for s in rows
+        if sha(encoded(vars(s))) in indexed
+    }
+    need(len(assessed) == len(results))
+    count = trajectories.verify_index(root, rows, info, assessed=assessed)
+    need(count == sum(r["score"] is not None for r in results))
+    return count
+
+
 def finish(root, pilot=False):
+    from experiment import is_pilot
+
+    need(is_pilot(root) == pilot)
     rows, results = check(root, pilot)
     for action in ("report", "export"):
         out = subprocess.run(
@@ -352,9 +415,8 @@ def finish(root, pilot=False):
         )
         need(out.returncode == 0)
     info = json.loads(out.stdout)
-    count = trajectories.verify_index(root, rows, info)
+    count = verify_export(root, rows, results, info)
     independent = sum("adjudication_sha256" in r for r in results)
-    need(count + independent == sum(r["score"] is not None for r in results))
     raw = b"".join(trajectories.line(r) for r in results)
     from core.files import write
 
@@ -366,7 +428,7 @@ def finish(root, pilot=False):
         manifest_sha256=read(root / "selection.json")["manifest_sha256"],
         export=info,
         index=index.name,
-        verified=count + independent,
+        verified=count,
         **({"independent": independent} if independent else {}),
         selected=sum(bool(r.get("selected")) for r in results),
     )

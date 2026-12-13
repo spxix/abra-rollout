@@ -151,6 +151,18 @@ class PublisherEvidence(unittest.TestCase):
             for code in (None, 124, 127):
                 with self.assertRaises(ValueError):
                     grade(code)
+            from core.errors import InconclusiveVerifier
+
+            files["test.log"] = b"assert 'ERROR collecting' in summary"
+            self.assertEqual(grade(0)["score"], value)
+            for log in (
+                b"____ ERROR collecting test_a.py _____",
+                b"collected 0 items / 1 error\n!!! Interrupted: 1 error during collection !!!",
+            ):
+                files["test.log"] = log
+                with self.assertRaises(InconclusiveVerifier) as cm:
+                    grade(0)
+                self.assertEqual(cm.exception.tag, "test_collection_error")
             files["test.log"] = b"ImportError"
             with self.assertRaises(ValueError):
                 grade(0)

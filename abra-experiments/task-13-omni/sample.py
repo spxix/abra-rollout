@@ -388,15 +388,47 @@ def choose(item, rows, history, spec):
     return chosen
 
 
-def history():
+def history(priors, hashes):
+    from core.ledger import Sample
+
+    registry = read(D / "data/history.json")
+    sources = read(D / "sources.json")["batches"]
     seen = set()
-    for prefix in ("omni-", "alignment-", "round3-", "probe-metagross-"):
-        for p in D.glob(prefix + "*/manifest.json"):
-            for r in read(checked(p, read(p.with_name("manifest.sha256"))))["cases"]:
-                b, c = r["dataset"], r["case"]
-                if any((p.parent / b / c).glob("sample_*/answer.json")):
-                    seen.add((b, c))
-    return seen
+    for batch in registry["legacy"]:
+        path = D / batch / "manifest.json"
+        for row in read(checked(path, sources[batch]["manifest"]))["cases"]:
+            b, c = row["dataset"], row["case"]
+            if any((path.parent / b / c).glob("sample_*/answer.json")):
+                seen.add((b, c))
+    for prior in priors:
+        before = hashobj(sorted(seen))
+        for entry in registry[prior]:
+            key = entry["summary"]
+            summary = read(D / "data" / (key + ".json"))
+            hashes[key] = summary["manifest_sha256"]
+            old = read(checked(HOME / entry["manifest"], hashes[key]))
+            need(all(old["sources"][k] == hashes[k] for k in ("active", "blacklist")))
+            need(old["sources"]["history"] == before, "history drift")
+            index = checked(D / "checks" / entry["index"], entry["sha256"])
+            with index.open("rb") as f:
+                for r, v in zip(old["rows"], map(json.loads, f), strict=True):
+                    sample = Sample(r["dataset"], r["id"], 1)
+                    need(
+                        v["sample_sha256"] == sha(encoded(vars(sample)))
+                        and v["item"] == r["item"]
+                    )
+                    if "assigned" in v:
+                        issued = v["assigned"]
+                    elif "ran" in v:
+                        issued = v["ran"]
+                    else:
+                        issued = bool(v["attempts"])
+                        need(issued or v["held"])
+                    need(type(issued) is bool)
+                    if issued:
+                        seen.add((sample.dataset, sample.case))
+    hashes["history"] = hashobj(sorted(seen))
+    return seen, old["sources"]
 
 
 def build(cfg):
@@ -408,36 +440,19 @@ def build(cfg):
     )
     for b, x in black.items():
         checked(TASK / "data/blacklist" / (b + ".jsonl"), x["sha256"])
-    seen = history()
     hashes = dict(
         active=digest(D / "data/active.json"), blacklist=active["blacklist_sha256"]
     )
-    for prior in cfg["history"]:
-        summary = read(D / "data" / (prior + ".json"))
-        path = HOME / prior / "manifest.json"
-        if not path.exists():
-            path = TASK / prior / "manifest.json"
-        h = summary["manifest_sha256"]
-        old = read(checked(path, h))
-        hashes[prior] = h
-        for k in ("active", "blacklist"):
-            need(old["sources"][k] == hashes[k])
-        if prior == cfg["history"][-1]:
-            need(hashobj(sorted(seen)) == old["sources"]["history"], "history drift")
-        actual = {(r["dataset"], r["id"]) for r in old["rows"]}
-        if prior == cfg["history"][-1]:
-            idx = read(D / "checks" / cfg["name"] / "historical.json")
-            actual = {
-                (r["dataset"], r["id"])
-                for r, v in zip(old["rows"], idx, strict=True)
-                if v["state"] != "undispatched"
-            }
-        seen.update(actual)
-    hashes["history"] = hashobj(sorted(seen))
+    seen, previous = history(cfg["history"], hashes)
     parts = {}
     counts = {}
     for b in dict.fromkeys(map(dataset, [*PUBLIC, *TRAIN])):
         _, lock, _ = adapter(b)
+        # Keep the historical source fingerprint, including the experiment subset.
+        if b in ("browsecomp", "mmmu_pro"):
+            lock["sample_sha256"] = black[b]["sample"]["sha256"]
+        if b == "browsecomp":
+            lock["data_sha256"] = black[b]["decrypted_sha256"]
         if b in active["pools"]:
             lock = dict(
                 lock,
@@ -451,7 +466,7 @@ def build(cfg):
                 if k != "cases" or b not in ("swe_rebench", "tmax")
             }
         )
-        need(hashes[b] == old["sources"][b], "dataset source drift")
+        need(hashes[b] == previous[b], "dataset source drift")
         if b in PUBLIC:
             pop = list(public(b, lock, black))
             need(len(pop) == PUBLIC[b])

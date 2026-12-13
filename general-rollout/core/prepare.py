@@ -65,6 +65,58 @@ def validate_material(files, spec, backend):
         raise ValueError("guest binding")
 
 
+def share_material(dest, name, cid, meta):
+    """Publish immutable inputs once. Never link mutable attempt or judge files."""
+    import tempfile
+
+    Sample(name, cid, 1)
+    key = sha(encoded([name, cid, meta["files"], meta["reference"]]))
+    shared = PRIVATE / "materials" / key
+    hashes = {"inputs/" + k: v for k, v in meta["files"].items()}
+    hashes["reference.json"] = meta["reference"]
+
+    def check(path, digest):
+        if (
+            not path.is_file()
+            or path.resolve() != path
+            or path.stat().st_mode & 0o777 != 0o600
+            or path.parent.stat().st_mode & 0o777 != 0o700
+            or sha(path.read_bytes()) != digest
+        ):
+            raise ValueError("unsafe or changed material")
+
+    if not dest.is_relative_to(PRIVATE) or any(
+        Path(k).name != k or not k for k in meta["files"]
+    ):
+        raise ValueError("invalid material path")
+    for k, h in hashes.items():
+        check(dest / k, h)
+        if (shared / k).exists():
+            check(shared / k, h)
+    for k, h in hashes.items():
+        path, source = dest / k, shared / k
+        source.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+        if (
+            source.parent.resolve() != source.parent
+            or source.parent.stat().st_mode & 0o077
+        ):
+            raise ValueError("unsafe material store")
+        try:
+            os.link(path, source)
+        except FileExistsError:
+            check(source, h)
+            if not path.samefile(source):
+                with tempfile.TemporaryDirectory(dir=path.parent) as folder:
+                    link = Path(folder) / "shared"
+                    os.link(source, link)
+                    check(link, h)
+                    check(path, h)
+                    os.replace(link, path)
+        check(path, h)
+        if not path.samefile(source):
+            raise ValueError("material link")
+
+
 def prepare_one(
     name,
     folder,
@@ -74,6 +126,7 @@ def prepare_one(
     registry=None,
     solve_timeout_sec=None,
     binding=None,
+    share=False,
 ):
     if registry is None:
         registry = "acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com"
@@ -133,6 +186,8 @@ def prepare_one(
             files={k: sha(v) for k, v in files.items()},
             reference=sha(ref),
         )
+        if share:
+            share_material(dest, name, cid, cases[cid])
         if default != "local":
             cases[cid]["image"] = image
         if solve_timeout_sec is not None and original < solve_timeout_sec:
@@ -165,6 +220,7 @@ def prepare(root):
             config.get("cloud", {}).get("registry"),
             config.get("solve_timeout_sec"),
             schedule.get("bindings", {}).get(name),
+            config.get("share_material", False),
         ]
         if getattr(mod, "interpreter", None):
             proc = subprocess.run(

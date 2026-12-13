@@ -61,9 +61,26 @@ def load(base, ref):
     return trace
 
 
+def score_path(root, s):
+    folder = root / s.path
+    incident = root / "quarantine" / s.path / "incident.json"
+    standard = folder / "score.json"
+    separate = folder / "adjudication.json"
+    if separate.exists():
+        if standard.exists() or not incident.exists():
+            raise ValueError("conflicting adjudication")
+        return separate
+    if standard.exists() and not incident.exists():
+        return standard
+    return None
+
+
 def scored(root, s):
     folder = root / s.path
-    score_bytes = (folder / "score.json").read_bytes()
+    path = score_path(root, s)
+    if path is None:
+        raise ValueError("unresolved score")
+    score_bytes = path.read_bytes()
     score = json.loads(score_bytes)
     raw = (folder / "answer.json").read_bytes()
     answer = json.loads(raw)
@@ -76,6 +93,20 @@ def scored(root, s):
         or proof["identity"] != identity
     ):
         raise ValueError("score identity")
+    if path.name == "adjudication.json":
+        incident = root / "quarantine" / s.path / "incident.json"
+        if not (
+            score["identity"] == identity
+            and score["manifest"] == read(root / "manifest.sha256")
+            and score["archive_sha256"] == proof["archive_sha256"]
+            and score["incident_sha256"] == sha(incident.read_bytes())
+            and read(incident)["sample"] == vars(s)
+            and score["reference"]
+            == sha((material(root, s) / "reference.json").read_bytes())
+            and score["additional_generation"] == 0
+            and score["result"]["origin"] == "independent_replay"
+        ):
+            raise ValueError("adjudication identity")
     dest = packet(root, s, "answer") / identity["run"]
     archive = (dest / "archive.json").read_bytes()
     if sha(archive) != proof["archive_sha256"] or any(
@@ -169,6 +200,7 @@ def index_row(entry):
 
 def export(root, rows, report, args):
     from contextlib import nullcontext
+    from concurrent.futures import ThreadPoolExecutor
 
     config = root / "config.json"
     indexed = (
@@ -183,14 +215,22 @@ def export(root, rows, report, args):
         path = Path(tmp.name)
         try:
             with (
-                nullcontext(tmp)
-                if indexed
-                else gzip.GzipFile(fileobj=tmp, mode="wb", filename="", mtime=0)
-            ) as stream:
-                for s in rows:
-                    if args.dataset and s.dataset != args.dataset:
-                        continue
-                    folder = root / s.path
+                (
+                    nullcontext(tmp)
+                    if indexed
+                    else gzip.GzipFile(fileobj=tmp, mode="wb", filename="", mtime=0)
+                ) as stream,
+                ThreadPoolExecutor(6) if indexed else nullcontext() as pool,
+            ):
+                samples = [
+                    s
+                    for s in rows
+                    if (not args.dataset or s.dataset == args.dataset)
+                    and (args.quarantine or score_path(root, s))
+                ]
+                if indexed:
+                    entries = pool.map(lambda s: scored(root, s), samples)
+                for s in samples:
                     if args.quarantine:
                         incident = root / "quarantine" / s.path / "incident.json"
                         if incident.exists():
@@ -199,12 +239,7 @@ def export(root, rows, report, args):
                             )
                             count += 1
                         continue
-                    if (
-                        not (folder / "score.json").exists()
-                        or (root / "quarantine" / s.path / "incident.json").exists()
-                    ):
-                        continue
-                    entry = scored(root, s)
+                    entry = next(entries) if indexed else scored(root, s)
                     result = entry["result"]
                     if not args.min_score <= result["score"] <= args.max_score:
                         continue
@@ -243,18 +278,36 @@ def export(root, rows, report, args):
             path.unlink(missing_ok=True)
 
 
-def verify_index(root, rows, result):
+def verify_index(root, rows, result, *, assessed=None):
     """Compare an unfiltered export with the same immutable score and source records."""
     path = material(root, next(iter(rows))).parents[1] / "exports" / result["file"]
     raw = path.read_bytes()
     if sha(raw) != result["sha256"]:
         raise ValueError("export digest")
     actual = [json.loads(line) for line in raw.splitlines()]
-    expected = [
-        index_row(scored(root, s))
-        for s in rows
-        if (root / s.path / "score.json").exists()
-    ]
+    if assessed is None:
+        expected = [index_row(scored(root, s)) for s in rows if score_path(root, s)]
+    else:
+        # Derive membership from independent replay, including adjudicated incidents.
+        expected = []
+        for s in rows:
+            row = assessed.get(s)
+            if row is None or row["score"] is None:
+                continue
+            result_record = read(score_path(root, s))["result"]
+            if result_record["score"] != row["score"]:
+                raise ValueError("assessed score differs from record")
+            expected.append(
+                index_row(
+                    dict(
+                        sample=vars(s),
+                        identity=row["identity"],
+                        source={"path": row["original"]},
+                        result=result_record,
+                        termination=row["termination"],
+                    )
+                )
+            )
     if actual != expected or len(actual) != result["exported"]:
         raise ValueError("export identity")
     return len(actual)

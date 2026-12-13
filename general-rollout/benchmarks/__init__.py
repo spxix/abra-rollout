@@ -19,7 +19,9 @@ def adapter(name, binding=None):
         raise ValueError("invalid default backend")
     lock = read(path)
     if binding is not None:
-        if not binding.keys() <= {"pool_index", "cases", "source_sha256"}:
+        if "corpus" in binding and name != "browsecomp":
+            raise ValueError("unexpected corpus")
+        if not binding.keys() <= {"pool_index", "cases", "source_sha256", "corpus"}:
             raise ValueError("unknown binding")
         from core.files import sha
 

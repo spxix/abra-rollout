@@ -62,8 +62,11 @@ def main():
         samples = ledger.manifest(
             root,
             BASE,
-            historical=args.action == "summary" and (root.parent / "sources.json").exists()
-            and root.name in read(root.parent / "sources.json").get("batches",{}),
+            historical=(
+                args.action == "summary"
+                and (root.parent / "sources.json").exists()
+                and root.name in read(root.parent / "sources.json").get("batches", {})
+            ) or (args.action == "export" and bool(read(root / "config.json").get("source_commit"))),
         )
         if args.action == "run":
             controller.run(root, args.pilot, args.slot_limit)
@@ -104,7 +107,9 @@ def main():
             write(root / "report.json", encoded(report), replace=True)
         if args.action == "export":
             from core.trajectories import export
+            from backends import analysis_host
 
+            analysis_host.configure(read(root / "config.json"))
             report = export(root, samples, report, args)
         for group in report.get("groups", {}).values():
             if "sampling" in group:

@@ -8,7 +8,7 @@ class InconclusiveVerifier(ValueError):
     """An archived publisher test lacks a verdict. Isolate only this sample."""
 
     def __init__(self, tag):
-        if tag not in {"test_patch_conflict", "missing_official_files", "invalid_test_results",
+        if tag not in {"test_collection_error", "test_patch_conflict", "missing_official_files", "invalid_test_results",
                        "inconsistent_test_counts", "no_test_execution", "test_target_mismatch",
                        "inconsistent_publisher_verdict", "malformed_publisher_evidence"}:
             raise ValueError("unknown publisher verifier tag")

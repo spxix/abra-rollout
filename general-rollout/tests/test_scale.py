@@ -603,6 +603,58 @@ class RemoteSource(unittest.TestCase):
                     ),
                 )
                 self.assertFalse(list(archive.PRIVATE.rglob("*.gz")))
+                incident = root / "quarantine" / s.path / "incident.json"
+                freeze(incident, dict(sample=vars(s)))
+                freeze(root / "manifest.sha256", "fixture")
+                freeze(archive.material(root, s) / "reference.json", {})
+                decision = root / s.path / "adjudication.json"
+                independent = dict(
+                    sample=vars(s),
+                    identity=proof["identity"],
+                    manifest="fixture",
+                    archive_sha256=proof["archive_sha256"],
+                    incident_sha256=sha(incident.read_bytes()),
+                    reference=sha(encoded({})),
+                    answer_sha256=sha((root / s.path / "answer.json").read_bytes()),
+                    additional_generation=0,
+                    result=dict(score=1, origin="independent_replay"),
+                )
+                freeze(decision, independent)
+                with self.assertRaises(ValueError):
+                    trajectories.export(root, {s: {}}, {}, args)
+                (root / s.path / "score.json").unlink()
+                exported = trajectories.export(root, {s: {}}, {}, args)
+                self.assertEqual(exported, out)
+                assessed = {
+                    s: dict(
+                        original=str(attempt),
+                        identity=proof["identity"],
+                        score=1,
+                        termination="length",
+                    )
+                }
+                self.assertEqual(
+                    trajectories.verify_index(
+                        root, {s: {}}, exported, assessed=assessed
+                    ),
+                    1,
+                )
+                with self.assertRaises(ValueError):
+                    trajectories.verify_index(root, {s: {}}, exported, assessed={})
+                for key in (
+                    "answer_sha256",
+                    "archive_sha256",
+                    "reference",
+                    "manifest",
+                    "incident_sha256",
+                    "identity",
+                    "additional_generation",
+                ):
+                    write(
+                        decision, encoded(independent | {key: "changed"}), replace=True
+                    )
+                    with self.assertRaises(ValueError):
+                        trajectories.export(root, {s: {}}, {}, args)
                 with self.assertRaises(ValueError):
                     grade.original(
                         root,

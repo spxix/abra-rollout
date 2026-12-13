@@ -19,6 +19,14 @@ HOME = DATA / "processed/omni"
 
 
 def binding(name, ids, images=None):
+    if name == "browsecomp":
+        return dict(
+            source_sha256=sha((G / "benchmarks" / name / "source.json").read_bytes()),
+            corpus=dict(
+                path="omni/data/browsecomp.jsonl",
+                sha256=read(D / "data/blacklist.json")[name]["decrypted_sha256"],
+            ),
+        )
     indices = read(D / "data/indices.json")
     if name not in indices:
         return None
@@ -55,6 +63,41 @@ def manifest(cfg, model):
     return summary, rows
 
 
+def batch_root(cfg, model, phase):
+    name = cfg[model].get("batches", {}).get(phase, f"{cfg['name']}-{model}-{phase}")
+    require(name and Path(name).name == name and name not in (".", ".."))
+    return D / name
+
+
+def batch_roots(summary):
+    for path in sorted(D.glob("*/selection.json")):
+        selected = read(path)
+        if (
+            isinstance(selected, dict)
+            and selected.get("manifest_sha256") == summary["manifest_sha256"]
+        ):
+            yield path.parent
+
+
+def is_pilot(root):
+    return "validated_units" not in read(root / "schedule.json")
+
+
+def pilot_receipt(summary, spec):
+    (path,) = (
+        p / "checks/accepted.json"
+        for p in batch_roots(summary)
+        if (p / "checks/accepted.json").exists() and is_pilot(p)
+    )
+    doc = read(path)
+    require(
+        doc["accepted"]
+        and doc["commit"] == spec["commit"]
+        and doc["manifest_sha256"] == summary["manifest_sha256"]
+    )
+    return path
+
+
 def prepare(cfg, model, phase, units=None, limit=None):
     from core.build import verified
     from core.units import partition
@@ -62,8 +105,7 @@ def prepare(cfg, model, phase, units=None, limit=None):
     from core.grade import quota
     import subprocess
 
-    name = cfg["name"] + "-" + model
-    root = D / (name + "-" + phase)
+    root = batch_root(cfg, model, phase)
     summary, rows = manifest(cfg, model)
     spec = cfg[model]
     pilot = phase == "pilot"
@@ -75,11 +117,10 @@ def prepare(cfg, model, phase, units=None, limit=None):
     require(len(set(units)) == len(units) and set(units) <= set(cfg["order"]))
     with ledger.locked(D / "checks" / cfg["name"]):
         taken = set()
-        for p in D.glob(name + "-*/selection.json"):
-            if p.parent == root:
+        for other in batch_roots(summary):
+            if other == root:
                 continue
-            old = read(p)
-            require(old["manifest_sha256"] == summary["manifest_sha256"])
+            old = read(other / "selection.json")
             for u, group in old["units"].items():
                 taken.update((group["dataset"], cid) for cid in group["ids"])
         chosen = {}
@@ -126,13 +167,7 @@ def prepare(cfg, model, phase, units=None, limit=None):
         bindings={k: v for k in order if (v := binding(k, ids[k], images))},
     )
     if not pilot:
-        evidence = D / (name + "-pilot") / "checks/accepted.json"
-        doc = read(evidence)
-        require(
-            doc["accepted"]
-            and doc["commit"] == spec["commit"]
-            and doc["manifest_sha256"] == summary["manifest_sha256"]
-        )
+        evidence = pilot_receipt(summary, spec)
         schedule["validated_units"] = {
             u: dict(
                 path=os.path.relpath(evidence, root), sha256=sha(evidence.read_bytes())
@@ -160,6 +195,7 @@ def prepare(cfg, model, phase, units=None, limit=None):
         max_batch=4,
         merge_seconds=0,
         monitor_inventory=True,
+        share_material=True,
         verification_peer_dirs=["g1/" + commit[:12]],
         slots=int(pilot),
         sandbox_slots=2 * int(pilot),
@@ -311,7 +347,7 @@ if __name__ == "__main__":
     try:
         action, path, model, phase, *args = sys.argv[1:]
         cfg = read(Path(path))
-        root = D / (cfg["name"] + "-" + model + "-" + phase)
+        root = batch_root(cfg, model, phase)
         if action == "prepare":
             prepare(cfg, model, phase, args or None)
         elif action == "run":

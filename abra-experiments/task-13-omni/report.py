@@ -4,6 +4,7 @@ import json, sys, os, traceback
 from pathlib import Path
 from collections import Counter, defaultdict
 from experiment import D, G, read, sha, encoded, freeze, ledger, manifest, require
+from experiment import batch_roots, is_pilot, pilot_receipt
 from core import archive, timing
 from core.files import write
 from core.trajectories import line
@@ -61,9 +62,6 @@ def attempt(root, proof, s, kind):
         stop=receipt.get("stop_reason"),
         backend=receipt["execution_env"],
         kill_ok=receipt.get("kill_ok"),
-        executed_python=sum(
-            t["name"] == "stateful_python_code_exec" for t in packet.get("tools", [])
-        ),
         compactions=sum(k == "abra.compaction" for k, _ in packet.get("wire", [])),
         http=Counter(
             str(v.get("status")) for k, v in packet.get("wire", []) if k == "abra.http"
@@ -80,12 +78,12 @@ def attempt(root, proof, s, kind):
     )
 
 
-def batches(cfg, model, final):
+def batches(cfg, model, final, summary, cache=None):
     seen = {}
     times = {}
     runs = set()
-    for path in sorted(D.glob(cfg["name"] + "-" + model + "-*/manifest.sha256")):
-        root = path.parent
+    for root in batch_roots(summary):
+        path = root / "manifest.sha256"
         c = read(root / "config.json")
         require(
             all(
@@ -94,13 +92,21 @@ def batches(cfg, model, final):
             )
         )
         require(read(root / "schedule.json")["judge"] == cfg["judge"])
-        rows = ledger.manifest(root, G)
+        pilot = is_pilot(root)
+        if final and pilot:
+            require(pilot_receipt(summary, cfg[model]).parents[1] == root)
         indexed = {}
-        report = (
-            root
-            / "checks"
-            / ("accepted.json" if root.name.endswith("-pilot") else "assessment.json")
-        )
+        report = root / "checks" / ("accepted.json" if pilot else "assessment.json")
+        if cache is not None:
+            from assess import check, offline_export, verify_export
+
+            rows, results = check(root, pilot, cache=cache)
+            indexed = {r["sample_sha256"]: r for r in results}
+            require(len(indexed) == len(results))
+            export = offline_export(root, rows, cache)
+            verify_export(root, rows, results, export)
+        else:
+            rows = ledger.manifest(root, G)
         if report.exists():
             doc = read(report)
             raw = (root / "checks" / doc["index"]).read_bytes()
@@ -108,8 +114,28 @@ def batches(cfg, model, final):
                 doc["index"] == "index-" + sha(raw) + ".jsonl"
                 and doc["commit"] == c["commit"]
             )
-            indexed = {r["sample_sha256"]: r for r in map(json.loads, raw.splitlines())}
-            require(len(indexed) == len(raw.splitlines()))
+            original = {
+                r["sample_sha256"]: r for r in map(json.loads, raw.splitlines())
+            }
+            require(len(original) == len(raw.splitlines()))
+            if cache is None:
+                indexed = original
+            else:
+                require(original.keys() == indexed.keys())
+                for key, r in indexed.items():
+                    require(
+                        all(
+                            r.get(k) == original[key].get(k)
+                            for k in (
+                                "identity",
+                                "archive_sha256",
+                                "score",
+                                "k3",
+                                "selected",
+                                "adjudication_sha256",
+                            )
+                        )
+                    )
         elif final:
             raise ValueError("unfinished assessment")
         recs = defaultdict(list)
@@ -173,8 +199,12 @@ def batches(cfg, model, final):
             if item:
                 require(
                     item["score"] == score.get("score")
-                    and item["replay_verified"] == bool(score)
+                    and item["replay_verified"]
+                    == (bool(score) and not item.get("verification_issue"))
                 )
+                if item.get("verification_issue"):
+                    attempt_data["recorded_score"] = attempt_data["score"]
+                    attempt_data["score"] = None
                 require(any(v.get("identity") == item["identity"] for v in answers))
                 if item["item"] in TRAIN:
                     require(isinstance(item["selected"], bool))
@@ -183,6 +213,9 @@ def batches(cfg, model, final):
                     )
                 attempt_data.update(
                     identity=item["identity"],
+                    complete=item["complete"],
+                    replay_verified=item["replay_verified"],
+                    verification_issue=item.get("verification_issue"),
                     trace=item["attempts"][0]["trace"],
                     k3=item["k3"],
                     original=item["original"],
@@ -197,13 +230,19 @@ def batches(cfg, model, final):
             manifest=read(path),
             planned=len(rows),
             batch_commit=c["source_commit"],
+            **({"export": export} if cache is not None else {}),
         )
     # A replaced pilot can have a Session but no Task. Preserve its Run and reservation
     # against the same sample without treating it as a model answer.
     for note in (D / "checks" / cfg["name"] / "unstarted").glob(
-        cfg["name"] + "-" + model + "-*/checks/no-task.json"
+        "*/checks/no-task.json"
     ):
         root = note.parents[1]
+        if (
+            read(root / "selection.json")["manifest_sha256"]
+            != summary["manifest_sha256"]
+        ):
+            continue
         proof = read(note)
         rid = proof["run"]
         receipt = root / "runs" / rid / "receipt.json"
@@ -267,9 +306,10 @@ def counts(rows):
             any("archive" in a for a in r.get("runs", []) if a["kind"] == "answer")
             for r in rows
         ),
-        completed=sum(
-            r.get("termination") in ("stop", "end_turn") and not r["incomplete"]
-            for r in rows
+        completed=sum(r.get("complete") is True for r in rows),
+        replay_verified=sum(r.get("replay_verified") is True for r in rows),
+        verification_issues=Counter(
+            r["verification_issue"] for r in rows if r.get("verification_issue")
         ),
         content_filter=sum(bool(r.get("content_filter")) for r in rows),
         valid=len(scores),
@@ -292,12 +332,10 @@ def counts(rows):
         missing_thinking=sum(bool(r.get("missing")) for r in traces),
         redacted=sum(bool(r.get("redacted")) for r in traces),
         unpaired=sum(bool(r.get("unpaired")) for r in traces),
+        python_calls=sum(t.get("python_calls", 0) for t in traces),
+        python_cases=sum(bool(t.get("python_calls")) for t in traces),
         actual_python=sum(
-            any(
-                a.get("executed_python")
-                for a in r["runs"]
-                if a["run"] == r["identity"]["run"]
-            )
+            bool(r["trace"].get("python_calls"))
             for r in chosen
             if r["item"] == "science_python"
         ),
@@ -307,8 +345,13 @@ def counts(rows):
         attempts=len(answers),
         platform_usage=len(usage),
         token_coverage=len(tokens),
-        calls_without_token_report=sum(u["calls"] for u in usage)
-        - sum(u["calls"] for u in tokens),
+        complete_token_coverage=sum(
+            bool(t.get("requests")) and not t.get("missing_usage") for t in traces
+        ),
+        calls_without_token_report=sum(t.get("missing_usage", 0) for t in traces),
+        upstream_timeouts=sum(t.get("upstream_timeouts", 0) for t in traces),
+        stream_errors=sum(t.get("stream_errors", 0) for t in traces),
+        duplicate_responses=sum(t.get("duplicate_responses", 0) for t in traces),
         calls=sum(a["calls"] for a in usage),
         model_errors=sum(a.get("errors", 0) for a in usage),
         compactions=sum(a.get("compactions", 0) for a in answers),
@@ -486,14 +529,16 @@ def occupancy(records, shared=False):
     )
 
 
-def assess(cfg, final):
+def assess(cfg, final, *, cache=None):
     dest = D / "checks" / cfg["name"]
+    if cache is not None:
+        dest /= "offline"
     docs = {}
     groups = {}
     runs = set()
     for model in ("deepseek", "gemini"):
         summary, roster = manifest(cfg, model)
-        active, times, ids = batches(cfg, model, final)
+        active, times, ids = batches(cfg, model, final, summary, cache)
         require(not runs.intersection(ids))
         runs.update(ids)
         group = defaultdict(list)
@@ -512,6 +557,8 @@ def assess(cfg, final):
             group[x["item"]].append(record)
             ordered.append(record)
         require(not active)
+        if cache is not None:
+            require(all(r.get("assigned") and "identity" in r for r in ordered))
         docs[model] = dict(
             manifest=summary["manifest_sha256"],
             batches=times,
@@ -537,12 +584,16 @@ def assess(cfg, final):
                 for r in items:
                     if not r.get("identity"):
                         continue
-                    category = r.get("incomplete") or (
-                        "unresolved"
-                        if r["score"] is None
-                        else "full"
-                        if r["score"] == 1
-                        else "loss"
+                    category = (
+                        r.get("verification_issue")
+                        or r.get("incomplete")
+                        or (
+                            "unresolved"
+                            if r["score"] is None
+                            else "full"
+                            if r["score"] == 1
+                            else "loss"
+                        )
                     )
                     if category in categories:
                         continue
@@ -608,7 +659,18 @@ def assess(cfg, final):
 if __name__ == "__main__":
     os.umask(0o077)
     try:
-        assess(read(Path(sys.argv[1])), sys.argv[2:] == ["final"])
+        import tempfile
+
+        cfg = read(Path(sys.argv[1]))
+        if sys.argv[2:] == ["offline"]:
+            with tempfile.TemporaryDirectory() as cache:
+                from regression import renamed
+
+                docs = assess(cfg, True, cache=Path(cache))
+                renamed(cfg, Path(cache), docs)
+        else:
+            require(sys.argv[2:] in ([], ["final"]))
+            assess(cfg, bool(sys.argv[2:]))
     except Exception as e:
         print(
             type(e).__name__,

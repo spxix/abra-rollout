@@ -129,10 +129,13 @@ def manifest(root, base, *, historical=False):
     if historical:
         import subprocess
 
-        source = read(root.parent / "sources.json")["batches"][root.name]
-        if source["manifest"] != read(root / "manifest.sha256"):
-            raise ValueError("historical manifest drift")
-        commit = source["commit"]
+        mapping = root.parent / "sources.json"
+        source = read(mapping)["batches"].get(root.name) if mapping.exists() else None
+        commit = m["config"].get("source_commit", "")
+        if source:
+            if source["manifest"] != read(root / "manifest.sha256"):
+                raise ValueError("historical manifest drift")
+            commit = source["commit"]
         if not re.fullmatch("[a-f0-9]{40}", commit):
             raise ValueError("invalid historical commit")
         for path, expected in m["versions"].items():

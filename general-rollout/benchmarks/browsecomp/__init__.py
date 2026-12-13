@@ -1,9 +1,9 @@
-"""BrowseComp-Plus official prompts and verdict parser, restricted to the frozen sample."""
+"""BrowseComp-Plus official prompts and verdict parser, with a bound corpus."""
 
 import ast, json, re
 from pathlib import Path
 from functools import lru_cache
-from .._closed import LOCAL, TASK, clean_answer, digest
+from .._closed import LOCAL, clean_answer, digest
 from core.files import encoded, read, sha
 
 allow_internet = False
@@ -35,13 +35,19 @@ def official():
 
 
 def prepare(src, lock, wanted=None):
-    sample = TASK / "data/samples/browsecomp.json"
-    data = TASK / "data/browsecomp.jsonl"
-    if digest(sample) != lock["sample_sha256"] or digest(data) != lock["data_sha256"]:
+    from core.pool import DATA
+
+    corpus = lock.get("corpus")
+    if not corpus:
+        raise ValueError("missing BrowseComp corpus binding")
+    base = DATA / "processed"
+    data = base / corpus["path"]
+    if (
+        data.resolve() != data
+        or not data.is_relative_to(base)
+        or digest(data) != corpus["sha256"]
+    ):
         raise ValueError("BrowseComp inputs")
-    selected = set(read(sample))
-    if len(selected) != 150:
-        raise ValueError("BrowseComp sample")
     definitions = []
     for name, key, description in [
         (
@@ -67,9 +73,11 @@ def prepare(src, lock, wanted=None):
         for line in f:
             r = json.loads(line)
             cid = str(r["query_id"])
-            if cid not in selected or (wanted is not None and cid not in wanted):
+            if wanted is not None and cid not in wanted:
                 continue
-            prompt = official()["QUERY_TEMPLATE_NO_GET_DOCUMENT"].format(Question=r["query"])
+            prompt = official()["QUERY_TEMPLATE_NO_GET_DOCUMENT"].format(
+                Question=r["query"]
+            )
             # Custom tools require a nonempty attachment. The upstream query has no system instructions.
             system = bytes([10])
             files = {

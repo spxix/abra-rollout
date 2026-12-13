@@ -1,4 +1,4 @@
-"""Reconcile the frozen fifth-round ledger without generating or judging again."""
+"""Reconcile the legacy ledger and exercise real batch discovery on renamed inputs."""
 
 import json
 import sys
@@ -16,9 +16,6 @@ from core.ledger import Sample
 from core.archive import packet
 from backends.abra import require
 
-ASSESSMENT = "3e39d6a4ebb3df681fe8228e88f42fb69b229669df5b1538dbd6a5c72d1b5469"
-OLD = D / "checks/round5"
-OUT = D / "checks/round6"
 DATA = BASE / ".data/processed/omni"
 
 
@@ -28,7 +25,7 @@ def bound(path, digest):
     return raw
 
 
-def check_one(pair, lookup=None):
+def check_one(pair, old):
     x, row = pair
     s = Sample(x["dataset"], x["id"], 1)
     key = sha(encoded(vars(s)))
@@ -43,7 +40,7 @@ def check_one(pair, lookup=None):
         require(row["held"] and "score" not in row and "batch" not in row)
         return dict(result, state="undispatched")
     (a,) = row["attempts"]
-    root = D / (row["batch"] if lookup is None else lookup[row["batch"]])
+    root = D / row["batch"]
     dest = root / s.path
     proof = read(D / a["proof_path"])
     require(a["run"] == row["archive_run"] == row["selected_run"])
@@ -86,7 +83,7 @@ def check_one(pair, lookup=None):
             )
         else:
             bound(
-                OLD / "replay-versions" / (row["replay_version"] + ".json"),
+                old / "replay-versions" / (row["replay_version"] + ".json"),
                 row["replay_version"],
             )
         grade = record["result"]
@@ -110,6 +107,9 @@ def check_one(pair, lookup=None):
     if "strict" in row:
         result["historical"] = all(v is True for v in row["strict_stages"].values())
         require(result["historical"] == row["strict"])
+    # The legacy assessment omitted the terminal state used by current selection.
+    row["termination"] = archive["receipt"]["stop_reason"]
+    row["ready_matches"] = archive["ready_matches"]
     result["incomplete"] = row["incomplete"]
     if archive["receipt"].get("budget_exhausted") and archive["receipt"][
         "stop_reason"
@@ -118,23 +118,36 @@ def check_one(pair, lookup=None):
     return result
 
 
-def reconcile(stage):
-    assessment = json.loads(bound(OLD / f"assessment-{ASSESSMENT}.json", ASSESSMENT))
-    raw = bound(OLD / assessment["index"], assessment["index_sha256"])
+def reconcile(stage, cfg):
+    require(stage in ("before", "after"))
+    (entry,) = read(D / "data/history.json")[cfg["history"][-1]]
+    old = (D / "checks" / entry["index"]).parent
+    out = D / "checks" / cfg["name"]
+    digest = entry["assessment"]
+    assessment = json.loads(bound(old / f"assessment-{digest}.json", digest))
+    require(
+        old / assessment["index"] == D / "checks" / entry["index"]
+        and assessment["index_sha256"] == entry["sha256"]
+    )
+    raw = bound(old / assessment["index"], assessment["index_sha256"])
     rows = list(map(json.loads, raw.splitlines()))
-    plan = read(D / "data/round5.json")
+    plan = read(D / "data" / (entry["summary"] + ".json"))
     require(plan["manifest_sha256"] == assessment["manifest_sha256"])
-    path = DATA / "round5/manifest.json"
+    path = DATA / entry["manifest"]
     frozen = json.loads(bound(path, plan["manifest_sha256"]))["rows"]
     with ThreadPoolExecutor(8) as workers:
-        results = list(workers.map(check_one, zip(frozen, rows, strict=True)))
+        results = list(
+            workers.map(
+                lambda pair: check_one(pair, old), zip(frozen, rows, strict=True)
+            )
+        )
     require(
         len(results) == len({r["sample_sha256"] for r in results}) == plan["selected"]
     )
     historical = [r["sample_sha256"] for r in results if r["historical"]]
     states = Counter(r["state"] for r in results)
     summary = dict(
-        assessment=ASSESSMENT,
+        assessment=digest,
         index=assessment["index_sha256"],
         manifest=plan["manifest_sha256"],
         states=states,
@@ -173,44 +186,82 @@ def reconcile(stage):
             if r["item"] == "swe_rebench" and r["state"] != "undispatched"
         ),
     )
-    if stage == "renamed":
-        names = sorted(set(r["batch"] for r in results if "batch" in r))
-        rename = {name: f"batch-{i}" for i, name in enumerate(names)}
-        source = {alias: name for name, alias in rename.items()}
-        aliases = [
-            dict(row, batch=rename[row["batch"]]) if "batch" in row else row
-            for row in rows
-        ]
-        with ThreadPoolExecutor(8) as workers:
-            alternate = list(
-                workers.map(
-                    lambda x: check_one(x, source), zip(frozen, aliases, strict=True)
-                )
-            )
-        require(alternate == results)
-        fresh = {
-            r["sample_sha256"]: selection(
-                dict(row, incomplete=r["incomplete"], score=r["score"])
-            )
-            for r, row in zip(alternate, aliases, strict=True)
-            if r["sample_sha256"] in current
-        }
-        require(fresh == current)
-    freeze(OUT / "historical.json", results)
-    freeze(OUT / "reselection.json", current)
-    freeze(OUT / "comparison.json", summary)
+    freeze(out / "historical.json", results)
+    freeze(out / "reselection.json", current)
+    freeze(out / "comparison.json", summary)
     freeze(
-        OUT / f"{stage}.json",
+        out / f"{stage}.json",
         dict(checked=len(results), comparison=sha(encoded(summary))),
     )
     print({k: v for k, v in summary.items() if k != "changes"}, "delta", len(delta))
+
+
+def renamed(cfg, cache, docs):
+    """Run the production pilot lookup, assessment and report on unrelated names."""
+    import tempfile
+    from unittest.mock import patch
+    import experiment, report
+    from core import archive
+
+    out = D / "checks" / cfg["name"] / "offline"
+    compared = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        private = base / "private"
+        (private / "experiments").mkdir(parents=True)
+        (base / "checks").symlink_to(D / "checks")
+        (base / "data").symlink_to(D / "data")
+        for model in ("deepseek", "gemini"):
+            summary, _ = experiment.manifest(cfg, model)
+            aliases = set()
+            for root in experiment.batch_roots(summary):
+                name = "sample-" + sha(root.name.encode())[:16]
+                aliases.add(name)
+                renamed_root = base / name
+                renamed_root.mkdir()
+                for child in root.iterdir():
+                    (renamed_root / child.name).symlink_to(child)
+                (private / "experiments" / name).symlink_to(
+                    archive.PRIVATE / "experiments" / root.name
+                )
+                (base / "cache").mkdir(exist_ok=True)
+                (base / "cache" / name).symlink_to(cache / root.name)
+            with (
+                patch.object(experiment, "D", base),
+                patch.object(report, "D", base),
+                patch.object(archive, "PRIVATE", private),
+            ):
+                pilot = experiment.pilot_receipt(summary, cfg[model])
+                require(pilot.parents[1].name in aliases)
+                records, times, runs = report.batches(
+                    cfg, model, True, summary, base / "cache"
+                )
+                require(set(times) == aliases)
+            raw = (out / docs[model]["index"]).read_bytes()
+            require(docs[model]["index"] == model + "-" + sha(raw) + ".jsonl")
+            for expected in map(json.loads, raw.splitlines()):
+                actual = records.pop(expected["sample_sha256"])
+                require(actual.pop("batch") in aliases)
+                require(all(expected[k] == v for k, v in actual.items()))
+            require(not records)
+            compared[model] = dict(
+                batches=len(times),
+                runs=len(runs),
+                checked=len(raw.splitlines()),
+                index=sha(raw),
+            )
+    freeze(out / "renamed.json", compared)
+    print("renamed", compared)
 
 
 if __name__ == "__main__":
     import traceback
 
     try:
-        reconcile(sys.argv[1])
+        reconcile(
+            sys.argv[1],
+            read(Path(sys.argv[2]) if len(sys.argv) > 2 else D / "round6.json"),
+        )
     except Exception as e:
         print(
             type(e).__name__,

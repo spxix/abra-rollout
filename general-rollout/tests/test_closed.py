@@ -11,6 +11,83 @@ from core.files import sha
 
 
 class ClosedBook(unittest.TestCase):
+    def test_shared_inputs(self):
+        from core import prepare
+        from core.files import write
+
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            patch.object(prepare, "PRIVATE", Path(folder)),
+        ):
+            home = Path(folder)
+            meta = dict(files={"instruction.md": sha(b"q")}, reference=sha(b"r"))
+
+            def create(batch):
+                dest = home / batch
+                write(dest / "inputs/instruction.md", b"q")
+                write(dest / "reference.json", b"r")
+                write(dest / "sample_1/result.json", b"state")
+                return dest
+
+            a, b, c = map(create, ("a", "b", "c"))
+            for p in (a, b, b):
+                prepare.share_material(p, "dataset", "case", meta)
+            self.assertTrue(
+                (a / "inputs/instruction.md").samefile(b / "inputs/instruction.md")
+            )
+            self.assertTrue((a / "reference.json").samefile(b / "reference.json"))
+            self.assertFalse(
+                (a / "sample_1/result.json").samefile(b / "sample_1/result.json")
+            )
+            write(c / "reference.json", b"changed", replace=True)
+            with self.assertRaises(ValueError):
+                prepare.share_material(c, "dataset", "case", meta)
+            self.assertFalse(
+                (a / "inputs/instruction.md").samefile(c / "inputs/instruction.md")
+            )
+            prepare.share_material(
+                c, "dataset", "case", dict(meta, reference=sha(b"changed"))
+            )
+            self.assertFalse(
+                (a / "inputs/instruction.md").samefile(c / "inputs/instruction.md")
+            )
+
+    def test_public_corpus(self):
+        from core import pool
+        from benchmarks import browsecomp, automation
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(pool, "DATA", Path(tmp)),
+        ):
+            data = Path(tmp) / "processed/alternate.jsonl"
+            data.parent.mkdir()
+            data.write_text(
+                json.dumps(dict(query_id="fixture", query="q", answer="a")) + "\n"
+            )
+            lock = dict(corpus=dict(path=data.name, sha256=sha(data.read_bytes())))
+            with patch.object(
+                browsecomp,
+                "official",
+                return_value={"QUERY_TEMPLATE_NO_GET_DOCUMENT": "{Question}"},
+            ):
+                self.assertEqual(
+                    [k for k, _ in browsecomp.prepare(None, lock, {"fixture"})],
+                    ["fixture"],
+                )
+                self.assertFalse(list(browsecomp.prepare(None, lock, set())))
+                lock["corpus"]["sha256"] = "changed"
+                with self.assertRaises(ValueError):
+                    list(browsecomp.prepare(None, lock))
+        with (
+            patch.object(automation, "load"),
+            patch.object(automation, "automation_rows", return_value=[]) as source,
+        ):
+            list(automation.prepare(None, {"tasks": {}}))
+            source.assert_called_once_with(None)
+            with self.assertRaises(ValueError):
+                list(automation.prepare(None, {"tasks": {}}, {"unknown"}))
+
     def test_final_text_only(self):
         value = "  <think>XML</think>\n<analysis>content</analysis>  "
         self.assertEqual(_closed.clean_answer(value), value)

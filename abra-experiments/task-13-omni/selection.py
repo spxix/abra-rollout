@@ -1,6 +1,15 @@
 """One decision per archived training sample. All consumers use this record."""
 
 
+def complete(row):
+    return (
+        row.get("termination") in ("stop", "end_turn")
+        and row.get("ready_matches") is True
+        and "incomplete" in row
+        and not row["incomplete"]
+    )
+
+
 def selection(row):
     k3 = row.get("k3", {})
     selected = [a for a in row["attempts"] if a["run"] == row.get("archive_run")]
@@ -8,7 +17,7 @@ def selection(row):
     trace = a.get("trace", {})
     tokens = k3.get("full_tokens")
     stages = dict(
-        complete="incomplete" in row and not row["incomplete"],
+        complete=complete(row),
         full_score=row.get("score") == 1,
         original=bool(
             a.get("archive_verified")

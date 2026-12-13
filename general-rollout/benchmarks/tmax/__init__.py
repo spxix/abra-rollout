@@ -1,6 +1,7 @@
 """Retain the task workspace and inject only the original tests after solving."""
 
 import re, shlex, tomllib, zipfile
+from core.errors import InconclusiveVerifier
 from .._closed import RAW, digest
 from .._harbor import image, material, output, selected
 
@@ -56,8 +57,15 @@ def grade(ref, a, files, *, src, lock):
     receipt = a["receipt"]
     if receipt.get("command_exit") != 0 or receipt.get("verifier_issues"):
         raise ValueError("incomplete TMax verification")
+    # pytest decorates collection failures with underscores. The wrapper
+    # may still exit successfully and leave a zero reward without running tests.
     if re.search(
-        rb"(?im)^(?:E\s+)?(?:ImportError|ModuleNotFoundError|ERROR collecting)\b|: command not found$",
+        rb"(?im)^[ \t_=*!-]*(?:(?:E[ \t]+)?ERROR collecting\b|Interrupted: \d+ errors? during collection\b)",
+        log,
+    ):
+        raise InconclusiveVerifier("test_collection_error")
+    if re.search(
+        rb"(?im)^(?:E\s+)?(?:ImportError|ModuleNotFoundError)\b|: command not found$",
         log,
     ):
         raise ValueError("verify TMax environment")

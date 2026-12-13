@@ -19,6 +19,8 @@ class Contracts(unittest.TestCase):
             attempts=[a],
             score=1,
             incomplete=None,
+            ready_matches=True,
+            termination="stop",
             replay_verified=True,
             k3_consistent=True,
             k3=dict(full_tokens=400000, missing_thinking_turns=0, redacted=0),
@@ -26,6 +28,8 @@ class Contracts(unittest.TestCase):
         self.assertTrue(selection(row)["selected"])
         for key, value in (
             ("incomplete", "timeout"),
+            ("termination", "error"),
+            ("ready_matches", False),
             ("score", None),
             ("score", 0),
             ("replay_verified", False),
@@ -37,6 +41,71 @@ class Contracts(unittest.TestCase):
                 selection(
                     dict(row, attempts=[dict(a, trace=dict(a["trace"], **{key: 1}))])
                 )["selected"]
+            )
+
+    def test_request_accounting(self):
+        from collections import Counter
+        from k3 import observe
+        from report import counts
+
+        request = dict(customType="abra.request")
+        response = dict(
+            customType="abra.response", data=dict(prompt_tokens=2, completion_tokens=3)
+        )
+        tool = dict(
+            message=dict(role="toolResult", toolName="stateful_python_code_exec")
+        )
+        step = dict(message=dict(role="assistant", stopReason="toolUse"))
+        end = dict(message=dict(role="assistant", stopReason="error"))
+
+        def run(events):
+            stats = Counter()
+            list(observe(events, stats))
+            return stats
+
+        for events in (
+            [request, response, step, tool, response, end],
+            [request, response, step, tool, end],
+        ):
+            stats = run(events)
+            self.assertEqual(
+                (stats["responses"], stats["turns"], stats["python_calls"]), (1, 2, 1)
+            )
+            self.assertEqual(stats["duplicate_responses"], len(events) - 5)
+        self.assertEqual(
+            run([request, response, step, request, response, step])["responses"], 2
+        )
+        for bad in (
+            [response],
+            [request],
+            [request, response, response, step],
+            [request, response, dict(response, data={}), end],
+        ):
+            with self.assertRaises(ValueError):
+                run(bad)
+        for detail, field in [
+            ("upstream timed out", "upstream_timeouts"),
+            ("internal error", "stream_errors"),
+        ]:
+            last = dict(
+                message=dict(
+                    end["message"], model="google/gemini-4-carbon", errorMessage=detail
+                )
+            )
+            stats = run(
+                [request, response, step, tool, request, dict(response, data={}), last]
+            )
+            result = counts(
+                [dict(trace=stats, complete=False, score=0, assigned=True, runs=[])]
+            )
+            self.assertEqual(
+                (
+                    result["calls_without_token_report"],
+                    result["complete_token_coverage"],
+                    result[field],
+                    result["completed"],
+                ),
+                (1, 0, 1, 0),
             )
 
     def test_routes(self):
