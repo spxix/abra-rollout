@@ -22,7 +22,7 @@
 
 **在 `eval-pre` v2 提交自定义视觉模型时，按模型 ID 绑定输入模态。** 模型文件的 `models[].input` 会触发 `config_invalid`，专享模型配置也会覆盖模板补丁中的同一字段。在已验收的 Task-5 通用 Harness 上，用 `ABRA_GENERAL_IMAGE_MODEL` 声明实际模型 ID，绑定时校验 ID 与宿主声明相容。验收需同时核对 OCI revision、图像原始字节的轨迹哈希及视觉回答。[平台字段核查](abra-experiments/task-5-frontier-bench/g0/profile-input/profile-check.json) · [最终镜像双探针](abra-experiments/task-5-frontier-bench/g0/ci-retry/verified.json)
 
-**验收推理参数时，逐层比较有效配置。** Pi 的逻辑档位、实际请求格式和供应商生效档位应分别记录。平台可能调整 JSON 键顺序并把 1.0 写为 1。核对对象内容后再比较请求摘要，保持布尔类型独立。沙盒配置可能随实例释放而消失，需在安装时回读并只保留非凭据字段摘要。[统一配置验证](abra-tasks/task-7-kimi-k31-pro/plan.md#infron-全量重评)
+**验收推理参数时，逐层比较有效配置。** Pi 的逻辑档位、实际请求格式和供应商生效档位应分别记录。平台可能调整 JSON 键顺序并把 1.0 写为 1。核对对象内容后再比较请求摘要，保持布尔类型独立。沙盒配置可能随实例释放而消失，需在安装时回读并只保留非凭据字段摘要。[统一配置验证](abra-tasks/task-7-kimi-k31-pro/plan.md#infron-统一参数验证)
 
 ## CLI 提交、版本锁定与归档
 
@@ -40,7 +40,7 @@
 
 **明确额度耗尽时暂停共享该额度的新增提交。** Task-7 先观察到 401，随后最小请求返回 403，错误类型和代码分别为 `quota_exceeded` 和 `insufficient_quota`。根据服务错误语义持久记录阻塞，继续收集并允许独立额度运行。普通 403 和短期限流需单独判断。补足额度或换凭据后先实测恢复，再解除暂停。[额度证据](abra-experiments/task-7-kimi-k31-pro/operations/decisions/provider-quota.json)
 
-**整段轨迹的网关报错可能早于有效回答。** 逐条核验前置错误均无输出、同一会话仅有一份完整最终答案、终止状态和回执一致后，可保留错误诊断并重放原答案。证据冲突时挂起该题。Task-7 两题由此恢复判分。[核验结果](abra-tasks/task-7-kimi-k31-pro/plan.md#运行身份与接续)
+**整段轨迹的网关报错可能早于有效回答。** 逐条核验前置错误均无输出、同一会话仅有一份完整最终答案、终止状态和回执一致后，可保留错误诊断并重放原答案。证据冲突时挂起该题。Task-7 两题由此恢复判分。[核验结果](abra-tasks/task-7-kimi-k31-pro/plan.md#suwen-历史运行身份)
 
 **步数上限可能在末轮多工具调用中途终止会话。** Pi 可在最后一条中止返回后追加空错误消息。核对外层终止回执、工具阻断逻辑与原始会话，只把已证实未执行的末尾调用单列，保留真实返回和终态文件。较早轮次缺返回仍须审计。见 [Task-12 原件重放](abra-experiments/task-12-scalable-rollout/task12-formal/recovery/)和[边界测试](general-rollout/tests/test_scale.py)。
 
