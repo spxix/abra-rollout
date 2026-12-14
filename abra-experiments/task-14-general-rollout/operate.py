@@ -32,6 +32,10 @@ def finished(s):
     )
 
 
+def family(n):
+    return "t14-" + n.rsplit("-", 1)[-1] if n.startswith("t15-") else n
+
+
 def targets(demand, cap):
     # Singletons occupy one slot until accepted by the platform. Give each
     # other ready shard a share, passing any surplus to those with work.
@@ -40,7 +44,10 @@ def targets(demand, cap):
         eligible = [n for n in demand if result[n] < demand[n]]
         if not eligible:
             break
-        n = min(eligible, key=lambda n: (n in WEIGHT, result[n] / WEIGHT.get(n, 1)))
+        n = min(
+            eligible,
+            key=lambda n: (family(n) in WEIGHT, result[n] / WEIGHT.get(family(n), 1)),
+        )
         result[n] += 1
     return result
 
@@ -62,7 +69,7 @@ def rebalance(root, running, cap):
                 )
                 demand[name] = s["reserved"].get("answer", 0) + ready
             else:
-                demand[name] = cap if name in WEIGHT else 1
+                demand[name] = cap if family(name) in WEIGHT else 1
         wish = targets(demand, cap)
         for n, a in wish.items():
             t = state[n]["target"]
@@ -79,8 +86,8 @@ def rebalance(root, running, cap):
             t = rec["target"]
             old = allocation.charge(rec)
             a = min(a, old["slots"] + free)
-            v = min(16, cap) if n == "t14-text" else 0
-            j = {"t14-text": 4, "t14-tools": 10}.get(n, int(n.startswith("t14-tool-")))
+            v = min(16, cap) if family(n) == "t14-text" else 0
+            j = {"t14-text": 4, "t14-tools": 10}.get(family(n), int("-tool-" in n))
             t.update(
                 slots=a,
                 judge_workers=j,
@@ -98,6 +105,19 @@ def main(root):
     require(runtime["source_commit"] == campaign.source_version())
     require(not runtime["monitor_inventory"])
     bindings = campaign.private(root) / "images/bindings"
+    mirrors = {n: MIRRORS[family(n)] for n in shards if family(n) in MIRRORS}
+    expected = {
+        n: {
+            job["case_sha256"]
+            for job in campaign.job_list(root)
+            if job["group"] == dataset
+        }
+        for n, dataset in mirrors.items()
+    }
+    for n, dataset in mirrors.items():
+        require(
+            expected[n] and len(expected[n]) == len(shards[n]["units"][dataset]["ids"])
+        )
     jobs, ready, closed, failed = {}, set(), set(), set()
 
     def start(n, stage):
@@ -168,15 +188,11 @@ def main(root):
                 continue
             if (batch / "pause-controller").exists():
                 continue
-            if n in WEIGHT:
+            if shard["pilot"]:
                 parent = n
-                before = shard["pilot"] if n not in MIRRORS else []
+                before = shard["pilot"] if n not in mirrors else []
             else:
-                parent = next(
-                    k
-                    for k in ("t14-text", "t14-tools", "t14-vision")
-                    if n in shards[k]["pilot"]
-                )
+                parent = next(k for k in approved if n in shards[k]["pilot"])
                 sequence = shards[parent]["pilot"]
                 before = sequence[: sequence.index(n)]
             if not approved[parent]:
@@ -185,8 +201,12 @@ def main(root):
                 if sum(stage == "prepare" for stage, _ in jobs.values()) >= 3:
                     continue
                 if (
-                    n in MIRRORS
-                    and len(list((bindings / MIRRORS[n]).glob("*/bound.json"))) != 135
+                    n in mirrors
+                    and {
+                        f.parent.name
+                        for f in (bindings / mirrors[n]).glob("*/bound.json")
+                    }
+                    != expected[n]
                 ):
                     continue
                 start(n, "prepare")

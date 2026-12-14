@@ -216,7 +216,7 @@ def sample_check(b, s, r, meta, owner, receipts, m):
     }, issue
 
 
-def check_batch(b, index):
+def check_batch(b, index, checks=CHECKS):
     rows = ledger.manifest(b, campaign.BASE, archived=True)
     receipts = controller.receipts(b)
     owner = controller.owners(b, receipts, rows)
@@ -236,7 +236,7 @@ def check_batch(b, index):
         )
     )
     sources = {s: read(b / s.path / "answer.json")["artifacts"]["source"] for s in rows}
-    measured = dict(training.measure(sources, CHECKS / "counts"))
+    measured = dict(training.measure(sources, checks / "counts"))
 
     def review(s):
         try:
@@ -315,7 +315,7 @@ def check_batch(b, index):
             and g["totals"].get("score", 0) == sum(v or 0 for v in values)
         )
     freeze(
-        CHECKS / (b.name + ".json"),
+        checks / (b.name + ".json"),
         {"audit": audit, "decisions": sha(published), "export": sha(raw)},
     )
     print(

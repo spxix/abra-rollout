@@ -153,3 +153,20 @@ env.json
 !/abra-experiments/task-14-general-rollout/checks/verification.json
 !/abra-experiments/task-14-general-rollout/t14-b01/resources.json
 !/abra-experiments/task-14-general-rollout/t14-b01/training.json
+
+# Task-15 publishes only aggregate checks, configuration and delivery receipts.
+!/abra-experiments/task-15-general-rollout/checks/
+!/abra-experiments/task-15-general-rollout/checks/regression-*.json
+!/abra-experiments/task-15-general-rollout/t15-b0[1-4]/
+!/abra-experiments/task-15-general-rollout/t15-b0[1-4]/checks/
+!/abra-experiments/task-15-general-rollout/t15-b0[1-4]/checks/config.json
+!/abra-experiments/task-15-general-rollout/t15-b0[1-4]/checks/draw.json
+!/abra-experiments/task-15-general-rollout/t15-b0[1-4]/checks/forecast.json
+!/abra-experiments/task-15-general-rollout/t15-b0[1-4]/checks/metrics.json
+!/abra-experiments/task-15-general-rollout/t15-b0[1-4]/checks/quality.json
+!/abra-experiments/task-15-general-rollout/t15-b0[1-4]/checks/dispatch.json
+!/abra-experiments/task-15-general-rollout/t15-b0[1-4]/checks/accepted.json
+!/abra-experiments/task-15-general-rollout/t15-b0[1-4]/checks/readback.json
+!/abra-experiments/task-15-general-rollout/t15-b0[1-4]/checks/delivery.*
+!/abra-experiments/task-15-general-rollout/t15-b0[1-4]/resources.json
+!/abra-experiments/task-15-general-rollout/t15-b0[1-4]/training.json

@@ -180,6 +180,12 @@ def evaluate(root, s, meta, *, verify, replay_judge=None, scoring=None):
         a = dict(a, answer=mod.clean_answer(a["answer"]))
         if not a["answer"].strip():
             reason = "empty"
+    if (
+        s.dataset == "arena"
+        and scoring.get("arena_refusal_zero")
+        and reason in (None, "empty")
+    ):
+        return mod.training_score(a["answer"])
     if reason:
         result = dict.fromkeys(getattr(mod, "metrics", {"score": ()}), 0) | dict(
             label=reason

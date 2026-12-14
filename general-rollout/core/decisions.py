@@ -230,7 +230,21 @@ def resolve(root, s, meta, measurement, unit, c, schedule):
         and not grade.incomplete_reason(a)
     )
     transport = [data for kind, data in a["wire"] if kind == "abra.transport"]
+    returned = {}
+    if schedule.get("require_thinking"):
+        returned["reasoning_responses"] = sum(
+            any(
+                key in ("reasoning", "reasoning_text", "reasoning_content")
+                and isinstance(h, str)
+                and len(h) == 64
+                and h != sha(b"")
+                for key, h in (data.get("reasoning") or {}).items()
+            )
+            for kind, data in a["wire"]
+            if kind == "abra.response"
+        )
     return dict(
+        **returned,
         **({"transport": transport} if transport else {}),
         sample_sha256=sha(encoded(vars(s))),
         case_sha256=sha(s.case.encode()),

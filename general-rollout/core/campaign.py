@@ -89,6 +89,9 @@ def plan(cfg, index):
             shards[name] = dict(
                 teacher=teacher, pilot=spec.get("pilot"), units=selected
             )
+            if spec.get("require_thinking"):
+                require(not names)
+                shards[name]["require_thinking"] = True
             if spec.get("require_tool"):
                 require(not names)
                 shards[name]["require_tool"] = True
@@ -320,6 +323,7 @@ def schedule_for(root, shard):
     for spec in shard["units"].values():
         ids[spec["dataset"]].extend(spec["ids"])
     return dict(
+        **({"require_thinking": True} if shard.get("require_thinking") else {}),
         order=list(ids),
         ids=dict(ids),
         units=shard["units"],
@@ -363,6 +367,13 @@ def ready_for_approval(shard, row):
         and row["k3"].get("full_tokens", 0) > 0
         and t["unpaired"] == 0
         and not t.get("thinking_mismatch")
+        and (
+            not shard.get("require_thinking")
+            or (
+                row.get("reasoning_responses", 0) > 0
+                and decisions.select(row)["thinking"]
+            )
+        )
         and (
             not shard.get("require_tool") or (t.get("calls", 0) > 0 and t["turns"] >= 2)
         )

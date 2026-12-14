@@ -105,7 +105,9 @@ def quota(cap, n, tie, target=None, equal=False):
     return q
 
 
-def choose(item, groups, excluded):
+def choose(
+    item, groups, excluded, *, quantities=SIZES, targets=TARGETS, prior_prompts=None
+):
     sizes = {}
     chosen = []
     summary = {}
@@ -118,12 +120,21 @@ def choose(item, groups, excluded):
             layer = g + ("/" + r["sub"] if r["sub"] else "")
             r["layer"] = layer
             r["rank"] = rank(item, layer, r["id"])
+        if item == "deepmath" and prior_prompts is not None:
+            for r in sorted(rows, key=lambda row: row["rank"]):
+                if r["fingerprint"] in excluded:
+                    continue
+                h = r["prompt_sha256"]
+                if h in prior_prompts:
+                    excluded.add(r["fingerprint"])
+                else:
+                    prior_prompts.add(h)
         sizes[g] = sum(r["fingerprint"] not in excluded for r in rows)
     main = quota(
         sizes,
-        SIZES[item],
+        quantities[item],
         lambda k: rank(item, k),
-        TARGETS.get(item),
+        targets.get(item),
         item in ("swe_rebench", "tmax"),
     )
     for g, rows in groups.items():
@@ -167,7 +178,7 @@ def choose(item, groups, excluded):
     )
 
 
-def build(prior=()):
+def build(prior=(), *, quantities=SIZES, targets=TARGETS, history=None):
     cat = read(assets.CATALOG)
     proof = HERE / "pool/active.json"
     need(sha(proof.read_bytes()) == cat["audit_sha256"])
@@ -187,6 +198,12 @@ def build(prior=()):
         )
         need(not excluded.intersection(keys))
         excluded.update(keys)
+    prompts = None
+    if history is not None:
+        need(not prior)
+        excluded.update(history["identities"])
+        prompts = set(history["prompts"])
+    prior_count = len(excluded)
     sources = dict(active=cat["audit_sha256"], blacklist=cat["blacklist_sha256"])
     by_unit = {}
     reports = {}
@@ -232,24 +249,32 @@ def build(prior=()):
         )
         for item, g in groups.items():
             need(item not in by_unit)
-            by_unit[item], reports[item] = choose(item, g, excluded)
-    rows = [r for item in SIZES for r in by_unit[item]]
+            by_unit[item], reports[item] = choose(
+                item,
+                g,
+                excluded,
+                quantities=quantities,
+                targets=targets,
+                prior_prompts=prompts,
+            )
+    rows = [r for item in quantities for r in by_unit[item]]
     keys = [r["fingerprint"] for r in rows]
     need(
         len(rows) == len(set(keys)) == 1000
         and not excluded.intersection(keys)
-        and Counter(r["item"] for r in rows) == SIZES
+        and Counter(r["item"] for r in rows) == quantities
         and sorted(keys)
         == assets.exclusion_index((r["dataset"], r["id"]) for r in rows)
     )
     images = {r["image_sha256"] for r in rows if r["item"] in VISION}
     need(
-        len(images) == 60
-        and len({r["prompt_sha256"] for r in by_unit["deepmath"]}) == 165
+        (history is not None or len(images) == sum(quantities[k] for k in VISION))
+        and len({r["prompt_sha256"] for r in by_unit["deepmath"]})
+        == quantities["deepmath"]
     )
     return dict(sources=sources, rows=rows), dict(
         seed=SEED,
-        excluded=len(excluded),
+        excluded=prior_count,
         order=sha(encoded(keys)),
         images=len(images),
         items=reports,

@@ -1,0 +1,101 @@
+{
+  "task14": 12,
+  "framework": 107,
+  "task15": 6,
+  "cloud": 5,
+  "standalone": {
+    "submissions": 6,
+    "restart": true,
+    "teachers": 2,
+    "negative": 26,
+    "readback": 4,
+    "long": 120130,
+    "deleted": 0
+  },
+  "sha256": {
+    "abra-experiments/task-14-general-rollout/operate.py": "d53eb39ee82ccf1883597d3a80dd919c48e7ed40602304b4f9806e892494815b",
+    "abra-experiments/task-14-general-rollout/quality.py": "76163bb5f26f6f0b1b0c0324c43f6c67f03afb592b0eba73a960074f065fe294",
+    "abra-experiments/task-14-general-rollout/sample.py": "732b66c2c2bb06cb82d721cc6e8a2916db7767f0a878ea24cdf6894cf28040ab",
+    "abra-experiments/task-15-general-rollout/checks.py": "be79113660b0ff3d8cfa4192d8ae3ed67416fc58bad683df3a5d59bb9d1858d3",
+    "abra-experiments/task-15-general-rollout/launch.py": "0dc5013ef9e516f739106467fbf58049526925e5c4db465f24ee351353b0af67",
+    "abra-experiments/task-15-general-rollout/series.py": "8e2f56531f362a9414f829efc1c4a33ff5af5afd1de3d51a7acb8325b76e79d9",
+    "abra-experiments/task-15-general-rollout/test_series.py": "ab68db0f86cba50e1c43e22c8702f959a5cdd4fc4da6585d2c5e80a702915271",
+    "general-rollout/benchmarks/arena/__init__.py": "3ab7fefa66ea322263194019ebd7a4420e1a64aa632dac6f26cb6a96aa2d3539",
+    "general-rollout/core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "general-rollout/core/allocation.py": "d105b8f1ab3dae5ae12e3fce6707597ef3e6024114152866fb528deb38f05516",
+    "general-rollout/core/archive.py": "22d985b2125d0d5974ba60903535177cf3c73c834ad7971ff021a347d51952f1",
+    "general-rollout/core/assets.py": "00cc3d3b87620f71f48895ae6540bd14cebfc408d8b437923719ab0630aa5888",
+    "general-rollout/core/build.py": "93a0217672284568311ba34d33b3a19b7359b857772d4ebeb07d06509cb49a72",
+    "general-rollout/core/campaign.py": "4149426d16fcd294633b602782f5f492961d436cafd45f19d755626bb44dc1c6",
+    "general-rollout/core/controller.py": "6c0243f87f29faa389a551bbdf787127f78c14dc6f2796ee0cde1a4399c31729",
+    "general-rollout/core/decisions.py": "b421ffd3f349881ff89f69bb0a46b1176e30a1a6de17fa10e5c7c53db56fc9e2",
+    "general-rollout/core/diagnostics.py": "f69c281cddc5a6b21afaa6c0fdfb03963a7f1449400b87b07e1030ecc1ac2de3",
+    "general-rollout/core/dispatch.py": "dd7d546a5013b270522079cccbe6acefd7daf995a4f78b8ade0556c190ae32d8",
+    "general-rollout/core/errors.py": "76c85acb337183443e7321d415d63f784d8db17cd260d62f38f10809d4be0536",
+    "general-rollout/core/files.py": "2c95cd6c9a18569c02642798970cb7ba993537633d71366207a03a39e6dfce52",
+    "general-rollout/core/grade.py": "67e66dce90f3e8442bff9a1c5c4b82a67f552f10ef87d58380fdb80d432210bf",
+    "general-rollout/core/groups.py": "3162a4b6d00611d3d93bf880ebf59ce8871de76f4b8dcd83eabbf2e133cda913",
+    "general-rollout/core/inventory.py": "2c27fabe23fcf435e076a4818e9ad71f0bf25a3307df35a403eea5d060dc74f2",
+    "general-rollout/core/ledger.py": "6bd85a52ba01c0d94d6169b5b28acf2feea0f81b92bc640f8369bfe2b147e916",
+    "general-rollout/core/pool.py": "19679fd4f1edeef71ab425e5acdd8a055049b8ff79b1379351598d114ba49930",
+    "general-rollout/core/prepare.py": "6aea516f7c3d28c53684c3c2331bf9677744cd5a26f65b9014c52f8052ebd072",
+    "general-rollout/core/progress.py": "7bef2c534c02c79db27db9a33d7cfcc35b88ad2c6007b25c05a625613a63303e",
+    "general-rollout/core/quota.py": "32971a6bd798e8af4612fd5a1444c538a1044b2bdf88fb9e5229f3f84c2265d8",
+    "general-rollout/core/reconcile.py": "f1d6669ab0b6830cf1e0bb6a2bbbee79cd77fc766d567ef62d5462b954946da2",
+    "general-rollout/core/replay.py": "14b2c628b9af5828d5ebe92123a6678bb7e30bd087b5ca74c5aa44caaa877686",
+    "general-rollout/core/timing.py": "9b0dd7ba105ddedac68e26ba23237a3d5ac2a6fd523f85dd1b84ed11e7bdf9c8",
+    "general-rollout/core/trajectories.py": "5b1978376bc51cf59539135381a85bc91cfe52a2dfa784182624cbac403a90b0",
+    "general-rollout/core/units.py": "bb77eb9d25019d9825bed182cd0009ed41a9a934edd61e8a4509b6d846fac90a",
+    "general-rollout/core/workers.py": "bfa98536e92aa930fe6d530a95b90f09b34a9f305712e0a42062ceb795d6ea9e",
+    "general-rollout/training/post_rollout.py": "862a42ac8a247556dc1f5e9426290418d1e78bea38ae19810ca3c1e1c87a4f8b"
+  },
+  "historical": {
+    "batches": [
+      {
+        "campaign": "t14-b01",
+        "projection": "pi-k3-xtml-1",
+        "tokenizer": "8fcbd2d2a5ddd3e91f7798325f0ef99dd73f96ee79fe00c4dc05302a93e3b09b",
+        "reader": "97cb04533d44bef30af090cce8b87f75968d0161b2e905e97f35ac83ea0b0de1",
+        "run_source": "d2924dac5a14e9184e077b4a765e352b4ba20f8c",
+        "harness": "257a67623ee1cbf0bb98f15806075146bbacda28",
+        "index_sha256": "fc5077dc9dd8bf5e9adfeefdf3ca8a76ddd5a244d9e458f75a44b591f648a054",
+        "planned": 1000,
+        "order": "e52e5317e1b1164b99ba29df4c4c1b93a2d977a22cb64d117178d58f4e1bdf10",
+        "rows": 770,
+        "sha256": "814d3bd6a745300507843ee9c3249b5caa80c9ae0d5d3d55ece5a53360420bb9",
+        "full_tokens": 21685475,
+        "supervision_tokens": 7994986,
+        "images": 43,
+        "path": ".data/processed/general-rollout/experiments/t14-b01/exports/training-814d3bd6a745300507843ee9c3249b5caa80c9ae0d5d3d55ece5a53360420bb9.jsonl",
+        "selected_order": "e8256104a3a7720d2e965258357b93c6fb869c4f65ba9cb3d5fc99a1cc2410fe",
+        "readback_sha256": "99c02c90c45dcdbc96575f220b8536f08c20bc10fae4bd850c12472aad74429b"
+      }
+    ],
+    "totals": {
+      "rows": 770,
+      "full_tokens": 21685475,
+      "supervision_tokens": 7994986,
+      "images": 43
+    },
+    "screen": {
+      "version": "whole-v1",
+      "protocol_sha256": "b99707de965417542701bf2dc91ba45168fad426e3fd3cdcaea9b2fa8ec8e71d",
+      "old_delivery": "9e9bc765aa3fd2e605665151b52911b2718f275fec24d94e6a00464fee2f0ca2",
+      "compared": 834,
+      "decisions_sha256": "3cb545628c12470a9838da6650024f1a9f320108016c4154b21b6d8a24363a3e",
+      "trial_sha256": "2c8a59c9103f7d29bf5a5663d81d2f8784b382f162e49b0ad9abfee6892e92f2",
+      "action_changes": 0,
+      "removed": {
+        "GAME": 55,
+        "CREDENTIAL": 4,
+        "BLIND": 5
+      },
+      "reused": 192,
+      "judge_usage": {
+        "prompt_tokens": 689219,
+        "completion_tokens": 4258
+      },
+      "new_judge_requests": 0
+    }
+  }
+}
