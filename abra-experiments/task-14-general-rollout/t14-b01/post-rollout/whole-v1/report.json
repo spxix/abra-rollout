@@ -1,0 +1,126 @@
+{
+  "planned": 1000,
+  "eligible": 834,
+  "kept": 770,
+  "dropped": 64,
+  "eligible_tokens": 9795676,
+  "supervision_tokens": 7994986,
+  "reasons": {
+    "GAME": 55,
+    "CREDENTIAL": 4,
+    "BLIND": 5
+  },
+  "by_item": {
+    "deepcoder": {
+      "planned": 90,
+      "eligible": 84,
+      "KEEP": 83,
+      "supervision_tokens": 548665,
+      "DROP": 1
+    },
+    "swe_rebench": {
+      "planned": 135,
+      "eligible": 110,
+      "KEEP": 103,
+      "supervision_tokens": 3917883,
+      "DROP": 7
+    },
+    "tmax": {
+      "planned": 135,
+      "eligible": 117,
+      "KEEP": 107,
+      "supervision_tokens": 1289973,
+      "DROP": 10
+    },
+    "deepmath": {
+      "planned": 165,
+      "eligible": 146,
+      "KEEP": 139,
+      "supervision_tokens": 583370,
+      "DROP": 7
+    },
+    "science_open": {
+      "planned": 45,
+      "eligible": 33,
+      "KEEP": 27,
+      "supervision_tokens": 82502,
+      "DROP": 6
+    },
+    "science_python": {
+      "planned": 50,
+      "eligible": 31,
+      "KEEP": 27,
+      "supervision_tokens": 101270,
+      "DROP": 4
+    },
+    "workplace": {
+      "planned": 80,
+      "eligible": 76,
+      "KEEP": 74,
+      "supervision_tokens": 148047,
+      "DROP": 2
+    },
+    "dr_tulu2_web": {
+      "planned": 72,
+      "eligible": 64,
+      "KEEP": 58,
+      "supervision_tokens": 671955,
+      "DROP": 6
+    },
+    "dr_tulu2_finance": {
+      "planned": 8,
+      "eligible": 8,
+      "KEEP": 8,
+      "supervision_tokens": 163819
+    },
+    "nemotron_if": {
+      "planned": 60,
+      "eligible": 40,
+      "KEEP": 35,
+      "supervision_tokens": 142973,
+      "DROP": 5
+    },
+    "ifevalg": {
+      "planned": 60,
+      "eligible": 43,
+      "DROP": 8,
+      "KEEP": 35,
+      "supervision_tokens": 135331
+    },
+    "arena": {
+      "planned": 40,
+      "eligible": 40,
+      "KEEP": 40,
+      "supervision_tokens": 191247
+    },
+    "docvqa": {
+      "planned": 15,
+      "eligible": 14,
+      "KEEP": 14,
+      "supervision_tokens": 6300
+    },
+    "infographicvqa": {
+      "planned": 15,
+      "eligible": 11,
+      "KEEP": 7,
+      "supervision_tokens": 3063,
+      "DROP": 4
+    },
+    "chartqa": {
+      "planned": 15,
+      "eligible": 6,
+      "KEEP": 6,
+      "supervision_tokens": 4850
+    },
+    "textvqa": {
+      "planned": 15,
+      "eligible": 11,
+      "KEEP": 7,
+      "supervision_tokens": 3738,
+      "DROP": 4
+    }
+  },
+  "requests": 192,
+  "decisions_sha256": "3cb545628c12470a9838da6650024f1a9f320108016c4154b21b6d8a24363a3e",
+  "protocol_sha256": "b99707de965417542701bf2dc91ba45168fad426e3fd3cdcaea9b2fa8ec8e71d"
+}

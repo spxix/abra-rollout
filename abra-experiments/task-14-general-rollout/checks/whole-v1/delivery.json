@@ -1,0 +1,49 @@
+{
+  "batches": [
+    {
+      "campaign": "t14-b01",
+      "projection": "pi-k3-xtml-1",
+      "tokenizer": "8fcbd2d2a5ddd3e91f7798325f0ef99dd73f96ee79fe00c4dc05302a93e3b09b",
+      "reader": "97cb04533d44bef30af090cce8b87f75968d0161b2e905e97f35ac83ea0b0de1",
+      "run_source": "d2924dac5a14e9184e077b4a765e352b4ba20f8c",
+      "harness": "257a67623ee1cbf0bb98f15806075146bbacda28",
+      "index_sha256": "fc5077dc9dd8bf5e9adfeefdf3ca8a76ddd5a244d9e458f75a44b591f648a054",
+      "planned": 1000,
+      "order": "e52e5317e1b1164b99ba29df4c4c1b93a2d977a22cb64d117178d58f4e1bdf10",
+      "rows": 770,
+      "sha256": "814d3bd6a745300507843ee9c3249b5caa80c9ae0d5d3d55ece5a53360420bb9",
+      "full_tokens": 21685475,
+      "supervision_tokens": 7994986,
+      "images": 43,
+      "path": ".data/processed/general-rollout/experiments/t14-b01/exports/training-814d3bd6a745300507843ee9c3249b5caa80c9ae0d5d3d55ece5a53360420bb9.jsonl",
+      "selected_order": "e8256104a3a7720d2e965258357b93c6fb869c4f65ba9cb3d5fc99a1cc2410fe",
+      "readback_sha256": "99c02c90c45dcdbc96575f220b8536f08c20bc10fae4bd850c12472aad74429b"
+    }
+  ],
+  "totals": {
+    "rows": 770,
+    "full_tokens": 21685475,
+    "supervision_tokens": 7994986,
+    "images": 43
+  },
+  "screen": {
+    "version": "whole-v1",
+    "protocol_sha256": "b99707de965417542701bf2dc91ba45168fad426e3fd3cdcaea9b2fa8ec8e71d",
+    "old_delivery": "9e9bc765aa3fd2e605665151b52911b2718f275fec24d94e6a00464fee2f0ca2",
+    "compared": 834,
+    "decisions_sha256": "3cb545628c12470a9838da6650024f1a9f320108016c4154b21b6d8a24363a3e",
+    "trial_sha256": "2c8a59c9103f7d29bf5a5663d81d2f8784b382f162e49b0ad9abfee6892e92f2",
+    "action_changes": 0,
+    "removed": {
+      "GAME": 55,
+      "CREDENTIAL": 4,
+      "BLIND": 5
+    },
+    "reused": 192,
+    "judge_usage": {
+      "prompt_tokens": 689219,
+      "completion_tokens": 4258
+    },
+    "new_judge_requests": 0
+  }
+}

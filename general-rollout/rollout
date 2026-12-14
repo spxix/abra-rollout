@@ -55,8 +55,20 @@ def main():
     parser.add_argument("--max-score", type=float, default=float("inf"))
     parser.add_argument("--min-variance", type=float)
     parser.add_argument("--clean", action="store_true")
+    parser.add_argument(
+        "--post-rollout",
+        action="store_true",
+        help="apply whole-trajectory screening to a legacy delivery",
+    )
+    parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="never contact a screening judge, require cached verdicts",
+    )
     parser.add_argument("--quarantine", action="store_true")
     args = parser.parse_args()
+    if (args.post_rollout or args.offline) and args.action != "deliver":
+        parser.error("--post-rollout and --offline apply to deliver only")
     if args.slot_limit is not None and args.slot_limit < 1:
         parser.error("positive slot limit required")
     root = args.experiment.resolve()
@@ -80,7 +92,9 @@ def main():
             ),
             "prepare": lambda: campaign.prepare_batch(root),
             "certify": lambda: campaign.certify(root),
-            "deliver": lambda: campaign.deliver(root),
+            "deliver": lambda: campaign.deliver(
+                root, rescreen=args.post_rollout, offline=args.offline
+            ),
             "settle": lambda: campaign.settle(root),
         }
         if args.action in operations:

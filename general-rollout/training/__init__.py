@@ -25,10 +25,15 @@ with tempfile.TemporaryDirectory() as folder:
         z.extractall(root)
     sys.path.insert(0,folder)
     import reader
-    tok=reader.tokenizer(root)
+    if data.get("screen"):
+        import post_scan
+    else:
+        tok=reader.tokenizer(root)
     for item in data["jobs"]:
         try:
-            if data["verify"]:
+            if data.get("screen"):
+                output=post_scan.inspect(reader,item)
+            elif data["verify"]:
                 row=reader.read_example(tok,item)
                 output=dict(tokens=len(row["input_ids"]),images=len(row["images"]),
                     labels=sum(b-a for a,b in row["supervision"]))
@@ -48,8 +53,8 @@ def version():
     )
 
 
-@lru_cache(1)
-def bundle():
+@lru_cache(2)
+def bundle(*, screen=False):
     model = Path(os.getenv("K3_MODEL_DIR", "/SPXvePFS/model/Kimi-K3.1-Pro"))
     wheels = Path(
         os.getenv("K3_WHEELS_DIR", HERE.parents[1] / ".local/omni/tokenizer-wheels")
@@ -64,7 +69,9 @@ def bundle():
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         z.write(HERE / "reader.py", "reader.py")
         z.writestr("joined.py", joined)
-        for name, expected in LOCK["assets"].items():
+        if screen:
+            z.write(HERE / "post_scan.py", "post_scan.py")
+        for name, expected in () if screen else LOCK["assets"].items():
             wheel = name.endswith(".whl")
             raw = ((wheels if wheel else model) / name).read_bytes()
             if sha(raw) != expected:
@@ -81,10 +88,12 @@ def bundle():
     return base64.b64encode(buf.getvalue()).decode()
 
 
-def run(items, verify=False):
+def run(items, verify=False, *, screen=False):
     reply = analysis_host.ssh(
         "umask 077; python3 -B -c " + shlex.quote(BOOT),
-        encoded(dict(bundle=bundle(), jobs=items, verify=verify)),
+        encoded(
+            dict(bundle=bundle(screen=screen), jobs=items, verify=verify, screen=screen)
+        ),
         timeout=1800,
     )
     results = [json.loads(line) for line in reply.splitlines()]

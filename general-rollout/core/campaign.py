@@ -120,6 +120,10 @@ def initialize(root, index_path, config):
         jobs_sha256=sha(encoded(jobs)),
         catalog=sha(assets.CATALOG.read_bytes()),
     )
+    if cfg["training"]:
+        from training import post_rollout
+
+        protocol["post_rollout"] = post_rollout.policy(cfg["judge"])
     freeze(root / "experiment.json", protocol)
     freeze(root / "experiment.sha256", sha(encoded(protocol)))
     allocation.init(root, shards, cfg["limits"])
@@ -511,10 +515,19 @@ def certify(batch):
     return exported
 
 
-def deliver(root):
-    from training import verify_index
+def deliver(root, *, rescreen=False, offline=False):
+    from training import post_rollout, verify_index
+    from backends import analysis_host
 
     p = experiment(root)
+    version = p.get("post_rollout")
+    folder = root / "post-rollout" / post_rollout.VERSION
+    if rescreen or version or (folder / "protocol.json").exists():
+        require(p["config"]["training"])
+        active = post_rollout.policy(p["config"]["judge"])
+        require(version is None or version == active)
+        version = active
+    require(not offline or version)
     data = (private(root) / "index.json").read_bytes()
     require(sha(data) == p["config"]["index_sha256"])
     found = {}
@@ -533,9 +546,28 @@ def deliver(root):
         for r in json.loads(data)["rows"]
     ]
     require(not found)
+    output = root
+    if version:
+        analysis_host.configure(read(root / "runtime.json"))
+        ordered, report = post_rollout.screen(folder, version, ordered, offline=offline)
+        # Never replace the manifest of a campaign frozen before screening existed.
+        if "post_rollout" not in p:
+            output = folder
     path = decisions.delivery(root, ordered)
     summary = verify_index(path, sha(path.read_bytes()))
-    freeze(root / "training.json", dict(file=path.name, **summary))
+    if version:
+        require(
+            summary["rows"] == report["kept"]
+            and summary["supervision_tokens"]
+            == sum(r["k3"]["supervision_tokens"] for _, _, r in ordered)
+        )
+        summary["post_rollout"] = dict(
+            version=version["version"],
+            eligible=report["eligible"],
+            dropped=report["dropped"],
+            report_sha256=sha(encoded(report)),
+        )
+    freeze(output / "training.json", dict(file=path.name, **summary))
     return summary
 
 

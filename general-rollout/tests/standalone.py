@@ -385,6 +385,11 @@ def run():
     assert allocation.totals(read(root / "allocation.json")) == allocation.ZERO
     stats = campaign.deliver(root)
     assert stats["rows"] == 4 and submitted_cases == 6
+    screening = stats["post_rollout"]
+    assert screening["eligible"] == 4 and screening["dropped"] == 0
+    report = root / "post-rollout" / screening["version"] / "report.json"
+    assert sha(report.read_bytes()) == screening["report_sha256"]
+    assert read(report)["planned"] == 6 and read(report)["requests"] == 0
     settled = cli("list")
     outside = dict(runId="other", status="RUNNING")
     with (

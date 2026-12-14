@@ -19,7 +19,7 @@ general-rollout/
 │   ├── math.txt             数学判分与数据处理依赖
 │   ├── install_math.py      在分析机安装并检查数学判分环境
 │   └── cloud.txt            云资源管理依赖
-├── training/                可选的 K3 整轨测量和训练索引读取器
+├── training/                K3 整轨测量、训练筛选与索引读取器
 ├── core/                    跨基准共用的实验流程
 │   ├── campaign.py          从题目索引和实验配置生成跨批日程，核验构建、首题与交付
 │   ├── allocation.py        各批共享的容量上限、控制器确认值与保留量
@@ -102,10 +102,18 @@ SWE-rebench 和 TMax 在 `prepare` 和 `run` 时也会加载云 SDK。使用上�
 | `run ROOT/BATCH` | 持锁执行或恢复。先以并发一跑首题。放量凭证必须匹配模型、清单、版本和适用范围 |
 | `certify ROOT/BATCH` | 回源复判，生成 `decisions.json` 和带分索引。首题通过后另写 `accepted.json`。零分可以通过链路验收 |
 | `report ROOT/BATCH` | 基于生效结论生成统计，分列原常规分、隔离与已审未决 |
-| `deliver ROOT` | 按 Teacher 和原始题序导出训练索引，逐条独立读取。文件和摘要见 `training.json` |
+| `deliver ROOT` | 新训练实验先做整轨筛选，再按 Teacher 和原始题序导出索引并独立回读。文件和摘要见 `training.json` |
 | `retire ROOT/BATCH`、`settle ROOT` | 对账终态和执行实例，再对整批镜像、模板与沙盒盘点。仍被冻结协议引用的长期标签留存 |
 
 训练索引在 `.data/processed/general-rollout/experiments/<实验目录名>/exports/`，评测索引在对应批名的 `exports/`。训练端只需索引、外部核对的 SHA-256、[读取器](training/reader.py)、[锁定资产](training/tokenizer.json)和对应原件的读取权限。用 `read-training INDEX --sha256 HASH` 独立读取，无需批次账本。可用 `K3_MODEL_DIR` 和 `K3_WHEELS_DIR` 指定资产目录。分词在分析机按真实消息、图片展开和助手监督区间逐一核对。普通评测不加载分词依赖。
+
+**整轨筛选。** 新建含训练分项的实验会冻结 [whole-v1](training/post_rollout.py)、[源端规则](training/post_scan.py)、读取器和实验裁判配置。`certify` 的六项资格决定候选集，`deliver` 只对候选逐条保留或淘汰，不改评分、分母、原件和监督区间。
+
+- 源端检查凭据暴露。DR Web 另查同轮全部调用都盲试无来源地址且内部报 404 的情况，累计至少 3 轮、12 次调用才淘汰。
+- 对通过上述检查且思考命中评分词表至少 15 次的轨迹，向实验裁判发送三组脱敏片段。按 12 段核对具体假设与主要活动，至少 3 段吻合或词频至少 30 且有 2 段吻合时淘汰。筛选使用温度 0、关闭思考、输出上限 192 tokens。判定缺失、证据错配或额度耗尽时停止交付，恢复后按请求摘要复用成功记录。
+- `ROOT/post-rollout/whole-v1/` 下的 `protocol.json`、`decisions.json`、`report.json` 分别记录冻结协议、逐轨证据与去留、分项数量与监督量。独立核实的参考泄漏、判分篡改、执行或数值矛盾可在首次交付前通过可选的 `confirmed.json` 数组及 `confirmed.sha256`（JSON 字符串）提供。每条用 `sample_sha256`、`projection_sha256`、`archive_sha256` 绑定候选，`reason` 取 [CONFIRMED](training/post_rollout.py) 中的一项，`evidence_sha256` 须匹配该条原件、来源或现有证据。协议封存后不得追加。
+
+**历史重放。** 旧实验首次用 `deliver ROOT --post-rollout` 启用筛选，此后交付沿用该协议。新版清单位于 `ROOT/post-rollout/whole-v1/training.json`，保留原 `ROOT/training.json`。追加 `--offline` 时只接受匹配的模型缓存，仍须能访问分析机原件。
 
 每题的 `http.answer` 与 `http.judge` 按服务、调用和尝试序号记录时间、状态和可见请求标识，共用本行的 Run、Session 和 Task 身份。经过本地代理时记录客户端收到的响应头，不能据此区分代理改写和上游原值。没有收到响应头或 ID 的字段留空。
 
@@ -122,7 +130,7 @@ TMax 的隐藏测试文件在验证阶段经普通文件名传输，随后在原
 
 ## 单批实验入口
 
-使用唯一的实验目录名。将 [config.json](configs/config.json) 和 [schedule.json](configs/schedule.json) 复制到该目录，核对服务、提交 SHA、镜像和身份。日程按 `order` 排序，`ids` 可按数据集映射到所选题号字符串列表，`samples_per_case` 默认 1。工具题默认 DinD，显式 FC 在配置的 `backends` 中按数据集指定。裁判服务单独配置。所有 LLM 判分阶段共用 [configured](benchmarks/_llm_judge.py) 的 minimal、温度 0 和 32,768 tokens 单次上限。修改配置后对原答独立判分可用 [Task-13 复判入口](../abra-experiments/task-13-omni/README.md#独立复判)。
+使用唯一的实验目录名。将 [config.json](configs/config.json) 和 [schedule.json](configs/schedule.json) 复制到该目录，核对服务、提交 SHA、镜像和身份。日程按 `order` 排序，`ids` 可按数据集映射到所选题号字符串列表，`samples_per_case` 默认 1。工具题默认 DinD，显式 FC 在配置的 `backends` 中按数据集指定。裁判服务单独配置。基准任务的 LLM 判分共用 [configured](benchmarks/_llm_judge.py) 的 minimal、温度 0 和 32,768 tokens 单次上限。修改配置后对原答独立判分可用 [Task-13 复判入口](../abra-experiments/task-13-omni/README.md#独立复判)。
 
 ```bash
 umask 077
@@ -167,7 +175,7 @@ R=general-rollout/rollout
 
 在日程中设置每题次数 `samples_per_case`，可用 `samples_per_case_by_dataset` 按项覆盖。同题共用输入，各次作答、判分和故障证据独立保存。完整组按题统计均值、总体方差及不超过采样数的 Pass@k。后者表示从本题样本中不放回抽取 k 次至少一次通过的概率。未决组保留分母，完整组的分布单列。
 
-默认配置 `trajectory_storage=agenticfs` 时，完整轨迹留在分析机。采集在源端核对分段、请求上下文与工具往返，账本保存定位和摘要。判分与恢复按原执行目录回读末答，独立产物仍按摘要核对。`rollout export "$D"` 再次回源，向受限 `exports/<摘要>.jsonl` 写入已结清样本的身份、路径、分数与终止原因。未决和隔离样本另查账本。跨批训练名单由 `certify` 和 `deliver` 按[六项规则](../abra-tasks/task-13-omni/brief.md#rollout-前后固定筛选规则)生成，单批导出中的满分或 `--clean` 不足以判断训练资格。使用旧冻结版本的批次仍可读取原有分片和 `.jsonl.gz` 导出。可按 `--min-score`、`--max-score`、`--min-variance` 和 `--clean` 筛选。方差筛选只使用完整组，正方差表示该题存在不同分值。单独使用 `--quarantine` 导出隔离事件。核对导出数、计划数、隔离数及审计状态后再判断覆盖率。受限文件不得入库或复制到公开结果目录。
+默认配置 `trajectory_storage=agenticfs` 时，完整轨迹留在分析机。采集在源端核对分段、请求上下文与工具往返，账本保存定位和摘要。判分与恢复按原执行目录回读末答，独立产物仍按摘要核对。`rollout export "$D"` 再次回源，向受限 `exports/<摘要>.jsonl` 写入已结清样本的身份、路径、分数与终止原因。未决和隔离样本另查账本。跨批训练先由 `certify` 核验[六项规则](../abra-tasks/task-13-omni/brief.md#rollout-前后固定筛选规则)，再由 `deliver` 按冻结协议完成整轨筛选和交付，单批导出中的满分或 `--clean` 不足以判断训练资格。使用旧冻结版本的批次仍可读取原有分片和 `.jsonl.gz` 导出。可按 `--min-score`、`--max-score`、`--min-variance` 和 `--clean` 筛选。方差筛选只使用完整组，正方差表示该题存在不同分值。单独使用 `--quarantine` 导出隔离事件。核对导出数、计划数、隔离数及审计状态后再判断覆盖率。受限文件不得入库或复制到公开结果目录。
 
 IFEvalG 完整导出保留逐约束通过比例。单独生成满分训练候选时使用 `rollout export "$D" --dataset ifevalg --min-score 1`。两次导出分别按内容摘要保存。
 
