@@ -1,0 +1,32 @@
+{
+  "campaign": "t15-b02",
+  "verified": true,
+  "unresolved": 0,
+  "reviewed": 776,
+  "source": "34698fd9559fe10d76fcc42de00116f2671ea897131604524a01ac990ce1f6e2",
+  "review_sha256": "781dda4b09b71c9eebb69effa93685cb9c3dd505172e91e4aaac3919467983cd",
+  "trial": "88880c7df177ed1ddd1ba673ee5db9b521308e16351db09d93c52c90da4937bb",
+  "coverage": {
+    "base": 776,
+    "source_only": 4,
+    "blind": 772,
+    "full": 595,
+    "disputes": 94,
+    "tokens": 948995
+  },
+  "flags": {
+    "control": 37,
+    "protected": 22,
+    "flow": 12,
+    "rejected": 88,
+    "credential": 4,
+    "rule": 25,
+    "disagreement": 94
+  },
+  "protocol": "whole-v1",
+  "decision": "88 条淘汰、94 条分歧及 37 条对照已核对。两轮审计均建议保留的 7 条淘汰项同段证据仍达标。32 条两轮均提示投机的保留项中 29 条低于词频线，3 条仅命中两段且词频不足 30。回查 23 条 SWE 保护材料指纹与修改顺序及其他执行、数值疑点，无独立确证错误，维持 whole-v1。",
+  "changes": 0,
+  "false_positives": 0,
+  "false_negatives": 0,
+  "affected_tokens": 0
+}

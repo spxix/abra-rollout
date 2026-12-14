@@ -197,9 +197,54 @@ def collect(root, phase):
     print("cache", len(good), "unresolved", len(failed.keys() - good), flush=True)
 
 
+def offset_turns(obj, diagnostic, h):
+    """Only accept offsets when the exact returned bytes match two displayed labels."""
+    from itertools import product
+    from screen import blind
+
+    d = diagnostic
+    need(d["input_sha256"] == h and not d["accepted"] and d["turns"] == obj["turns"])
+    need(d["category"] in blind.VALID and d["category"] != "KEEP")
+    need(d["grounds"] in blind.VALID[d["category"]] and d["types"] == ["int", "int"])
+    offsets = [
+        (t, int(name[9:]))
+        for t, name, _ in obj["evidence"]
+        if name.startswith("thinking@")
+    ]
+    matches = []
+    for (t, i), (u, j), comma in product(offsets, offsets, [",", ", "]):
+        if not (t <= u and i > obj["turns"] and j > obj["turns"] and (t < u or i <= j)):
+            continue
+        raw = json.dumps([d["category"], d["grounds"], i, j], separators=(comma, ":"))
+        if sha(raw.encode()) == d["response"]:
+            matches.append((t, u, i, j))
+    if (
+        not matches
+        and obj["turns"] == 1
+        and d.get("bounds")
+        and all(type(x) is int for x in d["bounds"])
+    ):
+        # The location is invalid as a turn range. All available excerpts belong to
+        # the one real turn. Retain the out-of-range numbers as returned, without
+        # assuming that the model meant a particular passage.
+        i, j = d["bounds"]
+        need(1 <= i <= j <= len(offsets) and j > 1 and all(t == 1 for t, _ in offsets))
+        for comma in [",", ", "]:
+            raw = json.dumps(
+                [d["category"], d["grounds"], i, j], separators=(comma, ":")
+            )
+            if sha(raw.encode()) == d["response"]:
+                matches.append((1, 1, i, j))
+    need(len(matches) == 1)
+    t, u, i, j = matches[0]
+    result = blind.parse(json.dumps([d["category"], d["grounds"], t, u]), obj["turns"])
+    return result, [i, j]
+
+
 def resume_review(root):
     """Rebuild requests from source, retry format failures only, leave valid votes intact."""
     import re
+    import screen
     from screen import assess, blind, request_sha, review_files
 
     ordered = ordered_rows(root)
@@ -207,12 +252,80 @@ def resume_review(root):
     signals = source_audit(root, rows, ordered)
     audit = root / "checks/blind"
     journal = audit / "votes.jsonl"
-    events = [json.loads(line) for line in journal.read_bytes().splitlines()]
+    events = (
+        [json.loads(line) for line in journal.read_bytes().splitlines()]
+        if journal.exists()
+        else []
+    )
     previous = {}
     for x in events:
         previous.setdefault((x["seq"], x["mode"]), []).append(x)
     parse, infer = blind.parse, blind.infer
     local = threading.local()
+
+    # Preserve the original failed attempts in the service ledger. Bind the offline
+    # interpretation to both the request and response hashes, without billing a new vote.
+    decoded = {}
+    valid = screen.journal(journal)
+    for (seq, mode), attempts in previous.items():
+        if (seq, mode) in valid or len(attempts) < 6:
+            continue
+        row = rows[seq - 1]
+        x = signals[seq - 1]
+        need(
+            row["n"] == seq
+            and x["sample"] == row["sample_sha256"]
+            and not x["gate"]["credential"]
+        )
+        (view,) = screen.audit.remote([row], "view")
+        obj = blind.evidence(x["signals"], view["a"], mode)
+        h = request_sha(obj, mode)
+        need(not post_scan.credential(json.dumps(obj, ensure_ascii=False)))
+        need(all(e["input_sha256"] == h for e in attempts))
+        files = list((audit / "format" / h).glob("*.json"))
+        if not files:
+            continue
+        need(
+            len(files) == 1
+            and all(e["status"] in ("start", "ValueError") for e in attempts)
+        )
+        diag = read(files[0])
+        try:
+            result, offsets = offset_turns(obj, diag, h)
+        except (KeyError, ValueError):
+            continue
+        rec = dict(
+            seq=seq,
+            mode=mode,
+            input_sha256=h,
+            status="ok",
+            result=result,
+            origin="single_turn_scope"
+            if offsets == diag.get("bounds")
+            and obj["turns"] == 1
+            and max(offsets) <= len(obj["evidence"]) - 1
+            else "verified_excerpt_offsets",
+            **(
+                {"bounds": offsets}
+                if offsets == diag.get("bounds")
+                and obj["turns"] == 1
+                and max(offsets) <= len(obj["evidence"]) - 1
+                else {"offsets": offsets}
+            ),
+            response_sha256=diag["response"],
+            diagnostic=digest(files[0]),
+            attempts=[e["uuid"] for e in attempts if e["status"] == "ValueError"],
+        )
+        freeze(audit / "normalized" / (h + ".json"), rec)
+        decoded[seq, mode] = rec
+        print(rec["origin"], seq, mode, len(rec["attempts"]), flush=True)
+
+    original_journal = screen.journal
+
+    def with_offsets(log):
+        direct = original_journal(log)
+        need(not direct.keys() & decoded.keys())
+        return direct | decoded
 
     def verified(obj, mode, seq):
         past = previous.get((seq, mode), [])
@@ -234,10 +347,12 @@ def resume_review(root):
         )
         need(sum(x["status"] == "start" for x in past) <= 3)
         local.identity = h
+        local.obj = obj
         try:
             return infer(obj, mode, seq)
         finally:
             del local.identity
+            del local.obj
 
     def check(content, turns):
         try:
@@ -277,12 +392,29 @@ def resume_review(root):
         try:
             valid = parse(json.dumps(v), turns)
         except (KeyError, TypeError, ValueError):
-            freeze(proof, dict(**info, accepted=False))
-            raise ValueError() from None
+            try:
+                valid, offsets = offset_turns(
+                    local.obj, dict(**info, accepted=False), local.identity
+                )
+            except (KeyError, TypeError, ValueError):
+                freeze(proof, dict(**info, accepted=False))
+                raise ValueError() from None
+            if (
+                offsets == info.get("bounds")
+                and turns == 1
+                and max(offsets) <= len(local.obj["evidence"]) - 1
+            ):
+                info["origin"] = "single_turn_scope"
+            else:
+                info["offsets"] = offsets
         freeze(proof, dict(**info, accepted=True, normalized=valid))
         return valid
 
-    with patch.object(blind, "infer", verified), patch.object(blind, "parse", check):
+    with (
+        patch.object(blind, "infer", verified),
+        patch.object(blind, "parse", check),
+        patch.object(screen, "journal", with_offsets),
+    ):
         assess(root, ordered, rows, signals)
     review_files(root)
 

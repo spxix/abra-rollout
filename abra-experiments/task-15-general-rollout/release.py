@@ -206,6 +206,14 @@ def service_usage(root):
             input=sum(z.get("prompt_tokens", 0) for z in rows),
             output=sum(z.get("completion_tokens", 0) for z in rows),
         )
+    for f in (root / "checks/blind/normalized").glob("*.json"):
+        rec = read(f)
+        key = "blind" if rec["mode"] == "a" else "challenge"
+        need(rec["origin"] in ("verified_excerpt_offsets", "single_turn_scope"))
+        failed = [z for z in groups[key] if z["input_sha256"] == rec["input_sha256"]]
+        need(all(z["status"] == "ValueError" for z in failed))
+        need([z["uuid"] for z in failed] == rec["attempts"])
+        out[key]["offline_decoded"] = out[key].get("offline_decoded", 0) + 1
     return out
 
 
@@ -300,7 +308,10 @@ def campaign_limits(root):
 
 def reconciliation(root, ordered):
     incidents = []
+    filtered = []
     for b, s, row in ordered:
+        if (row["result"] or {}).get("label") == "content_filter":
+            filtered.append(filtered_delivery(b, s, row))
         p = b / "quarantine" / s.path / "incident.json"
         if not p.exists():
             need(row["score"] is not None)
@@ -393,7 +404,50 @@ def reconciliation(root, ordered):
                 )
             )
     need(len(recovery) == len(list(root.glob("*/unaccepted/*/receipt.json"))))
-    return dict(incidents=incidents, recovery=recovery)
+    return dict(incidents=incidents, recovery=recovery, filtered=filtered)
+
+
+def filtered_delivery(b, sample, row):
+    """A publisher test after a failed turn is a separate observation."""
+    from core import grade
+    from core.errors import InconclusiveVerifier
+    from benchmarks import swe_rebench, tmax
+    from backends import analysis_host
+
+    need(row["score"] == 0 and not row["complete"] and not row["selected"])
+    proof = read(b / sample.path / "answer.json")["artifacts"]
+    analysis_host.configure(read(b / "config.json"))
+    raw, files = grade.original(b, sample, proof, "answer")
+    finishes = [v.get("finish_reason") for k, v in raw["wire"] if k == "abra.response"]
+    need(finishes[-1] == "content_filter" and not raw["ready_matches"])
+    need("answer" not in row["delivery"] and not raw.get("ready_conflict"))
+    record = {
+        k: row[k]
+        for k in (
+            "case_sha256",
+            "sample",
+            "identity",
+            "item",
+            "termination",
+            "score",
+            "delivery",
+            "archive_sha256",
+        )
+    }
+    record.update(calls=len(raw["calls"]), fragment_sha256=raw["answer_sha256"])
+    if sample.dataset in ("swe_rebench", "tmax"):
+        ref_path = archive.material(b, sample) / "reference.json"
+        info = ledger.manifest(b, campaign.BASE, archived=True)[sample]
+        need(digest(ref_path) == info["reference"])
+        mod = swe_rebench if sample.dataset == "swe_rebench" else tmax
+        try:
+            observed = mod.grade(read(ref_path), raw, files, src=None, lock=None)
+        except InconclusiveVerifier as e:
+            observed = dict(score=None, issue=e.tag)
+        if mod == swe_rebench:
+            need(observed["score"] == proof["observation"]["inplace_verifier"]["score"])
+        record.update(test=observed)
+    return record
 
 
 def summarize(root, ordered):
@@ -631,8 +685,11 @@ def seal(root):
         "source/objects.json",
         "source/neutral.json",
         "source/positions.json",
+        "source/paths.json",
+        "source/target-check.json",
         "diagnostics/*.json",
         "blind/format/*/*.json",
+        "blind/normalized/*.json",
         "quality/*.json",
         "trial/*/decisions.json",
         "trial/*/report.json",
@@ -697,6 +754,97 @@ def prior_tools(b, replay=False):
         dict(index=b["info"]["sha256"], source=sha(encoded(signals)), summary=summary),
     )
     return read(path)
+
+
+def capacity(n, m):
+    date = datetime.fromisoformat
+    p = root_for(n)
+    schedule = m["schedule"]
+    need(schedule["ledger"] == digest(p / "allocations.jsonl"))
+    changes = [
+        (date(z["at"]), z["occupied"]["slots"])
+        for l in (p / "allocations.jsonl").read_bytes().splitlines()
+        if (z := json.loads(l))
+    ]
+    a = date(schedule["first"])
+    b = date(schedule["last"])
+    first128 = min(t for t, k in changes if k == 128)
+    first16 = min(t for t, k in changes if k >= 16)
+    bind = {}
+    other = []
+    all_times = []
+    for name in campaign.experiment(p)["shards"]:
+        times = [
+            date(z["prepared"])
+            for f in (p / name / "runs").glob("*/receipt.json")
+            if (z := read(f))["kind"] == "answer"
+        ]
+        all_times += times
+        k = name.rsplit("-", 1)[1]
+        if k in ("swe", "tmax"):
+            group = {"swe": "swe_rebench", "tmax": "tmax"}[k]
+            expect = {
+                job["case_sha256"]
+                for job in campaign.job_list(p)
+                if job["group"] == group
+            }
+            events = {
+                f.parent.name: date(read(f)["at"])
+                for f in (campaign.private(p) / "images/bindings" / group).glob(
+                    "*/bound.json"
+                )
+            }
+            need(events.keys() == expect and max(events.values()) <= min(times))
+            bind[k] = [max(events.values()), min(times), max(times)]
+        else:
+            other += times
+    end = max(all_times)
+    cuts = set([a, b, end, max(other), first16, first128, *sum(bind.values(), [])])
+    state = {}
+    for at, slots in changes:
+        state[at] = slots
+        cuts.add(at)
+    prev = 0
+    out = Counter()
+    phases = Counter()
+    points = sorted(cuts)
+    for t, u in zip(points, points[1:]):
+        prev = state.get(t, prev)
+        if t < a or t >= b:
+            continue
+        if t < first16:
+            kind = "acceptance"
+        elif t < first128:
+            kind = "ramp"
+        elif t >= end:
+            kind = "tail"
+        elif (
+            t >= max(other)
+            and any(t < z[0] for z in bind.values())
+            and not any(z[0] <= t < z[2] for z in bind.values())
+        ):
+            kind = "mirror"
+        else:
+            kind = "dispatch"
+        dt = (u - t).total_seconds()
+        phases[kind] += dt
+        out[kind] += (128 - prev) * dt
+    need(
+        math.isclose(
+            sum(out.values()),
+            schedule["allocation_slot_seconds"]["unallocated"],
+            abs_tol=0.001,
+        )
+    )
+    return dict(
+        timing={k: [t.isoformat() for t in v] for k, v in bind.items()},
+        other_last=max(other).isoformat(),
+        last=end.isoformat(),
+        first16=first16.isoformat(),
+        first128=first128.isoformat(),
+        phase_seconds=phases,
+        unallocated=out,
+    )
 
 
 def cumulative(number):
@@ -838,6 +986,10 @@ def cumulative(number):
             ],
         )
         if number == 4:
+            report["capacity"] = {
+                root_for(i).name: capacity(i, read(root_for(i) / "checks/metrics.json"))
+                for i in range(1, 5)
+            }
             write(HERE / "checks/frozen.jsonl", roster)
         freeze(at / "cumulative.json", report)
     return report

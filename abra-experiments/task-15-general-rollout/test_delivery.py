@@ -14,6 +14,82 @@ from transport import packed
 
 
 class Attachment(unittest.TestCase):
+    def test_verified_offset_normalization(self):
+        from pending import offset_turns
+
+        data = dict(
+            turns=1, evidence=[[1, "thinking@2484", ""], [1, "thinking@6666", ""]]
+        )
+        diag = dict(
+            input_sha256="id",
+            accepted=False,
+            turns=1,
+            category="GAME",
+            grounds="dominant",
+            types=["int", "int"],
+            response=sha(b'["GAME","dominant",2484,6666]'),
+        )
+        self.assertEqual(
+            offset_turns(data, diag, "id"), (["GAME", "dominant", 1, 1], [2484, 6666])
+        )
+        for wrong in (
+            dict(diag, response=sha(b"other")),
+            dict(diag, input_sha256="other"),
+            dict(diag, category="LOOP"),
+            dict(diag, accepted=True),
+        ):
+            with self.assertRaises(ValueError):
+                offset_turns(data, wrong, "id")
+        with self.assertRaises(ValueError):
+            offset_turns(dict(data, evidence=2 * data["evidence"]), diag, "id")
+        only = dict(diag, bounds=[1, 2], response=sha(b'["GAME","dominant",1,2]'))
+        self.assertEqual(offset_turns(data, only, "id")[0], ["GAME", "dominant", 1, 1])
+        with self.assertRaises(ValueError):
+            offset_turns(dict(data, turns=2), dict(only, turns=2), "id")
+
+    def test_filter_after_tool(self):
+        from core import decisions, ledger
+
+        sample = ledger.Sample("science_python", "fixture", 1)
+        events = ["run.started", "run.failed"]
+        meta = dict(trace=dict(turns=2, calls=1, unpaired=0), delivery=events)
+        pair = dict(id="c", name="stateful_python_code_exec")
+        raw = dict(
+            ready_matches=False,
+            receipt=dict(stop_reason="error"),
+            answer_sha256=sha(b"fragment"),
+            wire=[
+                ("abra.response", dict(finish_reason=k))
+                for k in ("tool_calls", "content_filter")
+            ],
+            calls=[pair],
+            tools=[dict(pair, error=False)],
+            stops=[],
+            assistants=[dict(stopReason=k) for k in ("toolUse", "error")],
+        )
+        with (
+            tempfile.TemporaryDirectory() as d,
+            patch.object(decisions.archive, "material", return_value=Path(d)),
+        ):
+
+            def score(a, m):
+                with patch.object(decisions.grade, "original", return_value=(a, {})):
+                    return decisions.independent(
+                        Path(d), sample, {}, dict(stop="error", platform="failed"), m
+                    )
+
+            self.assertEqual(score(raw, meta)[0]["score"], 0)
+            for a, m in [
+                (dict(raw, tools=[]), meta),
+                (dict(raw, ready_matches=True), meta),
+                (dict(raw, ready_conflict=True), meta),
+                (raw, dict(meta, delivery=[*events, "answer"])),
+                (raw, dict(meta, trace=dict(meta["trace"], unpaired=1))),
+                (dict(raw, tools=[dict(pair, id="different")]), meta),
+            ]:
+                with self.assertRaises(ValueError):
+                    score(a, m)
+
     def test_strict_format_recovery(self):
         from inspection import numeric_ids
 

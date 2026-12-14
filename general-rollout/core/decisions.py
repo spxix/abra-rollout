@@ -65,11 +65,27 @@ def independent(root, s, meta, proof, measurement):
         return adjudicate(archive.material(root, s), raw, files, meta["reference"])
     finishes = [v.get("finish_reason") for k, v in raw["wire"] if k == "abra.response"]
     if proof["stop"] == "error" and not raw["ready_matches"] and not files:
-        if finishes == ["content_filter"]:
+        if finishes[-1:] == ["content_filter"]:
+            if len(finishes) == 1:
+                abra.require(not raw["calls"] and not raw["tools"])
+            else:
+                # A filtered fragment after tool use is still not a submitted answer.
+                calls = {x["id"]: x["name"] for x in raw["calls"]}
+                results = {x["id"]: x["name"] for x in raw["tools"]}
+                abra.require(
+                    s.dataset in ("science_python", "dr_tulu2")
+                    and all(x == "tool_calls" for x in finishes[:-1])
+                    and [m.get("stopReason") for m in raw["assistants"]]
+                    == ["toolUse"] * (len(finishes) - 1) + ["error"]
+                    and calls == results
+                    and len(calls) == len(raw["calls"]) == len(raw["tools"])
+                    and len(calls) >= len(finishes) - 1
+                    and measurement["trace"]["turns"] == len(finishes)
+                    and measurement["trace"]["calls"] == len(calls)
+                    and measurement["trace"]["unpaired"] == 0
+                )
             abra.require(
-                not raw["calls"]
-                and not raw["tools"]
-                and not raw["stops"]
+                not raw["stops"]
                 and proof["platform"] == "failed"
                 and measurement["delivery"] == ["run.started", "run.failed"]
             )
