@@ -163,8 +163,29 @@ def model_usage(ordered):
 def service_usage(root):
     trial = root / "checks/trial" / VERSION
     groups = {"screen": [], "blind": [], "challenge": []}
+    attempts = {}
     for f in (trial / "attempts").glob("*.start"):
-        groups["screen"].append(read(f.with_suffix(".end")))
+        start = read(f)
+        end = read(f.with_suffix(".end"))
+        attempts.setdefault(start["request"], []).append((start["time"], end))
+        groups["screen"].append(end)
+    # Only add metering to an unambiguous sequence of invalid HTTP 200 responses.
+    # It is already present for successful requests.
+    for f in (root / "checks/diagnostics").glob("*.json"):
+        if not f.stem.rsplit("-", 1)[1].isdigit():
+            continue
+        diag = read(f)
+        if diag["valid"] or not diag["responses"]:
+            continue
+        offset = int(f.stem.rsplit("-", 1)[1])
+        targets = sorted(attempts[diag["request"]], key=lambda x: x[0])[
+            offset : offset + 3
+        ]
+        if len(targets) != len(diag["responses"]):
+            continue
+        for (at, rec), response in zip(targets, diag["responses"], strict=True):
+            need(at >= diag["started"] and rec["status"] == "invalid")
+            rec.update(response["usage"])
     for row in map(
         json.loads,
         (root / "checks/blind/votes.jsonl").read_bytes().splitlines()
@@ -177,6 +198,7 @@ def service_usage(root):
     for key, rows in groups.items():
         out[key] = dict(
             requests=len(rows),
+            statuses=Counter(str(z["status"]) for z in rows),
             ok=sum(z["status"] == "ok" for z in rows),
             metered=sum(
                 "prompt_tokens" in z and "completion_tokens" in z for z in rows
@@ -596,6 +618,29 @@ def seal(root):
     )
     if (checks / "source/clearance.json").exists():
         files.append("checks/source/clearance.json")
+    for path in (
+        "default/usage.json",
+        "checks/source/repository.json",
+        "checks/source/chronology.json",
+        "checks/blind/votes.jsonl",
+    ):
+        files.append(path)
+    for pattern in (
+        "source/structural.json",
+        "source/context.json",
+        "source/objects.json",
+        "source/neutral.json",
+        "source/positions.json",
+        "diagnostics/*.json",
+        "blind/format/*/*.json",
+        "quality/*.json",
+        "trial/*/decisions.json",
+        "trial/*/report.json",
+        "trial/*/protocol.json",
+        "blind/[ab].json",
+        "source/source-*.json",
+    ):
+        files.extend(str(f.relative_to(root)) for f in sorted(checks.glob(pattern)))
     for n in folders:
         need(read(root / n / "retirement.json")["readback"])
         files.extend(

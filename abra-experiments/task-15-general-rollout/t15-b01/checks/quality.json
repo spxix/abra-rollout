@@ -1,0 +1,32 @@
+{
+  "campaign": "t15-b01",
+  "verified": true,
+  "unresolved": 0,
+  "reviewed": 763,
+  "source": "0e5cc7f690bb9d1085af36f89c742ee1314dcd61d0f8d56b39a2a95bd2197c9b",
+  "review_sha256": "7b90e811a1a68b04be9647cda3d4e18b32c8133e7b088f27da1368b1963fb823",
+  "trial": "4eca374178382f0174c366f6355453725ae92fbbf696eaa91699946864184133",
+  "coverage": {
+    "base": 763,
+    "source_only": 5,
+    "blind": 758,
+    "full": 575,
+    "disputes": 98,
+    "tokens": 1561955
+  },
+  "flags": {
+    "control": 44,
+    "credential": 5,
+    "rejected": 86,
+    "protected": 24,
+    "flow": 11,
+    "disagreement": 98,
+    "rule": 19
+  },
+  "protocol": "whole-v1",
+  "decision": "核对 86 条淘汰、98 条分歧、44 条分项对照及源端操作时序。保留项的重复盲审提示中，30 条低于词频线，5 条未达同段交集门槛。另 10 条双轮盲审均建议保留的淘汰项逐段核实后仍达原条件。无独立确证的保护材料泄漏、评分篡改、未恢复的执行或数值矛盾，维持 whole-v1。",
+  "changes": 0,
+  "false_positives": 0,
+  "false_negatives": 0,
+  "affected_tokens": 0
+}

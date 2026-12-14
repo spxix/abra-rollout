@@ -14,6 +14,26 @@ from transport import packed
 
 
 class Attachment(unittest.TestCase):
+    def test_strict_format_recovery(self):
+        from inspection import numeric_ids
+
+        self.assertEqual(numeric_ids('[1, "2", "12"]'), [1, 2, 12])
+        for wrong in (
+            "[true]",
+            "[0]",
+            '["13"]',
+            "[1.0]",
+            '["01"]',
+            '["3-4"]',
+            '["N"]',
+            '[" 2"]',
+            "[{}]",
+            '{"1":1}',
+            "invalid",
+        ):
+            with self.assertRaises(ValueError):
+                numeric_ids(wrong)
+
     def test_original_or_abort(self):
         data = {"input.json": b'{"n":12}', "runner.py": b'print("ok")'}
         spec = dict(
