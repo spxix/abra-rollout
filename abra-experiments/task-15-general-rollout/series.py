@@ -326,6 +326,9 @@ def config(name, index, take):
     cfg.update(name=name, order=[k for k in ITEMS if take[k]])
     cfg["training"] = cfg["order"]
     cfg["scoring"]["arena_refusal_zero"] = True
+    if name in ("t15-b02", "t15-b03", "t15-b04"):
+        # Largest accepted plain verification attachment in Task-14.
+        cfg["scoring"]["deepcoder_compress_above"] = 50_383_588
     batches = []
     names = {}
     available = take.copy()
@@ -372,6 +375,9 @@ def freeze_next(number):
     need(len(history["identities"]) == 1000 * number)
     initial = read(OLD / "pool/sample.json")["items"]
     remaining = {k: initial[k]["available"] - counts[k] for k in ITEMS}
+    if number > 1:
+        prev = read(root_for(number - 1) / "checks/draw.json")["items"]["deepmath"]
+        remaining["deepmath"] = prev["available"] - prev["take"]
     take, forecast = calibrate(
         counts, values, remaining, list(prior.values())[-1]["counts"]
     )
@@ -418,7 +424,7 @@ def freeze_next(number):
     for k, unit in proof["items"].items():
         need(
             unit["available"] <= remaining[k]
-            if k == "deepmath"
+            if k == "deepmath" and number == 1
             else unit["available"] == remaining[k]
         )
     freeze(path, index)

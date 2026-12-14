@@ -35,12 +35,17 @@ class Attachment(unittest.TestCase):
                 numeric_ids(wrong)
 
     def test_original_or_abort(self):
+        from benchmarks import deepcoder
+
         data = {"input.json": b'{"n":12}', "runner.py": b'print("ok")'}
         spec = dict(
             command="python3 /tests/runner.py",
             files={k: dict(path="/tests/" + k, sha256=sha(v)) for k, v in data.items()},
         )
         shipped, verify, timeout = packed(data, spec, 1800)
+        self.assertEqual(deepcoder.packed(data, spec, 1800), (shipped, verify, timeout))
+        with self.assertRaises(ValueError):
+            deepcoder.packed(dict(data, **{"input.json": b"changed"}), spec, 1800)
         self.assertEqual(timeout, 1800)
         self.assertEqual(shipped["runner.py"], data["runner.py"])
         for valid in (True, False):

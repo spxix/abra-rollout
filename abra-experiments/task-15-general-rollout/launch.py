@@ -168,6 +168,44 @@ def call(phase, path, *extra):
         raise RuntimeError("controller stopped")
 
 
+def images(root):
+    """Retry a transient transfer once per group, retaining the existing image tags."""
+    jobs = campaign.job_list(root)
+    bindings = campaign.private(root) / "images/bindings"
+    missing = {}
+    transient = {
+        "SSLError",
+        "ConnectionError",
+        "ReadTimeout",
+        "TimeoutExpired",
+        "ConnectTimeout",
+        "ChunkedEncodingError",
+    }
+    for group in ("swe_rebench", "tmax"):
+        expected = {j["case_sha256"] for j in jobs if j["group"] == group}
+        folder = bindings / group
+        for attempt in range(3):
+            actual = {p.parent.name for p in folder.glob("*/bound.json")}
+            need(actual <= expected)
+            left = expected - actual
+            print(abra.now(), group, "bound", len(actual), len(expected), flush=True)
+            if not left:
+                break
+            if attempt:
+                errors = set()
+                for key in left:
+                    records = sorted((folder / key).glob("failure-*"))
+                    errors.add(read(records[-1])["error"] if records else "unknown")
+                if attempt == 2 or errors - transient:
+                    missing[group] = len(left)
+                    break
+            try:
+                call("sync-images", root, "--dataset", group)
+            except RuntimeError:
+                print(group, "checking receipts", flush=True)
+    need(not missing)
+
+
 def pilots(root, index):
     shards = campaign.experiment(root)["shards"]
     slots = read(root / "allocation.json")
@@ -290,10 +328,25 @@ def start(root, phase):
         pre = inspect(root)
         need(pre["active"] == 0 or (root / "default/runs").exists())
         call("build", root, "--harness", HARNESS, "--upstream", UPSTREAM)
+        rid = read(root / "build.json")["run"]
+        status = abra.cli("status", rid, "--json")
+        need(status["status"] == "COMPLETED")
+        details = status["result"][0]["stats"]["model"]
+        freeze(
+            root / "default/usage.json",
+            dict(
+                run=rid,
+                started=status.get("createdAt"),
+                status=status["status"],
+                model={k: v for k, v in details.items() if type(v) in (int, float)},
+            ),
+        )
         print(read(root / "build.json")["image"].split("@")[-1], flush=True)
         return
     need(campaign.source_version() == read(root / "runtime.json")["source_commit"])
-    if phase == "pilots":
+    if phase == "images":
+        images(root)
+    elif phase == "pilots":
         pilots(root, index)
     elif phase == "run":
         scale(root, read(root / "scale.json") if (root / "scale.json").exists() else 16)
@@ -310,7 +363,8 @@ if __name__ == "__main__":
         root = root_for(int(sys.argv[1]))
         phase = sys.argv[2]
         need(root.parent == HERE)
-        with ledger.locked(root / ("resize" if phase == "scale" else "operator")):
+        lock = {"scale": "resize", "images": "transfers"}.get(phase, "operator")
+        with ledger.locked(root / lock):
             start(root, phase)
     except Exception as exc:
         fail(exc)

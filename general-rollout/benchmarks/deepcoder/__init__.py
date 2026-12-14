@@ -1,6 +1,7 @@
 """Archive local answers before independent rLLM grading in a networkless guest."""
 
-import json
+import gzip, json, shlex
+from backends.abra import require as need
 from pathlib import Path
 from core.files import encoded, sha
 from .._pool import prepare_pool as prepare
@@ -48,6 +49,32 @@ def verify_input(src, cid, ref, a, files):
         ),
         1800,
     )
+
+
+def packed(data, spec, timeout):
+    need(set(data) == {"input.json", "runner.py"} and timeout == 1800)
+    need(spec["command"] == "python3 /tests/runner.py")
+    need(
+        spec["files"]
+        == {k: dict(path="/tests/" + k, sha256=sha(v)) for k, v in data.items()}
+    )
+    raw = data["input.json"]
+    compressed = gzip.compress(raw, compresslevel=6, mtime=0)
+    need(gzip.decompress(compressed) == raw)
+    # Check before writing. A bad stream cannot reach the original test command.
+    unpack = (
+        "import gzip,hashlib,pathlib,sys;path=pathlib.Path('/tests/input.json.gz');"
+        "data=gzip.decompress(path.read_bytes());"
+        f"hashlib.sha256(data).hexdigest()=='{sha(raw)}' or sys.exit(73);"
+        "path.with_suffix('').write_bytes(data);path.unlink()"
+    )
+    shipped = {"input.json.gz": compressed, "runner.py": data["runner.py"]}
+    verify = dict(
+        spec,
+        command="python3 -c " + shlex.quote(unpack) + " && " + spec["command"],
+        files={k: dict(path="/tests/" + k, sha256=sha(v)) for k, v in shipped.items()},
+    )
+    return shipped, verify, timeout
 
 
 def verified_with_reference(raw, files, issues, ref):
