@@ -6,6 +6,7 @@ import json, os, re, subprocess
 
 from backends import abra
 from backends.abra import require
+from backends.audit import fixed_transport
 from . import (
     allocation,
     assets,
@@ -347,21 +348,7 @@ def ready_for_approval(shard, row):
     t = row["trace"]
     if row.get("teacher", {}).get("model") == "google/gemini-4-carbon":
         settings = row.get("transport", [])
-        expected = dict(
-            enabled=False,
-            maxRetries=0,
-            providerRetries=0,
-            timeoutMs=7200000,
-            httpIdleTimeoutMs=7200000,
-        )
-        require(
-            settings
-            and all(
-                x == expected
-                and all(type(x[k]) is type(v) for k, v in expected.items())
-                for x in settings
-            )
-        )
+        require(settings and all(fixed_transport(value) for value in settings))
     return bool(
         row["complete"]
         and row["result"]

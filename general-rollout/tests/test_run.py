@@ -83,6 +83,40 @@ class Run(unittest.TestCase):
         ledger.check(self.root, BASE, dependencies(cases), cases)
         self.rows = ledger.manifest(self.root, BASE)
 
+    def test_offline_transport_is_configuration_only(self):
+        spec = dict(self.spec, mode="verify", verification="tests")
+        profile = dict(agentConfig=dict(model=dict(baseUrl=abra.OFFLINE)))
+        rec = dict(spec, uid=1001, active_tools=[], model_requests=0, export_ok=True)
+        a = dict(
+            receipt=rec, execution="e", inputs=None, wire=[], assistants=[],
+            tool_events=0, http_attempts=[], calls=[], tools=[],
+        )
+        cfg = dict(
+            enabled=False, maxRetries=0, providerRetries=0,
+            timeoutMs=7200000, httpIdleTimeoutMs=7200000,
+        )
+        event = ["abra.transport", cfg]
+
+        def check(**extra):
+            audit(dict(a, **extra), spec, {}, profile, {}, abra.OFFLINE, {}, [])
+
+        check()
+        a["wire"] = [event]
+        check()
+        for bad in [
+            dict(wire=[event, event]),
+            dict(wire=[event, ["abra.request", {}]]),
+            dict(wire=[["abra.response", cfg]]),
+            dict(wire=[["abra.transport", dict(cfg, enabled=0)]]),
+            dict(wire=[["abra.transport", dict(cfg, timeoutMs=1800000)]]),
+            dict(http_attempts=[{}]),
+            dict(receipt=dict(rec, model_requests=1)),
+            dict(receipt=dict(rec, export_ok=False)),
+            dict(calls=[{}]), dict(tools=[{}]), dict(assistants=[{}]), dict(tool_events=1),
+        ]:
+            with self.subTest(fields=list(bad)), self.assertRaises(ValueError):
+                check(**bad)
+
     def test_response_reasoning(self):
         a = dict(
             receipt=dict(self.spec, uid=1001, active_tools=[]),

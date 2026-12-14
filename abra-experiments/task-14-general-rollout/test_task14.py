@@ -1,24 +1,24 @@
 """Offline controls use synthetic data only."""
 
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 from uuid import uuid4
 
 import classify
 import deepmath
 import sample
+from benchmarks._closed import score_answer
 from core import archive, campaign, ledger, progress, reconcile
 from core.files import freeze, read, sha
-from benchmarks._closed import score_answer
 
 
 class BuildControls(unittest.TestCase):
     def test_threshold_and_exclusions(self):
-        from types import SimpleNamespace
         import sys
+        from types import SimpleNamespace
 
         sys.path.insert(0, str(deepmath.OLD))
         block = SimpleNamespace(hits=lambda s: s.endswith("hit"), documents=set())
@@ -28,7 +28,7 @@ class BuildControls(unittest.TestCase):
                 "train",
                 "file",
                 0,
-                dict(question=text, final_answer="1", difficulty=d),
+                {"question": text, "final_answer": "1", "difficulty": d},
                 block,
             )
 
@@ -49,11 +49,11 @@ class BuildControls(unittest.TestCase):
         self.assertEqual(extract(6.5)["id"], extract(7)["id"])
         self.assertFalse(
             classify.reuse_allowed(
-                dict(
-                    source=deepmath.OLD_SOURCE,
-                    judge=deepmath.JUDGE,
-                    policy="1a5ce11f189d58a6c4d3d69ed7126167143d0a698c0bcd832f13ad43ade4f651",
-                )
+                {
+                    "source": deepmath.OLD_SOURCE,
+                    "judge": deepmath.JUDGE,
+                    "policy": "1a5ce11f189d58a6c4d3d69ed7126167143d0a698c0bcd832f13ad43ade4f651",
+                }
             )
         )
         self.assertEqual(sha(classify.rule.encode()), deepmath.POLICY)
@@ -70,37 +70,37 @@ class BuildControls(unittest.TestCase):
         )
         req = json.loads(classify.payload([("case", {"prompt": "calculate"})], False))
         self.assertEqual(
-            json.loads(req["messages"][1]["content"]), [dict(prompt="calculate")]
+            json.loads(req["messages"][1]["content"]), [{"prompt": "calculate"}]
         )
         self.assertEqual(req["reasoning_effort"], "none")
 
     def test_math(self):
-        lock = dict(kind="deepmath")
+        lock = {"kind": "deepmath"}
         for x in (2, 3):
             self.assertEqual(
-                score_answer(None, lock, dict(answer="2"), r"\boxed{" + str(x) + "}")[
+                score_answer(None, lock, {"answer": "2"}, r"\boxed{" + str(x) + "}")[
                     "score"
                 ],
                 int(x == 2),
             )
         with self.assertRaises(RuntimeError):
-            score_answer(None, lock, dict(answer=""), r"\boxed{2}")
+            score_answer(None, lock, {"answer": ""}, r"\boxed{2}")
 
     def test_plan(self):
         rows = [
-            dict(
-                dataset="vqa"
+            {
+                "dataset": "vqa"
                 if item in sample.VISION
                 else "dr_tulu2"
                 if item in sample.TOOLS[2:]
                 else item,
-                item=item,
-                id=f"{item}-{i}",
-            )
+                "item": item,
+                "id": f"{item}-{i}",
+            }
             for item, n in sample.SIZES.items()
             for i in range(n)
         ]
-        index = dict(rows=rows)
+        index = {"rows": rows}
         cfg = sample.config(index)
         shards = campaign.plan(cfg, index)
         members = [
@@ -117,22 +117,22 @@ class BuildControls(unittest.TestCase):
             campaign.plan(cfg, index)
 
     def test_advance(self):
-        row = dict(
-            complete=True,
-            result=dict(score=0),
-            identity=dict(task="task"),
-            http=dict(answer=[{}]),
-            archive_verified=True,
-            replay_verified=True,
-            k3=dict(full_tokens=4),
-            trace=dict(calls=0, unpaired=0, turns=2),
-        )
-        tools = dict(require_tool=True)
+        row = {
+            "complete": True,
+            "result": {"score": 0},
+            "identity": {"task": "task"},
+            "http": {"answer": [{}]},
+            "archive_verified": True,
+            "replay_verified": True,
+            "k3": {"full_tokens": 4},
+            "trace": {"calls": 0, "unpaired": 0, "turns": 2},
+        }
+        tools = {"require_tool": True}
         self.assertTrue(campaign.ready_for_approval({}, row))
         self.assertFalse(campaign.ready_for_approval(tools, row))
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            shard = dict(pilot=["p1", "p2"])
+            shard = {"pilot": ["p1", "p2"]}
             p = root / "p2/accepted.json"
             freeze(p, {"accepted": True})
             with (
@@ -156,38 +156,38 @@ class BuildControls(unittest.TestCase):
             s = ledger.Sample("deepmath", "fixture", 1)
             rid = str(uuid4())
             folder = root / "runs" / rid
-            record = dict(sample=vars(s), backend="local")
+            record = {"sample": vars(s), "backend": "local"}
             freeze(
                 folder / "receipt.json",
-                dict(
-                    experiment=root.name,
-                    kind="answer",
-                    run_id=rid,
-                    ids=["a"],
-                    inputs=dict(a=record),
-                ),
+                {
+                    "experiment": root.name,
+                    "kind": "answer",
+                    "run_id": rid,
+                    "ids": ["a"],
+                    "inputs": {"a": record},
+                },
             )
             freeze(root / "manifest.sha256", "test")
             freeze(root / "proof.json", {"run": rid})
-            e = dict(
-                run=rid,
-                id="a",
-                infra_confirmed=True,
-                no_valid_answer=True,
-                failure="eviction",
-                proof="proof.json",
-                sha256=sha((root / "proof.json").read_bytes()),
-            )
+            e = {
+                "run": rid,
+                "id": "a",
+                "infra_confirmed": True,
+                "no_valid_answer": True,
+                "failure": "eviction",
+                "proof": "proof.json",
+                "sha256": sha((root / "proof.json").read_bytes()),
+            }
             freeze(root / "evidence.json", e)
             q = root / "quarantine" / s.path / "incident.json"
             freeze(
                 q,
-                dict(
-                    sample=vars(s),
-                    sequence=1,
-                    after_scores=0,
-                    incident=dict(key=["archive", rid + "/a", s.dataset]),
-                ),
+                {
+                    "sample": vars(s),
+                    "sequence": 1,
+                    "after_scores": 0,
+                    "incident": {"key": ["archive", rid + "/a", s.dataset]},
+                },
             )
             rows = {s: record}
             with (
@@ -196,7 +196,7 @@ class BuildControls(unittest.TestCase):
                 patch.object(
                     reconcile.abra,
                     "cli",
-                    return_value=dict(runId=rid, status="COMPLETED"),
+                    return_value={"runId": rid, "status": "COMPLETED"},
                 ),
             ):
                 reconcile.release(root, root / "evidence.json")
@@ -207,18 +207,18 @@ class BuildControls(unittest.TestCase):
                 state = progress.Progress(
                     root,
                     rows,
-                    dict(order=[s.dataset]),
+                    {"order": [s.dataset]},
                     recs,
                     reconcile.owners(root, recs, rows),
                 )
                 self.assertEqual(state.take(s.dataset, 1), [s])
                 new = str(uuid4())
-                recs[new] = dict(kind="answer", inputs=dict(a=record))
+                recs[new] = {"kind": "answer", "inputs": {"a": record}}
                 used = reconcile.owners(root, recs, rows)
                 self.assertEqual(used[("answer", s)], new)
                 self.assertFalse(
                     progress.Progress(
-                        root, rows, dict(order=[s.dataset]), recs, used
+                        root, rows, {"order": [s.dataset]}, recs, used
                     ).take(s.dataset, 1)
                 )
 
@@ -226,11 +226,11 @@ class BuildControls(unittest.TestCase):
         from core import assets
 
         catalog = read(assets.CATALOG)
-        sources = dict(
-            active=catalog["audit_sha256"],
-            blacklist=catalog["blacklist_sha256"],
-            deepmath=catalog["sources"]["deepmath"],
-        )
+        sources = {
+            "active": catalog["audit_sha256"],
+            "blacklist": catalog["blacklist_sha256"],
+            "deepmath": catalog["sources"]["deepmath"],
+        }
         legacy = read(deepmath.OLD / "active.json")
         self.assertNotEqual(
             legacy["pools"]["deepmath"]["sha256"],
@@ -238,22 +238,24 @@ class BuildControls(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             assets.check_index(
-                dict(
-                    sources=dict(
+                {
+                    "sources": dict(
                         sources, active=deepmath.digest(deepmath.OLD / "active.json")
                     ),
-                    rows=[],
-                )
+                    "rows": [],
+                }
             )
-        row = dict(
-            dataset="deepmath",
-            item="deepmath",
-            id="fixture",
-            material_sha256=sha(b"altered"),
-        )
-        with patch.object(assets, "records", return_value=[b'{"id":"fixture"}']):
-            with self.assertRaises(ValueError):
-                assets.check_index(dict(sources=sources, rows=[row]))
+        row = {
+            "dataset": "deepmath",
+            "item": "deepmath",
+            "id": "fixture",
+            "material_sha256": sha(b"altered"),
+        }
+        with (
+            patch.object(assets, "records", return_value=[b'{"id":"fixture"}']),
+            self.assertRaises(ValueError),
+        ):
+            assets.check_index({"sources": sources, "rows": [row]})
 
     def test_capacity_wait_and_member_order(self):
         from core import allocation
@@ -270,25 +272,25 @@ class BuildControls(unittest.TestCase):
                 allocation.grant(root, {"image": cap})
             allocation.acquire(
                 batch,
-                dict(
-                    applied_capacity=cap,
-                    reserved={"answer": 1},
-                    judge_reserved=0,
-                    tool_reserved=0,
-                    shared_service=False,
-                ),
+                {
+                    "applied_capacity": cap,
+                    "reserved": {"answer": 1},
+                    "judge_reserved": 0,
+                    "tool_reserved": 0,
+                    "shared_service": False,
+                },
             )
             with self.assertRaises(ValueError):
                 allocation.grant(root, {"image": cap})
             allocation.acquire(
                 batch,
-                dict(
-                    applied_capacity=allocation.ZERO,
-                    reserved={},
-                    judge_reserved=0,
-                    tool_reserved=0,
-                    shared_service=False,
-                ),
+                {
+                    "applied_capacity": allocation.ZERO,
+                    "reserved": {},
+                    "judge_reserved": 0,
+                    "tool_reserved": 0,
+                    "shared_service": False,
+                },
                 done=True,
             )
             self.assertEqual(allocation.grant(root, {"image": cap}), cap)
@@ -296,20 +298,22 @@ class BuildControls(unittest.TestCase):
     def test_carbon_runtime(self):
         from backends.collect import wire_events
 
-        data = dict(
-            enabled=False,
-            maxRetries=0,
-            providerRetries=0,
-            timeoutMs=7200000,
-            httpIdleTimeoutMs=7200000,
-        )
+        data = {
+            "enabled": False,
+            "maxRetries": 0,
+            "providerRetries": 0,
+            "timeoutMs": 7200000,
+            "httpIdleTimeoutMs": 7200000,
+        }
         event = wire_events(
-            [dict(customType="abra.transport", data=dict(data, extra=True))]
+            [{"customType": "abra.transport", "data": dict(data, extra=True)}]
         )
         self.assertEqual(event, [("abra.transport", data)])
-        row = dict(
-            teacher={"model": "google/gemini-4-carbon"}, trace={}, complete=False
-        )
+        row = {
+            "teacher": {"model": "google/gemini-4-carbon"},
+            "trace": {},
+            "complete": False,
+        }
         self.assertFalse(campaign.ready_for_approval({}, dict(row, transport=[data])))
         for bad in (
             [],
@@ -321,3 +325,130 @@ class BuildControls(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 campaign.ready_for_approval({}, dict(row, transport=bad))
+
+
+class OperatorTests(unittest.TestCase):
+    def test_redistribute_only_confirmed_release(self):
+        import operate
+        from core import allocation, units
+
+        names = ["t14-text", "t14-swe"]
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            allocation.init(root, names, dict(units.CAPACITY, service_slots=0))
+            operate.rebalance(root, names[:1], 32)
+            a = allocation.acquire(root / names[0])
+            self.assertEqual(a["slots"], 32)
+            occupy = {
+                "applied_capacity": a,
+                "reserved": {"answer": 30},
+                "judge_reserved": 0,
+                "tool_reserved": 0,
+                "shared_service": False,
+            }
+            operate.rebalance(root, names, 32)
+
+            def slots():
+                return [
+                    v["target"]["slots"]
+                    for v in read(root / "allocation.json").values()
+                ]
+
+            self.assertEqual(slots(), [16, 0])
+            occupy["applied_capacity"] = allocation.acquire(root / names[0], occupy)
+            self.assertEqual(operate.rebalance(root, names, 32)["slots"], 32)
+            self.assertEqual(slots(), [16, 2])
+            occupy["reserved"]["answer"] = 12
+            allocation.acquire(root / names[0], occupy)
+            operate.rebalance(root, names, 32)
+            self.assertEqual(slots(), [16, 16])
+
+    def test_ramp(self):
+        import operate
+        from core import allocation, units
+
+        names = [
+            f"t14-{kind}-{i}" for i in (2, 3) for kind in ("text", "vision", "tool")
+        ] + list(operate.WEIGHT)
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            allocation.init(root, names, dict(units.CAPACITY, service_slots=0))
+            for cap in (8, 16, 32, 64, 96, 128):
+                totals = operate.rebalance(root, names, cap)
+                self.assertEqual(totals["slots"], cap)
+                self.assertEqual(totals["service_slots"], 0)
+                self.assertEqual(totals["judge_workers"], 16)
+                self.assertEqual(totals["tool_slots"], cap + min(cap, 16))
+            with self.assertRaises(ValueError):
+                operate.rebalance(root, names, 129)
+
+
+class AuditTests(unittest.TestCase):
+    def test_decision_from_original(self):
+        from quality import qualifications
+
+        a = {
+            "wire": [["abra.response", {"finish_reason": "stop"}]],
+            "receipt": {"stop_reason": "stop"},
+            "assistants": [{"stopReason": "toolUse"}, {"stopReason": "stop"}],
+            "ready_matches": True,
+            "calls": [{"id": "t", "name": "exec"}],
+            "tools": [{"id": "t", "name": "exec", "error": True}],
+        }
+        m = {
+            "trace": {
+                "turns": 2,
+                "calls": 1,
+                "missing": 1,
+                "normal_missing": 1,
+                "redacted": 0,
+                "tool_errors": 1,
+                "unpaired": 0,
+            },
+            "k3": {
+                "full_tokens": 400000,
+                "assistant_turns": 2,
+                "redacted": 0,
+                "missing_thinking_turns": 1,
+                "supervision_tokens": 26,
+            },
+            "spans": [[15, 25], [399984, 400000]],
+        }
+        self.assertTrue(all(qualifications(a, m, 1).values()))
+        self.assertFalse(qualifications(a, m, 0)["full_score"])
+        m["k3"]["full_tokens"] += 1
+        self.assertFalse(qualifications(a, m, 1)["length"])
+        a["wire"][0][1]["finish_reason"] = "length"
+        self.assertFalse(qualifications(a, m, 1)["complete"])
+        m["trace"]["thinking_mismatch"] = 1
+        self.assertFalse(qualifications(a, m, 1)["thinking"])
+        m["trace"]["unpaired"] = 1
+        self.assertFalse(qualifications(a, m, 1)["tools"])
+        m["spans"][-1][0] -= 1
+        with self.assertRaises(ValueError):
+            qualifications(a, m, 1)
+
+
+class VerifyTests(unittest.TestCase):
+    def test_offline_event_only(self):
+        from verification import CONFIG, offline_config
+
+        a = {
+            "wire": [["abra.transport", CONFIG]],
+            "receipt": {"model_requests": 0},
+            "tools": [],
+            "calls": [],
+            "http_attempts": [],
+        }
+        self.assertFalse(offline_config(a)["wire"])
+        self.assertTrue(a["wire"])
+        for bad in (
+            {"wire": a["wire"] + [["abra.request", {}]]},
+            {"wire": [["abra.transport", dict(CONFIG, enabled=0)]]},
+            {"http_attempts": [{}]},
+            {"receipt": {"model_requests": 1}},
+            {"calls": [{}]},
+            {"tools": [{}]},
+        ):
+            with self.assertRaises(ValueError):
+                offline_config({**a, **bad})

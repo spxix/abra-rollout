@@ -30,7 +30,7 @@
 
 **eval-pre 提交需显式指定源码仓库。** 旧版 `abra submit` 透传请求，只有 `commit` 时可能返回 `400 bad_request`。私仓 CLI 0.1.15 的运行配置要求 `repo`。AbraNext 请求顶层填 `repo=abranext`，保留完整提交 SHA。先按原 UUID 查状态，确认未受理后为变更后的请求另存回执。见[缺少字段时的拒绝记录](abra-experiments/task-13-omni/g1/b6a7caeaa6c5/default/runs/cf5a1dc5-9888-4f5b-a014-dc1482557367/)和[补齐后的受理记录](abra-experiments/task-13-omni/g1/b6a7caeaa6c5/default-abranext/runs/81dbdae6-28a3-43db-8443-1fa33bc7e66b/)。
 
-**同账号并行时，用实验回执识别在途 Run，并按资源归属核销。** 两个控制器放在同一父目录，各自保存唯一 Run 回执和云资源账本。后启动的实验可能将前者的临时标签记入创建前快照。先结束的一方核销后，以仓库、归属、摘要及删除意图解释这些标签的消失，原始镜像仍须逐一核对。双边核销前保留目录。[双实验验证](abra-experiments/task-8-general-eval-framework/validation/parallel/README.md)记录另一方仍在途时的派发和核销。
+**同账号并行时，用实验回执识别在途 Run，并按资源归属核销。** [跨批采集](general-rollout/README.md#跨批采集入口)默认只按本实验账本占用并发，外部 Run 不阻塞构建或派发。需要独占账号时，在初始化前设置 `exclusive_account=true`。本实验未确认的提交继续占槽，涉及云端删除时仍须核对全账号及资源归属。以下是[通用评测框架](general-eval/)的并行核销约定。两个控制器放在同一父目录，各自保存唯一 Run 回执和云资源账本。后启动的实验可能将前者的临时标签记入创建前快照。先结束的一方核销后，以仓库、归属、摘要及删除意图解释这些标签的消失，原始镜像仍须逐一核对。双边核销前保留目录。[双实验验证](abra-experiments/task-8-general-eval-framework/validation/parallel/README.md)记录另一方仍在途时的派发和核销。
 
 **推理档位须分开核对发出值和上游生效值。** Infron 的标准档可路由到不同供应商。固定 Moonshot 后，原生最高档和无效档位都能生成思考。先核对逐轮请求、路由和思考回传，再向供应商核实实际档位。比较对象参数时先核对结构，按平台回读的键序计算请求摘要。[直连对照与沙盒证据](abra-tasks/task-7-kimi-k31-pro/plan.md#infron-服务兼容性)
 
@@ -61,6 +61,8 @@
 **派发和记账要使用同一个服务共享判断。** 作答与裁判的服务名和额度标识都不同时，作答占作答槽和物理槽，裁判占裁判槽。若账本仍把两者计入共享槽，首个回执写出后就可能确认失败。用共享槽为零的[双模式对照](abra-tasks/task-13-omni/traj-audit.md#独立额度专项复验)验证共用模式零新增、独立模式可派发且共享占用为零，再核对缩容和重启时旧占用未被提前转让。
 
 ## 基准提示构造与评分器
+
+**离线验证启动时也可能写入静态传输配置。** Task-14 的 DeepCoder 验证有两条因 `abra.transport` 事件被隔离。仅在离线路由下接受唯一一条字段、类型和值均匹配的启动配置，仍须核对零请求、零 HTTP 尝试、无助手或工具活动且测试导出成功。[按原件复验](abra-experiments/task-14-general-rollout/checks/verification.json)覆盖 72 个 Run 的 90 份归档，未重提模型请求。[边界用例](general-rollout/tests/test_run.py)覆盖额外事件、参数变更和实际通信。
 
 **验证器在模型调用前报 `Invalid verifier path` 时，先核对发布方的隐藏文件名。** TMax 一题的测试文件名以点号开头，外层在作答前拒绝了该路径。仅在验证阶段通过安全别名传输，再恢复原名并执行原测试命令。用[材料重建对照](abra-experiments/task-13-omni/checks/round7/transport.json)核实文件内容和影响范围。按[零调用故障凭证](abra-experiments/task-13-omni/round7/r7-tmax/checks/verifier-path-release.json)确认无模型请求、作答或产物，保留原回执后才可恢复派发。
 

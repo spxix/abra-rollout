@@ -76,6 +76,19 @@ def check_params(params, entry, output_limit=None):
     return extra.get("provider", {})
 
 
+def fixed_transport(settings):
+    expected = dict(
+        enabled=False,
+        maxRetries=0,
+        providerRetries=0,
+        timeoutMs=7200000,
+        httpIdleTimeoutMs=7200000,
+    )
+    return settings == expected and all(
+        type(settings[k]) is type(v) for k, v in expected.items()
+    )
+
+
 def audit(a, spec, inputs, profile, entry, url, clear, allowed, resources=VM):
     r = a["receipt"]
     backend = spec["execution_env"]
@@ -141,9 +154,17 @@ def audit(a, spec, inputs, profile, entry, url, clear, allowed, resources=VM):
             == hashlib.sha256(spec["precondition"].encode()).hexdigest()
         )
     if spec["mode"] == "verify":
+        # AbraNext can record its static transport settings at startup even
+        # with the provider disabled. No actual exchange is allowed.
+        if a["wire"]:
+            (event,) = a["wire"]
+            name, settings = event
+            require(name == "abra.transport" and fixed_transport(settings))
         require(
             url == OFFLINE
-            and not a["wire"]
+            and not a.get("http_attempts")
+            and not a.get("tools")
+            and not a.get("calls")
             and not a["assistants"]
             and not a["tool_events"]
             and r["model_requests"] == 0

@@ -1,0 +1,372 @@
+{
+  "total": {
+    "input": 63160718,
+    "output": 13920372,
+    "totalTokens": 657358372,
+    "cacheRead": 580277282,
+    "reasoning": 153038
+  },
+  "items": {
+    "deepmath": {
+      "input": 521082,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "output": 994287,
+      "totalTokens": 1515369,
+      "reasoning": 0
+    },
+    "dr_tulu2_web": {
+      "input": 9206912,
+      "cacheRead": 98601845,
+      "cacheWrite": 0,
+      "output": 1695368,
+      "totalTokens": 109504125,
+      "reasoning": 0
+    },
+    "docvqa": {
+      "input": 40332,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "output": 7237,
+      "totalTokens": 47569,
+      "reasoning": 0
+    },
+    "deepcoder": {
+      "input": 195196,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "output": 700894,
+      "totalTokens": 896090,
+      "reasoning": 0
+    },
+    "science_open": {
+      "input": 163995,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "output": 437094,
+      "totalTokens": 601089,
+      "reasoning": 24937
+    },
+    "nemotron_if": {
+      "input": 173756,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "output": 237077,
+      "totalTokens": 410833,
+      "reasoning": 0
+    },
+    "ifevalg": {
+      "input": 235053,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "output": 387111,
+      "totalTokens": 622164,
+      "reasoning": 0
+    },
+    "arena": {
+      "input": 70684,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "output": 201883,
+      "totalTokens": 272567,
+      "reasoning": 16781
+    },
+    "science_python": {
+      "input": 650435,
+      "cacheRead": 445224,
+      "cacheWrite": 0,
+      "output": 498887,
+      "totalTokens": 1594546,
+      "reasoning": 82224
+    },
+    "workplace": {
+      "input": 1557633,
+      "cacheRead": 1917421,
+      "cacheWrite": 0,
+      "output": 249233,
+      "totalTokens": 3724287,
+      "reasoning": 0
+    },
+    "dr_tulu2_finance": {
+      "input": 821666,
+      "cacheRead": 4498684,
+      "cacheWrite": 0,
+      "output": 189838,
+      "totalTokens": 5510188,
+      "reasoning": 0
+    },
+    "infographicvqa": {
+      "input": 44224,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "output": 85591,
+      "totalTokens": 129815,
+      "reasoning": 0
+    },
+    "chartqa": {
+      "input": 46195,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "output": 49819,
+      "totalTokens": 96014,
+      "reasoning": 0
+    },
+    "textvqa": {
+      "input": 40254,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "output": 50539,
+      "totalTokens": 90793,
+      "reasoning": 0
+    },
+    "swe_rebench": {
+      "input": 42395945,
+      "cacheRead": 451296685,
+      "cacheWrite": 0,
+      "output": 6288046,
+      "totalTokens": 499980676,
+      "reasoning": 28396
+    },
+    "tmax": {
+      "input": 6997356,
+      "cacheRead": 23517423,
+      "cacheWrite": 0,
+      "output": 1847468,
+      "totalTokens": 32362247,
+      "reasoning": 700
+    }
+  },
+  "cost": {
+    "zero": 9148
+  },
+  "request_ids": 9161,
+  "distinct_request_ids": 9161,
+  "responses": {
+    "count": 9148,
+    "input": 643438000,
+    "output": 13920372
+  },
+  "constraints": {
+    "tested": 59,
+    "parts": 152,
+    "passed": 125.0,
+    "filtered": 1
+  },
+  "delta": {
+    "cases": 13,
+    "calls": 13,
+    "in_tokens": 1919223,
+    "out_tokens": 32605,
+    "compactions": 13
+  },
+  "comparison": [
+    {
+      "sample": "a46a77d6e8448a76847338f9a5ce7f29290bb599df677b0bb2dce7a953b68ffd",
+      "id": {
+        "run": "46074480-741a-45dd-9ab1-c9aa78131f1d",
+        "session": "ses_01M9RTWTHEFRVZVTYHSQ9J3PAH",
+        "task": "run_01M9RTXYDNQHDAJDFCHT7Y809N",
+        "execution": null,
+        "layout": "session"
+      },
+      "usage_minus_assistant": [
+        1,
+        150917,
+        2438
+      ],
+      "compactions": 1
+    },
+    {
+      "sample": "3f341df2a76ec82421bf405e9385dc64276df033f5a39aef56c28fcc8b18a605",
+      "id": {
+        "run": "ab8b10f9-710e-45ce-9e64-cc5a159732fb",
+        "session": "ses_01M9RTZ6Y47EYFJZYNM8YXXV1R",
+        "task": "run_01M9RTZBBQBFTZH3HFAJDZM498",
+        "execution": null,
+        "layout": "session"
+      },
+      "usage_minus_assistant": [
+        1,
+        175893,
+        3158
+      ],
+      "compactions": 1
+    },
+    {
+      "sample": "f76f553c1261c26b654cddc8326e7b67664f6d2339fe872bd4e7c426e9e0a925",
+      "id": {
+        "run": "49d24f65-6c1a-4cab-b1e4-956444c75353",
+        "session": "ses_01M9RTZTEGQMGB0MFDGFAGGH59",
+        "task": "run_01M9RTZYN2ZEAWK90TK3JCTPPR",
+        "execution": null,
+        "layout": "session"
+      },
+      "usage_minus_assistant": [
+        1,
+        185868,
+        1210
+      ],
+      "compactions": 1
+    },
+    {
+      "sample": "0532c6cd1984dd189863dcca553efdd4d132910c5c0cb8841d42bd9dbb5e5992",
+      "id": {
+        "run": "0f6fcd37-6603-46c4-9517-b8ddd27b1250",
+        "session": "ses_01M9RV0YBNA16JBRXXB8H49BAM",
+        "task": "run_01M9RV243P8NCSRK1MH43V7F2M",
+        "execution": null,
+        "layout": "session"
+      },
+      "usage_minus_assistant": [
+        1,
+        153663,
+        4673
+      ],
+      "compactions": 1
+    },
+    {
+      "sample": "7462e4780e1fde0642335a46b108d611c79969b3644b18f380eddfc9a42eee8e",
+      "id": {
+        "run": "933d0dd2-556e-4e0a-98bc-6a41bfe55d05",
+        "session": "ses_01M9RV4SQJ498QAW6V6MAVPCWW",
+        "task": "run_01M9RV4Y29V56XXNYMPADAHQ15",
+        "execution": null,
+        "layout": "session"
+      },
+      "usage_minus_assistant": [
+        1,
+        137626,
+        1496
+      ],
+      "compactions": 1
+    },
+    {
+      "sample": "ebbe0eb7cc7988a397f98c0ad923a0625403690aea419346865ebe15f9276c0b",
+      "id": {
+        "run": "428eec3d-bd4a-46ca-b807-7793feded890",
+        "session": "ses_01M9S1NQGP3Y3966M5Y1F7BNSG",
+        "task": "run_01M9S1PYZGFRAWF2ASDKP0JPKQ",
+        "execution": null,
+        "layout": "session"
+      },
+      "usage_minus_assistant": [
+        1,
+        125688,
+        1236
+      ],
+      "compactions": 1
+    },
+    {
+      "sample": "b1df6d49d5143c8782a2ce8c54b830619399546d6c2a3f73bcaa0e5b9d665069",
+      "id": {
+        "run": "cf0f39e8-3643-4141-bb85-f05b01dcf240",
+        "session": "ses_01M9S1NQ9ASAJ6BCDF1M6GX041",
+        "task": "run_01M9S1PYQVWQ2R940PKTCGVA2K",
+        "execution": null,
+        "layout": "session"
+      },
+      "usage_minus_assistant": [
+        1,
+        100114,
+        2439
+      ],
+      "compactions": 1
+    },
+    {
+      "sample": "64442334827f9a40b30dcabc10ea5f33c6394df7a588edce5c50cb002f6fe593",
+      "id": {
+        "run": "374c96a8-9678-475f-99ba-ed673a89b0bb",
+        "session": "ses_01M9S1NRG2AE5060M2SG6YD2VB",
+        "task": "run_01M9S1NWPT0PVM96D0JHDPPS7H",
+        "execution": null,
+        "layout": "session"
+      },
+      "usage_minus_assistant": [
+        1,
+        148451,
+        1903
+      ],
+      "compactions": 1
+    },
+    {
+      "sample": "08325f047c09590a27df95cfd6871b74fd163d8a4f0969c42652350c4a8449bd",
+      "id": {
+        "run": "79877465-32d7-41d6-b428-9ea13e812e22",
+        "session": "ses_01M9S1P1G1HVVGGBVRB7QD7S8X",
+        "task": "run_01M9S1Q6XM2EV26J9XH5728ETQ",
+        "execution": null,
+        "layout": "session"
+      },
+      "usage_minus_assistant": [
+        1,
+        130573,
+        2600
+      ],
+      "compactions": 1
+    },
+    {
+      "sample": "c854be805d5174227a775e9e52199b1ef8ba90665c1660033474ed259032051c",
+      "id": {
+        "run": "a24475d3-8f6b-4b2a-b65f-5c02ee2a92b2",
+        "session": "ses_01M9S1P14C0HBE4NJ4798NY4R9",
+        "task": "run_01M9S1Q52R1GM1CJXPT2A5XVQY",
+        "execution": null,
+        "layout": "session"
+      },
+      "usage_minus_assistant": [
+        1,
+        151387,
+        2080
+      ],
+      "compactions": 1
+    },
+    {
+      "sample": "6be36acd76571ccaf8008d5aad503d8312e8457d4a3cec799cea40d68a73c5a8",
+      "id": {
+        "run": "e8af97f8-f35a-422c-a0ad-65f9b3e7a64d",
+        "session": "ses_01M9S1PHGRF2NBEZ4QJ1WSTMZN",
+        "task": "run_01M9S1QN4VV33V1W5ZGBM3KJJW",
+        "execution": null,
+        "layout": "session"
+      },
+      "usage_minus_assistant": [
+        1,
+        164891,
+        6058
+      ],
+      "compactions": 1
+    },
+    {
+      "sample": "4cedae8c47f2b871d3e0f03b837b0349f82aad960b92b2c2b2708ecfe5dde001",
+      "id": {
+        "run": "cb16ce8e-6641-4d80-b3e8-1e8b39325ec1",
+        "session": "ses_01M9S1PJ36Q58JX7AZ2DT1Q6QJ",
+        "task": "run_01M9S1QSHZE4K7WETEDT8V4EJR",
+        "execution": null,
+        "layout": "session"
+      },
+      "usage_minus_assistant": [
+        1,
+        113064,
+        706
+      ],
+      "compactions": 1
+    },
+    {
+      "sample": "82d17fc0085346761584b1b5eef704dde397f00bc02367d7ad2fe9899038e0eb",
+      "id": {
+        "run": "271f433f-3716-49a0-9f7c-41c7955bf99b",
+        "session": "ses_01M9S258BVJRGVQB9GXN5TDP0B",
+        "task": "run_01M9S25AY5AAR2X02S07HSP4SN",
+        "execution": null,
+        "layout": "session"
+      },
+      "usage_minus_assistant": [
+        1,
+        181088,
+        2608
+      ],
+      "compactions": 1
+    }
+  ]
+}
