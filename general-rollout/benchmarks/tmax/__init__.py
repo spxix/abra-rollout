@@ -6,7 +6,7 @@ from .._closed import RAW, digest
 from .._harbor import image, material, output, selected
 
 backend = "dind"
-dependencies = ("_closed.py", "_harbor.py")
+dependencies = ("_closed.py", "_harbor.py", "tmax/replay.py")
 
 
 def verifier_paths(post):

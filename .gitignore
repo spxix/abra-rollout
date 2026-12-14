@@ -157,12 +157,14 @@ env.json
 # Task-15 publishes only aggregate checks, configuration and delivery receipts.
 !/abra-experiments/task-15-general-rollout/checks/
 !/abra-experiments/task-15-general-rollout/checks/regression-*.json
+!/abra-experiments/task-15-general-rollout/checks/prior-tools.json
 !/abra-experiments/task-15-general-rollout/t15-b0[1-4]/
 !/abra-experiments/task-15-general-rollout/t15-b0[1-4]/checks/
 !/abra-experiments/task-15-general-rollout/t15-b0[1-4]/checks/config.json
 !/abra-experiments/task-15-general-rollout/t15-b0[1-4]/checks/draw.json
 !/abra-experiments/task-15-general-rollout/t15-b0[1-4]/checks/forecast.json
 !/abra-experiments/task-15-general-rollout/t15-b0[1-4]/checks/metrics.json
+!/abra-experiments/task-15-general-rollout/t15-b0[1-4]/checks/cumulative.json
 !/abra-experiments/task-15-general-rollout/t15-b0[1-4]/checks/quality.json
 !/abra-experiments/task-15-general-rollout/t15-b0[1-4]/checks/dispatch.json
 !/abra-experiments/task-15-general-rollout/t15-b0[1-4]/checks/accepted.json

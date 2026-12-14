@@ -166,3 +166,53 @@ class PublisherEvidence(unittest.TestCase):
             files["test.log"] = b"ImportError"
             with self.assertRaises(ValueError):
                 grade(0)
+
+    def test_nested_subprocess_evidence(self):
+        from benchmarks.tmax.replay import traceback_targets, trace_edits
+        from core.files import sha
+        from types import SimpleNamespace
+
+        log = b"""collected 6 items
+    assert task.returncode == 0
+E   AssertionError: failed
+E   ImportError: Failed to import test module
+E     File "/lib/unittest/loader.py"
+E     File "/work/test.py"
+E     File "/work/app.py"
+E   ModuleNotFoundError: No module named 'sample'
+E   CompletedProcess()
+!!! stopping after 1 failure
+==== 1 failed, 4 passed in 2s ===="""
+        targets = traceback_targets(log)
+        self.assertEqual(targets, [sha(b"/work/test.py"), sha(b"/work/app.py")])
+        for before, after in [
+            (b"/work/test.py", b"/tests/test.py"),
+            (b"stopping after 1 failure", b"ERROR collecting"),
+            (b"4 passed", b"0 passed"),
+            (b"assert task.returncode == 0", b"assert task"),
+            (b"stopping after 1 failure", b"no evidence"),
+        ]:
+            with self.assertRaises(ValueError):
+                traceback_targets(log.replace(before, after))
+        for failed in (True, False):
+            rows = [
+                dict(
+                    message=dict(
+                        role="assistant",
+                        content=[
+                            dict(
+                                type="toolCall",
+                                name="write",
+                                id="x",
+                                arguments=dict(path="/work/test.py"),
+                            )
+                        ],
+                    )
+                ),
+                dict(message=dict(role="toolResult", toolCallId="x", isError=failed)),
+            ]
+            reader = SimpleNamespace(digest=sha, source_rows=lambda x: (rows, None))
+            proof = trace_edits(reader, dict(source={}, targets=targets))
+            self.assertEqual(
+                proof["operations"], [[], []] if failed else [[["write", 1]], []]
+            )

@@ -64,9 +64,16 @@ def recorded_judge(batch, s, ref, answer, *, folder=None):
 
 
 def recorded_score(batch, s, meta):
-    result = grade.evaluate(
-        batch, s, meta, verify=recorded_verification, replay_judge=recorded_judge
-    )
+    try:
+        result = grade.evaluate(
+            batch, s, meta, verify=recorded_verification, replay_judge=recorded_judge
+        )
+    except ValueError as exc:
+        if s.dataset != "tmax" or str(exc) != "verify TMax environment":
+            raise
+        from benchmarks.tmax.replay import failed_subprocess
+
+        result = failed_subprocess(batch, s)
     if result.get("error_message"):
         result = dict(result)
         result["error_message_sha256"] = sha(encoded(result.pop("error_message")))

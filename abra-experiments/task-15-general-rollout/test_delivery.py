@@ -1,0 +1,139 @@
+"""Counterexamples for candidate identity, trial cache linkage and zero-selection delivery."""
+
+import tempfile
+import gzip
+import subprocess
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from series import encoded, freeze, sha
+from proof import post, transfer_cache, rebuild
+from release import partition, lengths
+from screen import request_sha, blind, journal
+from transport import packed
+
+
+class Attachment(unittest.TestCase):
+    def test_original_or_abort(self):
+        data = {"input.json": b'{"n":12}', "runner.py": b'print("ok")'}
+        spec = dict(
+            command="python3 /tests/runner.py",
+            files={k: dict(path="/tests/" + k, sha256=sha(v)) for k, v in data.items()},
+        )
+        shipped, verify, timeout = packed(data, spec, 1800)
+        self.assertEqual(timeout, 1800)
+        self.assertEqual(shipped["runner.py"], data["runner.py"])
+        for valid in (True, False):
+            with tempfile.TemporaryDirectory() as d:
+                tmp = Path(d)
+                for k, raw in shipped.items():
+                    (tmp / k).write_bytes(raw)
+                if not valid:
+                    (tmp / "input.json.gz").write_bytes(gzip.compress(b"{}"))
+                run = subprocess.run(
+                    ["sh", "-c", verify["command"].replace("/tests/", d + "/")],
+                    capture_output=True,
+                )
+                self.assertEqual(run.returncode, 0 if valid else 73)
+                self.assertEqual(run.stdout, b"ok\n" if valid else b"")
+                if valid:
+                    self.assertEqual(
+                        (tmp / "input.json").read_bytes(), data["input.json"]
+                    )
+                else:
+                    self.assertFalse((tmp / "input.json").exists())
+
+
+class Delivery(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.trial = Path(tmp.name) / "trial"
+        self.final = Path(tmp.name) / "final"
+        self.policy = post.policy(
+            {"model": "fixture", "service": "mock", "quota": "mock"}
+        )
+        self.row = dict(
+            sample_sha256="a",
+            projection_sha256="p",
+            item="deepmath",
+            teacher={"model": "demo"},
+        )
+        self.vote = dict(**self.row, reasons=[], action="KEEP", votes={})
+        for mode in post.PROMPTS:
+
+            def fake(path, judge, body, m):
+                prefix = path / "attempts" / m
+                freeze(prefix.with_suffix(".start"), dict(request=sha(body), mode=m))
+                freeze(prefix.with_suffix(".end"), dict(status="ok"))
+                return dict(receipt=m, status="ok", labels="N" * 12)
+
+            with patch.object(post, "fetch", side_effect=fake):
+                self.vote["votes"][mode] = post.classify(
+                    self.trial, self.policy, self.row, mode, ["mock"] * 12, False
+                )
+
+    def test_receipt_linkage(self):
+        self.assertEqual(
+            transfer_cache(
+                self.trial, self.final, self.policy, [self.row], [self.vote]
+            ),
+            3,
+        )
+        for mode in post.PROMPTS:
+            self.assertEqual(
+                post.classify(
+                    self.final, self.policy, self.row, mode, ["mock"] * 12, True
+                ),
+                self.vote["votes"][mode],
+            )
+        (self.trial / "attempts/a.start").write_bytes(
+            encoded(dict(request="wrong", mode="a"))
+        )
+        with self.assertRaises(ValueError):
+            transfer_cache(self.trial, self.final, self.policy, [self.row], [self.vote])
+
+    def test_variant_and_missing_line(self):
+        self.assertEqual(rebuild([], []), (sha(b""), []))
+        self.assertEqual(lengths([])["supervision_tokens"]["total"], 0)
+        with self.assertRaises(ValueError):
+            transfer_cache(self.trial, self.final, self.policy, [self.row], [])
+        with self.assertRaises(ValueError):
+            transfer_cache(
+                self.trial, self.final, self.policy, [self.row] * 2, [self.vote] * 2
+            )
+        with self.assertRaises(ValueError):
+            transfer_cache(
+                self.trial,
+                self.final,
+                self.policy,
+                [dict(self.row, projection_sha256="z")],
+                [self.vote],
+            )
+        self.assertEqual(
+            partition({"score": 1, "selected": True}, self.vote), "retained"
+        )
+        self.assertEqual(
+            partition({"score": 1, "selected": True}, dict(action="DROP")),
+            "screen_exclusion",
+        )
+
+    def test_cache_not_reusable_on_different_request(self):
+        self.vote["votes"]["a"]["input_sha256"] = "0" * 64
+        with self.assertRaises(FileNotFoundError):
+            transfer_cache(self.trial, self.final, self.policy, [self.row], [self.vote])
+        self.assertFalse(self.final.exists())
+
+    def test_blind_protocol(self):
+        item = dict(turns=2, evidence=[])
+        self.assertNotEqual(request_sha(item, "a"), request_sha(item, "b"))
+        self.assertNotEqual(
+            request_sha(item, "a"), request_sha(dict(item, turns=3), "a")
+        )
+        self.assertEqual(blind.parse('["KEEP","none",0,0]', 2)[0], "KEEP")
+        with self.assertRaises(ValueError):
+            blind.parse('["GAME","dominant",1,3]', 2)
+        f = self.trial / "votes"
+        f.write_text('{"status":"ok","seq":1,"mode":"a"}\n' * 2)
+        with self.assertRaises(ValueError):
+            journal(f)
