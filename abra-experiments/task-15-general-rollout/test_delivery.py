@@ -91,7 +91,12 @@ class Attachment(unittest.TestCase):
                     score(a, m)
 
     def test_strict_format_recovery(self):
-        from inspection import numeric_ids
+        from inspection import numeric_ids, focus_ids
+
+        self.assertEqual(focus_ids('{"1":"N","12":"C"}', {}), {"12": "C"})
+        for x in ['{"0":"C"}', '{"12":"G"}', '{"1":"N","1":"K"}', '{"1":["C"]}']:
+            with self.assertRaises(ValueError):
+                focus_ids(x, {})
 
         self.assertEqual(numeric_ids('[1, "2", "12"]'), [1, 2, 12])
         for wrong in (

@@ -1,4 +1,4 @@
-"""Continue independent whole-v1 requests after a failed transport or format batch."""
+"""Continue independent screening after a failed transport or format batch."""
 
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 from series import read, sha, freeze, digest, need, fail, root_for, VERSION
 from screen import review_batch, source_audit
-from proof import candidates, ordered_rows
+from proof import candidates, ordered_rows, policy
 import training
 from training import post_rollout as post, post_scan
 from core import campaign, ledger, grade
@@ -86,7 +86,7 @@ class Diagnostics:
 def collect(root, phase):
     check = root / "checks"
     folder = check / "trial" / VERSION
-    version = campaign.experiment(root)["post_rollout"]
+    version = policy(root)
     ordered = ordered_rows(root)
     rows = candidates(ordered)
     signals = source_audit(root, rows, ordered)

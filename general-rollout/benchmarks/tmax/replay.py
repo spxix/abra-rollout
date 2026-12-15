@@ -7,6 +7,7 @@ import shlex
 
 from backends import analysis_host
 from backends.abra import require
+from core.errors import InconclusiveVerifier
 from core.files import sha, read
 from core import grade
 
@@ -34,7 +35,7 @@ def trace_edits(reader, record):
     return dict(operations=result)
 
 
-def traceback_targets(log):
+def traceback_targets(log, cwd=None):
     # Only a single failed assertion in a completed pytest run, with a nested
     # unittest traceback from the subprocess under test, can reach this branch.
     summary = re.findall(rb"(?m)^[= ]*1 failed, ([1-9][0-9]*) passed\b", log)
@@ -63,6 +64,23 @@ def traceback_targets(log):
     middle = log.index(b"ImportError: Failed to import test module", first)
     last = log.index(b"ModuleNotFoundError: No module named", middle)
     paths = re.findall(rb'File "(/[^"\r\n]+\.py)"', log[middle:last])
+    if len(paths) == 1 and paths[0].endswith(b"/unittest/loader.py"):
+        # An absolute filename outside the working directory can be treated
+        # as a module name. The loader fails before running the submitted file.
+        name = log[middle:last].splitlines()[0].split(b"module: ")[-1].strip()
+        require(
+            cwd == "/app"
+            and re.fullmatch(rb"/home/(?:[\w-]+/)*[\w-]+", name)
+            and b"(unittest.loader._FailedTest)" in log
+            and log[last:].startswith(
+                b"ModuleNotFoundError: No module named '" + name + b"'"
+            )
+            and b"CompletedProcess(args=['python3', '-m', 'unittest', '"
+            + name
+            + b".py'], returncode=1"
+            in log
+        )
+        return [sha(name + b".py")]
     require(len(paths) == 3 and paths[0].endswith(b"/unittest/loader.py"))
     require(
         len(set(paths)) == 3
@@ -88,7 +106,7 @@ def failed_subprocess(batch, s):
         and a["ready_matches"]
         and proof["platform"] == "completed"
     )
-    targets = traceback_targets(files["test.log"])
+    targets = traceback_targets(files["test.log"], a["receipt"].get("task_cwd"))
     boot = (
         inspect.getsource(trace_edits)
         + "\n"
@@ -109,6 +127,10 @@ def failed_subprocess(batch, s):
             timeout=120,
         )
     )
+    if len(targets) == 1:
+        (test,) = result["operations"]
+        require(any(k == "write" for k, _ in test))
+        raise InconclusiveVerifier("test_collection_error")
     test, program = result["operations"]
     require(any(k == "write" for k, _ in test) and program)
     return dict(

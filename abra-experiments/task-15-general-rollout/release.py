@@ -26,7 +26,7 @@ from series import (
     encoded,
     need,
 )
-from proof import ordered_rows, index_for
+from proof import ordered_rows, index_for, training_info
 from core import allocation, archive, campaign, ledger, timing, controller
 from core.files import write
 import metrics
@@ -635,7 +635,7 @@ def seal(root):
     )
     files = [
         "resources.json",
-        "training.json",
+        str(training_info(root).relative_to(root)),
         "allocation.json",
         "allocations.jsonl",
         "experiment.json",
@@ -672,6 +672,12 @@ def seal(root):
     )
     if (checks / "source/clearance.json").exists():
         files.append("checks/source/clearance.json")
+    if (checks / "revision.json").exists():
+        files.append("checks/revision.json")
+        files.extend(
+            str(p.relative_to(root))
+            for p in sorted((checks / "whole-v1/source").glob("*.json"))
+        )
     for path in (
         "default/usage.json",
         "checks/source/repository.json",
@@ -877,9 +883,9 @@ def cumulative(number):
             keep[key] = j
         for z in b["rows"]:
             key = z["fingerprint"]
-            record = [name, VERSION, key, z["item"], keep.get(key)]
+            record = [name, b["screen"], key, z["item"], keep.get(key)]
             roster.extend((json.dumps(record, separators=(",", ":")) + "\n").encode())
-        manifest.append(dict(**info, delivery_sha256=b["delivery"], screen=VERSION))
+        manifest.append(dict(**info, delivery_sha256=b["delivery"], screen=b["screen"]))
 
     def summarize_scope(scope):
         history, counts, values = aggregate(scope)

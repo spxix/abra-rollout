@@ -167,6 +167,30 @@ class PublisherEvidence(unittest.TestCase):
             with self.assertRaises(ValueError):
                 grade(0)
 
+    def test_nested_unittest_did_not_load_written_file(self):
+        from benchmarks.tmax.replay import traceback_targets
+        from core.files import sha
+
+        log = b"""collected 3 items
+    assert task.returncode == 0
+E   AssertionError: failed
+E   ERROR: /home/foo/test (unittest.loader._FailedTest)
+E   ImportError: Failed to import test module: /home/foo/test
+E     File "/lib/unittest/loader.py"
+E   ModuleNotFoundError: No module named '/home/foo/test'
+E   CompletedProcess(args=['python3', '-m', 'unittest', '/home/foo/test.py'], returncode=1)
+==== 1 failed, 2 passed in 2s ===="""
+        self.assertEqual(traceback_targets(log, "/app"), [sha(b"/home/foo/test.py")])
+        for bad, cwd in [
+            (log, "/home/foo"),
+            (log.replace(b"named '/home/foo/test'", b"named 'some_dependency'"), "/app"),
+            (log.replace(b"test.py", b"other.py"), "/app"),
+            (log.replace(b"loader.py", b"program.py"), "/app"),
+            (log.replace(b"2 passed", b"1 passed"), "/app"),
+        ]:
+            with self.assertRaises(ValueError):
+                traceback_targets(bad, cwd)
+
     def test_nested_subprocess_evidence(self):
         from benchmarks.tmax.replay import traceback_targets, trace_edits
         from core.files import sha

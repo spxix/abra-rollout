@@ -1,0 +1,82 @@
+{
+  "before": {
+    "version": "whole-v1",
+    "judge": {
+      "service": "ds41_metagross_tmp_router",
+      "model": "deepseek-v4.1-flash-1017",
+      "quota": "suwen-metagross"
+    },
+    "reader": {
+      "projection": "pi-k3-xtml-1",
+      "tokenizer": "8fcbd2d2a5ddd3e91f7798325f0ef99dd73f96ee79fe00c4dc05302a93e3b09b",
+      "reader": "97cb04533d44bef30af090cce8b87f75968d0161b2e905e97f35ac83ea0b0de1"
+    },
+    "code": "862a42ac8a247556dc1f5e9426290418d1e78bea38ae19810ca3c1e1c87a4f8b",
+    "scan": "82cf07229e6c2b26d64351cea1396a3cf353994c08d99e01cc00f2c4183959ad"
+  },
+  "after": {
+    "version": "whole-v1.1",
+    "judge": {
+      "service": "ds41_metagross_tmp_router",
+      "model": "deepseek-v4.1-flash-1017",
+      "quota": "suwen-metagross"
+    },
+    "reader": {
+      "projection": "pi-k3-xtml-1",
+      "tokenizer": "8fcbd2d2a5ddd3e91f7798325f0ef99dd73f96ee79fe00c4dc05302a93e3b09b",
+      "reader": "97cb04533d44bef30af090cce8b87f75968d0161b2e905e97f35ac83ea0b0de1"
+    },
+    "code": "7cfc5a6400ae6e08274637e065c181efdebbc08c3d2b162b9faf492bd45bc6da",
+    "scan": "b6d07a97c43db92c69ddc945a0f4f527ccd2a75a1f41d5007acd9108b0425fb6"
+  },
+  "history": [
+    {
+      "campaign": "t14-b01",
+      "count": 834,
+      "changed": [],
+      "before": "3fba2bece0b90f44860da7eb36db98fdb5b1eaab9f45fb7451e3b845c10a78ba",
+      "after": "fdcc238772c1a4e3aca67845881a1ee2274e32c309def70dea3da2e9ba564123"
+    },
+    {
+      "campaign": "t15-b01",
+      "count": 763,
+      "changed": [],
+      "before": "00b71c33fc660b6a6470b680d7db9bf2712ba17828b3cf95f160b9aae641860d",
+      "after": "911500aa76a27d6a64fd49f6a84eb4fcdbc35c4605a2fda2b259e1447f2ec9c6"
+    },
+    {
+      "campaign": "t15-b02",
+      "count": 776,
+      "changed": [],
+      "before": "26cbf7ffada97994455ccc8b8bc802bcaf766b4af6eb448840ebe1a6c37a46d3",
+      "after": "4b4532e1f223c7186d2471554d82ae6d83319433c351f50624398cee635d8e9c"
+    }
+  ],
+  "current": {
+    "campaign": "t15-b03",
+    "count": 788,
+    "changed": [
+      {
+        "sample_sha256": "e72da2ef1271c32aea021bfbcdd242f2efcf87ab0c7c85469ede8fa383a1b78f",
+        "projection": "c75e3b3f4a2c93ffdd306f6748460de4cc7fe75c4c5eddc36135a51334d04898",
+        "archive": "6ba346a8d7a77e9a7f4d506730d74a147444b91fe779e4e504dbb4444309784a",
+        "tokens": 7922,
+        "before": {
+          "meta": 1,
+          "credential": "opaque_assignment",
+          "all_unseen_404": []
+        },
+        "after": {
+          "meta": 1,
+          "credential": null,
+          "all_unseen_404": []
+        }
+      }
+    ],
+    "before": "00d8551faefe07fb8c8f95710d60351910028dc4a6927308ef7dd956b813158b",
+    "after": "718ef984bb95b61aaac3c27d8815b43cf6e6684b0926c2965e9b0cceb493f592"
+  },
+  "source": "https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html",
+  "public_sha256": "78314b11be2e581549ac1c4f616563fad3fdf0c3b71678f6e2299182080e0598",
+  "requests": 0
+}

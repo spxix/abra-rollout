@@ -50,7 +50,7 @@ WEIGHTS = dict(
 FIRST = [26, 31, 101, 95, 202, 203, 93, 49, 2, 63, 66, 8, 10, 21, 13, 17]
 TARGET = 160_000_000
 FAMILY = {"text": sample.TEXT, "tool": sample.TOOLS, "vision": sample.VISION}
-VERSION = "whole-v1"
+VERSION = "whole-v1.1"
 
 
 def root_for(i):
@@ -149,7 +149,7 @@ def extend(history, rows):
 
 def contribution(root):
     if root.parent == OLD:
-        checks = OLD / "checks" / VERSION
+        checks = OLD / "checks/whole-v1"
         dispatch = read(OLD / "checks/dispatch.json")
     else:
         checks = root / "checks"
@@ -223,6 +223,7 @@ def contribution(root):
         counts=counts,
         values=values,
         info=info,
+        screen=screen["version"],
         delivery=digest(checks / "delivery.json"),
     )
 

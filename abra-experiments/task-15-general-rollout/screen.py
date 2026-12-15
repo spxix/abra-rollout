@@ -1,4 +1,4 @@
-"""Source-side checks, whole-v1 trial, and a blind review keyed by exact request bytes."""
+"""Source-side checks, whole-trajectory trial, and a blind review keyed by exact request bytes."""
 
 import ast
 from collections import Counter, defaultdict
@@ -26,7 +26,7 @@ from series import (
     root_for,
     digest,
 )
-from proof import candidates, ordered_rows
+from proof import candidates, ordered_rows, policy
 from core import assets, campaign, ledger
 from backends import analysis_host
 from training import post_rollout as post, post_scan
@@ -217,7 +217,7 @@ def swe_proofs(rows, ordered):
 
 def source_audit(root, rows, ordered):
     where = root / "checks/source"
-    version = campaign.experiment(root)["post_rollout"]
+    version = policy(root)
     need(version == post.policy(blind.JUDGE) and __debug__)
     files = (
         [Path(mod.__file__) for mod in [blind, audit, checks]]
@@ -405,7 +405,7 @@ def assess(root, ordered, rows, signals):
     source = where / "source"
     folder = where / "blind"
     trial = where / "trial" / VERSION
-    version = campaign.experiment(root)["post_rollout"]
+    version = policy(root)
     alerts = read(source / "alerts.json")
     if alerts:
         cleared = read(source / "clearance.json")
@@ -640,6 +640,15 @@ def conclude(root, ordered, notes):
         )
     freeze(folder / "review.json", detailed)
     overview = read(folder / "blind/coverage.json")
+    corrected = []
+    if (folder / "revision.json").exists():
+        for change in read(folder / "revision.json")["current"]["changed"]:
+            (v,) = [
+                z for z in detailed if z["sample_sha256"] == change["sample_sha256"]
+            ]
+            need(v["blind"] is not None and not change["after"]["credential"])
+            need(v["review"] and v["tokens"] == change["tokens"])
+            corrected.append(v)
     freeze(
         folder / "quality.json",
         dict(
@@ -654,10 +663,12 @@ def conclude(root, ordered, notes):
             flags=counts,
             protocol=VERSION,
             decision=notes["reason"],
-            changes=0,
-            false_positives=0,
+            changes=sum(v["action"] == "KEEP" for v in corrected),
+            false_positives=len(corrected),
             false_negatives=0,
-            affected_tokens=0,
+            affected_tokens=sum(
+                v["tokens"] for v in corrected if v["action"] == "KEEP"
+            ),
         ),
     )
 

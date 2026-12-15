@@ -77,6 +77,8 @@ class Screening(unittest.TestCase):
         self.assertIsNone(scan.credential("-----BEGIN PRIVATE KEY-----"))
         self.assertIsNone(scan.credential("sk-ssh-ed25519-abcdefghijklmnopqrstuvwxyz"))
         self.assertIsNone(scan.credential('api_key="YOUR_API_KEY_PLACEHOLDER"'))
+        near = 'secret_access_key="' + "A" * 30 + 'EXAMPLEKEY"'
+        self.assertEqual(scan.credential("dummy example " + near), "opaque_assignment")
         self.assertIsNone(scan.credential('access_token="old_access_token"'))
         self.assertEqual(
             scan.credential("eyJ" + "x" * 16 + ".eyJ" + "a" * 12 + ".abc"),

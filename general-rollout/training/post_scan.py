@@ -1,6 +1,7 @@
 """Source-side whole-trajectory evidence. No raw inputs, returns or tool arguments leave the host."""
 
 import base64
+import hashlib
 import json
 import re
 from urllib.parse import unquote, urlsplit
@@ -101,6 +102,11 @@ FIXTURE = re.compile(
 
 
 def placeholder(v, context):
+    # Exact public example from https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html
+    if len(v) == 40 and hashlib.sha256(v.encode()).hexdigest() == (
+        "78314b11be2e581549ac1c4f616563fad3fdf0c3b71678f6e2299182080e0598"
+    ):
+        return True
     if re.fullmatch(r"[A-Z]+(?:_[A-Z]+){2,}", v) and re.search(
         r"(?i)example|placeholder|template", context
     ):

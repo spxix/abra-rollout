@@ -44,10 +44,12 @@ def regression():
             [
                 *offline.G.glob("core/*.py"),
                 offline.G / "benchmarks/arena/__init__.py",
+                offline.G / "benchmarks/_gym.py",
                 *offline.G.glob("benchmarks/tmax/*.py"),
                 *offline.G.glob("benchmarks/deepcoder/*.py"),
                 offline.G / "tests/test_harbor.py",
                 offline.G / "training/post_rollout.py",
+                offline.G / "training/post_scan.py",
                 *HERE.glob("*.py"),
                 OLD / "sample.py",
                 OLD / "operate.py",

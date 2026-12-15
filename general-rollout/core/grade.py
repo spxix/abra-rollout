@@ -223,6 +223,22 @@ def evaluate(root, s, meta, *, verify, replay_judge=None, scoring=None):
         result = mod.grade(ref, a, files, src=SOURCES, lock=lock)
     elif not a["answer"].strip():
         result = dict(score=0, label="empty")
+    elif s.dataset == "nemotron_if" and replay_judge is not None:
+        from benchmarks._gym import match_original, paragraph_domain
+
+        if paragraph_domain(ref):
+            first = read(root / s.path / "score.json")
+            require(
+                first["sample"] == vars(s)
+                and first["answer_sha256"]
+                == sha((root / s.path / "answer.json").read_bytes())
+            )
+            values = mod.score_answer(
+                SOURCES, lock, ref, a["answer"], enumerate_paragraphs=True
+            )
+            result = match_original(values, first["result"])
+        else:
+            result = mod.score_answer(SOURCES, lock, ref, a["answer"])
     elif hasattr(mod, "score_answer"):
         result = mod.score_answer(SOURCES, lock, ref, a["answer"])
     elif replay_judge is not None:

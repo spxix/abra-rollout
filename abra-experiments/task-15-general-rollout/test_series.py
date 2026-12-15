@@ -33,6 +33,27 @@ class Series(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
 
+    def test_paragraph_replay_never_upgrades_original(self):
+        from benchmarks._gym import match_original, paragraph_domain
+
+        kw = dict(num_paragraphs=2, nth_paragraph=3)
+        ref = dict(
+            instruction_id_list=["length_constraints:nth_paragraph_first_word"],
+            kwargs=[kw],
+        )
+        self.assertEqual(paragraph_domain(ref), 3)
+        kw["nth_paragraph"] = 2
+        self.assertIsNone(paragraph_domain(ref))
+        ok = dict(score=1, follow_instruction_list=[True, True])
+        fail = dict(score=0, follow_instruction_list=[False, True])
+        other = dict(score=0, follow_instruction_list=[True, False])
+        self.assertEqual(match_original([ok, fail, fail], fail), fail)
+        self.assertEqual(match_original([ok, ok], ok), ok)
+        with self.assertRaises(ValueError):
+            match_original([ok, fail, fail], ok)
+        with self.assertRaises(ValueError):
+            match_original([ok, other], fail)
+
     def test_arena_first_and_replay(self):
         s = ledger.Sample("arena", "demo", 1)
         freeze(

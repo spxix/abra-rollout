@@ -6,6 +6,7 @@ import sys
 import subprocess
 import tempfile
 from collections import Counter
+from pathlib import Path
 
 from series import (
     VERSION,
@@ -139,6 +140,128 @@ def candidates(ordered):
     return rows
 
 
+def policy(root):
+    cfg = campaign.experiment(root)
+    current = post.policy(cfg["config"]["judge"])
+    old = cfg["post_rollout"]
+    need(current["version"] == VERSION)
+    if current != old:
+        need(root == root_for(3) and old["version"] == "whole-v1")
+        change = read(root / "checks/revision.json")
+        need(change["before"] == old and change["after"] == current)
+        need(not any(r["changed"] for r in change["history"]))
+    return current
+
+
+def compare_public_example(root, ordered):
+    """Compare the source gate on every candidate without sending any judge requests."""
+    from concurrent.futures import ThreadPoolExecutor
+    from unittest.mock import patch
+
+    need(root == root_for(3))
+    cfg = campaign.experiment(root)
+    old = cfg["post_rollout"]
+    new = post.policy(cfg["config"]["judge"])
+    need(old["version"] == "whole-v1" and new["version"] == "whole-v1.1")
+    need(new["reader"] == old["reader"] and new["judge"] == old["judge"])
+    need(
+        sha(
+            Path(post.__file__)
+            .read_bytes()
+            .replace(b'VERSION = "whole-v1.1"', b'VERSION = "whole-v1"')
+        )
+        == old["code"]
+    )
+    keys = ("meta", "all_unseen_404", "credential")
+    history = []
+    boot = training.BOOT.replace(
+        "output=post_scan.inspect(reader,item)",
+        "output=post_scan.inspect(reader,item)\n                output.pop('views',None)",
+    )
+    need(boot != training.BOOT)
+    for i in range(4):
+        p = root_for(i)
+        analysis_host.configure(read(p / "runtime.json"))
+        if i < 3:
+            src = p / "post-rollout/whole-v1"
+            previous = read(src / "protocol.json")["policy"]
+            need(all(old[k] == previous[k] for k in ("scan", "code", "reader")))
+            votes = read(src / "decisions.json")
+            need(digest(src / "decisions.json") == read(src / "decisions.sha256"))
+            expected = {v["sample_sha256"]: {k: v[k] for k in keys} for v in votes}
+            jobs = []
+            for name in campaign.experiment(p)["shards"]:
+                b = p / name
+                manifest = ledger.manifest(b, campaign.BASE, archived=True)
+                for s, row in decisions.effective(b, manifest).items():
+                    if row["sample_sha256"] in expected:
+                        jobs.append((b, s, row))
+            need(len(votes) == len(jobs) == len(expected))
+        else:
+            src = p / "checks/whole-v1/source"
+            records = [
+                z for path in sorted(src.glob("source-*.json")) for z in read(path)
+            ]
+            need(sha(encoded(records)) == read(src / "summary.json")["signals"])
+            need(read(src / "protocol.json")["policy"] == old)
+            expected = {v["sample"]: v["gate"] for v in records}
+            jobs = ordered
+        rows = candidates(jobs)
+        need({r["sample_sha256"] for r in rows} == set(expected))
+        requests = [
+            {k: r[k] for k in ("source", "source_sha256", "projection_sha256", "item")}
+            for r in rows
+        ]
+        with patch.object(training, "BOOT", boot), ThreadPoolExecutor(3) as pool:
+            chunks = [requests[j : j + 40] for j in range(0, len(rows), 40)]
+            actual = sum(pool.map(lambda c: training.run(c, screen=True), chunks), [])
+        changes = []
+        for row, observed in zip(rows, actual, strict=True):
+            need(observed.pop("projection") == row["projection_sha256"])
+            key = row["sample_sha256"]
+            prior = expected[key]
+            if prior != observed:
+                need(
+                    prior["credential"] == "opaque_assignment"
+                    and not observed["credential"]
+                )
+                need(dict(observed, credential="opaque_assignment") == prior)
+                changes.append(
+                    dict(
+                        sample_sha256=key,
+                        projection=row["projection_sha256"],
+                        archive=row["archive_sha256"],
+                        tokens=row["k3"]["supervision_tokens"],
+                        before=prior,
+                        after=observed,
+                    )
+                )
+        summary = dict(
+            campaign=p.name,
+            count=len(rows),
+            changed=changes,
+            before=sha(encoded(expected)),
+            after=sha(encoded(actual)),
+        )
+        print(p.name, len(rows), "gate changes", len(changes), flush=True)
+        if i < 3:
+            need(not changes)
+            history.append(summary)
+    need(len(changes) == 1)
+    freeze(
+        root / "checks/revision.json",
+        dict(
+            before=old,
+            after=new,
+            history=history,
+            current=summary,
+            source="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html",
+            public_sha256="78314b11be2e581549ac1c4f616563fad3fdf0c3b71678f6e2299182080e0598",
+            requests=0,
+        ),
+    )
+
+
 def transfer_cache(trial, final, version, rows, votes):
     """Bind each imported label to its request and the exact successful trial receipt."""
     expected = {}
@@ -211,8 +334,14 @@ def rebuild(ordered, votes):
     return sha(output), retained
 
 
+def training_info(root):
+    if policy(root) != campaign.experiment(root)["post_rollout"]:
+        return root / "post-rollout" / VERSION / "training.json"
+    return root / "training.json"
+
+
 def independent_read(root, expected, retained):
-    info = read(root / "training.json")
+    info = read(training_info(root))
     path = campaign.PRIVATE / "experiments" / root.name / "exports" / info["file"]
     need(path.resolve() == path and path.stat().st_mode & 0o777 == 0o600)
     need(digest(path) == expected == info["sha256"])
@@ -252,7 +381,7 @@ def publish(root, ordered):
     final = root / "post-rollout" / VERSION
     qc = read(checks / "quality.json")
     need(qc["verified"] and not qc["unresolved"] and qc["campaign"] == root.name)
-    version = campaign.experiment(root)["post_rollout"]
+    version = policy(root)
     need(version == post.policy(campaign.experiment(root)["config"]["judge"]))
     need(
         digest(trial / "decisions.json")
@@ -273,7 +402,29 @@ def publish(root, ordered):
     expected, retained = rebuild(ordered, votes)
     freeze(checks / "delivery.sha256", expected)
     with ledger.locked(root):
-        campaign.deliver(root, offline=True)
+        if version == campaign.experiment(root)["post_rollout"]:
+            campaign.deliver(root, offline=True)
+        else:
+            # Keep the original campaign and policy immutable. Write only the
+            # reviewed replacement into its own versioned directory.
+            selected, rebuilt = post.screen(final, version, ordered, offline=True)
+            need(rebuilt == report and len(selected) == len(retained))
+            target = decisions.delivery(root, selected)
+            info = training.verify_index(target, expected)
+            need(info["rows"] == rebuilt["kept"])
+            freeze(
+                training_info(root),
+                dict(
+                    file=target.name,
+                    **info,
+                    post_rollout=dict(
+                        version=VERSION,
+                        eligible=report["eligible"],
+                        dropped=report["dropped"],
+                        report_sha256=sha(encoded(report)),
+                    ),
+                ),
+            )
     need(not (final / "attempts").exists())
     for f in ("protocol.json", "decisions.json", "decisions.sha256", "report.json"):
         need(digest(trial / f) == digest(final / f))
@@ -328,6 +479,8 @@ if __name__ == "__main__":
             )
             if action == "publish":
                 publish(root, rows)
+            elif action == "compare":
+                compare_public_example(root, rows)
             else:
                 need(action in ("partial", "replay"))
     except Exception as e:

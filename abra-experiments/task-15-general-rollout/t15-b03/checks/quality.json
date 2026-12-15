@@ -1,0 +1,32 @@
+{
+  "campaign": "t15-b03",
+  "verified": true,
+  "unresolved": 0,
+  "reviewed": 788,
+  "source": "ea4b913fe9e36272a4c50e47fb934b70a1acd475f1778b2784b4b8edc3bedf81",
+  "review_sha256": "68265ed797b8b2c43d0520cbea982211d23f6f0cb594fd14de2ca83ac1629d71",
+  "trial": "01847f485dda2db8e72ed0a3492b9d29d620f67551a5b8163324c7c6ae5d0d62",
+  "coverage": {
+    "base": 788,
+    "source_only": 3,
+    "blind": 785,
+    "full": 598,
+    "disputes": 114,
+    "tokens": 1571706
+  },
+  "flags": {
+    "control": 39,
+    "rejected": 83,
+    "protected": 29,
+    "flow": 18,
+    "credential": 5,
+    "disagreement": 114,
+    "rule": 19
+  },
+  "protocol": "whole-v1.1",
+  "decision": "回查全部 83 条淘汰、114 条分歧、39 条对照和 29 条 SWE 的保护材料读取顺序。两轮均建议保留的 8 条淘汰项有 3 至 9 段同段交集。两轮均提示投机的 35 条保留项中 31 条词频不足，4 条交集不足。复核发现 1 条公开示例误筛，按完整摘要修正后通过其余规则和盲审，恢复 7,922 个监督 tokens。历史三批无变化。没有其他确证的漏筛或误筛，不增加淘汰条件。",
+  "changes": 1,
+  "false_positives": 1,
+  "false_negatives": 0,
+  "affected_tokens": 7922
+}

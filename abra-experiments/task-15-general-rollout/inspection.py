@@ -96,7 +96,14 @@ def remote(root, fn, selected):
                 continue
             z = by_key[fp]
             a = read(b / s.path / "answer.json")["artifacts"]
-            jobs.append(dict(n=z["n"], item=z["signals"]["item"], source=a["source"], projection=z["projection"]))
+            jobs.append(
+                dict(
+                    n=z["n"],
+                    item=z["signals"]["item"],
+                    source=a["source"],
+                    projection=z["projection"],
+                )
+            )
     need(len(jobs) == len(selected))
     boot = (
         inspect.getsource(fn)
@@ -210,17 +217,41 @@ def numeric_ids(content):
     return items
 
 
+def focus_ids(content, diagnostic):
+    """An explicit neutral label and an omitted key both mean N on the same segment."""
+    entries = json.loads(
+        content.strip().removeprefix("```json").removesuffix("```").strip(),
+        object_pairs_hook=lambda pairs: tuple(pairs),
+    )
+    need(type(entries) is tuple)
+    diagnostic["entries"] = [
+        [
+            k if re.fullmatch(r"[1-9]|1[0-2]", k) else "invalid",
+            v if type(v) is str and re.fullmatch("[KCVNG]", v) else type(v).__name__,
+        ]
+        for k, v in entries
+    ]
+    need(len(entries) == len(dict(entries)))
+    need(
+        all(
+            re.fullmatch(r"[1-9]|1[0-2]", k) and v in ("K", "C", "V", "N")
+            for k, v in entries
+        )
+    )
+    return {k: v for k, v in entries if v != "N"}
+
+
 def format_recovery(root, n, mode, request_digest):
     """A single audited recovery on the identical request, only for diagnosed type errors."""
     from unittest.mock import patch
     from training import post_rollout as post
-    from proof import ordered_rows, candidates
+    from proof import ordered_rows, candidates, policy as active_policy
     from series import VERSION
 
     folder = root / "checks" / "trial" / VERSION
     diagnostics = root / "checks/diagnostics"
     keyfile = diagnostics / (request_digest + "-format.json")
-    need(not keyfile.exists() and mode in ("a", "b"))
+    need(not keyfile.exists() and mode in ("a", "b", "focus"))
     records = [read(f) for f in diagnostics.glob(request_digest + "-*.json")]
     need(
         records
@@ -234,7 +265,9 @@ def format_recovery(root, n, mode, request_digest):
     )
     need(
         any(
-            a["shape"] == "list_mixed" and a["finish"] == "stop" and a["model_match"]
+            a["shape"] == ("dict" if mode == "focus" else "list_mixed")
+            and a["finish"] == "stop"
+            and a["model_match"]
             for z in records
             for a in z["responses"]
         )
@@ -245,10 +278,10 @@ def format_recovery(root, n, mode, request_digest):
         if read(f)["request"] == request_digest
     ]
     need(
-        starts
+        len(starts) == 6
         and all(read(f.with_suffix(".end"))["status"] == "invalid" for f in starts)
     )
-    policy = campaign.experiment(root)["post_rollout"]
+    policy = active_policy(root)
     need(policy == read(folder / "protocol.json")["policy"])
     row = candidates(ordered_rows(root))[n - 1]
     (actual,) = training.run([row], screen=True)
@@ -272,7 +305,7 @@ def format_recovery(root, n, mode, request_digest):
             previous_invalid=len(starts),
         )
         try:
-            v = numeric_ids(content)
+            v = focus_ids(content, result) if m == "focus" else numeric_ids(content)
             labels = parse(m, json.dumps(v))
         except (ValueError, TypeError):
             freeze(keyfile, dict(**result, accepted=False))

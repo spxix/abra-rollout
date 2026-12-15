@@ -3,7 +3,32 @@
 import asyncio, contextlib, io, json, os, subprocess, sys
 
 
-def score_answer(src, lock, ref, answer):
+def paragraph_domain(ref):
+    """The pinned checker draws randint(1, count + 1) on an invalid ordinal."""
+    domains = []
+    for key, kw in zip(ref["instruction_id_list"], ref["kwargs"], strict=True):
+        if key != "length_constraints:nth_paragraph_first_word":
+            continue
+        count = kw.get("num_paragraphs")
+        nth = kw.get("nth_paragraph")
+        if type(count) is int and count > 0 and nth == count + 1:
+            domains.append(count + 1)
+    if domains:
+        (upper,) = domains
+        return upper
+
+
+def match_original(results, first):
+    # An ambiguous replay cannot qualify a new training example.
+    if not results or (first["score"] and any(r != first for r in results)):
+        raise ValueError("ambiguous positive Gym verdict")
+    for result in results:
+        if result == first:
+            return result
+    raise ValueError("Gym verdict not reproduced")
+
+
+def score_answer(src, lock, ref, answer, *, enumerate_paragraphs=False):
     from ._closed import LOCAL, ENV
 
     official = ENV / "official/verifiable-instructions"
@@ -17,7 +42,7 @@ def score_answer(src, lock, ref, answer):
     )
     proc = subprocess.run(
         [LOCAL / "workplace-env/bin/python", "-B", __file__],
-        input=json.dumps([lock["kind"], ref, answer]).encode(),
+        input=json.dumps([lock["kind"], ref, answer, enumerate_paragraphs]).encode(),
         capture_output=True,
         env=env,
         timeout=120,
@@ -51,7 +76,7 @@ def response(answer):
     )
 
 
-def verify(kind, ref, answer):
+def verify(kind, ref, answer, enumerate_paragraphs=False):
     if kind == "structured":
         from resources_servers.structured_outputs import app
         from openapi_schema_validator import OAS31Validator
@@ -101,8 +126,26 @@ def verify(kind, ref, answer):
     body = app.InstructionFollowingVerifyRequest.model_validate(
         dict(response(answer), id=0, verifier_metadata=ref)
     )
+    if not enumerate_paragraphs:
+        return verdict(server, body, len(ids))
+
+    # Keep the publisher metadata and every other constraint unchanged.
+    # Only the isolated verifier process fixes the single random draw.
+    from unittest.mock import patch
+    from verifiable_instructions import instructions
+
+    upper = paragraph_domain(ref)
+    results = []
+    for value in range(1, upper + 1):
+        with patch.object(instructions.random, "randint", return_value=value) as draw:
+            results.append(verdict(server, body, len(ids)))
+            draw.assert_called_once_with(1, upper)
+    return results
+
+
+def verdict(server, body, count):
     result = asyncio.run(server.verify(body))
-    if len(result.follow_instruction_list) != len(ids):
+    if len(result.follow_instruction_list) != count:
         raise ValueError("incomplete verifier evidence")
     return dict(
         score=int(result.reward),
