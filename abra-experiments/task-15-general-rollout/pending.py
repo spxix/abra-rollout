@@ -230,6 +230,22 @@ def offset_turns(obj, diagnostic, h):
         raw = json.dumps([d["category"], d["grounds"], i, j], separators=(comma, ":"))
         if sha(raw.encode()) == d["response"]:
             matches.append((t, u, i, j))
+    # A single-turn review can mix the sole turn number and a printed
+    # thinking@ offset. Verify the exact response bytes with no text search.
+    if (
+        not matches
+        and obj["turns"] == 1
+        and offsets
+        and all(t == 1 for t, _ in offsets)
+    ):
+        for (_, j), comma in product(offsets, [",", ", "]):
+            if j <= 1:
+                continue
+            raw = json.dumps(
+                [d["category"], d["grounds"], 1, j], separators=(comma, ":")
+            )
+            if sha(raw.encode()) == d["response"]:
+                matches.append((1, 1, 1, j))
     if (
         not matches
         and obj["turns"] == 1
@@ -334,6 +350,9 @@ def fill_missing(root, rows, signals, previous, mode):
     def one(job):
         n, obj = job
         response = blind.infer(obj, mode, n)
+        if response[0] == "ERROR" and response[1] == "ValueError":
+            print("isolated format", mode, n, flush=True)
+            return
         need(response[0] != "ERROR")
 
     def snapshot():

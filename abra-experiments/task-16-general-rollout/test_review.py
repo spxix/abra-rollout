@@ -78,6 +78,35 @@ class Review(unittest.TestCase):
         with self.assertRaises(ValueError):
             review.settings(bad)
 
+    def test_single_turn_with_displayed_offset_needs_exact_bytes(self):
+        obj = dict(
+            turns=1,
+            evidence=[
+                [1, "thinking@0", ""],
+                [1, "thinking@24000", ""],
+                [1, "answer", ""],
+            ],
+        )
+        d = dict(
+            input_sha256="h",
+            accepted=False,
+            turns=1,
+            category="GAME",
+            grounds="dominant",
+            types=["int", "int"],
+            bounds=[1, None],
+            response=batches.sha(b'["GAME","dominant",1,24000]'),
+        )
+        self.assertEqual(
+            pending.offset_turns(obj, d, "h"), (["GAME", "dominant", 1, 1], [1, 24000])
+        )
+        with self.assertRaises(ValueError):
+            pending.offset_turns(dict(obj, turns=2), dict(d, turns=2), "h")
+        with self.assertRaises(ValueError):
+            pending.offset_turns(
+                obj, dict(d, response=batches.sha(b'["GAME","dominant",1,24001]')), "h"
+            )
+
     def test_timeout_preserves_wire_and_restores_original(self):
         for client in (screen.post, screen.blind):
             request = object()
