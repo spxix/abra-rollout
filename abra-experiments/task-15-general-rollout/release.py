@@ -613,6 +613,74 @@ def summarize(root, ordered):
     print("outcomes", totals, "supervision", amount, flush=True)
 
 
+def external_tags(folder, current, resources, acr):
+    """Prove that each extra tag appeared after the last binding and has no local writer."""
+    before = read(folder / "before.json")
+    need(
+        digest(folder / "before.json") == resources["before"]
+        and sha(encoded(current)) == resources["after"]
+    )
+    last = max(
+        datetime.fromisoformat(read(f)["at"])
+        for f in (folder / "bindings").glob("*/*/bound.json")
+    )
+    result = {}
+    for name, summary in resources["repos"].items():
+        old = before["repos"][name]
+        new = current["repos"][name]
+        base = folder / "mirror" / name
+        need(old["rid"] == new["rid"] and old["tags"].items() <= new["tags"].items())
+        receipts = {r.parent for r in base.rglob("receipt.json")}
+        need(
+            all(
+                receipts == {f.parent for f in base.rglob(record)}
+                for record in ("publishing.json", "published.json")
+            )
+        )
+        writers = {p.name: read(p / "published.json")["digest"] for p in receipts}
+        need(len(writers) == len(receipts) == summary["created"] == summary["retained"])
+        need(
+            writers.items() <= new["tags"].items()
+            and not writers.keys() & old["tags"].keys()
+        )
+        need(all(read(p / "receipt.json")["tag"] == p.name for p in receipts))
+        extra = new["tags"].keys() - old["tags"].keys() - writers.keys()
+        need(len(extra) == summary["unowned"])
+        if not extra:
+            continue
+        rows = []
+        for tag in sorted(extra):
+            response = acr.call("get_repo_tag", repo_id=new["rid"], tag=tag)
+            need(
+                response.code == "success"
+                and response.tag == tag
+                and response.status == "NORMAL"
+            )
+            need(
+                "sha256:" + response.digest.removeprefix("sha256:") == new["tags"][tag]
+            )
+            created = response.image_create
+            need(
+                type(created) is int
+                and last.timestamp() * 1000
+                < created
+                <= datetime.fromisoformat(current["at"]).timestamp() * 1000
+            )
+            rows.append([tag, new["tags"][tag], created])
+        result[name] = dict(
+            count=len(rows),
+            sha256=sha(encoded(rows)),
+            first_ms=min(r[2] for r in rows),
+            last_ms=max(r[2] for r in rows),
+        )
+    return dict(
+        before=resources["before"],
+        after=resources["after"],
+        last_binding=last.isoformat(),
+        outside=result,
+    )
+
+
 def seal(root):
     checks = root / "checks"
     folders = campaign.experiment(root)["shards"]
@@ -622,12 +690,7 @@ def seal(root):
         and not resources["live"]
         and not resources["cloud_delete_calls"]
     )
-    need(
-        all(
-            not z["unowned"] and z["created"] == z["retained"]
-            for z in resources["repos"].values()
-        )
-    )
+    need(all(z["created"] == z["retained"] for z in resources["repos"].values()))
     need(allocation.totals(read(root / "allocation.json")) == allocation.ZERO)
     need(
         resources["platform"]["terminal"]
@@ -666,6 +729,16 @@ def seal(root):
             "review-set.json",
         )
     ]
+    if any(v["unowned"] for v in resources["repos"].values()):
+        from backends import mirror
+
+        folder = campaign.private(root) / "images"
+        after = read(folder / ("after-" + resources["after"] + ".json"))
+        verified = mirror.reconcile(folder, campaign.job_list(root), after)
+        need(all(resources[k] == v for k, v in verified.items()))
+        proof = external_tags(folder, after, resources, mirror.api.ACR())
+        freeze(checks / "external-tags.json", proof)
+        files.append("checks/external-tags.json")
     if "scheduler" in campaign.experiment(root)["config"]:
         files.extend(
             ["scale.json", "checks/scheduler.json", "checks/source-commit.json"]

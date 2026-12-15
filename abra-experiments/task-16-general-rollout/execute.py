@@ -184,13 +184,16 @@ def audit(root, number, action):
 
         where = root / "checks"
         need(allocation.totals(read(root / "allocation.json")) == allocation.ZERO)
+        config = read(HERE / "review-workers.json")
+        seconds = config.pop("read_timeout_seconds")
+        need(type(seconds) is int and seconds > 0)
         workers = where / "review-workers.json"
         existing = read(workers) if workers.exists() else None
         source = campaign.source_version()
         freeze(
             workers,
             dict(
-                config=read(HERE / "review-workers.json"),
+                config=config,
                 source=existing["source"] if existing else source,
                 collection=read(where / "source-commit.json")["source"],
                 policy=proof.policy(root),
@@ -198,7 +201,6 @@ def audit(root, number, action):
         )
         need(review.settings(where)["probe"] <= 32)
         if not (where / "review-performance.json").exists():
-            seconds = 960
             transport = where / "review-transport.json"
             initial = read(transport)["source"] if transport.exists() else source
             freeze(

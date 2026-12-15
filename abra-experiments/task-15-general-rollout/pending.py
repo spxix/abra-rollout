@@ -370,6 +370,24 @@ def fill_missing(root, rows, signals, previous, mode):
     )
 
 
+def timeout_receipts(events, request):
+    """Accept only three closed, matching transport timeouts without a verdict."""
+    need(len(events) == 6)
+    attempts = []
+    for i in range(3):
+        start, end = events[2 * i : 2 * i + 2]
+        need(start["input_sha256"] == end["input_sha256"] == request)
+        need(start["status"] == "start" and end["status"] == "TimeoutError")
+        need(start["uuid"] == end["uuid"] and start["attempt"] == end["attempt"] == i)
+        need(
+            start["started"] == end["started"]
+            and end["ended"] - start["started"] >= 180
+        )
+        attempts.append(start["uuid"])
+    need(len(set(attempts)) == 3)
+    return attempts
+
+
 def resume_review(root, *, fill=None):
     """Rebuild requests from source, retry format failures only, leave valid votes intact."""
     import re
@@ -456,15 +474,42 @@ def resume_review(root, *, fill=None):
         need(not direct.keys() & decoded.keys())
         return direct | decoded
 
+    original_record = blind.record
+
+    def record(event):
+        if event["status"] == "start" and getattr(local, "recovery", False):
+            if event["attempt"] != 0:
+                raise RuntimeError("review recovery attempt consumed")
+            need(event["input_sha256"] == local.identity)
+        original_record(event)
+
     def verified(obj, mode, seq):
         past = previous.get((seq, mode), [])
         h = request_sha(obj, mode)
+        local.recovery = any(x["status"] == "TimeoutError" for x in past)
+        if local.recovery:
+            attempts = timeout_receipts(past, h)
+            transport = read(root / "checks/review-transport.json")
+            need(transport["timeout"] > 180)
+            freeze(
+                root / "checks/diagnostics" / (h + "-timeout.json"),
+                dict(
+                    n=seq,
+                    mode=mode,
+                    request=h,
+                    prior=attempts,
+                    timeout=transport["timeout"],
+                    sample_sha256=rows[seq - 1]["sample_sha256"],
+                    transport=digest(root / "checks/review-transport.json"),
+                ),
+            )
         need(
             all(
                 x["input_sha256"] == h
                 and x["status"]
                 in (
                     "start",
+                    "TimeoutError",
                     "ValueError",
                     "KeyError",
                     "TypeError",
@@ -480,6 +525,7 @@ def resume_review(root, *, fill=None):
         try:
             return infer(obj, mode, seq)
         finally:
+            del local.recovery
             del local.identity
             del local.obj
 
@@ -540,6 +586,7 @@ def resume_review(root, *, fill=None):
         return valid
 
     with (
+        patch.object(blind, "record", record),
         patch.object(blind, "infer", verified),
         patch.object(blind, "parse", check),
         patch.object(screen, "journal", with_offsets),

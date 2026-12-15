@@ -15,6 +15,57 @@ import retention
 
 
 class Continuation(unittest.TestCase):
+    def test_only_later_independent_tags_are_outside_the_batch(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            stamp = "2026-12-16T00:00:00+00:00"
+            freeze(folder / "bindings/g/x/bound.json", dict(at=stamp))
+            before = dict(repos=dict(repo=dict(rid="r", tags={})))
+            freeze(folder / "before.json", before)
+            dest = folder / "mirror/repo/mine"
+            freeze(dest / "receipt.json", dict(tag="mine"))
+            freeze(dest / "publishing.json", {})
+            freeze(dest / "published.json", dict(digest="sha256:a"))
+            current = dict(
+                at="2026-12-16T00:01:00+00:00",
+                repos=dict(
+                    repo=dict(rid="r", tags=dict(mine="sha256:a", new="sha256:b"))
+                ),
+            )
+            stats = dict(
+                before=sha(encoded(before)),
+                after=sha(encoded(current)),
+                repos=dict(repo=dict(created=1, retained=1, unowned=1)),
+            )
+            acr = Mock()
+            tag = SimpleNamespace(
+                code="success",
+                tag="new",
+                status="NORMAL",
+                digest="b",
+                image_create=int(
+                    release.datetime.fromisoformat(stamp).timestamp() * 1000
+                )
+                + 1000,
+            )
+            acr.call.return_value = tag
+            proof = release.external_tags(folder, current, stats, acr)
+            self.assertEqual(proof["outside"]["repo"]["count"], 1)
+            acr.call.assert_called_once_with("get_repo_tag", repo_id="r", tag="new")
+            for key, value in (
+                ("digest", "mismatch"),
+                ("image_create", tag.image_create - 1000),
+                ("tag", "mine"),
+            ):
+                with patch.object(tag, key, value), self.assertRaises(ValueError):
+                    release.external_tags(folder, current, stats, acr)
+            freeze(folder / "mirror/repo/new/receipt.json", dict(tag="new"))
+            with self.assertRaises(ValueError):
+                release.external_tags(folder, current, stats, acr)
+
     def test_retention_denominators_and_missing(self):
         stats = retention.summarize(
             [

@@ -107,6 +107,34 @@ class Review(unittest.TestCase):
                 obj, dict(d, response=batches.sha(b'["GAME","dominant",1,24001]')), "h"
             )
 
+    def test_close_three_timeouts_before_transport_recovery(self):
+        events = [
+            dict(
+                attempt=i,
+                uuid=str(i),
+                started=200 * i,
+                ended=200 * i + 180.25,
+                status=status,
+                input_sha256="digest",
+            )
+            for i in range(3)
+            for status in ("start", "TimeoutError")
+        ]
+        self.assertEqual(pending.timeout_receipts(events, "digest"), ["0", "1", "2"])
+        for tail in [
+            dict(status="ok"),
+            dict(input_sha256="other"),
+            dict(uuid="1"),
+            dict(ended=401),
+        ]:
+            with self.assertRaises(ValueError):
+                pending.timeout_receipts(
+                    events[:-1] + [dict(events[-1], **tail)], "digest"
+                )
+        for rows in [events[:-1], events + events[:2]]:
+            with self.assertRaises(ValueError):
+                pending.timeout_receipts(rows, "digest")
+
     def test_timeout_preserves_wire_and_restores_original(self):
         for client in (screen.post, screen.blind):
             request = object()
