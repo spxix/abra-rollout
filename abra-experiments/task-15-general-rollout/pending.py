@@ -276,8 +276,8 @@ def review_client(module, seconds):
     )
 
 
-def fill_first(root, rows, signals, previous):
-    """Only start absent first reviews. Never publish a partial ordered result."""
+def fill_missing(root, rows, signals, previous, mode):
+    """Only start absent reviews whose individual prerequisites are complete. Never publish a partial ordered result."""
     from screen import blind, audit, request_sha
 
     checks = root / "checks"
@@ -285,12 +285,26 @@ def fill_first(root, rows, signals, previous):
     protocol = read(folder / "protocol.json")
     need(protocol["policy"] == policy(root) and protocol["judge"] == blind.JUDGE)
     need(protocol["source"] == digest(checks / "source/summary.json"))
-    done = set(previous)
-    fresh = [
-        r
-        for r, z in zip(rows, signals, strict=True)
-        if not z["gate"]["credential"] and (r["n"], "a") not in done
-    ]
+    need(mode in ("a", "b"))
+    trial = checks / "trial" / VERSION
+    need(digest(trial / "decisions.json") == read(trial / "decisions.sha256"))
+    actions = read(trial / "decisions.json")
+    fresh = []
+    first = {}
+    for r, z, v in zip(rows, signals, actions, strict=True):
+        n = r["n"]
+        need(z["sample"] == v["sample_sha256"] == r["sample_sha256"])
+        if z["gate"]["credential"] or (n, mode) in previous:
+            continue
+        if mode == "b":
+            votes = [x for x in previous.get((n, "a"), []) if x["status"] == "ok"]
+            if not votes:
+                continue
+            need(len(votes) == 1)
+            first[n] = votes[0]
+            if (first[n]["result"][0] == "KEEP") == (v["action"] == "KEEP"):
+                continue
+        fresh.append(r)
     width = review.settings(checks)["view_batch"]
     blind.OUT = folder
     blind.setup("votes")
@@ -302,26 +316,34 @@ def fill_first(root, rows, signals, previous):
             for r, v in zip(group, audit.remote(group, "view"), strict=True):
                 z = signals[r["n"] - 1]
                 need(z["sample"] == r["sample_sha256"] and not z["gate"]["credential"])
-                obj = blind.evidence(z["signals"], v["a"], "a")
+                if mode == "b":
+                    initial = blind.evidence(z["signals"], v["a"], "a")
+                    rec = first[r["n"]]
+                    need(rec["input_sha256"] == request_sha(initial, "a"))
+                    need(
+                        blind.parse(json.dumps(rec["result"]), initial["turns"])
+                        == rec["result"]
+                    )
+                obj = blind.evidence(z["signals"], v["a"], mode)
                 need(not post_scan.credential(json.dumps(obj, ensure_ascii=False)))
-                key = post.cache_key(r, "a", request_sha(obj, "a"), protocol)
+                key = post.cache_key(r, mode, request_sha(obj, mode), protocol)
                 need(not post.cache_path(folder, key).exists())
                 jobs.append((r["n"], obj))
             yield jobs
 
     def one(job):
         n, obj = job
-        response = blind.infer(obj, "a", n)
+        response = blind.infer(obj, mode, n)
         need(response[0] != "ERROR")
 
     def snapshot():
         with blind.guard:
-            return list(review.attempts(checks, "a"))
+            return list(review.attempts(checks, mode))
 
-    print("unattempted first reviews", len(fresh), flush=True)
+    print("unattempted reviews", mode, len(fresh), flush=True)
     review.dispatch(
         checks,
-        "a",
+        mode,
         groups(),
         one,
         lambda: blind.quota.paused() or blind.stopped.is_set(),
@@ -329,7 +351,7 @@ def fill_first(root, rows, signals, previous):
     )
 
 
-def resume_review(root, *, first_only=False):
+def resume_review(root, *, fill=None):
     """Rebuild requests from source, retry format failures only, leave valid votes intact."""
     import re
     import screen
@@ -503,8 +525,8 @@ def resume_review(root, *, first_only=False):
         patch.object(blind, "parse", check),
         patch.object(screen, "journal", with_offsets),
     ):
-        if first_only:
-            return fill_first(root, rows, signals, previous)
+        if fill:
+            return fill_missing(root, rows, signals, previous, fill)
         assess(root, ordered, rows, signals)
     review_files(root)
 

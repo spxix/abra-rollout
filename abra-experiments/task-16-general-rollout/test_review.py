@@ -132,6 +132,62 @@ class Review(unittest.TestCase):
                 screen.post.classify(folder, version, row, "a", parts["a"], True)
             self.assertEqual(mock.call_count, 3)
 
+    def test_only_verified_conflicts_without_a_second_request(self):
+        folder = self.checks / "blind"
+        trial = self.checks / "trial" / pending.VERSION
+        rows = [
+            dict(n=i, sample_sha256=str(i), projection_sha256=str(i), teacher="t")
+            for i in range(1, 6)
+        ]
+        actions = [
+            dict(action="KEEP" if i == 1 else "DROP", sample_sha256=str(i))
+            for i in range(1, 6)
+        ]
+        freeze(trial / "decisions.json", actions)
+        freeze(trial / "decisions.sha256", batches.digest(trial / "decisions.json"))
+        freeze(self.checks / "source/summary.json", {})
+        freeze(
+            folder / "protocol.json",
+            dict(
+                policy={},
+                judge=screen.blind.JUDGE,
+                source=batches.digest(self.checks / "source/summary.json"),
+            ),
+        )
+        signals = [
+            dict(sample=str(i), gate=dict(credential=i == 5), signals=i)
+            for i in range(1, 6)
+        ]
+        obj = dict(turns=1)
+        rec = dict(
+            input_sha256=screen.request_sha(obj, "a"),
+            status="ok",
+            result=["KEEP", "none", 0, 0],
+        )
+        previous = {(i, "a"): [rec] for i in (1, 2, 4)}
+        previous[4, "b"] = [dict(status="start")]
+        with (
+            patch.object(pending, "policy", return_value={}),
+            patch.object(screen.blind, "setup"),
+            patch.object(screen.blind, "OUT", folder),
+            patch.object(
+                screen.blind,
+                "quota",
+                SimpleNamespace(paused=lambda: False),
+                create=True,
+            ),
+            patch.object(screen.audit, "remote", return_value=[dict(a=[])]),
+            patch.object(screen.blind, "evidence", return_value=obj),
+            patch.object(screen.blind, "infer", return_value=rec["result"]) as infer,
+        ):
+            pending.fill_missing(self.checks.parent, rows, signals, previous, "b")
+            infer.assert_called_once_with(obj, "b", 2)
+            self.assertFalse((folder / "b.json").exists())
+            rec["input_sha256"] = "mismatch"
+            with self.assertRaises(ValueError):
+                pending.fill_missing(self.checks.parent, rows, signals, previous, "b")
+            self.assertEqual(infer.call_count, 1)
+
     def test_blind_inputs_cache_and_concurrency(self):
         folder = self.checks / "blind"
         freeze(folder / "protocol.json", dict(policy="test"))

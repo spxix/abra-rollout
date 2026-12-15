@@ -178,7 +178,7 @@ def audit(root, number, action):
     import adjudicate
     import inspection
 
-    if action in ("assess", "fill-reviews"):
+    if action in ("assess", "fill-reviews", "fill-challenges"):
         import pending
         from training import review
 
@@ -199,23 +199,36 @@ def audit(root, number, action):
         need(review.settings(where)["probe"] <= 32)
         if not (where / "review-performance.json").exists():
             seconds = 960
+            transport = where / "review-transport.json"
+            initial = read(transport)["source"] if transport.exists() else source
             freeze(
                 where / "review-transport.json",
                 dict(
                     workers=digest(workers),
-                    source=source,
+                    source=initial,
                     timeout=seconds,
                     stage="resume"
-                    if existing and existing["source"] != source
+                    if existing and existing["source"] != initial
                     else "initial",
                 ),
             )
+            if initial != source:
+                freeze(
+                    where / "review-resume" / (source + ".json"),
+                    dict(
+                        source=source,
+                        transport=digest(transport),
+                        regression=verify_offline(root)["regression"],
+                    ),
+                )
             with (
                 pending.review_client(screen.blind, seconds),
                 pending.review_client(screen.post, seconds),
             ):
                 if action == "fill-reviews":
-                    return pending.resume_review(root, first_only=True)
+                    return pending.resume_review(root, fill="a")
+                if action == "fill-challenges":
+                    return pending.resume_review(root, fill="b")
                 pending.resume_review(root)
         return freeze(where / "review-performance.json", review.summarize(where))
     if action == "clearance":

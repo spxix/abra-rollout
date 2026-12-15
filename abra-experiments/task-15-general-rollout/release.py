@@ -710,6 +710,7 @@ def seal(root):
         "source/positions.json",
         "source/paths.json",
         "source/target-check.json",
+        "review-resume/*.json",
         "diagnostics/*.json",
         "blind/format/*/*.json",
         "blind/normalized/*.json",
