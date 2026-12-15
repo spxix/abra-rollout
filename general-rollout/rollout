@@ -22,6 +22,8 @@ def main():
             "sync-images",
             "prepare",
             "allocate",
+            "schedule",
+            "scale",
             "certify",
             "deliver",
             "settle",
@@ -69,7 +71,7 @@ def main():
     args = parser.parse_args()
     if (args.post_rollout or args.offline) and args.action != "deliver":
         parser.error("--post-rollout and --offline apply to deliver only")
-    if args.slot_limit is not None and args.slot_limit < 1:
+    if args.slot_limit is not None and args.slot_limit < int(args.action != "scale"):
         parser.error("positive slot limit required")
     root = args.experiment.resolve()
     from core import campaign, allocation
@@ -80,8 +82,19 @@ def main():
         print(json.dumps(verify_index(root, args.sha256)))
         return
     if args.action == "allocate":
-        campaign.experiment(root)
+        if "scheduler" in campaign.experiment(root)["config"]:
+            parser.error("use scale for a scheduled campaign")
         print(json.dumps(allocation.grant(root, args.changes)))
+        return
+    if args.action in ("scale", "schedule"):
+        from core import scheduler
+
+        if args.action == "scale":
+            if args.slot_limit is None:
+                parser.error("scale requires --slot-limit")
+            print(scheduler.scale(root, args.slot_limit))
+        else:
+            print(json.dumps(scheduler.schedule(root)))
         return
     with ledger.locked(root):
         operations = {

@@ -22,6 +22,7 @@ general-rollout/
 ├── training/                K3 整轨测量、训练筛选与索引读取器
 ├── core/                    跨基准共用的实验流程
 │   ├── campaign.py          从题目索引和实验配置生成跨批日程，核验构建、首题与交付
+│   ├── scheduler.py         跨分片定标、就绪检查、阶梯放量与容量交接
 │   ├── allocation.py        各批共享的容量上限、控制器确认值与保留量
 │   ├── assets.py            版本绑定、去重指纹与逐题镜像任务
 │   ├── decisions.py         原件复判、六项判定与生效记录
@@ -98,6 +99,8 @@ SWE-rebench 和 TMax 在 `prepare` 和 `run` 时也会加载云 SDK。使用上�
 | `build ROOT --harness CHECKOUT --upstream REMOTE_REF` | 首次构建校验版本与账号、盘点存量，提交真实构建对照并验证回答和镜像。已有 `build.json` 时复用摘要 |
 | `sync-images ROOT [--dataset NAME]` | 为镜像分项按需同步。可信存量只引用，新增标签有独立归属回执。相同命令可续做 |
 | `prepare ROOT/BATCH` | 按分片固化材料和运行清单。引用首题凭证的批次在首题验收后准备 |
+| `schedule ROOT` | 按冻结的调度配置和定标凭证启动或续接分片，首次使用首级额度 |
+| `scale ROOT --slot-limit N` | 重验凭证后升一级或缩至已配置档位，0 暂停新增作答。实际释放量以控制器确认为准 |
 | `allocate ROOT --changes JSON` | 以批名为键按[服务与额度关系](#环境档位与并发)分配容量。先缩容，等控制器确认且实际占用释放后再扩容。按 `allocation.json` 和 `allocations.jsonl` 查当前及历次占用 |
 | `run ROOT/BATCH` | 持锁执行或恢复。先以并发一跑首题。放量凭证必须匹配模型、清单、版本和适用范围 |
 | `certify ROOT/BATCH` | 回源复判，生成 `decisions.json` 和带分索引。首题通过后另写 `accepted.json`。零分可以通过链路验收 |
@@ -105,9 +108,11 @@ SWE-rebench 和 TMax 在 `prepare` 和 `run` 时也会加载云 SDK。使用上�
 | `deliver ROOT` | 新训练实验先做整轨筛选，再按 Teacher 和原始题序导出索引并独立回读。文件和摘要见 `training.json` |
 | `retire ROOT/BATCH`、`settle ROOT` | 对账终态和执行实例，再对整批镜像、模板与沙盒盘点。仍被冻结协议引用的长期标签留存 |
 
+**跨分片调度。** [配置样例](../abra-experiments/task-16-general-rollout/t16-b01/checks/config.json)的 `scheduler.calibration` 按声明顺序列出各类定标的候选单题片，主片的 `pilot` 引用同组有序候选。`grants` 按分片配置作答权重、独立验证和裁判额度，`steps` 列出作答上限的递增档位，所有档位受 `limits` 约束。任务通过 [calibrate](core/scheduler.py) 提供定标证据核查回调。框架在全局单并发下逐组验收，全部通过后由 `schedule` 协调剩余单题片与主片，镜像依赖按成员匹配。已有调度配置的批次通过 `scale` 调额，历史手工调额入口继续使用 `allocate`。重启保留原目录、凭证、回执、`scale.json` 和容量账。
+
 训练索引在 `.data/processed/general-rollout/experiments/<实验目录名>/exports/`，评测索引在对应批名的 `exports/`。训练端只需索引、外部核对的 SHA-256、[读取器](training/reader.py)、[锁定资产](training/tokenizer.json)和对应原件的读取权限。用 `read-training INDEX --sha256 HASH` 独立读取，无需批次账本。可用 `K3_MODEL_DIR` 和 `K3_WHEELS_DIR` 指定资产目录。分词在分析机按真实消息、图片展开和助手监督区间逐一核对。普通评测不加载分词依赖。
 
-**整轨筛选。** 新建含训练分项的实验会冻结 [whole-v1](training/post_rollout.py)、[源端规则](training/post_scan.py)、读取器和实验裁判配置。`certify` 的六项资格决定候选集，`deliver` 只对候选逐条保留或淘汰，不改评分、分母、原件和监督区间。
+**整轨筛选。** 新建含训练分项的实验会冻结 [whole-v1.1](training/post_rollout.py)、[源端规则](training/post_scan.py)、读取器和实验裁判配置。`certify` 的六项资格决定候选集，`deliver` 只对候选逐条保留或淘汰，不改评分、分母、原件和监督区间。
 
 - 源端检查凭据暴露。DR Web 另查同轮全部调用都盲试无来源地址且内部报 404 的情况，累计至少 3 轮、12 次调用才淘汰。
 - 对通过上述检查且思考命中评分词表至少 15 次的轨迹，向实验裁判发送三组脱敏片段。按 12 段核对具体假设与主要活动，至少 3 段吻合或词频至少 30 且有 2 段吻合时淘汰。筛选使用温度 0、关闭思考、输出上限 192 tokens。判定缺失、证据错配或额度耗尽时停止交付，恢复后按请求摘要复用成功记录。

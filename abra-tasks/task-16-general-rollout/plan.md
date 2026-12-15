@@ -114,4 +114,13 @@
 
 ## 执行记录
 
-**12 月 15 日，实施与离线验收阶段。** 在上述仓库 `main` 的 `462b92e9481c26a4e0fc4cf4e4ba5e9896462e0c` 上接续已复核的调度方案。首轮只读核对通过，生效清单摘要一致，`eval-pre` 的账号与 owner 挂载匹配，账号在途和活动沙盒均为 0。逐批提交前重新核对。
+**12 月 15 日，实施基线。** 在上述仓库 `main` 的 `462b92e9481c26a4e0fc4cf4e4ba5e9896462e0c` 上接续已复核的调度方案。首轮只读核对通过，生效清单摘要一致，`eval-pre` 的账号与 owner 挂载匹配，账号在途和活动沙盒均为 0。逐批提交前重新核对。
+
+### 调度实现与离线验收
+
+[框架调度器](../../general-rollout/core/scheduler.py) 接管跨片定标、放量、镜像就绪检查和容量交接。[任务入口](../../abra-experiments/task-16-general-rollout/execute.py) 提供三类定标的独立证据检查，调用既有构建、复核、盲审和交付模块。[批次管理](../../abra-experiments/task-16-general-rollout/batches.py) 读取锁定历史清单及已封存前批，复用分层抽样与取整。使用 Python 3.12，搜索路径见[框架环境](../../general-rollout/README.md#环境和材料)，另加 `.local/omni/main-extra`。按批号运行批次管理与[调度验收](../../abra-experiments/task-16-general-rollout/acceptance.py)，在框架零配额初始化后由任务入口重新预检和构建。历史回放和离线回归的摘要在构建前复核。
+
+- [历史复验](../../abra-experiments/task-16-general-rollout/checks/history/verified.json)按原策略提交加载筛选器，在分析机回源重建请求与 K3 计量。5,000 题中 3,965 条候选、407 条淘汰、3,558 条入选，1,305 次缓存命中，新增裁判请求 0。五份决定、行序、计量和索引摘要全部一致。脚本为 [replay_history.py](../../abra-experiments/task-16-general-rollout/replay_history.py)。
+- [首批冻结](../../abra-experiments/task-16-general-rollout/t16-b01/checks/draw.json)排除 5,000 题，两遍重建同序同摘要。1,000 题分成 9 个单题片和 477、313、53、37、111 题的五个主片，数学题干与历史无交集，原图复用 0。[预测](../../abra-experiments/task-16-general-rollout/t16-b01/checks/forecast.json)与试算一致。
+- [调度验收](../../abra-experiments/task-16-general-rollout/t16-b01/checks/scheduler.json)改名后定标、重启、镜像依赖和分配一致。128 槽模拟中，文本、工具、视觉先分配 71、43、14 槽，SWE 绑定后四片分配 51、30、10、37，Terminal 也就绪后五片分配 34、20、7、34、33。文本独立验证 16，文本和工具裁判分别为 4 和 10。仅改配置，分配随之变化。
+- [冻结前回归](../../abra-experiments/task-16-general-rollout/checks/regression-fb0c8ae96634.json)通过 114 项框架、12 项 Task-14、15 项 Task-15、5 项续采及 5 项云模拟测试。合成双教师实验检出 26 个反例，重启后回读 4 条，删除 0 次。Arena 非空短答、空答和拒答的首判及重放均为 1、0、0。50,383,589 字节的合成验证附件解压后与原字节一致。第五批封存、空入选、跨任务题干冲突、拒绝第六批和未达最高档收尾均已离线验证。

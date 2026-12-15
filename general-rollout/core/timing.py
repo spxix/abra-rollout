@@ -114,3 +114,110 @@ def integrate(rows, stale):
             for k in ("answer", "verify", "all")
         },
     )
+
+
+def campaign_phases(root, schedule):
+    """Integrate actual ramp changes and mirror waits against the charged ledger."""
+    import math
+    from . import campaign, scheduler
+    from .files import read, sha, encoded
+    from backends.abra import require
+
+    p = campaign.experiment(root)
+    limit = p["config"]["limits"]["slots"]
+    config = p["config"]["scheduler"]
+    pilots = read(root / "checks/pilots.json")
+    scale = scheduler.scaled(root, p, sha(encoded(pilots)))
+    require(scale and scale[0]["slots"] == config["steps"][0])
+    changes = {seconds(r["at"]): r["slots"] for r in scale}
+    deps = scheduler.dependencies(p, campaign.job_list(root))
+    early, late = seconds(schedule["first"]), seconds(schedule["last"])
+    led = (root / "allocations.jsonl").read_bytes()
+    require(sha(led) == schedule["ledger"])
+    charged = {
+        seconds(z["at"]): z["occupied"]["slots"]
+        for line in led.splitlines()
+        if (z := json.loads(line))
+    }
+    bindings = campaign.private(root) / "images/bindings"
+    spans, rest = {}, []
+    for name, members in deps.items():
+        times = [
+            seconds(v["prepared"])
+            for f in (root / name / "runs").glob("*/receipt.json")
+            if (v := read(f))["kind"] == "answer"
+        ]
+        require(times)
+        if members:
+            require(scheduler.bound(bindings, members))
+            bound = max(
+                seconds(
+                    read(bindings / j["group"] / j["case_sha256"] / "bound.json")["at"]
+                )
+                for j in members
+            )
+            require(bound <= min(times))
+            spans[name] = (bound, min(times), max(times))
+        else:
+            rest.extend(times)
+    last_free = max(rest, default=early)
+    last = max([last_free, *(e for _, _, e in spans.values())])
+    marks = sorted(
+        {
+            early,
+            late,
+            last_free,
+            last,
+            *charged,
+            *changes,
+            *(t for span in spans.values() for t in span),
+        }
+    )
+    phases, unused, stages = Counter(), Counter(), Counter()
+    held, stage = 0, None
+    for t, u in pairwise(marks):
+        held = charged.get(t, held)
+        stage = changes.get(t, stage)
+        if not early <= t < late:
+            continue
+        if stage is None:
+            reason = "acceptance"
+        elif t >= last:
+            reason = "tail"
+        elif (
+            t >= last_free
+            and any(t < x for x, _, _ in spans.values())
+            and not any(x <= t < end for x, _, end in spans.values())
+        ):
+            reason = "mirror"
+        elif stage == 0:
+            reason = "paused"
+        elif t < max(changes):
+            reason = "ramp"
+        else:
+            reason = "dispatch"
+        stages[str(stage) if stage is not None else "acceptance"] += u - t
+        phases[reason] += u - t
+        unused[reason] += (limit - held) * (u - t)
+    require(
+        math.isclose(
+            sum(unused.values()),
+            schedule["allocation_slot_seconds"]["unallocated"],
+            abs_tol=0.01,
+        )
+    )
+
+    def stamp(t):
+        from datetime import UTC
+
+        return datetime.fromtimestamp(t, UTC).isoformat()
+
+    return dict(
+        timing={n: [stamp(t) for t in span] for n, span in spans.items()},
+        other_last=stamp(last_free),
+        last=stamp(last),
+        stage_seconds=stages,
+        phase_seconds=phases,
+        unallocated=unused,
+        scale_sha256=sha(encoded(scale)),
+    )

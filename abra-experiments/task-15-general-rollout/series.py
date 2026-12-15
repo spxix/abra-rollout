@@ -383,6 +383,15 @@ def freeze_next(number):
         counts, values, remaining, list(prior.values())[-1]["counts"]
     )
     need(number != 1 or list(take.values()) == FIRST)
+    return freeze_draw(
+        root, prior, history, remaining, take, forecast, config, number == 1
+    )
+
+
+def freeze_draw(
+    root, prior, history, remaining, take, forecast, config, first_dedup=False
+):
+    """Freeze a calibrated draw, or verify the identical immutable draw on resume."""
     inputs = dict(quantities=take, targets=targets(take), history=history)
     checks = root / "checks"
     forecast["history"] = {k: b["delivery"] for k, b in prior.items()}
@@ -425,7 +434,7 @@ def freeze_next(number):
     for k, unit in proof["items"].items():
         need(
             unit["available"] <= remaining[k]
-            if k == "deepmath" and number == 1
+            if k == "deepmath" and first_dedup
             else unit["available"] == remaining[k]
         )
     freeze(path, index)

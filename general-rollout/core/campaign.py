@@ -96,6 +96,10 @@ def plan(cfg, index):
                 require(not names)
                 shards[name]["require_tool"] = True
         require(len(used) == len(rows))
+    if "scheduler" in cfg:
+        from .scheduler import validate
+
+        validate(cfg, shards)
     return shards
 
 

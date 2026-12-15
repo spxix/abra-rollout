@@ -666,6 +666,10 @@ def seal(root):
             "review-set.json",
         )
     ]
+    if "scheduler" in campaign.experiment(root)["config"]:
+        files.extend(
+            ["scale.json", "checks/scheduler.json", "checks/source-commit.json"]
+        )
     files.extend(
         str(p.relative_to(root))
         for p in sorted((root / "checks").glob("preflight-*.json"))
@@ -856,13 +860,24 @@ def capacity(n, m):
 def cumulative(number):
     """Reconcile effective indices against every independent receipt, including Task-14."""
     batches = {root_for(i).name: contribution(root_for(i)) for i in range(number + 1)}
+    return summarize_batches(
+        batches, [root_for(0)], [root_for(i) for i in range(1, number + 1)], HERE, 4
+    )
+
+
+def summarize_batches(batches, history, additions, destination, final_count):
+    """Report the frozen and effective scopes independently of the series length."""
+    number = len(additions)
+    need(number <= final_count)
+    roots = history + additions
+    need([p.name for p in roots] == list(batches))
     base = read(OLD / "pool/sample.json")["items"]
-    first = read(root_for(1) / "checks/draw.json")["items"]
-    prior = prior_tools(batches[root_for(0).name])
-    need(prior["index"] == batches[root_for(0).name]["info"]["sha256"])
-    summaries = {root_for(0).name: prior["summary"]}
-    for i in range(1, number + 1):
-        root = root_for(i)
+    first = read(roots[1] / "checks/draw.json")["items"] if len(roots) > 1 else None
+    initial = roots[0].name
+    prior = prior_tools(batches[initial])
+    need(prior["index"] == batches[initial]["info"]["sha256"])
+    summaries = {initial: prior["summary"]}
+    for root in roots[1:]:
         m = read(root / "checks/metrics.json")
         summaries[root.name] = {k: v["demonstrations"] for k, v in m["groups"].items()}
     selected = {}
@@ -963,8 +978,8 @@ def cumulative(number):
     for item, v in full["groups"].items():
         target = float(TARGET * WEIGHTS[item])
         pool = base[item]["available"]
-        if item == "deepmath":
-            pool = first[item]["available"] + batches[root_for(0).name]["counts"][item]
+        if item == "deepmath" and first:
+            pool = first[item]["available"] + batches[initial]["counts"][item]
         gap = max(0, target - v["retained"]["supervision_tokens"]["total"])
         left = pool - v["planned"]
         need(left >= 0)
@@ -977,10 +992,8 @@ def cumulative(number):
         )
     report = dict(batches=manifest, cumulative=full)
     if number:
-        report["new"] = summarize_scope(
-            {k: v for k, v in batches.items() if k != root_for(0).name}
-        )
-        at = root_for(number) / "checks"
+        report["new"] = summarize_scope({p.name: batches[p.name] for p in additions})
+        at = additions[-1] / "checks"
         report.update(
             roster_sha256=sha(roster),
             columns=[
@@ -991,12 +1004,25 @@ def cumulative(number):
                 "training_line_1based",
             ],
         )
-        if number == 4:
+        if number == final_count or "scheduler" in read(
+            additions[-1] / "checks/config.json"
+        ):
             report["capacity"] = {
-                root_for(i).name: capacity(i, read(root_for(i) / "checks/metrics.json"))
-                for i in range(1, 5)
+                root.name: (
+                    timing.campaign_phases(
+                        root, read(root / "checks/metrics.json")["schedule"]
+                    )
+                    if "scheduler" in read(root / "checks/config.json")
+                    else capacity(i, read(root / "checks/metrics.json"))
+                )
+                for i, root in enumerate(additions, 1)
             }
-            write(HERE / "checks/frozen.jsonl", roster)
+        if number == final_count:
+            write(destination / "checks/frozen.jsonl", roster)
+            if len(history) > 1:
+                subset = b"".join(roster.splitlines(keepends=True)[-1000 * number :])
+                write(destination / "checks/new.jsonl", subset)
+                report["new_roster_sha256"] = sha(subset)
         freeze(at / "cumulative.json", report)
     return report
 

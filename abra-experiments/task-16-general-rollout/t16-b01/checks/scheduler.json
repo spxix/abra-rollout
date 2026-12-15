@@ -1,0 +1,164 @@
+{
+  "config": "2622fe86955237a8bc80583646ccecf96a12efc3c7b7eef0f30decedf738a1f4",
+  "jobs": "f40eca84766b6014620ef229c6d1737f33ec2f2929c4e2093e48a80ddb5a6dd4",
+  "renamed_identical": true,
+  "pilots": [
+    "deepmath",
+    "dr_tulu2_web",
+    "docvqa"
+  ],
+  "restart": true,
+  "steps": [
+    16,
+    32,
+    64,
+    96,
+    128
+  ],
+  "stages": [
+    [
+      71,
+      43,
+      14
+    ],
+    [
+      51,
+      30,
+      10,
+      37
+    ],
+    [
+      34,
+      20,
+      7,
+      34,
+      33
+    ]
+  ],
+  "main": [
+    [
+      "deepcoder",
+      "deepmath",
+      "science_open",
+      "nemotron_if",
+      "ifevalg",
+      "arena"
+    ],
+    [
+      "science_python",
+      "workplace",
+      "dr_tulu2_web",
+      "dr_tulu2_finance"
+    ],
+    [
+      "docvqa",
+      "infographicvqa",
+      "chartqa",
+      "textvqa"
+    ],
+    [
+      "swe_rebench"
+    ],
+    [
+      "tmax"
+    ]
+  ],
+  "bindings": [
+    null,
+    null,
+    null,
+    "6126295a2fdcc8df0b6f432169f07ff4a422d7ceb02dfc3b25fb20d5ff1b79e1",
+    "3a12f4d8d66a4eeab63f401d6d3441bbd982b30280acac198619d4ee6a6f63c4"
+  ],
+  "counts": [
+    0,
+    0,
+    0,
+    37,
+    111
+  ],
+  "grants": [
+    {
+      "slots": 34,
+      "verification_slots": 16,
+      "judge_workers": 4,
+      "service_slots": 0,
+      "sandbox_slots": 50,
+      "tool_slots": 50
+    },
+    {
+      "slots": 20,
+      "verification_slots": 0,
+      "judge_workers": 10,
+      "service_slots": 0,
+      "sandbox_slots": 20,
+      "tool_slots": 20
+    },
+    {
+      "slots": 7,
+      "verification_slots": 0,
+      "judge_workers": 0,
+      "service_slots": 0,
+      "sandbox_slots": 7,
+      "tool_slots": 7
+    },
+    {
+      "slots": 34,
+      "verification_slots": 0,
+      "judge_workers": 0,
+      "service_slots": 0,
+      "sandbox_slots": 34,
+      "tool_slots": 34
+    },
+    {
+      "slots": 33,
+      "verification_slots": 0,
+      "judge_workers": 0,
+      "service_slots": 0,
+      "sandbox_slots": 33,
+      "tool_slots": 33
+    }
+  ],
+  "changed": [
+    {
+      "slots": 7,
+      "verification_slots": 7,
+      "judge_workers": 2,
+      "service_slots": 0,
+      "sandbox_slots": 14,
+      "tool_slots": 14
+    },
+    {
+      "slots": 50,
+      "verification_slots": 0,
+      "judge_workers": 9,
+      "service_slots": 0,
+      "sandbox_slots": 50,
+      "tool_slots": 50
+    },
+    {
+      "slots": 7,
+      "verification_slots": 0,
+      "judge_workers": 0,
+      "service_slots": 0,
+      "sandbox_slots": 7,
+      "tool_slots": 7
+    },
+    {
+      "slots": 32,
+      "verification_slots": 0,
+      "judge_workers": 0,
+      "service_slots": 0,
+      "sandbox_slots": 32,
+      "tool_slots": 32
+    },
+    {
+      "slots": 32,
+      "verification_slots": 0,
+      "judge_workers": 0,
+      "service_slots": 0,
+      "sandbox_slots": 32,
+      "tool_slots": 32
+    }
+  ]
+}

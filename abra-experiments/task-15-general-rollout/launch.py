@@ -29,7 +29,6 @@ from core import allocation, campaign, grade, inventory, ledger, build
 from core.quota import exhausted
 from core.files import write
 import quality
-import operate
 
 HARNESS = WORK.parent / ".codex/worktrees/task-13-omni/AbraNext"
 UPSTREAM = "origin/wndai/task-13-omni"
@@ -148,6 +147,8 @@ def inspect(root):
     print({k: v for k, v in rec.items() if k != "routes"}, flush=True)
     need(not live and not any(r["paused"] for r in routes))
     need(routes[0].get("matched") == 1)
+    if "scheduler" in cfg:
+        need(routes[1].get("matched") == 1)
     return rec
 
 
@@ -207,6 +208,8 @@ def images(root):
 
 
 def pilots(root, index):
+    import operate
+
     shards = campaign.experiment(root)["shards"]
     slots = read(root / "allocation.json")
     allowed = {n for n, b in shards.items() if not b["pilot"]}
@@ -349,6 +352,8 @@ def start(root, phase):
     elif phase == "pilots":
         pilots(root, index)
     elif phase == "run":
+        import operate
+
         scale(root, read(root / "scale.json") if (root / "scale.json").exists() else 16)
         sys.exit(operate.main(root))
     elif phase == "scale":
