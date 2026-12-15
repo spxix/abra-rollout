@@ -1,0 +1,32 @@
+{
+  "campaign": "t16-b02",
+  "verified": true,
+  "unresolved": 0,
+  "reviewed": 788,
+  "source": "d63da2d6241d28d584204217417d9272d3cf0f71680872577948226087ad64ec",
+  "review_sha256": "abeba8f500b75c7c0b6f56bf43abe3f1e5325b86cdc2773aa7ea78c81a9cef69",
+  "trial": "d790e8b558e3ee14a76055f64a1a3d4af32d496d8d71c1470b01a9eaca403e25",
+  "coverage": {
+    "base": 788,
+    "source_only": 4,
+    "blind": 784,
+    "full": 588,
+    "disputes": 112,
+    "tokens": 1635673
+  },
+  "flags": {
+    "control": 39,
+    "disagreement": 112,
+    "protected": 31,
+    "rule": 30,
+    "flow": 19,
+    "rejected": 79,
+    "credential": 7
+  },
+  "protocol": "whole-v1.1",
+  "decision": "维持 whole-v1.1。79 条淘汰和 112 条盲审分歧全部复核。两次均倾向保留的 6 条淘汰仍满足跨段双重判断。两次均提示投机的 38 条保留中，33 条低于召回线，5 条交集仅 1 或 2 段，未确证稳定漏筛。39 条对照覆盖 15 项，SWE 31 条另行全查。未发现足以改变去留的保护材料泄漏、执行矛盾或误筛。",
+  "changes": 0,
+  "false_positives": 0,
+  "false_negatives": 0,
+  "affected_tokens": 0
+}

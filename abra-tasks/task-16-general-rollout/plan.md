@@ -172,4 +172,18 @@ DeepMath、DR Web、DocVQA 定标 Run 依次为 `ab346fca-a450-4544-9688-69fa816
 
 **调度与核查。** SWE 一项 TLS 传输失败后按原账本恢复，21:26 就绪并启动。Terminal 首轮绑定 108/115。4 次标签分页快照变化、3 次 TLS 错误均可定位，停止并发写入后只对缺失项按原回执串行补齐。22:08 完成 115 项并启动，1,000 个作答身份和 33 个独立验证身份各派发一次。文本分片中 3 条 Science Open 过滤无交付计 0，另 3 条 Science Open、1 条 Nemotron IF、1 条 IFEvalG 无结束原因且无有效交付，保留未决。
 
-**随机检查器。** [本批核查](../../abra-experiments/task-16-general-rollout/t16-b02/checks/paragraph-replay.json)覆盖 77 题 Nemotron IF。两题触发[官方段号重选](../task-15-general-rollout/plan.md#L218)。固定原作答和原约束后穷举段号，一题 5 种取值均得 0。另一题 Run `77b33e1a-ab8c-47ec-95f2-e5aefb87376a` 的 3 种取值中仅 1 种复现首次满分向量。原程序在检测到这类满分时会中止分片复核。保留首次 1 分并按原件复验不稳定排除训练资格，不能复现首判向量的样本继续阻断。此调整只涉及作答结束后的资格审计，不改官方检查器、首判或整轨筛选。
+**随机检查器。** [本批核查](../../abra-experiments/task-16-general-rollout/t16-b02/checks/paragraph-replay.json)覆盖 77 题 Nemotron IF。两题触发[官方段号重选](../task-15-general-rollout/plan.md#后续批次执行)。固定原作答和原约束后穷举段号，一题 5 种取值均得 0。另一题 Run `77b33e1a-ab8c-47ec-95f2-e5aefb87376a` 的 3 种取值中仅 1 种复现首次满分向量。原程序在检测到这类满分时会中止分片复核。保留首次 1 分并按原件复验不稳定排除训练资格，不能复现首判向量的样本继续阻断。此调整只涉及作答结束后的资格审计，不改官方检查器、首判或整轨筛选。
+
+**审计修订与判分闭合。** 22:58 所有作答和验证释放后，提交并回读 `ff4ef056449efd5a852bffb3ab77c02282fb1bd3`。[回归](../../abra-experiments/task-16-general-rollout/checks/regression-42f87b71123d.json)通过 154 项与 26 个反例，核验可复现但不稳定的满分、零分及无法复现的向量。[派发凭证](../../abra-experiments/task-16-general-rollout/t16-b02/checks/dispatch.json)覆盖 511 个作答 Run 和 26 个验证 Run。14 片全部完成，独立重建 1,000 题，完整 989、满分 789、零分 206、未决 5。未完整的 11 题除上述文本 8 题外，还有 DR Web（Run `3bb8189d-bba8-4217-8061-85747d9a4dd3`）1 题与 Terminal 2 题，均过滤无交付计零。基础候选 788 条，监督量 6,555,554。
+
+**源端检查。** 7 条凭据告警中 4 条无法确认为占位值，仅在源端核查。其余为明确的占位值或不含密钥正文的标记，进入 784 条盲审。31 条 SWE 候选中 22 条存在历史差异重合。涉及后续写入的第 37 条含多文件反复出现或改前已见的语句，第 38、43 条各重合一行参数赋值。三者均未匹配目标提交或完整差异块，未确证泄漏。
+
+**12 月 16 日，[质检与筛选](../../abra-experiments/task-16-general-rollout/t16-b02/checks/quality.json)。** 86 条三视角判定、784 条首审、112 条扩大窗口反证均一次有效。两次均倾向保留的 6 条淘汰仍满足跨段判定。两次均提示投机的 38 条保留中 33 条未达召回线，另 5 条仅有 1 至 2 个交集段。逐条复核执行矛盾、状态声明及权限变更，未确证稳定误筛，维持 `whole-v1.1`。正式筛选复用 258 份缓存，零新增请求，淘汰凭据 4、持续投机 73、无来源盲试 2 条。
+
+**[交付](../../abra-experiments/task-16-general-rollout/t16-b02/checks/delivery.json)与[核销](../../abra-experiments/task-16-general-rollout/t16-b02/resources.json)。** [独立回读](../../abra-experiments/task-16-general-rollout/t16-b02/checks/readback.json)通过 709 条、11,651,473 个整轨 tokens、5,209,418 个监督 tokens 及 39 个图像输入。[阶段统计](../../abra-experiments/task-16-general-rollout/t16-b02/checks/retention.json)中 Gemini 输出缺测 5 题，均为未决，K3 全部可计量。00:00 核实 538 个 Run 全部终态，外部在途和活动沙盒为 0，模板未变。长期标签新增 262、复用 4，归属不明与删除调用均为 0。
+
+**[产量偏差](../../abra-experiments/task-16-general-rollout/t16-b02/checks/metrics.json)。** 实得比预测多 444,681（+9.33%），数量和分项构成贡献 +141,333，均长变化贡献 +303,348。Science Python 多 270,426，最长一条 123,584，前十条占该项 57.05%。累计监督量 36,654,970，SWE、Terminal 和科学两项合计分别占 27.57%、21.27%、16.71%。
+
+### 第 3 批
+
+**[配比校准](../../abra-experiments/task-16-general-rollout/t16-b03/checks/forecast.json)。** 排除 7,000 题，按首批表中顺序取 35、36、115、112、184、144、115、48、3、77、66、12、19、15、4、15 题，无余量封顶。Science Python 经上批高产后减 14 题，IFEvalG 增 5 题。预计入选约 707 条、监督量 4,812,673。去掉单项最长一条试算，Science Python、IFEvalG、ChartQA 和 TextVQA 分别升至 150、75、14、21 题，正式配比不剔除长轨。
