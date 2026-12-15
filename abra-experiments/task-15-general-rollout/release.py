@@ -685,6 +685,8 @@ def seal(root):
                 == read(checks / "metrics.json")["service"][key]["requests"]
             )
         files.extend(["checks/review-workers.json", "checks/review-performance.json"])
+        if (checks / "review-transport.json").exists():
+            files.append("checks/review-transport.json")
     if (checks / "source/clearance.json").exists():
         files.append("checks/source/clearance.json")
     if (checks / "revision.json").exists():

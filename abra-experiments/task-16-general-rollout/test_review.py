@@ -78,6 +78,16 @@ class Review(unittest.TestCase):
         with self.assertRaises(ValueError):
             review.settings(bad)
 
+    def test_timeout_preserves_wire_and_restores_original(self):
+        for client in (screen.post, screen.blind):
+            request = object()
+            lib = client.urllib
+            with patch.object(lib.request, "build_opener") as builder:
+                with pending.review_client(client, 960):
+                    client.urllib.request.build_opener().open(request, timeout=180)
+                builder.return_value.open.assert_called_once_with(request, timeout=960)
+            self.assertIs(client.urllib, lib)
+
     def test_trial_prefill_no_transport_on_replay(self):
         row = dict(
             sample_sha256="sample",

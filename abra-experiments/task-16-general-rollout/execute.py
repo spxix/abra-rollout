@@ -178,24 +178,45 @@ def audit(root, number, action):
     import adjudicate
     import inspection
 
-    if action == "assess":
+    if action in ("assess", "fill-reviews"):
         import pending
         from training import review
 
         where = root / "checks"
         need(allocation.totals(read(root / "allocation.json")) == allocation.ZERO)
+        workers = where / "review-workers.json"
+        existing = read(workers) if workers.exists() else None
+        source = campaign.source_version()
         freeze(
-            where / "review-workers.json",
+            workers,
             dict(
                 config=read(HERE / "review-workers.json"),
-                source=campaign.source_version(),
+                source=existing["source"] if existing else source,
                 collection=read(where / "source-commit.json")["source"],
                 policy=proof.policy(root),
             ),
         )
         need(review.settings(where)["probe"] <= 32)
         if not (where / "review-performance.json").exists():
-            pending.resume_review(root)
+            seconds = 960
+            freeze(
+                where / "review-transport.json",
+                dict(
+                    workers=digest(workers),
+                    source=source,
+                    timeout=seconds,
+                    stage="resume"
+                    if existing and existing["source"] != source
+                    else "initial",
+                ),
+            )
+            with (
+                pending.review_client(screen.blind, seconds),
+                pending.review_client(screen.post, seconds),
+            ):
+                if action == "fill-reviews":
+                    return pending.resume_review(root, first_only=True)
+                pending.resume_review(root)
         return freeze(where / "review-performance.json", review.summarize(where))
     if action == "clearance":
         return inspection.clearance(root)

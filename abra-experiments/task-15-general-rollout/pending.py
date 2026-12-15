@@ -6,6 +6,8 @@ import os
 import sys
 import threading
 import time
+from types import SimpleNamespace
+import urllib.request
 from unittest.mock import patch
 
 from series import read, sha, freeze, digest, need, fail, root_for, VERSION
@@ -251,7 +253,83 @@ def offset_turns(obj, diagnostic, h):
     return result, [i, j]
 
 
-def resume_review(root):
+def review_client(module, seconds):
+    """Change only the socket deadline in a frozen judge module, never its wire bytes."""
+    original = module.urllib.request
+
+    def opener(*args):
+        client = original.build_opener(*args)
+
+        def send(request, *, timeout):
+            need(timeout == 180)
+            return client.open(request, timeout=seconds)
+
+        return SimpleNamespace(open=send)
+
+    api = SimpleNamespace(
+        Request=original.Request,
+        ProxyHandler=original.ProxyHandler,
+        build_opener=opener,
+    )
+    return patch.object(
+        module, "urllib", SimpleNamespace(request=api, error=urllib.error)
+    )
+
+
+def fill_first(root, rows, signals, previous):
+    """Only start absent first reviews. Never publish a partial ordered result."""
+    from screen import blind, audit, request_sha
+
+    checks = root / "checks"
+    folder = checks / "blind"
+    protocol = read(folder / "protocol.json")
+    need(protocol["policy"] == policy(root) and protocol["judge"] == blind.JUDGE)
+    need(protocol["source"] == digest(checks / "source/summary.json"))
+    done = set(previous)
+    fresh = [
+        r
+        for r, z in zip(rows, signals, strict=True)
+        if not z["gate"]["credential"] and (r["n"], "a") not in done
+    ]
+    width = review.settings(checks)["view_batch"]
+    blind.OUT = folder
+    blind.setup("votes")
+
+    def groups():
+        for i in range(0, len(fresh), width):
+            group = fresh[i : i + width]
+            jobs = []
+            for r, v in zip(group, audit.remote(group, "view"), strict=True):
+                z = signals[r["n"] - 1]
+                need(z["sample"] == r["sample_sha256"] and not z["gate"]["credential"])
+                obj = blind.evidence(z["signals"], v["a"], "a")
+                need(not post_scan.credential(json.dumps(obj, ensure_ascii=False)))
+                key = post.cache_key(r, "a", request_sha(obj, "a"), protocol)
+                need(not post.cache_path(folder, key).exists())
+                jobs.append((r["n"], obj))
+            yield jobs
+
+    def one(job):
+        n, obj = job
+        response = blind.infer(obj, "a", n)
+        need(response[0] != "ERROR")
+
+    def snapshot():
+        with blind.guard:
+            return list(review.attempts(checks, "a"))
+
+    print("unattempted first reviews", len(fresh), flush=True)
+    review.dispatch(
+        checks,
+        "a",
+        groups(),
+        one,
+        lambda: blind.quota.paused() or blind.stopped.is_set(),
+        snapshot=snapshot,
+    )
+
+
+def resume_review(root, *, first_only=False):
     """Rebuild requests from source, retry format failures only, leave valid votes intact."""
     import re
     import screen
@@ -425,6 +503,8 @@ def resume_review(root):
         patch.object(blind, "parse", check),
         patch.object(screen, "journal", with_offsets),
     ):
+        if first_only:
+            return fill_first(root, rows, signals, previous)
         assess(root, ordered, rows, signals)
     review_files(root)
 

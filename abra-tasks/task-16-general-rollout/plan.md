@@ -201,3 +201,7 @@ DeepMath、DR Web、DocVQA 定标 Run 依次为 `36b3236a-ebbe-4e3f-ba2d-8837b7e
 **判分与复核边界。** 共 992 题完整，828 题满分、168 题零分、4 题未决。ChartQA、Science Open 各 1 题与 Terminal 5 题过滤无交付，计 0。DR Web 一题无结束原因或交付，SWE 两题断网未能下载 Cargo 依赖，官方测试数为 0，均未决。Science Open 的 Run `ef3aa069-aa4f-4099-978d-9b297b38ddf5` 原答完整，3 次裁判请求摘要一致，均耗尽 32,768 tokens 且无有效判词，按 `judge_exhausted` 未决。SWE 和 DR Web 两条满分轨迹分别为 474,151、512,701 个整轨 tokens，超过 400,000，保留原分并排除训练资格。基础候选 826 条、监督量 7,029,565。77 题 Nemotron IF 无随机段号重选。
 
 **质检调度切换。** 14 片报告齐备且六维容量均为零后，将单独准备的[连续派发实现](../../general-rollout/training/review.py)和[质检配置](../../abra-experiments/task-16-general-rollout/review-workers.json)接入[质检入口](../../abra-experiments/task-16-general-rollout/execute.py)的 `assess` 阶段。通过[回归](../../abra-experiments/task-16-general-rollout/checks/regression-a3a4c81e3b23.json)159 项及 26 个反例。两组合成负载各 320 个请求，慢请求未阻断后组补位，均观测到峰值 32，注入 HTTP 429 后退至 16，输出原序一致。
+
+**质检实测与超时隔离。** [质检版本](../../abra-experiments/task-16-general-rollout/t16-b03/checks/review-workers.json)采用已推送回读的 `7f6c6e7d94038243fd3bc1768975afb13e03dcbc`。源端告警 4 条，2 条含私钥结构或不透明赋值，仅在源端处理。另 2 条为示例标识和无主体标记。32 条 SWE 逐条核查，21 条有历史差异重合。第 49、52 条涉及后续写入的参数、注释均在改前另有无差异前缀的读取证据，未命中目标提交或差异块。
+
+94 条三视角试算，首窗每秒 0.391 份有效结果，1 次格式异常，维持 16。第 42 条定位窗 3 次格式失败后隔离，其余请求全部取得有效结果。对原摘要再做 3 次格式诊断，均为正确模型正常结束的字典。按既有严格等价还原核对 9 个显式中性标签，按协议省略后无正向标签。282 份试算齐备。首审首轮派发 152 条，186 次请求中 141 份有效、45 次超时，无 HTTP 429。11 条连续 3 次达到 180 秒，已隔离，未追加重试。另 672 条未发过请求，单独续做，保持原请求字节、计次与首个有效结果。新请求读取超时取现有科学裁判的 960 秒，传输设置另行留证。
