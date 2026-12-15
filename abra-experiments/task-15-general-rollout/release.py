@@ -674,6 +674,17 @@ def seal(root):
         str(p.relative_to(root))
         for p in sorted((root / "checks").glob("preflight-*.json"))
     )
+    if (checks / "review-workers.json").exists():
+        from training import review
+
+        stats = read(checks / "review-performance.json")
+        need(stats == review.summarize(checks))
+        for key, item in stats.items():
+            need(
+                item["overall"]["completed"]
+                == read(checks / "metrics.json")["service"][key]["requests"]
+            )
+        files.extend(["checks/review-workers.json", "checks/review-performance.json"])
     if (checks / "source/clearance.json").exists():
         files.append("checks/source/clearance.json")
     if (checks / "revision.json").exists():

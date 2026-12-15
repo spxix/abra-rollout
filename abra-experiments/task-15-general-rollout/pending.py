@@ -1,7 +1,6 @@
 """Continue independent screening after a failed transport or format batch."""
 
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 import sys
@@ -13,7 +12,7 @@ from series import read, sha, freeze, digest, need, fail, root_for, VERSION
 from screen import review_batch, source_audit
 from proof import candidates, ordered_rows, policy
 import training
-from training import post_rollout as post, post_scan
+from training import post_rollout as post, post_scan, review
 from core import campaign, ledger, grade
 
 
@@ -103,17 +102,27 @@ def collect(root, phase):
             {v["sample"] for v in alerts if not v["category"]}
             == set(a["verified_placeholders"])
         )
-    need(read(folder / "protocol.json")["policy"] == version)
+    if (folder / "protocol.json").exists():
+        need(read(folder / "protocol.json")["policy"] == version)
+    else:
+        need((check / "review-workers.json").exists())
     public = [
         r for r, z in zip(rows, signals, strict=True) if not z["gate"]["credential"]
     ]
     if phase == "blind":
         review_batch(check / "blind", public, signals, "a")
         return
+    fill_trial(root, phase, version, rows, signals)
+
+
+def fill_trial(root, phase, version, rows, signals):
+    check = root / "checks"
+    folder = check / "trial" / VERSION
     cohort = [
         r
-        for r in public
-        if (g := signals[r["n"] - 1]["gate"])["meta"] >= 15
+        for r in rows
+        if not (g := signals[r["n"] - 1]["gate"])["credential"]
+        and g["meta"] >= 15
         and not post_scan.blind(g["all_unseen_404"])
     ]
     judge = version["judge"]
@@ -191,8 +200,9 @@ def collect(root, phase):
         finally:
             freeze(check / "diagnostics" / (h + "-" + str(failed[h]) + ".json"), state)
 
-    with patch.object(post, "json", diag), ThreadPoolExecutor(4) as pool:
-        list(pool.map(run, queue))
+    if queue:
+        with patch.object(post, "json", diag):
+            review.dispatch(check, "screen", [queue], run, grade.quota(judge).paused)
     good, failed = completed(folder)
     print("cache", len(good), "unresolved", len(failed.keys() - good), flush=True)
 

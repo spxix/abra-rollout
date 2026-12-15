@@ -31,6 +31,7 @@ from core import assets, campaign, ledger
 from backends import analysis_host
 from training import post_rollout as post, post_scan
 import training
+from training import review
 
 sys.path.insert(0, str(OLD / "traj-audit"))
 import audit
@@ -343,12 +344,28 @@ def review_batch(folder, selected, signals, mode):
     blind.OUT = folder
     blind.setup("votes")
     done = journal(blind.log)
+    protocol = read(folder / "protocol.json")
+    offset = blind.log.stat().st_size if blind.log.exists() else 0
+    fresh = {}
+
+    def receipt(n):
+        # The sole writer holds this same guard. Read each finished line only once.
+        nonlocal offset
+        with blind.guard, blind.log.open("rb") as f:
+            f.seek(offset)
+            for row in map(json.loads, f):
+                if row["status"] == "ok":
+                    key = row["seq"], row["mode"]
+                    need(key not in done and key not in fresh)
+                    fresh[key] = row
+            offset = f.tell()
+            return fresh[n, mode]
 
     def one(job):
         row, obj = job
         n = row["n"]
         h = request_sha(obj, mode)
-        key = post.cache_key(row, mode, h, read(folder / "protocol.json"))
+        key = post.cache_key(row, mode, h, protocol)
         cache = post.cache_path(folder, key)
         if (n, mode) in done:
             rec = done[n, mode]
@@ -356,8 +373,7 @@ def review_batch(folder, selected, signals, mode):
             need(not cache.exists())
             result = blind.infer(obj, mode, n)
             need(result[0] != "ERROR")
-            with blind.guard:
-                rec = journal(blind.log)[n, mode]
+            rec = receipt(n)
             need(result == rec["result"])
         need(
             rec["input_sha256"] == h
@@ -380,10 +396,12 @@ def review_batch(folder, selected, signals, mode):
             full=obj["seen_thought_chars"] == obj["thought_chars_after_redaction"],
         )
 
-    results = []
-    with ThreadPoolExecutor(4) as pool:
-        for i in range(0, len(selected), 16):
-            group = selected[i : i + 16]
+    checks = folder.parent
+    width = review.settings(checks)["view_batch"]
+
+    def groups():
+        for i in range(0, len(selected), width):
+            group = selected[i : i + width]
             views = audit.remote(group, "view")
             jobs = []
             for row, view in zip(group, views, strict=True):
@@ -394,8 +412,20 @@ def review_batch(folder, selected, signals, mode):
                 data = blind.evidence(x["signals"], view["a"], mode)
                 need(not post_scan.credential(json.dumps(data, ensure_ascii=False)))
                 jobs.append((row, data))
-            results.extend(pool.map(one, jobs))
-            print("blind", mode, len(results), flush=True)
+            yield jobs
+
+    def snapshot():
+        with blind.guard:
+            return list(review.attempts(checks, mode))
+
+    results = review.dispatch(
+        checks,
+        mode,
+        groups(),
+        one,
+        lambda: blind.quota.paused() or blind.stopped.is_set(),
+        snapshot=snapshot,
+    )
     freeze(folder / (mode + ".json"), results)
     return {r["n"]: r for r in results}
 
@@ -442,7 +472,17 @@ def assess(root, ordered, rows, signals):
             prompt=sha(encoded([blind.RUBRIC, blind.CHECK])),
         ),
     )
-    _, result = post.screen(trial, version, ordered)
+    configured = (where / "review-workers.json").exists()
+    if configured:
+        # The frozen policy hashes the full source of post_rollout.py. Fill its exact
+        # request cache separately and require an offline match on every decision.
+        import pending
+
+        if (trial / "protocol.json").exists():
+            need(read(trial / "protocol.json")["policy"] == version)
+        post.confirmed(trial, [entry for entry in ordered if entry[2]["selected"]])
+        pending.fill_trial(root, "fill", version, rows, signals)
+    _, result = post.screen(trial, version, ordered, offline=configured)
     votes = read(trial / "decisions.json")
     for v, z in zip(votes, signals, strict=True):
         need(

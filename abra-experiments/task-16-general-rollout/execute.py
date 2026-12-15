@@ -178,6 +178,25 @@ def audit(root, number, action):
     import adjudicate
     import inspection
 
+    if action == "assess":
+        import pending
+        from training import review
+
+        where = root / "checks"
+        need(allocation.totals(read(root / "allocation.json")) == allocation.ZERO)
+        freeze(
+            where / "review-workers.json",
+            dict(
+                config=read(HERE / "review-workers.json"),
+                source=campaign.source_version(),
+                collection=read(where / "source-commit.json")["source"],
+                policy=proof.policy(root),
+            ),
+        )
+        need(review.settings(where)["probe"] <= 32)
+        if not (where / "review-performance.json").exists():
+            pending.resume_review(root)
+        return freeze(where / "review-performance.json", review.summarize(where))
     if action == "clearance":
         return inspection.clearance(root)
     if action == "repository":
@@ -210,12 +229,8 @@ def audit(root, number, action):
     if action == "conclude":
         return screen.conclude(root, ordered, read(root / "checks/findings.json"))
     rows = proof.candidates(ordered)
-    signals = screen.source_audit(root, rows, ordered)
-    if action == "assess":
-        screen.assess(root, ordered, rows, signals)
-        screen.review_files(root)
-    else:
-        need(action == "source")
+    need(action == "source")
+    screen.source_audit(root, rows, ordered)
 
 
 def main(number, action):
