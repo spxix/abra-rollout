@@ -1,0 +1,324 @@
+{
+  "name": "t16-b04",
+  "index_sha256": "c022c843bb98df182df5a94870ef7680f2a3938da8dcc0eb204b04e34464a554",
+  "order": [
+    "deepcoder",
+    "swe_rebench",
+    "tmax",
+    "deepmath",
+    "science_open",
+    "science_python",
+    "workplace",
+    "dr_tulu2_web",
+    "dr_tulu2_finance",
+    "nemotron_if",
+    "ifevalg",
+    "arena",
+    "docvqa",
+    "infographicvqa",
+    "chartqa",
+    "textvqa"
+  ],
+  "training": [
+    "deepcoder",
+    "swe_rebench",
+    "tmax",
+    "deepmath",
+    "science_open",
+    "science_python",
+    "workplace",
+    "dr_tulu2_web",
+    "dr_tulu2_finance",
+    "nemotron_if",
+    "ifevalg",
+    "arena",
+    "docvqa",
+    "infographicvqa",
+    "chartqa",
+    "textvqa"
+  ],
+  "limits": {
+    "slots": 128,
+    "service_slots": 0,
+    "verification_slots": 16,
+    "judge_workers": 16,
+    "sandbox_slots": 144,
+    "tool_slots": 144
+  },
+  "commit": "257a67623ee1cbf0bb98f15806075146bbacda28",
+  "solve_timeout_sec": 10800,
+  "scoring": {
+    "require_complete": true,
+    "binary_full_credit": [
+      "ifevalg",
+      "docvqa",
+      "infographicvqa",
+      "textvqa"
+    ],
+    "arena_refusal_zero": true,
+    "deepcoder_compress_above": 50383588
+  },
+  "judge": {
+    "service": "ds41_metagross_tmp_router",
+    "model": "deepseek-v4.1-flash-1017",
+    "quota": "suwen-metagross"
+  },
+  "control": "gemini",
+  "teachers": {
+    "gemini": {
+      "provider": {
+        "service": "gemini-4-carbon-infron",
+        "model": "google/gemini-4-carbon",
+        "quota": "gemini-4-carbon-infron",
+        "thinking_level": "high"
+      },
+      "batches": [
+        {
+          "name": "t16-b04-text-1",
+          "units": [
+            "deepmath"
+          ],
+          "take": 1,
+          "require_tool": false,
+          "require_thinking": true
+        },
+        {
+          "name": "t16-b04-tool-1",
+          "units": [
+            "dr_tulu2_web"
+          ],
+          "take": 1,
+          "require_tool": true,
+          "require_thinking": true
+        },
+        {
+          "name": "t16-b04-vision-1",
+          "units": [
+            "docvqa"
+          ],
+          "take": 1,
+          "require_tool": false,
+          "require_thinking": true
+        },
+        {
+          "name": "t16-b04-text-2",
+          "units": [
+            "deepmath"
+          ],
+          "take": 1,
+          "require_tool": false,
+          "require_thinking": true
+        },
+        {
+          "name": "t16-b04-tool-2",
+          "units": [
+            "dr_tulu2_web"
+          ],
+          "take": 1,
+          "require_tool": true,
+          "require_thinking": true
+        },
+        {
+          "name": "t16-b04-vision-2",
+          "units": [
+            "docvqa"
+          ],
+          "take": 1,
+          "require_tool": false,
+          "require_thinking": true
+        },
+        {
+          "name": "t16-b04-text-3",
+          "units": [
+            "deepmath"
+          ],
+          "take": 1,
+          "require_tool": false,
+          "require_thinking": true
+        },
+        {
+          "name": "t16-b04-tool-3",
+          "units": [
+            "dr_tulu2_web"
+          ],
+          "take": 1,
+          "require_tool": true,
+          "require_thinking": true
+        },
+        {
+          "name": "t16-b04-vision-3",
+          "units": [
+            "docvqa"
+          ],
+          "take": 1,
+          "require_tool": false,
+          "require_thinking": true
+        },
+        {
+          "name": "t16-b04-text",
+          "units": [
+            "deepcoder",
+            "deepmath",
+            "science_open",
+            "nemotron_if",
+            "ifevalg",
+            "arena"
+          ],
+          "pilot": [
+            "t16-b04-text-1",
+            "t16-b04-text-2",
+            "t16-b04-text-3"
+          ]
+        },
+        {
+          "name": "t16-b04-tools",
+          "units": [
+            "science_python",
+            "workplace",
+            "dr_tulu2_web",
+            "dr_tulu2_finance"
+          ],
+          "pilot": [
+            "t16-b04-tool-1",
+            "t16-b04-tool-2",
+            "t16-b04-tool-3"
+          ]
+        },
+        {
+          "name": "t16-b04-vision",
+          "units": [
+            "docvqa",
+            "infographicvqa",
+            "chartqa",
+            "textvqa"
+          ],
+          "pilot": [
+            "t16-b04-vision-1",
+            "t16-b04-vision-2",
+            "t16-b04-vision-3"
+          ]
+        },
+        {
+          "name": "t16-b04-swe",
+          "units": [
+            "swe_rebench"
+          ],
+          "pilot": [
+            "t16-b04-tool-1",
+            "t16-b04-tool-2",
+            "t16-b04-tool-3"
+          ]
+        },
+        {
+          "name": "t16-b04-tmax",
+          "units": [
+            "tmax"
+          ],
+          "pilot": [
+            "t16-b04-tool-1",
+            "t16-b04-tool-2",
+            "t16-b04-tool-3"
+          ]
+        }
+      ]
+    }
+  },
+  "scheduler": {
+    "calibration": {
+      "text": [
+        "t16-b04-text-1",
+        "t16-b04-text-2",
+        "t16-b04-text-3"
+      ],
+      "tool": [
+        "t16-b04-tool-1",
+        "t16-b04-tool-2",
+        "t16-b04-tool-3"
+      ],
+      "vision": [
+        "t16-b04-vision-1",
+        "t16-b04-vision-2",
+        "t16-b04-vision-3"
+      ]
+    },
+    "grants": {
+      "t16-b04-text-1": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t16-b04-tool-1": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 1
+      },
+      "t16-b04-vision-1": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t16-b04-text-2": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t16-b04-tool-2": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 1
+      },
+      "t16-b04-vision-2": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t16-b04-text-3": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t16-b04-tool-3": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 1
+      },
+      "t16-b04-vision-3": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t16-b04-text": {
+        "weight": 5,
+        "verification_slots": 16,
+        "judge_workers": 4
+      },
+      "t16-b04-tools": {
+        "weight": 3,
+        "verification_slots": 0,
+        "judge_workers": 10
+      },
+      "t16-b04-vision": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t16-b04-swe": {
+        "weight": 5,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t16-b04-tmax": {
+        "weight": 5,
+        "verification_slots": 0,
+        "judge_workers": 0
+      }
+    },
+    "steps": [
+      16,
+      32,
+      64,
+      96,
+      128
+    ]
+  }
+}
