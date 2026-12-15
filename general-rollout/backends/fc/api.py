@@ -118,6 +118,14 @@ class ACR:
             try:
                 return getattr(self.client, action)(request).body
             except Exception as exc:
+                # Retry only this page. A changed snapshot is still rejected by tags().
+                if (
+                    attempt < 2
+                    and action == "list_repo_tag"
+                    and type(exc).__name__ == "ThrottlingException"
+                ):
+                    time.sleep(8 * 2**attempt)
+                    continue
                 if (
                     attempt < 2
                     and action.startswith(("get_", "list_"))

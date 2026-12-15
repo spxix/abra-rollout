@@ -149,14 +149,11 @@ def pilots(root):
 
 
 def images(root):
-    # All groups share the transfer pool and immutable before-snapshot.
+    # Finish each group, including any recoverable transfers, before moving on.
     jobs = campaign.job_list(root)
     folder = campaign.private(root) / "images/bindings"
     if not scheduler.bound(folder, jobs):
-        try:
-            launch.call("sync-images", root)
-        except RuntimeError:
-            launch.images(root)
+        launch.images(root)
     need(scheduler.bound(folder, jobs))
 
 

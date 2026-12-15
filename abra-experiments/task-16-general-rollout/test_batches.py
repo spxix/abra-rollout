@@ -11,9 +11,30 @@ from batches import series, encoded, freeze, sha
 from core import timing, campaign
 from core.files import write
 import release
+import retention
 
 
 class Continuation(unittest.TestCase):
+    def test_retention_denominators_and_missing(self):
+        stats = retention.summarize(
+            [
+                ("x", False, "zero", (1, 2, None)),
+                ("x", True, "pending", (1, None, 10)),
+                ("x", True, "base_exclusion", (1, 3, 12)),
+                ("x", True, "screen_exclusion", (1, 4, 30)),
+                ("x", True, "retained", (1, 6, 50)),
+            ]
+        )
+        self.assertEqual(stats["amount"]["complete"], [4, 13, 102])
+        self.assertEqual(stats["amount"]["scored"], [4, 15, 92])
+        self.assertEqual(stats["missing_rows"]["collected"], [0, 1, 1])
+        self.assertEqual(stats["amount"]["pending"], [1, None, 10])
+        self.assertEqual(stats["fraction_entering"]["retained"], [0.5, 0.6, 0.625])
+        self.assertEqual(stats["fraction_collected"]["retained"], [0.2, 0.4, 50 / 102])
+        empty = retention.summarize([])
+        self.assertEqual(empty["fraction_entering"]["retained"], [None] * 3)
+        self.assertEqual(empty["amount"]["retained"], [0] * 3)
+
     def test_boundaries_and_duplicated_prompt(self):
         self.assertEqual(batches.root_for(5).name, batches.NAMES[-1])
         for invalid in (0, 6, True, -1):

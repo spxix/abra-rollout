@@ -1,0 +1,32 @@
+{
+  "campaign": "t16-b01",
+  "verified": true,
+  "unresolved": 0,
+  "reviewed": 763,
+  "source": "334096a22e0ae0a8761f66fff562cd56733a8116c275ad46eaa9386f027d67bf",
+  "review_sha256": "46baadca7803c0fda3fb07b2cbacfcf247419b8af541fce28a5d5e8f7da114f6",
+  "trial": "13f3a8fc809a2dbed6109d4b580ebc541c8cd211846e5c9ef7443d5ef0d613b3",
+  "coverage": {
+    "base": 763,
+    "source_only": 4,
+    "blind": 759,
+    "full": 577,
+    "disputes": 119,
+    "tokens": 1437565
+  },
+  "flags": {
+    "control": 39,
+    "disagreement": 119,
+    "protected": 33,
+    "flow": 17,
+    "rule": 33,
+    "credential": 6,
+    "rejected": 71
+  },
+  "protocol": "whole-v1.1",
+  "decision": "维持 whole-v1.1。复核 71 条淘汰与 119 条盲审分歧。盲审与扩大窗口均倾向保留的 8 条淘汰仍分别满足跨段双重判据。两次均提示投机的 45 条保留中，44 条未达召回线，另 1 条仅有 2 个交集段。原件未确证稳定漏筛、误筛、保护材料泄漏或未恢复的关键执行矛盾。39 条固定抽查覆盖 15 项，SWE 的 33 条全部逐条核查。",
+  "changes": 0,
+  "false_positives": 0,
+  "false_negatives": 0,
+  "affected_tokens": 0
+}

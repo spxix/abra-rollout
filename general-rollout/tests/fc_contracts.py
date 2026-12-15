@@ -63,6 +63,30 @@ class Cleanup(unittest.TestCase):
 
 
 class Publication(unittest.TestCase):
+    def test_throttled_page(self):
+        from unittest.mock import Mock, patch, call
+
+        acr = object.__new__(api.ACR)
+        acr.client = Mock()
+        throttle = type("ThrottlingException", (Exception,), {})
+        acr.client.list_repo_tag.side_effect = [
+            throttle(), throttle(), Mock(body="ok")
+        ]
+        with patch.object(api.time, "sleep") as sleep:
+            self.assertEqual(acr.call("list_repo_tag", page_no=2), "ok")
+            self.assertEqual(sleep.call_args_list, [call(8), call(16)])
+            requests = acr.client.list_repo_tag.call_args_list
+            self.assertTrue(all(c.args[0] is requests[0].args[0] for c in requests))
+            self.assertEqual(requests[0].args[0].page_no, 2)
+            acr.client.list_repo_tag.side_effect = throttle()
+            with self.assertRaises(RuntimeError):
+                acr.call("list_repo_tag")
+            self.assertEqual(acr.client.list_repo_tag.call_count, 6)
+            acr.client.delete_repo_tag.side_effect = throttle()
+            with self.assertRaises(RuntimeError):
+                acr.call("delete_repo_tag")
+            acr.client.delete_repo_tag.assert_called_once()
+
     def test_visibility_delay_and_bound(self):
         from unittest.mock import Mock, patch
 

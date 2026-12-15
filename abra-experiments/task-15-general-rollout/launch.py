@@ -182,7 +182,7 @@ def images(root):
         "ConnectTimeout",
         "ChunkedEncodingError",
     }
-    for group in ("swe_rebench", "tmax"):
+    for group in dict.fromkeys(j["group"] for j in jobs):
         expected = {j["case_sha256"] for j in jobs if j["group"] == group}
         folder = bindings / group
         for attempt in range(3):

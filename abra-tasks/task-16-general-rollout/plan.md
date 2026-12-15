@@ -118,9 +118,50 @@
 
 ### 调度实现与离线验收
 
-[框架调度器](../../general-rollout/core/scheduler.py) 接管跨片定标、放量、镜像就绪检查和容量交接。[任务入口](../../abra-experiments/task-16-general-rollout/execute.py) 提供三类定标的独立证据检查，调用既有构建、复核、盲审和交付模块。[批次管理](../../abra-experiments/task-16-general-rollout/batches.py) 读取锁定历史清单及已封存前批，复用分层抽样与取整。使用 Python 3.12，搜索路径见[框架环境](../../general-rollout/README.md#环境和材料)，另加 `.local/omni/main-extra`。按批号运行批次管理与[调度验收](../../abra-experiments/task-16-general-rollout/acceptance.py)，在框架零配额初始化后由任务入口重新预检和构建。历史回放和离线回归的摘要在构建前复核。
+[框架调度器](../../general-rollout/core/scheduler.py) 接管跨片定标、放量、镜像就绪检查和容量交接。[任务入口](../../abra-experiments/task-16-general-rollout/execute.py) 提供三类定标的独立证据检查，调用既有构建、复核、盲审和交付模块。[批次管理](../../abra-experiments/task-16-general-rollout/batches.py) 读取锁定历史清单及已封存前批，复用分层抽样与取整。使用 Python 3.12，搜索路径见[框架环境](../../general-rollout/README.md#环境和材料)，另加 `.local/omni/main-extra` 和 `.local/omni/data/venv/lib/python3.12/site-packages`（视觉与 SWE 使用 PyArrow 24.0.0）。按批号运行批次管理与[调度验收](../../abra-experiments/task-16-general-rollout/acceptance.py)，在框架零配额初始化后由任务入口重新预检和构建。历史回放和离线回归的摘要在构建前复核。
 
 - [历史复验](../../abra-experiments/task-16-general-rollout/checks/history/verified.json)按原策略提交加载筛选器，在分析机回源重建请求与 K3 计量。5,000 题中 3,965 条候选、407 条淘汰、3,558 条入选，1,305 次缓存命中，新增裁判请求 0。五份决定、行序、计量和索引摘要全部一致。脚本为 [replay_history.py](../../abra-experiments/task-16-general-rollout/replay_history.py)。
 - [首批冻结](../../abra-experiments/task-16-general-rollout/t16-b01/checks/draw.json)排除 5,000 题，两遍重建同序同摘要。1,000 题分成 9 个单题片和 477、313、53、37、111 题的五个主片，数学题干与历史无交集，原图复用 0。[预测](../../abra-experiments/task-16-general-rollout/t16-b01/checks/forecast.json)与试算一致。
 - [调度验收](../../abra-experiments/task-16-general-rollout/t16-b01/checks/scheduler.json)改名后定标、重启、镜像依赖和分配一致。128 槽模拟中，文本、工具、视觉先分配 71、43、14 槽，SWE 绑定后四片分配 51、30、10、37，Terminal 也就绪后五片分配 34、20、7、34、33。文本独立验证 16，文本和工具裁判分别为 4 和 10。仅改配置，分配随之变化。
 - [冻结前回归](../../abra-experiments/task-16-general-rollout/checks/regression-fb0c8ae96634.json)通过 114 项框架、12 项 Task-14、15 项 Task-15、5 项续采及 5 项云模拟测试。合成双教师实验检出 26 个反例，重启后回读 4 条，删除 0 次。Arena 非空短答、空答和拒答的首判及重放均为 1、0、0。50,383,589 字节的合成验证附件解压后与原字节一致。第五批封存、空入选、跨任务题干冲突、拒绝第六批和未达最高档收尾均已离线验证。
+
+### 第 1 批
+
+**运行身份。** [源码与协议凭证](../../abra-experiments/task-16-general-rollout/t16-b01/checks/source-commit.json)固定本仓库 `main` 的 `506834eb631288c1b9e6088cea67a8f177d2d22f`，外层保持 `257a67623ee1cbf0bb98f15806075146bbacda28`。两者均已从远端回读。17:13（北京时间）重新核对账号、挂载、CLI 0.1.14 和模板修订 `8566430955a7def9`，待清空普通与私密变量分别为 29、24 项。两个模型路由均可见，未触发额度暂停，在途 Run 和活动沙盒均为 0，零配额初始化完成。
+
+**构建对照。** Run `677d96ef-be6c-42bc-ae76-7218e336e6cb` 完成，原件确认预期答案、环境净化和 Linux amd64 镜像 `sha256:b39d67ac8187afc236d0be25e19a5c5d2094daae7bb3713095eda0a753e24851`。17:18 开始按 148 项冻结清单同步镜像，同时依次定标。
+
+**单并发定标。** DeepMath、DR Web、DocVQA 分别使用 Run `fbe091f5-4695-49ff-ad1f-f54366ea7c1f`、`883759eb-20f1-4355-a5df-15e1bb219e69`、`29c1dd79-1652-44a4-809b-e217ef695f7c`。首判与独立重放各 1 分，非空思考回传分别为 1、8、1 次，监督量分别为 1,945、4,608、134。DR Web 共 8 轮、22 次工具调用，均有配对返回。DocVQA 原图 1 张，图像 tokens 为 8,692。视觉准备首次未加载 PyArrow，按原单补齐依赖后提交，前两题仅回读。17:30 以 16 槽启动跨片调度。
+
+**作答放量。** [档位记录](../../abra-experiments/task-16-general-rollout/t16-b01/scale.json)从 17:30:15 的 16 槽逐级升至 17:34:06 的 128 槽。17:34:24 核实作答保留 128、独立验证保留 6、裁判保留 3。镜像片均在准备，其他片补满作答额度。此前 64 槽阶段观察到 31 个活跃会话及 33 个缺测，平台状态仍有 63 个排队记录和 1 个未观测，两个来源存在时间差。
+
+**镜像就绪与调度恢复。** 18:28 完成 37 项 SWE 绑定。准备分片时 ACR 的标签清单读取失败，重新核验后生成原分片清单。18:29 重启本地调度进程，文本与工具控制器按原账本接续，SWE 37 题开始作答。3 次裁判传输中断，均以原答案恢复并取得判定。Terminal 前两轮绑定 94/111，其余 17 项最近一次均在读取标签清单时失败。完整读取 1,714 个标签后，将剩余同步并发降至 2，按同一来源、配方与回执恢复。4 次标签只读请求触发限流，退避后全部通过。18:37 Terminal 就绪，首轮获得 84 槽，18:41:03 作答保留 128、平台排队 125、未观测 3。18:42 前全批 1,000 题派发完毕，逐题唯一，31 项独立验证也无重复。
+
+**隔离审计。** 回源核对请求、终止原因、交付事件与独立判定。以下样本均保留在原分母，未重采。
+
+| 分项 | 样本摘要前缀 | Run ID | 原件与处置 |
+|---|---|---|---|
+| DeepCoder | `50d5fb076bf9` | `ea60c2cb-36e9-4ab7-adf5-f8195d0d79b8` | HTTP 200，无结束原因、答案或交付事件，按 `no_delivery` 未决 |
+| DeepMath | `0f394c404cc5` | `4b6159c3-8fea-40d2-aa0e-a34869f5ba20` | 同上，按 `no_delivery` 未决 |
+| Science Python | `9c032bfc1145` | `bce26d6d-5e6b-4d2a-b25d-5175152de6d3` | `content_filter`，仅残片，无交付，计 0 |
+| Science Open | `2991ce2132b1` | `87e3d8ae-4286-4830-8814-3a1b28e0a4b3` | `content_filter`，仅残片，无交付，计 0 |
+| Science Open | `20405511b8b5` | `32d57cb3-8364-4168-b440-1717a0bd91e7` | HTTP 200，无结束原因、答案或交付事件，按 `no_delivery` 未决 |
+| DR Web | `c98d9d2f41e8` | `8ff08e2b-0428-40d0-9955-63cd36a60d12` | 多轮工具调用后末次请求 HTTP 200，无结束原因或最终交付，按 `no_delivery` 未决 |
+| SWE | `23142374ed3b` | `b1d529fe-bc44-451b-bb1c-11fa8f805728` | 正常作答，断网时 Cargo 下载依赖失败，官方测试执行数为 0，按 `no_test_execution` 未决 |
+| SWE | `5ccb47feb71a` | `12d8f927-0163-4900-9af3-67bd061063d3` | 同上，按 `no_test_execution` 未决 |
+
+**判分闭合。** 19:41:30 最后一片作答释放。含隔离的 3 个分片经上述审计逐片执行认证和报告，19:42 核实 14 片报告齐备、六维容量均为零。[派发凭证](../../abra-experiments/task-16-general-rollout/t16-b01/checks/dispatch.json)核对 510 个作答 Run 和 26 个验证 Run。全批 1,000 题独立重建，完整作答 988、满分 764、零分 230、未决 6。未完整项含 8 条过滤无交付（含 Terminal 6 条）及 4 条无结束原因。DR Web 满分样本 `9139340bec10` 整轨 531,786 tokens，超过 400,000 上限。基础候选 763 条，监督量 5,817,522。Gemini 输出量缺测 3 题，K3 可计量 1,000 题。
+
+**源端检查。** 6 条凭据告警中，4 条含未确认占位的长赋值或令牌结构，仅在源端处理。另 2 条为明确占位值和无完整主体的标记，随其余候选进入 759 条盲审。核对 33 条 SWE 候选，22 条有修改前历史差异重合。涉及后续写入的仅有候选序号 39、43，分别是两文件重复出现且改前可见的注释，以及一行参数赋值，均无目标对象或完整差异块匹配。按原件摘要复查，未确证泄漏。
+
+**[整轨质检](../../abra-experiments/task-16-general-rollout/t16-b01/checks/quality.json)。** 73 条达到三视角判定条件。第 318 条定位窗首轮 3 次格式失败后单独隔离，其余 218 份有效请求均已核对。按前批格式诊断协议再核 3 次，返回均是正确模型正常结束的字典。对同一请求执行一次[严格等价还原](../../abra-experiments/task-15-general-rollout/inspection.py)，核对唯一键及段号，第 7 至 10 段显式 N 按原协议省略，其余 8 段构成交集，离线复算一致。759 条首审与 119 条扩大窗口反证均成功。8 条建议保留的淘汰轨迹仍满足跨段双重判据，45 条两次提示投机的保留项中 44 条低于召回线，另 1 条仅 2 段满足要求。未确证规则缺陷，维持 `whole-v1.1`。逐条依据见本机批次目录下的 `checks/review.json` 与 `checks/findings.json`，摘要由[验收凭证](../../abra-experiments/task-16-general-rollout/t16-b01/checks/accepted.json)锁定。
+
+**[交付](../../abra-experiments/task-16-general-rollout/t16-b01/checks/delivery.json)与[核销](../../abra-experiments/task-16-general-rollout/t16-b01/resources.json)。** 正式筛选命中 219 份缓存，零新增请求，逐条决定一致。整轨淘汰 71 条（凭据 4、持续投机 66、无来源盲试 1）。[独立回读](../../abra-experiments/task-16-general-rollout/t16-b01/checks/readback.json)通过 692 条、10,759,532 个整轨 tokens、4,679,983 个监督 tokens 和 44 个图像输入。20:29 核对 537 个自有 Run 全部终态，外部在途和活动沙盒为 0，模板未变。新增 249 个长期标签、复用 9 个，归属不明与删除调用均为 0。
+
+**[产量偏差](../../abra-experiments/task-16-general-rollout/t16-b01/checks/metrics.json)。** 比预测少 77,017 个监督 tokens（−1.62%）。按各项历史均长分解，入选数量和分项构成贡献 +18,144，均长变化贡献 −95,161。SWE 多 197,621，Terminal 少 165,327。累计监督量 31,445,552，SWE 与 Terminal 各占 28.52%、21.05%，科学两项合计 15.81%。[阶段统计](../../abra-experiments/task-16-general-rollout/t16-b01/checks/retention.json)由[同口径汇总](../../abra-experiments/task-16-general-rollout/retention.py)从各批生效判定和正式索引复算。采集 2.39 小时，构建至验收约 3.27 小时。按上批每千题实付估算 413.75 美元，折合每百万交付监督 tokens 88.41 美元。首批实付缺测。
+
+### 第 2 批
+
+**[配比校准](../../abra-experiments/task-16-general-rollout/t16-b02/checks/forecast.json)。** 排除 6,000 题，按首批表中顺序取 33、36、115、111、182、158、112、49、3、77、61、11、19、15、4、14 题，无余量封顶。SWE 产量较高减 1 题，Terminal 和 Science Python 产量低于预期，各增 4、6 题。预计入选约 705 条，监督量 4,764,737。去掉单项最长一条试算，ChartQA 和 IFEvalG 分别从 4、61 题升至 13、70 题，正式配比保留长轨。
+
+**恢复优化。** 从本批起按冻结任务清单的镜像组顺序同步，组内发生传输异常先按原回执恢复，避免已接近就绪的组等到全批镜像同步结束。ACR 标签列表只读请求明确限流时对同一页退避 8、16 秒，保持整份快照一致性校验，写操作无此重试。[离线回归](../../abra-experiments/task-16-general-rollout/checks/regression-5d400d21e39f.json)通过 153 项及 26 个反例，覆盖只读限流、缺测分母和空组。
