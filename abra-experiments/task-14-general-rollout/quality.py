@@ -11,6 +11,7 @@ from pathlib import Path
 import training
 from backends import analysis_host
 from backends.abra import require
+from benchmarks._gym import AmbiguousGymVerdict
 from benchmarks._llm_judge import JudgeExhausted, TransportExhausted
 from core import archive, campaign, controller, ledger, replay, trajectories
 from core.errors import InconclusiveVerifier
@@ -105,6 +106,7 @@ def qualifications(a, m, score):
 def rescore(b, s, meta, proof, m):
     incident = b / "quarantine" / s.path / "incident.json"
     issue = None
+    ambiguous = None
     try:
         if incident.exists() and (s.dataset == "workplace" or proof["stop"] == "error"):
             from core.decisions import independent
@@ -113,6 +115,10 @@ def rescore(b, s, meta, proof, m):
             issue = detail.get("issue")
         else:
             result = replay.recorded_score(b, s, meta)
+    except AmbiguousGymVerdict as e:
+        require(s.dataset == "nemotron_if" and not incident.exists())
+        require(e.first["score"] == 1 and 0 < e.evidence["matching"] < e.evidence["draws"])
+        result, ambiguous = e.first, e.evidence
     except InconclusiveVerifier as e:
         result, issue = None, e.tag
     except (JudgeExhausted, TransportExhausted) as e:
@@ -134,7 +140,7 @@ def rescore(b, s, meta, proof, m):
     else:
         require(incident.exists() and read(incident)["sample"] == vars(s))
     require((result is None) == bool(issue))
-    return result, issue
+    return result, issue, ambiguous
 
 
 def sample_check(b, s, r, meta, owner, receipts, m):
@@ -185,7 +191,7 @@ def sample_check(b, s, r, meta, owner, receipts, m):
             for v in transport
         )
     )
-    result, issue = rescore(b, s, meta, proof, m)
+    result, issue, ambiguous = rescore(b, s, meta, proof, m)
     score = None if result is None else result["score"]
     if result is not None and r["item"] in BINARY:
         if result.get("origin") == "independent_replay":
@@ -199,7 +205,10 @@ def sample_check(b, s, r, meta, owner, receipts, m):
         else:
             require(score == int(result["raw_score"] == 1))
     stages = qualifications(a, m, score)
+    if ambiguous:
+        stages["original"] = False
     return {
+        **(dict(review=dict(ambiguous_paragraph=ambiguous), replay_verified=False) if ambiguous else {}),
         "sample_sha256": fingerprint(s),
         "case_sha256": sha(s.case.encode()),
         "item": r["item"],

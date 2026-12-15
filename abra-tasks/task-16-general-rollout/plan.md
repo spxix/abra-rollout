@@ -165,3 +165,11 @@
 **[配比校准](../../abra-experiments/task-16-general-rollout/t16-b02/checks/forecast.json)。** 排除 6,000 题，按首批表中顺序取 33、36、115、111、182、158、112、49、3、77、61、11、19、15、4、14 题，无余量封顶。SWE 产量较高减 1 题，Terminal 和 Science Python 产量低于预期，各增 4、6 题。预计入选约 705 条，监督量 4,764,737。去掉单项最长一条试算，ChartQA 和 IFEvalG 分别从 4、61 题升至 13、70 题，正式配比保留长轨。
 
 **恢复优化。** 从本批起按冻结任务清单的镜像组顺序同步，组内发生传输异常先按原回执恢复，避免已接近就绪的组等到全批镜像同步结束。ACR 标签列表只读请求明确限流时对同一页退避 8、16 秒，保持整份快照一致性校验，写操作无此重试。[离线回归](../../abra-experiments/task-16-general-rollout/checks/regression-5d400d21e39f.json)通过 153 项及 26 个反例，覆盖只读限流、缺测分母和空组。
+
+**运行身份与放量。** [冻结凭证](../../abra-experiments/task-16-general-rollout/t16-b02/checks/source-commit.json)记录已推送并回读的 `main` 提交 `ea68817c943fcd05e9296bd0ed76e5d3467fc13c`，外层未变。[两遍重建](../../abra-experiments/task-16-general-rollout/t16-b02/checks/draw.json)累计 7,000 个题目身份、803 个数学题干，未复用原图。[改名与调额验收](../../abra-experiments/task-16-general-rollout/t16-b02/checks/scheduler.json)通过。20:33 核实账号与挂载、路由和模板修订一致，零在途，零活动沙盒。构建 Run `936fb2d5-cea1-465e-b97d-173efd095fc4` 完成，镜像摘要与首批一致。
+
+DeepMath、DR Web、DocVQA 定标 Run 依次为 `ab346fca-a450-4544-9688-69fa816a0742`、`b218b3ab-ed7f-448e-8bce-d11464acfa1a`、`7627e3c5-a9de-4d7b-b675-b69e2b6571a2`，均得 1 分。非空思考回传分别为 1、9、1 次，检索 29 次工具调用全部配对，视觉原图 1,161 个图像 tokens。[放量记录](../../abra-experiments/task-16-general-rollout/t16-b02/scale.json)从 20:45 的 16 槽逐级升至 20:49 的 128 槽，20:49:54 作答保留 128、独立验证 11、裁判 7。
+
+**调度与核查。** SWE 一项 TLS 传输失败后按原账本恢复，21:26 就绪并启动。Terminal 首轮绑定 108/115。4 次标签分页快照变化、3 次 TLS 错误均可定位，停止并发写入后只对缺失项按原回执串行补齐。22:08 完成 115 项并启动，1,000 个作答身份和 33 个独立验证身份各派发一次。文本分片中 3 条 Science Open 过滤无交付计 0，另 3 条 Science Open、1 条 Nemotron IF、1 条 IFEvalG 无结束原因且无有效交付，保留未决。
+
+**随机检查器。** [本批核查](../../abra-experiments/task-16-general-rollout/t16-b02/checks/paragraph-replay.json)覆盖 77 题 Nemotron IF。两题触发[官方段号重选](../task-15-general-rollout/plan.md#L218)。固定原作答和原约束后穷举段号，一题 5 种取值均得 0。另一题 Run `77b33e1a-ab8c-47ec-95f2-e5aefb87376a` 的 3 种取值中仅 1 种复现首次满分向量。原程序在检测到这类满分时会中止分片复核。保留首次 1 分并按原件复验不稳定排除训练资格，不能复现首判向量的样本继续阻断。此调整只涉及作答结束后的资格审计，不改官方检查器、首判或整轨筛选。

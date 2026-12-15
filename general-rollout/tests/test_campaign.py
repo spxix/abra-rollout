@@ -195,6 +195,24 @@ class Protocol(unittest.TestCase):
             with self.assertRaises(ValueError):
                 reconcile.apply_repair(root, dict(rows), archive.repair_path(root, s))
 
+    def test_unstable_gym_full_score(self):
+        from benchmarks._gym import AmbiguousGymVerdict, match_original
+
+        passed = dict(score=1, checks=[True, True])
+        failed = dict(score=0, checks=[True, False])
+        variants = [failed, passed, failed]
+        with self.assertRaises(AmbiguousGymVerdict) as result:
+            match_original(variants, passed)
+        self.assertEqual(result.exception.first, passed)
+        self.assertEqual(result.exception.evidence["matching"], 1)
+        self.assertEqual(result.exception.evidence["draws"], 3)
+        self.assertEqual(match_original(variants, failed), failed)
+        self.assertEqual(match_original([passed, passed], passed), passed)
+        with self.assertRaisesRegex(ValueError, "not reproduced"):
+            match_original([failed], passed)
+        with self.assertRaisesRegex(ValueError, "not reproduced"):
+            match_original([], passed)
+
     def test_selection(self):
         row = dict(
             trace=dict(
@@ -218,6 +236,9 @@ class Protocol(unittest.TestCase):
             replay_verified=True,
         )
         self.assertTrue(all(decisions.select(row).values()))
+        flags = decisions.select(dict(row, replay_verified=False))
+        self.assertTrue(flags["full_score"])
+        self.assertFalse(flags["original"])
         for field in ("unpaired", "thinking_mismatch", "redacted"):
             self.assertFalse(
                 all(

@@ -18,14 +18,27 @@ def paragraph_domain(ref):
         return upper
 
 
+class AmbiguousGymVerdict(ValueError):
+    """The first full score is possible but not stable across the official draws."""
+
+    def __init__(self, results, first):
+        from core.files import encoded, sha
+
+        super().__init__("ambiguous positive Gym verdict")
+        self.first = first
+        self.evidence = dict(
+            draws=len(results),
+            matching=results.count(first),
+            vectors_sha256=sha(encoded(results)),
+        )
+
+
 def match_original(results, first):
-    # An ambiguous replay cannot qualify a new training example.
-    if not results or (first["score"] and any(r != first for r in results)):
-        raise ValueError("ambiguous positive Gym verdict")
-    for result in results:
-        if result == first:
-            return result
-    raise ValueError("Gym verdict not reproduced")
+    if first not in results:
+        raise ValueError("Gym verdict not reproduced")
+    if first["score"] and any(r != first for r in results):
+        raise AmbiguousGymVerdict(results, first)
+    return first
 
 
 def score_answer(src, lock, ref, answer, *, enumerate_paragraphs=False):

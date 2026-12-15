@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from backends import abra, analysis_host
 from backends.audit import audit_wire
+from benchmarks._gym import AmbiguousGymVerdict
 from benchmarks._llm_judge import JudgeExhausted, TransportExhausted
 from . import archive, grade, ledger, replay
 from .errors import InconclusiveVerifier
@@ -223,6 +224,13 @@ def resolve(root, s, meta, measurement, unit, c, schedule):
             (original is None or original == result)
             and (result is not None or detail.get("issue"))
         )
+    except AmbiguousGymVerdict as exc:
+        abra.require(
+            s.dataset == "nemotron_if" and original == exc.first
+            and original["score"] == 1 and "score.json" in links
+        )
+        result = original
+        detail = dict(ambiguous_paragraph=exc.evidence)
     except InconclusiveVerifier as exc:
         result = None
         detail = dict(issue=exc.tag)
@@ -275,7 +283,7 @@ def resolve(root, s, meta, measurement, unit, c, schedule):
         evidence=links,
         archive_sha256=proof["archive_sha256"],
         archive_verified=True,
-        replay_verified=result is not None,
+        replay_verified=result is not None and "ambiguous_paragraph" not in detail,
         recorded_score=original and original["score"],
         result=result,
         score=result and result["score"],
