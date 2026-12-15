@@ -24,6 +24,8 @@
 
 **验收推理参数时，逐层比较有效配置。** Pi 的逻辑档位、实际请求格式和供应商生效档位应分别记录。平台可能调整 JSON 键顺序并把 1.0 写为 1。核对对象内容后再比较请求摘要，保持布尔类型独立。沙盒配置可能随实例释放而消失，需在安装时回读并只保留非凭据字段摘要。[统一配置验证](abra-tasks/task-7-kimi-k31-pro/plan.md#infron-统一参数验证)
 
+**核实思考回传要检查实际轨迹。** Gemini 作答的服务端推理计数可能缺失，SDK 也可能将缺值记为零。放量前核对单题真实思考、归档和训练投影的一致性。对账时用平台输出衡量调用量，用训练分词器重建的助手监督区间衡量交付量，分别计算保留率。[Task-15 计量对照](abra-tasks/task-15-general-rollout/report.md#派发与判分)和[推理计数核查](abra-tasks/task-15-general-rollout/infron-reconciliation.md#推理计数的限制)记录了两种计量的覆盖差异。
+
 ## CLI 提交、版本锁定与归档
 
 **独立判分和作答可以使用不同底座。** 恢复和核销时按 Run 阶段核对回执。DeepCoder 本地作答、无网 DinD 判分，若两阶段都与作答底座比较，会在已收分且导出成功后误报归属冲突。复用派发时的底座选择规则，按冻结输入回读两阶段原件及终态，不重跑模型。[实测核销](abra-experiments/task-13-omni/alignment-deepcoder/checks/ownership.json)与[回归用例](general-rollout/tests/test_run.py)。
@@ -77,6 +79,8 @@
 **Go verifier 返回 0 且测试列表为空时，先核对模块下载错误。** 上海 FC 上的 HARD-51 有三题连不上题目脚本指定的 `proxy.golang.org`。保留原补丁，按模块版本从官方代理取件并核对 Go 校验和，仅在判分实例预置对应依赖。用禁网 `go list -deps -test` 检查官方目标包后再重放。首批 case-018 和 case-024 都据此恢复了有效测试与官方判分。[网络探针](abra-experiments/task-3-coding/batches/hard51-01/verifier-go-network.json) · [依赖及校验记录](abra-experiments/task-3-coding/batches/hard51-01/verifier-go-modules/) · [原始判分与重放](abra-experiments/task-3-coding/runs/hard51-01/grades.json)
 
 **离线裁判返回空正文时，先分别核对裁判和外层首答的终止原因。** Task-5 两道 HLE 首答归档完整，外层为 `stop`，固定裁判在 4,096 token 时以 `length` 结束且未给出分类。保留原答案哈希、服务、模型、提示、思考档和温度，将裁判回放预算提高到 32,768 后，两题均获得五字段有效判定。按题记录裁判请求次数、预算和终止原因，可复核判分恢复全过程。[脱敏逐次记录](abra-experiments/task-5-frontier-bench/g1/hle-1/judge-replays.json)。对工具型裁判还要逐次核对工具调用和量表覆盖。[Task-13 Science](abra-experiments/task-13-omni/alignment-science-extended/checks/acceptance.json) 提高裁判预算后第一次仍截断，第二次才返回全部 25 项。复算时跳过截断回复，保留原件和各次请求摘要。
+
+**整轨筛选修正要回查历史淘汰项。** 凭据规则命中公开样例时，只在源端核对完整字节摘要，避免把局部相似的真实凭据一并放行。保留旧规则和决定，核对所有受影响批次的新旧差集，再更新生效索引。复用裁判判断时还要核实完整请求摘要。[Task-15 复核](abra-tasks/task-15-general-rollout/report.md#独立质检与整轨筛选)对 3,161 条候选回溯，仅恢复 1 条。
 
 ## 阿里云上海云沙盒与跨机镜像同步
 
