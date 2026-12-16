@@ -9,62 +9,62 @@
   "files": [
     {
       "name": "part-00000.parquet",
-      "bytes": 33174620,
-      "sha256": "68707477206a36e7cd71f1d39e8c84dee9156030225cff2f096aabb6fd2a3193",
+      "bytes": 33174857,
+      "sha256": "9eaf810c786d4af4133face8101db485d43a86f5011011d42b41ccccf1d4fdd4",
       "rows": 770
     },
     {
       "name": "part-00001.parquet",
-      "bytes": 17676308,
-      "sha256": "25130bb1ccd4b992a1d718251a075d3f079e97570ceb2ad8ef07eb93bb47c0cf",
+      "bytes": 17676841,
+      "sha256": "ca7bb7b67bf1eb5e0742cb3eeb359d1469b15a70ac2c01a3a2a392839e543588",
       "rows": 677
     },
     {
       "name": "part-00002.parquet",
-      "bytes": 17352520,
-      "sha256": "d16c9dbe8a15e40ff35576dc0d06fbac693a71f3c4182a697bef93643b39f80a",
+      "bytes": 17353091,
+      "sha256": "81146e019d026689e93f8ccf7ee0e9523c9cd14b642bf611c20b5a1ccfc6d94c",
       "rows": 688
     },
     {
       "name": "part-00003.parquet",
-      "bytes": 23406319,
-      "sha256": "ab01ddea17594c1a7a0f47e627c045bf4d56d3082e84683fc559edf016dd63d8",
+      "bytes": 23406947,
+      "sha256": "ccb6cf4f7a7114abc37ea8e40956821c15006a4686996c905cd707c9130089ee",
       "rows": 705
     },
     {
       "name": "part-00004.parquet",
-      "bytes": 22704223,
-      "sha256": "82f7b1c81bcb48f1799a7b309b525ed26668540c6206ff4044d5c7bd57477bb3",
+      "bytes": 22704851,
+      "sha256": "59ce4652d9e06f70327442af6c74501b9ba2d07a5371d77ca487ebe7ff053c17",
       "rows": 718
     },
     {
       "name": "part-00005.parquet",
-      "bytes": 23679300,
-      "sha256": "09f0b6af2a15fd0257b8adddcb843ee49d7df578cc0595ab56d8d3f250192bf6",
+      "bytes": 23679824,
+      "sha256": "cca84955d3002dbd6e1a8014f42cadeca06e73427da01fa3a10c7d5ccc8eef6c",
       "rows": 692
     },
     {
       "name": "part-00006.parquet",
-      "bytes": 18950880,
-      "sha256": "03d66c08b8837163315b65f45e5d7c79b4fc3521717e437e2e72b79a6c9e67c6",
+      "bytes": 18951413,
+      "sha256": "8ad009a564a2c3f8d4266bdb0fafd43c1caaa3d5101addab55352f14bb67451a",
       "rows": 709
     },
     {
       "name": "part-00007.parquet",
-      "bytes": 32581306,
-      "sha256": "34e8d347ed475bda9b15a392e4ba52b747c94cd20d74e23f5a055a7f9f88441f",
+      "bytes": 32581839,
+      "sha256": "4f9c244816cffccb37453a75861dd3be55093b28f20388e9d9aebb30fb116a1e",
       "rows": 751
     },
     {
       "name": "part-00008.parquet",
-      "bytes": 27234566,
-      "sha256": "22a50143367e21657d9962be14cefc1d6fdda10b5c0490403787f42c026ad871",
+      "bytes": 27235078,
+      "sha256": "6c6b6c2b4755d3c601a0211b9d61c1c6f2eab4eb5965677228d3827bca4a1c9e",
       "rows": 721
     },
     {
       "name": "part-00009.parquet",
-      "bytes": 18025434,
-      "sha256": "0fa73086cffa81a25175821d2e8a3072425d24015039387265258e1248ded22e",
+      "bytes": 18026015,
+      "sha256": "431768841ae89445ef1105a719dfd7b07b933f10e661be334375ff55883df2ff",
       "rows": 715
     }
   ],
@@ -87,82 +87,82 @@
     "user_images": 361
   },
   "datasets": {
-    "deepcoder": {
+    "DeepCoder": {
       "rows": 339,
       "full_tokens": 2305249,
       "supervision_tokens": 2116346
     },
-    "swe_rebench": {
+    "SWE-rebench": {
       "rows": 344,
       "full_tokens": 43376143,
       "supervision_tokens": 13421508
     },
-    "tmax": {
+    "TMax": {
       "rows": 920,
       "full_tokens": 19069329,
       "supervision_tokens": 11433849
     },
-    "deepmath": {
+    "DeepMath": {
       "rows": 944,
       "full_tokens": 4218753,
       "supervision_tokens": 4068846
     },
-    "science_open": {
+    "Nemotron Science（无工具）": {
       "rows": 1033,
       "full_tokens": 4707733,
       "supervision_tokens": 4540020
     },
-    "science_python": {
+    "Nemotron Science（可用 Python）": {
       "rows": 857,
       "full_tokens": 5101916,
       "supervision_tokens": 4795534
     },
-    "workplace": {
+    "Nemotron Workplace": {
       "rows": 983,
       "full_tokens": 8300645,
       "supervision_tokens": 1841270
     },
-    "dr_tulu2_web": {
+    "DR Tulu 2 Web": {
       "rows": 439,
       "full_tokens": 25623232,
       "supervision_tokens": 5334930
     },
-    "dr_tulu2_finance": {
+    "DR Tulu 2 Finance": {
       "rows": 34,
       "full_tokens": 2476934,
       "supervision_tokens": 592356
     },
-    "nemotron_if": {
+    "Nemotron IF": {
       "rows": 404,
       "full_tokens": 1819616,
       "supervision_tokens": 1722902
     },
-    "ifevalg": {
+    "IFEvalG": {
       "rows": 353,
       "full_tokens": 1663410,
       "supervision_tokens": 1560846
     },
-    "arena": {
+    "Arena": {
       "rows": 135,
       "full_tokens": 585755,
       "supervision_tokens": 553429
     },
-    "docvqa": {
+    "DocVQA": {
       "rows": 125,
       "full_tokens": 651628,
       "supervision_tokens": 48614
     },
-    "infographicvqa": {
+    "InfographicVQA": {
       "rows": 98,
       "full_tokens": 402667,
       "supervision_tokens": 52153
     },
-    "chartqa": {
+    "ChartQA": {
       "rows": 53,
       "full_tokens": 109670,
       "supervision_tokens": 73730
     },
-    "textvqa": {
+    "TextVQA": {
       "rows": 85,
       "full_tokens": 151992,
       "supervision_tokens": 57464

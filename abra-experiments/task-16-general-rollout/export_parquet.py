@@ -18,9 +18,7 @@ from backends import analysis_host
 from batches import HERE, PRIVATE, WORK, checked, encoded, need, sha
 from training.reader import fingerprint
 
-VERSION = "2026-12-16-v2"
-PREVIOUS = "2026-12-16-v1"
-PREVIOUS_PIN = "7adb417f5bf2743d9caa6530884303374a331ec92f194160e7c69556faaef06b"
+VERSION = "2026-12-16-v1"
 NAMES = {
     "swe_rebench": "SWE-rebench",
     "tmax": "TMax",
@@ -211,25 +209,6 @@ def materialize(group):
         }
 
 
-def rename_dataset(writer, name, rows):
-    # Reuse the accepted bytes without parsing or reserializing either JSON column.
-    previous = json.loads(checked(HERE / "checks" / f"{PREVIOUS}.json", PREVIOUS_PIN))
-    source = BASE / PREVIOUS / name
-    protected(source, 0o600)
-    (receipt,) = (f for f in previous["files"] if f["name"] == name)
-    checked(source, receipt["sha256"])
-    with pq.ParquetFile(source, page_checksum_verification=True) as src:
-        need(src.schema_arrow == SCHEMA and src.metadata.num_rows == len(rows))
-        offset = 0
-        for batch in src.iter_batches(batch_size=GROUP):
-            keys = batch.column("dataset").to_pylist()
-            need(keys == [r["item"] for r in rows[offset : offset + len(keys)]])
-            labels = pa.array([NAMES[key] for key in keys])
-            writer.write_batch(batch.set_column(1, SCHEMA.field("dataset"), labels))
-            offset += len(keys)
-        need(offset == len(rows))
-
-
 def export(part):
     name, rows = part
     path = STAGE / name
@@ -247,12 +226,9 @@ def export(part):
         write_statistics=["id", "dataset"],
         write_page_checksum=True,
     ) as writer:
-        if (BASE / PREVIOUS).exists():
-            rename_dataset(writer, name, rows)
-        else:
-            for start in range(0, len(rows), GROUP):
-                data = list(materialize(rows[start : start + GROUP]))
-                writer.write_table(pa.Table.from_pylist(data, schema=SCHEMA))
+        for start in range(0, len(rows), GROUP):
+            data = list(materialize(rows[start : start + GROUP]))
+            writer.write_table(pa.Table.from_pylist(data, schema=SCHEMA))
     protected(tmp, 0o600)
     tmp.rename(path)
     print(name, len(rows), path.stat().st_size, flush=True)
@@ -281,8 +257,7 @@ def main():
     print(
         "verified indexes", len(parts), manifest["cumulative"]["readback"], flush=True
     )
-    if not (BASE / PREVIOUS).exists():
-        training.bundle(screen=True)
+    training.bundle(screen=True)
     with ThreadPoolExecutor(3) as pool:
         list(pool.map(export, parts.items()))
 
