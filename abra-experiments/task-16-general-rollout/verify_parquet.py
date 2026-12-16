@@ -1,11 +1,14 @@
 """Check the four-column dataset against the sealed training rows. No grading."""
 
+import argparse
 import base64
 import hashlib
 import io
 import json
+import shlex
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import export_parquet as ex
 import pyarrow.parquet as pq
@@ -14,6 +17,7 @@ from export_parquet import fingerprint, need, sha
 from PIL import Image
 
 RESULT = ex.HERE / "checks" / (ex.VERSION + ".json")
+INDEX_RESULT = ex.HERE / "checks/agenticfs-index.json"
 
 
 def inspect(messages, tools, ref, originals):
@@ -143,10 +147,54 @@ def verify_part(job):
     )
 
 
+def verify_sources(parts, index):
+    # Only paths and expected digests go to the analysis host. No journal text leaves it.
+    code = """
+import hashlib, json, sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+def matches(job):
+    path, expected = job
+    p = Path(path)
+    if p.resolve() != p or not p.is_file():
+        return False
+    with p.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest() == expected
+
+with ThreadPoolExecutor(3) as pool:
+    print(sum(pool.map(matches, json.load(sys.stdin))))
+"""
+    need(index == ex.agenticfs_index(parts))
+    rows = (row for group in parts.values() for row in group)
+    jobs = []
+    for line, row in zip(index.splitlines(), rows, strict=True):
+        path = json.loads(line)["agenticfs_path"]
+        jobs.append([path, row["source"]["sources"][Path(path).name]])
+    matched = int(
+        ex.analysis_host.ssh(
+            "python3 -B -c " + shlex.quote(code), ex.compact(jobs).encode()
+        )
+    )
+    need(matched == len(jobs) == 7146)
+    return {
+        "version": ex.VERSION,
+        "manifest_sha256": ex.PIN,
+        "name": ex.INDEX,
+        "sha256": sha(index),
+        "bytes": len(index),
+        "verified_state_files": matched,
+    }
+
+
 def verify(folder):
     manifest, parts = ex.inputs()
     ex.protected(folder, 0o700)
-    need({p.name for p in folder.iterdir()} - {"README.md"} == set(parts))
+    extra = set() if folder == ex.STAGE else {"README.md", ex.INDEX}
+    need({p.name for p in folder.iterdir()} == set(parts) | extra)
+    if extra:
+        ex.protected(folder / ex.INDEX, 0o600)
+        need((folder / ex.INDEX).read_bytes() == ex.agenticfs_index(parts))
     ex.training.bundle()
     jobs = [(folder / name, refs) for name, refs in parts.items()]
     files, totals, groups, images, ids = [], Counter(), defaultdict(Counter), [], []
@@ -197,6 +245,21 @@ def verify(folder):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--index-only",
+        action="store_true",
+        help="Verify the AgenticFS state files against the accepted training indexes.",
+    )
+    if parser.parse_args().index_only:
+        _, parts = ex.inputs()
+        index = ex.agenticfs_index(parts)
+        if (ex.FINAL / ex.INDEX).exists():
+            need((ex.FINAL / ex.INDEX).read_bytes() == index)
+        proof = verify_sources(parts, index)
+        freeze(INDEX_RESULT, proof)
+        print(proof["verified_state_files"], "verified AgenticFS files")
+        return
     result = verify(ex.FINAL if ex.FINAL.exists() else ex.STAGE)
     freeze(RESULT, result)
     print(result["totals"])

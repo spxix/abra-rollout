@@ -19,6 +19,7 @@ from batches import HERE, PRIVATE, WORK, checked, encoded, need, sha
 from training.reader import fingerprint
 
 VERSION = "2026-12-16-v1"
+INDEX = "agenticfs-index.jsonl"
 NAMES = {
     "swe_rebench": "SWE-rebench",
     "tmax": "TMax",
@@ -193,6 +194,36 @@ def remote(values, *, project):
         bundle + b"\n" + gzip.compress(data, compresslevel=2),
     )
     return map(json.loads, gzip.decompress(reply).splitlines())
+
+
+def agenticfs_index(parts):
+    """One direct link per accepted state file, in Parquet row order."""
+    entries = []
+    for rows in parts.values():
+        for row in rows:
+            source = row["source"]
+            root = Path(source["path"])
+            # The pinned release has a single state file per session.
+            (name,) = source["sources"]
+            need(source["verified"] and root.is_relative_to("/mnt/agenticfs/eval-pre"))
+            need(root.parent.name == "sessions" and root.name == source["session"])
+            need(
+                ".." not in root.parts
+                and Path(name).name == name
+                and name.endswith(".jsonl")
+            )
+            entries.append(
+                {
+                    "id": row["projection_sha256"],
+                    "dataset": NAMES[row["item"]],
+                    "session_id": source["session"],
+                    "task_id": source["task"],
+                    "agenticfs_path": str(root / "state" / name),
+                }
+            )
+    for key in ("id", "session_id", "task_id", "agenticfs_path"):
+        need(len({x[key] for x in entries}) == len(entries) == 7146)
+    return "".join(compact(x) + "\n" for x in entries).encode()
 
 
 def materialize(group):
