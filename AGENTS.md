@@ -7,7 +7,6 @@
 ## 源码仓库与分支规范
 
 - 本仓库 `abra-rollout` 默认在 `main` 上开发和提交，不按任务另建分支。用户另有指定时按其要求执行。
-- 新实验使用根目录 [rollout](rollout) 调用[独立框架](../general-rollout/README.md)，按实验冻结框架提交。原 `general-rollout/` 和 `general-eval/` 留给历史与在途实验，接续时使用原版本和原账本。
 - 默认沙盒评测通过在提交请求顶层显式指定已验证的 40 位小写 `commit` SHA 固定运行时版本（如 `origin/feat/rollout-light-harness` 的冻结提交），不假定平台共享默认 profile 会保持不变。
 - 独立修改外层 Harness（如 `/SPXvePFS/users/wndai/AbraNext`）且独立验收的任务使用独立分支或 worktree；同一任务续做、重跑或更换会话时复用。纯基准评测、数据分析或文档工作不强制新建源码分支。
 - 涉及源码改动的任务在 `plan.md` 中记录仓库路径、分支名、派生基线 SHA 及推送后的实际提交 SHA。运行期间冻结作业直接读取的源码提交、实验脚本与提交配置。

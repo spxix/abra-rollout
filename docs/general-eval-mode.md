@@ -4,9 +4,9 @@
 
 > **适用环境与已验证基线**：本指南基于 `eval-pre` 环境、仓库 `/SPXvePFS/users/wndai/AbraNext` 分支 `wndai/general-eval-mode` 冻结提交 `c5d487e09b55a568a82e8203ba45fe0554d763a4`（云效 448 成品 `linux/amd64` 镜像）整理，已在 AIME 2026、HMMT Feb 2026、GPQA Diamond 与 SWE-bench Pro V2 HARD-51 共 312 题上端到端验证。[Task-4 评测报告](../abra-tasks/task-4-general-eval/report.md) · [参考编排脚本](../abra-experiments/task-4-general-eval/evaluate.py)
 
-## 实验入口
+## 七项基准入口
 
-新实验通过[工作区入口](../README.md#使用入口)调用[独立框架](../../general-rollout/README.md)。旧版七项基准的[使用指南](../general-eval/README.md)和[验收范围](../abra-tasks/task-8-general-eval-framework/report.md)供复现时查阅。
+新实验参照[独立框架使用与扩展指南](../general-eval/README.md)和[验收范围](../abra-tasks/task-8-general-eval-framework/report.md)。下节保留历史批次复现方法。
 
 ## 历史连续调度入口
 

@@ -1,6 +1,6 @@
 # Task-18 通用 rollout 框架独立迁移验收
 
-**迁移通过，新实验已切换到 [`./rollout`](../../rollout)。** [独立仓库](../../../general-rollout/README.md)可在原工作区不可见时完成评测、训练采集和原件复判。原 `general-rollout/` 与迁移基线逐文件一致，历史实验和 Task-17 继续用各自的冻结版本及账本。验收提交为 `74917debe014654158b537c73a18de8f77d169da`。独立仓库尚未配置远端，版本保存在本机 Git。
+**独立框架验收通过，旧仓库暂不切换。** `abra-rollout` 的新实验继续使用[仓库内原入口](../../general-rollout/rollout)。 [独立仓库](../../../general-rollout/README.md)可在原工作区不可见时完成评测、训练采集和原件复判。原 `general-rollout/` 与迁移基线逐文件一致，历史实验和 Task-17 继续用各自的冻结版本及账本。验收提交为 `74917debe014654158b537c73a18de8f77d169da`。独立仓库尚未配置远端，版本保存在本机 Git。
 
 ## 真实小批结果
 
@@ -34,8 +34,8 @@
 - **协议一致性。** 迁移前后用相同合成题单模拟两名教师、四个分片、六次作答和中断恢复。按各自清单先校验凭证，再剔除工作区身份和版本差异，题序、分母、评分、筛选及四条导出成员一致。另通过 26 个反例和 120,130 tokens 长轨回读。见[离线证据](../../abra-experiments/task-18-standalone-rollout/offline.json)和[对比程序](../../abra-experiments/task-18-standalone-rollout/compare.py)。
 - **工作区隔离。** 同一只读检出服务两个含同名实验的工作区，模拟服务、登录态、材料、判分器和账本分别命中本地配置。移除一侧上游判分模块仅该侧失败，恢复后通过。同工作区共享额度的实验统一暂停，跨工作区独立检测耗尽、暂停和探测恢复。
 
-## 核销与切换
+## 核销与复现
 
 2026-12-16 09:02:23 UTC [平台与云资源核销](../../abra-experiments/task-18-standalone-rollout/resources.json)确认 4 个自有 Run 全终态、清理成功、全部分配归零。无活动 FC 沙盒，两个存量模板未变，无新增标签、删除调用或待核销资源。盘点时其他 186 个活跃 Run 保持原状。
 
-[工作区入口](../../README.md#使用入口)已在仓库内外完成同一临时批次的重复检查，未新增平台提交。独立验收工作区为 `/SPXvePFS/users/wndai/rollout-acceptance-18`，保留 `experiments/t18` 账本和受限索引。原始会话仍由 AgenticFS 按原身份定位。版本、预检、实跑顺序及复现入口见[执行记录](plan.md)。
+独立验收工作区为 `/SPXvePFS/users/wndai/rollout-acceptance-18`，保留 `experiments/t18` 账本和受限索引。原始会话仍由 AgenticFS 按原身份定位。版本、预检、实跑顺序及复现入口见[执行记录](plan.md)。
