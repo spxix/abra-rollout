@@ -1,0 +1,100 @@
+{
+  "at": "2026-12-16T09:37:38.575773+00:00",
+  "amendment": {
+    "experiment_sha256": "6983847474d1824a45437ad39e308cebc073e914ee965bd9fb3b81ae3c4a5871",
+    "before": {
+      "batches": [
+        "t17-kd-pilot",
+        "t17-kd-main"
+      ],
+      "limits": {
+        "slots": 128,
+        "service_slots": 136,
+        "verification_slots": 8,
+        "judge_workers": 8,
+        "sandbox_slots": 136,
+        "tool_slots": 48
+      }
+    },
+    "after": {
+      "batches": [
+        "t17-kd-pilot",
+        "t17-kd-main"
+      ],
+      "limits": {
+        "slots": 128,
+        "service_slots": 136,
+        "verification_slots": 8,
+        "judge_workers": 8,
+        "sandbox_slots": 136,
+        "tool_slots": 144
+      }
+    },
+    "manifests": {
+      "t17-kd-pilot": "8c328ff30a90c5267ead744b4b005154a2e5f6bce3940436fd0e850d0ebb7dba",
+      "t17-kd-main": "67d1ebccff718fb06aa3afaa3f7888e16dd199203c0bd30c77c8213aae7fa1a9"
+    },
+    "shared": {
+      "slots": 256,
+      "verification_slots": 16,
+      "sandbox_slots": 272,
+      "tool_slots": 288,
+      "judge_workers": 16
+    }
+  },
+  "allocation_before": {
+    "t17-kd-pilot": {
+      "target": {
+        "slots": 0,
+        "service_slots": 0,
+        "verification_slots": 0,
+        "judge_workers": 0,
+        "sandbox_slots": 0,
+        "tool_slots": 0
+      },
+      "applied": {
+        "slots": 0,
+        "service_slots": 0,
+        "verification_slots": 0,
+        "judge_workers": 0,
+        "sandbox_slots": 0,
+        "tool_slots": 0
+      },
+      "retained": {
+        "slots": 0,
+        "verification_slots": 0,
+        "sandbox_slots": 0,
+        "service_slots": 0,
+        "judge_workers": 0,
+        "tool_slots": 0
+      }
+    },
+    "t17-kd-main": {
+      "target": {
+        "slots": 128,
+        "service_slots": 136,
+        "verification_slots": 8,
+        "judge_workers": 8,
+        "sandbox_slots": 136,
+        "tool_slots": 48
+      },
+      "applied": {
+        "slots": 128,
+        "service_slots": 136,
+        "verification_slots": 8,
+        "judge_workers": 8,
+        "sandbox_slots": 136,
+        "tool_slots": 48
+      },
+      "retained": {
+        "slots": 128,
+        "verification_slots": 1,
+        "sandbox_slots": 129,
+        "service_slots": 128,
+        "judge_workers": 0,
+        "tool_slots": 48
+      }
+    }
+  },
+  "allocation_log_sha256": "35826e303b0c903466554c7170551111518379ea2f48ce52755d20c028d1d38a"
+}

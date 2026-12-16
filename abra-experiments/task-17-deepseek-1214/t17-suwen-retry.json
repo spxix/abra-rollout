@@ -1,0 +1,49 @@
+{
+  "name": "t17-suwen-retry",
+  "commit": "257a67623ee1cbf0bb98f15806075146bbacda28",
+  "index_sha256": "eccaf2b622b2691f01cd270335c4ef57529db152791800aeb5a43a111a03669b",
+  "order": [
+    "browsecomp",
+    "hle_diamond"
+  ],
+  "training": [],
+  "control": "suwen",
+  "teachers": {
+    "suwen": {
+      "provider": {
+        "service": "ds_flash_1214_suwen",
+        "model": "deepseek-v4.1-flash-1214",
+        "quota": "ds_flash_1214_suwen",
+        "thinking_level": "max"
+      },
+      "batches": [
+        {
+          "name": "t17-suwen-45"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "service": "ds41_metagross_tmp_router",
+    "model": "deepseek-v4.1-flash-1017",
+    "quota": "suwen-metagross"
+  },
+  "scoring": {
+    "require_complete": true,
+    "binary_full_credit": [
+      "ifevalg",
+      "docvqa",
+      "infographicvqa",
+      "textvqa"
+    ]
+  },
+  "solve_timeout_sec": 10800,
+  "limits": {
+    "slots": 128,
+    "service_slots": 0,
+    "verification_slots": 8,
+    "judge_workers": 8,
+    "sandbox_slots": 136,
+    "tool_slots": 144
+  }
+}

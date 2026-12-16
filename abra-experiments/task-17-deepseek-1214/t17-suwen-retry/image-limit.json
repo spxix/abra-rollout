@@ -1,0 +1,72 @@
+{
+  "sample_sha256": "0e91c3c36114367c98debf5060cd09717f7aadf15057e81bddc256a2c7c5b4ce",
+  "case_sha256": "f943f7e426497435093864842802f880320847b24432bbbff05b5d280baf7fa6",
+  "item": "hle_diamond",
+  "attempts": {
+    "t17-suwen-main": {
+      "error_sha256": "eff8837ad5a78ca1240108831d95de8896f18a82d39b8d5303bd974120f5ec97",
+      "tags": [
+        "image",
+        "pixel",
+        "width",
+        "height",
+        "must",
+        "messages",
+        "each"
+      ],
+      "pixels": [
+        "8192"
+      ],
+      "turns": 1,
+      "empty": true,
+      "stop": "error",
+      "identity": {
+        "run": "b5059c48-b575-4e4f-8654-386dff4b8c7e",
+        "session": "ses_01M9YXSS29B6GC6ZNP5T86AQBA",
+        "task": "run_01M9YXSXBRGD3694T5BNSAZBRD",
+        "execution": null,
+        "layout": "session"
+      },
+      "image_sha256": "f5973f5b76c9b0cd713a263902b14576c9017cb112ea42f8a01f8f548953515f",
+      "size": [
+        14950,
+        2780
+      ],
+      "source_sha256": "d1ad1d3f3c3d2075e632a26f551677db24b55de55cf1b8a991e62b11130fcef9",
+      "manifest": "d77ceb18aaf980fdef7a19f9e471973258c73b6492bb7615a824870fff2e0546"
+    },
+    "t17-suwen-45": {
+      "error_sha256": "e7ae7914a189b19aed3f436dec652a1ee1457d1c23a55174dd46531409c10e77",
+      "tags": [
+        "image",
+        "pixel",
+        "width",
+        "height",
+        "must",
+        "messages",
+        "each"
+      ],
+      "pixels": [
+        "8192"
+      ],
+      "turns": 1,
+      "empty": true,
+      "stop": "error",
+      "identity": {
+        "run": "5b503334-6e07-4691-a517-f8deb3d8b476",
+        "session": "ses_01M9ZC0QZ0M9572T4D7DQGXHDQ",
+        "task": "run_01M9ZC0WB1SSVWQVWHZSSTS6CW",
+        "execution": null,
+        "layout": "session"
+      },
+      "image_sha256": "f5973f5b76c9b0cd713a263902b14576c9017cb112ea42f8a01f8f548953515f",
+      "size": [
+        14950,
+        2780
+      ],
+      "source_sha256": "c44b9503211069b43a92ddeee29027f4162d3d9006d16a02535c0144ba200557",
+      "manifest": "2bc3fbee5eb23f80a74ba8200126625b44070fe7ae4d3afc89610fa34a0c9145"
+    }
+  },
+  "reason": "image_dimension_limit"
+}

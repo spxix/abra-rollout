@@ -1,0 +1,100 @@
+{
+  "at": "2026-12-16T09:37:38.624030+00:00",
+  "amendment": {
+    "experiment_sha256": "a924f849e7c0cc7c3775d886bcfa46d52b30762703b254be1bd7088ab39c6fe1",
+    "before": {
+      "batches": [
+        "t17-suwen-pilot",
+        "t17-suwen-main"
+      ],
+      "limits": {
+        "slots": 128,
+        "service_slots": 0,
+        "verification_slots": 8,
+        "judge_workers": 8,
+        "sandbox_slots": 136,
+        "tool_slots": 48
+      }
+    },
+    "after": {
+      "batches": [
+        "t17-suwen-pilot",
+        "t17-suwen-main"
+      ],
+      "limits": {
+        "slots": 128,
+        "service_slots": 0,
+        "verification_slots": 8,
+        "judge_workers": 8,
+        "sandbox_slots": 136,
+        "tool_slots": 144
+      }
+    },
+    "manifests": {
+      "t17-suwen-pilot": "449cdb4754d0747e4eb46e90400cf6d0eaebd8a161ca691f909ddefae52a77e0",
+      "t17-suwen-main": "d77ceb18aaf980fdef7a19f9e471973258c73b6492bb7615a824870fff2e0546"
+    },
+    "shared": {
+      "slots": 256,
+      "verification_slots": 16,
+      "sandbox_slots": 272,
+      "tool_slots": 288,
+      "judge_workers": 16
+    }
+  },
+  "allocation_before": {
+    "t17-suwen-pilot": {
+      "target": {
+        "slots": 0,
+        "service_slots": 0,
+        "verification_slots": 0,
+        "judge_workers": 0,
+        "sandbox_slots": 0,
+        "tool_slots": 0
+      },
+      "applied": {
+        "slots": 0,
+        "service_slots": 0,
+        "verification_slots": 0,
+        "judge_workers": 0,
+        "sandbox_slots": 0,
+        "tool_slots": 0
+      },
+      "retained": {
+        "slots": 0,
+        "verification_slots": 0,
+        "sandbox_slots": 0,
+        "service_slots": 0,
+        "judge_workers": 0,
+        "tool_slots": 0
+      }
+    },
+    "t17-suwen-main": {
+      "target": {
+        "slots": 128,
+        "service_slots": 0,
+        "verification_slots": 8,
+        "judge_workers": 8,
+        "sandbox_slots": 136,
+        "tool_slots": 48
+      },
+      "applied": {
+        "slots": 128,
+        "service_slots": 0,
+        "verification_slots": 8,
+        "judge_workers": 8,
+        "sandbox_slots": 136,
+        "tool_slots": 48
+      },
+      "retained": {
+        "slots": 0,
+        "verification_slots": 8,
+        "sandbox_slots": 8,
+        "service_slots": 0,
+        "judge_workers": 0,
+        "tool_slots": 8
+      }
+    }
+  },
+  "allocation_log_sha256": "247eec78936470f28c197f0713f40cc5ca09b2565ab7f1fcb57ac0f11f5ec2d4"
+}

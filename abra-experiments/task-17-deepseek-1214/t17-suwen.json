@@ -1,0 +1,67 @@
+{
+  "name": "t17-suwen",
+  "commit": "257a67623ee1cbf0bb98f15806075146bbacda28",
+  "index_sha256": "4a88705001c352846048a9654d4fc77e8c1c5ac4252034d8f62e162177588cde",
+  "order": [
+    "deepswe",
+    "office",
+    "browsecomp",
+    "automation",
+    "apex",
+    "arxivmath",
+    "hle_diamond",
+    "mmmu_pro",
+    "ifbench",
+    "aa_lcr",
+    "aa"
+  ],
+  "training": [],
+  "control": "suwen",
+  "teachers": {
+    "suwen": {
+      "provider": {
+        "service": "ds_flash_1214_suwen",
+        "model": "deepseek-v4.1-flash-1214",
+        "quota": "ds_flash_1214_suwen",
+        "thinking_level": "max"
+      },
+      "batches": [
+        {
+          "name": "t17-suwen-pilot",
+          "units": [
+            "ifbench"
+          ],
+          "take": 1,
+          "require_thinking": true
+        },
+        {
+          "name": "t17-suwen-main",
+          "pilot": "t17-suwen-pilot"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "service": "ds41_metagross_tmp_router",
+    "model": "deepseek-v4.1-flash-1017",
+    "quota": "suwen-metagross"
+  },
+  "scoring": {
+    "require_complete": true,
+    "binary_full_credit": [
+      "ifevalg",
+      "docvqa",
+      "infographicvqa",
+      "textvqa"
+    ]
+  },
+  "solve_timeout_sec": 10800,
+  "limits": {
+    "slots": 128,
+    "service_slots": 0,
+    "verification_slots": 8,
+    "judge_workers": 8,
+    "sandbox_slots": 136,
+    "tool_slots": 48
+  }
+}

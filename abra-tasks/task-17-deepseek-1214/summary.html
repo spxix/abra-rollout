@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="DeepSeek V4.1 Flash 1214 通过 KD 和 Suwen 完成 11 项公开评测，列出各基准成绩与轨迹输出长度。">
+<title>DeepSeek V4.1 Flash 1214 双服务评测汇总</title>
+<link rel="icon" href="data:,">
+<style>
+:root, .light, .light-theme {
+  --slate-1: #fcfcfd;
+  --slate-2: #f9f9fb;
+  --slate-3: #f0f0f3;
+  --slate-4: #e8e8ec;
+  --slate-5: #e0e1e6;
+  --slate-6: #d9d9e0;
+  --slate-7: #cdced6;
+  --slate-8: #b9bbc6;
+  --slate-9: #8b8d98;
+  --slate-10: #80838d;
+  --slate-11: #60646c;
+  --slate-12: #1c2024;
+}
+:root, .light, .light-theme {
+  --indigo-1: #fdfdfe;
+  --indigo-2: #f7f9ff;
+  --indigo-3: #edf2fe;
+  --indigo-4: #e1e9ff;
+  --indigo-5: #d2deff;
+  --indigo-6: #c1d0ff;
+  --indigo-7: #abbdf9;
+  --indigo-8: #8da4ef;
+  --indigo-9: #3e63dd;
+  --indigo-10: #3358d4;
+  --indigo-11: #3a5bc7;
+  --indigo-12: #1f2d5c;
+}
+:root, .light, .light-theme {
+  --blue-1: #fbfdff;
+  --blue-2: #f4faff;
+  --blue-3: #e6f4fe;
+  --blue-4: #d5efff;
+  --blue-5: #c2e5ff;
+  --blue-6: #acd8fc;
+  --blue-7: #8ec8f6;
+  --blue-8: #5eb1ef;
+  --blue-9: #0090ff;
+  --blue-10: #0588f0;
+  --blue-11: #0d74ce;
+  --blue-12: #113264;
+}
+:root, .light, .light-theme {
+  --teal-1: #fafefd;
+  --teal-2: #f3fbf9;
+  --teal-3: #e0f8f3;
+  --teal-4: #ccf3ea;
+  --teal-5: #b8eae0;
+  --teal-6: #a1ded2;
+  --teal-7: #83cdc1;
+  --teal-8: #53b9ab;
+  --teal-9: #12a594;
+  --teal-10: #0d9b8a;
+  --teal-11: #008573;
+  --teal-12: #0d3d38;
+}
+:root, .light, .light-theme {
+  --orange-1: #fefcfb;
+  --orange-2: #fff7ed;
+  --orange-3: #ffefd6;
+  --orange-4: #ffdfb5;
+  --orange-5: #ffd19a;
+  --orange-6: #ffc182;
+  --orange-7: #f5ae73;
+  --orange-8: #ec9455;
+  --orange-9: #f76b15;
+  --orange-10: #ef5f00;
+  --orange-11: #cc4e00;
+  --orange-12: #582d1d;
+}
+:root, .light, .light-theme {
+  --violet-1: #fdfcfe;
+  --violet-2: #faf8ff;
+  --violet-3: #f4f0fe;
+  --violet-4: #ebe4ff;
+  --violet-5: #e1d9ff;
+  --violet-6: #d4cafe;
+  --violet-7: #c2b5f5;
+  --violet-8: #aa99ec;
+  --violet-9: #6e56cf;
+  --violet-10: #654dc4;
+  --violet-11: #6550b9;
+  --violet-12: #2f265f;
+}
+
+:root{
+ --ink:var(--slate-12);--muted:var(--slate-11);--rule:.5px solid var(--slate-6);
+ --kd:var(--indigo-11);--sw:var(--teal-11);--kfill:var(--indigo-9);--sfill:var(--teal-10);
+ --body:16px;--sm:14px;--section:20px;--display:28px
+}
+*{box-sizing:border-box}
+body{margin:0;background:white;color:var(--ink);font:var(--body)/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Droid Sans Fallback",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1100px,92%);margin:26px auto 42px}
+h1,h2,h3,dl,dd,p,figure{margin:0}
+h1{font-size:var(--display);line-height:1.3;letter-spacing:-.02em}
+h2{font-size:var(--section);line-height:1.4}
+h3{font-size:var(--body)}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:2px solid var(--kfill);outline-offset:3px}
+header,.mast,.heading,.legend,nav,.foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 20px}
+.mast{padding-bottom:12px;margin-bottom:18px;border-bottom:var(--rule);font-size:var(--sm);color:var(--muted)}
+.mast a:first-child{color:var(--ink);font-weight:700}
+nav{gap:22px}
+.mast .pairmark{margin-right:10px;width:19px;height:14px;vertical-align:-1px}
+time,.muted,.note,.foot,.legend,.heading small{font-size:var(--sm);font-weight:400;color:var(--muted)}
+.note{margin-top:9px;line-height:1.65}
+.kd{color:var(--kd)}.sw{color:var(--sw)}
+.fk{fill:var(--kfill);background:var(--kfill)}.fs{fill:var(--sfill);background:var(--sfill)}
+.fn{fill:var(--slate-5);background:var(--slate-5)}.grid{fill:var(--slate-8)}
+svg{display:block;width:100%;overflow:visible}
+svg.pairmark{display:inline-block}
+section{margin-top:30px;scroll-margin-top:15px}
+.heading{margin-bottom:10px;align-items:baseline}
+.legend{justify-content:start;gap:5px 14px}
+.key{display:inline-flex;align-items:center;gap:6px}
+.key:before{content:"";width:10px;height:10px;background:var(--kfill)}
+.key.sw:before{background:var(--sfill)}
+table{border-collapse:collapse;width:100%;line-height:1.46;font-size:var(--sm)}
+th,td{padding:9px 10px;border-bottom:var(--rule);white-space:nowrap;text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{background:var(--slate-3);font-weight:700}
+tbody th{font-weight:400}
+tbody tr:hover{background:var(--slate-2)}
+tfoot td,tfoot th{font-weight:700;background:var(--slate-2);border-bottom:.5px solid var(--slate-7)}
+.score .bench{font-size:var(--body)}
+.type{color:var(--muted);margin-left:5px;font-size:var(--sm)}
+.score .num{font-weight:400;color:var(--muted);display:inline-block;min-width:2.7em;margin-left:5px}
+.score .best{font-weight:700}
+.score .best.k{color:var(--kd)}.score .best.s{color:var(--sw)}
+.length td,.length th{padding:7px 8px}
+.length .sub{font-weight:400;color:var(--muted);display:inline-block;min-width:3.3em}
+.length .mean{display:inline-block;font-weight:700;min-width:3em}
+.foot{border-top:var(--rule);padding-top:12px;margin-top:24px}
+.foot a{color:var(--kd)}
+@media screen and (max-width:1060px){
+ td,th,.length td,.length th{padding:8px 5px}
+ .score .bench{font-size:var(--sm)}
+ .score .num{min-width:2.2em;margin-left:3px}
+}
+@media screen and (max-width:910px){
+ main{width:93%}
+ .score,.score tbody,.length,.length tbody,.length tfoot{display:block}
+ .score thead,.length thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ .score tr,.length tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;padding:12px 0;gap:6px;border-bottom:var(--rule)}
+ .score td,.score th,.length td,.length th{display:block;min-width:0;padding:0;border:0;text-align:left}
+ .score .bench,.length .bench{font-weight:700;font-size:var(--body);grid-column:1/3;white-space:normal;overflow-wrap:anywhere}
+ .score .n,.length .n{text-align:right;color:var(--muted)}
+ .n:after{content:" 题"}
+ .score .scoreval{grid-column:span 1}
+ .score tr{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .score .bench{grid-column:1/6}.score .scoreval{grid-column:span 3}
+ .score .scoreval:before,.length td:not(.n):before{content:attr(data-label);font-weight:400;color:var(--muted);display:block}
+ .score .scoreval.k:before{color:var(--kd)}.score .scoreval.s:before{color:var(--sw)}
+ .score .scoreval.s{text-align:right}
+ .length tr{grid-template-columns:1fr 1fr}
+ .length .bench{grid-column:1}.length .n{grid-column:2}
+ .length .sub{min-width:0;margin-left:7px}
+ .length .mean{min-width:0}
+ .length td:nth-child(even){text-align:right}
+ .length tfoot tr{padding-inline:5px}
+ .score .scoreval{font-size:var(--body)}
+ .score .num{font-size:var(--sm)}
+ .length td:not(.n):before{font-size:var(--sm)}
+}
+@media screen and (max-width:740px){
+ main{width:91%;margin-top:14px}
+ .mast{margin-bottom:16px;gap:10px 12px}.mast nav{gap:15px}
+ .score .scoreval:before{font-size:var(--sm)}
+ section{margin-top:22px}
+ h1{font-size:var(--section)}
+}
+@media screen and (max-width:460px){
+ .mast{font-size:var(--sm)}.mast nav{gap:12px}
+ .score .scoreval,.score .bench,.length .bench{font-size:var(--sm)}
+ .type{display:inline-block}
+ .length .sub{margin-left:5px}
+}
+@media screen and (max-width:365px){
+ .length tr{gap:5px 2px}
+ .length .sub{margin-left:4px}
+ .score .scoreval .num{margin-left:1px;min-width:0}
+ .length td{white-space:normal}
+}
+@page{size:A4 portrait;margin:13mm}
+@media print{
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ main{width:100%;margin:0}
+ :root{--sm:12px;--body:14px;--display:22px;--section:18px}
+ header,section,tr,.heading,figure{break-inside:avoid}
+ .mast,.foot a{display:none}
+ section{margin-top:17px}
+ .length td,.length th{padding:4px 5px}
+ .score td,.score th{padding:7px 5px}
+ .note,.foot{margin-top:6px}
+}
+
+.score .avg{display:block;font-size:var(--sm);font-weight:400;color:var(--muted);margin-top:1px}
+.score .scoreval{line-height:1.38}
+.score td,.score th{padding-top:7px;padding-bottom:7px}
+.length .plot{width:24%;text-align:left}
+.length svg.double{height:15px}
+.length th .tag{display:block;margin-bottom:2px}
+.length th .sub,.length th .mean,.length td .sub,.length td .mean{min-width:3.8em;text-align:right}
+.length .maximum,.length .total{display:inline-block;min-width:7em;text-align:right}
+.length th .sub,.length th .total,.length th .maximum{font-weight:400}
+.length td .sub,.length td .total{color:var(--muted)}
+.phone-note{display:none}
+#lengths{border-top:var(--rule);padding-top:24px}
+@media screen and (max-width:910px){
+ .phone-note{display:block}
+ .score td,.score th{padding-top:0;padding-bottom:0}
+ .length .plot{width:100%;grid-column:1/-1}
+ .length .measure.kdval{text-align:left}.length .measure.swval{text-align:right}
+ .length td .mean,.length td .sub,.length .maximum,.length .total{min-width:0}
+ .length .measure.kdval:before{color:var(--kd)}.length .measure.swval:before{color:var(--sw)}
+ .length .total{margin-left:8px}
+ .score .avg{margin-top:0}
+}
+@media screen and (max-width:460px){
+ main{width:92%}
+ .score .n{white-space:nowrap}
+ .score .bench .type{margin-left:6px}
+}
+@media print{
+ #lengths{break-before:page;margin-top:0}
+ #lengths{border:0;padding-top:0}
+ .score td,.score th{padding-top:5px;padding-bottom:5px}
+ .length td,.length th{padding:4px 3px}
+ .type{margin-left:3px}
+ .score .num{min-width:2.4em;margin-left:2px}
+ .score .bench{font-size:var(--sm)}
+ .length .plot{width:22%}
+ .length td .sub,.length td .mean,.length th .sub,.length th .mean{min-width:3.3em}
+ .foot{margin-top:12px}
+}
+.suffix{white-space:nowrap}
+.mast>a{font-weight:700;color:var(--ink)}
+.mast nav a:first-child{font-weight:400;color:var(--muted)}
+.score .num{min-width:2.9em}
+@media screen and (max-width:910px){
+ .score .bench{grid-column:1/5}
+ .score .n{grid-column:5/7}
+ .score .scoreval{white-space:normal}
+ .score .num{min-width:0;margin-left:6px}
+ .length td.measure.swval{text-align:right}
+ .length td.measure.kdval{text-align:left}
+ .length .measure.kdval:before{color:var(--kd)}
+ .length .measure.swval:before{color:var(--sw)}
+ .score .scoreval>span{white-space:nowrap}
+}
+@media screen and (max-width:540px){
+ h1 .suffix{display:block}
+ .score .bench{grid-column:1/5}
+}
+@media print{
+ body{zoom:.90}
+ .score .num{min-width:2.8em}
+ .score .scoreval{white-space:nowrap}
+ .score td,.score th{padding:4px}
+ .length td,.length th{padding:5px}
+ .score .avg{font-size:var(--sm)}
+ .score .bench{white-space:nowrap}
+}
+.note + .note{margin-top:3px}
+.score .num{min-width:5.5em;margin-left:8px}
+@media screen and (max-width:1060px){
+ .score .num{min-width:0;margin-left:5px}
+}
+@media screen and (max-width:380px){
+ .score .scoreval .num{display:block;margin:0}
+}
+@media print{
+ .score .num{min-width:5em;margin-left:5px}
+}
+@media (min-width:911px),print{
+ .score{table-layout:fixed}
+ .score th:first-child{width:32%}
+ .score thead th:nth-child(2){width:12%}
+ .score td,.score th{padding:10px 16px}
+ .score .scoreval{font-size:var(--body);line-height:1.55}
+ .score .num{font-size:var(--sm);min-width:5.8em;margin-left:10px}
+}
+@media print{
+ body{zoom:1}
+ .score td,.score th{padding:9px 7px}
+ .length td,.length th{padding:9px 5px}
+}
+</style>
+</head>
+<body>
+<main id="top">
+<div class="mast">
+<a href="#top"><svg class="pairmark" viewBox="0 0 19 14" aria-hidden="true"><rect class="fk" width="19" height="5" y="1"/><rect class="fs" width="13" height="5" y="8"/></svg>评测汇总</a>
+<nav aria-label="报告章节"><a href="#scores">成绩</a><a href="#lengths">轨迹长度</a></nav>
+</div>
+<header><h1>DeepSeek V4.1 Flash 1214 <span class="suffix">双服务评测</span></h1><time datetime="2026-12-16">2026 年 12 月 16 日</time></header>
+<section id="scores">
+<div class="heading"><h2>评测成绩</h2><small>每路 11 项，共 2,679 题</small></div>
+<table class="score" aria-label="各基准成绩和每题平均输出长度">
+<thead><tr><th scope="col">基准</th><th scope="col">题数</th><th class="kd" scope="col">KD</th><th class="sw" scope="col">Suwen</th></tr></thead>
+<tbody><tr><th class="bench" scope="row">DeepSWE</th><td class="n">113</td>
+<td data-label="KD" class="scoreval best k"><span>81.42%</span><span class="num">92 / 113</span><span class="avg">平均 77.9K</span></td><td data-label="Suwen" class="scoreval s"><span>76.11%</span><span class="num">86 / 113</span><span class="avg">平均 77.5K</span></td></tr><tr><th class="bench" scope="row">OfficeQA Pro<span class="type">1% 容差</span></th><td class="n">133</td>
+<td data-label="KD" class="scoreval best k"><span>72.18%</span><span class="num">96 / 133</span><span class="avg">平均 23.9K</span></td><td data-label="Suwen" class="scoreval s"><span>71.43%</span><span class="num">95 / 133</span><span class="avg">平均 23.4K</span></td></tr><tr><th class="bench" scope="row">BrowseComp-Plus</th><td class="n">150</td>
+<td data-label="KD" class="scoreval best k"><span>72.67%</span><span class="num">109 / 150</span><span class="avg">平均 41.0K</span></td><td data-label="Suwen" class="scoreval s"><span>70.67%</span><span class="num">106 / 150</span><span class="avg">平均 38.3K</span></td></tr><tr><th class="bench" scope="row">AutomationBench</th><td class="n">120</td>
+<td data-label="KD" class="scoreval k"><span>56.67%</span><span class="num">68 / 120</span><span class="avg">平均 35.5K</span></td><td data-label="Suwen" class="scoreval best s"><span>58.33%</span><span class="num">70 / 120</span><span class="avg">平均 34.0K</span></td></tr><tr><th class="bench" scope="row">Apex 2025</th><td class="n">12</td>
+<td data-label="KD" class="scoreval best k"><span>100.00%</span><span class="num">12 / 12</span><span class="avg">平均 50.6K</span></td><td data-label="Suwen" class="scoreval s"><span>91.67%</span><span class="num">11 / 12</span><span class="avg">平均 42.7K</span></td></tr><tr><th class="bench" scope="row">ArXivMath</th><td class="n">151</td>
+<td data-label="KD" class="scoreval k"><span>72.85%</span><span class="num">110 / 151</span><span class="avg">平均 46.5K</span></td><td data-label="Suwen" class="scoreval best s"><span>76.16%</span><span class="num">115 / 151</span><span class="avg">平均 46.5K</span></td></tr><tr><th class="bench" scope="row">HLE-Diamond</th><td class="n">1,000</td>
+<td data-label="KD" class="scoreval k"><span>32.70%</span><span class="num">327 / 1,000</span><span class="avg">平均 35.7K</span></td><td data-label="Suwen" class="scoreval best s"><span>32.80%</span><span class="num">328 / 1,000</span><span class="avg">平均 35.1K</span></td></tr><tr><th class="bench" scope="row">MMMU-Pro<span class="type">纯视觉</span></th><td class="n">300</td>
+<td data-label="KD" class="scoreval best k"><span>83.00%</span><span class="num">249 / 300</span><span class="avg">平均 8.9K</span></td><td data-label="Suwen" class="scoreval s"><span>82.00%</span><span class="num">246 / 300</span><span class="avg">平均 8.8K</span></td></tr><tr><th class="bench" scope="row">IFBench<span class="type">宽松</span></th><td class="n">300</td>
+<td data-label="KD" class="scoreval best k"><span>79.67%</span><span class="num">239 / 300</span><span class="avg">平均 4.5K</span></td><td data-label="Suwen" class="scoreval s"><span>78.00%</span><span class="num">234 / 300</span><span class="avg">平均 4.8K</span></td></tr><tr><th class="bench" scope="row">AA-LCR</th><td class="n">100</td>
+<td data-label="KD" class="scoreval k"><span>79.00%</span><span class="num">79 / 100</span><span class="avg">平均 2.8K</span></td><td data-label="Suwen" class="scoreval best s"><span>87.00%</span><span class="num">87 / 100</span><span class="avg">平均 2.6K</span></td></tr><tr><th class="bench" scope="row">AA-OmniScience<span class="type">净分</span></th><td class="n">300</td>
+<td data-label="KD" class="scoreval k"><span>−1.00%</span><span class="num">−3 / 300</span><span class="avg">平均 1.2K</span></td><td data-label="Suwen" class="scoreval best s"><span>+4.00%</span><span class="num">+12 / 300</span><span class="avg">平均 1.2K</span></td></tr></tbody></table>
+<p class="note">首行为正确率和答对题数 / 总题数，次行为每题平均输出长度。K 表示千 token。AA-OmniScience 按净分计，净分为答对题数减去答错题数。</p>
+<p class="note">Suwen 在 HLE-Diamond 有 1 题未判分。表中比例为已确认答对题数 / 1,000。</p>
+</section>
+
+<section id="lengths">
+<div class="heading"><h2>轨迹长度</h2><div class="legend"><span class="key kd">KD</span><span class="key sw">Suwen</span><span>单位为千 token</span></div></div>
+<p class="phone-note note">两路各列依次为均值、中位数和 P95。</p>
+<table class="length quantiles" aria-label="单题输出长度分布"><thead><tr><th scope="col">基准</th><th scope="col">统计题数</th><th class="plot" scope="col">平均输出长度</th>
+<th class="kd" scope="col"><span class="tag">KD</span><span class="mean">均值</span><span class="sub">中位数</span><span class="sub">P95</span></th><th class="sw" scope="col"><span class="tag">Suwen</span><span class="mean">均值</span><span class="sub">中位数</span><span class="sub">P95</span></th></tr></thead>
+<tbody><tr><th scope="row" class="bench">DeepSWE</th><td class="n">113</td><td class="plot"><svg class="double" aria-hidden="true" viewBox="0 0 1000 16" preserveAspectRatio="none"><rect x="0.0000" y="0" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="10" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="0" width="973.3218" height="6" class="fk"/><rect x="0.0000" y="10" width="969.2070" height="6" class="fs"/></svg></td><td class="measure kdval" data-label="KD"><b class="mean">77.9</b><span class="sub">73.0</span><span class="sub">125.3</span></td><td class="measure suwenval" data-label="Suwen"><b class="mean">77.5</b><span class="sub">72.2</span><span class="sub">132.8</span></td></tr><tr><th scope="row" class="bench">Apex 2025</th><td class="n">12</td><td class="plot"><svg class="double" aria-hidden="true" viewBox="0 0 1000 16" preserveAspectRatio="none"><rect x="0.0000" y="0" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="10" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="0" width="632.1875" height="6" class="fk"/><rect x="0.0000" y="10" width="533.7021" height="6" class="fs"/></svg></td><td class="measure kdval" data-label="KD"><b class="mean">50.6</b><span class="sub">48.0</span><span class="sub">94.5</span></td><td class="measure suwenval" data-label="Suwen"><b class="mean">42.7</b><span class="sub">38.3</span><span class="sub">91.6</span></td></tr><tr><th scope="row" class="bench">ArXivMath</th><td class="n">151</td><td class="plot"><svg class="double" aria-hidden="true" viewBox="0 0 1000 16" preserveAspectRatio="none"><rect x="0.0000" y="0" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="10" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="0" width="581.0881" height="6" class="fk"/><rect x="0.0000" y="10" width="580.9486" height="6" class="fs"/></svg></td><td class="measure kdval" data-label="KD"><b class="mean">46.5</b><span class="sub">40.5</span><span class="sub">100.7</span></td><td class="measure suwenval" data-label="Suwen"><b class="mean">46.5</b><span class="sub">41.1</span><span class="sub">98.9</span></td></tr><tr><th scope="row" class="bench">BrowseComp-Plus</th><td class="n">150</td><td class="plot"><svg class="double" aria-hidden="true" viewBox="0 0 1000 16" preserveAspectRatio="none"><rect x="0.0000" y="0" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="10" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="0" width="512.9032" height="6" class="fk"/><rect x="0.0000" y="10" width="478.7156" height="6" class="fs"/></svg></td><td class="measure kdval" data-label="KD"><b class="mean">41.0</b><span class="sub">23.3</span><span class="sub">145.6</span></td><td class="measure suwenval" data-label="Suwen"><b class="mean">38.3</b><span class="sub">19.4</span><span class="sub">127.4</span></td></tr><tr><th scope="row" class="bench">HLE-Diamond</th><td class="n">1,000 / 999</td><td class="plot"><svg class="double" aria-hidden="true" viewBox="0 0 1000 16" preserveAspectRatio="none"><rect x="0.0000" y="0" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="10" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="0" width="446.6095" height="6" class="fk"/><rect x="0.0000" y="10" width="438.1518" height="6" class="fs"/></svg></td><td class="measure kdval" data-label="KD"><b class="mean">35.7</b><span class="sub">27.1</span><span class="sub">103.1</span></td><td class="measure suwenval" data-label="Suwen"><b class="mean">35.1</b><span class="sub">27.1</span><span class="sub">103.7</span></td></tr><tr><th scope="row" class="bench">AutomationBench</th><td class="n">120 / 119</td><td class="plot"><svg class="double" aria-hidden="true" viewBox="0 0 1000 16" preserveAspectRatio="none"><rect x="0.0000" y="0" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="10" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="0" width="444.2433" height="6" class="fk"/><rect x="0.0000" y="10" width="424.6386" height="6" class="fs"/></svg></td><td class="measure kdval" data-label="KD"><b class="mean">35.5</b><span class="sub">34.6</span><span class="sub">55.8</span></td><td class="measure suwenval" data-label="Suwen"><b class="mean">34.0</b><span class="sub">32.8</span><span class="sub">56.2</span></td></tr><tr><th scope="row" class="bench">OfficeQA Pro</th><td class="n">133</td><td class="plot"><svg class="double" aria-hidden="true" viewBox="0 0 1000 16" preserveAspectRatio="none"><rect x="0.0000" y="0" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="10" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="0" width="298.6240" height="6" class="fk"/><rect x="0.0000" y="10" width="291.9776" height="6" class="fs"/></svg></td><td class="measure kdval" data-label="KD"><b class="mean">23.9</b><span class="sub">16.4</span><span class="sub">73.2</span></td><td class="measure suwenval" data-label="Suwen"><b class="mean">23.4</b><span class="sub">13.7</span><span class="sub">67.7</span></td></tr><tr><th scope="row" class="bench">MMMU-Pro</th><td class="n">300</td><td class="plot"><svg class="double" aria-hidden="true" viewBox="0 0 1000 16" preserveAspectRatio="none"><rect x="0.0000" y="0" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="10" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="0" width="111.3407" height="6" class="fk"/><rect x="0.0000" y="10" width="110.1416" height="6" class="fs"/></svg></td><td class="measure kdval" data-label="KD"><b class="mean">8.9</b><span class="sub">4.4</span><span class="sub">34.0</span></td><td class="measure suwenval" data-label="Suwen"><b class="mean">8.8</b><span class="sub">4.9</span><span class="sub">30.9</span></td></tr><tr><th scope="row" class="bench">IFBench</th><td class="n">300</td><td class="plot"><svg class="double" aria-hidden="true" viewBox="0 0 1000 16" preserveAspectRatio="none"><rect x="0.0000" y="0" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="10" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="0" width="55.6537" height="6" class="fk"/><rect x="0.0000" y="10" width="60.2960" height="6" class="fs"/></svg></td><td class="measure kdval" data-label="KD"><b class="mean">4.5</b><span class="sub">3.0</span><span class="sub">11.0</span></td><td class="measure suwenval" data-label="Suwen"><b class="mean">4.8</b><span class="sub">3.1</span><span class="sub">11.8</span></td></tr><tr><th scope="row" class="bench">AA-LCR</th><td class="n">100</td><td class="plot"><svg class="double" aria-hidden="true" viewBox="0 0 1000 16" preserveAspectRatio="none"><rect x="0.0000" y="0" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="10" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="0" width="34.4169" height="6" class="fk"/><rect x="0.0000" y="10" width="33.0161" height="6" class="fs"/></svg></td><td class="measure kdval" data-label="KD"><b class="mean">2.8</b><span class="sub">1.4</span><span class="sub">9.1</span></td><td class="measure suwenval" data-label="Suwen"><b class="mean">2.6</b><span class="sub">1.6</span><span class="sub">8.5</span></td></tr><tr><th scope="row" class="bench">AA-OmniScience</th><td class="n">300</td><td class="plot"><svg class="double" aria-hidden="true" viewBox="0 0 1000 16" preserveAspectRatio="none"><rect x="0.0000" y="0" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="10" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="0" width="15.0266" height="6" class="fk"/><rect x="0.0000" y="10" width="14.8272" height="6" class="fs"/></svg></td><td class="measure kdval" data-label="KD"><b class="mean">1.2</b><span class="sub">0.7</span><span class="sub">3.4</span></td><td class="measure suwenval" data-label="Suwen"><b class="mean">1.2</b><span class="sub">0.8</span><span class="sub">3.7</span></td></tr></tbody><tfoot><tr><th scope="row" class="bench">全部基准</th><td class="n">2,679 / 2,677</td><td class="plot"><svg class="double" aria-hidden="true" viewBox="0 0 1000 16" preserveAspectRatio="none"><rect x="0.0000" y="0" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="10" width="1000.0000" height="6" class="fn"/><rect x="0.0000" y="0" width="328.4565" height="6" class="fk"/><rect x="0.0000" y="10" width="321.7837" height="6" class="fs"/></svg></td><td class="measure kdval" data-label="KD"><b class="mean">26.3</b><span class="sub">13.4</span><span class="sub">91.4</span></td><td class="measure suwenval" data-label="Suwen"><b class="mean">25.7</b><span class="sub">12.7</span><span class="sub">88.3</span></td></tr></tfoot></table>
+<p class="note">输出长度为单题作答各轮输出 token 之和，含思考和工具调用，不计输入、工具返回和裁判输出。P95 为第 95 百分位数。</p>
+<p class="note">仅统计有输出计量的已判分作答。题数不同时按 KD / Suwen 列出。条形图刻度为 0 到 80K。</p>
+</section>
+
+<footer class="foot"><span>思考档位 max　模型裁判 DeepSeek V4.1 Flash 1017</span><a href="#top">返回顶部</a></footer>
+</main></body></html>
