@@ -1,0 +1,180 @@
+{
+  "version": "2026-12-16-v1",
+  "manifest_sha256": "15af104a0470c4a1b83f4854cb329ff114b236dd91553fd45d3562e51b9a3cb7",
+  "reader": {
+    "projection": "pi-k3-xtml-1",
+    "tokenizer": "8fcbd2d2a5ddd3e91f7798325f0ef99dd73f96ee79fe00c4dc05302a93e3b09b",
+    "reader": "97cb04533d44bef30af090cce8b87f75968d0161b2e905e97f35ac83ea0b0de1"
+  },
+  "files": [
+    {
+      "name": "part-00000.parquet",
+      "bytes": 33174620,
+      "sha256": "68707477206a36e7cd71f1d39e8c84dee9156030225cff2f096aabb6fd2a3193",
+      "rows": 770
+    },
+    {
+      "name": "part-00001.parquet",
+      "bytes": 17676308,
+      "sha256": "25130bb1ccd4b992a1d718251a075d3f079e97570ceb2ad8ef07eb93bb47c0cf",
+      "rows": 677
+    },
+    {
+      "name": "part-00002.parquet",
+      "bytes": 17352520,
+      "sha256": "d16c9dbe8a15e40ff35576dc0d06fbac693a71f3c4182a697bef93643b39f80a",
+      "rows": 688
+    },
+    {
+      "name": "part-00003.parquet",
+      "bytes": 23406319,
+      "sha256": "ab01ddea17594c1a7a0f47e627c045bf4d56d3082e84683fc559edf016dd63d8",
+      "rows": 705
+    },
+    {
+      "name": "part-00004.parquet",
+      "bytes": 22704223,
+      "sha256": "82f7b1c81bcb48f1799a7b309b525ed26668540c6206ff4044d5c7bd57477bb3",
+      "rows": 718
+    },
+    {
+      "name": "part-00005.parquet",
+      "bytes": 23679300,
+      "sha256": "09f0b6af2a15fd0257b8adddcb843ee49d7df578cc0595ab56d8d3f250192bf6",
+      "rows": 692
+    },
+    {
+      "name": "part-00006.parquet",
+      "bytes": 18950880,
+      "sha256": "03d66c08b8837163315b65f45e5d7c79b4fc3521717e437e2e72b79a6c9e67c6",
+      "rows": 709
+    },
+    {
+      "name": "part-00007.parquet",
+      "bytes": 32581306,
+      "sha256": "34e8d347ed475bda9b15a392e4ba52b747c94cd20d74e23f5a055a7f9f88441f",
+      "rows": 751
+    },
+    {
+      "name": "part-00008.parquet",
+      "bytes": 27234566,
+      "sha256": "22a50143367e21657d9962be14cefc1d6fdda10b5c0490403787f42c026ad871",
+      "rows": 721
+    },
+    {
+      "name": "part-00009.parquet",
+      "bytes": 18025434,
+      "sha256": "0fa73086cffa81a25175821d2e8a3072425d24015039387265258e1248ded22e",
+      "rows": 715
+    }
+  ],
+  "totals": {
+    "rows": 7146,
+    "messages": 109471,
+    "with_tools": 3577,
+    "user": 7146,
+    "assistant": 38120,
+    "empty_thinking": 11,
+    "with_calls": 2875,
+    "full_tokens": 120564672,
+    "supervision_tokens": 52213797,
+    "image_tokens": 1099521,
+    "images": 448,
+    "system": 2720,
+    "calls": 61485,
+    "tool": 61485,
+    "tool_images": 87,
+    "user_images": 361
+  },
+  "datasets": {
+    "deepcoder": {
+      "rows": 339,
+      "full_tokens": 2305249,
+      "supervision_tokens": 2116346
+    },
+    "swe_rebench": {
+      "rows": 344,
+      "full_tokens": 43376143,
+      "supervision_tokens": 13421508
+    },
+    "tmax": {
+      "rows": 920,
+      "full_tokens": 19069329,
+      "supervision_tokens": 11433849
+    },
+    "deepmath": {
+      "rows": 944,
+      "full_tokens": 4218753,
+      "supervision_tokens": 4068846
+    },
+    "science_open": {
+      "rows": 1033,
+      "full_tokens": 4707733,
+      "supervision_tokens": 4540020
+    },
+    "science_python": {
+      "rows": 857,
+      "full_tokens": 5101916,
+      "supervision_tokens": 4795534
+    },
+    "workplace": {
+      "rows": 983,
+      "full_tokens": 8300645,
+      "supervision_tokens": 1841270
+    },
+    "dr_tulu2_web": {
+      "rows": 439,
+      "full_tokens": 25623232,
+      "supervision_tokens": 5334930
+    },
+    "dr_tulu2_finance": {
+      "rows": 34,
+      "full_tokens": 2476934,
+      "supervision_tokens": 592356
+    },
+    "nemotron_if": {
+      "rows": 404,
+      "full_tokens": 1819616,
+      "supervision_tokens": 1722902
+    },
+    "ifevalg": {
+      "rows": 353,
+      "full_tokens": 1663410,
+      "supervision_tokens": 1560846
+    },
+    "arena": {
+      "rows": 135,
+      "full_tokens": 585755,
+      "supervision_tokens": 553429
+    },
+    "docvqa": {
+      "rows": 125,
+      "full_tokens": 651628,
+      "supervision_tokens": 48614
+    },
+    "infographicvqa": {
+      "rows": 98,
+      "full_tokens": 402667,
+      "supervision_tokens": 52153
+    },
+    "chartqa": {
+      "rows": 53,
+      "full_tokens": 109670,
+      "supervision_tokens": 73730
+    },
+    "textvqa": {
+      "rows": 85,
+      "full_tokens": 151992,
+      "supervision_tokens": 57464
+    }
+  },
+  "unique_ids": 7146,
+  "distinct_user_images": 361,
+  "id_order_sha256": "116b549d685b7d2890ce811748327f7242d06c67349567c03470ae02cd8d61ac",
+  "matched_rows": {
+    "message_tool_projection": 7146,
+    "input_ids_sha256": 7146,
+    "supervision_spans": 7146,
+    "k3_counts": 7146
+  }
+}
