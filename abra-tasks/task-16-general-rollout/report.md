@@ -1,6 +1,6 @@
 # Task-16 通用训练轨迹续采报告
 
-**5,000 题已分五批交付，新增 3,588 条完整轨迹、25,448,228 个 K3 监督 tokens。** 三次任务累计覆盖 10,000 道不同题，入选 7,146 条、52,213,797 个监督 tokens。新增每千题交付 5,089,646 个监督 tokens，比 Task-15 的 4,692,646 个提高 8.46%。本次止于数据交付，未训练或评测 K3。
+**Task-14 至 Task-16 十批已合并交付为[正式训练集 `2026-12-16-v1`](#十批正式训练集)。** 累计覆盖 10,000 道不同题，入选 7,146 条，含 120,564,672 个整轨 tokens 和 52,213,797 个 K3 监督 tokens。Task-16 五批 5,000 题贡献其中 3,588 条、25,448,228 个监督 tokens。每千题交付 5,089,646 个监督 tokens，比 Task-15 的 4,692,646 个提高 8.46%。未训练或评测 K3。
 
 **科学两项由 15.30% 升至 17.88%，目标 18%。** SWE 从 28.90% 回落到 25.70%，Terminal 由 21.25% 调整到 21.90%，目标各为 22.8%。若继续按当前产量补齐目标，优先补充 DR Web、Workplace 和 DR Finance 题源。
 
@@ -10,9 +10,16 @@
 
 ## 十批正式训练集
 
-**[2026-12-16-v1](../../../general-rollout-traj/2026-12-16-v1/README.md) 已完成全量回读，可供授权训练人员使用。** 目录为 `/SPXvePFS/users/wndai/general-rollout-traj/2026-12-16-v1/`，内含 10 个 Zstandard 压缩的 Parquet 分片、一份原始轨迹索引和一份 README，磁盘占用约 227 MiB。分类沿用[周报](weekly-summary.html)原名，`dataset` 直接使用 README 中的数据集名称。去重后仍为 7,146 条完整轨迹，覆盖 9 个分类、16 个数据集，共 120,564,672 个整轨 tokens 和 52,213,797 个监督 tokens。
+**正式目录与共享副本的 12 个文件逐一校验一致。** 每份约 227 MiB，含 10 个 Zstandard 压缩的 Parquet 分片、[README](../../../general-rollout-traj/2026-12-16-v1/README.md) 和独立原始轨迹索引。跨批去重后覆盖 9 个分类、16 个数据集，分类沿用[十批总览](weekly-summary.html)原名，`dataset` 与 README 一致。
 
-**只查原件可单独读取 [agenticfs-index.jsonl](../../../general-rollout-traj/2026-12-16-v1/agenticfs-index.jsonl)。** 共享位置为 `/SPXvePFS/share/users/wndai/general-rollout-traj/2026-12-16-v1/`。索引约 2.7 MiB，含轨迹标识、数据集名称、会话 ID、任务 ID 和 AgenticFS 主会话文件路径。[原件核验](../../abra-experiments/task-16-general-rollout/checks/agenticfs-index.json)通过 7,146 个不同文件，读取原件需要对应挂载权限。
+| 用途 | 受限目录 |
+| --- | --- |
+| 正式归档 | `/SPXvePFS/users/wndai/general-rollout-traj/2026-12-16-v1/` |
+| 训练人员取用 | `/SPXvePFS/share/users/wndai/general-rollout-traj/2026-12-16-v1/` |
+
+**只查原件可单独读取目录中的 [agenticfs-index.jsonl](../../../general-rollout-traj/2026-12-16-v1/agenticfs-index.jsonl)。** 索引约 2.7 MiB，含轨迹标识、数据集名称、会话 ID、任务 ID 和 AgenticFS 主会话文件路径。两处索引均与分片逐行对齐，[原件核验](../../abra-experiments/task-16-general-rollout/checks/agenticfs-index.json)覆盖 7,146 个不同文件。
+
+**接收方独立账号的访问权限尚未实测。** 共享目录的读取权限与 AgenticFS 原件的挂载和读取权限需分别验证，操作见[交付 SOP](../../docs/trajectory-delivery.md#5-同版修订与共享验收)。
 
 [全量验收](../../abra-experiments/task-16-general-rollout/checks/2026-12-16-v1.json)确认 Parquet 每行仅有 `id`、`dataset`、`messages`、`tools`。逐条内容摘要与原索引一致，61,485 次工具调用全部配对，361 张不同用户原图及 87 次工具图片输入均可解码。仅用回读的消息和工具定义按统一 K3 模板重建，7,146 条输入的 token 摘要和 38,120 个监督区间全部一致。说明文档的分布表和 Python 示例均已核验，见[复现入口](plan.md#十批正式训练集补充交付)。
 
@@ -342,7 +349,7 @@ Gemini 作答中 24,595 次带请求标识。助手明细缓存读 950,092,497�
 | [4](../../abra-experiments/task-16-general-rollout/t16-b04/checks/delivery.json) | 721 | 11,243,458 | 5,105,428 | 43 | [回读](../../abra-experiments/task-16-general-rollout/t16-b04/checks/readback.json) | [验收](../../abra-experiments/task-16-general-rollout/t16-b04/checks/accepted.json) |
 | [5](../../abra-experiments/task-16-general-rollout/t16-b05/checks/delivery.json) | 715 | 10,542,518 | 4,871,105 | 35 | [回读](../../abra-experiments/task-16-general-rollout/t16-b05/checks/readback.json) | [验收](../../abra-experiments/task-16-general-rollout/t16-b05/checks/accepted.json) |
 
-去重清单位于本机 `abra-experiments/task-16-general-rollout/checks/`。每行依次为批次、筛选版本、题目指纹、分项、训练行号。行号从 1 开始，未入选为空。后续排除按全部 10,000 题执行。训练索引沿用 .data 下受限路径，原件保留在 eval-pre 与分析机。
+去重清单位于本机 `abra-experiments/task-16-general-rollout/checks/`。每行依次为批次、筛选版本、题目指纹、分项、训练行号。行号从 1 开始，未入选为空。后续排除按全部 10,000 题执行。分批训练索引保留在 `.data` 受限路径供复核，训练取用[十批正式训练集](#十批正式训练集)。
 
 | 清单 | 范围 | SHA-256 |
 | --- | --- | ---: |
