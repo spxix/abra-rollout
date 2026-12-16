@@ -14,6 +14,66 @@ from transport import packed
 
 
 class Attachment(unittest.TestCase):
+    def test_filtered_terminal_keeps_test_separate(self):
+        from core import ledger
+        from release import filtered_delivery
+
+        sample = ledger.Sample("tmax", "fixture", 1)
+        row = dict(
+            complete=False,
+            selected=False,
+            score=0,
+            delivery=[],
+            sample=1,
+            case_sha256="case",
+            identity={},
+            item="tmax",
+            termination="error",
+            archive_sha256="archive",
+        )
+        raw = dict(
+            wire=[("abra.response", dict(finish_reason="content_filter"))],
+            ready_matches=False,
+            calls=[],
+            answer_sha256=sha(b""),
+            receipt=dict(command_exit=0),
+        )
+        log = b"E    ModuleNotFoundError: missing dependency"
+        files = {"test.log": log, "reward.txt": b"0"}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            freeze(root / "config.json", {})
+            freeze(root / sample.path / "answer.json", dict(artifacts={}))
+            freeze(root / "reference.json", {})
+            manifest = {sample: dict(reference=sha(encoded({})))}
+            with (
+                patch("backends.analysis_host.configure"),
+                patch("core.grade.original", return_value=(raw, files)),
+                patch("core.archive.material", return_value=root),
+                patch("core.ledger.manifest", return_value=manifest),
+            ):
+                result = filtered_delivery(root, sample, row)
+                self.assertEqual(result["score"], 0)
+                self.assertEqual(
+                    result["test"],
+                    dict(
+                        score=None, issue="tmax_environment_signal", log_sha256=sha(log)
+                    ),
+                )
+                files["test.log"] = b"1 failed"
+                self.assertEqual(
+                    filtered_delivery(root, sample, row)["test"]["score"], 0
+                )
+                files["test.log"] = log
+                for reward in (b"1", b"invalid"):
+                    files["reward.txt"] = reward
+                    with self.assertRaises(ValueError):
+                        filtered_delivery(root, sample, row)
+                files["reward.txt"] = b"0"
+                raw["ready_matches"] = True
+                with self.assertRaises(ValueError):
+                    filtered_delivery(root, sample, row)
+
     def test_verified_offset_normalization(self):
         from pending import offset_turns
 
