@@ -2,8 +2,7 @@
 
 import json
 import os
-import re
-from collections import Counter, defaultdict
+from collections import Counter
 
 import export_parquet as ex
 from core.files import write
@@ -13,15 +12,19 @@ from verify_parquet import RESULT, file_hash
 
 def readme(result):
     doc = (ex.HERE / "README.md.in").read_text()
-    # The source table is the only taxonomy. All counts come from the readback.
-    pairs = re.findall(r"^\| ([A-Za-z ]+) \| `([a-z0-9_]+)` \|", doc, re.MULTILINE)
-    domains, items = defaultdict(Counter), {}
-    for domain, item in pairs:
-        items[item] = result["datasets"][item]
-        domains[domain].update(items[item])
-    need(
-        len(domains) == 9 and len(items) == len(pairs) == len(result["datasets"]) == 16
-    )
+    section = doc.split("## 数据分类\n", 1)[1].split("## 数据分布", 1)[0]
+    domains, items = {}, {}
+    for line in section.splitlines():
+        if not line.startswith("| ") or line.startswith(("| 分类 |", "| ---")):
+            continue
+        domain, names = line.strip("| ").split(" | ")
+        need(domain not in domains)
+        domains[domain] = Counter()
+        for name in names.split("、"):
+            need(name not in items)
+            items[name] = result["datasets"][name]
+            domains[domain].update(items[name])
+    need(len(domains) == 9 and len(items) == len(result["datasets"]) == 16)
     total = result["totals"]
 
     def table(title, groups):
@@ -37,17 +40,10 @@ def readme(result):
             )
         return "\n".join(lines)
 
-    assets = "\n".join(
-        f"| `{name}` | `{digest}` |"
-        for name, digest in ex.training.LOCK["assets"].items()
-        if not name.endswith(".whl")
-    )
     return (
-        doc.replace("@DOMAINS@", table("领域", domains))
-        .replace(
-            "@DATASETS@", table("dataset", {f"`{k}`": v for k, v in items.items()})
+        doc.replace("@DOMAINS@", table("分类", domains)).replace(
+            "@DATASETS@", table("数据集名称", items)
         )
-        .replace("@ASSETS@", assets)
     ).encode()
 
 
@@ -70,7 +66,6 @@ def main():
         ex.STAGE.rename(ex.FINAL)
     check(ex.FINAL, expected)
     print(ex.FINAL, len(expected), sum(p.stat().st_size for p in ex.FINAL.iterdir()))
-    print("README.md SHA-256", expected["README.md"])
 
 
 def check(folder, expected):
