@@ -7,7 +7,7 @@ from collections import Counter
 import export_parquet as ex
 from core.files import write
 from export_parquet import need
-from verify_parquet import RESULT, file_hash
+from verify_parquet import INDEX_RESULT, RESULT, file_hash
 
 
 def readme(result):
@@ -54,12 +54,22 @@ def main():
     need(set(result["matched_rows"].values()) == {7146})
     expected = {f["name"]: f["sha256"] for f in result["files"]}
     need(len(expected) == 10)
+    _, parts = ex.inputs()
+    index = ex.agenticfs_index(parts)
+    proof = json.loads(INDEX_RESULT.read_bytes())
+    need(proof["version"] == ex.VERSION and proof["manifest_sha256"] == ex.PIN)
+    need(
+        proof["verified_state_files"] == result["unique_ids"]
+        and proof["sha256"] == ex.sha(index)
+    )
+    expected[ex.INDEX] = proof["sha256"]
     doc = readme(result)
     expected["README.md"] = ex.sha(doc)
     ex.BASE.mkdir(mode=0o700, exist_ok=True)
     ex.protected(ex.BASE, 0o700)
     if not os.path.lexists(ex.FINAL):
         ex.protected(ex.STAGE, 0o700)
+        write(ex.STAGE / ex.INDEX, index)
         write(ex.STAGE / "README.md", doc)
         check(ex.STAGE, expected)
         need(not os.path.lexists(ex.FINAL))

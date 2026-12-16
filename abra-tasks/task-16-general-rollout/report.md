@@ -10,9 +10,11 @@
 
 ## 十批正式训练集
 
-**[2026-12-16-v1](../../../general-rollout-traj/2026-12-16-v1/README.md) 已完成全量回读，可供授权训练人员使用。** 目录为 `/SPXvePFS/users/wndai/general-rollout-traj/2026-12-16-v1/`，内含 10 个 Zstandard 压缩的 Parquet 分片和一份 README，磁盘占用约 224 MiB。分类沿用[周报](weekly-summary.html)原名，`dataset` 直接使用 README 中的数据集名称。去重后仍为 7,146 条完整轨迹，覆盖 9 个分类、16 个数据集，共 120,564,672 个整轨 tokens 和 52,213,797 个监督 tokens。
+**[2026-12-16-v1](../../../general-rollout-traj/2026-12-16-v1/README.md) 已完成全量回读，可供授权训练人员使用。** 目录为 `/SPXvePFS/users/wndai/general-rollout-traj/2026-12-16-v1/`，内含 10 个 Zstandard 压缩的 Parquet 分片、一份原始轨迹索引和一份 README，磁盘占用约 227 MiB。分类沿用[周报](weekly-summary.html)原名，`dataset` 直接使用 README 中的数据集名称。去重后仍为 7,146 条完整轨迹，覆盖 9 个分类、16 个数据集，共 120,564,672 个整轨 tokens 和 52,213,797 个监督 tokens。
 
-[全量验收](../../abra-experiments/task-16-general-rollout/checks/2026-12-16-v1.json)确认每行仅有 `id`、`dataset`、`messages`、`tools`。逐条内容摘要与原索引一致，61,485 次工具调用全部配对，361 张不同用户原图及 87 次工具图片输入均可解码。仅用回读的消息和工具定义按统一 K3 模板重建，7,146 条输入的 token 摘要和 38,120 个监督区间全部一致。说明文档的分布表和 Python 示例均已核验，见[复现入口](plan.md#十批正式训练集补充交付)。
+**只查原件可单独读取 [agenticfs-index.jsonl](../../../general-rollout-traj/2026-12-16-v1/agenticfs-index.jsonl)。** 共享位置为 `/SPXvePFS/share/users/wndai/general-rollout-traj/2026-12-16-v1/`。索引约 2.7 MiB，含轨迹标识、数据集名称、会话 ID、任务 ID 和 AgenticFS 主会话文件路径。[原件核验](../../abra-experiments/task-16-general-rollout/checks/agenticfs-index.json)通过 7,146 个不同文件，读取原件需要对应挂载权限。
+
+[全量验收](../../abra-experiments/task-16-general-rollout/checks/2026-12-16-v1.json)确认 Parquet 每行仅有 `id`、`dataset`、`messages`、`tools`。逐条内容摘要与原索引一致，61,485 次工具调用全部配对，361 张不同用户原图及 87 次工具图片输入均可解码。仅用回读的消息和工具定义按统一 K3 模板重建，7,146 条输入的 token 摘要和 38,120 个监督区间全部一致。说明文档的分布表和 Python 示例均已核验，见[复现入口](plan.md#十批正式训练集补充交付)。
 
 ## 从采集到入选
 
