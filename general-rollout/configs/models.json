@@ -195,6 +195,28 @@
         }
       ]
     },
+    "ds_flash_1214_suwen": {
+      "api": "openai-completions",
+      "authHeader": true,
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": true
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash-1214",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "max": "max"
+          },
+          "compat": {
+            "requiresReasoningContentOnAssistantMessages": true
+          },
+          "maxTokens": 131072,
+          "contextWindow": 400000
+        }
+      ]
+    },
     "gemini-4-carbon-infron": {
       "api": "openai-completions",
       "authHeader": true,
