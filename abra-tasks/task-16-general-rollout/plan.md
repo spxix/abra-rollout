@@ -271,3 +271,5 @@ DeepMath、DR Web、DocVQA 定标 Run 依次为 `36b3236a-ebbe-4e3f-ba2d-8837b7e
 ### 五批交付
 
 **北京时间 2026 年 12 月 16 日 15:11 第五批[验收通过](../../abra-experiments/task-16-general-rollout/t16-b05/checks/accepted.json)。** 5,000 题中 3,588 条入选、994 题零分、22 题已审未决、5 条基础排除、391 条整轨淘汰。交付 25,448,228 个 K3 监督 tokens。无待重跑或待核销资源，未创建第六批。重新校验 70 个分片、1,787 项验收凭证、[十批索引](../../abra-experiments/task-16-general-rollout/t16-b05/checks/cumulative.json)与两份清单，累计 10,000 个题目指纹无重合，7,146 条训练行及顺序、120,564,672 个整轨 tokens、52,213,797 个监督 tokens、448 个图像输入一致。新增清单与原 5,000 题清单顺序拼接后逐字节匹配累计清单。
+
+第五批实验记录与[分阶段统计表](../../abra-experiments/task-16-general-rollout/checks/retention.csv)已推送至 `main` 并回读提交 `2381b9a1b62c728fb6c3c99d166f0c5ce5946f0e`。见[汇总报告](report.md)和[交接入口](../../abra-ops/active.md)。
