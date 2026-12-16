@@ -288,6 +288,113 @@ DeepMath、DR Web、DocVQA 定标 Run 依次为 `36b3236a-ebbe-4e3f-ba2d-8837b7e
 
 **版本与复现。** 仓库 `/SPXvePFS/users/wndai/abra-rollout`，分支 `main`。按远端基线 `49d4b93cf582cac59a2cde88bf71cd5cea769488` 提交本任务文件，已推送并回读 `8cdf49c1d5e131a0826983691ef3cca8986e981c`。索引补充从 `8383201acbf7515785255d384f09afb56128e11c` 派生，已推送并回读 `9daae852c3dbccb21f5cad2da2c5d95428726db2`。
 
-**验收结果。** [正式交付](report.md#十批正式训练集)仅保留 `2026-12-16-v1`。7,146 条轨迹逐行核对，数据集更名未改变行序、标识、消息或工具。全量 K3 复验通过的 10 个文件与交付分片逐字节一致，见[验收记录](../../abra-experiments/task-16-general-rollout/checks/2026-12-16-v1.json)。分类和统计已与[十批总览](weekly-summary.html)逐项比对，README 的基础读取示例已在正式目录遍历全部轨迹。
+**验收结果。** [正式交付](report.md#十批正式训练集)仅保留 `2026-12-16-v1`。7,146 条轨迹逐行核对，数据集更名未改变行序、标识、消息或工具。全量 K3 复验通过的 10 个文件与交付分片逐字节一致，见[验收记录](../../abra-experiments/task-16-general-rollout/checks/2026-12-16-v1.json)。分类和统计已与[十批总览](summary.html)逐项比对，README 的基础读取示例已在正式目录遍历全部轨迹。
 
 **归档复核。** 2026 年 12 月 16 日北京时间 20:28，按[交付 SOP](../../docs/trajectory-delivery.md)（`1a99a1b970513fb2dafaa0f45cb349fe69ae9b23`）只读核对已发布版本。两处各 12 个文件，共同的 10 个分片和独立索引均匹配原验收摘要，README 的 SHA-256 均为 `90d39899bb5e66052f6d3bfb7ec578a622d6c8f78f02aed6ba40fc42477a1df5`。两处各 7,146 行的标识与数据集名称逐行对齐独立索引，16 个数据集的条数和两类 token 汇总与十批清单一致。接收方独立账号访问尚未实测。归档沿用原始验收与五批核销快照，未重新导出或改动数据。
+
+## 批次核销与抽查证据
+
+以下复核表仅覆盖本次五批，批号 1 至 5 对应[十批总览](summary.html)中的第 6 至 10 批。正式交付目录为 `/SPXvePFS/users/wndai/general-rollout-traj/2026-12-16-v1/`，共享副本位于 `/SPXvePFS/share/users/wndai/general-rollout-traj/2026-12-16-v1/`。共享目录和 AgenticFS 的接收方权限均未独立实测。
+
+### DeepSeek 并发与恢复
+
+第二批固定 4 并发，试算、首审、反证每秒成功 0.337、0.634、0.828 次。第三批起由[配置](../../abra-experiments/task-16-general-rollout/review-workers.json)控制并发，阶段内连续补位，保留阶段依赖和额度暂停。16 并发下观察 64 次完成，再依据吞吐和错误试至 32。下表时间从首个有完整回执的请求开始，到最后结束，含暂停和恢复，阶段之间可部分重叠。有效数按成功回执计，等价还原另记。
+
+| 批次及阶段 | 成功 / 有结束回执 | 分钟 | 每秒成功 | 平均 / 峰值并发 | 延迟中位 / P95 秒 | 429 | 异常 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [3](../../abra-experiments/task-16-general-rollout/t16-b03/checks/review-performance.json) 试算 | 282 / 290 | 21.0 | 0.223 | 8.2 / 16 | 14.0 / 124.3 | 0 | invalid × 8 |
+| [3](../../abra-experiments/task-16-general-rollout/t16-b03/checks/review-performance.json) 首审 | 824 / 869 | 54.0 | 0.254 | 11.9 / 32 | 23.1 / 218.6 | 0 | TimeoutError × 45 |
+| [3](../../abra-experiments/task-16-general-rollout/t16-b03/checks/review-performance.json) 反证 | 119 / 122 | 16.4 | 0.121 | 3.8 / 16 | 9.3 / 79.9 | 0 | ValueError × 3 |
+| [4](../../abra-experiments/task-16-general-rollout/t16-b04/checks/review-performance.json) 试算 | 279 / 282 | 5.0 | 0.932 | 20.1 / 32 | 9.0 / 56.3 | 0 | invalid × 3 |
+| [4](../../abra-experiments/task-16-general-rollout/t16-b04/checks/review-performance.json) 首审 | 801 / 801 | 6.5 | 2.061 | 27.7 / 32 | 1.8 / 57.6 | 0 | 无 |
+| [4](../../abra-experiments/task-16-general-rollout/t16-b04/checks/review-performance.json) 反证 | 110 / 110 | 2.1 | 0.875 | 17.6 / 32 | 7.0 / 57.2 | 0 | 无 |
+| [5](../../abra-experiments/task-16-general-rollout/t16-b05/checks/review-performance.json) 试算 | 279 / 279 | 1.2 | 3.868 | 25.2 / 32 | 6.2 / 11.8 | 0 | 无 |
+| [5](../../abra-experiments/task-16-general-rollout/t16-b05/checks/review-performance.json) 首审 | 796 / 796 | 3.0 | 4.405 | 20.4 / 32 | 4.0 / 12.3 | 0 | 无 |
+| [5](../../abra-experiments/task-16-general-rollout/t16-b05/checks/review-performance.json) 反证 | 109 / 109 | 162.9 | 0.011 | 0.1 / 17 | 3.2 / 12.7 | 0 | 另有 17 次缺结束回执 |
+
+第三批首审 45 次读取超时，原试算与盲审客户端均固定为 180 秒。11 条连续三次超时，先完成其余请求，获准后将质检读取超时独立配置为 960 秒。核对原请求摘要后各补一次，耗时 275 至 282 秒，全部恢复。第一、三批的格式异常仅在唯一段号、显式中性标签或唯一轮内位置能由原响应摘要验证时等价还原。
+
+第四批首审平均每秒成功 2.061 次，短反证阶段升档后仅余 46 条，吞吐未超过首窗。第五批首审 16 并发首窗每秒成功 3.869 次，32 并发首窗 6.116 次，后窗 3.837 次，按配置回退至 16。第五批反证在开发机关机前完成 92 份，17 次仅有开始回执，无法核实结束状态和用量。恢复后只按原摘要补这 17 条，全部成功。首段最后一次完成到补审启动相隔 9,736.71 秒，拉低了含中断的吞吐。剔除这段间隔，有结束回执的 109 次平均每秒成功 3.06 次。
+
+### 调度、耗时与资源核销
+
+[通用调度器](../../general-rollout/core/scheduler.py)从配置读取定标顺序、资源权重、上限和镜像依赖。实采前的[改名与调额验收](../../abra-experiments/task-16-general-rollout/t16-b01/checks/scheduler.json)验证了分片改名不改变结果、调额改变分配，受阻分片可独立等待。[历史复验](../../abra-experiments/task-16-general-rollout/checks/history/verified.json)核对 5,000 题、3,558 条入选和 1,305 份有效缓存，零新增请求。收尾[回归](../../abra-experiments/task-16-general-rollout/checks/regression-964bb92a2c6d.json)通过 166 项及 26 个反例。采集作答上限 128，独立验证和裁判各 16，沙盒、工具各 144。
+
+**2,648 个自有 Run 全部终态。** 其中构建 5 个、作答 2,505 个、独立验证 138 个，核对 166 个独立验证身份。没有重复采题。每批收尾均核实活动沙盒归零、模板不变，按协议保留 1,278 个新增长期标签，复用 45 个，零删除。同期其他任务的标签只核对归属边界。
+
+| 批次 | 采集起点 | 时长（小时） | 核销时间 | 终态 Run | 新增标签 | 复用 | 外部新增 | 每百万监督小时 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [1](../../abra-experiments/task-16-general-rollout/t16-b01/resources.json) | 12-15 17:18 | 2.39 | 12-15 20:29 | 537 | 249 | 9 | 0 | 0.51 |
+| [2](../../abra-experiments/task-16-general-rollout/t16-b02/resources.json) | 12-15 20:35 | 2.39 | 12-16 00:00 | 538 | 262 | 4 | 0 | 0.46 |
+| [3](../../abra-experiments/task-16-general-rollout/t16-b03/resources.json) | 12-16 00:09 | 3.53 | 12-16 05:23 | 488 | 260 | 6 | 27 | 0.63 |
+| [4](../../abra-experiments/task-16-general-rollout/t16-b04/resources.json) | 12-16 05:35 | 3.25 | 12-16 09:19 | 554 | 254 | 10 | 8 | 0.64 |
+| [5](../../abra-experiments/task-16-general-rollout/t16-b05/resources.json) | 12-16 09:26 | 2.60 | 12-16 15:08 | 531 | 253 | 16 | 0 | 0.53 |
+
+时间为北京时间，采集窗口从容量账首笔到末笔。按槽时积分的占用与未分配合计等于窗口小时数乘 128。分片观测的作答及验证保留、平台排队、可见运行、轨迹缺测与可派发量分别列出。排队与可见运行来自不同观测，不能相加。
+
+| 批次 | 占用 | 未分配 | 作答保留 | 验证保留 | 排队 | 可见运行 | 轨迹缺测 | 可派发 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 116.14 | 189.93 | 90.29 | 2.07 | 47.48 | 77.64 | 10.77 | 0.00 |
+| 2 | 118.98 | 186.64 | 91.96 | 2.04 | 49.38 | 78.56 | 11.21 | 0.00 |
+| 3 | 114.82 | 336.51 | 86.08 | 2.14 | 47.87 | 74.23 | 9.60 | 0.00 |
+| 4 | 106.04 | 310.40 | 82.82 | 1.87 | 46.16 | 70.08 | 11.10 | 0.00 |
+| 5 | 117.33 | 215.01 | 87.28 | 1.63 | 46.11 | 73.31 | 10.95 | 0.00 |
+
+按时间分解未分配槽时。首次进入 16 槽前计定标，升档期间计扩容。非镜像片派完且镜像片尚无可派项时计等镜像，末次派发后计收尾。五批等镜像共 327.37 槽时，收尾 629.78 槽时，定标 229.61 槽时。第四批 07:56:38 工具片保留 2 个目标槽，Terminal 绑定完成后分到 114 个目标槽，07:56:42 首次派发。
+
+| 批次 | 定标 | 扩容 | 连续派发 | 等镜像 | 收尾 | SWE 绑定 / 首派 | Terminal 绑定 / 首派 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 25.72 | 4.62 | 3.36 | 50.00 | 106.23 | 18:28 / 18:29 | 18:36 / 18:37 |
+| 2 | 21.29 | 5.26 | 1.00 | 73.86 | 85.23 | 21:25 / 21:26 | 22:08 / 22:08 |
+| 3 | 32.33 | 9.03 | 16.96 | 48.99 | 229.21 | 01:02 / 01:02 | 01:40 / 01:41 |
+| 4 | 117.55 | 5.12 | 0.56 | 88.70 | 98.47 | 06:21 / 06:32 | 07:56 / 07:56 |
+| 5 | 32.72 | 5.36 | 0.46 | 65.82 | 110.65 | 10:10 / 10:10 | 10:57 / 10:58 |
+
+保留、排队和可派发分别缺测 23.05、3.63、23.05 个分片小时，轨迹观测缺 55.2 秒。缺测区间不计有效空闲。每百万交付监督 tokens 可观测作答、验证保留量分别为 17.23、0.38 槽时。
+
+### 服务用量
+
+Gemini 作答取平台合计，构建对照单列。DeepSeek 尝试数含失败与中断，反证含第五批 17 次仅有开始回执的尝试。只有报告用量的请求才计输入与输出。正式筛选复用不重复计请求。单位为对应模型 tokens。
+
+| 阶段 | 尝试 | 有用量 | 输入 | 输出 | 每百万监督输入 | 每百万监督输出 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Gemini 作答 | 24,597 | 按题汇总 | 1,106,392,667 | 48,066,145 | 43,476,216 | 1,888,782 |
+| Gemini 构建 | 5 | 5 | 32,790 | 605 | 1,288 | 24 |
+| DeepSeek 判分 | 2,157 | 2,137 | 1,598,461 | 3,915,138 | 62,812 | 153,847 |
+| DeepSeek 试算 | 1,334 | 1,326 | 4,476,319 | 28,724 | 175,899 | 1,129 |
+| DeepSeek 首审 | 4,009 | 3,964 | 14,970,315 | 44,423 | 588,266 | 1,746 |
+| DeepSeek 反证 | 589 | 572 | 3,817,724 | 6,509 | 150,019 | 256 |
+
+Gemini 作答中 24,595 次带请求标识。助手明细缓存读 950,092,497、其他输入 152,354,646、输出 47,991,694、单列推理 2,019,912。26 题有用量差额，记录 26 次压缩。输入差 3,945,524、输出差 74,451 已计入平台总量，推理不重复加总。DeepSeek 判分记录未提供请求标识，按回执及阶段归集。
+
+### 交付入口与抽查
+
+[十批生效索引](../../abra-experiments/task-16-general-rollout/t16-b05/checks/cumulative.json)的 batches 数组按时间顺序给出路径、摘要及版本。最后五批为本次交付。逐条去留及复核依据保存在各批的 `post-rollout/whole-v1.1/decisions.json` 和 `checks/review.json`，摘要由各批验收凭证锁定。各批用独立重建的外置摘要和 [K3 读取器](../../general-rollout/training/reader.py)按冻结原序回源重建压缩前历史，核对消息、工具、图像、token 摘要及监督区间。投影为 pi-k3-xtml-1。新增整轨合计 56,121,978 tokens，累计 120,564,672 tokens。
+
+| 批次 | 训练行 | 整轨 tokens | 监督 tokens | 图像输入 | 回读 | 验收 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [1](../../abra-experiments/task-16-general-rollout/t16-b01/checks/delivery.json) | 692 | 10,759,532 | 4,679,983 | 44 | [回读](../../abra-experiments/task-16-general-rollout/t16-b01/checks/readback.json) | [验收](../../abra-experiments/task-16-general-rollout/t16-b01/checks/accepted.json) |
+| [2](../../abra-experiments/task-16-general-rollout/t16-b02/checks/delivery.json) | 709 | 11,651,473 | 5,209,418 | 39 | [回读](../../abra-experiments/task-16-general-rollout/t16-b02/checks/readback.json) | [验收](../../abra-experiments/task-16-general-rollout/t16-b02/checks/accepted.json) |
+| [3](../../abra-experiments/task-16-general-rollout/t16-b03/checks/delivery.json) | 751 | 11,924,997 | 5,582,294 | 49 | [回读](../../abra-experiments/task-16-general-rollout/t16-b03/checks/readback.json) | [验收](../../abra-experiments/task-16-general-rollout/t16-b03/checks/accepted.json) |
+| [4](../../abra-experiments/task-16-general-rollout/t16-b04/checks/delivery.json) | 721 | 11,243,458 | 5,105,428 | 43 | [回读](../../abra-experiments/task-16-general-rollout/t16-b04/checks/readback.json) | [验收](../../abra-experiments/task-16-general-rollout/t16-b04/checks/accepted.json) |
+| [5](../../abra-experiments/task-16-general-rollout/t16-b05/checks/delivery.json) | 715 | 10,542,518 | 4,871,105 | 35 | [回读](../../abra-experiments/task-16-general-rollout/t16-b05/checks/readback.json) | [验收](../../abra-experiments/task-16-general-rollout/t16-b05/checks/accepted.json) |
+
+去重清单位于本机 `abra-experiments/task-16-general-rollout/checks/`。每行依次为批次、筛选版本、题目指纹、分项、训练行号。行号从 1 开始，未入选为空。后续排除按全部 10,000 题执行。分批训练索引保留在 `.data` 受限路径供复核，训练取用[十批正式训练集](report.md#十批正式训练集)。
+
+| 清单 | 范围 | SHA-256 |
+| --- | --- | ---: |
+| new.jsonl | 新增 5,000 题 | cc185acd3b270d3ac4b08f3d7d90b41947a7b3c82ff99d186598755d7045a136 |
+| frozen.jsonl | 累计 10,000 题 | 8c31b53026e0858ea3408fd347b4e2824382003ddfb75bf08c5a2ec2dc38d1b8 |
+
+### 判定样本抽查
+
+以下抽查覆盖五类结果，均为 sample 1，case 使用 SHA-256 前 12 位。完整摘要、Run ID、评分与训练资格各列见对应批次的 metrics.json。未决保留空分。
+
+| 批次 | 分项 | 判定 | case 摘要 | 得分 | Session ID | Task ID |
+| --- | --- | --- | --- | --- | --- | --- |
+| [4](../../abra-experiments/task-16-general-rollout/t16-b04/checks/metrics.json) | DeepCoder | 入选 | d3e2d27e255f | 1 | ses_01M9XXCG0SAEMEN9WX50G3Z5J6 | run_01M9XXDC1VFC517QWC6Y7M7RY2 |
+| [4](../../abra-experiments/task-16-general-rollout/t16-b04/checks/metrics.json) | DeepCoder | 零分 | a0c850f7891a | 0 | ses_01M9XXCG1FCZ0F137X7XQJ30A5 | run_01M9XXDFZD09AMPGXHSHNA3MQF |
+| [4](../../abra-experiments/task-16-general-rollout/t16-b04/checks/metrics.json) | SWE-rebench | 未决 | 272ca1f5c63e | 未决 | ses_01M9XXDQ7NGWQ16906XFNVVDXA | run_01M9XXDVDRDMBHYYZBV6PQW1YG |
+| [1](../../abra-experiments/task-16-general-rollout/t16-b01/checks/metrics.json) | DR Web | 超长 | 1b5cb59996a1 | 1 | ses_01M9WJDCZ8MYZXG5J9W2PRCJ66 | run_01M9WJDHD0KMK7YVGJZ3XST76H |
+| [2](../../abra-experiments/task-16-general-rollout/t16-b02/checks/metrics.json) | Nemotron IF | 复验不稳定 | e90552465845 | 1 | ses_01M9WX6WSCX88RM8CXVKTGWZX8 | run_01M9WX712E3G1Q1SGBF15GTP1W |
+| [4](../../abra-experiments/task-16-general-rollout/t16-b04/checks/metrics.json) | Terminal | 整轨淘汰 | 58e85cb46b87 | 1 | ses_01M9Y275876H3DASRCJJPY3FTB | run_01M9Y28ASA7PGS9F20DC0DK7NZ |
