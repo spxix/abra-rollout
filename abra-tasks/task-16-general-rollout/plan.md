@@ -273,3 +273,17 @@ DeepMath、DR Web、DocVQA 定标 Run 依次为 `36b3236a-ebbe-4e3f-ba2d-8837b7e
 **北京时间 2026 年 12 月 16 日 15:11 第五批[验收通过](../../abra-experiments/task-16-general-rollout/t16-b05/checks/accepted.json)。** 5,000 题中 3,588 条入选、994 题零分、22 题已审未决、5 条基础排除、391 条整轨淘汰。交付 25,448,228 个 K3 监督 tokens。无待重跑或待核销资源，未创建第六批。重新校验 70 个分片、1,787 项验收凭证、[十批索引](../../abra-experiments/task-16-general-rollout/t16-b05/checks/cumulative.json)与两份清单，累计 10,000 个题目指纹无重合，7,146 条训练行及顺序、120,564,672 个整轨 tokens、52,213,797 个监督 tokens、448 个图像输入一致。新增清单与原 5,000 题清单顺序拼接后逐字节匹配累计清单。
 
 第五批实验记录与[分阶段统计表](../../abra-experiments/task-16-general-rollout/checks/retention.csv)已推送至 `main` 并回读提交 `2381b9a1b62c728fb6c3c99d166f0c5ce5946f0e`。见[汇总报告](report.md)和[交接入口](../../abra-ops/active.md)。
+
+## 十批正式训练集补充交付
+
+按[补充需求](brief.md#十批正式训练集补充交付)锁定[末批累计清单](../../abra-experiments/task-16-general-rollout/t16-b05/checks/cumulative.json)和既有去重清单。以批次、筛选版本、题目指纹、分项和行号对齐正式训练行，核对交付凭证、回读结果及各索引摘要。前三批使用 `whole-v1`，其余七批使用 `whole-v1.1`。不调用评分器或筛选器。
+
+[导出程序](../../abra-experiments/task-16-general-rollout/export_parquet.py)在分析机用锁定的 `pi-k3-xtml-1` 读取器按原件摘要重建训练对话。每批按冻结原序写一个 Zstandard 压缩分片。两列 JSON 数组保留文本、图文块、异构工具参数和键序。沿用消息与工具定义的联合 SHA-256 作为 `id`，分别检查题目身份、内容和训练输入无重复。开发机分组处理，源端最多三路并发，不占用作答或裁判额度。
+
+[独立回读](../../abra-experiments/task-16-general-rollout/verify_parquet.py)逐行比对内容摘要与分项，核验工具调用、返回、原图及工具图片。编码端只接收从 Parquet 解析的消息与工具，使用[固定资产](../../general-rollout/training/tokenizer.json)重新分词并展开图像，核对每条 token 序列摘要、全部监督区间和各项计量。分项与总量须与累计清单相符。以[说明模板](../../abra-experiments/task-16-general-rollout/README.md.in)中的来源表为唯一分类映射，按回读结果生成分布表。
+
+依次运行上述两个脚本和[发布程序](../../abra-experiments/task-16-general-rollout/publish_parquet.py)。沿用通用数据环境，主机使用 Python 3.12、PyArrow 24.0.0、Pillow 13.0.0，分析机由框架校验并加载 K3 资产。暂存于受 Git 忽略的 `.data/processed/task-16-general-rollout/`，全程使用版本锁和目录 0700、文件 0600 权限。发布前核对文件集合与摘要，整体移入仓库外同一文件系统的版本目录。已发布版本仅复验，不覆盖。
+
+**2026 年 12 月 16 日已发布并复验。** 仓库 `/SPXvePFS/users/wndai/abra-rollout`，分支 `main`。本地起点 `9808947b994438ce9bf9e2934e416f4171d00721` 已含其他任务未推送的提交。交付范围内的代码和历史记录与远端一致，故从远端基线 `1ee31015f7e0a61c64a25197dc49ec1df28e15d4` 单独提交本项文件，代码与[脱敏验收记录](../../abra-experiments/task-16-general-rollout/checks/2026-12-16-v1.json)已推送并回读 `b6606baf07166482f5898ef97752b72d1adaa91d`。未改动外层 Harness 或历史索引。
+
+结构校验通过 1 个合成正例，检出漏返回、调用 ID 错配、工具名错配、全轨无思考及图片损坏 5 个反例。发布前后核对文件集合、权限与摘要，在正式目录执行 README 两段示例。读取示例重算全部内容标识，模板示例另覆盖 16 个分项和空思考、历史压缩、工具图片、实际 Python 调用。两表逐行交叉核对原索引和[九领域汇总](weekly-summary.html)。README 的 SHA-256 为 `cacd742e300aff5513999f1cafbd285a8e6b70752440ddfcb86e76053dfa589e`。详见[正式训练集](report.md#十批正式训练集)。
