@@ -225,3 +225,13 @@ DeepMath、DR Web、DocVQA 定标 Run 依次为 `36b3236a-ebbe-4e3f-ba2d-8837b7e
 ### 第 4 批
 
 **[配比校准](../../abra-experiments/task-16-general-rollout/t16-b04/checks/forecast.json)。** 排除 8,000 题，按首批表顺序取 34、36、114、116、171、147、123、49、4、77、68、12、16、15、5、13 题，预计入选约 716 条，交付 4,928,266 个监督 tokens。Science Open 上批超出预测，减 13 题。Workplace、DeepMath 和 Science Python 分别增 8、4、3 题。无余量封顶。单项试去最长一条后，ChartQA 由 5 升至 15，IFEvalG 由 68 升至 76，正式抽取保留长轨。
+
+**构建与定标。** [源码凭证](../../abra-experiments/task-16-general-rollout/t16-b04/checks/source-commit.json)固定本仓库 `main` 的 `77dc88be2410d364893eac727bbaae51b92e5ae5`，已推送回读。[抽样](../../abra-experiments/task-16-general-rollout/t16-b04/checks/draw.json)累计 9,000 个身份、1,031 个数学题干，无原图复用。[调度验收](../../abra-experiments/task-16-general-rollout/t16-b04/checks/scheduler.json)通过。05:28 账号、挂载、路由、模板和额度检查通过。旧任务入口额外要求全账号空闲，与[框架共享账号约定](../../general-rollout/README.md#跨批采集入口)冲突。核对本批零配额和零回执，按冻结的实验范围直接经框架构建，回读复用原 Run `26f58eb3-3ddf-42b5-a416-706b6f08d3ec`，镜像摘要与首批一致。按用户要求，其他实验的 Run 不影响本批放行。
+
+[单并发定标](../../abra-experiments/task-16-general-rollout/t16-b04/checks/pilots.json)依次使用 Run `e9ae2bbd-4334-4e51-a58f-4f4234c1c637`、`2201cfaf-da2e-4c81-97c7-6ef3b9116ff5`、`b212804d-6a3b-45ae-a413-c8df71d73da5`。首判和重放均得 1 分，非空思考分别回传 1、44、1 次，检索调用 169 次均配对，视觉原图计 4,680 tokens。编排会话重启后，原检索控制器及同步子进程仍在运行，分别等原进程退出后续接，未重派。06:31 启动[放量](../../abra-experiments/task-16-general-rollout/t16-b04/scale.json)，06:35 升至 128 槽。
+
+**派发与判分。** 06:35:44 实测作答保留 128、验证 5、裁判 6，平台合计排队 132、未观测 1，活动观测可见 60、缺测 54。Terminal 在编排中断时已绑定的项目全部保留。2 次标签分页快照不一致及传输错误均按原清单、原回执串行恢复。07:56:24 完成全部 150 项绑定，随即派发 114 题。08:51 全部收尾，14 片报告齐备，六维容量归零。[回执](../../abra-experiments/task-16-general-rollout/t16-b04/checks/dispatch.json)核实 523 个作答 Run 覆盖 1,000 题，30 个独立验证 Run 覆盖 34 题，均无重复。
+
+**独立回放。** 994 题完整，满分 803、零分 194、未决 3。Terminal 3 题、Arena 和 Science Open 各 1 题确认过滤无交付，计零。Science Open 另 1 题无结束原因且无交付，2 题 SWE 在断网环境中未下载到 Cargo 依赖，官方测试执行数为零，均未决。[77 题 Nemotron IF](../../abra-experiments/task-16-general-rollout/t16-b04/checks/paragraph-replay.json)中 3 题有随机段号，枚举均能复现首次零分，其中 1 题的 6 种段号里有 1 种可得满分，保留原判。803 条基础候选，共 6,417,404 个监督 tokens。
+
+**共享账号与镜像审计。** 采集结束后将旧入口的独占要求统一交由框架配置控制。共享模式构建不再扫描其他 Run，独占及历史独占模式仍核对全账号。核销时单列外部在途。共享仓库内有 8 个同期新增标签，每个均出现在本批至少 29 份写入前快照中。新增核验路径要求快照摘要、标签对应摘要、创建时间、仓库状态和本批回执一致，本批无对应写入或引用，归属不明时仍不删除。[回归](../../abra-experiments/task-16-general-rollout/checks/regression-7136086c8606.json)通过 165 项与 26 个反例，覆盖共享与独占、同期外部标签和摘要冲突。

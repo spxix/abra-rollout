@@ -85,6 +85,18 @@ def route(cfg, sandbox):
     return out
 
 
+def in_flight(root, cfg):
+    """Only exclusive campaigns require an account-wide inventory before build."""
+    if not campaign.exclusive_account(root, cfg):
+        return dict(scope="campaign", active=None, active_sha256=None)
+    active = inventory.scan()
+    return dict(
+        scope="account",
+        active=len(active),
+        active_sha256=sha(encoded(sorted(r["runId"] for r in active))),
+    )
+
+
 def inspect(root):
     from backends.fc import api
 
@@ -113,7 +125,7 @@ def inspect(root):
         )
     routes = [route(answer, True), route(cfg["judge"], False)]
     print("service", routes, flush=True)
-    active = inventory.scan()
+    scope = in_flight(root, cfg)
     at = abra.now()
     templates = api.inventory()
     live = api.live_sandboxes()
@@ -125,8 +137,7 @@ def inspect(root):
         mount=True,
         revision=c["revision"],
         clear={k: len(v) for k, v in clear.items()},
-        active=len(active),
-        active_sha256=sha(encoded(sorted(r["runId"] for r in active))),
+        **scope,
         fc_at=abra.now(),
         templates=len(templates),
         sandboxes=len(live),
@@ -328,8 +339,8 @@ def start(root, phase):
         return
     need(campaign.experiment(root)["config"] == cfg)
     if phase == "build":
-        pre = inspect(root)
-        need(pre["active"] == 0 or (root / "default/runs").exists())
+        # campaign.control enforces the configured scope and owns the UUID check.
+        inspect(root)
         call("build", root, "--harness", HARNESS, "--upstream", UPSTREAM)
         rid = read(root / "build.json")["run"]
         status = abra.cli("status", rid, "--json")

@@ -15,7 +15,25 @@ import retention
 
 
 class Continuation(unittest.TestCase):
-    def test_only_later_independent_tags_are_outside_the_batch(self):
+    def test_preflight_respects_campaign_scope(self):
+        import launch
+
+        with (
+            TemporaryDirectory() as tmp,
+            patch.object(launch.inventory, "scan") as scan,
+        ):
+            root = Path(tmp)
+            self.assertIsNone(launch.in_flight(root, {})["active"])
+            scan.assert_not_called()
+            scan.return_value = [dict(runId="external")]
+            self.assertEqual(
+                launch.in_flight(root, dict(exclusive_account=True))["active"], 1
+            )
+            freeze(root / "preflight.json", dict(active=0))
+            self.assertEqual(launch.in_flight(root, {})["scope"], "account")
+            self.assertEqual(scan.call_count, 2)
+
+    def test_independent_tags_require_evidence(self):
         from types import SimpleNamespace
         from unittest.mock import Mock
 
@@ -23,7 +41,10 @@ class Continuation(unittest.TestCase):
             folder = Path(tmp)
             stamp = "2026-12-16T00:00:00+00:00"
             freeze(folder / "bindings/g/x/bound.json", dict(at=stamp))
-            before = dict(repos=dict(repo=dict(rid="r", tags={})))
+            before = dict(
+                at="2026-12-15T23:59:00+00:00",
+                repos=dict(repo=dict(rid="r", tags={})),
+            )
             freeze(folder / "before.json", before)
             dest = folder / "mirror/repo/mine"
             freeze(dest / "receipt.json", dict(tag="mine"))
@@ -65,6 +86,28 @@ class Continuation(unittest.TestCase):
             freeze(folder / "mirror/repo/new/receipt.json", dict(tag="new"))
             with self.assertRaises(ValueError):
                 release.external_tags(folder, current, stats, acr)
+            (folder / "mirror/repo/new/receipt.json").unlink()
+            tag.image_create -= 2000
+            for value in ("sha256:b", "changed"):
+                prior = {"new": value}
+                write(
+                    dest / "receipt.json",
+                    encoded(
+                        dict(
+                            tag="mine",
+                            time=stamp,
+                            tags_before=prior,
+                            tags_sha256=sha(encoded(prior)),
+                        )
+                    ),
+                    replace=True,
+                )
+                if value == "changed":
+                    with self.assertRaises(ValueError):
+                        release.external_tags(folder, current, stats, acr)
+                else:
+                    proof = release.external_tags(folder, current, stats, acr)
+                    self.assertEqual(proof["outside"]["repo"]["in_writer_snapshots"], 1)
 
     def test_retention_denominators_and_missing(self):
         stats = retention.summarize(

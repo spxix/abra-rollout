@@ -614,7 +614,7 @@ def summarize(root, ordered):
 
 
 def external_tags(folder, current, resources, acr):
-    """Prove that each extra tag appeared after the last binding and has no local writer."""
+    """Require an independent snapshot or a late addition, with no local writer."""
     before = read(folder / "before.json")
     need(
         digest(folder / "before.json") == resources["before"]
@@ -648,6 +648,22 @@ def external_tags(folder, current, resources, acr):
         need(len(extra) == summary["unowned"])
         if not extra:
             continue
+        witnessed = {}
+        for path in receipts:
+            rec = read(path / "receipt.json")
+            prior = rec.get("tags_before", rec.get("before"))
+            if not isinstance(prior, dict):
+                continue
+            need(
+                sha(encoded(prior)) == rec.get("tags_sha256", rec.get("before_sha256"))
+            )
+            for tag in extra & prior.keys():
+                need(prior[tag] == new["tags"][tag])
+                witnessed[tag] = max(
+                    witnessed.get(tag, 0),
+                    datetime.fromisoformat(rec.get("time", rec.get("at"))).timestamp()
+                    * 1000,
+                )
         rows = []
         for tag in sorted(extra):
             response = acr.call("get_repo_tag", repo_id=new["rid"], tag=tag)
@@ -662,13 +678,18 @@ def external_tags(folder, current, resources, acr):
             created = response.image_create
             need(
                 type(created) is int
-                and last.timestamp() * 1000
+                and datetime.fromisoformat(before["at"]).timestamp() * 1000
                 < created
                 <= datetime.fromisoformat(current["at"]).timestamp() * 1000
+                and (
+                    last.timestamp() * 1000 < created
+                    or created <= witnessed.get(tag, 0)
+                )
             )
             rows.append([tag, new["tags"][tag], created])
         result[name] = dict(
             count=len(rows),
+            in_writer_snapshots=len(witnessed),
             sha256=sha(encoded(rows)),
             first_ms=min(r[2] for r in rows),
             last_ms=max(r[2] for r in rows),
