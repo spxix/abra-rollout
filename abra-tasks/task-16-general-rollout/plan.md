@@ -278,12 +278,12 @@ DeepMath、DR Web、DocVQA 定标 Run 依次为 `36b3236a-ebbe-4e3f-ba2d-8837b7e
 
 按[补充需求](brief.md#十批正式训练集补充交付)锁定[末批累计清单](../../abra-experiments/task-16-general-rollout/t16-b05/checks/cumulative.json)和既有去重清单。以批次、筛选版本、题目指纹、分项和行号对齐正式训练行，核对交付凭证、回读结果及各索引摘要。前三批使用 `whole-v1`，其余七批使用 `whole-v1.1`。不调用评分器或筛选器。
 
-[导出程序](../../abra-experiments/task-16-general-rollout/export_parquet.py)按[首版验收记录](../../abra-experiments/task-16-general-rollout/checks/2026-12-16-v1.json)核对各分片摘要与行序，仅将 `dataset` 改为数据集名称。与首版逐行对照其余三列，保留原有 `id`、消息和工具的 JSON 字节。每批仍为一个 Zstandard 压缩分片。首次从原件构建时用 `pi-k3-xtml-1` 读取器重建压缩前对话，以消息和工具定义的联合 SHA-256 作为 `id`。
+[导出程序](../../abra-experiments/task-16-general-rollout/export_parquet.py)使用 `pi-k3-xtml-1` 读取器重建压缩前对话，以消息和工具定义的联合 SHA-256 作为 `id`，`dataset` 直接采用数据集名称。每批按原序写一个 Zstandard 压缩分片，消息和工具定义分别以 JSON 数组保留原始结构和键序。
 
 [独立回读](../../abra-experiments/task-16-general-rollout/verify_parquet.py)逐行比对内容摘要与分项，核验工具调用、返回、原图及工具图片。编码端只接收从 Parquet 解析的消息与工具，使用[固定资产](../../general-rollout/training/tokenizer.json)重新分词并展开图像，核对每条 token 序列摘要、全部监督区间和各项计量。分项与总量须与累计清单相符。以[说明模板](../../abra-experiments/task-16-general-rollout/README.md.in)中的两列分类表为唯一分类映射，按回读结果生成分布表。
 
-依次运行上述两个脚本和[发布程序](../../abra-experiments/task-16-general-rollout/publish_parquet.py)。沿用通用数据环境，主机使用 Python 3.12、PyArrow 24.0.0、Pillow 13.0.0，分析机由框架校验并加载 K3 资产。暂存于受 Git 忽略的 `.data/processed/task-16-general-rollout/`，全程使用版本锁和目录 0700、文件 0600 权限。发布前核对文件集合与摘要，整体移入仓库外同一文件系统的版本目录。已发布版本仅复验，不覆盖。
+依次运行上述两个脚本和[发布程序](../../abra-experiments/task-16-general-rollout/publish_parquet.py)。沿用通用数据环境，主机使用 Python 3.12、PyArrow 24.0.0、Pillow 13.0.0，分析机由框架校验并加载 K3 资产。暂存于受 Git 忽略的 `.data/processed/task-16-general-rollout/`，全程使用版本锁和目录 0700、文件 0600 权限。发布前核对文件集合与摘要，整体移入仓库外同一文件系统的版本目录。名称或说明修正沿用当前版本，先对照逐行内容和分片摘要，核对通过后替换交付目录。
 
-**版本与复现。** 仓库 `/SPXvePFS/users/wndai/abra-rollout`，分支 `main`。首版从远端基线 `1ee31015f7e0a61c64a25197dc49ec1df28e15d4` 推送代码及验收记录 `b6606baf07166482f5898ef97752b72d1adaa91d`。第二版从远端基线 `10f3614a47b95fa1738556e76664d92115e7cf2b` 推送并回读 `0b4d76d0860aa97d46fcd338ed77a237e015b600`。两版均独立提交本任务文件，保留本地其他任务工作。
+**版本与复现。** 仓库 `/SPXvePFS/users/wndai/abra-rollout`，分支 `main`。按远端基线 `49d4b93cf582cac59a2cde88bf71cd5cea769488` 提交本任务文件，已推送并回读 `8cdf49c1d5e131a0826983691ef3cca8986e981c`。
 
-**2026 年 12 月 16 日完成第二版全量验收。** [验收记录](../../abra-experiments/task-16-general-rollout/checks/2026-12-16-v2.json)与精简后的说明模板已推送并回读 `8d5eb92d6d3d126349f31598b13adbae49f31a86`。与首版逐行比对 7,146 条，行序及除数据集名称外的三列均完全一致。分类名称和统计已与[周报](weekly-summary.html)逐项比对。README 只保留基础读取示例，实测遍历全部轨迹。训练输入和监督范围的复验依据留在内部验收记录。见[正式训练集](report.md#十批正式训练集)。
+**验收结果。** [正式交付](report.md#十批正式训练集)仅保留 `2026-12-16-v1`。7,146 条轨迹逐行核对，数据集更名未改变行序、标识、消息或工具。全量 K3 复验通过的 10 个文件与交付分片逐字节一致，见[验收记录](../../abra-experiments/task-16-general-rollout/checks/2026-12-16-v1.json)。分类和统计已与[周报](weekly-summary.html)逐项比对，README 的基础读取示例已在正式目录遍历全部轨迹。
