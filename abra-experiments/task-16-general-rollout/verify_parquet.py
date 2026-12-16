@@ -98,7 +98,7 @@ def verify_part(job):
             for row, ref in zip(batch.to_pylist(), group, strict=True):
                 pair = [json.loads(row["messages"]), json.loads(row["tools"])]
                 need(fingerprint(pair) == row["id"] == ref["projection_sha256"])
-                need(row["dataset"] == ref["item"])
+                need(row["dataset"] == ex.NAMES[ref["item"]])
                 ids.append(row["id"])
                 totals.update(inspect(*pair, ref, originals))
                 values.append(pair)
@@ -180,7 +180,7 @@ def verify(folder):
         "reader": ex.training.version(),
         "files": files,
         "totals": totals,
-        "datasets": dict(groups),
+        "datasets": {ex.NAMES[k]: v for k, v in groups.items()},
         "unique_ids": len(set(ids)),
         "distinct_user_images": len(set(images)),
         "id_order_sha256": sha(ex.encoded(ids)),

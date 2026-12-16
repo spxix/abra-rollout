@@ -18,7 +18,27 @@ from backends import analysis_host
 from batches import HERE, PRIVATE, WORK, checked, encoded, need, sha
 from training.reader import fingerprint
 
-VERSION = "2026-12-16-v1"
+VERSION = "2026-12-16-v2"
+PREVIOUS = "2026-12-16-v1"
+PREVIOUS_PIN = "7adb417f5bf2743d9caa6530884303374a331ec92f194160e7c69556faaef06b"
+NAMES = {
+    "swe_rebench": "SWE-rebench",
+    "tmax": "TMax",
+    "science_open": "Nemotron Science（无工具）",
+    "science_python": "Nemotron Science（可用 Python）",
+    "dr_tulu2_web": "DR Tulu 2 Web",
+    "dr_tulu2_finance": "DR Tulu 2 Finance",
+    "deepmath": "DeepMath",
+    "nemotron_if": "Nemotron IF",
+    "ifevalg": "IFEvalG",
+    "arena": "Arena",
+    "deepcoder": "DeepCoder",
+    "workplace": "Nemotron Workplace",
+    "docvqa": "DocVQA",
+    "infographicvqa": "InfographicVQA",
+    "chartqa": "ChartQA",
+    "textvqa": "TextVQA",
+}
 BASE = WORK.parent / "general-rollout-traj"
 STAGE = PRIVATE / VERSION
 FINAL = BASE / VERSION
@@ -185,10 +205,29 @@ def materialize(group):
         need(key == row["projection_sha256"])
         yield {
             "id": key,
-            "dataset": row["item"],
+            "dataset": NAMES[row["item"]],
             "messages": compact(messages),
             "tools": compact(tools),
         }
+
+
+def rename_dataset(writer, name, rows):
+    # Reuse the accepted bytes without parsing or reserializing either JSON column.
+    previous = json.loads(checked(HERE / "checks" / f"{PREVIOUS}.json", PREVIOUS_PIN))
+    source = BASE / PREVIOUS / name
+    protected(source, 0o600)
+    (receipt,) = (f for f in previous["files"] if f["name"] == name)
+    checked(source, receipt["sha256"])
+    with pq.ParquetFile(source, page_checksum_verification=True) as src:
+        need(src.schema_arrow == SCHEMA and src.metadata.num_rows == len(rows))
+        offset = 0
+        for batch in src.iter_batches(batch_size=GROUP):
+            keys = batch.column("dataset").to_pylist()
+            need(keys == [r["item"] for r in rows[offset : offset + len(keys)]])
+            labels = pa.array([NAMES[key] for key in keys])
+            writer.write_batch(batch.set_column(1, SCHEMA.field("dataset"), labels))
+            offset += len(keys)
+        need(offset == len(rows))
 
 
 def export(part):
@@ -208,9 +247,12 @@ def export(part):
         write_statistics=["id", "dataset"],
         write_page_checksum=True,
     ) as writer:
-        for start in range(0, len(rows), GROUP):
-            data = list(materialize(rows[start : start + GROUP]))
-            writer.write_table(pa.Table.from_pylist(data, schema=SCHEMA))
+        if (BASE / PREVIOUS).exists():
+            rename_dataset(writer, name, rows)
+        else:
+            for start in range(0, len(rows), GROUP):
+                data = list(materialize(rows[start : start + GROUP]))
+                writer.write_table(pa.Table.from_pylist(data, schema=SCHEMA))
     protected(tmp, 0o600)
     tmp.rename(path)
     print(name, len(rows), path.stat().st_size, flush=True)
@@ -239,7 +281,8 @@ def main():
     print(
         "verified indexes", len(parts), manifest["cumulative"]["readback"], flush=True
     )
-    training.bundle(screen=True)
+    if not (BASE / PREVIOUS).exists():
+        training.bundle(screen=True)
     with ThreadPoolExecutor(3) as pool:
         list(pool.map(export, parts.items()))
 
