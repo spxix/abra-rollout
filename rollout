@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Use the selected standalone checkout with this experiment workspace.
+set -euo pipefail
+umask 077
+workspace=$(cd -- "$(dirname -- "$0")" && pwd -P)
+framework=${ROLLOUT_FRAMEWORK:-"$workspace/../general-rollout"}
+export ROLLOUT_WORKSPACE="$workspace"
+export PYTHONPATH="$workspace/.local/omni/main-extra:$workspace/.local/cloud/lib/python3.12/site-packages"
+exec "$workspace/.local/main/bin/python" -B "$framework/rollout" "$@"

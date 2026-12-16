@@ -1,0 +1,48 @@
+{
+  "source": "45307f1162cec50ed4e351260f1bf8438dd9623d",
+  "exported": 160,
+  "framework": "74917debe014654158b537c73a18de8f77d169da",
+  "readonly_files": 173,
+  "links": 62,
+  "legacy_visible": false,
+  "adapters": 28,
+  "public": 11,
+  "pools": 12,
+  "outside_catalog": 5,
+  "main_tests": 118,
+  "fc_contracts": 6,
+  "skips": 0,
+  "standalone": {
+    "submissions": 6,
+    "restart": true,
+    "teachers": 2,
+    "negative": 26,
+    "readback": 4,
+    "long": 120130,
+    "deleted": 0
+  },
+  "comparison": {
+    "protocol_results_sha256": "ab4fd36826a4d90476cc460865efabcd40da966e833034a9c62df0786878b812",
+    "members_sha256": "3aa7000476c669f953a226c5698ffeda876318e7da7432043f5516996ca37c49",
+    "matches": true,
+    "shards": 4,
+    "rows": 6,
+    "kept": 4
+  },
+  "workspaces": {
+    "one": {
+      "experiment": "same",
+      "manifest": "9b283f33a0261adb885e8bff0306186c564b2e9839e2bd64beaefa93db44519a",
+      "paused": true,
+      "validator_controls": true,
+      "while_one_missing": false
+    },
+    "two": {
+      "experiment": "same",
+      "manifest": "291a5cde08359c80aae983b3459dbe91016014251065bf8f19f564a062d4fda3",
+      "paused": false,
+      "validator_controls": true,
+      "while_one_missing": true
+    }
+  }
+}
