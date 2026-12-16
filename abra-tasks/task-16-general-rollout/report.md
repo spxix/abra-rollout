@@ -8,6 +8,12 @@
 
 [十批数据总览（HTML）](weekly-summary.html) · [训练索引及摘要](../../abra-experiments/task-16-general-rollout/t16-b05/checks/cumulative.json) · [分阶段统计表](../../abra-experiments/task-16-general-rollout/checks/retention.csv) · [逐批执行与审计记录](plan.md#执行记录) · [需求](brief.md)
 
+## 十批正式训练集
+
+**[2026-12-16-v1](../../../general-rollout-traj/2026-12-16-v1/README.md) 已完成全量回读，可供授权训练人员使用。** 目录为 `/SPXvePFS/users/wndai/general-rollout-traj/2026-12-16-v1/`，内含 10 个 Zstandard 压缩的 Parquet 分片和一份 README，磁盘占用约 224 MiB。十批最终索引按原序合并，未重新采集、判分或筛选。去重后仍为 7,146 条完整轨迹，覆盖 9 个领域、16 个训练分项，共 120,564,672 个整轨 tokens 和 52,213,797 个监督 tokens。
+
+[全量验收](../../abra-experiments/task-16-general-rollout/checks/2026-12-16-v1.json)确认每行仅有 `id`、`dataset`、`messages`、`tools`。逐条内容摘要与原索引一致，61,485 次工具调用全部配对，361 张不同用户原图及 87 次工具图片输入均可解码。仅用回读的消息和工具定义按统一 K3 模板重建，7,146 条输入的 token 摘要和 38,120 个监督区间全部一致。说明文档的分布表和 Python 示例均已核验，见[复现入口](plan.md#十批正式训练集补充交付)。
+
 ## 从采集到入选
 
 **轨迹条数、Gemini 作答输出和 K3 监督量分别使用各自可计量的采集总量作分母。** 完整性单独检查。采集量扣去未决得到已判分，再依次扣去零分、基础排除和整轨淘汰。K3 监督只计参与训练损失的助手思考、工具调用、回答和结束标记。所有统计按首次有效结果，每题一个样本。
