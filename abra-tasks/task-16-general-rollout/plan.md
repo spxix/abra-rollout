@@ -282,8 +282,10 @@ DeepMath、DR Web、DocVQA 定标 Run 依次为 `36b3236a-ebbe-4e3f-ba2d-8837b7e
 
 [独立回读](../../abra-experiments/task-16-general-rollout/verify_parquet.py)逐行比对内容摘要与分项，核验工具调用、返回、原图及工具图片。编码端只接收从 Parquet 解析的消息与工具，使用[固定资产](../../general-rollout/training/tokenizer.json)重新分词并展开图像，核对每条 token 序列摘要、全部监督区间和各项计量。分项与总量须与累计清单相符。以[说明模板](../../abra-experiments/task-16-general-rollout/README.md.in)中的两列分类表为唯一分类映射，按回读结果生成分布表。
 
-依次运行上述两个脚本和[发布程序](../../abra-experiments/task-16-general-rollout/publish_parquet.py)。沿用通用数据环境，主机使用 Python 3.12、PyArrow 24.0.0、Pillow 13.0.0，分析机由框架校验并加载 K3 资产。暂存于受 Git 忽略的 `.data/processed/task-16-general-rollout/`，全程使用版本锁和目录 0700、文件 0600 权限。发布前核对文件集合与摘要，整体移入仓库外同一文件系统的版本目录。名称或说明修正沿用当前版本，先对照逐行内容和分片摘要，核对通过后替换交付目录。
+**原始轨迹定位。** 用 `verify_parquet.py --index-only` 按既有训练索引提取主会话文件，在分析机只读核对逐文件内容摘要。十批均为每次会话一个原始文件。索引按分片和行序生成，核对标识、会话、任务与路径各自唯一。共享目录和原目录已逐行对齐 Parquet 的前两列，原件路径只保存在受限目录，Git 仅保存[汇总凭证](../../abra-experiments/task-16-general-rollout/checks/agenticfs-index.json)。
 
-**版本与复现。** 仓库 `/SPXvePFS/users/wndai/abra-rollout`，分支 `main`。按远端基线 `49d4b93cf582cac59a2cde88bf71cd5cea769488` 提交本任务文件，已推送并回读 `8cdf49c1d5e131a0826983691ef3cca8986e981c`。
+运行导出、全量回读、原件核验和[发布程序](../../abra-experiments/task-16-general-rollout/publish_parquet.py)。沿用通用数据环境，主机使用 Python 3.12、PyArrow 24.0.0、Pillow 13.0.0，分析机由框架校验并加载 K3 资产。暂存于受 Git 忽略的 `.data/processed/task-16-general-rollout/`，全程使用版本锁和目录 0700、文件 0600 权限。发布前核对文件集合与摘要，整体移入仓库外同一文件系统的版本目录。名称或说明修正沿用当前版本，先对照逐行内容和分片摘要，核对通过后替换交付目录。
+
+**版本与复现。** 仓库 `/SPXvePFS/users/wndai/abra-rollout`，分支 `main`。按远端基线 `49d4b93cf582cac59a2cde88bf71cd5cea769488` 提交本任务文件，已推送并回读 `8cdf49c1d5e131a0826983691ef3cca8986e981c`。索引补充从 `8383201acbf7515785255d384f09afb56128e11c` 派生，已推送并回读 `9daae852c3dbccb21f5cad2da2c5d95428726db2`。
 
 **验收结果。** [正式交付](report.md#十批正式训练集)仅保留 `2026-12-16-v1`。7,146 条轨迹逐行核对，数据集更名未改变行序、标识、消息或工具。全量 K3 复验通过的 10 个文件与交付分片逐字节一致，见[验收记录](../../abra-experiments/task-16-general-rollout/checks/2026-12-16-v1.json)。分类和统计已与[周报](weekly-summary.html)逐项比对，README 的基础读取示例已在正式目录遍历全部轨迹。
