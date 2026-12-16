@@ -1,0 +1,30 @@
+{
+  "config": {
+    "initial": 16,
+    "probe": 32,
+    "window": 64,
+    "baseline_rps": {
+      "screen": 0.33684,
+      "a": 0.63441,
+      "b": 0.82813
+    },
+    "view_batch": 120
+  },
+  "source": "2e6e32cac7938be6ad4c6c8cc4bb4ae71e59cda9",
+  "collection": "77dc88be2410d364893eac727bbaae51b92e5ae5",
+  "policy": {
+    "version": "whole-v1.1",
+    "judge": {
+      "service": "ds41_metagross_tmp_router",
+      "model": "deepseek-v4.1-flash-1017",
+      "quota": "suwen-metagross"
+    },
+    "reader": {
+      "projection": "pi-k3-xtml-1",
+      "tokenizer": "8fcbd2d2a5ddd3e91f7798325f0ef99dd73f96ee79fe00c4dc05302a93e3b09b",
+      "reader": "97cb04533d44bef30af090cce8b87f75968d0161b2e905e97f35ac83ea0b0de1"
+    },
+    "code": "7cfc5a6400ae6e08274637e065c181efdebbc08c3d2b162b9faf492bd45bc6da",
+    "scan": "b6d07a97c43db92c69ddc945a0f4f527ccd2a75a1f41d5007acd9108b0425fb6"
+  }
+}

@@ -235,3 +235,15 @@ DeepMath、DR Web、DocVQA 定标 Run 依次为 `36b3236a-ebbe-4e3f-ba2d-8837b7e
 **独立回放。** 994 题完整，满分 803、零分 194、未决 3。Terminal 3 题、Arena 和 Science Open 各 1 题确认过滤无交付，计零。Science Open 另 1 题无结束原因且无交付，2 题 SWE 在断网环境中未下载到 Cargo 依赖，官方测试执行数为零，均未决。[77 题 Nemotron IF](../../abra-experiments/task-16-general-rollout/t16-b04/checks/paragraph-replay.json)中 3 题有随机段号，枚举均能复现首次零分，其中 1 题的 6 种段号里有 1 种可得满分，保留原判。803 条基础候选，共 6,417,404 个监督 tokens。
 
 **共享账号与镜像审计。** 采集结束后将旧入口的独占要求统一交由框架配置控制。共享模式构建不再扫描其他 Run，独占及历史独占模式仍核对全账号。核销时单列外部在途。共享仓库内有 8 个同期新增标签，每个均出现在本批至少 29 份写入前快照中。新增核验路径要求快照摘要、标签对应摘要、创建时间、仓库状态和本批回执一致，本批无对应写入或引用，归属不明时仍不删除。[回归](../../abra-experiments/task-16-general-rollout/checks/regression-7136086c8606.json)通过 165 项与 26 个反例，覆盖共享与独占、同期外部标签和摘要冲突。
+
+**[整轨质检](../../abra-experiments/task-16-general-rollout/t16-b04/checks/quality.json)。** 采集后的质检和核销提交 `2e6e32cac7938be6ad4c6c8cc4bb4ae71e59cda9` 已推送回读。两条不透明赋值或签名令牌仅源端检查。28 条 SWE 中 21 条涉及历史差异重合，仅第 31 条与修改后内容相同的有一行 15 字符的返回语句开头，无目标提交或完整块匹配。801 条首审、110 条反证均一次成功。两次建议保留的 9 条淘汰仍满足跨段判据，两次提示投机的 38 条保留均未达召回或段数门槛。沿用原规则，淘汰 78 条持续投机、2 条凭据及 2 条无来源盲试。
+
+**[质检并发](../../abra-experiments/task-16-general-rollout/t16-b04/checks/review-performance.json)。** 三个阶段都从 16 升至 32。试算出现 2 个无效响应后退至 16，合计 3 次无效，原请求恢复后核齐 279 份判断。试算、首审、反证平均每秒成功 0.932、2.061、0.875 份，P95 延迟为 56、58、57 秒，无超时及 HTTP 429。反证升档后仅剩 46 份，每秒 0.742 份，未超过首窗的 1.003 份。
+
+**[交付](../../abra-experiments/task-16-general-rollout/t16-b04/checks/delivery.json)与[核销](../../abra-experiments/task-16-general-rollout/t16-b04/resources.json)。** 803 条决定一致，命中 279 份缓存，零新增请求。[独立回读](../../abra-experiments/task-16-general-rollout/t16-b04/checks/readback.json)核齐 721 条、11,243,458 个整轨 tokens、5,105,428 个监督 tokens 和 43 个图像输入。09:19 核实 554 个自有 Run 全终态，活动沙盒为零，模板未变，创建 254 个长期标签，复用 10 个，[同期外部新增 8 个](../../abra-experiments/task-16-general-rollout/t16-b04/checks/external-tags.json)，零删除。
+
+**[产量偏差](../../abra-experiments/task-16-general-rollout/t16-b04/checks/metrics.json)。** 超出预测 177,162 个监督 tokens（+3.59%），数量和构成贡献 +31,250，均长 +145,912。Science Open 多 227,881，最长 10 条占该项 58.25%。Science Python 少 103,495。累计 6,431 条、47,342,692 个监督 tokens，SWE、Terminal、科学两项合计占 26.05%、21.66%、17.56%。采集 3.25 小时，按历史每千题估算 413.75 美元，每百万监督 tokens 81.04 美元，实付缺测。
+
+### 第 5 批
+
+**[配比校准](../../abra-experiments/task-16-general-rollout/t16-b05/checks/forecast.json)。** 排除 9,000 题，按首批表顺序取 34、37、116、112、160、154、123、50、4、78、69、13、17、15、5、13 题。Science Open、DeepMath 实得超预测，减 11、4 题。Science Python 增 7 题。预计入选约 716 条，交付 4,994,661 个监督 tokens，无余量封顶。试去单项最长一条后 ChartQA 从 5 升至 15，IFEvalG 从 69 升至 77，正式配比不删长轨。两遍重建累计 10,000 个身份、1,143 个数学题干、584 个不同原图，无原图复用。改名和调额验收通过。

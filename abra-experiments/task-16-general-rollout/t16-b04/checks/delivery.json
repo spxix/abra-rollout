@@ -1,0 +1,44 @@
+{
+  "batches": [
+    {
+      "campaign": "t16-b04",
+      "projection": "pi-k3-xtml-1",
+      "tokenizer": "8fcbd2d2a5ddd3e91f7798325f0ef99dd73f96ee79fe00c4dc05302a93e3b09b",
+      "reader": "97cb04533d44bef30af090cce8b87f75968d0161b2e905e97f35ac83ea0b0de1",
+      "run_source": "77dc88be2410d364893eac727bbaae51b92e5ae5",
+      "harness": "257a67623ee1cbf0bb98f15806075146bbacda28",
+      "index_sha256": "c022c843bb98df182df5a94870ef7680f2a3938da8dcc0eb204b04e34464a554",
+      "planned": 1000,
+      "order": "ed6340875fe124d8f279f63fa526cffac397c316cd0f571e1c4a6262d70847ba",
+      "rows": 721,
+      "sha256": "5177015d4d447e36449160d694dc017fe56700f42a867411f90f4ecdab29722f",
+      "full_tokens": 11243458,
+      "supervision_tokens": 5105428,
+      "images": 43,
+      "path": ".data/processed/general-rollout/experiments/t16-b04/exports/training-5177015d4d447e36449160d694dc017fe56700f42a867411f90f4ecdab29722f.jsonl",
+      "selected_order": "a7583b193b6db18287955476f36c13c0e89ece826151cfc51e2751f5e33cde5a",
+      "readback_sha256": "797eabaaabb080a66d8aadff0da54b3b6879b5616ec2c3670edcecf43a21ac9d"
+    }
+  ],
+  "totals": {
+    "rows": 721,
+    "full_tokens": 11243458,
+    "supervision_tokens": 5105428,
+    "images": 43
+  },
+  "screen": {
+    "version": "whole-v1.1",
+    "protocol_sha256": "05ed605ebb37feb821829275508a77ba2ae0e17650c41fd7496361d3f17a00ec",
+    "compared": 803,
+    "decisions_sha256": "569b25616d7947d204884ee0cd94be4df5c30e9b3f42c51d3b04d7d0d720d89e",
+    "trial_sha256": "569b25616d7947d204884ee0cd94be4df5c30e9b3f42c51d3b04d7d0d720d89e",
+    "action_changes": 0,
+    "removed": {
+      "GAME": 78,
+      "CREDENTIAL": 2,
+      "BLIND": 2
+    },
+    "reused": 279,
+    "new_judge_requests": 0
+  }
+}
