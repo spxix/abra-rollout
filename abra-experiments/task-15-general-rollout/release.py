@@ -444,6 +444,20 @@ def filtered_delivery(b, sample, row):
             observed = mod.grade(read(ref_path), raw, files, src=None, lock=None)
         except InconclusiveVerifier as e:
             observed = dict(score=None, issue=e.tag)
+        except ValueError as exc:
+            # A filtered turn has no submitted answer. Record an inconclusive
+            # auxiliary test separately, without attributing its failure to the model.
+            if (
+                mod is not tmax
+                or str(exc) != "verify TMax environment"
+                or files["reward.txt"].strip() != b"0"
+            ):
+                raise
+            observed = dict(
+                score=None,
+                issue="tmax_environment_signal",
+                log_sha256=sha(files["test.log"]),
+            )
         if mod == swe_rebench:
             need(observed["score"] == proof["observation"]["inplace_verifier"]["score"])
         record.update(test=observed)

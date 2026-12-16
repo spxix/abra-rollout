@@ -220,7 +220,7 @@ DeepMath、DR Web、DocVQA 定标 Run 依次为 `36b3236a-ebbe-4e3f-ba2d-8837b7e
 
 **[核销](../../abra-experiments/task-16-general-rollout/t16-b03/resources.json)与[封存](../../abra-experiments/task-16-general-rollout/t16-b03/checks/accepted.json)。** 05:23:49 核对 488 个自有 Run 均终态，外部在途 21。活动沙盒为零，模板未变。新增长期标签 260 个、复用 6 个。[外部新增](../../abra-experiments/task-16-general-rollout/t16-b03/checks/external-tags.json)共 27 个，逐项核实均晚于本批最后绑定。全部保留，零删除。
 
-**[产量偏差](../../abra-experiments/task-16-general-rollout/t16-b03/checks/metrics.json)。** 比预计多 769,621 个监督 tokens（+15.99%）。数量及构成贡献约 +310,699，均长约 +458,923。Terminal、Science Open 分别多 282,969、262,737，其中 Science Open 最长 10 条占该项 56.32%。[累计](../../abra-experiments/task-16-general-rollout/t16-b03/checks/cumulative.json)8,000 题，5,710 条、42,237,264 个监督 tokens，SWE、Terminal、科学两项合计分别占 26.57%、21.77%、17.26%。采集窗口 3.53 小时，按历史每千题估算 413.75 美元，每百万监督 tokens 74.12 美元，实付缺测。
+**[产量偏差](../../abra-experiments/task-16-general-rollout/t16-b03/checks/metrics.json)。** 比预计多 769,621 个监督 tokens（+15.99%）。数量及构成贡献约 +310,699，均长约 +458,923。Terminal、Science Open 分别多 282,969、262,737，其中 Science Open 监督最长的 10% 轨迹占该项 56.32%。[累计](../../abra-experiments/task-16-general-rollout/t16-b03/checks/cumulative.json)8,000 题，5,710 条、42,237,264 个监督 tokens，SWE、Terminal、科学两项合计分别占 26.57%、21.77%、17.26%。采集窗口 3.53 小时，按历史每千题估算 413.75 美元，每百万监督 tokens 74.12 美元，实付缺测。
 
 ### 第 4 批
 
@@ -242,8 +242,34 @@ DeepMath、DR Web、DocVQA 定标 Run 依次为 `36b3236a-ebbe-4e3f-ba2d-8837b7e
 
 **[交付](../../abra-experiments/task-16-general-rollout/t16-b04/checks/delivery.json)与[核销](../../abra-experiments/task-16-general-rollout/t16-b04/resources.json)。** 803 条决定一致，命中 279 份缓存，零新增请求。[独立回读](../../abra-experiments/task-16-general-rollout/t16-b04/checks/readback.json)核齐 721 条、11,243,458 个整轨 tokens、5,105,428 个监督 tokens 和 43 个图像输入。09:19 核实 554 个自有 Run 全终态，活动沙盒为零，模板未变，创建 254 个长期标签，复用 10 个，[同期外部新增 8 个](../../abra-experiments/task-16-general-rollout/t16-b04/checks/external-tags.json)，零删除。
 
-**[产量偏差](../../abra-experiments/task-16-general-rollout/t16-b04/checks/metrics.json)。** 超出预测 177,162 个监督 tokens（+3.59%），数量和构成贡献 +31,250，均长 +145,912。Science Open 多 227,881，最长 10 条占该项 58.25%。Science Python 少 103,495。累计 6,431 条、47,342,692 个监督 tokens，SWE、Terminal、科学两项合计占 26.05%、21.66%、17.56%。采集 3.25 小时，按历史每千题估算 413.75 美元，每百万监督 tokens 81.04 美元，实付缺测。
+**[产量偏差](../../abra-experiments/task-16-general-rollout/t16-b04/checks/metrics.json)。** 超出预测 177,162 个监督 tokens（+3.59%），数量和构成贡献 +31,250，均长 +145,912。Science Open 多 227,881，监督最长的 10% 轨迹占该项 58.25%。Science Python 少 103,495。累计 6,431 条、47,342,692 个监督 tokens，SWE、Terminal、科学两项合计占 26.05%、21.66%、17.56%。采集 3.25 小时，按历史每千题估算 413.75 美元，每百万监督 tokens 81.04 美元，实付缺测。
 
 ### 第 5 批
 
 **[配比校准](../../abra-experiments/task-16-general-rollout/t16-b05/checks/forecast.json)。** 排除 9,000 题，按首批表顺序取 34、37、116、112、160、154、123、50、4、78、69、13、17、15、5、13 题。Science Open、DeepMath 实得超预测，减 11、4 题。Science Python 增 7 题。预计入选约 716 条，交付 4,994,661 个监督 tokens，无余量封顶。试去单项最长一条后 ChartQA 从 5 升至 15，IFEvalG 从 69 升至 77，正式配比不删长轨。两遍重建累计 10,000 个身份、1,143 个数学题干、584 个不同原图，无原图复用。改名和调额验收通过。
+
+**[运行身份](../../abra-experiments/task-16-general-rollout/t16-b05/checks/source-commit.json)与[定标](../../abra-experiments/task-16-general-rollout/t16-b05/checks/pilots.json)。** 冻结提交 `8ac641e92d9d94dbc227a659f260cd082d11092a` 已推送并回读。09:24 以共享模式核实本批零占用、账号挂载、路由和模板，未扫描其他 Run。构建 Run `dfaf12be-ce9f-4d1f-8550-b4734ec84119` 验证镜像摘要与首批一致。三类首题 Run 依次为 `9a4aa73b-a3d8-4bcc-9986-99e2d9643bfa`、`96a4579b-85e1-4912-affb-4ff22b08af49`、`55a06598-d3c2-4ed3-a340-25de944b5927`。首判与重放分别为 0、1、1，非空思考回传 1、20、1 次。数学正常失分，检索 74 次调用均配对，原图计 7,544 tokens。09:41 单并发定标完毕，09:45:52 [升至 128 槽](../../abra-experiments/task-16-general-rollout/t16-b05/scale.json)。09:46:01 作答保留 128、验证 12、裁判 5，平台合计排队 108、未观测 32。
+
+**首个隔离项。** DeepCoder 的 Run `69fdd9e3-1a61-4059-ab6e-99fbd0ca9982` 在首个请求返回 HTTP 502，无结束原因、答案、工具调用或交付事件。独立重放为 `no_delivery`。已有归档和失败答卷回执，不满足[基础设施释放边界](../../general-rollout/core/reconcile.py)，保留未决。
+
+**[派发核对](../../abra-experiments/task-16-general-rollout/t16-b05/checks/dispatch.json)。** 10:00:16 实测作答保留 128、验证 1、裁判 13，平台排队 126、未观测 3，活动观测可见 103、缺测 25。SWE 的 4 次 TLS 故障按原账本恢复，10:10:30 就绪。Terminal 首轮完成 92/116，15 次标签分页快照变化、9 次 TLS 故障。仅补缺失的 24 项，并发降至 2 后余 2 项串行补齐。10:57:55 核齐两组共 153 个绑定，10:58:12 全部派发。502 个作答 Run 覆盖 1,000 题，28 个独立验证 Run 覆盖 33 题，均无重复。419 次判分 HTTP 均返回 200。12:02 核齐 14 片报告，六维容量均为零。
+
+**判分与未决。** 独立重建后完整 989、满分 800、零分 196、未决 4。未决另含 DR Finance `cfbb828b41da`（Run `3aaa1a73-f512-4a10-bfbe-822e2f1e4d06`）首请求 HTTP 502 未交付，以及两题 SWE 在断网环境中无法下载 Cargo 依赖、官方测试执行数为零。Terminal 6 题、Science Python 1 题确认过滤无交付，计零。SWE `f6f7e5379214`（Run `34ffa748-2410-4ae8-8f5c-e04aa0035edd`）和 Workplace `75e55a0d4bcc`（Run `64ee6322-7ca5-4639-b838-e573daebb398`）分别在 61、7 次调用后末请求 HTTP 200，缺交付文本与结束原因。前者官方测试通过 381、失败 2，后者业务状态未通过，均据产物计零。[78 题 Nemotron IF](../../abra-experiments/task-16-general-rollout/t16-b05/checks/paragraph-replay.json)中 1 题含随机段号，5 种取值中 4 种复现首次零分，保留原判。DR Web `f1b94a3b88b8` 满分但整轨 484,670 tokens，超过 400,000 上限。基础候选 799 条、监督量 6,392,012。
+
+**源端复核。** 4 条告警中 1 条只有测试标记，结构复核无凭据，另 3 条为不透明赋值、完整私钥结构和签名令牌，各自仅源端处理。28 条 SWE 全查，21 条与历史差异有重合。第 32、42、58 条有 3、1、1 行在后续写入中重合，均有修改前无差异前缀的读取记录，无目标提交标识及完整差异块匹配。工作区另有独立模型注册变动，质检启动时用冻结提交的只读副本校验框架版本及清单，并核对所有执行模块与冻结版一致。
+
+**[质检与中断恢复](../../abra-experiments/task-16-general-rollout/t16-b05/checks/review-performance.json)。** 279 份试算和 796 份首审均一次有效。试算用时 72.14 秒，16 并发首窗每秒成功 3.081 次，32 并发完整窗口 4.658 次。首审用时 180.72 秒，从 3.869 升至 6.116 次，后窗为 3.837 次，自动降回 16。两阶段延迟 P95 为 11.79、12.34 秒，未见限流。
+
+**开发机关机前已落盘 92 份反证。** 14:56 从原账本恢复，逐条验证 279 份试算与 888 份有效盲审及反证。17 条仅有开始回执，距尝试时间已超过 960 秒且无缓存。各按原请求摘要补一次，全部成功。对照原日志前 1,793 行的摘要，确认仅追加这 17 组起止回执，905 份有效判断无重复，核验凭证在本批 `checks/diagnostics/host-interruption.json`。反证共 109 份，P95 为 12.71 秒。关机前最后一次完成到补审启动间隔 9,736.71 秒，计入全程，17 次原请求的服务端用量缺测。
+
+**[双向复核](../../abra-experiments/task-16-general-rollout/t16-b05/checks/quality.json)与[独立回读](../../abra-experiments/task-16-general-rollout/t16-b05/checks/readback.json)。** 维持 whole-v1.1。84 条淘汰与 109 条分歧已复核。两次均倾向保留的 6 条淘汰仍有跨段双重证据。两次提示投机的 37 条保留中 31 条低于召回线，6 条未达段数。37 条对照覆盖 15 项，28 条 SWE 另行全查。未确证需改变去留的漏筛、误筛或受保护材料泄漏。淘汰持续投机 78 条、凭据 3 条、无来源盲试 3 条。[正式筛选](../../abra-experiments/task-16-general-rollout/t16-b05/checks/delivery.json)复用 279 份判断，零新增请求，799 条决定和试算一致。15:03 回源独立读回 715 条、10,542,518 个整轨 tokens、4,871,105 个监督 tokens 和 35 个图像输入。
+
+**[核销](../../abra-experiments/task-16-general-rollout/t16-b05/resources.json)与附带测试。** 北京时间 15:08:23 核实 531 个自有 Run 全终态。15:08:27 回读活动沙盒为零、模板未变，新增 253 个长期标签、复用 16 个，零删除。Terminal `aa39fef759d7`（Run `21b69d23-c911-46b5-978a-50d0a6e5608d`）末次请求确认过滤且无交付，保持首次零分。其附带测试返回奖励 0 且含模块缺失信号，无法独立解释该奖励。汇总入口原先会因此中断，现仅对上述组合单列附带测试未决并记录日志摘要。奖励冲突、损坏或存在交付时仍阻断。未修改评分器、轨迹或去留。修订 `fdc3361b77583b18385a17bfc03eab76edd3cdf1` 已推送回读，[回归](../../abra-experiments/task-16-general-rollout/checks/regression-964bb92a2c6d.json)通过 166 项及 26 个反例。
+
+**[产量偏差](../../abra-experiments/task-16-general-rollout/t16-b05/checks/metrics.json)。** 比预测少 123,556 个监督 tokens（−2.47%），数量和构成影响 −62,997，均长影响 −60,559。DR Web 少 181,555，其中 178,648 来自均长下降。Science Python 多 105,117，其中均长贡献 64,478。累计 SWE、Terminal 和科学两项合计占 25.70%、21.90%、17.88%。本批采集 2.60 小时，每百万交付监督 tokens 估算 84.94 美元，实付缺测。
+
+### 五批交付
+
+**北京时间 2026 年 12 月 16 日 15:11 第五批[验收通过](../../abra-experiments/task-16-general-rollout/t16-b05/checks/accepted.json)。** 5,000 题中 3,588 条入选、994 题零分、22 题已审未决、5 条基础排除、391 条整轨淘汰。交付 25,448,228 个 K3 监督 tokens。无待重跑或待核销资源，未创建第六批。重新校验 70 个分片、1,787 项验收凭证、[十批索引](../../abra-experiments/task-16-general-rollout/t16-b05/checks/cumulative.json)与两份清单，累计 10,000 个题目指纹无重合，7,146 条训练行及顺序、120,564,672 个整轨 tokens、52,213,797 个监督 tokens、448 个图像输入一致。新增清单与原 5,000 题清单顺序拼接后逐字节匹配累计清单。
+
+第五批实验记录与[分阶段统计表](../../abra-experiments/task-16-general-rollout/checks/retention.csv)已推送至 `main` 并回读提交 `2381b9a1b62c728fb6c3c99d166f0c5ce5946f0e`。见[汇总报告](report.md)和[交接入口](../../abra-ops/active.md)。
