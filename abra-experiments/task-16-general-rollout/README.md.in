@@ -8,7 +8,7 @@
 
 所有助手回复均由 Gemini 4 Carbon（`google/gemini-4-carbon`）以 `high` 思考档和服务默认采样生成。各来源提供任务输入、工具或验证材料，未沿用来源自带的模型回答。单轮任务的上下文与单次输出上限分别为 400,000 和 131,072 tokens，工具任务分别为 320,000 和 65,536 tokens。生成时允许动态缩减输出预算和压缩上下文，交付的对话保留压缩前历史。采集预算采用生成模型的分词口径。
 
-- **抽样与去重**　对训练来源做题型清洗、重复检查和评测集文本重合检查。按数据集分层无放回抽样，跨批排除已抽取的题目身份，数学另核对题干摘要，视觉问答按原图字节去重。每题保留首次有效作答，交付时复核全部轨迹内容摘要唯一。
+- **抽样与去重**　对训练来源做题型清洗、重复检查和评测集文本重合检查。按数据集分层无放回抽样，跨批排除已抽取的题目身份，数学另核对题干摘要，视觉问答按原图字节去重。每题保留首次有效作答，交付时核对所有轨迹均无重复。
 - **作答验证**　只纳入完成作答、原件可复验且达到各自验证标准满分的轨迹。编程和终端任务依据测试，数学依据末答等价性，科学和检索由独立 DeepSeek 裁判核对末答。办公任务比对执行后的业务状态，约束指令和视觉问答分别采用来源检查器和标注指标。Arena 仅检查首问作答完成情况，未验证事实正确性或人类偏好。
 - **整轨质检**　K3 整轨上限为 400,000 tokens，每条至少一轮有可见思考，工具调用与返回必须配对。逐批复核保留和排除决定，对凭据暴露、持续猜测隐藏评分、反复盲试无来源地址及确证的泄漏或篡改等问题整条剔除。保留轨迹中的中间错误、工具报错和后续纠正均按原序保留，不做局部屏蔽。
 
@@ -44,7 +44,7 @@
 
 | 列 | 类型 | 含义 |
 | --- | --- | --- |
-| `id` | String | `[messages, tools]` 按原顺序紧凑 JSON 序列化后取 UTF-8 字节的 SHA-256，小写十六进制 64 位。与分片位置无关。 |
+| `id` | String | 稳定且全局唯一的轨迹标识，可用于跨版本去重。 |
 | `dataset` | String | 与分类表完全一致的数据集名称。 |
 | `messages` | JSON | 有序消息数组。每条消息含 `role` 和 `content`，按角色保留附加字段。 |
 | `tools` | JSON | 可用函数定义数组，元素含 `type="function"` 和 `function` 对象，内含 `name`、`description`、`parameters` 等原始字段。无工具为 `[]`。 |
@@ -56,105 +56,24 @@
 
 ## Python 读取
 
-在数据集目录运行。第一段只需 Python 3.12 和 `pyarrow==24.0.0`。它逐批解析全部轨迹，检查内容标识并打印条数。训练时直接迭代 `trajectories()`，将同一行的 `messages` 和 `tools` 一起传给模板。
+在数据集目录运行以下示例，使用 Python 3.12 和 PyArrow 24。每次读取 16 条轨迹，将同一行的 `messages` 和 `tools` 解析为列表。
 
 ```python
-import hashlib
 import json
 from pathlib import Path
 
 import pyarrow.parquet as pq
 
+
 def trajectories(root=Path(".")):
     for path in sorted(root.glob("part-*.parquet")):
-        with pq.ParquetFile(path, page_checksum_verification=True) as file:
+        with pq.ParquetFile(path) as file:
             for batch in file.iter_batches(batch_size=16):
                 for row in batch.to_pylist():
-                    messages = json.loads(row["messages"])
-                    tools = json.loads(row["tools"])
-                    payload = json.dumps([messages, tools], ensure_ascii=False,
-                                         separators=(",", ":"), allow_nan=False)
-                    assert hashlib.sha256(payload.encode("utf-8")).hexdigest() == row["id"]
-                    yield row["id"], row["dataset"], messages, tools
+                    row["messages"] = json.loads(row["messages"])
+                    row["tools"] = json.loads(row["tools"])
+                    yield row
+
 
 print(sum(1 for _ in trajectories()))  # 7146
 ```
-
-## K3 训练输入与监督区间
-
-使用 Kimi-K3.1-Pro 自带的 XTML Chat Template，固定 `thinking=True`、`thinking_effort="max"`、`add_generation_prompt=False`。直接按模板分词，不截断、不填充，不额外添加起止符。`high` 是采集模型的思考档，`max` 是 K3 渲染配置。
-
-按原图宽高生成图像提示，使用原生 `navit_resize_image` 返回的视觉 token 数展开每个 `<|media_pad|>`，再计算区间。区间采用从零开始的左闭右开索引，位于标签移位之前。每轮从助手角色和思考起始标记之后开始，包含思考、回复、工具调用、闭合标记和回合结束符。系统、用户、工具定义、工具返回、图片及助手前缀均不计损失。
-
-以下示例接在读取代码后运行。环境另需 `transformers==4.51.3`、`tiktoken==0.12.0`、`regex==2026.5.9`、NumPy 和 Pillow。`K3_MODEL_DIR` 指向可信的原版模型目录，示例只加载分词器、模板和视觉配置。返回值为整轨 token ID、监督区间和按输入顺序排列的原图字节。多模态训练时同序送入 K3 视觉处理器。
-
-```python
-import base64
-import io
-import os
-import sys
-from PIL import Image
-
-model = Path(os.environ.get("K3_MODEL_DIR", "/SPXvePFS/model/Kimi-K3.1-Pro"))
-sys.path.insert(0, str(model))
-from media_utils import navit_resize_image
-from tokenization_kimi import TikTokenTokenizer
-
-tok = TikTokenTokenizer.from_pretrained(str(model), local_files_only=True)
-cfg = json.loads((model / "preprocessor_config.json").read_text())["media_proc_cfg"]
-resize = {k: cfg[k] for k in ("patch_size", "merge_kernel_size", "in_patch_limit",
-                              "patch_limit_on_one_side", "fixed_output_tokens")}
-pad = tok.special_tokens["<|media_pad|>"]
-eot = tok.special_tokens["<|end_of_msg|>"]
-# 仅生成定位助手开头的前缀，去掉整轨才有的思考档系统声明。
-prefix = tok.apply_chat_template([], tokenize=True, thinking=True,
-                                 thinking_effort=None, add_generation_prompt=True)
-
-def k3_example(messages, tools):
-    images, prompts, sizes = [], [], []
-    for msg in messages:
-        if isinstance(msg["content"], str):
-            continue
-        for part in msg["content"]:
-            if part["type"] == "image_url":
-                data = part["image_url"]["url"].split(",", 1)[1]
-                images.append(base64.b64decode(data, validate=True))
-                with Image.open(io.BytesIO(images[-1])) as im:
-                    w, h = im.size
-                prompts.append(f"<|media_begin|>image {w}x{h}"
-                               "<|media_content|><|media_pad|><|media_end|>")
-                sizes.append(navit_resize_image(w, h, **resize)["num_tokens"])
-
-    raw = tok.apply_chat_template(
-        messages, tools=tools, image_prompts=prompts, tokenize=True,
-        thinking=True, thinking_effort="max", add_generation_prompt=False,
-        padding=False, truncation=False,
-    )
-    assert raw.count(pad) == len(sizes)
-    widths = iter(sizes)
-    ids = []
-    for token in raw:
-        if token == pad:
-            ids.extend([pad] * next(widths))
-        else:
-            ids.append(token)
-
-    spans, start = [], 0
-    while start < len(ids):
-        end = ids.index(eot, start) + 1
-        if ids[start:start + len(prefix)] == prefix:
-            spans.append([start + len(prefix), end])
-        start = end
-    assert len(spans) == sum(m["role"] == "assistant" for m in messages)
-    return ids, spans, images
-
-_, dataset, messages, tools = next(trajectories())
-ids, spans, images = k3_example(messages, tools)
-print(dataset, len(ids), sum(b - a for a, b in spans), len(images))
-```
-
-首条输出为 `DeepCoder 21863 21245 0`。全量复现应得到 38,120 个监督区间和 1,099,521 个图像 tokens。核对模板版本可使用以下文件的 SHA-256。
-
-| 文件 | SHA-256 |
-| --- | --- |
-@ASSETS@

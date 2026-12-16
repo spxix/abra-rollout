@@ -40,15 +40,10 @@ def readme(result):
             )
         return "\n".join(lines)
 
-    assets = "\n".join(
-        f"| `{name}` | `{digest}` |"
-        for name, digest in ex.training.LOCK["assets"].items()
-        if not name.endswith(".whl")
-    )
     return (
-        doc.replace("@DOMAINS@", table("分类", domains))
-        .replace("@DATASETS@", table("数据集名称", items))
-        .replace("@ASSETS@", assets)
+        doc.replace("@DOMAINS@", table("分类", domains)).replace(
+            "@DATASETS@", table("数据集名称", items)
+        )
     ).encode()
 
 
@@ -71,7 +66,6 @@ def main():
         ex.STAGE.rename(ex.FINAL)
     check(ex.FINAL, expected)
     print(ex.FINAL, len(expected), sum(p.stat().st_size for p in ex.FINAL.iterdir()))
-    print("README.md SHA-256", expected["README.md"])
 
 
 def check(folder, expected):
