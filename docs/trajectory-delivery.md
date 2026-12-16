@@ -12,7 +12,7 @@
 
 版本用 `YYYY-MM-DD-vN`。首次交付用 `v1`，追加批次或变更训练内容时发布新快照，保留历史版本。修订说明、纠正名称或补充原件索引沿用原版本。共享时保留 `general-rollout-traj/<版本>/` 两层目录。
 
-正式目录和共享目录只放 `part-*.parquet`、`agenticfs-index.jsonl` 和 `README.md`。脚本、模板和脱敏验收结果留在对应的 `abra-experiments/<任务目录名>/`，交付范围和结论写入对应的任务文档。
+正式目录和共享目录只放 `part-*.parquet`、`agenticfs-index.jsonl` 和 `README.md`。脚本、模板和脱敏验收结果留在对应的 `abra-experiments/<任务目录名>/`，交付范围和结论写入对应的任务文档。面向训练人员的 [收集报告](trajectory-report.md) 单独存放。
 
 ## 2. 锁定生效索引
 
