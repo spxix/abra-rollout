@@ -6,7 +6,7 @@
 
 **未决 22 题均已审计，计入 5,000 题分母。** 五批均已核实训练索引、实际内容、去重、运行终态和资源。采集窗口合计 14.15 小时，从首次预检到末批封存历时 22.03 小时，含第五批开发机中断。按上次每千题实付估算本次约 2,068.75 美元，实付缺测。
 
-[训练索引及摘要](../../abra-experiments/task-16-general-rollout/t16-b05/checks/cumulative.json) · [分阶段统计表](../../abra-experiments/task-16-general-rollout/checks/retention.csv) · [逐批执行与审计记录](plan.md#执行记录) · [需求](brief.md)
+[十批数据总览（HTML）](weekly-summary.html) · [训练索引及摘要](../../abra-experiments/task-16-general-rollout/t16-b05/checks/cumulative.json) · [分阶段统计表](../../abra-experiments/task-16-general-rollout/checks/retention.csv) · [逐批执行与审计记录](plan.md#执行记录) · [需求](brief.md)
 
 ## 从采集到入选
 
