@@ -1,0 +1,57 @@
+{
+  "at": "2026-12-16T01:24:33.426173+00:00",
+  "environment": "eval-pre",
+  "owner": "bcc019e4-1701-49ef-a291-87a51b5ea189",
+  "tenant": "0a4caf7c-87e8-4e3c-9846-20f6be66c2c8",
+  "mount": true,
+  "revision": "8566430955a7def9",
+  "clear": {
+    "env": 29,
+    "secretEnv": 24
+  },
+  "scope": "campaign",
+  "active": null,
+  "active_sha256": null,
+  "fc_at": "2026-12-16T01:24:33.719645+00:00",
+  "templates": 2,
+  "sandboxes": 0,
+  "routes": [
+    {
+      "service": "gemini-4-carbon-infron",
+      "model": "google/gemini-4-carbon",
+      "origin": "7d02301063ca3dd0b26068b1c3967ff67bba91006120358e849eb40cc4acad52",
+      "paused": false,
+      "http": 200,
+      "matched": 1,
+      "limits": {
+        "X-RateLimit-Limit": "2000",
+        "X-RateLimit-Remaining": "499"
+      }
+    },
+    {
+      "service": "ds41_metagross_tmp_router",
+      "model": "deepseek-v4.1-flash-1017",
+      "origin": "7efe09839256a93cccb28e633f1d8ea68865793e258406ee3076ac663a510337",
+      "paused": false,
+      "http": 200,
+      "matched": 1,
+      "limits": {}
+    }
+  ],
+  "commit": "257a67623ee1cbf0bb98f15806075146bbacda28",
+  "config": "093cb93479129257b0288231147a890126636d010a20e2ce30117408b2720e5e",
+  "limits": {
+    "slots": 128,
+    "service_slots": 0,
+    "verification_slots": 16,
+    "judge_workers": 16,
+    "sandbox_slots": 144,
+    "tool_slots": 144
+  },
+  "cli": "0.1.14",
+  "timeout_sec": 10800,
+  "resources": {
+    "cpuMillis": 4000,
+    "memoryMiB": 12288
+  }
+}
