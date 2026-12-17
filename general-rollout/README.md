@@ -87,9 +87,11 @@ SWE-rebench 和 TMax 在 `prepare` 和 `run` 时也会加载云 SDK。使用上�
 
 ## 跨批采集入口
 
-[批次管理](core/campaign.py) 从两份输入准备实验。可参考[一份完整配置](../abra-experiments/task-13-omni/round7.json)。题目索引保存在受限目录，文件摘要写入配置的 `index_sha256`。索引 `sources` 指明有效池、黑名单和各数据集版本。每行用 `dataset`、`id`、`item` 和 `material_sha256` 标识有序材料。训练材料摘要对应池记录原字节。按身份排除历史时可直接取 [exclusion_index](core/assets.py) 的去重摘要集。题单产生后不再按成绩换题。
+[批次管理](core/campaign.py) 从两份输入准备实验。可参考[单服务评测配置](../abra-experiments/task-18-genbio/t18-genbio.json)。题目索引保存在受限目录，文件摘要写入配置的 `index_sha256`。索引 `sources` 指明有效池、黑名单和各数据集版本。每行用 `dataset`、`id`、`item` 和 `material_sha256` 标识有序材料。训练材料摘要对应池记录原字节。按身份排除历史时可直接取 [exclusion_index](core/assets.py) 的去重摘要集。题单产生后不再按成绩换题。
 
 配置用 `order` 固定分项顺序，`training` 标明训练分项。框架校验训练分项属于总清单，公开评测和训练来源的划分由配置方负责。`teachers` 分别指定模型和分片，`judge` 单独指定裁判。按批次依次取尚未分配的样本。用 `units`、`exclude` 指定分项，用 `take` 指定每项取数。先验收小批，再用 `pilot` 引用其批名。同一模型、服务的同一逻辑作答只能分到一批。配置还应固定外层提交 `commit`、构建对照使用的 `control`、整题时限、判分协议与共享上限。采样器参数只供题单生产方使用。
+
+[并发预设](core/units.py)为 128 个作答，跨批实验可在 `limits` 中显式申请最多 256 个作答、16 个独立验证、16 个裁判。沙盒总量和共享服务额度各最多 272。工具作答与普通作答共用作答额度，`tool_reserved` 只统计工具作答及验证占用。复用旧配置新建实验时删去 `tool_slots`，历史批次按冻结源码复现。
 
 以下操作均经 `general-rollout/rollout`。实验目录和每个批次目录使用唯一名称。控制器与评分用评测环境，构建、镜像和云端盘点使用装有云 SDK 的环境。逐题镜像的附加依赖见[环境和材料](#环境和材料)。批次运行时保持源码、配置、清单和私有目录位置固定。
 

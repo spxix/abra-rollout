@@ -97,12 +97,27 @@ class Units(unittest.TestCase):
         self.assertEqual(limits, (128, 16, 0))
         groups = [("tool", [1, 2], True, False, 1), ("local", [3, 4], True, False, 1)]
         self.assertEqual(
-            dispatch(groups, [5, 6], (3, 2, 4), 0, 0, tools={"tool"}, tool_free=2),
-            ([("tool", [1]), ("local", [3, 4])], [5]),
+            dispatch(groups, [5, 6], (3, 2, 4), 0, 0),
+            ([("tool", [1, 2]), ("local", [3])], [5]),
         )
         self.assertEqual(
-            dispatch(groups, [5, 6], (3, 2, 4), 1, 0, tools={"tool"}, tool_free=0),
-            ([("local", [3, 4])], []),
+            dispatch(groups, [5, 6], (3, 2, 4), 1, 0),
+            ([("tool", [1, 2])], [5]),
+        )
+
+    def test_full_tool_batch_with_verification(self):
+        limits = dict(units.CAPACITY, slots=256, service_slots=272, sandbox_slots=272)
+        with self.assertRaises(ValueError):
+            allocation.init(self.root, ["main"], dict(limits, slots=257))
+        allocation.init(self.root, ["main"], limits)
+        allocation.grant(self.root, {"main": limits})
+        grant = allocation.acquire(self.root / "main")
+        groups = [("deepswe", list(range(300)), True, False, 1)]
+        pending = list(range(20))
+        waves, checks = dispatch(groups, pending, capacities(grant), 0, 0)
+        self.assertEqual((len(waves[0][1]), len(checks)), (256, 16))
+        self.assertEqual(
+            dispatch(groups, pending, capacities(grant), 256, 1), ([], pending[:15])
         )
 
     def test_hot_resize_and_recovery(self):

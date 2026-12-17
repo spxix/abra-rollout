@@ -9,6 +9,8 @@ from .files import encoded, read, write, freeze
 from .units import CAPACITY, resize
 
 ZERO = dict.fromkeys(CAPACITY, 0)
+# Larger campaigns opt in through their own limits. Keep the standard preset intact.
+MAX_CAPACITY = dict(CAPACITY, slots=256, service_slots=272, sandbox_slots=272)
 
 
 def usage(snapshot):
@@ -21,7 +23,6 @@ def usage(snapshot):
         # Use the controller's admission decision. Older snapshots charged both.
         service_slots=a + j if snapshot.get("shared_service", True) else 0,
         judge_workers=j,
-        tool_slots=snapshot["tool_reserved"],
     )
 
 
@@ -39,7 +40,7 @@ def totals(state):
 def init(root, batches, limits):
     require(
         limits.keys() == CAPACITY.keys()
-        and all(v <= CAPACITY[k] for k, v in resize({}, limits).items())
+        and all(v <= MAX_CAPACITY[k] for k, v in resize({}, limits).items())
     )
     freeze(root / "limits.json", dict(batches=list(batches), limits=limits))
     if not (root / "allocation.json").exists():

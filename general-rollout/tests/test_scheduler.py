@@ -90,7 +90,6 @@ class Scheduler(unittest.TestCase):
                 verification_slots=7,
                 judge_workers=2,
                 service_slots=0,
-                tool_slots=71,
                 sandbox_slots=71,
             ),
         )

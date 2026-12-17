@@ -41,10 +41,7 @@ def validate(cfg, shards):
             min(grants[n][k] for n in group) for group in groups.values()
         )
         require(peak <= limits[k])
-    require(
-        min(limits[k] for k in ("sandbox_slots", "tool_slots"))
-        >= steps[-1] + limits["verification_slots"]
-    )
+    require(limits["sandbox_slots"] >= steps[-1] + limits["verification_slots"])
     for model in cfg["teachers"].values():
         p, judge = model["provider"], cfg["judge"]
         if any(p[k] == judge[k] for k in ("service", "quota")):
@@ -116,7 +113,6 @@ def capacity(protocol, name, slots):
         judge_workers=j,
         service_slots=slots + j if shared else 0,
         sandbox_slots=slots + v,
-        tool_slots=slots + v,
     )
 
 

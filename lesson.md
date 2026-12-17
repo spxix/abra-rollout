@@ -38,7 +38,7 @@
 
 **多项共享并发时，首题慢尾会让后续已就绪项目闲置。** Task-7 曾在 AA 已通过验收时等待 HLE 首题，近 30 分钟累计空闲 34.47 槽时。调度时跳过暂不可派发项，按原顺序补位。验收应检查时间线中可派发题数、保留额度和平台排队。单次满槽快照无法衡量全程利用率。[实测与口径](abra-tasks/task-7-kimi-k31-pro/plan.md)
 
-**独立验证有积压却长期只有一个在途时，先核对工具槽。** DIND 作答和验证共用工具槽及沙盒。两者紧张时，[调度器](general-rollout/core/dispatch.py)先保留一个验证的余量，再优先补作答。调额后分别查控制器保留数和验证回执的实际起止区间。[Task-17 的 KD 验证](abra-tasks/task-17-deepseek-1214/report.md#并发与调度)从 1 个在途增到 8 个，实际同时运行的峰值为 7 个。
+**独立验证有积压却长期只有一个在途时，先核对沙盒余量。** [调度器](general-rollout/core/dispatch.py)在总量紧张时先为验证留一个位置，再优先补作答。要让两侧同时满载，沙盒总量须容纳作答与独立验证之和。若裁判与作答共享服务，还要为两者之和预留服务额度。当前工具作答只占作答和沙盒额度，`tool_reserved` 用于观测。复现旧批次时另查共用的工具槽。[Task-17 的 KD 验证](abra-tasks/task-17-deepseek-1214/report.md#并发与调度)在工具槽从 48 提至 144 后由 1 个在途增到 8 个，按回执起止时间统计的实际运行峰值为 7 个。
 
 **单题终止异常先核对产物和服务状态。** Task-7 的三题 `content_filter` 无最终答案，按确认口径计零。共用服务鉴权失败也可能显示 `harness_error`，最小请求确认 HTTP 401 后暂停相关新增提交并继续收集。保留原 UUID，按实际证据判分或挂起审计。[过滤判定](abra-experiments/task-7-kimi-k31-pro/operations/decisions/content-filter.json) · [服务核查](abra-experiments/task-7-kimi-k31-pro/operations/decisions/provider-401.json)
 

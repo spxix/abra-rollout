@@ -55,7 +55,7 @@ def external_runs(out, config, own, runs):
     return peers, unknown
 
 
-def allocate(groups, free, *, tools=None, tool_free=0):
+def allocate(groups, free):
     chosen = []
     for name, pending, validated, checking, attempts in groups:
         if free <= 0:
@@ -63,11 +63,7 @@ def allocate(groups, free, *, tools=None, tool_free=0):
         if not validated and (checking or attempts >= 3):
             continue
         n = free if validated else 1
-        if tools is not None and name in tools:
-            n = min(n, tool_free)
         take = pending[:n]
-        if tools is not None and name in tools:
-            tool_free -= len(take)
         if take:
             chosen.append((name, take))
             free -= len(take)
@@ -92,25 +88,14 @@ def capacities(config, ceiling=None, *, allow_zero=False):
     return min(answers, ceiling or answers), checks, budget
 
 
-def dispatch(groups, pending, limits, busy, held, *, tools=None, tool_free=0):
+def dispatch(groups, pending, limits, busy, held):
     """Count queued and uncertain receipts in their own lane and the shared total."""
     answers, checks, total = limits
     room = max(0, total - busy - held)
-    if tools is not None:
-        pending = pending[:tool_free]
     ready = pending[: min(room, max(0, checks - held))]
     # Under a tight physical budget let one waiting verifier progress, then
     # refill answers first. Unused capacity remains available to either lane.
     reserve = int(bool(ready) and not held)
-    waves = allocate(
-        groups,
-        min(room - reserve, max(0, answers - busy)),
-        tools=tools,
-        tool_free=tool_free - reserve,
-    )
+    waves = allocate(groups, min(room - reserve, max(0, answers - busy)))
     remaining = room - sum(len(ids) for _, ids in waves)
-    if tools is not None:
-        remaining = min(
-            remaining, tool_free - sum(len(ids) for b, ids in waves if b in tools)
-        )
     return waves, ready[:remaining]

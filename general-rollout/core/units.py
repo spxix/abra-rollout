@@ -12,7 +12,6 @@ CAPACITY = {
     "verification_slots": 16,
     "judge_workers": 16,
     "sandbox_slots": 144,
-    "tool_slots": 144,
 }
 
 

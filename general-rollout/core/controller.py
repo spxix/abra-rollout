@@ -722,15 +722,8 @@ def run(root, pilot=None, limit=None):
                     min(limits[0], max(0, service_cap - judge_jobs)),
                     *limits[1:],
                 )
-            tool_limit = config.get("tool_slots")
             waves, checks = dispatch(
-                groups,
-                pending,
-                effective,
-                retained["answer"],
-                retained["verify"],
-                tools=tools if tool_limit is not None else None,
-                tool_free=max(0, (tool_limit or 0) - tool_busy),
+                groups, pending, effective, retained["answer"], retained["verify"]
             )
             batches = []
             for b in order:
@@ -838,13 +831,7 @@ def run(root, pilot=None, limit=None):
             dispatchable = 0
             if not (unknown or paused or q.paused()):
                 more, _ = dispatch(
-                    groups,
-                    [],
-                    effective,
-                    retained["answer"],
-                    retained["verify"],
-                    tools=tools if tool_limit is not None else None,
-                    tool_free=max(0, (tool_limit or 0) - tool_busy),
+                    groups, [], effective, retained["answer"], retained["verify"]
                 )
                 dispatchable = sum(s in waiting[b] for b, group in more for s in group)
             idle_reason = (
@@ -860,11 +847,6 @@ def run(root, pilot=None, limit=None):
                 if any(v["paused"] and waiting[b] for b, v in isolation.items())
                 else "pilot"
                 if pilot
-                else "tool_limit"
-                if tool_limit is not None
-                and tool_busy >= tool_limit
-                and groups
-                and all(b in tools for b, *_ in groups)
                 else "readiness"
                 if any(waiting.values())
                 else "tail"
@@ -878,7 +860,6 @@ def run(root, pilot=None, limit=None):
                 reserved_runs=sorted(reserved_runs),
                 unit_status=unit_status,
                 tool_reserved=tool_busy,
-                tool_limit=tool_limit,
                 shared_service=shared,
                 service_limit=service_cap,
                 applied_capacity={k: config.get(k) for k in units.CAPACITY}
