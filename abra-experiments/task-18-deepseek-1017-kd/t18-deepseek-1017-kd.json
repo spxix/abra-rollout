@@ -1,5 +1,5 @@
 {
-  "name": "t18-genbio",
+  "name": "t18-deepseek-1017-kd",
   "commit": "257a67623ee1cbf0bb98f15806075146bbacda28",
   "index_sha256": "4a88705001c352846048a9654d4fc77e8c1c5ac4252034d8f62e162177588cde",
   "order": [
@@ -16,9 +16,9 @@
     "aa"
   ],
   "training": [],
-  "control": "genbio",
+  "control": "deepseek-1017-kd",
   "teachers": {
-    "genbio": {
+    "deepseek-1017-kd": {
       "provider": {
         "service": "ds41_genbio_kdv1_tmp_router",
         "model": "deepseek-v4.1-flash-1017",
@@ -27,7 +27,7 @@
       },
       "batches": [
         {
-          "name": "t18-genbio-pilot",
+          "name": "t18-deepseek-1017-kd-pilot",
           "units": [
             "ifbench"
           ],
@@ -35,8 +35,8 @@
           "require_thinking": true
         },
         {
-          "name": "t18-genbio-main",
-          "pilot": "t18-genbio-pilot"
+          "name": "t18-deepseek-1017-kd-main",
+          "pilot": "t18-deepseek-1017-kd-pilot"
         }
       ]
     }

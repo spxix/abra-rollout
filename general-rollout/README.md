@@ -87,7 +87,7 @@ SWE-rebench 和 TMax 在 `prepare` 和 `run` 时也会加载云 SDK。使用上�
 
 ## 跨批采集入口
 
-[批次管理](core/campaign.py) 从两份输入准备实验。可参考[单服务评测配置](../abra-experiments/task-18-genbio/t18-genbio.json)。题目索引保存在受限目录，文件摘要写入配置的 `index_sha256`。索引 `sources` 指明有效池、黑名单和各数据集版本。每行用 `dataset`、`id`、`item` 和 `material_sha256` 标识有序材料。训练材料摘要对应池记录原字节。按身份排除历史时可直接取 [exclusion_index](core/assets.py) 的去重摘要集。题单产生后不再按成绩换题。
+[批次管理](core/campaign.py) 从两份输入准备实验。可参考[单服务评测配置](../abra-experiments/task-18-deepseek-1017-kd/t18-deepseek-1017-kd.json)。题目索引保存在受限目录，文件摘要写入配置的 `index_sha256`。索引 `sources` 指明有效池、黑名单和各数据集版本。每行用 `dataset`、`id`、`item` 和 `material_sha256` 标识有序材料。训练材料摘要对应池记录原字节。按身份排除历史时可直接取 [exclusion_index](core/assets.py) 的去重摘要集。题单产生后不再按成绩换题。
 
 配置用 `order` 固定分项顺序，`training` 标明训练分项。框架校验训练分项属于总清单，公开评测和训练来源的划分由配置方负责。`teachers` 分别指定模型和分片，`judge` 单独指定裁判。按批次依次取尚未分配的样本。用 `units`、`exclude` 指定分项，用 `take` 指定每项取数。先验收小批，再用 `pilot` 引用其批名。同一模型、服务的同一逻辑作答只能分到一批。配置还应固定外层提交 `commit`、构建对照使用的 `control`、整题时限、判分协议与共享上限。采样器参数只供题单生产方使用。
 
