@@ -82,6 +82,33 @@ def apply_repair(root, rows, path):
     rows[s] = dict(rows[s], files=files)
 
 
+def validate_cancellation(e, receipt, status, proof):
+    cid = e["id"]
+    require(
+        receipt["kind"] == "answer"
+        and receipt["run_id"] == status["runId"] == e["run"]
+        and proof["receipt"] == sha(encoded(receipt))
+        and status["status"] in ("CANCELED", "CANCELLED")
+        and status["cleanup"]["state"] == "completed"
+        and proof["run"] == e["run"]
+        and proof["id"] == cid
+        and proof["intent"]
+        and proof["stalled"] is True
+        and proof["all_unfinished_stalled"] is True
+    )
+    cases = status.get("result") or status["progress"]["cases"]
+    (item,) = (x for x in cases if x["id"] == cid)
+    require(
+        item["state"] in ("canceled", "cancelled", "failed")
+        and all(
+            item[k] and proof["before"][k] == proof["after"][k] == item[k]
+            for k in ("sessionId", "taskId")
+        )
+        and all(proof[phase]["delivery"] is False for phase in ("before", "after"))
+        and proof["after"]["cancelled"] is True
+    )
+
+
 def release(root, evidence):
     e = read(evidence)
     repair = e["failure"] == "verifier_path"
@@ -101,6 +128,7 @@ def release(root, evidence):
         e["infra_confirmed"] is True
         and e["failure"]
         in (
+            "congestion_cancel",
             "eviction",
             "oom",
             "image_pull",
@@ -120,6 +148,8 @@ def release(root, evidence):
         abra.preflight(read(root / "config.json"))
     status = abra.cli("status", rid, "--json")
     require(status["runId"] == rid and status["status"] in TERMINAL)
+    if e["failure"] == "congestion_cancel":
+        validate_cancellation(e, r, status, read(proof))
     folder = root / "runs" / rid
     require(not (root / s.path / "score.json").exists())
     if kind == "answer":

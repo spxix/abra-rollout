@@ -255,6 +255,8 @@ def _judge(folder, b, ref, answer, model, provider, paused, stop):
             else ("stop", "max_tokens", "length")
         )
         if outcome["model"] != model or outcome["finish"] not in finishes:
+            if outcome["model"] != model and provider.get("identity_error"):
+                provider["identity_error"]()
             raise ValueError("judge route or stop")
         calls += 1
         attempts = 0

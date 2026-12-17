@@ -222,6 +222,7 @@ def run(root, pilot=None, limit=None):
     managed = "campaign" in c
     denied = set()
     validated = set(schedule.get("validated_units", {}))
+    direct = managed and c.get("direct_dispatch") is True
     if managed:
         campaign.verify_batch(root, c, schedule)
         if validated:
@@ -714,7 +715,7 @@ def run(root, pilot=None, limit=None):
             unit_status = {}
             if grouped:
                 groups, unit_status = units.candidates(
-                    root, grouped, progress, blocked, validated, denied
+                    root, grouped, progress, blocked, validated, denied, direct=direct
                 )
             effective = limits
             if shared:
@@ -743,6 +744,9 @@ def run(root, pilot=None, limit=None):
                         )
                     )
             for b, wave in waves:
+                if direct and c.get("independent_tool_runs") and b in tools:
+                    batches.extend(("answer", [s]) for s in wave)
+                    continue
                 batches.extend(
                     ("answer", g)
                     for g in merge.batches(
@@ -819,7 +823,13 @@ def run(root, pilot=None, limit=None):
                 }
             if grouped:
                 groups, unit_status = units.candidates(
-                    root, grouped, progress, blocked | held, validated, denied
+                    root,
+                    grouped,
+                    progress,
+                    blocked | held,
+                    validated,
+                    denied,
+                    direct=direct,
                 )
             free = max(
                 0,

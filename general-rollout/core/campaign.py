@@ -234,7 +234,14 @@ def control(root, worktree, upstream):
         ),
     )
     freeze(root / "default/config.json", c)
-    if not (root / "build.json").exists():
+    if cfg.get("direct_dispatch") is True:
+        require(
+            sha((root / "build.json").read_bytes()) == cfg["reuse_build_sha256"]
+            and not cfg["training"]
+            and not cfg.get("scheduler")
+            and all(not shard["pilot"] for shard in protocol["shards"].values())
+        )
+    elif not (root / "build.json").exists():
         build.default(root, c)
     base.update(
         image=build.verified(root, commit),
@@ -249,6 +256,11 @@ def control(root, worktree, upstream):
         campaign=read(root / "experiment.sha256"),
         **allocation.ZERO,
     )
+    if cfg.get("direct_dispatch") is True:
+        base.update(
+            direct_dispatch=True,
+            independent_tool_runs=cfg.get("independent_tool_runs") is True,
+        )
     base["build_sha256"] = sha((root / "build.json").read_bytes())
     freeze(root / "runtime.json", base)
     return read(root / "build.json")
@@ -300,6 +312,11 @@ def config_for(root, shard):
         runtime["monitor_inventory"] is exclusive_account(root, cfg)
         and runtime["campaign"] == read(root / "experiment.sha256")
         and runtime["commit"] == cfg["commit"]
+        and runtime.get("direct_dispatch", False) is cfg.get("direct_dispatch", False)
+        and (
+            not runtime.get("direct_dispatch")
+            or runtime["build_sha256"] == cfg["reuse_build_sha256"]
+        )
         and runtime["image"] == build.verified(root, cfg["commit"])
         and runtime["build_sha256"] == sha((root / "build.json").read_bytes())
     )

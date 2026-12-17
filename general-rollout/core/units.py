@@ -83,7 +83,9 @@ def approve(root, unit, case, evidence, *, advance=False):
     freeze(root / s.path / "pilot.json", decision(root, unit, s, evidence, advance))
 
 
-def candidates(root, units, progress, blocked, validated=(), denied=()):
+def candidates(
+    root, units, progress, blocked, validated=(), denied=(), *, direct=False
+):
     """Try every waiting pilot before filling validated units in frozen order."""
     pilots, bulk, status = [], [], {}
     for unit, samples in units.items():
@@ -91,9 +93,11 @@ def candidates(root, units, progress, blocked, validated=(), denied=()):
         waiting = [s for s in samples if s in progress.waiting[b]]
         attempts = len(samples) - len(waiting)
         state = "ready"
-        if unit in validated:
+        if direct:
+            state = "direct"
+        elif unit in validated:
             state = "approved"
-        for s in () if state == "approved" else samples:
+        for s in () if state in ("direct", "approved") else samples:
             if s in progress.waiting[b]:
                 break
             if s in progress.quarantine:
@@ -134,7 +138,7 @@ def candidates(root, units, progress, blocked, validated=(), denied=()):
         }
         if paused or not waiting:
             continue
-        if state == "approved":
+        if state in ("direct", "approved"):
             bulk.append((b, waiting, True, False, attempts))
         elif state == "ready":
             pilots.append((b, waiting[:1], False, False, attempts))

@@ -244,18 +244,42 @@ def evaluate(root, s, meta, *, verify, replay_judge=None, scoring=None):
     elif replay_judge is not None:
         result = replay_judge(root, s, ref, a["answer"])
     else:
-        from benchmarks._llm_judge import judge
-
         cfg = read(root / "schedule.json")["judge"]
-        q = quota(cfg)
-        result = judge(
+        result = routed_judge(
             material(root, s) / s.path.name / "judge",
-            s.dataset,
+            s,
             ref,
             a["answer"],
+            cfg,
+            proof,
+            root.parent / "judge-slots" if "shared_workers" in cfg else None,
+        )
+    if incomplete:
+        return dict(result, incomplete=reason, training_eligible=False)
+    if result is not None:
+        unit = ref["kind"] if s.dataset == "vqa" else s.dataset
+        return metric(result, unit, scoring.get("binary_full_credit", []))
+    return result
+
+
+def routed_judge(folder, s, ref, answer, cfg, proof, pool, *, archived=False):
+    from contextlib import nullcontext
+    from benchmarks._llm_judge import judge
+    from .judge_slots import slot
+
+    with slot(pool, cfg, archived) if pool else nullcontext(provider(cfg)) as route:
+        q = quota(cfg)
+        return judge(
+            folder,
+            s.dataset,
+            ref,
+            answer,
             cfg["model"],
             dict(
-                provider(cfg),
+                route,
+                identity_error=(lambda: freeze(pool / "identity-error", True))
+                if pool
+                else None,
                 stream_recovery=True,
                 auth_failure=q.auth_failure,
                 audit=dict(
@@ -266,12 +290,6 @@ def evaluate(root, s, meta, *, verify, replay_judge=None, scoring=None):
             q.paused,
             lambda: q.stop(proof["identity"]["run"], "judge"),
         )
-    if incomplete:
-        return dict(result, incomplete=reason, training_eligible=False)
-    if result is not None:
-        unit = ref["kind"] if s.dataset == "vqa" else s.dataset
-        return metric(result, unit, scoring.get("binary_full_credit", []))
-    return result
 
 
 def grade(root, s, meta):
