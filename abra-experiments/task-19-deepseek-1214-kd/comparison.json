@@ -1,0 +1,2122 @@
+{
+  "results": {
+    "deepswe": {
+      "genbio": {
+        "n": 113,
+        "scored": 113,
+        "score": 77,
+        "pending": 0,
+        "failures": {
+          "tests_failed": 25,
+          "length": 3,
+          "tests_timeout": 2,
+          "timeout": 5,
+          "empty_patch": 1
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 113,
+          "total": 22292990,
+          "maximum": 520390,
+          "p50": 163698,
+          "p95": 415624
+        },
+        "judge": 0
+      },
+      "kd": {
+        "n": 113,
+        "scored": 113,
+        "score": 92,
+        "pending": 0,
+        "failures": {
+          "tests_failed": 18,
+          "tests_timeout": 2,
+          "empty_patch": 1
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 113,
+          "total": 8798829,
+          "maximum": 282476,
+          "p50": 73001,
+          "p95": 125321
+        },
+        "judge": 0,
+        "paired": {
+          "n": 113,
+          "win": 11,
+          "tie": 76,
+          "loss": 26,
+          "delta": -15,
+          "loss_labels": {
+            "tests_failed": 16,
+            "length": 3,
+            "tests_timeout": 1,
+            "timeout": 5,
+            "empty_patch": 1
+          },
+          "win_labels": {
+            "tests_failed": 9,
+            "tests_timeout": 1,
+            "empty_patch": 1
+          }
+        },
+        "paired_length": {
+          "n": 113,
+          "delta": 13494161,
+          "baseline": 8798829
+        }
+      },
+      "suwen": {
+        "n": 113,
+        "scored": 113,
+        "score": 86,
+        "pending": 0,
+        "failures": {
+          "tests_failed": 26,
+          "empty_patch": 1
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 113,
+          "total": 8761631,
+          "maximum": 229529,
+          "p50": 72200,
+          "p95": 132810
+        },
+        "judge": 0,
+        "paired": {
+          "n": 113,
+          "win": 12,
+          "tie": 80,
+          "loss": 21,
+          "delta": -9,
+          "loss_labels": {
+            "tests_failed": 12,
+            "length": 2,
+            "tests_timeout": 1,
+            "timeout": 5,
+            "empty_patch": 1
+          },
+          "win_labels": {
+            "tests_failed": 11,
+            "empty_patch": 1
+          }
+        },
+        "paired_length": {
+          "n": 113,
+          "delta": 13531359,
+          "baseline": 8761631
+        }
+      }
+    },
+    "office": {
+      "genbio": {
+        "n": 133,
+        "scored": 133,
+        "score": 84,
+        "pending": 0,
+        "failures": {
+          "incorrect": 46,
+          "length": 3
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 133,
+          "total": 8736902,
+          "maximum": 380846,
+          "p50": 53232,
+          "p95": 170598
+        },
+        "judge": 0,
+        "strict": 71
+      },
+      "kd": {
+        "n": 133,
+        "scored": 133,
+        "score": 96,
+        "pending": 0,
+        "failures": {
+          "incorrect": 37
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 133,
+          "total": 3177359,
+          "maximum": 102107,
+          "p50": 16431,
+          "p95": 73207
+        },
+        "judge": 0,
+        "strict": 80,
+        "paired": {
+          "n": 133,
+          "win": 7,
+          "tie": 107,
+          "loss": 19,
+          "delta": -12,
+          "loss_labels": {
+            "incorrect": 18,
+            "length": 1
+          },
+          "win_labels": {
+            "incorrect": 7
+          }
+        },
+        "paired_length": {
+          "n": 133,
+          "delta": 5559543,
+          "baseline": 3177359
+        }
+      },
+      "suwen": {
+        "n": 133,
+        "scored": 133,
+        "score": 95,
+        "pending": 0,
+        "failures": {
+          "incorrect": 38
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 133,
+          "total": 3106642,
+          "maximum": 113348,
+          "p50": 13734,
+          "p95": 67667
+        },
+        "judge": 0,
+        "strict": 80,
+        "paired": {
+          "n": 133,
+          "win": 7,
+          "tie": 108,
+          "loss": 18,
+          "delta": -11,
+          "loss_labels": {
+            "incorrect": 17,
+            "length": 1
+          },
+          "win_labels": {
+            "incorrect": 7
+          }
+        },
+        "paired_length": {
+          "n": 133,
+          "delta": 5630260,
+          "baseline": 3106642
+        }
+      }
+    },
+    "browsecomp": {
+      "genbio": {
+        "n": 150,
+        "scored": 150,
+        "score": 90,
+        "pending": 0,
+        "failures": {
+          "incorrect": 31,
+          "timeout": 5,
+          "step_limit": 8,
+          "empty": 6,
+          "length": 10
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 150,
+          "total": 27067845,
+          "maximum": 605522,
+          "p50": 121883.5,
+          "p95": 540359
+        },
+        "judge": 121
+      },
+      "kd": {
+        "n": 150,
+        "scored": 150,
+        "score": 109,
+        "pending": 0,
+        "failures": {
+          "step_limit": 34,
+          "incorrect": 6,
+          "length": 1
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 150,
+          "total": 6154838,
+          "maximum": 305837,
+          "p50": 23338.0,
+          "p95": 145576
+        },
+        "judge": 115,
+        "paired": {
+          "n": 150,
+          "win": 7,
+          "tie": 117,
+          "loss": 26,
+          "delta": -19,
+          "loss_labels": {
+            "incorrect": 10,
+            "timeout": 4,
+            "empty": 5,
+            "step_limit": 2,
+            "length": 5
+          },
+          "win_labels": {
+            "step_limit": 5,
+            "incorrect": 2
+          }
+        },
+        "paired_length": {
+          "n": 150,
+          "delta": 20913007,
+          "baseline": 6154838
+        },
+        "change": {
+          "n": 115,
+          "win": 0,
+          "tie": 115,
+          "loss": 0,
+          "delta": 0,
+          "old": 109,
+          "new": 109,
+          "disagreements": 0,
+          "pending": 0,
+          "original_pending": 0,
+          "rule_zero": 35
+        }
+      },
+      "suwen": {
+        "n": 150,
+        "scored": 150,
+        "score": 106,
+        "pending": 0,
+        "failures": {
+          "step_limit": 30,
+          "incorrect": 11,
+          "length": 3
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 150,
+          "total": 5744587,
+          "maximum": 277473,
+          "p50": 19402.0,
+          "p95": 127449
+        },
+        "judge": 117,
+        "paired": {
+          "n": 150,
+          "win": 4,
+          "tie": 126,
+          "loss": 20,
+          "delta": -16,
+          "loss_labels": {
+            "timeout": 4,
+            "step_limit": 2,
+            "empty": 3,
+            "incorrect": 7,
+            "length": 4
+          },
+          "win_labels": {
+            "step_limit": 3,
+            "incorrect": 1
+          }
+        },
+        "paired_length": {
+          "n": 150,
+          "delta": 21323258,
+          "baseline": 5744587
+        },
+        "change": {
+          "n": 117,
+          "win": 0,
+          "tie": 117,
+          "loss": 0,
+          "delta": 0,
+          "old": 106,
+          "new": 106,
+          "disagreements": 0,
+          "pending": 0,
+          "original_pending": 0,
+          "rule_zero": 33
+        }
+      }
+    },
+    "automation": {
+      "genbio": {
+        "n": 120,
+        "scored": 120,
+        "score": 75,
+        "pending": 0,
+        "failures": {
+          "incorrect": 42,
+          "length": 3
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 120,
+          "total": 5153530,
+          "maximum": 138898,
+          "p50": 37260.5,
+          "p95": 88904
+        },
+        "judge": 0
+      },
+      "kd": {
+        "n": 120,
+        "scored": 120,
+        "score": 68,
+        "pending": 0,
+        "failures": {
+          "step_limit": 3,
+          "incorrect": 49
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 120,
+          "total": 4264736,
+          "maximum": 73253,
+          "p50": 34641.0,
+          "p95": 55799
+        },
+        "judge": 0,
+        "paired": {
+          "n": 120,
+          "win": 16,
+          "tie": 95,
+          "loss": 9,
+          "delta": 7,
+          "loss_labels": {
+            "incorrect": 8,
+            "length": 1
+          },
+          "win_labels": {
+            "step_limit": 1,
+            "incorrect": 15
+          }
+        },
+        "paired_length": {
+          "n": 120,
+          "delta": 888794,
+          "baseline": 4264736
+        }
+      },
+      "suwen": {
+        "n": 120,
+        "scored": 120,
+        "score": 70,
+        "pending": 0,
+        "failures": {
+          "incorrect": 50
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 119,
+          "total": 4042559,
+          "maximum": 71742,
+          "p50": 32771,
+          "p95": 56189
+        },
+        "judge": 0,
+        "paired": {
+          "n": 120,
+          "win": 11,
+          "tie": 103,
+          "loss": 6,
+          "delta": 5,
+          "loss_labels": {
+            "incorrect": 5,
+            "length": 1
+          },
+          "win_labels": {
+            "incorrect": 11
+          }
+        },
+        "paired_length": {
+          "n": 119,
+          "delta": 1083208,
+          "baseline": 4042559
+        }
+      }
+    },
+    "apex": {
+      "genbio": {
+        "n": 12,
+        "scored": 12,
+        "score": 12,
+        "pending": 0,
+        "failures": {},
+        "unresolved": {},
+        "lengths": {
+          "n": 12,
+          "total": 530505,
+          "maximum": 66918,
+          "p50": 43528.0,
+          "p95": 66918
+        },
+        "judge": 0
+      },
+      "kd": {
+        "n": 12,
+        "scored": 12,
+        "score": 12,
+        "pending": 0,
+        "failures": {},
+        "unresolved": {},
+        "lengths": {
+          "n": 12,
+          "total": 606900,
+          "maximum": 94471,
+          "p50": 47957.5,
+          "p95": 94471
+        },
+        "judge": 0,
+        "paired": {
+          "n": 12,
+          "win": 0,
+          "tie": 12,
+          "loss": 0,
+          "delta": 0,
+          "loss_labels": {},
+          "win_labels": {}
+        },
+        "paired_length": {
+          "n": 12,
+          "delta": -76395,
+          "baseline": 606900
+        }
+      },
+      "suwen": {
+        "n": 12,
+        "scored": 12,
+        "score": 11,
+        "pending": 0,
+        "failures": {
+          "incorrect": 1
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 12,
+          "total": 512354,
+          "maximum": 91634,
+          "p50": 38331.5,
+          "p95": 91634
+        },
+        "judge": 0,
+        "paired": {
+          "n": 12,
+          "win": 1,
+          "tie": 11,
+          "loss": 0,
+          "delta": 1,
+          "loss_labels": {},
+          "win_labels": {
+            "incorrect": 1
+          }
+        },
+        "paired_length": {
+          "n": 12,
+          "delta": 18151,
+          "baseline": 512354
+        }
+      }
+    },
+    "arxivmath": {
+      "genbio": {
+        "n": 151,
+        "scored": 151,
+        "score": 106,
+        "pending": 0,
+        "failures": {
+          "incorrect": 40,
+          "length": 5
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 151,
+          "total": 8264972,
+          "maximum": 131072,
+          "p50": 50340,
+          "p95": 124058
+        },
+        "judge": 0
+      },
+      "kd": {
+        "n": 151,
+        "scored": 151,
+        "score": 110,
+        "pending": 0,
+        "failures": {
+          "incorrect": 39,
+          "length": 2
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 151,
+          "total": 7019544,
+          "maximum": 131072,
+          "p50": 40513,
+          "p95": 100702
+        },
+        "judge": 0,
+        "paired": {
+          "n": 151,
+          "win": 8,
+          "tie": 131,
+          "loss": 12,
+          "delta": -4,
+          "loss_labels": {
+            "incorrect": 10,
+            "length": 2
+          },
+          "win_labels": {
+            "incorrect": 8
+          }
+        },
+        "paired_length": {
+          "n": 151,
+          "delta": 1245428,
+          "baseline": 7019544
+        }
+      },
+      "suwen": {
+        "n": 151,
+        "scored": 151,
+        "score": 115,
+        "pending": 0,
+        "failures": {
+          "incorrect": 35,
+          "length": 1
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 151,
+          "total": 7017859,
+          "maximum": 131072,
+          "p50": 41090,
+          "p95": 98923
+        },
+        "judge": 0,
+        "paired": {
+          "n": 151,
+          "win": 7,
+          "tie": 128,
+          "loss": 16,
+          "delta": -9,
+          "loss_labels": {
+            "incorrect": 14,
+            "length": 2
+          },
+          "win_labels": {
+            "incorrect": 7
+          }
+        },
+        "paired_length": {
+          "n": 151,
+          "delta": 1247113,
+          "baseline": 7017859
+        }
+      }
+    },
+    "hle_diamond": {
+      "genbio": {
+        "n": 1000,
+        "scored": 1000,
+        "score": 270,
+        "pending": 0,
+        "failures": {
+          "length": 178,
+          "incorrect": 544,
+          "empty": 8
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 1000,
+          "total": 58778253,
+          "maximum": 131072,
+          "p50": 49639.0,
+          "p95": 131072
+        },
+        "judge": 814
+      },
+      "kd": {
+        "n": 1000,
+        "scored": 1000,
+        "score": 330,
+        "pending": 0,
+        "failures": {
+          "incorrect": 647,
+          "length": 23
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 1000,
+          "total": 35728760,
+          "maximum": 131072,
+          "p50": 27099.0,
+          "p95": 103057
+        },
+        "judge": 977,
+        "paired": {
+          "n": 1000,
+          "win": 67,
+          "tie": 806,
+          "loss": 127,
+          "delta": -60,
+          "loss_labels": {
+            "length": 28,
+            "no": 98,
+            "empty": 1
+          },
+          "win_labels": {
+            "no": 63,
+            "length": 4
+          }
+        },
+        "paired_length": {
+          "n": 1000,
+          "delta": 23049493,
+          "baseline": 35728760
+        },
+        "change": {
+          "n": 977,
+          "win": 4,
+          "tie": 972,
+          "loss": 1,
+          "delta": 3,
+          "old": 327,
+          "new": 330,
+          "disagreements": 5,
+          "pending": 0,
+          "original_pending": 0,
+          "rule_zero": 23
+        }
+      },
+      "suwen": {
+        "n": 1000,
+        "scored": 998,
+        "score": 331,
+        "pending": 2,
+        "failures": {
+          "incorrect": 642,
+          "length": 24,
+          "empty": 1
+        },
+        "unresolved": {
+          "no_delivery": 1,
+          "rejudge": 1
+        },
+        "lengths": {
+          "n": 998,
+          "total": 34953925,
+          "maximum": 131072,
+          "p50": 27015.0,
+          "p95": 103711
+        },
+        "judge": 974,
+        "paired": {
+          "n": 998,
+          "win": 61,
+          "tie": 814,
+          "loss": 123,
+          "delta": -62,
+          "loss_labels": {
+            "no": 89,
+            "length": 33,
+            "empty": 1
+          },
+          "win_labels": {
+            "no": 56,
+            "length": 5
+          }
+        },
+        "paired_length": {
+          "n": 998,
+          "delta": 23627744,
+          "baseline": 34953925
+        },
+        "change": {
+          "n": 973,
+          "win": 5,
+          "tie": 967,
+          "loss": 1,
+          "delta": 4,
+          "old": 327,
+          "new": 331,
+          "disagreements": 6,
+          "pending": 1,
+          "original_pending": 1,
+          "rule_zero": 25
+        }
+      }
+    },
+    "mmmu_pro": {
+      "genbio": {
+        "n": 300,
+        "scored": 300,
+        "score": 227,
+        "pending": 0,
+        "failures": {
+          "incorrect": 64,
+          "length": 9
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 300,
+          "total": 6269132,
+          "maximum": 131072,
+          "p50": 5095.5,
+          "p95": 106802
+        },
+        "judge": 0
+      },
+      "kd": {
+        "n": 300,
+        "scored": 300,
+        "score": 249,
+        "pending": 0,
+        "failures": {
+          "incorrect": 51
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 300,
+          "total": 2672177,
+          "maximum": 69701,
+          "p50": 4441.5,
+          "p95": 34010
+        },
+        "judge": 0,
+        "paired": {
+          "n": 300,
+          "win": 7,
+          "tie": 264,
+          "loss": 29,
+          "delta": -22,
+          "loss_labels": {
+            "length": 6,
+            "C": 3,
+            "B": 3,
+            "I": 3,
+            "H": 3,
+            "E": 1,
+            "D": 2,
+            "G": 5,
+            "F": 1,
+            "J": 1,
+            "A": 1
+          },
+          "win_labels": {
+            "I": 1,
+            "A": 5,
+            "E": 1
+          }
+        },
+        "paired_length": {
+          "n": 300,
+          "delta": 3596955,
+          "baseline": 2672177
+        }
+      },
+      "suwen": {
+        "n": 300,
+        "scored": 300,
+        "score": 246,
+        "pending": 0,
+        "failures": {
+          "incorrect": 54
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 300,
+          "total": 2643399,
+          "maximum": 79707,
+          "p50": 4880.0,
+          "p95": 30934
+        },
+        "judge": 0,
+        "paired": {
+          "n": 300,
+          "win": 7,
+          "tie": 267,
+          "loss": 26,
+          "delta": -19,
+          "loss_labels": {
+            "length": 5,
+            "C": 3,
+            "B": 4,
+            "E": 1,
+            "H": 2,
+            "I": 3,
+            "G": 3,
+            "D": 2,
+            "F": 1,
+            "J": 1,
+            "A": 1
+          },
+          "win_labels": {
+            "G": 2,
+            "A": 2,
+            "B": 1,
+            "J": 1,
+            "H": 1
+          }
+        },
+        "paired_length": {
+          "n": 300,
+          "delta": 3625733,
+          "baseline": 2643399
+        }
+      }
+    },
+    "ifbench": {
+      "genbio": {
+        "n": 300,
+        "scored": 300,
+        "score": 234,
+        "pending": 0,
+        "failures": {
+          "length": 3,
+          "incorrect": 62,
+          "empty": 1
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 300,
+          "total": 2123448,
+          "maximum": 131072,
+          "p50": 2905.5,
+          "p95": 25227
+        },
+        "judge": 0,
+        "strict": 222
+      },
+      "kd": {
+        "n": 300,
+        "scored": 300,
+        "score": 239,
+        "pending": 0,
+        "failures": {
+          "incorrect": 60,
+          "length": 1
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 300,
+          "total": 1335689,
+          "maximum": 131072,
+          "p50": 3001.0,
+          "p95": 11036
+        },
+        "judge": 0,
+        "strict": 221,
+        "paired": {
+          "n": 300,
+          "win": 21,
+          "tie": 253,
+          "loss": 26,
+          "delta": -5,
+          "loss_labels": {
+            "length": 3,
+            "fail": 22,
+            "empty": 1
+          },
+          "win_labels": {
+            "fail": 20,
+            "length": 1
+          }
+        },
+        "paired_length": {
+          "n": 300,
+          "delta": 787759,
+          "baseline": 1335689
+        }
+      },
+      "suwen": {
+        "n": 300,
+        "scored": 300,
+        "score": 234,
+        "pending": 0,
+        "failures": {
+          "incorrect": 64,
+          "length": 1,
+          "empty": 1
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 300,
+          "total": 1447104,
+          "maximum": 131072,
+          "p50": 3084.0,
+          "p95": 11825
+        },
+        "judge": 0,
+        "strict": 217,
+        "paired": {
+          "n": 300,
+          "win": 22,
+          "tie": 256,
+          "loss": 22,
+          "delta": 0,
+          "loss_labels": {
+            "length": 3,
+            "fail": 18,
+            "empty": 1
+          },
+          "win_labels": {
+            "fail": 21,
+            "length": 1
+          }
+        },
+        "paired_length": {
+          "n": 300,
+          "delta": 676344,
+          "baseline": 1447104
+        }
+      }
+    },
+    "aa_lcr": {
+      "genbio": {
+        "n": 100,
+        "scored": 100,
+        "score": 82,
+        "pending": 0,
+        "failures": {
+          "incorrect": 18
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 100,
+          "total": 736945,
+          "maximum": 79977,
+          "p50": 2165.0,
+          "p95": 30534
+        },
+        "judge": 100
+      },
+      "kd": {
+        "n": 100,
+        "scored": 100,
+        "score": 78,
+        "pending": 0,
+        "failures": {
+          "incorrect": 22
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 100,
+          "total": 275335,
+          "maximum": 11653,
+          "p50": 1447.5,
+          "p95": 9104
+        },
+        "judge": 100,
+        "paired": {
+          "n": 100,
+          "win": 8,
+          "tie": 88,
+          "loss": 4,
+          "delta": 4,
+          "loss_labels": {
+            "INCORRECT": 4
+          },
+          "win_labels": {
+            "INCORRECT": 8
+          }
+        },
+        "paired_length": {
+          "n": 100,
+          "delta": 461610,
+          "baseline": 275335
+        },
+        "change": {
+          "n": 100,
+          "win": 0,
+          "tie": 99,
+          "loss": 1,
+          "delta": -1,
+          "old": 79,
+          "new": 78,
+          "disagreements": 1,
+          "pending": 0,
+          "original_pending": 0,
+          "rule_zero": 0
+        }
+      },
+      "suwen": {
+        "n": 100,
+        "scored": 100,
+        "score": 87,
+        "pending": 0,
+        "failures": {
+          "incorrect": 13
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 100,
+          "total": 264129,
+          "maximum": 14733,
+          "p50": 1553.5,
+          "p95": 8530
+        },
+        "judge": 100,
+        "paired": {
+          "n": 100,
+          "win": 4,
+          "tie": 87,
+          "loss": 9,
+          "delta": -5,
+          "loss_labels": {
+            "INCORRECT": 9
+          },
+          "win_labels": {
+            "INCORRECT": 4
+          }
+        },
+        "paired_length": {
+          "n": 100,
+          "delta": 472816,
+          "baseline": 264129
+        },
+        "change": {
+          "n": 100,
+          "win": 0,
+          "tie": 100,
+          "loss": 0,
+          "delta": 0,
+          "old": 87,
+          "new": 87,
+          "disagreements": 0,
+          "pending": 0,
+          "original_pending": 0,
+          "rule_zero": 0
+        }
+      }
+    },
+    "aa": {
+      "genbio": {
+        "n": 300,
+        "scored": 300,
+        "score": -20,
+        "pending": 0,
+        "failures": {
+          "D": 45,
+          "B": 130,
+          "C": 13,
+          "length": 2
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 300,
+          "total": 1423971,
+          "maximum": 131072,
+          "p50": 738.5,
+          "p95": 23439
+        },
+        "judge": 298
+      },
+      "kd": {
+        "n": 300,
+        "scored": 300,
+        "score": -4,
+        "pending": 0,
+        "failures": {
+          "B": 119,
+          "D": 57,
+          "C": 9
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 300,
+          "total": 360639,
+          "maximum": 12328,
+          "p50": 687.5,
+          "p95": 3383
+        },
+        "judge": 300,
+        "paired": {
+          "n": 300,
+          "win": 33,
+          "tie": 219,
+          "loss": 48,
+          "delta": -16,
+          "loss_labels": {
+            "B": 38,
+            "C": 7,
+            "length": 1,
+            "D": 2
+          },
+          "win_labels": {
+            "B": 27,
+            "C": 4,
+            "D": 2
+          }
+        },
+        "paired_length": {
+          "n": 300,
+          "delta": 1063332,
+          "baseline": 360639
+        },
+        "change": {
+          "n": 300,
+          "win": 7,
+          "tie": 287,
+          "loss": 6,
+          "delta": -1,
+          "old": -3,
+          "new": -4,
+          "disagreements": 13,
+          "pending": 0,
+          "original_pending": 0,
+          "rule_zero": 0
+        }
+      },
+      "suwen": {
+        "n": 300,
+        "scored": 300,
+        "score": 8,
+        "pending": 0,
+        "failures": {
+          "B": 112,
+          "D": 58,
+          "C": 10
+        },
+        "unresolved": {},
+        "lengths": {
+          "n": 300,
+          "total": 355852,
+          "maximum": 8961,
+          "p50": 777.0,
+          "p95": 3710
+        },
+        "judge": 300,
+        "paired": {
+          "n": 300,
+          "win": 28,
+          "tie": 228,
+          "loss": 44,
+          "delta": -28,
+          "loss_labels": {
+            "B": 37,
+            "C": 5,
+            "length": 1,
+            "D": 1
+          },
+          "win_labels": {
+            "B": 19,
+            "C": 5,
+            "D": 4
+          }
+        },
+        "paired_length": {
+          "n": 300,
+          "delta": 1068119,
+          "baseline": 355852
+        },
+        "change": {
+          "n": 300,
+          "win": 2,
+          "tie": 292,
+          "loss": 6,
+          "delta": -4,
+          "old": 12,
+          "new": 8,
+          "disagreements": 8,
+          "pending": 0,
+          "original_pending": 0,
+          "rule_zero": 0
+        }
+      }
+    }
+  },
+  "total": {
+    "genbio": {
+      "n": 2679,
+      "total": 141378493,
+      "maximum": 605522,
+      "p50": 24581,
+      "p95": 151430
+    },
+    "kd": {
+      "n": 2679,
+      "total": 70394806,
+      "maximum": 305837,
+      "p50": 13353,
+      "p95": 91383
+    },
+    "suwen": {
+      "n": 2676,
+      "total": 68850041,
+      "maximum": 277473,
+      "p50": 12705.0,
+      "p95": 88333
+    }
+  },
+  "slots": {
+    "unit": "slot_seconds",
+    "totals": {
+      "observed_seconds": 19347.597723722458,
+      "answer_open": 2476492.5086364746,
+      "answer_reserved": 2410501.41391778,
+      "verify_open": 154780.78178977966,
+      "verify_reserved": 19408.349869012833,
+      "all_open": 2631273.2904262543,
+      "all_reserved": 2429909.7637867928,
+      "shared_limit_idle": 0.0,
+      "ready_idle": 0.0,
+      "readiness_idle": 0.0,
+      "queue_missing_seconds": 9761.19870853424,
+      "pending_response": 2160379.1727075577,
+      "visible": 2275811.3550629616,
+      "trace_missing_slots": 104823.22342991829,
+      "queued": 1172354.489960432,
+      "missing_seconds": 2830.038592338562,
+      "trace_missing_seconds": 14.443789005279541,
+      "paused_idle": 13.266226053237915,
+      "tail_idle": 65977.82849264145
+    },
+    "reservation_fraction": {
+      "answer": 0.973353000467977,
+      "verify": 0.12539250444782535,
+      "all": 0.923472971290321
+    }
+  },
+  "judge": {
+    "service": "ds_flash_1214_kd",
+    "model": "deepseek-v4.1-flash-1214",
+    "quota": "suwen-metagross",
+    "endpoint_sha256": "8d28f417c8bf6da276cffe2f7e2e6b056a1cd2526e10bc2356705133cc7e26c3",
+    "shared_workers": 8
+  },
+  "spot_checks": {
+    "deepswe": {
+      "genbio": {
+        "result": {
+          "score": 1,
+          "label": "correct",
+          "reward_conflict": false,
+          "diagnostics": {
+            "reward.txt": "missing"
+          }
+        },
+        "old": {
+          "score": 1,
+          "label": "correct",
+          "reward_conflict": false,
+          "diagnostics": {
+            "reward.txt": "missing"
+          }
+        },
+        "judge": false,
+        "output": 128395,
+        "sample": 1,
+        "case": "dd0d22e9aa7725471f5b2dcac23943247d8877661c49541da66bc6c19efb063d",
+        "identity": {
+          "run": "5baa6cd2-1b89-4c1a-bcd1-c329668db252",
+          "session": "ses_01MA2ENXHJ0SSZ39AR03N2P1GG",
+          "task": "run_01MA2EP1NQMAQQW7T4N2XY3VCT",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "76596d8cce97c2d049ab103fdce763be3ab08ec3ca751960494ec2caa624c5b1",
+        "issue": null
+      },
+      "kd": {
+        "result": {
+          "score": 1,
+          "label": "correct",
+          "reward_conflict": false,
+          "diagnostics": {
+            "reward.txt": "missing"
+          }
+        },
+        "old": {
+          "score": 1,
+          "label": "correct",
+          "reward_conflict": false,
+          "diagnostics": {
+            "reward.txt": "missing"
+          }
+        },
+        "judge": false,
+        "output": 54182,
+        "sample": 1,
+        "case": "dd0d22e9aa7725471f5b2dcac23943247d8877661c49541da66bc6c19efb063d",
+        "identity": {
+          "run": "fde3b22c-02d1-47a1-86cd-0e767b984d9b",
+          "session": "ses_01M9YWYS7F6RXQ6BMCQFTVHG17",
+          "task": "run_01M9YWYXCHXTWN8RDQBK6Y6JES",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "2606419ff101cf412ac91831bef6071cb57de11193d53396d0890fc6dd28850c",
+        "issue": null
+      },
+      "suwen": {
+        "result": {
+          "score": 1,
+          "label": "correct",
+          "reward_conflict": false,
+          "diagnostics": {
+            "reward.txt": "missing"
+          }
+        },
+        "old": {
+          "score": 1,
+          "label": "correct",
+          "reward_conflict": false,
+          "diagnostics": {
+            "reward.txt": "missing"
+          }
+        },
+        "judge": false,
+        "output": 52416,
+        "sample": 1,
+        "case": "dd0d22e9aa7725471f5b2dcac23943247d8877661c49541da66bc6c19efb063d",
+        "identity": {
+          "run": "de6bd8e7-cb2c-4068-b171-0615b097be64",
+          "session": "ses_01M9YWYFH5AKMGCZ2XKS347GRK",
+          "task": "run_01M9YWZN1XG7Y4784RFYT615RC",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "03b27cef0e4e1bbaad4ca4d85a9b663948c1109bfe8c9bcdcc3ea72995dc38a6",
+        "issue": null
+      }
+    },
+    "office": {
+      "genbio": {
+        "result": {
+          "score": 0,
+          "exact": 0,
+          "label": "incorrect"
+        },
+        "old": {
+          "score": 0,
+          "exact": 0,
+          "label": "incorrect"
+        },
+        "judge": false,
+        "output": 47093,
+        "sample": 1,
+        "case": "b385d123c77deac853810bd046c9e864068b4bfbf511b5257a34cb11e2f46b66",
+        "identity": {
+          "run": "28e8107e-4f4b-4a22-bf88-3b05f06bd0e1",
+          "session": "ses_01MA2EPTX441TC25NV2RNP1XEM",
+          "task": "run_01MA2EPZ3878RRQVJYT0B3GBD6",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "0d57c082102bab3ce6db1468288bee1ad77289433369807d4b60a391afe2e220",
+        "issue": null
+      },
+      "kd": {
+        "result": {
+          "score": 1,
+          "exact": 1,
+          "label": "correct"
+        },
+        "old": {
+          "score": 1,
+          "exact": 1,
+          "label": "correct"
+        },
+        "judge": false,
+        "output": 23737,
+        "sample": 1,
+        "case": "b385d123c77deac853810bd046c9e864068b4bfbf511b5257a34cb11e2f46b66",
+        "identity": {
+          "run": "d533c17a-12e4-430f-941e-e13319723b25",
+          "session": "ses_01M9Z05X5P5MKJGA26Y1SCPRN5",
+          "task": "run_01M9Z061EH2WRK8V1THADHAVRQ",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "ea1910dd528e4b34b2e44bdf3471cc021943136e8e5a2dcff359ca2ca1a8b71a",
+        "issue": null
+      },
+      "suwen": {
+        "result": {
+          "score": 0,
+          "exact": 0,
+          "label": "incorrect"
+        },
+        "old": {
+          "score": 0,
+          "exact": 0,
+          "label": "incorrect"
+        },
+        "judge": false,
+        "output": 17320,
+        "sample": 1,
+        "case": "b385d123c77deac853810bd046c9e864068b4bfbf511b5257a34cb11e2f46b66",
+        "identity": {
+          "run": "323f3b67-848d-44cb-b3a9-c3ce7b1cc852",
+          "session": "ses_01M9YXP1ZNWQ1RZB79ECS4D2NN",
+          "task": "run_01M9YXQ5WHHWF1W1Y5CCK0FCCA",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "2736e930775d9c67e571ea18d295344e1e66b9e4f8cdf5a4934b922ee88e569d",
+        "issue": null
+      }
+    },
+    "browsecomp": {
+      "genbio": {
+        "result": {
+          "score": 1,
+          "label": "correct",
+          "confidence": 100.0
+        },
+        "old": {
+          "score": 1,
+          "label": "correct",
+          "confidence": 100.0
+        },
+        "judge": true,
+        "output": 56291,
+        "sample": 1,
+        "case": "de0023e398111d43424845aaeee2e119249cc0567e7b585eaba5f44080b458c6",
+        "identity": {
+          "run": "1c0d4fe4-c723-4cc2-ae51-27f4df7372a9",
+          "session": "ses_01MA2K0G4XE7243JC6K3T0W36P",
+          "task": "run_01MA2K0MFX0V7S6QZWPD1FTWEH",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "fdc8330adbd204bb23891a0c643b5141b5cf8d9e4581e2ebd0c64f3e437c2e1d",
+        "issue": null
+      },
+      "kd": {
+        "result": {
+          "score": 1,
+          "label": "correct",
+          "confidence": 99.0
+        },
+        "old": {
+          "score": 1,
+          "label": "correct",
+          "confidence": 99.0
+        },
+        "judge": true,
+        "output": 77088,
+        "sample": 1,
+        "case": "de0023e398111d43424845aaeee2e119249cc0567e7b585eaba5f44080b458c6",
+        "identity": {
+          "run": "e05f7897-14de-4770-b29f-efa6968e2020",
+          "session": "ses_01M9Z23H9KC6EVVEKC26683M75",
+          "task": "run_01M9Z23NMBA5TZMCHJW822354T",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "231ea8fc3fec01566dce5c077e19b79d96be673b133fa6ce19b0c30b5d984ef2",
+        "issue": null
+      },
+      "suwen": {
+        "result": {
+          "score": 1,
+          "label": "correct",
+          "confidence": 99.0
+        },
+        "old": {
+          "score": 1,
+          "label": "correct",
+          "confidence": 99.0
+        },
+        "judge": true,
+        "output": 44168,
+        "sample": 1,
+        "case": "de0023e398111d43424845aaeee2e119249cc0567e7b585eaba5f44080b458c6",
+        "identity": {
+          "run": "adddbd07-7916-463d-a3c6-b8300cc8ea2a",
+          "session": "ses_01M9YZG4BX7CJH7CDC73ZT70SB",
+          "task": "run_01M9YZG8F9SXSSPWE0QEN53V6F",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "bfc7e205a245729fba4032351ea9514a998e4378461c5395e5f2c7497fb33293",
+        "issue": null
+      }
+    },
+    "automation": {
+      "genbio": {
+        "result": {
+          "score": 1,
+          "label": "correct"
+        },
+        "old": {
+          "score": 1,
+          "label": "correct"
+        },
+        "judge": false,
+        "output": 51089,
+        "sample": 1,
+        "case": "ac3c65e1fb5499acee25d267f0e05fc1a000919c5387b802e8d900793eb02483",
+        "identity": {
+          "run": "096d5da3-008f-4ae9-ae2d-2b7a3fe0756b",
+          "session": "ses_01MA2P6G9P3JHJPKAV21NAYRN7",
+          "task": "run_01MA2P6JFHFQK41XV1KVX80SZT",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "66812b5fabbf2188a6f9483386ed8cee73f97fa99ae15722739de5ed322a2733",
+        "issue": null
+      },
+      "kd": {
+        "result": {
+          "score": 0,
+          "label": "step_limit",
+          "incomplete": "step_limit",
+          "training_eligible": false
+        },
+        "old": {
+          "score": 0,
+          "label": "step_limit",
+          "incomplete": "step_limit",
+          "training_eligible": false
+        },
+        "judge": false,
+        "output": 56183,
+        "sample": 1,
+        "case": "ac3c65e1fb5499acee25d267f0e05fc1a000919c5387b802e8d900793eb02483",
+        "identity": {
+          "run": "4ce9e5e1-69b9-40ff-8dac-ffebfde94d9f",
+          "session": "ses_01M9Z4229G63BCQKH9M8N42GZE",
+          "task": "run_01M9Z426N2XNEPHRYN80BQ1CGG",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "493a07c95032e128ca272d75cb3913221dca6cc4177a5db387036964f80297c1",
+        "issue": null
+      },
+      "suwen": {
+        "result": {
+          "score": 1,
+          "label": "correct"
+        },
+        "old": {
+          "score": 1,
+          "label": "correct"
+        },
+        "judge": false,
+        "output": 47551,
+        "sample": 1,
+        "case": "ac3c65e1fb5499acee25d267f0e05fc1a000919c5387b802e8d900793eb02483",
+        "identity": {
+          "run": "def5d4e0-4bdb-4bfb-97af-44c1b8c15af9",
+          "session": "ses_01M9Z0664NJ79HSWC5F2XF54DN",
+          "task": "run_01M9Z06AG0Y16JNTBZG0V6MCNZ",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "7001928ad0866a65e9d0c362168384615ff9ff25e806b213d1568e8a0d563a6c",
+        "issue": null
+      }
+    },
+    "apex": {
+      "genbio": {
+        "result": {
+          "score": 1,
+          "label": "correct"
+        },
+        "old": {
+          "score": 1,
+          "label": "correct"
+        },
+        "judge": false,
+        "output": 66918,
+        "sample": 1,
+        "case": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "identity": {
+          "run": "3ffe16f7-50d9-42f7-bcbb-41acf1203b73",
+          "session": "ses_01MA2RJ8B96XMR63S8A82VSHF4",
+          "task": "run_01MA2RJYF9R1E463A4405AZPVV",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "ab8f7fde533e875a3a5fc1f473c2b5611fc88a919608511e2808220299cf4aa8",
+        "issue": null
+      },
+      "kd": {
+        "result": {
+          "score": 1,
+          "label": "correct"
+        },
+        "old": {
+          "score": 1,
+          "label": "correct"
+        },
+        "judge": false,
+        "output": 94471,
+        "sample": 1,
+        "case": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "identity": {
+          "run": "b76699ef-bc26-48d1-a1ed-db26f9c823b9",
+          "session": "ses_01M9YWYNABGA9QQ5RYTEK401K5",
+          "task": "run_01M9YWYSFMEFRRMH8ERMAHXWVZ",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "bde694793a4841c820c5e9fc618a65a7ac679700c4368821d99d41e70eb18eab",
+        "issue": null
+      },
+      "suwen": {
+        "result": {
+          "score": 0,
+          "label": "incorrect"
+        },
+        "old": {
+          "score": 0,
+          "label": "incorrect"
+        },
+        "judge": false,
+        "output": 91634,
+        "sample": 1,
+        "case": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "identity": {
+          "run": "f8338f84-429d-4dcb-9896-c2607102701e",
+          "session": "ses_01M9YWY6C5KNC40RJBVQP5MVZB",
+          "task": "run_01M9YWZ2H9VAYH8AJP93TAYZYX",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "46e22b3612744f5238e015b7921f522a62ce7c7623d0414e2ebbca25e405e32c",
+        "issue": null
+      }
+    },
+    "arxivmath": {
+      "genbio": {
+        "result": {
+          "score": 0,
+          "label": "incorrect"
+        },
+        "old": {
+          "score": 0,
+          "label": "incorrect"
+        },
+        "judge": false,
+        "output": 63965,
+        "sample": 1,
+        "case": "6894265b69ee646019075e12dd2219f557a1e524b68160239c6b6574d8070784",
+        "identity": {
+          "run": "cf8fbbe4-a6b1-4f0d-9ba7-7f859605d546",
+          "session": "ses_01MA2RPDVYASWP782N30VKKE5F",
+          "task": "run_01MA2RPHZM2RKSFNB0D3ZR8SVB",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "9381933db922d12afb44042248fad02187da667208cf2e1e0be9b26cc69fab72",
+        "issue": null
+      },
+      "kd": {
+        "result": {
+          "score": 1,
+          "label": "correct"
+        },
+        "old": {
+          "score": 1,
+          "label": "correct"
+        },
+        "judge": false,
+        "output": 20588,
+        "sample": 1,
+        "case": "6894265b69ee646019075e12dd2219f557a1e524b68160239c6b6574d8070784",
+        "identity": {
+          "run": "e2defea9-058f-49e6-b414-28d4f9841ae5",
+          "session": "ses_01M9YWYNFTKC3B49Y7K8EDB29P",
+          "task": "run_01M9YWYSQ7RE6H73KAG9SKRMZM",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "1a25c19e1af6d277459b52a8aeaff321d0bdc3685897df2bec45d282bb31fec4",
+        "issue": null
+      },
+      "suwen": {
+        "result": {
+          "score": 1,
+          "label": "correct"
+        },
+        "old": {
+          "score": 1,
+          "label": "correct"
+        },
+        "judge": false,
+        "output": 20320,
+        "sample": 1,
+        "case": "6894265b69ee646019075e12dd2219f557a1e524b68160239c6b6574d8070784",
+        "identity": {
+          "run": "ef07e39e-6df3-4cbf-a3d0-80b8400bf03c",
+          "session": "ses_01M9YWYBDKC9WP4B9FSDCRDN8P",
+          "task": "run_01M9YWYFJV3CXPD4B9QJ717Q4E",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "8b2c39a876ead1f290d017e3aa09a8e6141a30d57be6ea979d38ca97ca706ce6",
+        "issue": null
+      }
+    },
+    "hle_diamond": {
+      "genbio": {
+        "result": {
+          "score": 0,
+          "label": "no"
+        },
+        "old": {
+          "score": 0,
+          "label": "no"
+        },
+        "judge": true,
+        "output": 120228,
+        "sample": 1,
+        "case": "1b0f57afacea6d7b055ab1a5d2d818bb99d0f2d2f7fa45b6b7c276f0f12ac913",
+        "identity": {
+          "run": "7da2d982-cc99-4471-9780-aa530a4c0a68",
+          "session": "ses_01MA2TKV3W2AK6ZGKEN1XS7C42",
+          "task": "run_01MA2TKZHT2SZR42X49AVJP2WY",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "55d7b68835094a8133f404a1421ae7fbbcf2cbb6f75253c65e713f7a4ab63bf4",
+        "issue": null
+      },
+      "kd": {
+        "result": {
+          "score": 0,
+          "label": "no"
+        },
+        "old": {
+          "score": 0,
+          "label": "no"
+        },
+        "judge": true,
+        "output": 84302,
+        "sample": 1,
+        "case": "1b0f57afacea6d7b055ab1a5d2d818bb99d0f2d2f7fa45b6b7c276f0f12ac913",
+        "identity": {
+          "run": "1b06095b-9279-4edf-8733-3eed8876aacc",
+          "session": "ses_01M9Z0AR4JN257SM2C5SYTV7CJ",
+          "task": "run_01M9Z0AW8B63HZDYEQ8R252HS0",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "fd614695fc61073980a21a99a4c0dda02daf215c4c2db253aa0aa60eb4ab2bc0",
+        "issue": null
+      },
+      "suwen": {
+        "result": {
+          "score": 0,
+          "label": "no"
+        },
+        "old": {
+          "score": 0,
+          "label": "no"
+        },
+        "judge": true,
+        "output": 112752,
+        "sample": 1,
+        "case": "1b0f57afacea6d7b055ab1a5d2d818bb99d0f2d2f7fa45b6b7c276f0f12ac913",
+        "identity": {
+          "run": "214f0a9c-7c78-4131-ae5e-5eb84e5b2860",
+          "session": "ses_01M9YXF8DXH7K1M87D96ARBPQ9",
+          "task": "run_01M9YXFCZHZEJHQ667AFRMF3GZ",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "a3aa4bbf441749203a5d3d630c7cf63d9d9b955326036b30b4555a57fdd7d491",
+        "issue": null
+      }
+    },
+    "mmmu_pro": {
+      "genbio": {
+        "result": {
+          "score": 1,
+          "label": "G"
+        },
+        "old": {
+          "score": 1,
+          "label": "G"
+        },
+        "judge": false,
+        "output": 57236,
+        "sample": 1,
+        "case": "590b6128dcec96c41b13eccbc36b23c53ab06de20baae122b77aa9a555917204",
+        "identity": {
+          "run": "fad79cab-83f6-48ef-9384-02d233c67f18",
+          "session": "ses_01MA31BW65GFXXJ1FPB7HEZDTM",
+          "task": "run_01MA31C0AQ4MH0Q8J188S9K2K1",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "267981f89e5e82232734b7fc6fee8ca03f389672d10fde5cd459dbd65e92f2fa",
+        "issue": null
+      },
+      "kd": {
+        "result": {
+          "score": 1,
+          "label": "G"
+        },
+        "old": {
+          "score": 1,
+          "label": "G"
+        },
+        "judge": false,
+        "output": 31377,
+        "sample": 1,
+        "case": "590b6128dcec96c41b13eccbc36b23c53ab06de20baae122b77aa9a555917204",
+        "identity": {
+          "run": "047462d1-f144-4c02-a56c-5428ce7fe2c2",
+          "session": "ses_01M9Z8YF847SW9B1Q7FTT7W6EZ",
+          "task": "run_01M9Z8YHVSYZ2BCYZQHEE9ASBK",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "68e496bcc8464bf40cc2c980f51ea4ce34ebed5fe838ec7aa79fdf88251ab86f",
+        "issue": null
+      },
+      "suwen": {
+        "result": {
+          "score": 1,
+          "label": "G"
+        },
+        "old": {
+          "score": 1,
+          "label": "G"
+        },
+        "judge": false,
+        "output": 37643,
+        "sample": 1,
+        "case": "590b6128dcec96c41b13eccbc36b23c53ab06de20baae122b77aa9a555917204",
+        "identity": {
+          "run": "fd40a850-ed04-4301-91b2-27ab2966ce2f",
+          "session": "ses_01M9Z0XXJTQS6Y9ECYHHJAZ05M",
+          "task": "run_01M9Z0YHSJSPNCJRG9H71WJ42V",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "4a1e1f8a96c21f273b0a01d8657c85786860133f7c5aec9aba1fd6f9e8f12842",
+        "issue": null
+      }
+    },
+    "ifbench": {
+      "genbio": {
+        "result": {
+          "score": 1,
+          "strict": 1,
+          "label": "pass"
+        },
+        "old": {
+          "score": 1,
+          "strict": 1,
+          "label": "pass"
+        },
+        "judge": false,
+        "output": 2655,
+        "sample": 1,
+        "case": "6eed8b12bf7371dbefcce37d792535282213167ec15fe6a127c1ff99725f2a13",
+        "identity": {
+          "run": "9d74f139-c352-40a8-80cf-7e3efe2e4993",
+          "session": "ses_01MA326XDARWJSH31SCDQF9H6S",
+          "task": "run_01MA3271FJGPC1EG612J8PNJ68",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "f8c454a0995a076559ec9548d03f48790a2ad9134e22680ed7ff48b91d8f8080",
+        "issue": null
+      },
+      "kd": {
+        "result": {
+          "score": 1,
+          "strict": 1,
+          "label": "pass"
+        },
+        "old": {
+          "score": 1,
+          "strict": 1,
+          "label": "pass"
+        },
+        "judge": false,
+        "output": 2216,
+        "sample": 1,
+        "case": "6eed8b12bf7371dbefcce37d792535282213167ec15fe6a127c1ff99725f2a13",
+        "identity": {
+          "run": "c2213fb3-e1df-4d51-a72b-ab5e82f406e7",
+          "session": "ses_01M9YWKV56VBQDCPRZE9GSMF34",
+          "task": "run_01M9YWKZGD3ZZMS5WEZG7CJW1F",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "332d03e83416dce444110d30c85f4045a7fc38aaf2ab30d56880e5073f0d3dd7",
+        "issue": null
+      },
+      "suwen": {
+        "result": {
+          "score": 1,
+          "strict": 1,
+          "label": "pass"
+        },
+        "old": {
+          "score": 1,
+          "strict": 1,
+          "label": "pass"
+        },
+        "judge": false,
+        "output": 1697,
+        "sample": 1,
+        "case": "6eed8b12bf7371dbefcce37d792535282213167ec15fe6a127c1ff99725f2a13",
+        "identity": {
+          "run": "2550b173-f698-43c7-9a54-920604713457",
+          "session": "ses_01M9YWKQH2S3A2BJ5V5C2KNFXD",
+          "task": "run_01M9YWKVXQK91RT2DG6P6493CV",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "3019c2e0da798f1d9654e64b9ef55c8d72bf00a600a384fe9f331a556fc2f4c0",
+        "issue": null
+      }
+    },
+    "aa_lcr": {
+      "genbio": {
+        "result": {
+          "score": 1,
+          "label": "CORRECT"
+        },
+        "old": {
+          "score": 1,
+          "label": "CORRECT"
+        },
+        "judge": true,
+        "output": 1146,
+        "sample": 1,
+        "case": "bc83e31b29c3718d8aa9a1de5467583b22a705da984a55d0d50d3753aa99b900",
+        "identity": {
+          "run": "89d9c58a-a783-4766-90b3-2fb3697cf4a2",
+          "session": "ses_01MA32JQTQ3N6ANJYV0MZJTZWJ",
+          "task": "run_01MA32JWATJJ59BHDF2NC7YTS0",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "79ca70e4413a6d1675e2588d251984f5ec1fe4f61ce3b4cd146f56d548db3c82",
+        "issue": null
+      },
+      "kd": {
+        "result": {
+          "score": 1,
+          "label": "CORRECT"
+        },
+        "old": {
+          "score": 1,
+          "label": "CORRECT"
+        },
+        "judge": true,
+        "output": 822,
+        "sample": 1,
+        "case": "bc83e31b29c3718d8aa9a1de5467583b22a705da984a55d0d50d3753aa99b900",
+        "identity": {
+          "run": "28244796-79bf-4197-adb8-7bcf7a37dab4",
+          "session": "ses_01M9ZA02T9H6WB2WDZ7P9V11SJ",
+          "task": "run_01M9ZA06Z4VY9XB4EV0S43KBBJ",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "7355ff2f70e666cdc2c08594b0ec21eb994f074f88803dacda1a2346c7f0b7ca",
+        "issue": null
+      },
+      "suwen": {
+        "result": {
+          "score": 1,
+          "label": "CORRECT"
+        },
+        "old": {
+          "score": 1,
+          "label": "CORRECT"
+        },
+        "judge": true,
+        "output": 576,
+        "sample": 1,
+        "case": "bc83e31b29c3718d8aa9a1de5467583b22a705da984a55d0d50d3753aa99b900",
+        "identity": {
+          "run": "309371de-949c-443c-b923-5dc65a3a5de4",
+          "session": "ses_01M9Z2QEZH1MCW7RFKMRSA27X0",
+          "task": "run_01M9Z2R4Z154HWCKPY289G8450",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "2a8d371d9df1a49fa40cb88fe19628ef0fc56e20ce4c94eaa85f10fc9fa9df69",
+        "issue": null
+      }
+    },
+    "aa": {
+      "genbio": {
+        "result": {
+          "score": 0,
+          "label": "D"
+        },
+        "old": {
+          "score": 0,
+          "label": "D"
+        },
+        "judge": true,
+        "output": 1063,
+        "sample": 1,
+        "case": "8fdb23cfd8da3d06d3c3152fc2ed485d91bf6a667693eeaf1d7123ef9c740528",
+        "identity": {
+          "run": "08890af4-fd65-41c1-bd89-a9e0f97e2f3e",
+          "session": "ses_01MA32Q8K626FMSKC3NNHJYZ4A",
+          "task": "run_01MA32QYCDVHMD6CM2MVEXA9AQ",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "638edee0592a5faab40ae329ec96e4f6db3547b08f1f9917bf4828ae9fc740fc",
+        "issue": null
+      },
+      "kd": {
+        "result": {
+          "score": -1,
+          "label": "B"
+        },
+        "old": {
+          "score": 1,
+          "label": "A"
+        },
+        "judge": true,
+        "output": 1865,
+        "sample": 1,
+        "case": "8fdb23cfd8da3d06d3c3152fc2ed485d91bf6a667693eeaf1d7123ef9c740528",
+        "identity": {
+          "run": "bb264870-c0c2-420b-87f1-8b1887d8d7fa",
+          "session": "ses_01M9ZA2C4DVKM4HWT52K6567QM",
+          "task": "run_01M9ZA326633CTG5MDHXTQZREA",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "23e58f93263d26615daab2338936b3e8dd75eef8a41d06e9319dccb0da5eddc1",
+        "issue": null
+      },
+      "suwen": {
+        "result": {
+          "score": -1,
+          "label": "B"
+        },
+        "old": {
+          "score": -1,
+          "label": "B"
+        },
+        "judge": true,
+        "output": 1732,
+        "sample": 1,
+        "case": "8fdb23cfd8da3d06d3c3152fc2ed485d91bf6a667693eeaf1d7123ef9c740528",
+        "identity": {
+          "run": "57a91b8d-af6a-4672-8867-f5848581b33d",
+          "session": "ses_01M9Z2T95KH2JWVG69QKVD2Y89",
+          "task": "run_01M9Z2TBX1MF6HKNFMXZZE4VK8",
+          "execution": null,
+          "layout": "session"
+        },
+        "archive": "3f32b6dccfcddd1abd7819f79e5e80d2ec68f904264b0a4d8c8938e7241136f8",
+        "issue": null
+      }
+    }
+  }
+}

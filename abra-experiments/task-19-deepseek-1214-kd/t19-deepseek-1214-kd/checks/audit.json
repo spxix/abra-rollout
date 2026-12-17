@@ -1,0 +1,66 @@
+{
+  "kd": {
+    "rows": 1492,
+    "http": {
+      "200": 1493,
+      "None": 8
+    },
+    "finish": {
+      "stop": 1492,
+      "interrupted": 8,
+      "length": 1
+    },
+    "model": {
+      "deepseek-v4.1-flash-1214": 1493
+    }
+  },
+  "suwen": {
+    "rows": 1491,
+    "http": {
+      "200": 1495,
+      "504": 1
+    },
+    "finish": {
+      "stop": 1490,
+      "unknown": 1,
+      "length": 5
+    },
+    "model": {
+      "deepseek-v4.1-flash-1214": 1495
+    }
+  },
+  "genbio": {
+    "rows": 1333,
+    "http": {
+      "200": 1334
+    },
+    "finish": {
+      "stop": 1333,
+      "length": 1
+    },
+    "model": {
+      "deepseek-v4.1-flash-1214": 1334
+    }
+  },
+  "identity": {
+    "service": "ds_flash_1214_kd",
+    "model": "deepseek-v4.1-flash-1214",
+    "quota": "suwen-metagross",
+    "endpoint_sha256": "8d28f417c8bf6da276cffe2f7e2e6b056a1cd2526e10bc2356705133cc7e26c3",
+    "shared_workers": 8
+  },
+  "replay": {
+    "scored": 2679
+  },
+  "reviewed": 2679,
+  "discrepancies": 0,
+  "mmmu_pro": {
+    "verified": 300,
+    "digest": "6afde4b87a5792d7bd6cd1bdb86c27c0881691d682e9f8c431c8552a1027bd7f"
+  },
+  "incidents": {
+    "archive/RuntimeError": 4,
+    "audit/ValueError": 1
+  },
+  "traces": "0bda4099b6e45b47a0bdb005743a5477428f555c0b2aad325a4b8b359b0563f8"
+}

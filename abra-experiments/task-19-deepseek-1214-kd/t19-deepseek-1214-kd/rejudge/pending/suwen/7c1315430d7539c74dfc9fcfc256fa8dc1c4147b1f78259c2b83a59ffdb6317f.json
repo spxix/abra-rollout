@@ -1,0 +1,47 @@
+{
+  "reason": "JudgeExhausted",
+  "original": "ccdcb70c5cd2ea5c06c9e915c78ce4486ab3765e62e11e2111bf88a861610458",
+  "identity": {
+    "run": "940091b1-c798-4b47-a4e9-f021e6ebc382",
+    "session": "ses_01M9YY1CT4PXKZFMX27Y4A7G05",
+    "task": "run_01M9YY1HDYX43ZMABK55ZCCY69",
+    "execution": null,
+    "layout": "session"
+  },
+  "judge": {
+    "service": "ds_flash_1214_kd",
+    "model": "deepseek-v4.1-flash-1214",
+    "quota": "suwen-metagross",
+    "endpoint_sha256": "8d28f417c8bf6da276cffe2f7e2e6b056a1cd2526e10bc2356705133cc7e26c3",
+    "shared_workers": 8
+  },
+  "sample_sha256": "7c1315430d7539c74dfc9fcfc256fa8dc1c4147b1f78259c2b83a59ffdb6317f",
+  "item": "hle_diamond",
+  "replayed": true,
+  "attempts": [
+    {
+      "sha256": "9fb21afedbfeb61661416472de77f830bd529a3efabb9afc28f7e28aab109b59",
+      "http": null,
+      "model": "deepseek-v4.1-flash-1214",
+      "finish": "length",
+      "transport": null,
+      "tokens": 32768
+    },
+    {
+      "sha256": "b7f27ca43a9435f8ed60cdf784389ecbe24d7b42e10ffd9a8c0cc1010598b372",
+      "http": null,
+      "model": "deepseek-v4.1-flash-1214",
+      "finish": "length",
+      "transport": null,
+      "tokens": 32768
+    },
+    {
+      "sha256": "38eb2d1b162b3fceee04bac6b2ba91669bfd4a424236197e92185e367c3f5678",
+      "http": null,
+      "model": "deepseek-v4.1-flash-1214",
+      "finish": "length",
+      "transport": null,
+      "tokens": 32768
+    }
+  ]
+}
