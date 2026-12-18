@@ -1,0 +1,141 @@
+{
+  "case_count": 113,
+  "termination": {
+    "stop": 101,
+    "error": 3,
+    "length": 7,
+    "aborted": 2
+  },
+  "http": {
+    "200": 23181,
+    "502": 3,
+    "None": 3
+  },
+  "minimum": 11953,
+  "clamped": 3680,
+  "above_320k": {
+    "cases": 0,
+    "n": 0,
+    "min_limit": null,
+    "full": 0,
+    "max_input": null,
+    "finish": {}
+  },
+  "before_first": {
+    "tokens": 16238824,
+    "mean": 179694.59,
+    "p50": 181006,
+    "p90": 277434,
+    "ge100k_pct": 84.94,
+    "ge150k_pct": 63.83,
+    "ge200k_pct": 41.29,
+    "ge250k_pct": 20.03,
+    "ge300k_pct": 2.51
+  },
+  "after_first": {
+    "tokens": 18034961,
+    "mean": 160417.2,
+    "p50": 155361,
+    "p90": 271158,
+    "ge100k_pct": 72.76,
+    "ge150k_pct": 52.1,
+    "ge200k_pct": 33.38,
+    "ge250k_pct": 16.76,
+    "ge300k_pct": 1.68
+  },
+  "medians": {
+    "first_thought": 61,
+    "thought": 169129,
+    "output": 228192,
+    "requests": 160,
+    "calls": 237,
+    "compact": 1,
+    "reads": 118,
+    "test_signals": 18,
+    "duration_ms": 3057167
+  },
+  "repeated_thought": [
+    967145,
+    24454813
+  ],
+  "max_repeat": 16364,
+  "reads": {
+    "new_path": 6085,
+    "new_arguments": 11425,
+    "same_text": 742,
+    "different_text": 175
+  },
+  "read_counts": {
+    "calls_before_first_cut": 12862,
+    "read": 18427,
+    "before_first_cut": 7163,
+    "new_args_parallel": 146,
+    "new_args_offset": 11397,
+    "new_args_limit": 11369,
+    "retained_origin": 24,
+    "same_before_first_cut": 9,
+    "dropped_origin": 718,
+    "other_parameters": 5,
+    "only_read_between": 3
+  },
+  "tests": 2480,
+  "test_failures": 1680,
+  "mismatches": 477,
+  "post_first_green": {
+    "n": 65,
+    "new_failure": 49,
+    "calls": 7519,
+    "median_calls": 48,
+    "writes": 1412
+  },
+  "missing_cue": {
+    "outcomes": {
+      "n": 4,
+      "score": 0,
+      "attempts": 0,
+      "submitted": 0,
+      "empty": 4,
+      "clean": 3
+    },
+    "pre": 4,
+    "post": 1
+  },
+  "empty_patch": {
+    "post_edit_clean": 3,
+    "post_cut_mention": 4
+  },
+  "outcomes_by_cuts": {
+    "0": {
+      "n": 30,
+      "score": 14,
+      "attempts": 24,
+      "submitted": 24,
+      "empty": 1,
+      "clean": 14
+    },
+    "1": {
+      "n": 43,
+      "score": 24,
+      "attempts": 37,
+      "submitted": 37,
+      "empty": 6,
+      "clean": 19
+    },
+    "2": {
+      "n": 18,
+      "score": 7,
+      "attempts": 15,
+      "submitted": 15,
+      "empty": 2,
+      "clean": 5
+    },
+    "3": {
+      "n": 22,
+      "score": 6,
+      "attempts": 11,
+      "submitted": 11,
+      "empty": 5,
+      "clean": 7
+    }
+  }
+}

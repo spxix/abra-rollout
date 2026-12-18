@@ -1,0 +1,213 @@
+{
+  "case_count": 113,
+  "termination": {
+    "stop": 102,
+    "length": 6,
+    "error": 3,
+    "aborted": 2
+  },
+  "http": {
+    "200": 32912
+  },
+  "minimum": 65536,
+  "clamped": 0,
+  "above_320k": {
+    "cases": 0,
+    "n": 0,
+    "min_limit": null,
+    "full": 0,
+    "max_input": null,
+    "finish": {}
+  },
+  "before_first": {
+    "tokens": 10103600,
+    "mean": 136889.63,
+    "p50": 142540,
+    "p90": 194268,
+    "ge100k_pct": 77.32,
+    "ge150k_pct": 44.42,
+    "ge200k_pct": 5.67,
+    "ge250k_pct": 0.0,
+    "ge300k_pct": 0.0
+  },
+  "after_first": {
+    "tokens": 32336533,
+    "mean": 118823.39,
+    "p50": 119229,
+    "p90": 185689,
+    "ge100k_pct": 61.64,
+    "ge150k_pct": 31.0,
+    "ge200k_pct": 1.87,
+    "ge250k_pct": 0.0,
+    "ge300k_pct": 0.0
+  },
+  "medians": {
+    "first_thought": 59,
+    "thought": 180091,
+    "output": 245368,
+    "requests": 198,
+    "calls": 286,
+    "compact": 3,
+    "reads": 157,
+    "test_signals": 19,
+    "duration_ms": 3042921
+  },
+  "repeated_thought": [
+    1718886,
+    30150465
+  ],
+  "max_repeat": 65362,
+  "reads": {
+    "new_path": 6450,
+    "new_arguments": 19882,
+    "same_text": 1827,
+    "different_text": 321,
+    "not_comparable": 5
+  },
+  "read_counts": {
+    "calls_before_first_cut": 8782,
+    "read": 28485,
+    "before_first_cut": 5714,
+    "new_args_parallel": 148,
+    "new_args_offset": 19810,
+    "new_args_limit": 19788,
+    "dropped_origin": 1805,
+    "retained_origin": 22,
+    "only_read_between": 4,
+    "same_before_first_cut": 5,
+    "other_parameters": 7
+  },
+  "tests": 3105,
+  "test_failures": 2168,
+  "mismatches": 658,
+  "post_first_green": {
+    "n": 62,
+    "new_failure": 51,
+    "calls": 13060,
+    "median_calls": 110.5,
+    "writes": 2102
+  },
+  "missing_cue": {
+    "outcomes": {
+      "n": 11,
+      "score": 0,
+      "attempts": 0,
+      "submitted": 0,
+      "empty": 8,
+      "clean": 1
+    },
+    "pre": 11,
+    "post": 2
+  },
+  "empty_patch": {
+    "post_edit_clean": 1,
+    "post_cut_mention": 11
+  },
+  "outcomes_by_cuts": {
+    "0": {
+      "n": 6,
+      "score": 2,
+      "attempts": 2,
+      "submitted": 2,
+      "empty": 1,
+      "clean": 0
+    },
+    "1": {
+      "n": 29,
+      "score": 21,
+      "attempts": 28,
+      "submitted": 28,
+      "empty": 1,
+      "clean": 12
+    },
+    "2": {
+      "n": 20,
+      "score": 5,
+      "attempts": 15,
+      "submitted": 15,
+      "empty": 4,
+      "clean": 9
+    },
+    "3": {
+      "n": 58,
+      "score": 18,
+      "attempts": 32,
+      "submitted": 32,
+      "empty": 19,
+      "clean": 17
+    }
+  },
+  "paired": {
+    "first_input_equal": 113,
+    "first_thought_identical": 0,
+    "both_submitted": {
+      "n": 68,
+      "ref": 39,
+      "new": 43,
+      "wins": 15,
+      "losses": 11
+    },
+    "gained_patch": {
+      "n": 9,
+      "ref": 0,
+      "new": 3,
+      "wins": 3,
+      "losses": 0
+    },
+    "lost_patch": {
+      "n": 19,
+      "ref": 12,
+      "new": 0,
+      "wins": 0,
+      "losses": 12
+    },
+    "both_windows": {
+      "n": 79,
+      "counts": [
+        [
+          96,
+          91,
+          248
+        ],
+        [
+          13,
+          41,
+          313
+        ]
+      ]
+    },
+    "fewer_calls": {
+      "n": 29,
+      "ref": 12,
+      "new": 10,
+      "wins": 4,
+      "losses": 6
+    },
+    "shorter": {
+      "n": 44,
+      "ref": 20,
+      "new": 19,
+      "wins": 6,
+      "losses": 7
+    },
+    "no_timeout": {
+      "n": 103,
+      "ref": 49,
+      "new": 45,
+      "wins": 17,
+      "losses": 21
+    },
+    "lost_to": {
+      "empty_patch": 9,
+      "tests_failed": 11,
+      "length": 1,
+      "timeout": 2
+    },
+    "won_from": {
+      "tests_failed": 14,
+      "empty_patch": 2,
+      "tests_timeout": 1,
+      "length": 1
+    }
+  }
+}
