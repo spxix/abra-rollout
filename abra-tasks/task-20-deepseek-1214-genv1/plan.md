@@ -57,3 +57,15 @@ BrowseComp-Plus、HLE-Diamond、AA-LCR 和 AA-OmniScience 统一由 `ds_flash_12
 10:54:05 UTC 最后一次作答结束，10:54:23 全量首判完成，隔离和保留额度均为 0。11:09:55 正式[复判和索引回读](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/t20-main/evaluation.json)通过。11:10 完成[审计](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/checks/audit.json)与四路同题核对。44 个成绩格、48 个长度格及 44 条同题抽查身份逐项核对。断网检查 320 至 1,440 像素宽度、桌面与手机布局和双页打印。
 
 11:22:12 UTC 完成[主批核销](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/t20-main/retirement.json)，逐份核对生效原件和 DinD 容器退出记录。11:23:17 [平台与云端回读](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/resources.json)确认本批 1,684 个 Run 和 1 个复用构建均已结束，外部在途和活跃沙盒均为 0。11:23:18 收尾完成，最终网页与已验收版本逐字节一致。
+
+## 追加实验 · 256K 单轮预算
+
+按[追加需求](brief.md#追加实验--单轮输出预算)在同一任务下独立建账。使用[筛选与对齐入口](../../abra-experiments/task-20-deepseek-1214-genv1/budget.py)读取首轮核准结果，逐题核实单轮、一次请求、HTTP 200、长度结束和实际输出 131,072。按原顺序冻结[范围摘要](../../abra-experiments/task-20-deepseek-1214-genv1/budget-256k/scope.json)，题池 SHA-256 为 `34d773ee77ba0546b0ca5c8a831ec645ed3d4da8221de63dede8a9ebc630f64d`。Apex、ArXivMath、HLE-Diamond、MMMU-Pro、IFBench、AA-OmniScience 分别为 10、132、384、5、8、4 题。19 题多轮截断及其余未选题保留原结果。
+
+本仓库路径与分支同上，派生基线 `639994d195dcb6a9b792fb0e91dbd7c95256243e`，框架冻结 `183c9adaf6fda143a205f7b7f5dff61d2bd27630`，本任务未推送。框架新增单轮上限选项并强制核验 256K 请求的实发参数和摘要，默认值及多轮路径不变。[独立配置](../../abra-experiments/task-20-deepseek-1214-genv1/budget-256k/config.json)仅更换样本范围、账本身份及单次最大输出。复用同一外层提交、已验收镜像和 400,000 上下文，保留模型端点、max 思考、默认采样、题面、图像、提示、时限、评分、原版 KD 裁判与原并发策略。核对材料摘要及最终请求上下文，禁止隐式压缩或回退。
+
+先查服务短答和账号余量，再按原序以并发 1 派发计划内单题，发出后停止新增，核验请求上限、实际生成、归档、终止与判分。若首题正常提前停止，继续用下一道计划内样本核验上限。以实际生成至 262,144 并因长度停止为服务支持的直接证据。通过后在同一账本按原策略恢复 128 路，包含先行样本共 543 次有效新采样，按原规则处理异常。收尾逐题复判、回读所有 Run 和云资源，原批次保留。
+
+分项以选中题数为固定分母。正常交付须正常终止且有非空回答，另列正常停止但空答。AA 同时报答对率和答对减答错的净分。输出增量为新输出减去同题旧输出，另报实际新采样开销。模拟列无条件替换选中的全部结果，其他 2,136 题逐题沿用。以原版 KD 为主要对照，定量分解原分差、净挽回和剩余差距，异质指标分列。单次重采含采样波动，不能视为接续原轨迹或纯预算因果估计。
+
+2026-12-18 UTC，CLI 0.1.14、Node 24.22.3。14:36:29 [开发机短答](../../abra-experiments/task-20-deepseek-1214-genv1/budget-256k/probe.json)以 262,144 请求成功，实出 41 tokens，仅验证参数可接受。框架 120 项测试通过，含上限缩减及指纹冲突的拒绝样例。14:38:36 [账号盘点](../../abra-experiments/task-20-deepseek-1214-genv1/budget-256k/inventory.json)确认 eval-pre 无外部在途。[预检](../../abra-experiments/task-20-deepseek-1214-genv1/budget-256k/t20-budget-256k/preflight.json)确认环境净化、配额和资源存量，复用原批构建，无需镜像同步。[材料与协议对齐](../../abra-experiments/task-20-deepseek-1214-genv1/budget-256k/t20-budget-256k/checks/alignment.json)确认 543 份输入和参考均未变。14:39:33 首题 Run `d2052f81-f9a9-4839-a5e3-cf193b6d440c` 预留后将新增作答额度置零，保留在途和判分。
