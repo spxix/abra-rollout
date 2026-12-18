@@ -733,3 +733,24 @@ class Protocol(unittest.TestCase):
                     "fixture"
                 ]["models"][0]
                 self.assertEqual(model["contextWindow"], 320000)
+                key = "ABRA_GENERAL_COMPACT_THRESHOLD"
+                self.assertNotIn(key, request["env"])
+
+                def with_threshold(value):
+                    data = abra.payload(
+                        dict(c, compact_threshold=value),
+                        {},
+                        dict(env={}, secretEnv={}),
+                        "x",
+                        "dind",
+                        {"one": (path, {"task_spec.json": sha(spec)})},
+                    )
+                    return json.loads(data)
+
+                for threshold in (200000, 380000):
+                    changed = with_threshold(threshold)
+                    self.assertEqual(changed["env"].pop(key), str(threshold))
+                    self.assertEqual(changed, request)
+                for value in (None, True, 216384, 200000.0, "200000"):
+                    with self.assertRaises(ValueError):
+                        with_threshold(value)

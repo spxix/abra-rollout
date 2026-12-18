@@ -334,6 +334,7 @@ def config_for(root, shard):
                 "thinking_map",
                 "thinking_format",
                 "single_turn_max_tokens",
+                "compact_threshold",
             )
         )
     )

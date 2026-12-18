@@ -184,6 +184,10 @@ def payload(c, schedule, clear, dataset, backend, inputs, verify=False):
         ABRA_GENERAL_TRACE="0" if verify else "1",
         ABRA_MODELS_JSON=json.dumps(dict(providers=route), separators=(",", ":")),
     )
+    if not verify and "compact_threshold" in c:
+        threshold = c["compact_threshold"]
+        require(tools and type(threshold) is int and threshold in (200000, 380000))
+        env["ABRA_GENERAL_COMPACT_THRESHOLD"] = str(threshold)
     config = dict(agentConfig=clear)
     if backend == "fc":
         env["E2B_SANDBOX_API_KEY"] = private_text(PRIVATE / "direct-e2b.key").strip()

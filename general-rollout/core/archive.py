@@ -365,6 +365,7 @@ def validate(root, rec, item, proof):
         compaction = a["receipt"]["compaction"]
         abra.require(
             compaction["enabled"] is True and compaction["reserveTokens"] == 16384
+            and a["receipt"].get("compact_threshold") == c.get("compact_threshold")
         )
     audit(
         a,
