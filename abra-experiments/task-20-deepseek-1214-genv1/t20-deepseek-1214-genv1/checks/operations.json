@@ -1,0 +1,242 @@
+{
+  "peaks": {
+    "answers": 128,
+    "verification": 8,
+    "physical": 136,
+    "queued": 136,
+    "judge": 8,
+    "dispatchable": 0
+  },
+  "actual": {
+    "n": 2679,
+    "active": {
+      "n": 2679,
+      "peak": 128,
+      "start": 1797574958005,
+      "end": 1797591245486
+    },
+    "latency_ms": {
+      "n": 37724,
+      "total": 58050799,
+      "maximum": 32871,
+      "p50": 1056.0,
+      "p95": 3632
+    }
+  },
+  "per_unit": {
+    "deepswe": {
+      "n": 113,
+      "active": {
+        "n": 113,
+        "peak": 113,
+        "start": 1797574958005,
+        "end": 1797585801052
+      },
+      "latency_ms": {
+        "n": 23008,
+        "total": 30547869,
+        "maximum": 30166,
+        "p50": 941.0,
+        "p95": 3126
+      }
+    },
+    "office": {
+      "n": 133,
+      "active": {
+        "n": 133,
+        "peak": 47,
+        "start": 1797574966679,
+        "end": 1797579152383
+      },
+      "latency_ms": {
+        "n": 5001,
+        "total": 8758683,
+        "maximum": 24443,
+        "p50": 1368,
+        "p95": 3961
+      }
+    },
+    "browsecomp": {
+      "n": 150,
+      "active": {
+        "n": 150,
+        "peak": 84,
+        "start": 1797577550728,
+        "end": 1797586138827
+      },
+      "latency_ms": {
+        "n": 5411,
+        "total": 12903540,
+        "maximum": 30617,
+        "p50": 1881,
+        "p95": 4422
+      }
+    },
+    "automation": {
+      "n": 120,
+      "active": {
+        "n": 120,
+        "peak": 58,
+        "start": 1797579316622,
+        "end": 1797582564186
+      },
+      "latency_ms": {
+        "n": 2141,
+        "total": 3342742,
+        "maximum": 24753,
+        "p50": 867,
+        "p95": 4963
+      }
+    },
+    "apex": {
+      "n": 12,
+      "active": {
+        "n": 12,
+        "peak": 12,
+        "start": 1797580748689,
+        "end": 1797582138613
+      },
+      "latency_ms": {
+        "n": 12,
+        "total": 16205,
+        "maximum": 10421,
+        "p50": 430.0,
+        "p95": 10421
+      }
+    },
+    "arxivmath": {
+      "n": 151,
+      "active": {
+        "n": 151,
+        "peak": 87,
+        "start": 1797580858458,
+        "end": 1797583865099
+      },
+      "latency_ms": {
+        "n": 151,
+        "total": 183963,
+        "maximum": 19195,
+        "p50": 427,
+        "p95": 5745
+      }
+    },
+    "hle_diamond": {
+      "n": 1000,
+      "active": {
+        "n": 1000,
+        "peak": 126,
+        "start": 1797582647145,
+        "end": 1797590203063
+      },
+      "latency_ms": {
+        "n": 1000,
+        "total": 686979,
+        "maximum": 22458,
+        "p50": 432.0,
+        "p95": 929
+      }
+    },
+    "mmmu_pro": {
+      "n": 300,
+      "active": {
+        "n": 300,
+        "peak": 80,
+        "start": 1797588964140,
+        "end": 1797590698145
+      },
+      "latency_ms": {
+        "n": 300,
+        "total": 289978,
+        "maximum": 2234,
+        "p50": 936.0,
+        "p95": 1299
+      }
+    },
+    "ifbench": {
+      "n": 300,
+      "active": {
+        "n": 300,
+        "peak": 87,
+        "start": 1797589646741,
+        "end": 1797591058985
+      },
+      "latency_ms": {
+        "n": 300,
+        "total": 139027,
+        "maximum": 6455,
+        "p50": 415.0,
+        "p95": 527
+      }
+    },
+    "aa_lcr": {
+      "n": 100,
+      "active": {
+        "n": 100,
+        "peak": 50,
+        "start": 1797590105510,
+        "end": 1797590692985
+      },
+      "latency_ms": {
+        "n": 100,
+        "total": 1032897,
+        "maximum": 32871,
+        "p50": 9987.5,
+        "p95": 20142
+      }
+    },
+    "aa": {
+      "n": 300,
+      "active": {
+        "n": 300,
+        "peak": 85,
+        "start": 1797590277817,
+        "end": 1797591245486
+      },
+      "latency_ms": {
+        "n": 300,
+        "total": 148916,
+        "maximum": 23141,
+        "p50": 417.0,
+        "p95": 451
+      }
+    }
+  },
+  "dispatch_time": {
+    "unit": "slot_seconds",
+    "totals": {
+      "observed_seconds": 15418.01571559906,
+      "answer_open": 1973506.0115966797,
+      "answer_reserved": 1923940.5558400154,
+      "verify_open": 123344.12572479248,
+      "verify_reserved": 17945.8237760067,
+      "all_open": 2096850.1373214722,
+      "all_reserved": 1941886.379616022,
+      "shared_limit_idle": 0.0,
+      "ready_idle": 0.0,
+      "readiness_idle": 0.0,
+      "queue_missing_seconds": 9694.101305484772,
+      "pending_response": 1658447.3828759193,
+      "visible": 1781241.3985595703,
+      "trace_missing_slots": 105739.7224740982,
+      "queued": 731042.9176363945,
+      "missing_seconds": 984.0106105804443,
+      "trace_missing_seconds": 33.845055103302,
+      "tail_idle": 49565.455756664276
+    },
+    "reservation_fraction": {
+      "answer": 0.9748845681414656,
+      "verify": 0.14549394768947269,
+      "all": 0.9260968845854661
+    }
+  },
+  "first": "2026-12-18T06:21:01.449401+00:00",
+  "last": "2026-12-18T10:54:23.475727+00:00",
+  "runs": {
+    "answer": 1588,
+    "verify": 96
+  },
+  "allocations": [
+    0,
+    128
+  ]
+}

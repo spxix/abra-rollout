@@ -1,5 +1,7 @@
 # Task-20 DeepSeek 1214 GenV1 评测计划
 
+**11 项共 2,679 题均已完成，正式复判与首判逐题一致，资源核销完成。** [内部报告](report.md) · [离线汇总](summary.html) · [四路明细](../../abra-experiments/task-20-deepseek-1214-genv1/comparison.json)
+
 按[需求](brief.md)使用[通用 rollout 跨批入口](../../general-rollout/README.md#跨批采集入口)，只新增 GenV1 一路。[主批配置](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1.json)沿用 [Task-19](../task-19-deepseek-1214-kd/plan.md) 的全量单批、原版 KD 裁判和题序。
 
 ## 对照与计分
@@ -28,7 +30,7 @@ BrowseComp-Plus、HLE-Diamond、AA-LCR 和 AA-OmniScience 统一由 `ds_flash_12
 
 - 工作区 `/SPXvePFS/users/wndai/abra-rollout` 使用 `main`，基线 `63f3d7714fad671191b28fcadc67ea1b10cd5f01`。[模型表](../../general-rollout/configs/models.json)登记提交 `dbafbaf224a18630c368aab38f521e8b73c1e448`。相对 Task-19 冻结提交 `38cb23a7edf146f7a84d1bdc008d94e58524477f`，框架仅增加服务声明。使用 `ds41_1214_genv1_tmp_router` 的 `deepseek-v4.1-flash-1214-genv1`，max 思考、默认采样和多轮思考回传。开发机用 `url`，作答只用 `sandbox_url`，服务不可用时不切换。
 - 外层复用 `/SPXvePFS/users/wndai/.codex/worktrees/task-13-omni/AbraNext` 的 `wndai/task-13-omni`，顶层提交固定 `257a67623ee1cbf0bb98f15806075146bbacda28`。以[原构建](../../abra-experiments/task-19-deepseek-1214-kd/t19-deepseek-1214-kd/build.json)摘要和沙盒回读核验镜像。沿用 Python 3.12 评测环境和独立 AutomationBench 环境，云端盘点另加载云 SDK。每题作答 10,800 秒。
-- 提交前核验 eval-pre 身份、模板、配额、在途、镜像及云资源存量，清空继承环境。先持锁落盘脱敏回执再提交固定 UUID，状态不明查原 UUID。复用已定标的评分器、工具协议和沙盒链路。双入口验收及清单核验通过后按 Task-19 直接启动 128 路作答，工具与闭卷共用，独立验证和裁判各 8 路，物理沙盒上限 136。多轮题独立 Run，首轮预计 DeepSWE 113 题和 OfficeQA 15 题，按表序跨项补位。
+- 提交前核验 eval-pre 身份、模板、配额、在途、镜像及云资源存量，清空继承环境。先持锁落盘脱敏回执再提交固定 UUID，状态不明查原 UUID。复用已定标的评分器、工具协议和沙盒链路。双入口验收及清单核验通过后按 Task-19 直接启动 128 路作答，工具与闭卷共用，独立验证和裁判各 8 路，物理沙盒上限 136。多轮题独立 Run，按表序跨项补位。
 - 按分钟分项跟踪吞吐、首响应等待、工具进度、实际运行、排队和剩余预算。拥塞时收紧新增，确认恢复再提至上限。仅对归属明确、连续观测确认卡死且全部未完成会话均无有效交付的 Run 受控取消，核实终态和清理后按原账本补跑。明确额度耗尽则暂停共享额度的新增，保留收集和判分。
 - 保留首次有效作答。答错、截断、步限、空补丁或补丁应用失败按协议记零。已核实基础设施异常每阶段最多补两次，判分故障只重放原件。身份冲突、未知终止与缺件单列审计。作答、归档、正式复判、审计与核销分别验收，无引用后核对全部 Run 终态和云资源归属，保留存量资源。
 
@@ -42,8 +44,16 @@ BrowseComp-Plus、HLE-Diamond、AA-LCR 和 AA-OmniScience 统一由 `ds_flash_12
 
 06:19–06:21，`main` 冻结提交 `15f12b4487368d8e11c237328b33f1d94b4b63ed`，框架内容与登记提交一致，未由本任务推送。[预检](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/preflight.json)确认模板清除 33 个普通变量和 25 个私密变量，上海 FC 有 2 个存量模板，活跃沙盒 0。[账号盘点](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/checks/inventory.json)确认提交前无外部在途。[清单核对](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/checks/alignment.json)通过，11 项、2,679 题顺序、输入、参考及调度协议均与 Task-19 相同。
 
-06:21 UTC 以 128 路启动，首批 113 道 DeepSWE 和 15 道 OfficeQA 均已接受，128 份回执的端点摘要均与沙盒验收一致。[首份回执](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/t20-main/runs/909228df-534a-4651-bd47-95fb7b8d6f36/receipt.json)及同级目录保留各次固定 UUID。运行入口是 `rollout run` 对应的 `t20-main`，解释器为 `.local/general-rollout/omni/py312/bin/python`，运行时加载 `.local/omni/main-extra`。[检查与监测入口](../../abra-experiments/task-20-deepseek-1214-genv1/records.py)的 `align`、`monitor`、`regulate` 分别核对材料、每分钟监测和调节并发，复用 Task-19 监测逻辑。重启前检查[实时状态](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/t20-main/status.json)、[额度](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/allocation.json)和[分钟记录](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/checks/minutes.jsonl)，仅按原目录接续。
+06:21 UTC 以 128 路启动，首批 113 道 DeepSWE 和 15 道 OfficeQA 均已接受，128 份回执的端点摘要均与沙盒验收一致。[首份回执](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/t20-main/runs/909228df-534a-4651-bd47-95fb7b8d6f36/receipt.json)及同级目录保留各次固定 UUID。运行入口是 `rollout run` 对应的 `t20-main`，解释器为 `.local/general-rollout/omni/py312/bin/python`，运行时加载 `.local/omni/main-extra`。[检查与监测入口](../../abra-experiments/task-20-deepseek-1214-genv1/records.py)的 `align`、`monitor`、`regulate` 分别核对材料、每分钟监测和调节并发，复用 Task-19 监测逻辑。观测记录见[实时状态](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/t20-main/status.json)、[额度](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/allocation.json)和[分钟记录](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/checks/minutes.jsonl)。
 
 06:24–06:28，轨迹确认首批 128 个会话均已发起模型请求。[离线比较](../../abra-experiments/task-20-deepseek-1214-genv1/results.py)的 `--history` 校验通过，三路已判分别为 2,679、2,679、2,677。用 GenBio 已判原件回放新统计流程，复现 Task-19 全部 33 个成绩格、22 组同题比较、作答峰值、等待和加权占用。历史抽查和长度复核只读生效记录，不调用在线裁判。
 
-[收尾入口](../../abra-experiments/task-20-deepseek-1214-genv1/finish.sh)已持锁等待全量判分、控制器退出和额度归零。无隔离项时依次执行正式复判、四路汇总、原件回读和整批核销，再由[离线网页入口](../../abra-experiments/task-20-deepseek-1214-genv1/summary.py)生成两表。待审或失败时查 `checks/workers/finish.log` 和原账本，处理后仅续接未完成工作。内部报告及最终页面复核在核销后完成。
+[收尾入口](../../abra-experiments/task-20-deepseek-1214-genv1/finish.sh)在全量判分、控制器退出、额度归零及无隔离项后，依次执行正式复判、四路汇总、原件回读和整批核销，再由[离线网页入口](../../abra-experiments/task-20-deepseek-1214-genv1/summary.py)生成两表。
+
+07:04:08 UTC 开始派发 BrowseComp-Plus 时，账本仍保留 DeepSWE 和 OfficeQA，作答 128、独立验证 4。10:15:31 HLE-Diamond 仍占 127 路，MMMU-Pro 补入首题。10:37:22 AA-OmniScience 首次补位时，MMMU-Pro、IFBench 和 AA-LCR 仍占 8、47、71 路。按题序最后一次新建回执为 10:44:22。四份取件异常均在原会话第二次取件后完成校验，另一次活动采集超时后恢复。
+
+10:41:59 UTC 一份 AA-OmniScience 回执未获受理，保留原额度，其他样本正常推进。原 UUID 查询及框架复核均为 [404 未找到](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/t20-main/runs/445f19c7-4829-4ed7-ab13-3b1aed28306b/confirmed-absent.json)。10:52:43 本地控制器停止新增，按原回执核对输入和请求摘要。10:52:59 用同一 UUID 受理，随后按原目录恢复。未新增逻辑作答。全量 1,588 个作答 Run、96 个独立验证 Run，分别绑定 2,679 题和 101 份补丁，各自无重复。
+
+10:54:05 UTC 最后一次作答结束，10:54:23 全量首判完成，隔离和保留额度均为 0。11:09:55 正式[复判和索引回读](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/t20-main/evaluation.json)通过。11:10 完成[审计](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/checks/audit.json)与四路同题核对。44 个成绩格、48 个长度格及 44 条同题抽查身份逐项核对。断网检查 320 至 1,440 像素宽度、桌面与手机布局和双页打印。
+
+11:22:12 UTC 完成[主批核销](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/t20-main/retirement.json)，逐份核对生效原件和 DinD 容器退出记录。11:23:17 [平台与云端回读](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/resources.json)确认本批 1,684 个 Run 和 1 个复用构建均已结束，外部在途和活跃沙盒均为 0。11:23:18 收尾完成，最终网页与已验收版本逐字节一致。
