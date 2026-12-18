@@ -1,0 +1,45 @@
+# Task-20 DeepSeek 1214 GenV1 评测计划
+
+按[需求](brief.md)使用[通用 rollout 跨批入口](../../general-rollout/README.md#跨批采集入口)，只新增 GenV1 一路。[主批配置](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1.json)沿用 [Task-19](../task-19-deepseek-1214-kd/plan.md) 的全量单批、原版 KD 裁判和题序。
+
+## 对照与计分
+
+复用 Task-17 题池索引，SHA-256 为 `4a88705001c352846048a9654d4fc77e8c1c5ac4252034d8f62e162177588cde`。派发前核验来源和去重，逐题比较 Task-19 清单的样本、顺序、输入和参考摘要，确认 516 题 DinD 隔离容器、2,163 题闭卷。无训练样本。
+
+| 基准 | 固定分母 | 主指标 |
+|---|---:|---|
+| DeepSWE v1.1 | 113 | 独立测试解决率 |
+| OfficeQA Pro v1 | 133 | 1% 容差正确率 |
+| BrowseComp-Plus 固定子集 | 150 | 裁判正确率 |
+| AutomationBench v1.0.6 固定子集 | 120 | 严格通过率 |
+| Apex 2025 | 12 | 正确率 |
+| ArXivMath | 151 | 正确率 |
+| HLE-Diamond | 1,000 | 裁判正确率 |
+| MMMU-Pro Vision-only 固定子集 | 300 | 正确率 |
+| IFBench | 300 | 宽松通过率 |
+| AA-LCR v1.1 | 100 | 裁判正确率 |
+| AA-OmniScience Public v1.1 | 300 | 答对减答错的净分率 |
+
+沿用[版本、提示和评分依据](../task-13-omni/datasets.md#公开评测速查)。与公开榜的差异包括单采、三个固定子集、本地环境及独立裁判。工具题离线执行，OfficeQA 限本地公报，BrowseComp-Plus 限本地检索，MMMU-Pro 不随机猜测。隐藏参考和测试隔离。DeepSWE 仅收已提交补丁，在同版干净容器独立验证，限时 1,800 秒。OfficeQA、IFBench 另报严格指标。AA 单列答对、答错、部分正确、未尝试、规则零分和未判。
+
+BrowseComp-Plus、HLE-Diamond、AA-LCR 和 AA-OmniScience 统一由 `ds_flash_1214_kd` 的 `deepseek-v4.1-flash-1214` 判分，固定 minimal、温度 0、最多 32,768 tokens，核对端点摘要和实际响应模型。直接沿用 [Task-19 统一裁判结果](../../abra-experiments/task-19-deepseek-1214-kd/comparison.json)，摘要 `a14c37f8b99e64403bc19599dabcee481274d9b69e21e2fcf362ce922b24ef89`。按生效样本核对三路汇总和原件绑定。Suwen 的 HLE-Diamond 有 1 题历史无交付、1 题裁判截断，保留原分母，另有 1 题 AutomationBench 缺计量。无需再次对历史回答发起裁判请求。
+
+## 执行环境与验收
+
+- 工作区 `/SPXvePFS/users/wndai/abra-rollout` 使用 `main`，基线 `63f3d7714fad671191b28fcadc67ea1b10cd5f01`。[模型表](../../general-rollout/configs/models.json)登记提交 `dbafbaf224a18630c368aab38f521e8b73c1e448`。相对 Task-19 冻结提交 `38cb23a7edf146f7a84d1bdc008d94e58524477f`，框架仅增加服务声明。使用 `ds41_1214_genv1_tmp_router` 的 `deepseek-v4.1-flash-1214-genv1`，max 思考、默认采样和多轮思考回传。开发机用 `url`，作答只用 `sandbox_url`，服务不可用时不切换。
+- 外层复用 `/SPXvePFS/users/wndai/.codex/worktrees/task-13-omni/AbraNext` 的 `wndai/task-13-omni`，顶层提交固定 `257a67623ee1cbf0bb98f15806075146bbacda28`。以[原构建](../../abra-experiments/task-19-deepseek-1214-kd/t19-deepseek-1214-kd/build.json)摘要和沙盒回读核验镜像。沿用 Python 3.12 评测环境和独立 AutomationBench 环境，云端盘点另加载云 SDK。每题作答 10,800 秒。
+- 提交前核验 eval-pre 身份、模板、配额、在途、镜像及云资源存量，清空继承环境。先持锁落盘脱敏回执再提交固定 UUID，状态不明查原 UUID。复用已定标的评分器、工具协议和沙盒链路。双入口验收及清单核验通过后按 Task-19 直接启动 128 路作答，工具与闭卷共用，独立验证和裁判各 8 路，物理沙盒上限 136。多轮题独立 Run，首轮预计 DeepSWE 113 题和 OfficeQA 15 题，按表序跨项补位。
+- 按分钟分项跟踪吞吐、首响应等待、工具进度、实际运行、排队和剩余预算。拥塞时收紧新增，确认恢复再提至上限。仅对归属明确、连续观测确认卡死且全部未完成会话均无有效交付的 Run 受控取消，核实终态和清理后按原账本补跑。明确额度耗尽则暂停共享额度的新增，保留收集和判分。
+- 保留首次有效作答。答错、截断、步限、空补丁或补丁应用失败按协议记零。已核实基础设施异常每阶段最多补两次，判分故障只重放原件。身份冲突、未知终止与缺件单列审计。作答、归档、正式复判、审计与核销分别验收，无引用后核对全部 Run 终态和云资源归属，保留存量资源。
+
+## 报告与复核
+
+按题号、分项和采样序号对齐。对照顺序为 GenV1、GenBio KDv1、原版 KD、Suwen。内部报告分别给出分差、共同判分数、同题胜平负、输出变化、失分与未决、逐列抽查和加权空闲原因。离线网页依照[报告规范](../../docs/evaluation-report.md)按能力分类展示成绩，长度按 GenV1 均值降序。只统计已判且有计量的逐题累计模型输出，含思考和工具调用，排除输入、工具返回和裁判输出。复核两表各格、全体分位数、缺测及手机、桌面和打印布局。
+
+## 执行记录
+
+2026-12-18 UTC，框架 119 项测试通过。06:12 [开发机验收](../../abra-experiments/service-checks/ds41_1214_genv1_tmp_router/20261218/public.json)确认服务只列 GenV1，非流式和流式均 HTTP 200、回答 42、模型匹配且正常结束。06:14–06:18 [沙盒验收](../../abra-experiments/service-checks/ds41_1214_genv1_tmp_router/20261218/runs/b8c4f9b0-c6d1-451e-bd99-da2a3cc38921/verified.json)一次 HTTP 200，回答 42，核验请求模型、思考、实际端点、镜像、输入和 AgenticFS 归档，已完成清理。探针不计入分母。裁判端点摘要及模型列表均与 Task-19 一致。
+
+06:19–06:21，`main` 冻结提交 `15f12b4487368d8e11c237328b33f1d94b4b63ed`，框架内容与登记提交一致，未由本任务推送。[预检](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/preflight.json)确认模板清除 33 个普通变量和 25 个私密变量，上海 FC 有 2 个存量模板，活跃沙盒 0。[账号盘点](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/checks/inventory.json)确认提交前无外部在途。[清单核对](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/checks/alignment.json)通过，11 项、2,679 题顺序、输入、参考及调度协议均与 Task-19 相同。
+
+06:21 UTC 以 128 路启动，首批 113 道 DeepSWE 和 15 道 OfficeQA 均已接受，128 份回执的端点摘要均与沙盒验收一致。[首份回执](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/t20-main/runs/909228df-534a-4651-bd47-95fb7b8d6f36/receipt.json)及同级目录保留各次固定 UUID。运行入口是 `rollout run` 对应的 `t20-main`，解释器为 `.local/general-rollout/omni/py312/bin/python`，运行时加载 `.local/omni/main-extra`。[检查与监测入口](../../abra-experiments/task-20-deepseek-1214-genv1/records.py)的 `align`、`monitor`、`regulate` 分别核对材料、每分钟监测和调节并发，复用 Task-19 监测逻辑。重启前检查[实时状态](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/t20-main/status.json)、[额度](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/allocation.json)和[分钟记录](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/checks/minutes.jsonl)，仅按原目录接续。
