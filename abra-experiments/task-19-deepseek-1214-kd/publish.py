@@ -1,10 +1,25 @@
 """Produce two offline tables using only the aggregate comparison."""
 
+from itertools import chain
 from math import ceil
-from records import HERE, CHECKS, read, require
-from compare import NAMES, LANES, LABELS, ORDER
+
+from compare import LABELS, LANES, NAMES, ORDER
+from records import CHECKS, HERE, read, require
 
 DOCS = HERE.parents[1] / "abra-tasks" / HERE.name
+ABILITIES = {
+    "deepswe": "软件工程",
+    "office": "检索问答",
+    "browsecomp": "检索问答",
+    "automation": "通用智能体",
+    "apex": "数学推理",
+    "arxivmath": "数学推理",
+    "hle_diamond": "知识与推理",
+    "mmmu_pro": "多模态理解",
+    "ifbench": "指令遵循",
+    "aa_lcr": "长上下文",
+    "aa": "知识与推理",
+}
 CSS = """
 *{box-sizing:border-box}html{color:#172238;background:#f5f7fa;font-family:Inter,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",Arial,sans-serif;font-variant-numeric:tabular-nums}
 body{margin:0}main{max-width:1240px;padding:48px 36px;margin:auto}h1,h2,p{margin:0}
@@ -13,46 +28,55 @@ header p{font-size:14px;margin-top:9px;color:#526177}
 section{margin-top:36px}h2{font-size:20px;margin-bottom:14px}
 table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;border:1px solid #d7dfe8;border-radius:12px;background:white;font-size:14px}
 th,td{text-align:right;padding:11px 16px;border-bottom:1px solid #e6ebf1;line-height:1.46;vertical-align:middle}
-th:first-child{text-align:left;width:25%}th:nth-child(2),td:nth-child(2){width:8%;color:#526177}
+th:first-child{text-align:left;width:24%}
+.ability{width:10%;text-align:left;padding-inline:6px}
+.ability span{display:inline-block;padding:2px 8px;border-radius:5px;background:#eaf2f4;color:#265969;font-size:12px;font-weight:550;white-space:nowrap}
+.count{width:7%;color:#526177;padding-inline:6px}
 thead th{background:#ebf0f6;color:#33445b;font-size:14px;font-weight:600}
 thead th:first-child{border-radius:11px 0 0 0}thead th:last-child{border-radius:0 11px 0 0}
 tbody th{font-weight:550}tbody tr:last-child>*{border:0}tbody tr:hover{background:#f5f8fc}
 .condition{display:inline-block;white-space:nowrap}
-td:nth-child(3){background:#f3f6ff}thead th:nth-child(3){background:#e5ebfd;color:#2f4ba0}
-b{font-weight:660;font-size:16px}td:nth-child(3) b{color:#28499e}small{display:block;font-size:12px;color:#536378;margin-top:2px}
+th:nth-child(n+4),td[data-label]{padding-inline:10px}
+thead th:nth-child(n+4){vertical-align:bottom;word-break:keep-all;font-size:clamp(12px,1.1vw,13.5px)}
+td:nth-child(4){background:#f3f6ff}thead th:nth-child(4){background:#e5ebfd;color:#2f4ba0}
+b{font-weight:660;font-size:16px}td:nth-child(4) b{color:#28499e}small{display:block;font-size:12px;color:#536378;margin-top:2px}
 .fraction{display:inline-block;color:#465773;font-size:13px;margin-left:9px}
 section p{color:#536378;font-size:13px;line-height:1.7;margin:10px 2px 0}
-#lengths th:first-child{width:21%}#lengths th:nth-child(2),#lengths td:nth-child(2){width:12%;font-size:13px}
+#lengths th:first-child{width:20%}#lengths .count{width:11%;font-size:13px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);align-items:baseline;gap:3px}
 .stats span{font-size:13px}.stats b{font-size:14px}
 i{display:block;height:5px;background:#e3e9f1;margin-top:6px;border-radius:3px}
 i em{display:block;height:100%;border-radius:3px;background:#3b529f}
-td:nth-child(4) em{background:#107f7c}td:nth-child(5) em{background:#ae6a29}
+td:nth-child(5) em{background:#107f7c}td:nth-child(6) em{background:#ae6a29}
 #lengths tbody tr:last-child>*{border-top:1px solid #c3d0df;font-weight:650}
-@media screen and (max-width:1100px){main{padding:30px 18px}th,td{padding:9px 8px}th:first-child{width:23%}thead th,td,th{font-size:13px}.fraction{font-size:12px;margin-left:5px}b{font-size:15px}.stats span,.stats b{font-size:12px}}
-@media screen and (max-width:840px){
+@media screen and (max-width:1140px){main{padding:30px 18px}th,td{padding:9px 8px}th:first-child{width:23%}thead th,td,th{font-size:13px}.fraction{font-size:12px;margin-left:5px}b{font-size:15px}.stats span,.stats b{font-size:12px}
+.ability span{padding-inline:5px}th:nth-child(n+4),td[data-label]{padding-inline:7px}.ability,.count{padding-inline:4px}thead th:nth-child(n+4){font-size:clamp(11px,1.16vw,12px)}}
+@media screen and (max-width:900px){
 main{padding:24px 14px}section{margin-top:26px}h2{font-size:18px;margin-bottom:10px}
 table,tbody{display:block}table{border:0;background:transparent}
 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 tr{display:grid;grid-template-columns:minmax(0,1fr) auto;border-radius:9px;background:white;border:1px solid #d7dfe8;margin-bottom:12px;overflow:hidden}
 tr th:first-child,#lengths th:first-child{width:auto;text-align:left}
-tbody td:nth-child(2),#lengths tbody td:nth-child(2){width:auto;max-width:140px}
-tbody td:nth-child(2)::after{content:" 题"}
-#lengths tbody td:nth-child(2){display:block;align-self:center;max-width:126px}
 tr>*{padding:9px 10px;align-self:stretch;border:0}
-tbody th,td:nth-child(2){background:#eaf0f6;display:flex;align-items:center}
-tbody th{display:block;overflow-wrap:anywhere}
-td:nth-child(n+3){grid-column:1/-1;text-align:right;display:grid;grid-template-columns:1fr auto;align-items:center;border-top:1px solid #edf1f5}
-td:nth-child(n+3)::before{content:attr(data-label);grid-row:1/3;text-align:left;font-size:12px;font-weight:600;max-width:120px;padding-right:6px}
-td small{grid-column:2}#lengths td:nth-child(n+3){grid-template-columns:minmax(85px,1fr) minmax(160px,55%)}
+tbody th,.ability,.count{background:#eaf0f6}
+tbody th{overflow-wrap:anywhere;padding-bottom:2px}
+.ability{grid-column:1;grid-row:2;width:auto;padding:0 10px 8px}
+.ability span{padding:0;background:transparent}
+.count,#lengths .count{grid-column:2;grid-row:1/3;width:auto;max-width:126px;padding:9px 10px;align-content:center}
+.count::after{content:" 题"}
+#lengths tbody tr:last-child .ability{display:none}
+#lengths tbody tr:last-child th{padding-bottom:9px}
+td[data-label]{padding-inline:10px;grid-column:1/-1;text-align:right;display:grid;grid-template-columns:1fr auto;align-items:center;border-top:1px solid #edf1f5}
+td[data-label]::before{content:attr(data-label);grid-row:1/3;text-align:left;font-size:12px;font-weight:600;max-width:120px;padding-right:6px}
+td small{grid-column:2}#lengths td[data-label]{grid-template-columns:minmax(85px,1fr) minmax(160px,55%)}
 #lengths .stats,#lengths i{grid-column:2}#lengths .stats>*:before{content:attr(data-name);display:block;font-size:10px;color:#56677e;font-weight:400}
 #lengths tbody tr:last-child>*{border:0}
 }
 @page{size:A4 landscape;margin:9mm 10mm}
 @media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}html,body{background:white}main{padding:0}h1{font-size:19px}header p{margin-top:3px;font-size:11px}section{margin-top:12px}
 h2{font-size:15px;margin:0 0 7px}#lengths{break-before:page;margin-top:0}table{font-size:12px}th,td{padding:5px 11px;line-height:1.3}
-thead th,b{font-size:13px}small,.fraction{font-size:11px}section p{font-size:11px;line-height:1.5;margin-top:6px}
-#lengths th,#lengths td{padding:8px 10px}.stats b,.stats span{font-size:12px}tr{break-inside:avoid}}
+thead th,b{font-size:13px}thead th:nth-child(n+4){font-size:12px}small,.fraction{font-size:11px}section p{font-size:11px;line-height:1.5;margin-top:6px}
+#lengths th,#lengths td{padding:8px 8px}.ability span{font-size:11px;padding:2px 5px}.stats b,.stats span{font-size:12px}tr{break-inside:avoid}}
 """
 
 
@@ -70,9 +94,15 @@ def percent(x, n, signed=False):
     )
 
 
-def title(unit):
-    name, sep, condition = NAMES.get(unit, "全部基准").partition("（")
-    return name + (f'<span class="condition">{sep}{condition}</span>' if sep else "")
+def row_header(unit, count):
+    title = "全部基准" if unit == "all" else NAMES[unit]
+    name, sep, condition = title.partition("（")
+    suffix = f'<span class="condition">{sep}{condition}</span>' if sep else ""
+    ability = "—" if unit == "all" else f"<span>{ABILITIES[unit]}</span>"
+    return (
+        f'<th scope="row">{name}{suffix}</th>'
+        f'<td class="ability">{ability}</td><td class="count">{count}</td>'
+    )
 
 
 def table(title, body, flag=False):
@@ -83,7 +113,9 @@ def table(title, body, flag=False):
     )
     names = "".join(f'<th scope="col">{label}{sub}</th>' for label in LABELS)
     return (
-        f'<table aria-label="{title}"><thead><tr><th scope="col">基准</th><th scope="col">{"统计题数" if flag else "题数"}</th>{names}</tr></thead><tbody>'
+        f'<table aria-label="{title}"><thead><tr><th scope="col">基准</th>'
+        f'<th scope="col" class="ability">能力分类</th>'
+        f'<th scope="col" class="count">{"统计题数" if flag else "题数"}</th>{names}</tr></thead><tbody>'
         + "".join(body)
         + "</tbody></table>"
     )
@@ -100,7 +132,10 @@ def render(data, date):
             sum(r[lane]["n"] for r in results.values()) == 2679
             and sum(x[lane]["n"] for x in stats.values()) == full[lane]["n"]
         )
+    by_ability = {}
     for unit in ORDER:
+        by_ability.setdefault(ABILITIES[unit], []).append(unit)
+    for unit in chain.from_iterable(by_ability.values()):
         group = results[unit]
         n = group["kd"]["n"]
         cells = []
@@ -119,9 +154,7 @@ def render(data, date):
             cells.append(
                 f'<td data-label="{label}"><div>{score}</div><small>平均 {tok(avg(g["lengths"]))}</small></td>'
             )
-        rows.append(
-            f'<tr><th scope="row">{title(unit)}</th><td>{n:,}</td>{"".join(cells)}</tr>'
-        )
+        rows.append(f"<tr>{row_header(unit, format(n, ','))}{''.join(cells)}</tr>")
     pending = (
         "。".join(notes) + "。未判分题保留在分母中，不计为答错。"
         if notes
@@ -147,9 +180,7 @@ def render(data, date):
             cells.append(
                 f'<td data-label="{label}"><div class="stats"><b data-name="均值">{tok(avg(v))}</b><span data-name="中位数">{tok(v["p50"])}</span><span data-name="P95">{tok(v["p95"])}</span></div><i aria-hidden="true"><em style="width:{width:.4f}%"></em></i></td>'
             )
-        lengths.append(
-            f'<tr><th scope="row">{title(unit)}</th><td>{n}</td>{"".join(cells)}</tr>'
-        )
+        lengths.append(f"<tr>{row_header(unit, n)}{''.join(cells)}</tr>")
     second = table("轨迹输出长度", lengths, True)
     return f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
