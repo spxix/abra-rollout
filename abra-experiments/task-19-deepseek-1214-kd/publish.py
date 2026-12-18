@@ -166,6 +166,65 @@ def aa_counts(group):
     return f'<div class="aa-counts">{labels}</div>'
 
 
+DECLINE_CSS = """
+header a{margin-left:1em;color:#28499e;text-underline-offset:3px;white-space:nowrap}
+#declines{scroll-margin-top:18px}#declines h2{margin-bottom:4px}
+#declines>p{margin-top:0}.patterns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.patterns article{padding:16px 19px;background:white;border:1px solid #d7dfe8;border-radius:10px;break-inside:avoid}
+.patterns h3{font-size:15px;line-height:1.55;margin:0;color:#203b76}
+.patterns p{font-size:14px;line-height:1.7;margin:6px 0 0;color:#34455d}.patterns strong{color:#223e80}
+@media screen and (max-width:900px){.patterns{grid-template-columns:1fr}.patterns article{padding:14px}}
+@media screen and (max-width:560px){header a{display:block;margin:8px 0 0}}
+@media print{header a{display:none}#lengths th,#lengths td{padding-block:3px}#lengths i{margin-top:3px;height:4px}
+#declines{break-inside:avoid}.patterns{gap:6px;margin-top:6px}.patterns article{padding:6px 10px}
+.patterns h3{font-size:12px}.patterns p{font-size:11px;line-height:1.45;margin-top:2px}}
+"""
+
+
+def decline_patterns(results, totals):
+    """Use the original KD as the paired baseline for Task-19."""
+    swe, web, hle = (
+        results[k]["kd"]["paired"] for k in ("deepswe", "browsecomp", "hle_diamond")
+    )
+    output_change = avg(totals["genbio"]) / avg(totals["kd"]) - 1
+    declines = sum(g["genbio"]["score"] < g["kd"]["score"] for g in results.values())
+    tests = swe["loss_labels"]["tests_failed"] - swe["win_labels"]["tests_failed"]
+    missed = swe["loss_labels"]["timeout"] + swe["loss_labels"]["length"]
+    wrong = hle["loss_labels"]["no"] - hle["win_labels"]["no"]
+    cut = hle["loss_labels"]["length"] - hle["win_labels"]["length"]
+    search = results["browsecomp"]
+    ratio = avg(search["genbio"]["lengths"]) / avg(search["kd"]["lengths"])
+    base, fine = (search[lane]["failures"] for lane in ("kd", "genbio"))
+    extra = sum(fine[k] - base.get(k, 0) for k in ("length", "timeout", "empty"))
+    aa = results["aa"]
+    old, new = (aa[lane]["failures"] for lane in ("kd", "genbio"))
+    more_wrong = new["B"] - old["B"]
+    lost = aa["kd"]["score"] - aa["genbio"]["score"]
+    blank = hle["loss_labels"]["empty"]
+    require(tests + missed == -swe["delta"] and wrong + cut + blank == -hle["delta"])
+    require(
+        fine["incorrect"]
+        - base["incorrect"]
+        + extra
+        + fine["step_limit"]
+        - base["step_limit"]
+        == -web["delta"]
+    )
+    return f"""
+<section id="declines"><h2>能力下降的主要模式</h2>
+<p>与原版 KD 相比，GenBio KDv1 平均每题输出增加 {output_change:.1%}，{len(results)} 项中有 {declines} 项得分下降。降幅最大的是 DeepSWE（−{-100 * swe["delta"] / swe["n"]:.2f} 个百分点）和 BrowseComp-Plus（−{-100 * web["delta"] / web["n"]:.2f} 个百分点）。</p>
+<div class="patterns">
+<article><h3>代码修复更容易超时或未通过测试</h3>
+<p>DeepSWE 少通过 <strong>{-swe["delta"]} 题</strong>。其中 {missed} 题原版通过，微调版作答超时 {swe["loss_labels"]["timeout"]} 题、截断 {swe["loss_labels"]["length"]} 题。另有 {swe["loss_labels"]["tests_failed"]} 题从通过变为测试失败，{swe["win_labels"]["tests_failed"]} 题从失败变为通过，净少通过 {tests} 题。</p></article>
+<article><h3>检索输出变长，错答和空答增多</h3>
+<p>BrowseComp-Plus 平均输出增至原版的 <strong>{ratio:.2f} 倍</strong>。达到步数上限的题从 {base["step_limit"]} 道减至 {fine["step_limit"]} 道，但错答从 {base["incorrect"]} 道增至 {fine["incorrect"]} 道，截断、空答和超时合计多 {extra} 道，最终少答对 {-web["delta"]} 道。</p></article>
+<article><h3>高难知识题中，答错造成的分差大于截断</h3>
+<p>HLE-Diamond 少答对 <strong>{-hle["delta"]} 题</strong>。扣除微调版答对、原版失分的题后，判错净损失 {wrong} 题，截断 {cut} 题，空答 {blank} 题。微调版截断的 {results["hle_diamond"]["genbio"]["failures"]["length"]} 题中，原版只答对了 {hle["loss_labels"]["length"]} 题。</p></article>
+<article><h3>事实问答中，未尝试减少，答错增多</h3>
+<p>AA-OmniScience 未尝试从 {old["D"]} 题降至 {new["D"]} 题，答对反而少了 {lost - more_wrong} 题，答错多了 {more_wrong} 题。每次答错扣 1 分，多出的错答占净分降幅的 <strong>{more_wrong / lost:.0%}</strong>（{more_wrong} / {lost} 分）。</p></article>
+</div></section>"""
+
+
 def render(data, date):
     results = data["results"]
     require(set(results) == set(ABILITIES))
@@ -231,14 +290,15 @@ def render(data, date):
     second = table("轨迹输出长度", lengths, True)
     return f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DeepSeek V4.1 Flash 1214 三路评测 · {date} · 每路 11 项 2,679 题</title><link rel="icon" href="data:,"><style>{CSS}</style></head>
-<body><main><header><h1>DeepSeek V4.1 Flash 1214 三路评测</h1><p>{date}　·　每路 11 项公开基准，共 2,679 题</p></header>
+<title>DeepSeek V4.1 Flash 1214 三路评测 · {date} · 每路 11 项 2,679 题</title><link rel="icon" href="data:,"><style>{CSS}{DECLINE_CSS}</style></head>
+<body><main><header><h1>DeepSeek V4.1 Flash 1214 三路评测</h1><p>{date}　·　每路 11 项公开基准，共 2,679 题<a href="#declines">查看主要下降模式 ↓</a></p></header>
 <section id="scores"><h2>评测成绩</h2>{first}
 <p>BrowseComp-Plus、HLE-Diamond、AA-LCR 和 AA-OmniScience 统一使用原版 1214 KD 裁判。{pending}</p>
 <p>AA-OmniScience 净分为答对数减答错数，部分正确、未尝试和作答截断计零。净分率按净分除以题数计算。平均输出与下表口径一致，1 K 为 1,000 token。</p></section>
 <section id="lengths"><h2>轨迹输出长度</h2>{second}
 <p>仅统计有计量的已判分作答。逐题累计各轮输出，含思考与工具调用，排除输入、工具返回和裁判输出。条形表示均值，统一刻度为 0 至 {scale // 1000}K。</p>
-<p>统计题数不同时，按微调版、原版 KD、Suwen 顺序列出。P95 为第 95 百分位数，全部基准按逐题数据合并计算。</p></section></main></body></html>"""
+<p>统计题数不同时，按微调版、原版 KD、Suwen 顺序列出。P95 为第 95 百分位数，全部基准按逐题数据合并计算。</p></section>
+{decline_patterns(results, full)}</main></body></html>"""
 
 
 if __name__ == "__main__":
