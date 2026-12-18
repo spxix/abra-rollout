@@ -1,0 +1,123 @@
+{
+  "bio": {
+    "counts": {
+      "genbio": {
+        "D": 7,
+        "B": 31,
+        "A": 6,
+        "C": 6
+      },
+      "kd": {
+        "B": 28,
+        "D": 10,
+        "A": 9,
+        "C": 3
+      },
+      "suwen": {
+        "B": 33,
+        "D": 9,
+        "A": 7,
+        "C": 1
+      }
+    },
+    "transitions": {
+      "B>D": 3,
+      "D>B": 6,
+      "A>B": 3,
+      "A>C": 3,
+      "B>A": 3,
+      "B>C": 1,
+      "C>B": 1
+    }
+  },
+  "other": {
+    "counts": {
+      "genbio": {
+        "C": 7,
+        "D": 38,
+        "B": 99,
+        "A": 104,
+        "length": 2
+      },
+      "kd": {
+        "C": 6,
+        "D": 47,
+        "B": 91,
+        "A": 106
+      },
+      "suwen": {
+        "C": 9,
+        "B": 79,
+        "D": 49,
+        "A": 113
+      }
+    },
+    "transitions": {
+      "D>B": 13,
+      "B>A": 13,
+      "C>A": 4,
+      "A>C": 4,
+      "B>D": 4,
+      "A>B": 14,
+      "B>length": 1,
+      "A>length": 1,
+      "D>A": 2,
+      "A>D": 2,
+      "C>B": 1,
+      "B>C": 2
+    }
+  },
+  "border": {
+    "counts": {
+      "genbio": {
+        "C": 1,
+        "D": 5,
+        "B": 8,
+        "A": 2
+      },
+      "kd": {
+        "C": 1,
+        "D": 7,
+        "B": 6,
+        "A": 2
+      },
+      "suwen": {
+        "C": 2,
+        "B": 3,
+        "D": 8,
+        "A": 3
+      }
+    },
+    "transitions": {
+      "D>B": 2,
+      "B>A": 1,
+      "A>B": 1
+    }
+  },
+  "deepswe": {
+    "loss_medians": [
+      160345.5,
+      80955.5
+    ]
+  },
+  "browsecomp": {
+    "loss_medians": [
+      337942.5,
+      28202.0
+    ],
+    "after_step_limit": {
+      "incorrect": 17,
+      "correct": 5,
+      "step_limit": 6,
+      "timeout": 1,
+      "length": 4,
+      "empty": 1
+    }
+  },
+  "hle_diamond": {
+    "loss_medians": [
+      58083,
+      32016
+    ]
+  }
+}

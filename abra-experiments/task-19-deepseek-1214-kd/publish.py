@@ -175,10 +175,84 @@ header a{margin-left:1em;color:#28499e;text-underline-offset:3px;white-space:now
 .patterns p{font-size:14px;line-height:1.7;margin:6px 0 0;color:#34455d}.patterns strong{color:#223e80}
 @media screen and (max-width:900px){.patterns{grid-template-columns:1fr}.patterns article{padding:14px}}
 @media screen and (max-width:560px){header a{display:block;margin:8px 0 0}}
-@media print{header a{display:none}#lengths th,#lengths td{padding-block:3px}#lengths i{margin-top:3px;height:4px}
-#declines{break-inside:avoid}.patterns{gap:6px;margin-top:6px}.patterns article{padding:6px 10px}
-.patterns h3{font-size:12px}.patterns p{font-size:11px;line-height:1.45;margin-top:2px}}
+#aa-split{scroll-margin-top:12px;margin-top:24px}
+#aa-split h3{margin:0;font-size:17px}
+#aa-split h4{font-size:15px;margin:0;color:#203b76}
+#aa-split .patterns{margin-top:10px}
+.breakdown{margin-top:10px;font-size:13px;border-top:1px solid #dae2ed}
+.line{display:grid;grid-template-columns:1fr auto;gap:12px;padding:6px 0;border-bottom:1px solid #edf1f5;color:#42536b}
+.line:first-child{color:#28499e;font-weight:650}
+.line span:last-child{text-align:right}
+@media screen and (max-width:500px){.line{grid-template-columns:1fr;gap:3px}.line span:last-child{text-align:left}}
+@media print{header a{display:none}#declines{break-before:page;margin-top:0}
+.patterns{gap:9px;margin-top:9px}.patterns article{padding:10px 13px}
+.patterns h3,#aa-split h4{font-size:13px}.patterns p{font-size:12px;line-height:1.5;margin-top:4px}
+#aa-split{margin-top:14px}#aa-split h3{font-size:14px}.line{padding:4px 0;font-size:11px}.breakdown{margin-top:5px}}
 """
+
+
+def aa_split(details, scores):
+    def net(counts):
+        return counts["A"] - counts["B"]
+
+    def delta(group):
+        counts = details[group]["counts"]
+        return net(counts["genbio"]) - net(counts["kd"])
+
+    def panel(group, title, n, reason):
+        lines = []
+        for lane, name in zip(LABELS, ("GenBio", "原版 KD", "Suwen")):
+            c = details[group]["counts"][lane]
+            require(sum(c.values()) == n)
+            lines.append(
+                f'<div class="line"><span>{name}　{percent(net(c), n, True)}（{net(c):+d} 分）</span>'
+                f"<span>{c['A']} 对 · {c['B']} 错 · {c['C']} 部分正确 · {c['D']} 未尝试 · {c.get('length', 0)} 截断</span></div>"
+            )
+        return f'<article><h4>{title} · {n} 题　{delta(group) * 100 / n:+.0f} 个百分点</h4><div class="breakdown">{"".join(lines)}</div><p>{reason}</p></article>'
+
+    for lane, row in scores.items():
+        groups = [details[g]["counts"][lane] for g in ("bio", "other")]
+        require(sum(net(c) for c in groups) == row["score"])
+        for label in ("B", "C", "D", "length"):
+            require(
+                sum(c.get(label, 0) for c in groups) == row["failures"].get(label, 0)
+            )
+    bio, other = (details[k]["transitions"] for k in ("bio", "other"))
+    for group in ("bio", "other", "border"):
+        signed = {"A": 1, "B": -1, "C": 0, "D": 0, "length": 0}
+        moves = details[group]["transitions"]
+        require(
+            sum(
+                n * (signed[b] - signed[a])
+                for pair, n in moves.items()
+                for a, b in [pair.split(">")]
+            )
+            == delta(group)
+        )
+    require(delta("bio") == -6 and delta("other") == -10)
+    require(bio["D>B"] + other["D>B"] == 19 and bio["B>D"] + other["B>D"] == 7)
+    broad = delta("bio") + delta("border")
+    rest = delta("other") - delta("border")
+    require(sum(details["border"]["counts"]["kd"].values()) == 16)
+    first = panel(
+        "bio",
+        "生物相关",
+        50,
+        f"原版答对的 9 题中，微调版保持答对 3 题，另有 {bio['A>B']} 题答错、{bio['A>C']} 题只答对一部分。另有 {bio['B>A']} 题由错转对，抵消了对错互换的影响。"
+        f"未尝试转为答错有 {bio['D>B']} 题，反向 {bio['B>D']} 题。净损失的 6 分里，3 分来自答对变为部分正确，另 3 分来自未尝试和答错之间的变化。",
+    )
+    second = panel(
+        "other",
+        "非生物相关",
+        250,
+        f"原版未尝试的 47 题中，微调版有 {other['D>B']} 题答错，只有 {other['D>A']} 题答对。原版答错、微调版未尝试的有 {other['B>D']} 题。"
+        f"仅未尝试与答错之间的变化就净损失 {other['D>B'] - other['B>D']} 分，占这组 10 分降幅的 90%。两次截断都在本组，原版一对一错，相抵后净影响为零。",
+    )
+    return f"""
+<div id="aa-split"><h3>AA-OmniScience · 生物相关题降幅更大，非生物相关题损失的总分更多</h3>
+<p>按官方学科标签，将生物学 5 题和健康与医学 45 题归为生物相关，涵盖遗传、生理、临床、药学和公共卫生等。各组净分率按组内题数计算，分差为 GenBio 减原版 KD。</p>
+<div class="patterns">{first}{second}</div>
+<p>生物相关题占全卷的 1/6，贡献了净分降幅的 37.5%（6 / 16 分）。若把心理学、化学、地理与环境科学共 16 题全部划入生物相关，扩大后的 66 题净分率下降 {-100 * broad / 66:.2f} 个百分点，其余 234 题下降 {-100 * rest / 234:.2f} 个百分点。两种划分下生物相关组降幅都更大，结论限于本次公开题集。</p></div>"""
 
 
 def decline_patterns(results, totals):
@@ -210,19 +284,31 @@ def decline_patterns(results, totals):
         - base["step_limit"]
         == -web["delta"]
     )
+    details = json.loads((CHECKS / "declines.json").read_bytes())
+    step = details["browsecomp"]["after_step_limit"]
+    require(sum(step.values()) == base["step_limit"])
+
+    def medians(unit):
+        a, b = details[unit]["loss_medians"]
+        return f"微调版输出中位数为 {tok(a)}，原版为 {tok(b)}"
+
     return f"""
 <section id="declines"><h2>能力下降的主要模式</h2>
 <p>与原版 KD 相比，GenBio KDv1 平均每题输出增加 {output_change:.1%}，{len(results)} 项中有 {declines} 项得分下降。降幅最大的是 DeepSWE（−{-100 * swe["delta"] / swe["n"]:.2f} 个百分点）和 BrowseComp-Plus（−{-100 * web["delta"] / web["n"]:.2f} 个百分点）。</p>
 <div class="patterns">
-<article><h3>代码修复更容易超时或未通过测试</h3>
-<p>DeepSWE 少通过 <strong>{-swe["delta"]} 题</strong>。其中 {missed} 题原版通过，微调版作答超时 {swe["loss_labels"]["timeout"]} 题、截断 {swe["loss_labels"]["length"]} 题。另有 {swe["loss_labels"]["tests_failed"]} 题从通过变为测试失败，{swe["win_labels"]["tests_failed"]} 题从失败变为通过，净少通过 {tests} 题。</p></article>
-<article><h3>检索输出变长，错答和空答增多</h3>
-<p>BrowseComp-Plus 平均输出增至原版的 <strong>{ratio:.2f} 倍</strong>。达到步数上限的题从 {base["step_limit"]} 道减至 {fine["step_limit"]} 道，但错答从 {base["incorrect"]} 道增至 {fine["incorrect"]} 道，截断、空答和超时合计多 {extra} 道，最终少答对 {-web["delta"]} 道。</p></article>
-<article><h3>高难知识题中，答错造成的分差大于截断</h3>
-<p>HLE-Diamond 少答对 <strong>{-hle["delta"]} 题</strong>。扣除微调版答对、原版失分的题后，判错净损失 {wrong} 题，截断 {cut} 题，空答 {blank} 题。微调版截断的 {results["hle_diamond"]["genbio"]["failures"]["length"]} 题中，原版只答对了 {hle["loss_labels"]["length"]} 题。</p></article>
-<article><h3>事实问答中，未尝试减少，答错增多</h3>
-<p>AA-OmniScience 未尝试从 {old["D"]} 题降至 {new["D"]} 题，答对反而少了 {lost - more_wrong} 题，答错多了 {more_wrong} 题。每次答错扣 1 分，多出的错答占净分降幅的 <strong>{more_wrong / lost:.0%}</strong>（{more_wrong} / {lost} 分）。</p></article>
-</div></section>"""
+<article><h3>代码修复 · 作答未完成和测试失败各占约一半</h3>
+<p>DeepSWE 的 113 题中，原版通过、微调版未通过的有 {swe["loss"]} 题，反向 {swe["win"]} 题，<strong>净少通过 {-swe["delta"]} 题</strong>。在这 {swe["loss"]} 道失分题上，{medians("deepswe")}。</p>
+<p>原版通过的题中，微调版有 {swe["loss_labels"]["timeout"]} 题作答超时、{swe["loss_labels"]["length"]} 题截断，合计损失 {missed} 题。另有 {swe["loss_labels"]["tests_failed"]} 题从通过变为测试失败，{swe["win_labels"]["tests_failed"]} 题从测试失败变为通过，净损失 {tests} 题。即使单看已提交补丁的测试结果，差距仍然存在。</p></article>
+<article><h3>检索问答 · 较少触及步数上限，却更常答错</h3>
+<p>BrowseComp-Plus 平均输出增至原版的 {ratio:.2f} 倍，<strong>少答对 {-web["delta"]} 题</strong>。在原版答对、微调版失分的 {web["loss"]} 题上，{medians("browsecomp")}。</p>
+<p>原版达到步数上限的 {base["step_limit"]} 题中，微调版仅答对 {step["correct"]} 题，另有 {step["incorrect"]} 题答错、{step["step_limit"]} 题仍触及步限、{step["length"] + step["timeout"] + step["empty"]} 题截断、超时或空答。全项触及步限的题减至 {fine["step_limit"]} 道，但错答从 {base["incorrect"]} 道增至 {fine["incorrect"]} 道，截断、空答和超时合计多 {extra} 道。</p></article>
+<article><h3>高难知识题 · 判错造成的分差大于截断</h3>
+<p>HLE-Diamond 有 {hle["loss"]} 题从答对变为失分，{hle["win"]} 题从失分变为答对，<strong>净少答对 {-hle["delta"]} 题</strong>。其中，答对变为判错有 {hle["loss_labels"]["no"]} 题，反向 {hle["win_labels"]["no"]} 题，净损失 {wrong} 题，占总差距的 {wrong / -hle["delta"]:.0%}。</p>
+<p>截断从 23 题增至 178 题，其中只有 {hle["loss_labels"]["length"]} 题原版答对。再扣除原版截断、微调版答对的 {hle["win_labels"]["length"]} 题，截断净损失 {cut} 题。剩余 {blank} 题为空答。直接用截断次数的增量估算分差，会把两边都没答对的题也算进去。</p></article>
+<article><h3>事实问答 · 减少未尝试的同时，错误回答增加</h3>
+<p>AA-OmniScience 的 300 题中，答对减少 {lost - more_wrong} 题，答错增加 {more_wrong} 题，<strong>净分从 −4 降至 −20</strong>。多出的错答占净分降幅的 {more_wrong / lost:.0%}。未尝试从 {old["D"]} 题减至 {new["D"]} 题。</p>
+<p>逐题看，原版未尝试、微调版答错的有 19 题，反向 7 题，净损失 12 分。原版未尝试、微调版答对的仅 2 题，反向也是 2 题。这说明微调版在原版跳过的题上更常给出错误答案。</p></article>
+</div>{aa_split(details, aa)}</section>"""
 
 
 def render(data, date):

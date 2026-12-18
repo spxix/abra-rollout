@@ -318,9 +318,78 @@ def build():
     return out
 
 
+def decline_details():
+    """Recompute paired aggregates without exporting cases, prompts or answers."""
+    import csv, io
+    from benchmarks import adapter
+    from benchmarks.material import checked
+    from core.prepare import SOURCES
+
+    rows = ledger.manifest(MAIN, campaign.BASE, archived=True)
+    require(
+        sha(encoded(list(rows.values())))
+        == read(CHECKS / "alignment.json")["materials"]
+    )
+    data = {lane: load(lane, rows) for lane in LANES}
+    scores = read(HERE / "comparison.json")["results"]
+    src = "AA-Omniscience_dataset_public.csv"
+    raw = checked(SOURCES / src, adapter("aa")[1][src]["sha256"])
+    topics = {}
+    for i, r in enumerate(
+        csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline="")), 1
+    ):
+        tag = r["subtopic"]
+        if r["domain"] == "Health" or tag == "Biology":
+            group = "bio"
+        elif tag in {"Psychology", "Chemistry", "Geography environmental science"}:
+            group = "border"
+        else:
+            group = "rest"
+        topics[ledger.Sample("aa", f"aa-{i:04}", 1)] = group
+    require(set(topics) == {s for s in rows if s.dataset == "aa"})
+    out = {}
+    for name, tags in (
+        ("bio", {"bio"}),
+        ("other", {"border", "rest"}),
+        ("border", {"border"}),
+    ):
+        samples = [s for s, t in topics.items() if t in tags]
+        labels = {l: [data[l][s]["result"]["label"] for s in samples] for l in LANES}
+        out[name] = dict(
+            counts={l: Counter(v) for l, v in labels.items()},
+            transitions=Counter(
+                a + ">" + b
+                for a, b in zip(labels["kd"], labels["genbio"], strict=True)
+                if a != b
+            ),
+        )
+    for unit in ("deepswe", "browsecomp", "hle_diamond", "aa"):
+        samples = [s for s in rows if s.dataset == unit]
+        for lane in LANES:
+            actual = summary([data[lane][s] for s in samples], unit)
+            require(all(scores[unit][lane][k] == v for k, v in actual.items()))
+        if unit == "aa":
+            continue
+        pairs = [(data["genbio"][s], data["kd"][s]) for s in samples]
+        losses = [(x, y) for x, y in pairs if key(x["result"]) < key(y["result"])]
+        require(len(losses) == scores[unit]["kd"]["paired"]["loss"])
+        out[unit] = dict(
+            loss_medians=[median(pair[i]["output"] for pair in losses) for i in (0, 1)]
+        )
+        if unit == "browsecomp":
+            out[unit]["after_step_limit"] = Counter(
+                "correct" if key(x["result"]) == 1 else x["result"]["label"]
+                for x, y in pairs
+                if y["result"]["label"] == "step_limit"
+            )
+    freeze(CHECKS / "declines.json", out)
+
+
 if __name__ == "__main__":
     os.umask(0o077)
-    if "--lengths" in sys.argv:
+    if "--declines" in sys.argv:
+        decline_details()
+    elif "--lengths" in sys.argv:
         rows = ledger.manifest(MAIN, campaign.BASE)
         for lane in EXPECTED:
             load(lane, rows, True)
