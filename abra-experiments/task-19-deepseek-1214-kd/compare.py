@@ -28,20 +28,6 @@ from core import archive, timing
 
 LANES = ("genbio", "kd", "suwen")
 ORDER = CFG["order"]
-LABELS = ("1214 GenBio KDv1（微调）", "1214 KD（原版）", "1214 Suwen")
-NAMES = dict(
-    deepswe="DeepSWE v1.1",
-    office="OfficeQA Pro v1（1% 容差）",
-    browsecomp="BrowseComp-Plus（子集）",
-    automation="AutomationBench v1.0.6（子集，严格）",
-    apex="Apex 2025",
-    arxivmath="ArXivMath",
-    hle_diamond="HLE-Diamond",
-    mmmu_pro="MMMU-Pro Vision-only（子集）",
-    ifbench="IFBench（宽松）",
-    aa_lcr="AA-LCR v1.1",
-    aa="AA-OmniScience Public v1.1（净分率）",
-)
 
 
 def distribution(values):

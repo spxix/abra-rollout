@@ -27,7 +27,7 @@
 ## 模型、环境与判分
 
 - **作答服务。** [模型表](../../general-rollout/configs/models.json)使用 `ds41_1214_genbio_kdv1_tmp_router` 和 `deepseek-v4.1-flash-1214-genbio-kdv1`。服务只公布这个完整模型名，短名请求也返回完整名。按 [Task-17 KD](../../abra-experiments/task-17-deepseek-1214/t17-kd.json) 使用 max 思考档和原采样默认值。开发机走 `url`，沙盒只走 `sandbox_url`，不切换服务。
-- **执行版本。** 工作区 `/SPXvePFS/users/wndai/abra-rollout` 使用 `main`，登记基线为 `50bdbec0fbf775edb3a4c477a30565d9d61cdf40`，本地登记提交为 `902b5d251322e7e7733f7dc4cac398b3c9bd393a`，未推送。对照 Task-17 实跑提交 `002a4031654dc12e7e85a9ded93bfaa061ba2546`，基准适配器和版本目录无改动。正式运行提交与冻结配置见[执行记录](#执行记录)。外层复用 `/SPXvePFS/users/wndai/.codex/worktrees/task-13-omni/AbraNext` 的 `wndai/task-13-omni`，请求顶层固定 `257a67623ee1cbf0bb98f15806075146bbacda28`，核对[原镜像摘要](../../abra-experiments/task-17-deepseek-1214/t17-kd/build.json)。
+- **执行版本。** 工作区 `/SPXvePFS/users/wndai/abra-rollout` 使用 `main`，登记基线为 `50bdbec0fbf775edb3a4c477a30565d9d61cdf40`，模型登记提交 `902b5d251322e7e7733f7dc4cac398b3c9bd393a` 已推送至 `origin/main`。对照 Task-17 实跑提交 `002a4031654dc12e7e85a9ded93bfaa061ba2546`，基准适配器和版本目录无改动。正式运行提交与冻结配置见[执行记录](#执行记录)。外层复用 `/SPXvePFS/users/wndai/.codex/worktrees/task-13-omni/AbraNext` 的 `wndai/task-13-omni`，请求顶层固定 `257a67623ee1cbf0bb98f15806075146bbacda28`，核对[原镜像摘要](../../abra-experiments/task-17-deepseek-1214/t17-kd/build.json)。
 - **评测协议。** 沿用[逐项数据版本、模板、工具和评分依据](../task-13-omni/datasets.md#公开评测速查)。相对外部榜，使用单采、三项固定子集和独立 DeepSeek 裁判。工具题使用隔离的离线容器，BrowseComp-Plus 仅开放本地检索，OfficeQA 使用本地公报，MMMU-Pro 不随机猜测。作答时限 10,800 秒。隐藏参考和测试与作答隔离，DeepSWE 仅收已提交补丁，同版干净容器独立测试 1,800 秒。
 - **唯一裁判。** 新作答和历史重判均固定 `ds_flash_1214_kd` 的 `deepseek-v4.1-flash-1214`。已核对 [Task-17 KD 配置](../../abra-experiments/task-17-deepseek-1214/t17-kd.json)和 [Task-18 实际裁判记录](../../abra-experiments/task-18-deepseek-1017-kd/t18-deepseek-1017-kd/checks/judge.json)，服务、模型、当前裁判端点摘要一致。2026-12-17 16:40 UTC 回读两个模型列表，裁判仅列原版，作答仅列带 `-genbio-kdv1` 后缀的微调版。启动时两条判分路径均核对服务、端点摘要、请求与响应模型，身份不符停发该路。禁止混用微调版、Suwen 或 1017。固定[裁判参数](../../general-rollout/benchmarks/_llm_judge.py)为 minimal、温度 0、输出上限 32,768 tokens。
 
@@ -74,7 +74,7 @@
 
 ## 执行记录
 
-2026-12-17 UTC，工作区 `main` 的开发起点为 `078a68069cae3d5d7e74755c8bb4b4cf33f91f50`，提交时父版本为 `3f8ea6fe81f6cbf7e7a2d70702f5a1ce8d1bc698`。正式框架提交 `38cb23a7edf146f7a84d1bdc008d94e58524477f`，本地冻结，未推送。使用 Python 3.12、Node 24.22.3、Abra CLI 0.1.14。评测解释器为 `.local/general-rollout/omni/py312/bin/python`，运行时加载 `.local/omni/main-extra`，云 SDK 路径仅用于盘点、构建和核销，避免干扰 AutomationBench 的独立 Python 3.13 环境。启动前 119 项离线测试通过。
+2026-12-17 UTC，工作区 `main` 的开发起点为 `078a68069cae3d5d7e74755c8bb4b4cf33f91f50`，提交时父版本为 `3f8ea6fe81f6cbf7e7a2d70702f5a1ce8d1bc698`。正式框架提交 `38cb23a7edf146f7a84d1bdc008d94e58524477f`，评测和报告提交已推送至 `origin/main`，三路报告版本为 `63f3d7714fad671191b28fcadc67ea1b10cd5f01`。使用 Python 3.12、Node 24.22.3、Abra CLI 0.1.14。评测解释器为 `.local/general-rollout/omni/py312/bin/python`，运行时加载 `.local/omni/main-extra`，云 SDK 路径仅用于盘点、构建和核销，避免干扰 AutomationBench 的独立 Python 3.13 环境。启动前 119 项离线测试通过。
 
 - [预检](../../abra-experiments/task-19-deepseek-1214-kd/t19-deepseek-1214-kd/preflight.json)核对 eval-pre 账号、平台模板版本和镜像，清除 33 个普通环境变量与 25 个私密变量。另有两个外部 Run，各一会话。上海 FC 有两个存量模板、零活跃沙盒。用已有构建回执核对镜像，无新增探针或镜像任务。
 - [主批配置](../../abra-experiments/task-19-deepseek-1214-kd/t19-deepseek-1214-kd.json)启用直接派发和多轮题独立 Run。[核对记录](../../abra-experiments/task-19-deepseek-1214-kd/t19-deepseek-1214-kd/checks/alignment.json)确认与 Task-17 两路顺序、输入、参考完全一致。16:51:15 首批派发，113 道 DeepSWE、15 道 OfficeQA 共 128 个独立 Run 全部接受。[首份回执](../../abra-experiments/task-19-deepseek-1214-kd/t19-deepseek-1214-kd/t19-main/runs/5baa6cd2-1b89-4c1a-bcd1-c329668db252/receipt.json)及同级目录记录固定 UUID。
@@ -88,4 +88,6 @@
 
 ## 离线复核入口
 
-沿用上述解释器和原账本。[历史核验](../../abra-experiments/task-19-deepseek-1214-kd/verify_history.py)默认仅回放已有裁判记录。主批使用 `rollout certify` 校验归档、计量和判分。依次运行[分项运行统计](../../abra-experiments/task-19-deepseek-1214-kd/operations.py)、[三路对齐与计分](../../abra-experiments/task-19-deepseek-1214-kd/compare.py)和[离线网页生成](../../abra-experiments/task-19-deepseek-1214-kd/publish.py)，可从原始证据复现两表。只读复核无需重启控制器或在线重判。
+使用 Python 3 运行 [publish.py](../../abra-experiments/task-19-deepseek-1214-kd/publish.py) 即可重新生成网页。脚本只读取仓库内的 [三路对比](../../abra-experiments/task-19-deepseek-1214-kd/comparison.json)和[运行统计](../../abra-experiments/task-19-deepseek-1214-kd/t19-deepseek-1214-kd/checks/operations.json)，无需凭据或逐题原件。
+
+从原始证据复核时，沿用上述解释器和原账本。[历史核验](../../abra-experiments/task-19-deepseek-1214-kd/verify_history.py)默认仅回放已有裁判记录。主批使用 `rollout certify` 校验归档、计量和判分。依次运行[分项运行统计](../../abra-experiments/task-19-deepseek-1214-kd/operations.py)和[三路对齐与计分](../../abra-experiments/task-19-deepseek-1214-kd/compare.py)，再生成网页，可从原始证据复现两表。只读复核无需重启控制器或在线重判。
