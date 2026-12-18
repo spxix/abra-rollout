@@ -217,6 +217,28 @@
         }
       ]
     },
+    "ds41_1214_genv1_tmp_router": {
+      "api": "openai-completions",
+      "authHeader": true,
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": true
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash-1214-genv1",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "max": "max"
+          },
+          "compat": {
+            "requiresReasoningContentOnAssistantMessages": true
+          },
+          "maxTokens": 131072,
+          "contextWindow": 400000
+        }
+      ]
+    },
     "ds_flash_1214_kd": {
       "api": "openai-completions",
       "authHeader": true,
