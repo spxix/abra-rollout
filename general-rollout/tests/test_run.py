@@ -646,6 +646,40 @@ class Evidence(unittest.TestCase):
 
 
 class Protocol(unittest.TestCase):
+    def test_extended_single_turn_budget(self):
+        from backends.audit import check_params
+
+        c = dict(service="fixture", model="m", single_turn_max_tokens=262144)
+        provider = dict(models=[dict(id="m", thinkingLevelMap={"max": "max"})])
+        with patch.object(abra, "provider", return_value=provider):
+            model = abra.entry(c, {}, "x")
+            self.assertEqual(
+                (model["contextWindow"], model["maxTokens"]), (400000, 262144)
+            )
+            self.assertEqual(abra.entry(c, {}, "x", tools=True)["maxTokens"], 65536)
+            for bad in (0, 262145, True, "262144", 262144.0):
+                with self.assertRaises(ValueError):
+                    abra.entry(dict(c, single_turn_max_tokens=bad), {}, "x")
+        params = {
+            k: fingerprint(v)
+            for k, v in dict(
+                model="m",
+                stream=True,
+                reasoning_effort="max",
+                max_completion_tokens=262144,
+            ).items()
+        }
+        check_params(params, model, 262144)
+        for n in (None, 131072, 262143, 262145):
+            with self.assertRaises(ValueError):
+                check_params(
+                    dict(params, max_completion_tokens=fingerprint(n)), model, n
+                )
+        with self.assertRaises(ValueError):
+            check_params(
+                dict(params, max_completion_tokens=fingerprint(131072)), model, 262144
+            )
+
     def test_budget_and_lifecycle(self):
         from backends.audit import check_params
 

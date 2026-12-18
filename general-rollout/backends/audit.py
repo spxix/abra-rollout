@@ -30,6 +30,9 @@ def check_params(params, entry, output_limit=None):
     extra = sampling.pop("extra_body", {})
     field = compat.get("maxTokensField", "max_completion_tokens")
     cap = entry["maxTokens"]
+    # The extended single-turn budget is an exact experiment condition.
+    if cap == 262144:
+        require(output_limit == cap)
     if output_limit is None:
         digest = params.get(field)
         require(digest == fingerprint(cap) or digest in legacy_limits(cap))

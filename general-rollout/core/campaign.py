@@ -333,6 +333,7 @@ def config_for(root, shard):
                 "sampling_params",
                 "thinking_map",
                 "thinking_format",
+                "single_turn_max_tokens",
             )
         )
     )
