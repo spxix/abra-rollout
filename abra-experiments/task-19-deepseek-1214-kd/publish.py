@@ -40,6 +40,10 @@ th:nth-child(n+4),td[data-label]{padding-inline:10px}
 thead th:nth-child(n+4){vertical-align:bottom;word-break:keep-all;font-size:clamp(12px,1.1vw,13.5px)}
 td:nth-child(4){background:#f3f6ff}thead th:nth-child(4){background:#e5ebfd;color:#2f4ba0}
 b{font-weight:660;font-size:16px}td:nth-child(4) b{color:#28499e}small{display:block;font-size:12px;color:#536378;margin-top:2px}
+.aa-counts{display:grid;grid-template-columns:auto auto;justify-content:end;gap:2px 12px;font-size:12px;color:#33445b;margin-top:5px}
+.aa-counts span{white-space:nowrap}
+@media screen and (max-width:900px){.aa-counts{grid-column:1/-1;grid-template-columns:repeat(3,auto);gap:3px 14px}}
+@media print{.aa-counts{font-size:11px;margin-top:3px}}
 .fraction{display:inline-block;color:#465773;font-size:13px;margin-left:9px}
 section p{color:#536378;font-size:13px;line-height:1.7;margin:10px 2px 0}
 #lengths th:first-child{width:20%}#lengths .count{width:11%;font-size:13px}
@@ -121,6 +125,23 @@ def table(title, body, flag=False):
     )
 
 
+def aa_counts(group):
+    counts = group["failures"]
+    require(set(counts) <= {"B", "C", "D", "length"})
+    correct = group["scored"] - sum(counts.values())
+    wrong = counts.get("B", 0)
+    require(correct >= 0 and correct - wrong == group["score"])
+    parts = [
+        ("答对", correct),
+        ("答错", wrong),
+        ("部分正确", counts.get("C", 0)),
+        ("未尝试", counts.get("D", 0)),
+        ("截断", counts.get("length", 0)),
+    ]
+    labels = "".join(f"<span>{label} {n}</span>" for label, n in parts)
+    return f'<div class="aa-counts">{labels}</div>'
+
+
 def render(data, date):
     results = data["results"]
     notes = []
@@ -151,8 +172,9 @@ def render(data, date):
                 if g["scored"]
                 else "—"
             )
+            detail = aa_counts(g) if unit == "aa" else ""
             cells.append(
-                f'<td data-label="{label}"><div>{score}</div><small>平均 {tok(avg(g["lengths"]))}</small></td>'
+                f'<td data-label="{label}"><div>{score}</div><small>平均 {tok(avg(g["lengths"]))}</small>{detail}</td>'
             )
         rows.append(f"<tr>{row_header(unit, format(n, ','))}{''.join(cells)}</tr>")
     pending = (
