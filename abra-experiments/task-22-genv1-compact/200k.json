@@ -1,0 +1,529 @@
+{
+  "deepswe": {
+    "n": 113,
+    "net": 46,
+    "full": 46,
+    "zero": 67,
+    "negative": 0,
+    "failures": {
+      "empty_patch": 25,
+      "tests_failed": 30,
+      "length": 6,
+      "timeout": 5,
+      "tests_timeout": 1
+    },
+    "length": 6,
+    "compacted": 107,
+    "replay_errors": 0,
+    "median_duration": 3042.921,
+    "no_visible": 24,
+    "output": 42440133,
+    "platform_total": 44130070,
+    "inputs": 3509747917,
+    "calls": 49782,
+    "compact": 440,
+    "requests": 32468,
+    "reasoning": 32468,
+    "thought": 30153064,
+    "visible": 56271,
+    "first_thought": 8548,
+    "duration_ms": 431470766,
+    "header_ms": 35828896,
+    "long_wait": 0,
+    "tokens": 42440133,
+    "mean": 123124.37,
+    "p50": 125331,
+    "p90": 188184,
+    "ge100k_pct": 65.37,
+    "ge150k_pct": 34.19,
+    "ge200k_pct": 2.78,
+    "ge250k_pct": 0.0,
+    "ge300k_pct": 0.0,
+    "case_mean": 121881.74796460177,
+    "before": {
+      "n": 440,
+      "median": 200540.5
+    },
+    "after": {
+      "n": 439,
+      "median": 30478
+    },
+    "swe": {
+      "attempts": 77,
+      "submitted": 77,
+      "tested": 102,
+      "tested_nonempty": 77,
+      "empty": 25,
+      "empty_with_work": 24,
+      "edited": 109,
+      "post_edit_test": 85,
+      "post_edit_clean": 38,
+      "failed": 30,
+      "failed_after_clean": 14,
+      "f2p": 30,
+      "p2p": 3,
+      "reads": 28485,
+      "same": 1827,
+      "blocks": {
+        "queries": 19043,
+        "windows": 888269,
+        "retained": 77947,
+        "dropped": 540347,
+        "novel": 269975
+      },
+      "paired": 107,
+      "periods": [
+        {
+          "eligible": 504,
+          "any": 62,
+          "half": 44,
+          "seen": 2059,
+          "total": 30178
+        },
+        {
+          "eligible": 507,
+          "total": 26083,
+          "any": 99,
+          "half": 79,
+          "seen": 2401
+        },
+        {
+          "eligible": 510,
+          "any": 393,
+          "half": 383,
+          "seen": 27991,
+          "total": 35576
+        }
+      ],
+      "no_commit_cue": 11,
+      "last_omits": 12,
+      "lost_cue": 11,
+      "missing_empty": 8,
+      "after_cut": 87
+    },
+    "paired": {
+      "n": 113,
+      "win": 18,
+      "tie": 72,
+      "loss": 23,
+      "net": -5,
+      "pp": -4.424778761061947,
+      "ci": [
+        -15.044247787610619,
+        7.079646017699115
+      ],
+      "sign_p": 0.5327092552361137,
+      "first_equal": 113,
+      "lower": {
+        "output": 44,
+        "thought": 42,
+        "first_thought": 58,
+        "first_moment": 109,
+        "calls": 29,
+        "compact": 8
+      },
+      "unchanged": {
+        "output": 0,
+        "thought": 0,
+        "calls": 0,
+        "compact": 17
+      }
+    },
+    "matched": [
+      {
+        "tokens": 28934192,
+        "mean": 168330.22,
+        "p50": 166170,
+        "p90": 273374,
+        "ge100k_pct": 78.31,
+        "ge150k_pct": 56.92,
+        "ge200k_pct": 36.45,
+        "ge250k_pct": 17.73,
+        "ge300k_pct": 1.99
+      },
+      {
+        "tokens": 28934192,
+        "mean": 124414.98,
+        "p50": 127293,
+        "p90": 188633,
+        "ge100k_pct": 66.84,
+        "ge150k_pct": 35.14,
+        "ge200k_pct": 2.91,
+        "ge250k_pct": 0.0,
+        "ge300k_pct": 0.0
+      }
+    ],
+    "gate": {
+      "p_improvement": 0.8255555602754612,
+      "expand": false
+    },
+    "strata": {
+      "True": {
+        "base": {
+          "n": 110,
+          "net": 51,
+          "full": 51,
+          "zero": 59,
+          "negative": 0,
+          "failures": {
+            "tests_failed": 35,
+            "empty_patch": 13,
+            "timeout": 5,
+            "length": 5,
+            "tests_timeout": 1
+          },
+          "length": 5,
+          "compacted": 83,
+          "replay_errors": 0,
+          "median_duration": 3255.361,
+          "no_visible": 17,
+          "output": 34000914,
+          "platform_total": 34565988,
+          "inputs": 3522687633,
+          "calls": 34464,
+          "compact": 171,
+          "requests": 22937,
+          "reasoning": 22937,
+          "thought": 24193430,
+          "visible": 57429,
+          "first_thought": 9803,
+          "duration_ms": 448036388,
+          "header_ms": 33020098,
+          "long_wait": 0,
+          "tokens": 34000914,
+          "mean": 170247.52,
+          "p50": 169270,
+          "p90": 274889,
+          "ge100k_pct": 78.9,
+          "ge150k_pct": 58.12,
+          "ge200k_pct": 37.43,
+          "ge250k_pct": 18.46,
+          "ge300k_pct": 2.09,
+          "case_mean": 165705.70145454546,
+          "before": {
+            "n": 171,
+            "median": 304156
+          },
+          "after": {
+            "n": 169,
+            "median": 30508
+          }
+        },
+        "new": {
+          "n": 110,
+          "net": 45,
+          "full": 45,
+          "zero": 65,
+          "negative": 0,
+          "failures": {
+            "empty_patch": 24,
+            "tests_failed": 29,
+            "length": 6,
+            "timeout": 5,
+            "tests_timeout": 1
+          },
+          "length": 6,
+          "compacted": 105,
+          "replay_errors": 0,
+          "median_duration": 3100.665,
+          "no_visible": 23,
+          "output": 41993187,
+          "platform_total": 43678025,
+          "inputs": 3488060167,
+          "calls": 49452,
+          "compact": 438,
+          "requests": 32236,
+          "reasoning": 32236,
+          "thought": 29823004,
+          "visible": 55141,
+          "first_thought": 8383,
+          "duration_ms": 425968995,
+          "header_ms": 35588335,
+          "long_wait": 0,
+          "tokens": 41993187,
+          "mean": 123329.16,
+          "p50": 125587,
+          "p90": 188273,
+          "ge100k_pct": 65.54,
+          "ge150k_pct": 34.33,
+          "ge200k_pct": 2.79,
+          "ge250k_pct": 0.0,
+          "ge300k_pct": 0.0,
+          "case_mean": 122895.80545454545,
+          "before": {
+            "n": 438,
+            "median": 200540.5
+          },
+          "after": {
+            "n": 437,
+            "median": 30517
+          }
+        },
+        "paired": {
+          "n": 110,
+          "win": 17,
+          "tie": 70,
+          "loss": 23,
+          "net": -6,
+          "pp": -5.454545454545454,
+          "ci": [
+            -16.363636363636363,
+            5.454545454545454
+          ],
+          "sign_p": 0.42959050784338615,
+          "first_equal": 110,
+          "lower": {
+            "output": 43,
+            "thought": 41,
+            "first_thought": 57,
+            "first_moment": 108,
+            "calls": 28,
+            "compact": 8
+          },
+          "unchanged": {
+            "output": 0,
+            "thought": 0,
+            "calls": 0,
+            "compact": 16
+          }
+        }
+      },
+      "False": {
+        "base": {
+          "n": 3,
+          "net": 0,
+          "full": 0,
+          "zero": 3,
+          "negative": 0,
+          "failures": {
+            "empty_patch": 1,
+            "length": 2
+          },
+          "length": 2,
+          "compacted": 0,
+          "replay_errors": 0,
+          "median_duration": 1094.616,
+          "no_visible": 3,
+          "output": 272871,
+          "platform_total": 272871,
+          "inputs": 4711152,
+          "calls": 120,
+          "compact": 0,
+          "requests": 71,
+          "reasoning": 71,
+          "thought": 263982,
+          "visible": 0,
+          "first_thought": 124,
+          "duration_ms": 3218684,
+          "header_ms": 96254,
+          "long_wait": 0,
+          "tokens": 272871,
+          "mean": 82733.3,
+          "p50": 83271,
+          "p90": 123607,
+          "ge100k_pct": 32.73,
+          "ge150k_pct": 0.0,
+          "ge200k_pct": 0.0,
+          "ge250k_pct": 0.0,
+          "ge300k_pct": 0.0,
+          "case_mean": 82738.24666666667,
+          "before": {
+            "n": 0,
+            "median": null
+          },
+          "after": {
+            "n": 0,
+            "median": null
+          }
+        },
+        "new": {
+          "n": 3,
+          "net": 1,
+          "full": 1,
+          "zero": 2,
+          "negative": 0,
+          "failures": {
+            "tests_failed": 1,
+            "empty_patch": 1
+          },
+          "length": 0,
+          "compacted": 2,
+          "replay_errors": 0,
+          "median_duration": 2503.804,
+          "no_visible": 1,
+          "output": 446946,
+          "platform_total": 452045,
+          "inputs": 21687750,
+          "calls": 330,
+          "compact": 2,
+          "requests": 232,
+          "reasoning": 232,
+          "thought": 330060,
+          "visible": 1130,
+          "first_thought": 165,
+          "duration_ms": 5501771,
+          "header_ms": 240561,
+          "long_wait": 0,
+          "tokens": 446946,
+          "mean": 103883.18,
+          "p50": 98746,
+          "p90": 174621,
+          "ge100k_pct": 49.15,
+          "ge150k_pct": 21.59,
+          "ge200k_pct": 1.12,
+          "ge250k_pct": 0.0,
+          "ge300k_pct": 0.0,
+          "case_mean": 84699.64,
+          "before": {
+            "n": 2,
+            "median": 202495.5
+          },
+          "after": {
+            "n": 2,
+            "median": 25798.0
+          }
+        },
+        "paired": {
+          "n": 3,
+          "win": 1,
+          "tie": 2,
+          "loss": 0,
+          "net": 1,
+          "pp": 33.333333333333336,
+          "ci": [
+            0.0,
+            100.0
+          ],
+          "sign_p": 1,
+          "first_equal": 3,
+          "lower": {
+            "output": 1,
+            "thought": 1,
+            "first_thought": 1,
+            "first_moment": 1,
+            "calls": 1,
+            "compact": 0
+          },
+          "unchanged": {
+            "output": 0,
+            "thought": 0,
+            "calls": 0,
+            "compact": 1
+          }
+        }
+      }
+    },
+    "transitions": [
+      [
+        "correct",
+        "correct",
+        28
+      ],
+      [
+        "correct",
+        "empty_patch",
+        9
+      ],
+      [
+        "correct",
+        "length",
+        1
+      ],
+      [
+        "correct",
+        "tests_failed",
+        11
+      ],
+      [
+        "correct",
+        "timeout",
+        2
+      ],
+      [
+        "empty_patch",
+        "correct",
+        2
+      ],
+      [
+        "empty_patch",
+        "empty_patch",
+        6
+      ],
+      [
+        "empty_patch",
+        "length",
+        1
+      ],
+      [
+        "empty_patch",
+        "tests_failed",
+        4
+      ],
+      [
+        "empty_patch",
+        "tests_timeout",
+        1
+      ],
+      [
+        "length",
+        "correct",
+        1
+      ],
+      [
+        "length",
+        "empty_patch",
+        2
+      ],
+      [
+        "length",
+        "length",
+        2
+      ],
+      [
+        "length",
+        "tests_failed",
+        1
+      ],
+      [
+        "length",
+        "timeout",
+        1
+      ],
+      [
+        "tests_failed",
+        "correct",
+        14
+      ],
+      [
+        "tests_failed",
+        "empty_patch",
+        5
+      ],
+      [
+        "tests_failed",
+        "length",
+        2
+      ],
+      [
+        "tests_failed",
+        "tests_failed",
+        14
+      ],
+      [
+        "tests_timeout",
+        "correct",
+        1
+      ],
+      [
+        "timeout",
+        "empty_patch",
+        3
+      ],
+      [
+        "timeout",
+        "timeout",
+        2
+      ]
+    ]
+  }
+}
