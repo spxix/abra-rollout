@@ -310,3 +310,21 @@ env.json
 !/abra-experiments/task-21-genv1-regression/cases.csv
 !/abra-experiments/task-21-genv1-regression/results.sha256
 !/abra-experiments/task-21-genv1-regression/diagnosis.html
+
+# Task-22 keeps only redacted summaries and batch evidence under version control.
+!/abra-experiments/task-22-genv1-compact/*.json
+!/abra-experiments/task-22-genv1-compact/t22-*/
+!/abra-experiments/task-22-genv1-compact/t22-*/build.json
+!/abra-experiments/task-22-genv1-compact/t22-*/preflight.json
+!/abra-experiments/task-22-genv1-compact/t22-*/resources.json
+!/abra-experiments/task-22-genv1-compact/t22-*/length.json
+!/abra-experiments/task-22-genv1-compact/t22-*/blocked.json
+!/abra-experiments/task-22-genv1-compact/t22-*/checks/
+!/abra-experiments/task-22-genv1-compact/t22-*/checks/alignment.json
+!/abra-experiments/task-22-genv1-compact/t22-*/checks/expanded.json
+!/abra-experiments/task-22-genv1-compact/t22-*/checks/pilot.json
+!/abra-experiments/task-22-genv1-compact/t22-*/checks/build-preflight.json
+!/abra-experiments/task-22-genv1-compact/t22-*/checks/build-2/
+!/abra-experiments/task-22-genv1-compact/t22-*/checks/build-2/preflight.json
+!/abra-experiments/task-22-genv1-compact/t22-*/t22-*-main/
+!/abra-experiments/task-22-genv1-compact/t22-*/t22-*-main/retirement.json
