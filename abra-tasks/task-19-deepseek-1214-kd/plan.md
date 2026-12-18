@@ -88,6 +88,8 @@
 
 ## 离线复核入口
 
-使用 Python 3 运行 [publish.py](../../abra-experiments/task-19-deepseek-1214-kd/publish.py) 即可重新生成网页。脚本只读取仓库内的 [三路对比](../../abra-experiments/task-19-deepseek-1214-kd/comparison.json)和[运行统计](../../abra-experiments/task-19-deepseek-1214-kd/t19-deepseek-1214-kd/checks/operations.json)，无需凭据或逐题原件。
+使用 Python 3 运行 [publish.py](../../abra-experiments/task-19-deepseek-1214-kd/publish.py) 即可重新生成网页。脚本只读取仓库内的 [三路对比](../../abra-experiments/task-19-deepseek-1214-kd/comparison.json)、[运行统计](../../abra-experiments/task-19-deepseek-1214-kd/t19-deepseek-1214-kd/checks/operations.json)和[失分与分组统计](../../abra-experiments/task-19-deepseek-1214-kd/t19-deepseek-1214-kd/checks/declines.json)，无需凭据或逐题原件。
+
+失分分析使用 `compare.py --declines` 按已归档的三路结果复算。AA 按发布方领域和子主题分组，生物相关涵盖健康与医学、生命科学。另将心理学、化学、地理与环境科学整体纳入复算，检查交叉领域分组对结论的影响。
 
 从原始证据复核时，沿用上述解释器和原账本。[历史核验](../../abra-experiments/task-19-deepseek-1214-kd/verify_history.py)默认仅回放已有裁判记录。主批使用 `rollout certify` 校验归档、计量和判分。依次运行[分项运行统计](../../abra-experiments/task-19-deepseek-1214-kd/operations.py)和[三路对齐与计分](../../abra-experiments/task-19-deepseek-1214-kd/compare.py)，再生成网页，可从原始证据复现两表。只读复核无需重启控制器或在线重判。
