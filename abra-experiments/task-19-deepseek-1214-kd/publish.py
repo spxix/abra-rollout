@@ -1,12 +1,31 @@
 """Produce two offline tables using only the aggregate comparison."""
 
+import json
 from itertools import chain
 from math import ceil
+from pathlib import Path
 
-from compare import LABELS, LANES, NAMES, ORDER
-from records import CHECKS, HERE, read, require
-
+HERE = Path(__file__).resolve().parent
 DOCS = HERE.parents[1] / "abra-tasks" / HERE.name
+CHECKS = HERE / "t19-deepseek-1214-kd" / "checks"
+LABELS = {
+    "genbio": "1214 GenBio KDv1（微调）",
+    "kd": "1214 KD（原版）",
+    "suwen": "1214 Suwen",
+}
+NAMES = dict(
+    deepswe="DeepSWE v1.1",
+    office="OfficeQA Pro v1（1% 容差）",
+    browsecomp="BrowseComp-Plus（子集）",
+    automation="AutomationBench v1.0.6（子集，严格）",
+    apex="Apex 2025",
+    arxivmath="ArXivMath",
+    hle_diamond="HLE-Diamond",
+    mmmu_pro="MMMU-Pro Vision-only（子集）",
+    ifbench="IFBench（宽松）",
+    aa_lcr="AA-LCR v1.1",
+    aa="AA-OmniScience Public v1.1（净分率）",
+)
 ABILITIES = {
     "deepswe": "软件工程",
     "office": "检索问答",
@@ -84,6 +103,11 @@ thead th,b{font-size:13px}thead th:nth-child(n+4){font-size:12px}small,.fraction
 """
 
 
+def require(valid):
+    if not valid:
+        raise ValueError("Inconsistent Task-19 comparison")
+
+
 def avg(d):
     return d["total"] / d["n"] if d["n"] else None
 
@@ -115,7 +139,7 @@ def table(title, body, flag=False):
         if flag
         else ""
     )
-    names = "".join(f'<th scope="col">{label}{sub}</th>' for label in LABELS)
+    names = "".join(f'<th scope="col">{label}{sub}</th>' for label in LABELS.values())
     return (
         f'<table aria-label="{title}"><thead><tr><th scope="col">基准</th>'
         f'<th scope="col" class="ability">能力分类</th>'
@@ -144,23 +168,24 @@ def aa_counts(group):
 
 def render(data, date):
     results = data["results"]
+    require(set(results) == set(ABILITIES))
     notes = []
     rows = []
-    stats = {k: {l: r[l]["lengths"] for l in LANES} for k, r in results.items()}
+    stats = {k: {l: r[l]["lengths"] for l in LABELS} for k, r in results.items()}
     full = data["total"]
-    for lane in LANES:
+    for lane in LABELS:
         require(
             sum(r[lane]["n"] for r in results.values()) == 2679
             and sum(x[lane]["n"] for x in stats.values()) == full[lane]["n"]
         )
     by_ability = {}
-    for unit in ORDER:
+    for unit in results:
         by_ability.setdefault(ABILITIES[unit], []).append(unit)
     for unit in chain.from_iterable(by_ability.values()):
         group = results[unit]
         n = group["kd"]["n"]
         cells = []
-        for l, label in zip(LANES, LABELS):
+        for l, label in LABELS.items():
             g = group[l]
             require(g["n"] == n == g["scored"] + g["pending"])
             x = g["score"]
@@ -189,14 +214,14 @@ def render(data, date):
         * 10000,
     )
     lengths = []
-    order = sorted(ORDER, key=lambda k: avg(stats[k]["genbio"]) or 0, reverse=True)
+    order = sorted(results, key=lambda k: avg(stats[k]["genbio"]) or 0, reverse=True)
     stats["all"] = full
     for unit in order + ["all"]:
         group = stats[unit]
-        totals = [f"{group[l]['n']:,}" for l in LANES]
+        totals = [f"{group[l]['n']:,}" for l in LABELS]
         n = totals[0] if len(set(totals)) == 1 else " / ".join(totals)
         cells = []
-        for l, label in zip(LANES, LABELS):
+        for l, label in LABELS.items():
             v = group[l]
             width = 100 * (avg(v) or 0) / scale
             cells.append(
@@ -219,7 +244,7 @@ def render(data, date):
 if __name__ == "__main__":
     (DOCS / "summary.html").write_text(
         render(
-            read(HERE / "comparison.json"),
-            read(CHECKS / "operations.json")["last"][:10],
+            json.loads((HERE / "comparison.json").read_bytes()),
+            json.loads((CHECKS / "operations.json").read_bytes())["last"][:10],
         )
     )
