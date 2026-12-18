@@ -1,0 +1,55 @@
+{
+  "first": "2026-12-18T14:39:33.270138+00:00",
+  "last": "2026-12-18T17:19:58.679357+00:00",
+  "gate": "2026-12-18T15:00:33.391374+00:00",
+  "runs": 322,
+  "samples": 543,
+  "peaks": {
+    "answer": 128,
+    "active": {
+      "n": 543,
+      "peak": 128,
+      "start": 1797604979662,
+      "end": 1797614377666
+    },
+    "judge": 3,
+    "physical": 128,
+    "queued": 128,
+    "visible": 128,
+    "dispatchable": 0
+  },
+  "dispatch_time_after_pilot": {
+    "unit": "slot_seconds",
+    "totals": {
+      "observed_seconds": 5843.559828042984,
+      "answer_open": 747975.657989502,
+      "answer_reserved": 643648.5197396278,
+      "verify_open": 46748.47862434387,
+      "verify_reserved": 0.0,
+      "all_open": 794724.1366138458,
+      "all_reserved": 643648.5197396278,
+      "shared_limit_idle": 0.0,
+      "ready_idle": 0.0,
+      "readiness_idle": 0.0,
+      "queue_missing_seconds": 1871.3560564517975,
+      "pending_response": 626210.4027647972,
+      "visible": 626412.7395539284,
+      "trace_missing_slots": 12727.326400756836,
+      "queued": 404121.82353568077,
+      "missing_seconds": 2519.7465081214905,
+      "tail_idle": 104327.13824987411
+    },
+    "reservation_fraction": {
+      "answer": 0.8605206771965053,
+      "verify": 0.0,
+      "all": 0.809901813832005
+    }
+  },
+  "minutes": 161,
+  "minutes_max_gap": 62.135544300079346,
+  "allocations": [
+    0,
+    1,
+    128
+  ]
+}

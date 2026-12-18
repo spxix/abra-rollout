@@ -1,0 +1,33 @@
+{
+  "rows": 543,
+  "counts": {
+    "apex": 10,
+    "arxivmath": 132,
+    "hle_diamond": 384,
+    "mmmu_pro": 5,
+    "ifbench": 8,
+    "aa": 4
+  },
+  "original": "f63764b5b62a6e0de785a25e05f74af0048af1b9c1600e51377cca19f09a272f",
+  "decisions": "ef1d25e8b82ba9af09e586d1892d5dc5907a08e8d766896908e667762e791605",
+  "matched_requests_except_limit": 543,
+  "evidence_sha256": "b32a7e21fb103e1c7f1d88a9f408d4e4302c622df18a637b091723a9053689f7",
+  "discrepancies": 0,
+  "baseline_sha256": "bda1e1554dc09f6ccf9d1c72d1948d928b39d89e01f5c0c87c96544f72cdc6e7",
+  "judge": {
+    "service": "ds_flash_1214_kd",
+    "model": "deepseek-v4.1-flash-1214",
+    "quota": "suwen-metagross",
+    "endpoint_sha256": "8d28f417c8bf6da276cffe2f7e2e6b056a1cd2526e10bc2356705133cc7e26c3",
+    "shared_workers": 8
+  },
+  "http": {
+    "answer": {
+      "200": 543
+    },
+    "judge": {
+      "200": 198
+    }
+  },
+  "incidents": {}
+}
