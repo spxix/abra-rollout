@@ -1,0 +1,43 @@
+{
+  "accepted": "2026-12-18T15:00:33.391374+00:00",
+  "samples": [
+    {
+      "case": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+      "sample": 1,
+      "original": {
+        "run": "9c1184ee-06c2-4356-8387-069579ed4c24",
+        "session": "ses_01MA42JSN67PBM5YY87Z9J9YZ6",
+        "task": "run_01MA42KFSTG9Q7M88T5JQA89R0",
+        "execution": null,
+        "layout": "session"
+      },
+      "identity": {
+        "run": "d2052f81-f9a9-4839-a5e3-cf193b6d440c",
+        "session": "ses_01MA4SP9FVR7A2WT5T8YD9G717",
+        "task": "run_01MA4SPDXAYX7WNYG872YP8P3A",
+        "execution": null,
+        "layout": "session"
+      },
+      "input": 124,
+      "request": 262144,
+      "output": 262144,
+      "finish": "length",
+      "http": 200,
+      "ready": false,
+      "context_sha256": "6c4fe3b183a6a209a77546af6e6be44e1d2ba5919e57a5b14c6f61d944f87ad5",
+      "archive_sha256": "ffda4c6a503e379e3ee466124905478296ebde6241723f20913e04e836f343de",
+      "score": 0,
+      "replayed": true
+    }
+  ],
+  "matched_request_except_limit": true,
+  "endpoint_sha256": "f6a380f20f036fb4c8d3a658fa73143d7ccf6a33ea4d7be34068a757c3bdd756",
+  "outside_active": 0,
+  "limits": {
+    "slots": 128,
+    "service_slots": 136,
+    "verification_slots": 8,
+    "judge_workers": 8,
+    "sandbox_slots": 136
+  }
+}
