@@ -2,9 +2,11 @@
 
 [diagnosis.html](../../abra-tasks/task-21-genv1-regression/diagnosis.html) 是独立可读的研究报告。按三方行为、具体分歧、教师监督、400K 适配和下一轮训练组织。[技术记录](../../abra-tasks/task-21-genv1-regression/report.md)保留统计口径和反例。网页中的证据链接使用仓库相对路径。[原始发布表](../../abra-tasks/task-20-deepseek-1214-genv1/summary.html)沿用 Task-20。
 
+主对照为原版 DeepSeek V4.1 Flash 1214。沿用 Task-17 的服务字段，`kd` 对应主对照，`suwen` 对应同一模型在 Suwen 服务上的结果。
+
 | 文件 | 内容 |
 |---|---|
-| [scores.csv](scores.csv) | 11 项原始得分、Suwen 实际分母、GenV1 对 KD 的同题输赢与净差、百分点、原始和校正 p 值、双方正常交付子集 |
+| [scores.csv](scores.csv) | 11 项原始得分、Suwen 实际分母、GenV1 对原版 1214 的同题输赢与净差、百分点、原始和校正 p 值、双方正常交付子集 |
 | [cases.csv](cases.csv) | 四列逐项抽查 44 行、案例 234 行、256K 复测逐项抽查 18 行与案例 6 行。按 case 摘要前八位及分组、模型查找 sample、Run、Session、Task 和归档摘要。不同分组可能引用同一条轨迹 |
 | [results.sha256](results.sha256) | 三份本机明细的校验值，按下文重建后在本目录执行 `sha256sum -c results.sha256` 核对 |
 | `pairs.json`（本地） | 四列成绩、缺测和输出计量、双向分差、终止原因、配对检验、首轮协议 |
@@ -13,7 +15,7 @@
 | [delivery.json](delivery.json) | `selection` 回读 10,000 条入选阶段和 7,944 条质检判决，`file_order` 检查原顺序与两种混排，`domains` 给出 16 个来源的 1214 重编码、K3 对照和监督占比，`total.cuts.400000` 为已确认训练长度的参考计算，`final_positions` 区分整轨位置和单轮思考深度 |
 | [loader_reference.json](loader_reference.json) | 12 条定向样例、全量位置摘要、模型资产哈希。键为交付 Parquet 的 `id`，不含消息或 token 序列 |
 
-复查机制时，`contrasts.token_cost` 在同一输出上替换分词器，`contrasts.notation` 将数学思考的 1214 计量拆成单字符 ASCII 和其余 token。`math.prefixes` 包含分段判分和错配对照，`math.anchors` 检查整段候选与 KD 合格答案末框的字面匹配，`math.at_signals` 逐个判分提示处的候选。`math.teacher_candidates` 与 `math.student_candidates` 用相同候选读取规则核对能否逐字还原已接受末答。`budget.replay.prior` 把原轨迹中的候选命中与新作答交叉。`deepswe.after_turn.reads` 检查上下文压缩前后重复读取，`ifbench.instruction_transfer` 在实际交付示范上比较不同检查器，`ifbench.gap_replay` 只改动空白边界重放指定规则。
+复查机制时，`contrasts.token_cost` 在同一输出上替换分词器，`contrasts.notation` 将数学思考的 1214 计量拆成单字符 ASCII 和其余 token。`math.prefixes` 包含分段判分和错配对照，`math.anchors` 检查整段候选与原版合格答案末框的字面匹配，`math.at_signals` 逐个判分提示处的候选。`math.teacher_candidates` 与 `math.student_candidates` 用相同候选读取规则核对能否逐字还原已接受末答。`budget.replay.prior` 把原轨迹中的候选命中与新作答交叉。`deepswe.after_turn.reads` 检查上下文压缩前后重复读取，`ifbench.instruction_transfer` 在实际交付示范上比较不同检查器，`ifbench.gap_replay` 只改动空白边界重放指定规则。
 
 ## 给训练团队的最小核验
 
@@ -48,7 +50,7 @@ def row_weights(dataset, input_ids, loss_mask, *, next_token=False):
 
 ### 对照训练与判读
 
-若能重放真实配方，先固定原版 KD、原配方早期和末次检查点，核实服务、采样和实际数据路径一致。下面六组是同一交付包在无截断、每个目标 token 等权时的参考实验设计，字母与 Task-21 报告对应。若真实权重不同，按真实分母重算。不要把参考方案当作本次训练事实。
+若能重放真实配方，先固定原版 1214、原配方早期和末次检查点，核实服务、采样和实际数据路径一致。下面六组是同一交付包在无截断、每个目标 token 等权时的参考实验设计，字母与 Task-21 报告对应。若真实权重不同，按真实分母重算。不要把参考方案当作本次训练事实。
 
 | 名称 | 单独要看的变化 |
 |---|---|

@@ -12,8 +12,8 @@ from pathlib import Path
 from ablation import PARTS
 
 ROOT = Path(__file__).resolve().parent
-MODELS = {"teacher": "教师", "kd": "KD", "genv1": "GenV1", "genbio": "GenBio"}
-LANE = {"教师": "teacher", "KD": "kd", "GenV1": "gen"}
+MODELS = {"teacher": "教师", "kd": "原版", "genv1": "GenV1", "genbio": "GenBio"}
+LANE = {"教师": "teacher", "原版": "kd", "原版 1214": "kd", "GenV1": "gen"}
 PLACEHOLDER = re.compile(r"<!--fig:([a-z_]+)-->.*?<!--/fig-->", re.DOTALL)
 
 
@@ -193,7 +193,7 @@ def comparison(data):
     ]
     patterns = figure(
         "从展开推演到交付的三方对照",
-        table(["观察点", "教师", "KD", "GenV1"], rows, "stack prose"),
+        table(["观察点", "教师", "原版 1214", "GenV1"], rows, "stack prose"),
         "次数用中位数。数学取 863 条教师 DeepMath 与 151 对 ArXivMath 的前 1,024 个思考 token。软件取教师 344 条与 DeepSWE 113 对。首次本地通过后仅用能定位该信号的教师 172 条和学生 41 对。",
     )
     vals = [
@@ -279,7 +279,7 @@ def candidate_rows(data):
         )
     return figure(
         "104 道截断失分中可读出正确候选的题数",
-        table(["读取范围", "KD", "GenV1", "错配", "未决"], rows, "numbers"),
+        table(["读取范围", "原版", "GenV1", "错配", "未决"], rows, "numbers"),
         "列间为同题对照，逐行扩大搜索范围。错配使用其他题的 GenV1 候选。未决为 GenV1 尚未命中且有公式判分异常的题数，单列不算命中。",
     )
 
@@ -315,7 +315,7 @@ def resampling(data):
     g = groups["binary"]["all"]
     kd = groups["binary"]["kd_pass"]
     summary = figure(
-        "原本输给 KD 的单轮截断题，改用 256K 重新作答",
+        "原本输给原版的单轮截断题，改用 256K 重新作答",
         table(
             [
                 "原始分歧",
@@ -329,7 +329,7 @@ def resampling(data):
             "stack stats",
             ["项目", "题数", "再截断", "停下未得分", "≤128K 对", ">128K 对"],
         ),
-        f"全部重采 543 题，二值项目 {g['n']} 题中答对 {g['outcomes']['correct']} 题。这里只列原 KD 答对的 {kd['n']} 题，另有 4 题来自倒扣分项目。新答卷实际长度仅用于分组，不能分离增加额度与换一次采样的作用。",
+        f"全部重采 543 题，二值项目 {g['n']} 题中答对 {g['outcomes']['correct']} 题。这里只列原版答对的 {kd['n']} 题，另有 4 题来自倒扣分项目。新答卷实际长度仅用于分组，不能分离增加额度与换一次采样的作用。",
     )
     cells = budget["replay"]["prior"]["genv1"]
     rows = []
@@ -379,7 +379,7 @@ def software(data):
     editing = figure(
         "同题每个阶段的思考量中位数",
         "\n".join(bars),
-        "106 对 DeepSWE，按 1214 逐轮重分词。各条横轴均为 0–100,000 个思考 token。首次写入当轮另计，KD 为 884，GenV1 为 1,827。",
+        "106 对 DeepSWE，按 1214 逐轮重分词。各条横轴均为 0–100,000 个思考 token。首次写入当轮另计，原版为 884，GenV1 为 1,827。",
         "chart",
     )
     patch = phases["patch"]["tested"]
@@ -505,10 +505,10 @@ def cross_task(data):
     calls = figure(
         "同是工具任务，新增开销出现在不同环节",
         table(
-            ["基准", "KD 调用", "GenV1 调用", "KD 单轮输出", "GenV1 单轮输出"],
+            ["基准", "原版调用", "GenV1 调用", "原版单轮输出", "GenV1 单轮输出"],
             rows,
             "stack stats",
-            ["基准", "KD 调用", "GenV1 调用", "KD 单轮", "GenV1 单轮"],
+            ["基准", "原版调用", "GenV1 调用", "原版单轮", "GenV1 单轮"],
         ),
         "调用为全项累计次数。单轮输出为每个调用工具的助手轮平均生成 token 数，包含思考和调用，并行多次仍算一轮。",
     )
@@ -556,12 +556,12 @@ def supervision(data, delivery):
     depth = figure(
         "进入末答的位置与末轮思考长度",
         table(
-            ["阈值", "末答位置", "连续思考", "其中 DeepMath", "KD", "GenV1"],
+            ["阈值", "末答位置", "连续思考", "其中 DeepMath", "原版", "GenV1"],
             rows,
             "stack stats",
-            ["阈值", "末答位置", "连续思考", "DeepMath", "KD", "GenV1"],
+            ["阈值", "末答位置", "连续思考", "DeepMath", "原版", "GenV1"],
         ),
-        "前三列数字来自 7,146 条交付原轨。最后两列为跨三项中 KD 答对的 248 题，统计连续思考超过同一阈值的题数。一个是训练示范分布，一个是评测时实际到达的状态。",
+        "前三列数字来自 7,146 条交付原轨。最后两列为跨三项中原版答对的 248 题，统计连续思考超过同一阈值的题数。一个是训练示范分布，一个是评测时实际到达的状态。",
     )
     rows = []
     for key, title in (("deepmath", "DeepMath"), ("science_open", "无工具科学")):
@@ -584,7 +584,7 @@ def supervision(data, delivery):
         ("教师全部", p["write"]["target"]["mass"]),
         ("教师工具", p["write"]["tool"]["mass"]),
         ("教师思考", p["write"]["thought"]["mass"]),
-        ("KD 思考", same["kd"]["thought"]),
+        ("原版思考", same["kd"]["thought"]),
         ("GenV1 思考", same["genv1"]["thought"]),
     ]:
         body += f'<div class="stage"><b>{label}</b>' + strip(
@@ -708,14 +708,32 @@ def scores(pairs):
             ]
         )
     return figure(
-        "GenV1 相对原版 KD 的同题差异",
+        "GenV1 相对原版 1214 的同题差异",
         table(
-            ["项目", "题数", "KD", "GenV1", "GenBio", "独输 / 独赢", "净差", "百分点"],
+            [
+                "项目",
+                "题数",
+                "原版 1214",
+                "GenV1",
+                "GenBio",
+                "独输 / 独赢",
+                "净差",
+                "百分点",
+            ],
             rows,
             "stack stats",
-            ["项目", "题数", "KD", "GenV1", "GenBio", "负 / 胜", "净差", "百分点"],
+            [
+                "项目",
+                "题数",
+                "原版 1214",
+                "GenV1",
+                "GenBio",
+                "负 / 胜",
+                "净差",
+                "百分点",
+            ],
         ),
-        "三路各 2,679 题都有判决。百分点按净差除以固定分母换算。OfficeQA 精确匹配为 KD 80、GenV1 62。IFBench 严格为 KD 221、GenV1 210。",
+        "三路各 2,679 题都有判决。百分点按净差除以固定分母换算。OfficeQA 精确匹配为原版 80、GenV1 62。IFBench 严格为原版 221、GenV1 210。",
     )
 
 

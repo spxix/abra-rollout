@@ -1125,6 +1125,13 @@ class Published(unittest.TestCase):
     def test_offline_report(self):
         self.assertEqual(presentation.report_path(HERE), DOCS / "diagnosis.html")
         html = (DOCS / "diagnosis.html").read_text()
+        for service in ("kd", "suwen"):
+            self.assertEqual(
+                self.pairs["config"]["model_lanes"][service], "deepseek-v4.1-flash-1214"
+            )
+        for text in (html, self.report):
+            self.assertIn("原版 1214", text)
+            self.assertNotRegex(text, r"\bKD\b")
         self.assertEqual(html, presentation.rendered(HERE))
         for name, expected in presentation.evidence_files(HERE).items():
             self.assertEqual((HERE / name).read_text(), expected)
