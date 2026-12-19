@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GenV1 蒸馏后的能力退化与训练改进　Task-21</title>
-<meta name="description" content="以 1214 KD 为对照，复核 Task-20 的 11 项评测、同题轨迹和 7,146 条 Gemini 示范，区分推理走偏、实现错误、交付损失与训练适配风险。">
+<meta name="description" content="以原版 1214 为对照，复核 Task-20 的 11 项评测、同题轨迹和 7,146 条 Gemini 示范，区分推理走偏、实现错误、交付损失与训练适配风险。">
 <style>
 /* Radix Colors 3, light */
 :root{
@@ -208,6 +208,24 @@ footer a{white-space:normal}
  footer{margin-top:18px;padding-top:10px}
  footer a{color:inherit}
 }
+.verdict{margin:22px 0;border-block:var(--rule)}
+.verdict>div{display:grid;grid-template-columns:100px 1fr;gap:16px;padding:14px 0}
+.verdict>div+div{border-top:var(--line)}
+.verdict b{color:var(--key);font-size:var(--note);line-height:2.25}
+.verdict p{margin:0}
+.pairhead,.pairrow{display:grid;grid-template-columns:84px 1fr 1fr;gap:18px;align-items:center;font-size:var(--note)}
+.pairhead{color:var(--quiet);border-bottom:var(--rule);padding-bottom:6px}
+.pairrow{margin-top:12px}
+.pairrow>div{display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:8px;align-items:center;text-align:right}
+.pairrow .track{fill:var(--slate-4)}
+.pairrow .strip{height:11px}
+@media screen and (max-width:660px){
+ .verdict>div{grid-template-columns:1fr;gap:0}
+ .pairhead,.pairrow{grid-template-columns:62px minmax(0,1fr) minmax(0,1fr);gap:10px;line-height:1.5}
+ .pairrow>div{grid-template-columns:1fr;gap:4px;text-align:left}
+ .pairrow .strip{height:7px}
+}
+@media print{.verdict>div{break-inside:avoid;padding:8px 0}.pairrow{margin-top:7px}}
 </style>
 </head>
 <body id="top">
@@ -218,21 +236,22 @@ footer a{white-space:normal}
 <a href="#transfer"><span>02</span>行为迁移</a>
 <a href="#math"><span>03</span>数学推演</a>
 <a href="#software"><span>04</span>编码与验证</a>
-<a href="#handoff"><span>05</span>提交与终止</a>
-<a href="#judgment"><span>06</span>知识与读图</a>
-<a href="#tasks"><span>07</span>其他六项</a>
-<a href="#supervision"><span>08</span>训练数据</a>
-<a href="#compat"><span>09</span>训练适配</a>
-<a href="#action"><span>10</span>下一轮训练</a>
-<a href="#scores"><span>11</span>全项成绩</a>
-<small>2026 年 12 月 18 日<br><a href="#evidence">复核材料</a></small>
+<a href="#intervention"><span>05</span>长度与压缩</a>
+<a href="#handoff"><span>06</span>提交与终止</a>
+<a href="#judgment"><span>07</span>知识与读图</a>
+<a href="#tasks"><span>08</span>其他六项</a>
+<a href="#supervision"><span>09</span>训练数据</a>
+<a href="#compat"><span>10</span>训练适配</a>
+<a href="#action"><span>11</span>下一轮训练</a>
+<a href="#scores"><span>12</span>全项成绩</a>
+<small>2026 年 12 月 19 日<br><a href="#evidence">复核材料</a></small>
 </nav>
 <main>
 <header id="verdict">
-<div class="eyebrow"><b>1214 KD → GenV1</b><span>Task-20 全部 11 项　2,679 道同题</span></div>
+<div class="eyebrow"><b>原版 1214 → GenV1</b><span>Task-20 全部 11 项、256K 补测与 Task-22 四组干预</span></div>
 <h1>GenV1 蒸馏后的能力退化与训练改进</h1>
-<p class="lead">GenV1 学会了像 Gemini 一样展开推演、分步读文件。但它更容易反复检查局部，忽略了换解法和定稿的时机。</p>
-<p>最重的损失在数学和 HLE-Diamond。有一道题，模型算对了 106 次组合数，却始终没交出整题答案。软件任务里，它能让本地测试全部通过，却漏掉调用者依赖的行为。<strong>下一轮最值得补的，是学生已经走偏时，如何根据反例改解法、验证目标并交付。</strong></p>
+<p class="lead">GenV1 更像教师那样展开推理、分步查代码，却更难判断何时换方法、怎样验证、何时交付。</p>
+<p>一份数学作答里，模型反复算对了 106 个局部等式，却没交出整题答案。一份软件作答里，1,626 个本地测试全部通过，独立检查仍发现 4 条资源未关闭的错误。<strong>下一轮最值得教的是，在当前证据下怎样决定下一步。</strong></p>
 <!--fig:loss-->
 <figure class="chart">
 <strong>净少 476 题的构成</strong>
@@ -245,9 +264,12 @@ footer a{white-space:normal}
 <figcaption>十项二值评测共 2,379 题。按分低一方的失败结果互斥记账。其他结局含空补丁、无答、超时及工具步限。</figcaption>
 </figure>
 <!--/fig-->
-<p>十项按对错计分的评测中，原版 1214 KD 答对 <strong>1,383</strong> 题，GenV1 答对 <strong>907</strong> 题。两边都正常交付的 1,739 题仍差 180 题。另有 300 题的 AA-OmniScience 答错倒扣，GenV1 净增 12 分，但少答对 30 题，单独分析。</p>
-<p><strong>把输出额度翻倍后，差距仍然很大。</strong> 在原来 KD 正确、GenV1 单轮截断的 268 题中，<a href="#math">256K 独立重采</a>只答对 29 题，14 份新答卷甚至没有越过旧上限。这个结果进一步削弱了“只欠最后一点篇幅”的解释。</p>
-<div class="callout"><strong>训练决策</strong>　先核实实际训练标签和混排，再从同一 KD 起点小跑。第一组补学生走偏后的纠正示范，另一组分开改变末答和切换标记的权重。<a href="#compat">400K 训练截断</a>在参考编码中只碰到一条软件示范，解释不了成片的数学失分。<a href="#action">查看训练对照</a></div>
+<p>原版 1214 在十项二值评测通过 1,383/2,379，GenV1 通过 907/2,379。同题净少 476 道。另 300 道 AA-OmniScience 答错倒扣，GenV1 少答对 30 道，靠少答错提高了 12 个净分。</p>
+<div class="verdict">
+<div><b>已确认</b><p><strong>截断直接丢分，扩大预算只追回一小部分。</strong> 把单轮上限翻倍并重采，模拟替换后仍差 435 题。双方都正常交付的原始作答也相差 180 题。<a href="#math">查看 256K 对照</a></p></div>
+<div><b>较强推断</b><p><strong>解决效率先下降，长程运行再放大风险。</strong> 按原版做完同题的生成量看，GenV1 有 87/113 道软件题还没开始首次写入轮，也没压缩。提前压缩加重恢复工作，延后压缩仍漏修。<a href="#intervention">查看干预结果</a></p></div>
+<div><b>待训练验证</b><p><strong>成功轨迹里的示范与学生走偏时需要的帮助错开了。</strong> 教师软件思考目标的 87.23% 在首次写入前，只有 0.49% 来自压缩后续写。先核验真实训练输入，再比较完整成功解和同前缀纠错。<a href="#action">查看训练决策</a></p></div>
+</div>
 <!--fig:topics-->
 <figure class="">
 <strong>同一批净差，按互斥题组拆开</strong>
@@ -287,13 +309,13 @@ footer a{white-space:normal}
 <figcaption>右三列均为净少的题数。数学组含 Apex、ArXivMath 和 HLE-Diamond 中按发布方标签归为数学的题目。</figcaption>
 </figure>
 <!--/fig-->
-<p>按项目算，HLE-Diamond、ArXivMath 和 Apex 合计净少 360 题，占净差的 75.6%。按学科重分后，数学占 224 题，其中 199 题落在截断。HLE 其余学科则有一半以上的净差出现在正常作答后。DeepSWE 净少 41 题，约一半来自提交后未通过独立测试。</p>
-<p class="note">每题每路保留原采样一次，净差按同一题两路得分相减。文中的“截断”和“正常交付”是观察到的结局，不能直接当作修复该环节的预期收益。训练成因的证据弱于轨迹本身，见<a href="#action">下一轮检验</a>。</p>
+<p>最重的损失在 HLE-Diamond 和两项数学，合计净少 360 题，占 75.6%。按学科重新分组，数学占 224 题，其中 199 题落在截断。HLE 其余学科过半净差出现在正常交卷后。DeepSWE 净少 41 题，约一半来自提交后未通过独立测试。</p>
+<p class="note">2,679 道原题每路各保留一次作答。截断、答错、漏交按直接结局互斥记账。补测和压缩干预单列，训练归因没有按这些数字分摊。</p>
 </header>
 <section id="transfer">
 <div class="chapter"><b>02　三方对照</b><a href="#top" aria-label="返回目录">回到顶部 ↑</a></div>
-<h2>开头接近教师，结尾却偏离了教师和 KD</h2>
-<p>Teacher 指这次交付中的 Gemini 4 Carbon，高思考档。它回答的是训练题，成功筛选后的轨迹展示了可供模仿的行为。原版 KD 与 GenV1 则在相同的 Task-20 题上作答。三者可比较策略和相对位置，现有材料里没有教师对这批评测题的同题作答。</p>
+<h2>开头接近教师，结尾却偏离了教师和原版</h2>
+<p>Teacher 指这次交付中的 Gemini 4 Carbon，高思考档。它回答的是训练题，成功筛选后的轨迹展示了可供模仿的行为。主对照是 DeepSeek V4.1 Flash 1214，下文简称“原版”。GenV1 在原版基础上继续蒸馏，两者回答相同的 Task-20 题目。三者可比较策略和相对位置，现有材料里没有教师对这批评测题的同题作答。</p>
 <!--fig:patterns-->
 <figure class="">
 <strong>从展开推演到交付的三方对照</strong>
@@ -301,28 +323,28 @@ footer a{white-space:normal}
 <thead><tr>
 <th scope="col" class="">观察点</th>
 <th scope="col" class="teacher">教师</th>
-<th scope="col" class="kd">KD</th>
+<th scope="col" class="kd">原版 1214</th>
 <th scope="col" class="gen">GenV1</th>
 </tr></thead>
 <tbody>
 <tr><th scope="row">数学开头</th>
 <td data-label="教师" class="teacher">公式标记 111 次，等待或重查提示 3 次</td>
-<td data-label="KD" class="kd">公式标记 0 次，等待或重查提示 2 次</td>
+<td data-label="原版 1214" class="kd">公式标记 0 次，等待或重查提示 2 次</td>
 <td data-label="GenV1" class="gen">公式标记 136 次，等待或重查提示 8 次</td>
 </tr>
 <tr><th scope="row">软件探索</th>
 <td data-label="教师" class="teacher">专用读取占 52.3%，每题调用 58 次</td>
-<td data-label="KD" class="kd">专用读取占 1.0%，每题调用 60 次</td>
+<td data-label="原版 1214" class="kd">专用读取占 1.0%，每题调用 60 次</td>
 <td data-label="GenV1" class="gen">专用读取占 53.3%，每题调用 237 次</td>
 </tr>
 <tr><th scope="row">验证以后</th>
 <td data-label="教师" class="teacher">首次本地通过后，再调用 3 次</td>
-<td data-label="KD" class="kd">首次本地通过后，再调用 14 次</td>
+<td data-label="原版 1214" class="kd">首次本地通过后，再调用 14 次</td>
 <td data-label="GenV1" class="gen">首次本地通过后，再调用 53 次</td>
 </tr>
 <tr><th scope="row">任务收尾</th>
 <td data-label="教师" class="teacher">检出提交命令 0/344，工作区验证</td>
-<td data-label="KD" class="kd">检出提交命令 112/113，按提交判分</td>
+<td data-label="原版 1214" class="kd">检出提交命令 112/113，按提交判分</td>
 <td data-label="GenV1" class="gen">检出提交命令 87/113，按提交判分</td>
 </tr>
 </tbody>
@@ -330,13 +352,13 @@ footer a{white-space:normal}
 <figcaption>次数用中位数。数学取 863 条教师 DeepMath 与 151 对 ArXivMath 的前 1,024 个思考 token。软件取教师 344 条与 DeepSWE 113 对。首次本地通过后仅用能定位该信号的教师 172 条和学生 41 对。</figcaption>
 </figure>
 <!--/fig-->
-<p><strong>风格在第一段就变了。</strong> 按同一分词器比较 ArXivMath 的 151 对开头，GenV1 很快把公式写全、用短句叫停再检验，KD 更常以自然语言提出疑问。GenV1 在 104 道数学截断失分中的开头，平均每千字符耗 374 个 token，接近 679 条足够长的教师 DeepMath 示范的 387，KD 为 264。GenV1 自己答对的 12 题也有 365。风格影响成本，单靠这种风格识别不出失败。</p>
+<p><strong>风格在第一段就变了。</strong> 按同一分词器比较 ArXivMath 的 151 对开头，GenV1 很快把公式写全、用短句叫停再检验，原版更常以自然语言提出疑问。GenV1 在 104 道数学截断失分中的开头，平均每千字符耗 374 个 token，接近 679 条足够长的教师 DeepMath 示范的 387，原版为 264。GenV1 自己答对的 12 题也有 365。风格影响成本，单靠这种风格识别不出失败。</p>
 <p><strong>真正拉开差距的是最后几步。</strong> 教师即使写了很长的推导，通常也会在末段明确写下候选。学生的失败轨迹常把最后一个阶段用来再开一个分支。只比较足够长的思考，在末尾 4,096 个 token 内查看模型是否已经开始写答案框，差距很大。</p>
 <!--fig:endings-->
 <figure class="chart">
 <strong>思考末段开始写答案框的比例</strong>
 <div class="barline"><span>教师长解</span><b class="teacher">教师</b><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="848.48485" height="10" class="teacher-bar"/><rect x="848.48485" width="151.51515" height="10" class="track"/></svg><span>56/66</span></div>
-<div class="barline"><span>同题通过</span><b class="kd">KD</b><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="989.89899" height="10" class="kd-bar"/><rect x="989.89899" width="10.10101" height="10" class="track"/></svg><span>98/99</span></div>
+<div class="barline"><span>同题通过</span><b class="kd">原版</b><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="989.89899" height="10" class="kd-bar"/><rect x="989.89899" width="10.10101" height="10" class="track"/></svg><span>98/99</span></div>
 <div class="barline"><span>同题截断</span><b class="gen">GenV1</b><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="20.20202" height="10" class="gen-bar"/><rect x="20.20202" width="979.79798" height="10" class="track"/></svg><span>2/99</span></div>
 <div class="barline pair"><span>另组通过</span><b class="gen">GenV1</b><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="833.33333" height="10" class="gen-bar"/><rect x="833.33333" width="166.66667" height="10" class="track"/></svg><span>10/12</span></div>
 <figcaption>每条横轴均为 0–100%。中间两行是两路同题且三路思考均够长的 99 题。上下两行是教师长示范和 GenV1 成功对照。仅检测框的开始标记，不判断答案对错。</figcaption>
@@ -357,10 +379,10 @@ footer a{white-space:normal}
 <section id="math">
 <div class="chapter"><b>03　推理与定稿</b><a href="#top" aria-label="返回目录">回到顶部 ↑</a></div>
 <h2>多数数学截断题，提前抽取也找不到正确结果</h2>
-<p>Apex 和 ArXivMath 的 163 题中，KD 答对 122 题，GenV1 只保住其中 12 题，没有反向赢题。丢掉的 110 题里，104 题用满 131,072 个输出 token，6 题正常交卷仍错。下面分开查解题路径、候选选择和进入正文的时机。</p>
+<p>Apex 和 ArXivMath 的 163 题中，原版答对 122 题，GenV1 只保住其中 12 题，没有反向赢题。丢掉的 110 题里，104 题用满 131,072 个输出 token，6 题正常交卷仍错。下面分开查解题路径、候选选择和进入正文的时机。</p>
 <div class="story">
 <div><div class="label"><b>ArXivMath　局部计算</b><samp>23b592a9</samp></div><h4>一百零六次组合数都算对了，整题仍然没有答案</h4></div>
-<div class="track"><strong class="kd">KD</strong><p>把图的期望问题按连通性、边和环组织，用结构关系推出等式，14,139 个 token 交卷。GenBio 独立得到相同的简短表达式。</p></div>
+<div class="track"><strong class="kd">原版</strong><p>把图的期望问题按连通性、边和环组织，用结构关系推出等式，14,139 个 token 交卷。GenBio 独立得到相同的简短表达式。</p></div>
 <div class="track"><strong class="gen">GenV1</strong><p>转向逐项枚举。抽取可以独立复算的组合数等式，106 次计算全部正确，却只有 35 组不同参数，最多的一组重复了 14 次。最后四分之一仍写了 100 次组合数记号，直到截断都没有答案框。</p></div>
 <div class="track"><strong class="">256K 复测</strong><p>另一次作答中，182 次可复算等式也全部正确。模型仍在枚举，最后四分之一出现 347 次组合数记号。思考中的 6 个候选框首尾能过判分，中间 4 个都错，最后再次截断。</p></div>
 <div class="outcome"><strong>分歧在解题层次。</strong> 再确认一个局部数值并不能决定怎样汇总成期望。两份正确对照的结果恰好是一个字母，GenV1 旧轨迹中它作为等式右侧出现过 37 次。一次命中足以说明文本里有候选，证据不足以认定已经解出整题。</div>
@@ -373,26 +395,26 @@ footer a{white-space:normal}
 <table class="numbers">
 <thead><tr>
 <th scope="col" class="">读取范围</th>
-<th scope="col" class="kd">KD</th>
+<th scope="col" class="kd">原版</th>
 <th scope="col" class="gen">GenV1</th>
 <th scope="col" class="">错配</th>
 <th scope="col" class="">未决</th>
 </tr></thead>
 <tbody>
 <tr><th scope="row">完整思考，七种读法</th>
-<td data-label="KD" class="kd">101</td>
+<td data-label="原版" class="kd">101</td>
 <td data-label="GenV1" class="gen">12</td>
 <td data-label="错配" class="">2</td>
 <td data-label="未决" class="">0</td>
 </tr>
 <tr><th scope="row">再取固定位置和去尾</th>
-<td data-label="KD" class="kd">102</td>
+<td data-label="原版" class="kd">102</td>
 <td data-label="GenV1" class="gen">17</td>
 <td data-label="错配" class="">7</td>
 <td data-label="未决" class="">7</td>
 </tr>
 <tr><th scope="row">再合并全文提示处</th>
-<td data-label="KD" class="kd">102</td>
+<td data-label="原版" class="kd">102</td>
 <td data-label="GenV1" class="gen">20</td>
 <td data-label="错配" class="">8</td>
 <td data-label="未决" class="">9</td>
@@ -402,19 +424,19 @@ footer a{white-space:normal}
 <figcaption>列间为同题对照，逐行扩大搜索范围。错配使用其他题的 GenV1 候选。未决为 GenV1 尚未命中且有公式判分异常的题数，单列不算命中。</figcaption>
 </figure>
 <!--/fig-->
-<p><strong>至少 75 题在上述检查中没有可判对的候选。</strong> 20 题命中，另 9 题有未决候选。即便把 9 题全算对也只有 29 题。相同规则能读出 KD 的 102 题，也能读出 GenV1 自己答对的全部 12 题。隐含推导仍可能漏检，但把“多数早已做对”作为改训练的前提，证据很弱。</p>
+<p><strong>至少 75 题在上述检查中没有可判对的候选。</strong> 20 题命中，另 9 题有未决候选。即便把 9 题全算对也只有 29 题。相同规则能读出原版的 102 题，也能读出 GenV1 自己答对的全部 12 题。隐含推导仍可能漏检，但把“多数早已做对”作为改训练的前提，证据很弱。</p>
 <p class="note"><strong>教师写法也能识别。</strong> 对教师已验收的 DeepMath 末答做更严格的字面核对，只去空白和左右定界符命令。七种读法在 944 条示范里命中 843 条，其中思考里没有有效答案框的 345 条也命中 267 条。改用其他题的末答仅 6.6% 配对碰巧相同。字面核对会漏掉等价式，因此上表仍以原判分器为准。</p>
 <div class="duo">
 <div><h4>已经出现过可用量，却没有保住</h4>
-<p><samp>569a1c19</samp> 在思考约 59.6% 处出现能过判分的数值，此后又写 128,003 个字符，5 个答案框全错，直至截断。KD 用 27,549 个 token 交卷。只看全文结论提示处，GenV1 命中的 11 题后来都又出现了错误候选，KD 是 6/100。</p></div>
+<p><samp>569a1c19</samp> 在思考约 59.6% 处出现能过判分的数值，此后又写 128,003 个字符，5 个答案框全错，直至截断。原版用 27,549 个 token 交卷。只看全文结论提示处，GenV1 命中的 11 题后来都又出现了错误候选，原版是 6/100。</p></div>
 <div><h4>完成了计算，却选错要求的量</h4>
-<p>Apex <samp>4b227777</samp> 三路都得到了相同的六个数。GenV1 前段讨论过排列，后来直接求和，正常提交。KD 和 GenBio 把每个数对应的排列数算出来，即先取阶乘再相加。三份算术都能复算，只有后两份通过。</p></div>
+<p>Apex <samp>4b227777</samp> 三路都得到了相同的六个数。GenV1 前段讨论过排列，后来直接求和，正常提交。原版和 GenBio 把每个数对应的排列数算出来，即先取阶乘再相加。三份算术都能复算，只有后两份通过。</p></div>
 </div>
 <h3>把单次输出上限翻倍，只能挽回一部分</h3>
-<p>Task-20 另对原先单轮截断的题从头重采。原模型、输入和已记录的请求参数保持一致，输出上限由 131,072 提至 262,144。复测会走出新路径。下表只取原来 KD 正确的二值题，专门看原始分歧还剩多少。</p>
+<p>Task-20 另对原先单轮截断的题从头重采。原模型、输入和已记录的请求参数保持一致，输出上限由 131,072 提至 262,144。复测会走出新路径。下表只取原版答对的二值题，专门看原始分歧还剩多少。</p>
 <!--fig:budget-->
 <figure class="">
-<strong>原本输给 KD 的单轮截断题，改用 256K 重新作答</strong>
+<strong>原本输给原版的单轮截断题，改用 256K 重新作答</strong>
 <table class="stack stats">
 <thead><tr>
 <th scope="col" class="">原始分歧</th>
@@ -469,10 +491,11 @@ footer a{white-space:normal}
 </tr>
 </tbody>
 </table>
-<figcaption>全部重采 543 题，二值项目 539 题中答对 41 题。这里只列原 KD 答对的 268 题，另有 4 题来自倒扣分项目。新答卷实际长度仅用于分组，不能分离增加额度与换一次采样的作用。</figcaption>
+<figcaption>全部重采 543 题，二值项目 539 题中答对 41 题。这里只列原版答对的 268 题，另有 4 题来自倒扣分项目。新答卷实际长度仅用于分组，不能分离增加额度与换一次采样的作用。</figcaption>
 </figure>
 <!--/fig-->
-<p>268 题中，173 题再次截断，另有 66 题已经停下却没有得分。把 KD 原来也没答对的题算进来，539 道二值题一共转正 41 题。仅在诊断中替换这些分数，净差也只从 476 缩到 435 题。全部 543 题重采比原作答多消耗 58.5% 的输出 token。</p>
+<p>268 题中，173 题再次截断，66 题停下却没得分。追回 29 题中有 14 份没超过旧上限。另有 12 题原版也做错，这次 GenV1 答对。两部分合计使二值净差从 476 缩到 435。AA 四题另增 1 分。</p>
+<p><strong>几乎全部新增消耗都去了再次截断的回答。</strong> 543 次重采里 301 份再次用满，4 份空答，238 份正常非空交卷中只对 42 份。重采组多生成 4,166 万个 token，净增量的 94.69% 来自再次截断的回答。若模拟替换，整套输出增加 22.99%。这是从头采样，缺少原额度再采一轮的对照，不能把全部收益归给额度。</p>
 <h3>旧轨迹中的候选质量与复测成绩相关</h3>
 <p>104 题首次作答与复测开头连续相同的思考字符数，中位数只有 3，最多 51。把原先已经做完的候选复判与新作答交叉，能检验诊断是否对独立生成有区分力。</p>
 <!--fig:prior-->
@@ -485,11 +508,11 @@ footer a{white-space:normal}
 <figcaption>两项数学的 104 道原始分歧。横轴均为 0–100%。每题按最先命中的检查归到一组。完整思考取每种读法最后一个可用候选，出现位置可以早于末段。</figcaption>
 </figure>
 <!--/fig-->
-<p>扩大搜索后仍无命中也无未决判分的 75 题中，62 题再次截断。即使只取 ArXivMath 中 KD 和 GenBio 都通过的题，完整思考能读出正确候选的一组复测通过 5/10，其他题通过 5/72。两组难度仍可能不同。对能读出结果的题，值得试短复核后定稿。对完全找不到候选的题，要改变推演路径。</p>
+<p>扩大搜索后仍无命中也无未决判分的 75 题中，62 题再次截断。即使只取 ArXivMath 中原版和 GenBio 都通过的题，完整思考能读出正确候选的一组复测通过 5/10，其他题通过 5/72。两组难度仍可能不同。对能读出结果的题，值得试短复核后定稿。对完全找不到候选的题，要改变推演路径。</p>
 <div class="story">
 <div><div class="label"><b>ArXivMath　预算与路径</b><samp>c8225a49</samp></div><h4>长解有价值，切到正文也不保证定稿</h4></div>
 <div class="track"><strong class="">原作答</strong><p>思考只用了 4,603 个 token 就转入正文，接着在正文里又写了 126,468 个 token，出现 437 次等待或重新检查的措辞，始终没有完整答案框。</p></div>
-<div class="track"><strong class="">256K 复测</strong><p>新轨迹在 128K 处仍未读到正确候选。最终花了约 243K 思考、5.7K 正文，完整思考的末式可以判对，交卷得分。KD 用约 21.5K 就完成。</p></div>
+<div class="track"><strong class="">256K 复测</strong><p>新轨迹在 128K 处仍未读到正确候选。最终花了约 243K 思考、5.7K 正文，完整思考的末式可以判对，交卷得分。原版用约 21.5K 就完成。</p></div>
 <div class="track"><strong class="">反向证据</strong><p>另一道题 <samp>93a55369</samp> 原先在约 93.6% 处已出现可通过的候选，又写了 18,502 字符仍未结束。复测只用 6,047 个 token 就答对，旧上限完全装得下。</p></div>
 </div>
 <p>这批数学分歧里，11 题复测转正，只有 6 份正确新答卷实际越过原上限。反过来，跨三项的 409 道数学题中，GenV1 原来答对的 24 题有 12 题在 65,536 之后才完成。<strong>统一硬砍会伤长解，统一放宽又会延长无效搜索。</strong> 例如 <samp>15076b53</samp> 用了 126,028 个 token，思考中出现 31 个答案框，最后保住了正确候选。要训练的是模型能否判断，当前还缺一次关键检验、应当换路，还是已经可以交卷。</p>
@@ -497,21 +520,21 @@ footer a{white-space:normal}
 <section id="software">
 <div class="chapter"><b>04　软件实现</b><a href="#top" aria-label="返回目录">回到顶部 ↑</a></div>
 <h2>DeepSWE 首次修改前后思考量都增加，交出的实现却更容易出错</h2>
-<p>113 题，KD 通过 92 题，GenV1 通过 51 题。净差 41 题中，<strong>独立测试失败占 21 题，空补丁占 10 题，长度及两类超时合计占 10 题。</strong> 修好提交链路后，仍需解决实现本身的退化。</p>
+<p>113 题，原版通过 92 题，GenV1 通过 51 题。净差 41 题中，<strong>独立测试失败占 21 题，空补丁占 10 题，长度及两类超时合计占 10 题。</strong> 修好提交链路后，仍需解决实现本身的退化。</p>
 <h3>思考量增加主要来自多轮操作</h3>
-<p>把专用编辑与常见 shell 写文件操作一起识别，以首次发出写入的助手轮为界。发出请求的当轮还看不到结果，单独计算。106 题两边都能定位，98 题里 GenV1 在修改前、修改后都比 KD 思考得更多。</p>
+<p>把专用编辑与常见 shell 写文件操作一起识别，以首次发出写入的助手轮为界。发出请求的当轮还看不到结果，单独计算。106 题两边都能定位，98 题里 GenV1 在修改前、修改后都比原版思考得更多。</p>
 <!--fig:editing-->
 <figure class="chart">
 <strong>同题每个阶段的思考量中位数</strong>
-<div class="barline"><span>写入前</span><b class="kd">KD</b><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="261.26000" height="10" class="kd-bar"/><rect x="261.26000" width="738.74000" height="10" class="track"/></svg><span>26,126</span></div>
+<div class="barline"><span>写入前</span><b class="kd">原版</b><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="261.26000" height="10" class="kd-bar"/><rect x="261.26000" width="738.74000" height="10" class="track"/></svg><span>26,126</span></div>
 <div class="barline"><span>写入前</span><b class="gen">GenV1</b><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="941.56500" height="10" class="gen-bar"/><rect x="941.56500" width="58.43500" height="10" class="track"/></svg><span>94,156.5</span></div>
-<div class="barline pair"><span>写入后</span><b class="kd">KD</b><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="183.63500" height="10" class="kd-bar"/><rect x="183.63500" width="816.36500" height="10" class="track"/></svg><span>18,363.5</span></div>
+<div class="barline pair"><span>写入后</span><b class="kd">原版</b><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="183.63500" height="10" class="kd-bar"/><rect x="183.63500" width="816.36500" height="10" class="track"/></svg><span>18,363.5</span></div>
 <div class="barline"><span>写入后</span><b class="gen">GenV1</b><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="728.34500" height="10" class="gen-bar"/><rect x="728.34500" width="271.65500" height="10" class="track"/></svg><span>72,834.5</span></div>
-<figcaption>106 对 DeepSWE，按 1214 逐轮重分词。各条横轴均为 0–100,000 个思考 token。首次写入当轮另计，KD 为 884，GenV1 为 1,827。</figcaption>
+<figcaption>106 对 DeepSWE，按 1214 逐轮重分词。各条横轴均为 0–100,000 个思考 token。首次写入当轮另计，原版为 884，GenV1 为 1,827。</figcaption>
 </figure>
 <!--/fig-->
-<p>首次修改前的思考总量是 KD 的 3.78 倍，修改后达到 4.70 倍，单轮平均却从 814 降到 735 个 token。每题后续轮数中位数由 24.5 增至 118，修改前也由 14 增至 41。把 GenV1 只调专用读取工具的轮次全部扣掉，修改前仍有 94/106 题、修改后仍有 89/106 题用得更多。改用“未报错且文件名匹配最终提交的实现文件”定位首次写入，85 题中写入前仍有 85 题更多，写入后有 80 题更多。</p>
-<p>双方都通过的 45 题里有 40 题前后都变长。双方都没经历压缩的 24 题里也有 18 题如此。<strong>反复操作会耗尽时间和上下文，但操作次数本身不能区分好坏实现。</strong> 在两边都能定位本地通过的题中，双方独立测试都通过的 16 题，GenV1 此后还调用了中位 51.5 次。独立测试输给 KD 的 11 题反而只有 28 次。关键得看这些操作是否检验了真正的反例。</p>
+<p>首次修改前的思考总量是原版的 3.78 倍，修改后达到 4.70 倍，单轮平均却从 814 降到 735 个 token。每题后续轮数中位数由 24.5 增至 118，修改前也由 14 增至 41。把 GenV1 只调专用读取工具的轮次全部扣掉，修改前仍有 94/106 题、修改后仍有 89/106 题用得更多。改用“未报错且文件名匹配最终提交的实现文件”定位首次写入，85 题中写入前仍有 85 题更多，写入后有 80 题更多。</p>
+<p>双方都通过的 45 题里有 40 题前后都变长。双方都没压缩且能定位写入的 24 题中，GenV1 写入前有 24 题思考更多，写入后有 18 题更多。<strong>反复操作会耗尽时间和上下文，但操作次数本身不能区分好坏实现。</strong> 在两边都能定位本地通过的题中，双方独立测试都通过的 16 题，GenV1 此后还调用了中位 51.5 次。独立测试输给原版的 11 题反而只有 28 次。关键得看这些操作是否检验了真正的反例。</p>
 <div class="story">
 <div><div class="label"><b>DeepSWE　边界语义</b><samp>aa4cba3e</samp></div><h4>第一次失败，本可以用来区分“省略”与“显式为零”</h4></div>
 <div><ol class="steps">
@@ -519,16 +542,16 @@ footer a{white-space:normal}
 <li><b>第 48–58 次</b><span>出现失败后，把一处测试中的 <code>[0:3]</code> 改成 <code>[:3]</code>，让那处示例不再检验显式零。后面还补了其他用例，最终仍没同时满足两类要求。</span></li>
 <li><b>第 144 次</b><span>提交。独立验证中新增测试与旧测试各只过 5/6。错误同时影响新行为和已有行为。</span></li>
 </ol></div>
-<div class="track"><strong class="kd">KD</strong><p>第 29–30 次调用显式记录起点是否省略，让两个输入可以走不同分支。第 39 次提交，独立验证通过。</p></div>
+<div class="track"><strong class="kd">原版</strong><p>第 29–30 次调用显式记录起点是否省略，让两个输入可以走不同分支。第 39 次提交，独立验证通过。</p></div>
 <div class="outcome"><strong>适合补入训练的反馈</strong>　保留失败的原输入，再加入一个只改一个条件的对照。要求两者在修复后都能通过，再更新测试覆盖。</div>
 </div>
 <div class="story">
 <div><div class="label"><b>DeepSWE　异常分支</b><samp>809e3c8e</samp></div><h4>本地 1,626 项全过，独立检查仍发现 4 个资源泄漏</h4></div>
 <div class="track"><strong class="gen">GenV1</strong><p>第 321 次调用报 2 失败、1,624 通过。第 323 次改测试，第 324 次重跑同一命令，1,626 项全过。最终旧测试 1,404 项全过，新增只过 104/108，4 条失败信息都指向资源未关闭。</p></div>
-<div class="track"><strong class="kd">KD</strong><p>在解码异常路径上明确执行同步 close 和异步 aclose，38 次调用完成。GenV1 用了 340 次，仍没有满足异常退出时的资源清理要求。</p></div>
+<div class="track"><strong class="kd">原版</strong><p>在解码异常路径上明确执行同步 close 和异步 aclose，38 次调用完成。GenV1 用了 340 次，仍没有满足异常退出时的资源清理要求。</p></div>
 <div class="outcome">这条轨迹证实“本地转绿”不足以验收。若要认定刚改过的测试直接掩盖了这 4 个独立错误，还需要冻结相同实现、只替换测试重放。</div>
 </div>
-<p><strong>另一种漏检来自测试环境。</strong> <samp>d27c3b13</samp> 把对象的字符串表示放回当前作用域求值，恰好假设 <code>datetime</code> 是可调用的类。独立环境中同名对象是模块，2 项报模块不可调用。KD 明确取模块中的类，新增 67 项全过。这样的错误需要换调用环境验证，多跑同一环境不会暴露它。</p>
+<p><strong>另一种漏检来自测试环境。</strong> <samp>d27c3b13</samp> 把对象的字符串表示放回当前作用域求值，恰好假设 <code>datetime</code> 是可调用的类。独立环境中同名对象是模块，2 项报模块不可调用。原版明确取模块中的类，新增 67 项全过。这样的错误需要换调用环境验证，多跑同一环境不会暴露它。</p>
 <h3>测试写得更多，验证力度不一定更强</h3>
 <!--fig:tests-->
 <figure class="">
@@ -542,7 +565,7 @@ footer a{white-space:normal}
 <th scope="col" class="">通过题数</th>
 </tr></thead>
 <tbody>
-<tr><th scope="row">KD</th>
+<tr><th scope="row">原版</th>
 <td data-label="测试加行" class="">250</td>
 <td data-label="改已有测试" class="">12</td>
 <td data-label="其他加行" class="">674</td>
@@ -556,19 +579,173 @@ footer a{white-space:normal}
 </tr>
 </tbody>
 </table>
-<figcaption>行数取逐题中位数，按最终补丁路径分类。三路都能判定的 82 题，KD 增加测试 249 行、通过 68 题，GenBio 增加测试 843.5 行、通过 59 题，GenV1 增加测试 846 行、通过 49 题。</figcaption>
+<figcaption>行数取逐题中位数，按最终补丁路径分类。三路都能判定的 82 题，原版 增加测试 249 行、通过 68 题，GenBio 增加测试 843.5 行、通过 59 题，GenV1 增加测试 846 行、通过 49 题。</figcaption>
 </figure>
 <!--/fig-->
 <p>GenV1 的新增测试行中，59,366 行在新文件，19,176 行加到已有文件。实现等非测试路径的新增行也有 72/85 题更多。双方提交且有独立结果的 85 题，GenV1 独输 26、独赢 5。26 个失败全部没通过新增要求，3 个还破坏旧行为，17 个连一行测试都没删。</p>
 <p>把起点固定在写入后明确报出非零失败数的测试，两边都有该信号的 16 题，GenV1 每题后续调用都更多，中位数 88 对 9，最终通过 10 对 12。再看全部 GenV1，11 题在改实现后重跑相同命令并显示通过，其中 6 题仍没通过独立测试，1 题漏交。即使限定中途未检出改测试的 5 题，仍有 2 题没通过独立测试。</p>
-<p>能确认的风险是<strong>自写测试和实现共享了同一个错误假设</strong>。删除检查词、修改测试或反复运行都不适合作为一刀切的过滤条件。反例 <samp>b1089797</samp> 也改测试后转绿，但实现正确处理了折行中的制表符和空格，新增 122 项全部通过，KD 少过 1 项。</p>
+<p>能确认的风险是<strong>自写测试和实现共享了同一个错误假设</strong>。删除检查词、修改测试或反复运行都不适合作为一刀切的过滤条件。反例 <samp>b1089797</samp> 也改测试后转绿，但实现正确处理了折行中的制表符和空格，新增 122 项全部通过，原版少过 1 项。</p>
+</section>
+<section id="intervention">
+<div class="chapter"><b>05　长度与压缩干预</b><a href="#top" aria-label="返回目录">回到顶部 ↑</a></div>
+<h2>进度在压缩前已落后，减少长上下文也没有恢复得分</h2>
+<p>先分开两种长度。生成预算决定一轮最多能写多少。上下文则包含当前输入、历史思考、工具调用和返回。Pi 的 Compact 在上下文过长时用摘要和近期消息替代早期历史。它改变下一步能看到什么，未必能减少做完整题所需的工作。</p>
+<h3>把两边的生成量对齐到原版 1214 完成同题的时刻</h3>
+<p>原版做完 113 题共用 880 万个主生成 token，GenV1 每题都写得更长。逐题在同样的输出量处看 GenV1 的进度，只有 10 题已经完成首次写入轮，9 题正在这一轮，94 题还没进入。<strong>其中 87 题连首次压缩都没发生。</strong> 识别专用编辑和常见 shell 写入，包括未生效的尝试。</p>
+<p>同样多的输出下，原版生成时所在上下文平均 117.9K，GenV1 已达 138.9K。GenV1 后来又生成 2,547 万个 token，把全程均值推到 169.6K。两边都没压缩的 30 题，原版通过 25，GenV1 通过 14。原版独赢的 12 题中，有 8 题是 GenV1 提交后测试失败。</p>
+<h3>改变阈值能改变生成位置，正确率没有跟着移动</h3>
+<p>Task-22 在相同 113 题上独立比较四组。默认 GenV1 使用 max，估算上下文严格超过 303,616 时压缩，近期保留 20,000。200K 提前触发，380K 推迟并放宽新增区间的请求裁剪。high 和 medium 沿用默认压缩策略。以下 K 为 1,000。</p>
+<!--fig:exposure-->
+<figure class="chart">
+<strong>长上下文占比变化很大，得分仍集中在 46 至 54 题</strong>
+<div class="pairhead"><span>GenV1</span><span>在 ≥200K 生成</span><span>独立测试通过</span></div>
+<div class="pairrow"><b>默认 max</b><div><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="371.30000" height="10" class="gen-bar"/><rect x="371.30000" width="628.70000" height="10" class="track"/></svg><span>37.13%</span></div><div><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="451.32743" height="10" class="pre"/><rect x="451.32743" width="548.67257" height="10" class="track"/></svg><span>51/113</span></div></div>
+<div class="pairrow"><b>200K</b><div><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="27.80000" height="10" class="gen-bar"/><rect x="27.80000" width="972.20000" height="10" class="track"/></svg><span>2.78%</span></div><div><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="407.07965" height="10" class="pre"/><rect x="407.07965" width="592.92035" height="10" class="track"/></svg><span>46/113</span></div></div>
+<div class="pairrow"><b>380K</b><div><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="493.30000" height="10" class="gen-bar"/><rect x="493.30000" width="506.70000" height="10" class="track"/></svg><span>49.33%</span></div><div><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="469.02655" height="10" class="pre"/><rect x="469.02655" width="530.97345" height="10" class="track"/></svg><span>53/113</span></div></div>
+<div class="pairrow"><b>high</b><div><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="375.90000" height="10" class="gen-bar"/><rect x="375.90000" width="624.10000" height="10" class="track"/></svg><span>37.59%</span></div><div><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="477.87611" height="10" class="pre"/><rect x="477.87611" width="522.12389" height="10" class="track"/></svg><span>54/113</span></div></div>
+<div class="pairrow"><b>medium</b><div><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="385.10000" height="10" class="gen-bar"/><rect x="385.10000" width="614.90000" height="10" class="track"/></svg><span>38.51%</span></div><div><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="460.17699" height="10" class="pre"/><rect x="460.17699" width="539.82301" height="10" class="track"/></svg><span>52/113</span></div></div>
+<figcaption>两侧横轴均为 0–100%。左侧分母是各组全部主生成 token，右侧分母是相同的 113 题。200K、380K 调压缩时机，high、medium 调思考档位。摘要与判分用量另计。</figcaption>
+</figure>
+<!--/fig-->
+<div class="duo">
+<div><h4>200K　频繁恢复现场</h4><p>生成位置均值降到 123.1K，接近原版 1214 的 117.9K。首次写入前就压缩的比例从 18/106 升到 66/109。换范围重读同一文件时，已移出历史的旧代码片段占比从 46.1% 升至 60.8%。每题调用从 306 增至 440。</p></div>
+<div><h4>380K　减少重读，保留长历史</h4><p>生成位置均值升至 201.7K，累计输入增加约 18%。完全相同的重读接近减半。但用原版整题输出量衡量，仍有 92 题既未进入首次写入轮也未压缩。默认发生压缩的 83 题上，得分从 37 降为 33。</p></div>
+</div>
+<!--fig:changes-->
+<figure class="">
+<strong>同题得失拆开后，提前压缩主要输在交付</strong>
+<table class="stack stats">
+<thead><tr>
+<th scope="col" class="">配置</th>
+<th scope="col" class="">每题生成</th>
+<th scope="col" class="">压缩次数</th>
+<th scope="col" class="">完全重读</th>
+<th scope="col" class="">空补丁</th>
+<th scope="col" class="">胜 / 负</th>
+<th scope="col" class="">实现 / 交付</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row">默认 max</th>
+<td data-label="每题生成" class="">303.3K</td>
+<td data-label="压缩次数" class="">171</td>
+<td data-label="完全重读" class="">742</td>
+<td data-label="空补丁" class="">14</td>
+<td data-label="胜 / 负" class="">—</td>
+<td data-label="实现 / 交付" class="">—</td>
+</tr>
+<tr><th scope="row">200K</th>
+<td data-label="每题生成" class="">375.6K</td>
+<td data-label="压缩次数" class="">440</td>
+<td data-label="完全重读" class="">1,827</td>
+<td data-label="空补丁" class="">25</td>
+<td data-label="胜 / 负" class="">18 / 23</td>
+<td data-label="实现 / 交付" class="">+4 / −9</td>
+</tr>
+<tr><th scope="row">380K</th>
+<td data-label="每题生成" class="">317.5K</td>
+<td data-label="压缩次数" class="">124</td>
+<td data-label="完全重读" class="">392</td>
+<td data-label="空补丁" class="">14</td>
+<td data-label="胜 / 负" class="">24 / 22</td>
+<td data-label="实现 / 交付" class="">+3 / −1</td>
+</tr>
+<tr><th scope="row">high</th>
+<td data-label="每题生成" class="">293.8K</td>
+<td data-label="压缩次数" class="">169</td>
+<td data-label="完全重读" class="">493</td>
+<td data-label="空补丁" class="">16</td>
+<td data-label="胜 / 负" class="">25 / 22</td>
+<td data-label="实现 / 交付" class="">−2 / +5</td>
+</tr>
+<tr><th scope="row">medium</th>
+<td data-label="每题生成" class="">316.0K</td>
+<td data-label="压缩次数" class="">187</td>
+<td data-label="完全重读" class="">670</td>
+<td data-label="空补丁" class="">17</td>
+<td data-label="胜 / 负" class="">20 / 19</td>
+<td data-label="实现 / 交付" class="">+0 / +1</td>
+</tr>
+</tbody>
+</table>
+<figcaption>均与默认 GenV1 配对。最后一列先列双方均交出非空补丁的净增通过数，再列仅一方交付的净增通过数。完全重读要求同一作答内跨轮参数与返回均与上次一致。</figcaption>
+</figure>
+<!--/fig-->
+<p><strong>提前压缩净少 5 题。</strong> 双方都交补丁的 68 题从 39 到 43。只有 200K 交付带来 3 个通过，只有默认交付丢掉 12 个。380K 净多的 2 题都来自默认从未达到 200K 的 3 题。未看到它在原本需要处理长历史的题上带来净收益。</p>
+<p><strong>high 多过 3 题，来自交付变化。</strong> 双方都有补丁时反而少过 2 题。high 少生成 3.2%，medium 多生成 4.2%。请求参数逐轮核对过，服务没有回显内部档位。切换档位没有稳定缩短推理。五组首次局部通过后仍有约七至八成轨迹再现失败，后续检查也可能有价值。</p>
+<div class="callout"><strong>固定交付状态后，仍有实现差距。</strong> 五组都交出补丁的 47 题，原版 1214 通过 40，GenV1 默认、200K、380K、high、medium 分别通过 29、32、33、27、29。每组非空补丁的整体通过率都在 58.6% 到 60.2% 之间。下一轮仍用默认配置做主对照。</div>
+<p class="note">四组与默认首轮输入一致，首轮思考哈希逐题均不同。五组全过 9 题，全败 19 题，另 85 题有过反转。各组配对差值的 95% 区间均跨零，均未达到净增 6 题且单侧 p ≤ 0.05 的扩测门槛。按是否提交分组只解释这批分差。Task-22 已结项，其他十项未扩测。</p>
+<h3>恢复代码细节和重复探索要分开判断</h3>
+<p>固定首次压缩将移出的旧代码，82 题各取压缩前两批和压缩后一批，每批 5 次读取。旧内容占一半以上的读取从 103/410、95/410 升到 249/410。通过的题也会上升。再检查每次压缩后的前五次读取，842 次中有 <strong>66 次</strong>与被移出的某次读取参数、返回完全相同，且正文至少 200 字符。</p>
+<div class="story">
+<div><div class="label"><b>DeepSWE　恢复细节与验证条件</b><samp>8fc1a130</samp></div><h4>重读次数从 38 降到 2，同一个回调还是多执行了一次</h4></div>
+<div class="track"><strong class="gen">默认</strong><p>第 36 轮压缩，正文有 4,250 字符。第 37 轮重读的两段原文，第 40 轮就用于编辑。最终旧测试 128/128，目标 69/71。独立测试发现，本应不执行的回调仍被执行一次。</p></div>
+<div class="track"><strong>改变阈值</strong><p>200K 与 380K 各过 70/71，漏掉同一项检查。预期触发两次回调，实际触发三次。原版 1214 只用 56 次工具调用，通过 71/71。</p></div>
+<div class="outcome">恢复原文让精确编辑成为可能。识别什么条件下允许产生副作用，还需要能区分两种实现的反例。</div>
+</div>
+<p>66 次里，文件路径全部出现在自动清单中，35 次文件名也出现在模型摘要正文，62 次摘要超过 1,000 字符。正文却没有逐字保留这些读取中的有效代码行。至少 8 次取回的片段在随后五轮用于成功编辑，其中 7 次摘要正文点过文件名。另有 9 次后来再次完全重读。<strong>记录文件名解决定位，不能替代源码，也不能说明模型已利用摘要。</strong></p>
+<p>另一端是迟迟没有成果的重复探索。<samp>e47c4883</samp> 有 183 次完全重读，179 次的上次读取轮已移出历史。1,101 次工具调用，最终超时未提交。反例 <samp>4c23752d</samp> 的 380K 组没有完全重读，280 次调用后漏修 2 项。high 和 medium 也没有完全重读，分别用了 426、424 次调用，通过全部 59 项。</p>
+<p>49 题至少有两组交出补丁却未通过测试。对齐 135 份独立测试记录，37 题重复漏过相同用例，38 题也有成功的组。即使只看旧测试全过且失败总数不超过目标用例数的题，仍有 23/33 重复漏项。优先从这些分歧提炼可迁移的边界条件，在隔离题源上构造训练对照。</p>
+<p class="note">有效代码行按去掉首尾空白后至少 16 字符、排除显示提示统计。直接用途要求原文用于同路径的无报错编辑，片段未在保留的助手内容、工具参数和返回或摘要中找到。间接用于理解与比较的读取没有计入。</p>
 </section>
 <section id="handoff">
-<div class="chapter"><b>05　工具与交付</b><a href="#top" aria-label="返回目录">回到顶部 ↑</a></div>
-<h2>工作区已有修改，提交要求却在长轨迹中消失</h2>
-<p>DeepSWE 从已提交的差异制作补丁。GenV1 的 14 份空补丁全部收到正常停止信号，全部没检测到提交命令，12 份在工作区仍有差异。KD 与 GenV1 都习惯到最后才提交。在检出提交命令的题里，首次提交就是最后一次调用的分别有 100/112、79/87。GenV1 在这之前花了更多轮次。工作区可能包含临时文件和测试，无法用字节数推算原本可得的分数。</p>
-<h3>上下文压缩改变了模型下一轮实际能看见的内容</h3>
-<p>当历史太长，系统用摘要和近期轮次替代早期内容。83 道软件题产生 171 份摘要，169 份有后继请求可查。逐次核对实际保留的用户上下文与助手内容，找出最后一次压缩前提到过提交、尚未提交且最后正常停止的 74 题。</p>
+<div class="chapter"><b>06　工具与交付</b><a href="#top" aria-label="返回目录">回到顶部 ↑</a></div>
+<h2>空摘要会让提交线索消失，执行失败还有别的原因</h2>
+<p>DeepSWE 从已提交的差异制作补丁。GenV1 的 14 份空补丁全部收到正常停止信号，全部没检测到提交命令，12 份在工作区仍有差异。原版与 GenV1 都习惯到最后才提交。在检出提交命令的题里，首次提交就是最后一次调用的分别有 100/112、79/87。GenV1 在这之前花了更多轮次。工作区可能包含临时文件和测试，无法用字节数推算原本可得的分数。</p>
+<h3>有文件清单的摘要，正文仍可能为空</h3>
+<p>原版 1214、GenBio、GenV1 分别有 5、54、83 题经历压缩，共留下 8、73、171 份摘要。前两路每份都能找到提交相关字样。GenV1 有 9 份缺失，其中 6 份保留了其他信息。按原件逐项剥离自动文件清单、分隔符和无前史占位语，另 3 份<strong>模型正文完全为空</strong>。</p>
+<!--fig:blank-->
+<figure class="">
+<strong>默认组有三次摘要消耗了输出额度，写入的正文却为空</strong>
+<table class="stack">
+<thead><tr>
+<th scope="col" class="">样本</th>
+<th scope="col" class="">压缩前轮次</th>
+<th scope="col" class="">摘要输出</th>
+<th scope="col" class="">此后轮数</th>
+<th scope="col" class="">最后一轮</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row">59a1fe75</th>
+<td data-label="压缩前轮次" class="">182</td>
+<td data-label="摘要输出" class="">2,736</td>
+<td data-label="此后轮数" class="">170</td>
+<td data-label="最后一轮" class="">纯思考，残缺 DSML</td>
+</tr>
+<tr><th scope="row">90f5931e</th>
+<td data-label="压缩前轮次" class="">171</td>
+<td data-label="摘要输出" class="">3,409</td>
+<td data-label="此后轮数" class="">94</td>
+<td data-label="最后一轮" class="">可见总结，未提交</td>
+</tr>
+<tr><th scope="row">ce74c5fa</th>
+<td data-label="压缩前轮次" class="">64</td>
+<td data-label="摘要输出" class="">1,764</td>
+<td data-label="此后轮数" class="">81</td>
+<td data-label="最后一轮" class="">可见总结，未提交</td>
+</tr>
+</tbody>
+</table>
+<figcaption>三题均有一次 HTTP 200，压缩内容进入下一请求。摘要输出为服务记账 token。三题原版 1214 都通过，GenV1 都交了空补丁。</figcaption>
+</figure>
+<!--/fig-->
+<div class="story">
+<div><div class="label"><b>DeepSWE　同题多种路径</b><samp>90f5931e</samp></div><h4>相同任务既有漏交，也有提交后漏修</h4></div>
+<div class="track"><strong class="kd">原版 1214</strong><p>56 次调用。目标测试 94/94，回归 599/599。</p></div>
+<div class="track"><strong class="gen">默认</strong><p>第 144 轮仍提及提交。第 171 轮压缩后只有框架附加内容，后续 94 轮没再提过提交。354 次调用，工作区留下 64,085 字节差异。写了总结，补丁为空。</p></div>
+<div class="track"><strong>200K</strong><p>压缩 6 次、调用 751 次，完成提交并通过所有测试。长路径也能解对。</p></div>
+<div class="track"><strong>380K</strong><p>压缩 1 次、调用 258 次，回归全过。两条目标用例却在读取未定义对象的属性时报错，只过 92/94。</p></div>
+<div class="track"><strong>换思考档</strong><p>high 没压缩，64 次调用后仍没检出写入，交了空补丁。medium 压缩 1 次、调用 198 次，全过。</p></div>
+<div class="outcome">空摘要可能切断提交线索。它解释不了 high 在首次修改前结束，也解释不了 380K 已交付后的实现错误。</div>
+</div>
+<p><samp>ce74c5fa</samp> 在第 64 轮收到空摘要，后来又修改、测试，未再提及提交。其余四组都通过 96 个目标和 561 个回归用例。另一题 <samp>59a1fe75</samp> 第 182 轮后收到空摘要，第 324 轮又提到提交，最后却只留下残缺工具调用。<strong>提醒丢失、再次想起和成功执行是三个不同节点。</strong></p>
+<h3>按先后关系和同题对照估计风险</h3>
+<p>五组 565 份作答共 1,091 次压缩。32 份空正文出现在 31 份作答里，其中 1 份产生于作答结束后。余下 <strong>30 份读到空正文后都没提交</strong>，25 份空补丁、4 份作答超时、1 份截断。后面仍有中位 113.5 轮，16 份还重新提到提交。仅提醒模型一次未必管用。</p>
+<div class="duo">
+<div><h4>同题，换配置</h4><p>20 份找到相近对照。空正文侧没有提交，对照有 13 份提交、9 份通过。压缩前累计生成中位数 270K 对 206K，生成进度仍有差异。</p></div>
+<div><h4>同配置，换题</h4><p>29 份找到相近对照。压缩前累计生成中位数 252K 对 257K。对照 20 份提交、13 份通过，仍有题目难度差异。</p></div>
+</div>
+<p class="note">按压缩次序、此前是否写入及是否提交对齐，再取累计生成量对数最近者。只要求对照截至该轮有正文，保留后来也遇到空正文的作答。没有从完全相同的状态分叉，以上数字不等于可挽回的题数。</p>
+<p>只看默认组，171 次中有 169 次进入下一请求。取每题最后一次实际使用的摘要，限于此前提过提交、还没提交且最终正常停止的 74 题。检查用户与系统上下文、保留的助手思考和正文。</p>
 <!--fig:memory-->
 <figure class="">
 <strong>最后一次压缩后保留的提交提示与最终交付</strong>
@@ -598,28 +775,25 @@ footer a{white-space:normal}
 <figcaption>随后提交指检出提交命令，不保证通过，后三列不互斥。再查工具参数和返回，仍完全无提示的 3 例全部漏交。缺提示的样本少，不能据此估算强制保留提醒能挽回几题。</figcaption>
 </figure>
 <!--/fig-->
-<div class="story">
-<div><div class="label"><b>DeepSWE　压缩前后</b><samp>90f5931e</samp></div><h4>同样丢掉用户侧提示，保留的助手记录不同</h4></div>
-<div class="track"><strong class="">漏交</strong><p>第 144 轮仍提到提交，第 171 轮压缩后再未找到提醒。累计 354 次调用，工作区有 64,085 字节差异，末尾有可见总结，已提交的补丁为零。</p></div>
-<div class="track"><strong class="">通过</strong><p>对照 <samp>44286c8f</samp> 的用户侧也没了提醒。但第 163 轮助手内容仍在第 166 轮压缩后的请求中。第 302 次调用实际提交并通过。</p></div>
-<div class="track"><strong class="">重叠</strong><p>另一例 <samp>59a1fe75</samp> 压缩后也缺提醒，之后却重新提到提交，最终以残缺工具格式结束。提示消失不等于一定遗忘，恢复提醒也不保证调用成功。</p></div>
-</div>
-<p>重读同样会消耗预算。在 82 题中固定压缩前即将移出历史的代码片段，每题分三段各看 5 次读取。以旧内容为主的读取依次为压缩前较早的 103/410、紧邻的 95/410、压缩后的 249/410。独立测试通过的题也增加。应把已改文件、已验行为和未完成义务留在摘要中，单独测是否减少漏交。</p>
-<h3>残缺工具调用是另一条失败路径</h3>
-<p>14 个空补丁中，3 个有可见总结，11 个末轮只剩思考。后者中 6 个出现残缺的 DSML，即 DeepSeek 表示工具调用的标记。参数、调用、调用组三层都已关闭，却找不到调用组开始标记。模型没有发出可执行请求，正常停止信号也没有变成交付物。</p>
+<p><samp>44286c8f</samp> 的用户侧提示也消失了，但第 163 轮助手记录仍在第 166 轮压缩后的请求中，第 302 次调用提交并通过。反过来，<samp>dd0d22e9</samp> 在 200K 压缩后重新提过提交，改后有测试通过信号，仍留下 52,270 字节未交。high 和 medium 则交了补丁，却各漏 1 和 5 项目标测试。</p>
+<p>五组末次压缩后不见提交提示的 28 份中，25 份经历过空正文。<samp>2b68a7ed</samp> 从 200K 的 5 次压缩、27 次完全重读和漏交，变为 380K 的 1 次压缩、11 次重读并通过。也有相反情形，<samp>7d23475a</samp> 在 high 下经历 7 次压缩、1,151 次调用，反而修好了原版漏掉的目标用例。</p>
+<h3>空摘要放行已复现，生成端原因仍待核实</h3>
+<p>在冻结依赖的 Pi 1.0.0 上，用合成响应检查了普通摘要和拆分轮次两条路径。两者都拒绝报错、长度截断和工具调用。若正常停止却只有思考、空内容或纯空白，程序仍会追加文件清单、写入摘要并交给下一轮。真实压缩记录没有主请求那样的响应指纹，输出计量无法说明模型究竟生成了什么。</p>
+<p><strong>空摘要与残缺工具调用只少量重叠。</strong> 五组共 86 份空补丁，26 份末轮有残缺 DSML，即 DeepSeek 的工具调用格式。实际读过空摘要后交空的 25 份中，22 份写出了可见总结，仅 3 份有残缺 DSML。其余 23 份 DSML 异常要从别处找原因。</p>
+<p>默认 14 份空补丁里 11 份末轮只有思考，其中 6 份留下参数、调用、调用组三层结束标记，却没有调用组开始标记。没有形成可执行请求。另 3 份有可见总结，也没有提交。</p>
 <!--fig:channels-->
 <figure class="chart">
 <strong>残缺标记只出现在末轮</strong>
-<p>逐轮检查三路共 87,792 个助手轮。四项工具任务里，按思考末尾出现此类残缺的轮次统计，KD 为 0/18,637，GenBio 为 3/27,087，GenV1 为 7/35,579。</p>
+<p>逐轮检查三路共 87,792 个助手轮。四项工具任务里，按思考末尾出现此类残缺的轮次统计，原版 为 0/18,637，GenBio 为 3/27,087，GenV1 为 7/35,579。</p>
 <figcaption>分母为工具任务的全部助手轮。GenV1 的 7 例中，6 例在 DeepSWE，1 例在 BrowseComp。闭卷正文偶见的标记另计。</figcaption>
 </figure>
 <!--/fig-->
-<p>7 例之前的工具返回里都没有对应的 DSML 标记。把已记录的思考接上正常终止符，1214 参考解析器全部拒绝。服务回执与客户端思考摘要一致，仍需解析前 token 流来区分生成残缺和服务拆分。<strong>7 例中只有 3 例直接输给 KD，已计入原有失分。</strong> 扩大到正常停止却未形成有效产物的末轮纯思考，GenV1 为 25 题，其中 15 题输给 KD。这批问题值得单独修，规模不足以主导 476 题的净差。</p>
+<p>7 例之前的工具返回里都没有对应的 DSML 标记。把已记录的思考接上正常终止符，1214 参考解析器全部拒绝。服务回执与客户端思考摘要一致，仍需解析前 token 流来区分生成残缺和服务拆分。<strong>7 例中只有 3 例直接输给原版，已计入原有失分。</strong> 扩大到正常停止却未形成有效产物的末轮纯思考，GenV1 为 25 题，其中 15 题输给原版。这批问题值得单独修，规模不足以主导 476 题的净差。</p>
 </section>
 <section id="judgment">
-<div class="chapter"><b>06　正常作答</b><a href="#top" aria-label="返回目录">回到顶部 ↑</a></div>
+<div class="chapter"><b>07　正常作答</b><a href="#top" aria-label="返回目录">回到顶部 ↑</a></div>
 <h2>HLE 与 MMMU-Pro 的许多分歧，在第一次明确选择时就已出现</h2>
-<p>HLE-Diamond 净少 250 题。双方正常交卷的 609 题里，GenV1 只答对 80 题，KD 答对 174 题。MMMU-Pro 双方正常交卷的 292 题也净少 26 题，GenV1 的思考中位数甚至更短。两项都有充分篇幅作答后仍错的情况。</p>
+<p>HLE-Diamond 净少 250 题。双方正常交卷的 609 题里，GenV1 只答对 80 题，原版答对 174 题。MMMU-Pro 双方正常交卷的 292 题也净少 26 题，GenV1 的思考中位数甚至更短。两项都有充分篇幅作答后仍错的情况。</p>
 <h3>从第一次明确表态追到最后选项</h3>
 <p>只取双方都正常交卷、思考中都能定位明确选择句式的选择题，过滤否定句。用发布方的选项键检查首次表态和最终作答。若主要问题是反复犹豫把对的改错，首选到交卷应出现较大的净损失。</p>
 <!--fig:proposals-->
@@ -635,7 +809,7 @@ footer a{white-space:normal}
 <th scope="col" class="">最终对</th>
 </tr></thead>
 <tbody>
-<tr><th scope="row">HLE KD</th>
+<tr><th scope="row">HLE 原版</th>
 <td data-label="题数" class="">89</td>
 <td data-label="首选对" class="">27</td>
 <td data-label="对转错" class="">1</td>
@@ -649,7 +823,7 @@ footer a{white-space:normal}
 <td data-label="错转对" class="">6</td>
 <td data-label="最终对" class="">10</td>
 </tr>
-<tr><th scope="row">MMMU KD</th>
+<tr><th scope="row">MMMU 原版</th>
 <td data-label="题数" class="">249</td>
 <td data-label="首选对" class="">199</td>
 <td data-label="对转错" class="">1</td>
@@ -668,20 +842,20 @@ footer a{white-space:normal}
 <figcaption>每组两行是相同子集。在 HLE 双方正常作答的 170 道选择题、MMMU-Pro 的 292 题中，分别有 89、249 题双方都能提取首选。</figcaption>
 </figure>
 <!--/fig-->
-<p>在该子集里，GenV1 独输的 HLE 27 题、MMMU 28 题中各有 23 题在第一次明确表态时就是 KD 对、GenV1 错。MMMU 中首次表态的中位位置已到 GenV1 思考的 98.6%，KD 为 43.5%。因此<strong>首次明确表态后改错</strong>只能解释这个子集中的少量失分。</p>
+<p>在该子集里，GenV1 独输的 HLE 27 题、MMMU 28 题中各有 23 题在第一次明确表态时就是原版对、GenV1 错。MMMU 中首次表态的中位位置已到 GenV1 思考的 98.6%，原版为 43.5%。因此<strong>首次明确表态后改错</strong>只能解释这个子集中的少量失分。</p>
 <div class="duo">
 <div><h4>读到了名字，却给错了对象</h4>
-<p>HLE <samp>e5cac988</samp> 中，GenV1 在思考约 3% 处已出现正确名称。正文包含两个相关名称，却把同一个填进文字和语言两个位置，报 99% 仍错。KD 把其中一个用作文字改造来源，另一个填语言。GenBio 也正确区分。</p></div>
+<p>HLE <samp>e5cac988</samp> 中，GenV1 在思考约 3% 处已出现正确名称。正文包含两个相关名称，却把同一个填进文字和语言两个位置，报 99% 仍错。原版把其中一个用作文字改造来源，另一个填语言。GenBio 也正确区分。</p></div>
 <div><h4>认出了轴，却配错了刻度</h4>
-<p>MMMU <samp>bc2a3f91</samp> 中，两边都认出轴的含义，都沿竖线读取横坐标。GenV1 给竖线配了另一个刻度，KD 与 GenBio 一致通过。反例 <samp>27f81574</samp> 中，GenV1 逐一核对各处的上下左右关系后赢回一题。</p></div>
+<p>MMMU <samp>bc2a3f91</samp> 中，两边都认出轴的含义，都沿竖线读取横坐标。GenV1 给竖线配了另一个刻度，原版与 GenBio 一致通过。反例 <samp>27f81574</samp> 中，GenV1 逐一核对各处的上下左右关系后赢回一题。</p></div>
 </div>
-<p><strong>也有反复切换掩盖边界条件的实例。</strong> HLE <samp>1d052e58</samp> 在 27% 处已提到正确项，此后交替选择 11 次。结尾只讨论幂函数的指数、系数和常数，漏掉 KD 处理的定义域、区间与非整数情形。另一题 <samp>f8d85ce1</samp> 却在末段改对。靠第一次表态就停止，会截掉真正的纠错。</p>
+<p><strong>也有反复切换掩盖边界条件的实例。</strong> HLE <samp>1d052e58</samp> 在 27% 处已提到正确项，此后交替选择 11 次。结尾只讨论幂函数的指数、系数和常数，漏掉原版处理的定义域、区间与非整数情形。另一题 <samp>f8d85ce1</samp> 却在末段改对。靠第一次表态就停止，会截掉真正的纠错。</p>
 <h3>匹配历史难度后，少截断的题组也没有多答对</h3>
-<p>用两路原版服务 KD 和 Suwen 的历史对错、输出量及题型、图像和分区，在 HLE 内配出 181 对数学与其他学科题。GenV1 在数学侧截断 128 题，另一侧截断 81 题，相差 47 题。两侧最终只分别答对 11、12 题。历史表现只是难度的近似，但这个对照提示，<strong>即使把模型从截断推回正常作答，知识、对象对应和约束判断仍要独立修复。</strong></p>
-<p>置信度也不适合充当停止条件。在同题都错、两边都能读到自报置信度的 383 题里，GenV1 有 240 题报至少 90%，KD 为 157 题。应先让模型核对尚未满足的条件，再用独立判分检查它是否真的有把握。</p>
+<p>用原版 1214 在两路服务上的历史对错、输出量及题型、图像和分区，在 HLE 内配出 181 对数学与其他学科题。GenV1 在数学侧截断 128 题，另一侧截断 81 题，相差 47 题。两侧最终只分别答对 11、12 题。历史表现只是难度的近似，但这个对照提示，<strong>即使把模型从截断推回正常作答，知识、对象对应和约束判断仍要独立修复。</strong></p>
+<p>置信度也不适合充当停止条件。在同题都错、两边都能读到自报置信度的 383 题里，GenV1 有 240 题报至少 90%，原版为 157 题。应先让模型核对尚未满足的条件，再用独立判分检查它是否真的有把握。</p>
 </section>
 <section id="tasks">
-<div class="chapter"><b>07　跨任务证据</b><a href="#top" aria-label="返回目录">回到顶部 ↑</a></div>
+<div class="chapter"><b>08　跨任务证据</b><a href="#top" aria-label="返回目录">回到顶部 ↑</a></div>
 <h2>其余六项揭示了不同的失败机制，也保留了收益</h2>
 <p>工具调用的方向并不统一。OfficeQA 调得更多，BrowseComp 和 AutomationBench 调得更少。检索结果里出现正确短串、计算输出里出现正确数值，都还需要判断它是否满足当前条件。</p>
 <!--fig:tools-->
@@ -690,34 +864,34 @@ footer a{white-space:normal}
 <table class="stack stats">
 <thead><tr>
 <th scope="col" class="">基准</th>
-<th scope="col" class="">KD 调用</th>
+<th scope="col" class="">原版调用</th>
 <th scope="col" class="">GenV1 调用</th>
-<th scope="col" class="">KD 单轮输出</th>
+<th scope="col" class="">原版单轮输出</th>
 <th scope="col" class="">GenV1 单轮输出</th>
 </tr></thead>
 <tbody>
 <tr><th scope="row">DeepSWE</th>
-<td data-label="KD 调用" class="">7,730</td>
+<td data-label="原版调用" class="">7,730</td>
 <td data-label="GenV1 调用" class="">34,584</td>
-<td data-label="KD 单轮" class="">1,723</td>
+<td data-label="原版单轮" class="">1,723</td>
 <td data-label="GenV1 单轮" class="">1,482</td>
 </tr>
 <tr><th scope="row">OfficeQA</th>
-<td data-label="KD 调用" class="">5,277</td>
+<td data-label="原版调用" class="">5,277</td>
 <td data-label="GenV1 调用" class="">7,600</td>
-<td data-label="KD 单轮" class="">786</td>
+<td data-label="原版单轮" class="">786</td>
 <td data-label="GenV1 单轮" class="">1,109</td>
 </tr>
 <tr><th scope="row">BrowseComp</th>
-<td data-label="KD 调用" class="">23,081</td>
+<td data-label="原版调用" class="">23,081</td>
 <td data-label="GenV1 调用" class="">21,376</td>
-<td data-label="KD 单轮" class="">945</td>
+<td data-label="原版单轮" class="">945</td>
 <td data-label="GenV1 单轮" class="">3,752</td>
 </tr>
 <tr><th scope="row">Automation</th>
-<td data-label="KD 调用" class="">11,283</td>
+<td data-label="原版调用" class="">11,283</td>
 <td data-label="GenV1 调用" class="">8,885</td>
-<td data-label="KD 单轮" class="">1,314</td>
+<td data-label="原版单轮" class="">1,314</td>
 <td data-label="GenV1 单轮" class="">2,369</td>
 </tr>
 </tbody>
@@ -727,23 +901,23 @@ footer a{white-space:normal}
 <!--/fig-->
 <div class="topic">
 <div class="label"><strong>OfficeQA Pro</strong><b>净少 16 题</b><samp>814ba474</samp></div>
-<p>第 83 次调用返回的 7 个数里已有与 KD 一致的数值。第 85 次出现乘百万操作，提交结果恰大一百万倍。把 19 个可解析的失分标量统一尝试常见倍率，只有这一例恢复。24 个独输里 20 个形态正确却数值错误，重取末行和最后标签一个也没救回。重点是来源行列和单位，不能统一缩放。</p>
+<p>第 83 次调用返回的 7 个数里已有与原版一致的数值。第 85 次出现乘百万操作，提交结果恰大一百万倍。把 19 个可解析的失分标量统一尝试常见倍率，只有这一例恢复。24 个独输里 20 个形态正确却数值错误，重取末行和最后标签一个也没救回。重点是来源行列和单位，不能统一缩放。</p>
 </div>
 <div class="topic">
 <div class="label"><strong>BrowseComp-Plus</strong><b>净少 5 题</b><samp>cba28b89</samp></div>
-<p>第 157 次调用已经返回候选，之后 6 次查询和两份摘要仍保留它，模型用满 100 轮、400 次调用仍没回答。KD 用 25 轮交卷。反例 <samp>724213d9</samp> 正好相反。两边各有 7 道独输卡在轮次上限。不要把检索命中当作证据充分，应记录每个条件还有哪一条未证实。</p>
+<p>第 157 次调用已经返回候选，之后 6 次查询和两份摘要仍保留它，模型用满 100 轮、400 次调用仍没回答。原版用 25 轮交卷。反例 <samp>724213d9</samp> 正好相反。两边各有 7 道独输卡在轮次上限。不要把检索命中当作证据充分，应记录每个条件还有哪一条未证实。</p>
 </div>
 <div class="topic">
 <div class="label"><strong>AA-LCR</strong><b>净少 4 题</b><samp>c7ac3090</samp></div>
-<p>两路减法都成立，被减数相同。GenV1 选了另一种权益口径，KD 和 GenBio 都用经调整的数。GenV1 思考里出现过该数两次，最终没采用。另有裁判敏感例 <samp>0a93f6ec</samp>，三个模型列出的四个百分数一致，只有 GenV1 被判错。该项 30 个文档组有 19 组持平，小分差不宜外推。</p>
+<p>两路减法都成立，被减数相同。GenV1 选了另一种权益口径，原版和 GenBio 都用经调整的数。GenV1 思考里出现过该数两次，最终没采用。另有裁判敏感例 <samp>0a93f6ec</samp>，三个模型列出的四个百分数一致，只有 GenV1 被判错。该项 30 个文档组有 19 组持平，小分差不宜外推。</p>
 </div>
 <div class="topic">
 <div class="label"><strong>AutomationBench</strong><b>净多 3 题</b><samp>ac3c65e1</samp></div>
-<p>GenV1 依次完成两次消息操作才发邮件，四项断言全过，KD 多次 API 出错后用尽轮次。另一例 <samp>174a4bdf</samp> 却在同一轮只做了一次消息操作就并发发信，漏掉多对象和数量要求。严格通过从 68 增至 71，平均部分分从 0.878 降到 0.856。应保留简洁执行，同时检查对象集合和禁止动作。</p>
+<p>GenV1 依次完成两次消息操作才发邮件，四项断言全过，原版多次 API 出错后用尽轮次。另一例 <samp>174a4bdf</samp> 却在同一轮只做了一次消息操作就并发发信，漏掉多对象和数量要求。严格通过从 68 增至 71，平均部分分从 0.878 降到 0.856。应保留简洁执行，同时检查对象集合和禁止动作。</p>
 </div>
 <div class="topic">
 <div class="label"><strong>IFBench</strong><b>净少 20 题</b><samp>4c627ae2</samp></div>
-<p>43 个独输里有 42 个在思考中出现计数或校验用语。此例前 23 个词距都为 5，接着变为 6，恢复一段后又变为 7。后面多数局部间隔依然正确，累计偏移却使 51 个位置不合格。KD 每行维持 5 词，90 个位置全过。</p>
+<p>43 个独输里有 42 个在思考中出现计数或校验用语。此例前 23 个词距都为 5，接着变为 6，恢复一段后又变为 7。后面多数局部间隔依然正确，累计偏移却使 51 个位置不合格。原版每行维持 5 词，90 个位置全过。</p>
 <!--fig:gaps-->
 <figure class="">
 <strong>同一份回答，只改变词的边界</strong>
@@ -784,11 +958,11 @@ footer a{white-space:normal}
 </div>
 <div class="topic">
 <div class="label"><strong>AA-OmniScience</strong><b>净多 12 分</b><samp>d470544b</samp> <samp>1a194a69</samp></div>
-<p>答对加一、答错扣一。GenV1 答对 85、答错 77，KD 答对 115、答错 119。KD 明确作答而 GenV1 放弃的 75 题中，52 题免罚，23 题丢掉正确分，单这一类贡献 +29 分。第一例反复出现 KD 的错误候选，弃答有益。第二例正确短串出现 19 次仍弃答。验收必须同时报告答对数、答错数和覆盖率。</p>
+<p>答对加一、答错扣一。GenV1 答对 85、答错 77，原版答对 115、答错 119。原版明确作答而 GenV1 放弃的 75 题中，52 题免罚，23 题丢掉正确分，单这一类贡献 +29 分。第一例反复出现原版的错误候选，弃答有益。第二例正确短串出现 19 次仍弃答。验收必须同时报告答对数、答错数和覆盖率。</p>
 </div>
 </section>
 <section id="supervision">
-<div class="chapter"><b>08　监督与筛选</b><a href="#top" aria-label="返回目录">回到顶部 ↑</a></div>
+<div class="chapter"><b>09　监督与筛选</b><a href="#top" aria-label="返回目录">回到顶部 ↑</a></div>
 <h2>训练里有长上下文，却很少见到学生需要脱困的状态</h2>
 <p>对用户交付的 2026-12-16-v1 逐分片核对，共 10 个文件、16 个来源、7,146 条记录。按 DeepSeek 1214 重建每一轮思考、调用、最终正文和结束标记。下面讨论的是<strong>数据里可用于监督的内容</strong>。真正对梯度贡献多少，取决于训练时如何采样、打包和加权。</p>
 <h3>第一处缺口　很长的连续推演之后，缺少可验证的收束示范</h3>
@@ -802,7 +976,7 @@ footer a{white-space:normal}
 <th scope="col" class="">末答位置</th>
 <th scope="col" class="">连续思考</th>
 <th scope="col" class="">其中 DeepMath</th>
-<th scope="col" class="kd">KD</th>
+<th scope="col" class="kd">原版</th>
 <th scope="col" class="gen">GenV1</th>
 </tr></thead>
 <tbody>
@@ -810,19 +984,19 @@ footer a{white-space:normal}
 <td data-label="末答位置" class="">503</td>
 <td data-label="连续思考" class="">5</td>
 <td data-label="DeepMath" class="">1</td>
-<td data-label="KD" class="kd">48</td>
+<td data-label="原版" class="kd">48</td>
 <td data-label="GenV1" class="gen">215</td>
 </tr>
 <tr><th scope="row">超过 98,304</th>
 <td data-label="末答位置" class="">319</td>
 <td data-label="连续思考" class="">1</td>
 <td data-label="DeepMath" class="">0</td>
-<td data-label="KD" class="kd">7</td>
+<td data-label="原版" class="kd">7</td>
 <td data-label="GenV1" class="gen">207</td>
 </tr>
 </tbody>
 </table>
-<figcaption>前三列数字来自 7,146 条交付原轨。最后两列为跨三项中 KD 答对的 248 题，统计连续思考超过同一阈值的题数。一个是训练示范分布，一个是评测时实际到达的状态。</figcaption>
+<figcaption>前三列数字来自 7,146 条交付原轨。最后两列为跨三项中原版答对的 248 题，统计连续思考超过同一阈值的题数。一个是训练示范分布，一个是评测时实际到达的状态。</figcaption>
 </figure>
 <!--/fig-->
 <p><strong>这既有采集原因，也有成功筛选的影响。</strong> 回到质检前的 1,143 条 DeepMath 和 1,719 条无工具科学轨迹，用同一分词器重算。连续思考超过 98,304 的一共只有 8 条，全部有末答，全部原判零分。即使完全取消后置质检，这组中也没有可直接使用的正确长解。</p>
@@ -864,7 +1038,7 @@ footer a{white-space:normal}
 <div class="by-stage"><div class="stage"><b>教师全部</b><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="764.40574" height="10" class="pre"/><rect x="764.40574" width="83.78993" height="10" class="while"/><rect x="848.19568" width="151.80432" height="10" class="post"/></svg><span><span>76.44%</span><span>8.38%</span><span>15.18%</span></span></div>
 <div class="stage"><b>教师工具</b><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="356.58272" height="10" class="pre"/><rect x="356.58272" width="228.87635" height="10" class="while"/><rect x="585.45906" width="414.54094" height="10" class="post"/></svg><span><span>35.66%</span><span>22.89%</span><span>41.45%</span></span></div>
 <div class="stage"><b>教师思考</b><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="872.28165" height="10" class="pre"/><rect x="872.28165" width="48.61589" height="10" class="while"/><rect x="920.89754" width="79.10246" height="10" class="post"/></svg><span><span>87.23%</span><span>4.86%</span><span>7.91%</span></span></div>
-<div class="stage"><b>KD 思考</b><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="477.15232" height="10" class="pre"/><rect x="477.15232" width="66.46828" height="10" class="while"/><rect x="543.62060" width="456.37940" height="10" class="post"/></svg><span><span>47.72%</span><span>6.65%</span><span>45.64%</span></span></div>
+<div class="stage"><b>原版思考</b><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="477.15232" height="10" class="pre"/><rect x="477.15232" width="66.46828" height="10" class="while"/><rect x="543.62060" width="456.37940" height="10" class="post"/></svg><span><span>47.72%</span><span>6.65%</span><span>45.64%</span></span></div>
 <div class="stage"><b>GenV1 思考</b><svg aria-hidden="true" class="strip" viewBox="0 0 1000 10" preserveAspectRatio="none"><rect x="0.00000" width="446.25262" height="10" class="pre"/><rect x="446.25262" width="22.60991" height="10" class="while"/><rect x="468.86253" width="531.13747" height="10" class="post"/></svg><span><span>44.63%</span><span>2.26%</span><span>53.11%</span></span></div>
 </div><div class="key small"><span class="swatch">首次写入前</span><span class="swatch">发起写入当轮</span><span class="swatch">看到反馈后</span></div>
 <figcaption>前三行是教师 344 条示范的目标 token，已计入 400K 截断。工具含前导正文，全部目标另含末答和标记。后两行是 DeepSWE 106 对实际生成的思考。每行各自合计 100%，顺序与图例一致。</figcaption>
@@ -872,8 +1046,51 @@ footer a{white-space:normal}
 <!--/fig-->
 <p>教师修改后的思考只占 7.91%，而工具与前导内容有 41.45% 在这时产生。<strong>教师展示了不少下一步动作，用来示范如何解读反馈、修改假设的显式推理却很少。</strong> 按首次识别到非测试源码写入重算，336 条中的写入前监督占比仍有 78.52%。</p>
 <p><strong>失败后回改实现再测试的示范很少。</strong> 首次写入后，55 条教师示范在没有同时写入的轮次报出非零失败数。只有 14 条接下来能定位到改实现、再分轮测试。从收到失败到发出复测，这些片段共 71,499 个思考 token，仅占教师软件思考的 0.63%。把失败信号放宽到断言异常等，也只定位到 39 条、占 1.68%。自定义验证可能漏检。前面的 <samp>e55dcf84</samp> 正是少见的示范。</p>
-<p>KD 在修改后的思考占比也有 45.64%，仍然通过了多数题。所以 7.91% 揭示的是示范和实际任务的差异，不能当作学生应当模仿的最优配比。<strong>更大的异常是 GenV1 修改后实际走了多远。</strong> 教师修改后思考中位数约 997 个 token，最多 56,043 个。同口径下 GenV1 的 106 题有 65 题超过教师最大值，KD 仅 6 题。即使回到筛选前 459 条软件轨迹，能定位修改的 452 条在修改后最多调用 139 次，GenV1 仍有 64/106 题超过，KD 只有 1 题。软件题库不同，这个比较用于判断示范覆盖面。</p>
-<p><strong>两套协议要求的交付动作不同。</strong> 教师在工作区验证，344 条没有一条检出提交命令，337 条尝试用专用工具改测试文件。DeepSWE 只验收已提交的差异。KD 在 112/113 题尝试提交，GenV1 也有 87 题会提交。需要补的是长过程后仍能执行当前交付要求的示范，并保留不需要提交的任务。</p>
+<p>原版在修改后的思考占比也有 45.64%，仍然通过了多数题。所以 7.91% 揭示的是示范和实际任务的差异，不能当作学生应当模仿的最优配比。<strong>更大的异常是 GenV1 修改后实际走了多远。</strong> 教师修改后思考中位数约 997 个 token，最多 56,043 个。同口径下 GenV1 的 106 题有 65 题超过教师最大值，原版仅 6 题。即使回到筛选前 459 条软件轨迹，能定位修改的 452 条在修改后最多调用 139 次，GenV1 仍有 64/106 题超过，原版只有 1 题。软件题库不同，这个比较用于判断示范覆盖面。</p>
+<p><strong>两套协议要求的交付动作不同。</strong> 教师在工作区验证，344 条没有一条检出提交命令，337 条尝试用专用工具改测试文件。DeepSWE 只验收已提交的差异。原版在 112/113 题尝试提交，GenV1 也有 87 题会提交。需要补的是长过程后仍能执行当前交付要求的示范，并保留不需要提交的任务。</p>
+<h3>第三处缺口　真实压缩后怎样继续工作</h3>
+<p>10 份 Gemini 采集构建记录和 GenV1 原评锁定同一个 Pi Harness 提交 <code>257a67623ee1cbf0bb98f15806075146bbacda28</code>。344 条教师软件示范和七组共 791 份 DeepSWE 作答的归档工具声明指纹一致。交付里只有 9 条软件和 2 条网页轨迹发生压缩。</p>
+<!--fig:history-->
+<figure class="">
+<strong>教师在压缩后继续工作的示范很少</strong>
+<table class="stack stats">
+<thead><tr>
+<th scope="col" class="">SWE 候选</th>
+<th scope="col" class="">轨迹</th>
+<th scope="col" class="">压缩过</th>
+<th scope="col" class="">仍续写</th>
+<th scope="col" class="">后续助手轮</th>
+<th scope="col" class="">后续调用</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row">筛选前</th>
+<td data-label="轨迹" class="">459</td>
+<td data-label="压缩过" class="">23</td>
+<td data-label="仍续写" class="">21</td>
+<td data-label="后续助手轮" class="">623</td>
+<td data-label="后续调用" class="">778</td>
+</tr>
+<tr><th scope="row">实际交付</th>
+<td data-label="轨迹" class="">344</td>
+<td data-label="压缩过" class="">9</td>
+<td data-label="仍续写" class="">7</td>
+<td data-label="后续助手轮" class="">180</td>
+<td data-label="后续调用" class="">219</td>
+</tr>
+</tbody>
+</table>
+<figcaption>每条最多压缩一次。交付组共有 11,997 个助手轮和 20,690 次调用。未交付的 14 条压缩轨迹中，7 条得零、4 条未决、2 条基础排除、1 条质量筛除。</figcaption>
+</figure>
+<!--/fig-->
+<div class="story">
+<div><div class="label"><b>教师　从采集到训练输入</b><samp>aedbd9c3</samp></div><h4>相同的第 49 轮，条件已经换了</h4></div>
+<div class="track"><strong class="teacher">实际推理</strong><p>第 48 轮后，早期 34 轮被移出。下一请求能看到摘要和最近 14 轮，教师继续了 22 轮、调用 28 次。原始会话保存了压缩事件与摘要。</p></div>
+<div class="track"><strong>交付消息</strong><p>转换器把第 49 轮接回此前全部 48 轮。重建的消息和工具与交付文件的指纹相同。9 条压缩过的软件示范都没有完整保留摘要正文。</p></div>
+<div class="track"><strong>实际训练</strong><p>尚未取得实际加载器与批次回读。交付消息能监督接下来做什么，但无法直接示范从当时那份摘要中恢复任务。训练端是否另行重建需独立确认。</p></div>
+<div class="outcome">按 1214 模板及 400K 截断，压缩之后的动作和思考只占 113,661/14,283,816 个助手目标。单看思考，只有 55,168/11,346,208，约 0.49%。这部分与写入后的监督有重叠。</div>
+</div>
+<p><strong>训练目标落在长位置，与见过压缩状态是两回事。</strong> 教师用自身分词器生成时，8.48% 的输出位于 200K 及以上。用原版 1214 模板重建完整交付历史，只有 5.96% 的助手目标、5.13% 的思考目标位于这一范围。原版 1214 和 GenV1 在 DeepSWE 的生成占比分别为 10.53%、37.13%。教师题目与筛选标准不同，这组数字用于衡量覆盖，不能据此设定训练最优比例。</p>
+<p class="note">教师主模型逐轮合计 14,563,333 个生成 token。平台合计多出的 17,580 个逐条等于 9 次摘要用量。这里按主模型生成计算，排除摘要。</p>
 <h3>长轨迹会主导按 token 等权的训练</h3>
 <!--fig:weights-->
 <figure class="">
@@ -910,7 +1127,7 @@ footer a{white-space:normal}
 <p>还有顺序效应。每个分片内部按来源连续排列。按原顺序看前 256 条，SWE 与 TMax 占目标的 90.04%。从头每 32 条一组，有 110/223 个完整组只含一个来源，按内容摘要打散后为零。32 是观察尺度，实际批次未知。只知道“训练数据用了哪些文件”不足以还原学生最早接收的更新。</p>
 </section>
 <section id="compat">
-<div class="chapter"><b>09　训练与服务</b><a href="#top" aria-label="返回目录">回到顶部 ↑</a></div>
+<div class="chapter"><b>10　训练与服务</b><a href="#top" aria-label="返回目录">回到顶部 ↑</a></div>
 <h2>400K 只截到一条，标签位置仍需用真实训练管线确认</h2>
 <p><strong>训练截断已确认为 400K。</strong> 参考路径保留每条整轨前 400,000 个位置，含输入、历史、图像和工具返回。全量唯一超长的是一条 SWE 轨迹，从 K3 的 388,403 个位置变成 1214 的 415,882。最后两轮助手从 400,833 和 415,114 开始，恰好都在窗口外。</p>
 <!--fig:cap-->
@@ -923,7 +1140,7 @@ footer a{white-space:normal}
 <p>数学示范没有一条因此被截。评测时的 128K 或复测的 256K 是<strong>单次生成</strong>的额度，两者作用环节不同。</p>
 <div class="topic">
 <div class="label"><strong>格式可以无损转过去</strong><b>全量复核</b></div>
-<p>交付物保存消息和工具结构，没有携带 K3 标签位置。1214 的 Python 编码器和 Jinja 模板在显式选择思考模式、max 档并保留历史思考时，7,146 条文本与图像展开前的 token 序列一致。38,120 个助手轮能解析回原结构，61,485 次调用与返回配对。三路评测输出换用 K3 重分词后，GenV1 对 KD 的长度比从 2.58 变为 2.53，计量差很小。</p>
+<p>交付物保存消息和工具结构，没有携带 K3 标签位置。1214 的 Python 编码器和 Jinja 模板在显式选择思考模式、max 档并保留历史思考时，7,146 条文本与图像展开前的 token 序列一致。38,120 个助手轮能解析回原结构，61,485 次调用与返回配对。三路评测输出换用 K3 重分词后，GenV1 对原版的长度比从 2.58 变为 2.53，计量差很小。</p>
 </div>
 <div class="topic">
 <div class="label"><strong>标签不能沿用旧位置</strong><b>故障注入</b></div>
@@ -931,23 +1148,23 @@ footer a{white-space:normal}
 </div>
 <div class="topic">
 <div class="label"><strong>服务与评分器难以解释主要分差</strong><b>同题核对</b></div>
-<p>GenV1、KD、GenBio 首轮输入、工具、可见参数和上限在 2,679 组中一致，保留历史的思考摘要核对无错位。GenV1 的 562 个长度终止全部用满当次额度。只看无模型裁判的 1,129 题仍净少 217。另一路原版 Suwen 在 2,377 道共同判定的二值题上只比 KD 少 1 题，GenV1 比两者分别少 474、475 题。</p>
+<p>GenV1、原版、GenBio 首轮输入、工具、可见参数和上限在 2,679 组中一致，保留历史的思考摘要核对无错位。GenV1 的 562 个长度终止全部用满当次额度。只看无模型裁判的 1,129 题仍净少 217。在 2,377 道共同判定的二值题上，原版 1214 经 Suwen 服务作答只比主对照少 1 题。GenV1 比两路分别少 474、475 题。</p>
 <p>服务内部的采样、思考档和工具解析仍需同权重对照。1214 模板省略档位默认 high，评测显式 max。教师采集用 high 不能说明学生训练前缀用了哪档。优先核对实际序列，再考虑换档。</p>
 </div>
 </section>
 <section id="action">
-<div class="chapter"><b>10　改进与验收</b><a href="#top" aria-label="返回目录">回到顶部 ↑</a></div>
+<div class="chapter"><b>11　改进与验收</b><a href="#top" aria-label="返回目录">回到顶部 ↑</a></div>
 <h2>下一轮先补走偏后的纠正示范，分开验证各类训练权重</h2>
 <p><strong>已确认的失分机制</strong>有两类。长推理中，模型不易判断何时换路、何时定稿。正常交卷时，它也更容易用错题目条件、数值口径和接口语义。</p>
 <p>训练示范集中在成功路径、早段分析和工具动作，与学生实际卡住的阶段明显错开。<strong>这是最值得优先检验的训练解释。</strong> 有效损失权重失衡、更新过大导致原能力遗忘，以及加载错误，仍需训练侧对照才能区分。</p>
 <ol class="decision">
 <li><div class="prio">P0</div><div><h4>开训前先核验真实输入，排除会使对照失效的错误</h4>
-<p>训练方用<a href="loader_reference.json">12 条定向样例和全量指纹</a>，先对照未截断、未打包的 1214 参考序列，再看实际 400K、图像展开、标签移位、跨样本隔离、最后一次切换与回合结束符。用真实批次回读逐来源和逐阶段的损失分母、行级混排与档位。参考检查已检出 36 个定向错标。发现错位，先只修加载，重放原配方。</p></div></li>
+<p>训练方用<a href="../../abra-experiments/task-21-genv1-regression/loader_reference.json">12 条定向样例和全量指纹</a>，先对照未截断、未打包的 1214 参考序列，再看实际 400K、图像展开、标签移位、跨样本隔离、最后一次切换与回合结束符。用真实批次回读逐来源和逐阶段的损失分母、行级混排与档位。参考检查已检出 36 个定向错标。发现错位，先只修加载，重放原配方。</p></div></li>
 <li><div class="prio">P1</div><div><h4>数据交付优先做同一前缀的不同后续</h4>
-<p>从隔离题池采集 KD 和学生容易走偏的状态。数学保留三类前缀，分别是局部算对却无法汇总、出现矛盾需要换方法、结论已验证可以提交。让教师从该状态继续，分别示范换路、补证、短复核后定稿。用独立求解与原协议核验，错误前缀只作条件。以相同来源、难度和目标 token 数的完整成功解作对照，单独测纠正示范的增益。</p>
-<p>软件任务冻结旧断言，保留失败现场，再给出第一个能区分对错的反例。覆盖省略与显式值、异常清理、外部导入环境、本地通过后还需验证或可以结束的两种分支。分别按工作区和已提交补丁验收。把实际压缩过的历史纳入训练，标明仍待提交的产物。</p></div></li>
+<p>从隔离题池采集原版和学生容易走偏的状态。数学保留三类前缀，分别是局部算对却无法汇总、出现矛盾需要换方法、结论已验证可以提交。让教师从该状态继续，分别示范换路、补证、短复核后定稿。用独立求解与原协议核验，错误前缀只作条件。以相同来源、难度和目标 token 数的完整成功解作对照，单独测纠正示范的增益。</p>
+<p>软件任务冻结旧断言，保留失败现场，再给出第一个能区分对错的反例。覆盖省略与显式值、异常清理、外部导入环境、本地通过后还需验证或可以结束的两种分支。分别按工作区和已提交补丁验收。保持同样的续写目标，一组接完整历史，一组接真实摘要和保留的历史。屏蔽重复前缀的损失，另加学生多次压缩后的接手示范。单独训练摘要时核验事实、未解决问题与交付义务。</p></div></li>
 <li><div class="prio">P1</div><div><h4>分开检验末答质量、进入末答的机会和原能力保持</h4>
-<p>保留未训练 KD、原配方早期与最终检查点。先从同一 KD 起点按原数据重放，固定顺序、学习率、有效目标预算、更新步数和种子。若实际配方已有归一化，以真实基线为准。下表列出可区分机制的小跑对照，权重用于测试，尚无训练后分数。</p></div></li>
+<p>保留原版 1214 和原配方训练早期、结束时的检查点。先从原版 1214 的同一检查点按原数据重放，固定顺序、学习率、有效目标预算、更新步数和种子。若实际配方已有归一化，以真实基线为准。下表列出可区分机制的小跑对照，权重用于测试，尚无训练后分数。</p></div></li>
 </ol>
 <!--fig:experiments-->
 <figure class="">
@@ -977,28 +1194,29 @@ footer a{white-space:normal}
 </tr>
 </tbody>
 </table>
-<figcaption>A、B、E 先做。C 将 SWE 和 TMax 的总权重调到样本占比 17.69%，D 叠加 B。各组控制总权重。若直接降低所有思考权重，工具的相对权重也会上升。</figcaption>
+<figcaption>权重实验内先做 A、B、E。C 将 SWE 和 TMax 的总权重调到样本占比 17.69%，D 叠加 B。各组控制总权重。直接降低所有思考权重会提高工具的相对权重。</figcaption>
 </figure>
 <!--/fig-->
-<p>用同一组已验证前缀，记录“切换正文”和“继续推理”的相对概率。若在教师前缀下能停、学生走偏后不能停，优先补纠正数据。若正确推导后也极少切换，优先查标记监督。若能停却仍答错，单独比较减少更新量与加入原版 KD 强项回放。不要同时更改配比和更新幅度。</p>
+<p>用同一组已验证前缀，记录“切换正文”和“继续推理”的相对概率。若在教师前缀下能停、学生走偏后不能停，优先补纠正数据。若正确推导后也极少切换，优先查标记监督。若能停却仍答错，单独比较减少更新量与加入原版 1214 强项回放。不要同时更改配比和更新幅度。</p>
 <ol class="decision">
-<li><div class="prio">P2</div><div><h4>推理侧同步做小范围、可归因的修复</h4>
-<p>同一检查点、同种子和预算，单独比较压缩摘要是否强制保留提交要求、已验证行为和最后一个失败。对 DSML 记录解析前末段 token 类型、终止符和解析结果。若同一原始串只有某个解析器丢失调用，先修解析。另做 high 与 max 对照，核对是否只把长错答换成短错答。</p></div></li>
+<li><div class="prio">P0</div><div><h4>工程侧并行修复空摘要，单独核验动作解析</h4>
+<p>追加文件清单前检查新生成的正文。无效时保住最后的有效摘要和近期变化，限制重试次数。让尚未完成的任务要求独立保留。结束时按任务协议检查已提交差异或工作区。在同一历史下分别替换摘要、保留义务和核对产物，区分信息丢失与没有执行。</p>
+<p>摘要与主轮分别记录停止原因、思考和正文长度、末段 token 类型及解析前后的结构指纹。用同一序列核对 DSML 解析。若只有某个解析器丢失调用，先修该解析器。默认组三个空摘要样本即使全部恢复，DeepSWE 仍差 38 题。</p></div></li>
 </ol>
 <div class="callout"><strong>放量条件</strong>　在与训练集、Task-20 都隔离的新题上固定分层与主指标，按相同预算比较同题净胜，换种子复核。数学须提高全分母正确数并保住长解。HLE、读图和指令题检查正常作答质量。软件同时看独立新旧测试和有效提交，其他工具任务看对象覆盖与终态。只降低长度、截断率或增加本地通过数，不放量。</div>
 </section>
 <section id="scores">
-<div class="chapter"><b>11　基准与证据</b><a href="#top" aria-label="返回目录">回到顶部 ↑</a></div>
+<div class="chapter"><b>12　基准与证据</b><a href="#top" aria-label="返回目录">回到顶部 ↑</a></div>
 <h2>全部 11 项固定分母与同题得失</h2>
-<p>每项沿用 Task-20 的内部协议与抽样，包含工具、图像和子集设置。表中以 KD 为基准，前十项为通过题数，AA-OmniScience 为净分。独输、独赢按 GenV1 的方向计算，最后一项一次反转可能相差两分。</p>
+<p>每项沿用 Task-20 的内部协议与抽样，包含工具、图像和子集设置。表中以原版为基准，前十项为通过题数，AA-OmniScience 为净分。独输、独赢按 GenV1 的方向计算，最后一项一次反转可能相差两分。</p>
 <!--fig:scores-->
 <figure class="">
-<strong>GenV1 相对原版 KD 的同题差异</strong>
+<strong>GenV1 相对原版 1214 的同题差异</strong>
 <table class="stack stats">
 <thead><tr>
 <th scope="col" class="">项目</th>
 <th scope="col" class="">题数</th>
-<th scope="col" class="kd">KD</th>
+<th scope="col" class="kd">原版 1214</th>
 <th scope="col" class="gen">GenV1</th>
 <th scope="col" class="">GenBio</th>
 <th scope="col" class="">独输 / 独赢</th>
@@ -1008,7 +1226,7 @@ footer a{white-space:normal}
 <tbody>
 <tr><th scope="row">DeepSWE v1.1</th>
 <td data-label="题数" class="">113</td>
-<td data-label="KD" class="kd">92</td>
+<td data-label="原版 1214" class="kd">92</td>
 <td data-label="GenV1" class="gen">51</td>
 <td data-label="GenBio" class="">77</td>
 <td data-label="负 / 胜" class="">47 / 6</td>
@@ -1017,7 +1235,7 @@ footer a{white-space:normal}
 </tr>
 <tr><th scope="row">OfficeQA Pro　1% 容差</th>
 <td data-label="题数" class="">133</td>
-<td data-label="KD" class="kd">96</td>
+<td data-label="原版 1214" class="kd">96</td>
 <td data-label="GenV1" class="gen">80</td>
 <td data-label="GenBio" class="">84</td>
 <td data-label="负 / 胜" class="">24 / 8</td>
@@ -1026,7 +1244,7 @@ footer a{white-space:normal}
 </tr>
 <tr><th scope="row">BrowseComp-Plus 子集</th>
 <td data-label="题数" class="">150</td>
-<td data-label="KD" class="kd">109</td>
+<td data-label="原版 1214" class="kd">109</td>
 <td data-label="GenV1" class="gen">104</td>
 <td data-label="GenBio" class="">90</td>
 <td data-label="负 / 胜" class="">15 / 10</td>
@@ -1035,7 +1253,7 @@ footer a{white-space:normal}
 </tr>
 <tr><th scope="row">AutomationBench 严格</th>
 <td data-label="题数" class="">120</td>
-<td data-label="KD" class="kd">68</td>
+<td data-label="原版 1214" class="kd">68</td>
 <td data-label="GenV1" class="gen">71</td>
 <td data-label="GenBio" class="">75</td>
 <td data-label="负 / 胜" class="">12 / 15</td>
@@ -1044,7 +1262,7 @@ footer a{white-space:normal}
 </tr>
 <tr><th scope="row">Apex 2025</th>
 <td data-label="题数" class="">12</td>
-<td data-label="KD" class="kd">12</td>
+<td data-label="原版 1214" class="kd">12</td>
 <td data-label="GenV1" class="gen">0</td>
 <td data-label="GenBio" class="">12</td>
 <td data-label="负 / 胜" class="">12 / 0</td>
@@ -1053,7 +1271,7 @@ footer a{white-space:normal}
 </tr>
 <tr><th scope="row">ArXivMath</th>
 <td data-label="题数" class="">151</td>
-<td data-label="KD" class="kd">110</td>
+<td data-label="原版 1214" class="kd">110</td>
 <td data-label="GenV1" class="gen">12</td>
 <td data-label="GenBio" class="">106</td>
 <td data-label="负 / 胜" class="">98 / 0</td>
@@ -1062,7 +1280,7 @@ footer a{white-space:normal}
 </tr>
 <tr><th scope="row">HLE-Diamond</th>
 <td data-label="题数" class="">1,000</td>
-<td data-label="KD" class="kd">330</td>
+<td data-label="原版 1214" class="kd">330</td>
 <td data-label="GenV1" class="gen">80</td>
 <td data-label="GenBio" class="">270</td>
 <td data-label="负 / 胜" class="">281 / 31</td>
@@ -1071,7 +1289,7 @@ footer a{white-space:normal}
 </tr>
 <tr><th scope="row">MMMU-Pro 纯图子集</th>
 <td data-label="题数" class="">300</td>
-<td data-label="KD" class="kd">249</td>
+<td data-label="原版 1214" class="kd">249</td>
 <td data-label="GenV1" class="gen">216</td>
 <td data-label="GenBio" class="">227</td>
 <td data-label="负 / 胜" class="">40 / 7</td>
@@ -1080,7 +1298,7 @@ footer a{white-space:normal}
 </tr>
 <tr><th scope="row">IFBench 宽松</th>
 <td data-label="题数" class="">300</td>
-<td data-label="KD" class="kd">239</td>
+<td data-label="原版 1214" class="kd">239</td>
 <td data-label="GenV1" class="gen">219</td>
 <td data-label="GenBio" class="">234</td>
 <td data-label="负 / 胜" class="">43 / 23</td>
@@ -1089,7 +1307,7 @@ footer a{white-space:normal}
 </tr>
 <tr><th scope="row">AA-LCR v1.1</th>
 <td data-label="题数" class="">100</td>
-<td data-label="KD" class="kd">78</td>
+<td data-label="原版 1214" class="kd">78</td>
 <td data-label="GenV1" class="gen">74</td>
 <td data-label="GenBio" class="">82</td>
 <td data-label="负 / 胜" class="">10 / 6</td>
@@ -1098,7 +1316,7 @@ footer a{white-space:normal}
 </tr>
 <tr><th scope="row">AA-OmniScience 净分</th>
 <td data-label="题数" class="">300</td>
-<td data-label="KD" class="kd">−4</td>
+<td data-label="原版 1214" class="kd">−4</td>
 <td data-label="GenV1" class="gen">+8</td>
 <td data-label="GenBio" class="">−20</td>
 <td data-label="负 / 胜" class="">51 / 69</td>
@@ -1107,7 +1325,7 @@ footer a{white-space:normal}
 </tr>
 </tbody>
 </table>
-<figcaption>三路各 2,679 题都有判决。百分点按净差除以固定分母换算。OfficeQA 精确匹配为 KD 80、GenV1 62。IFBench 严格为 KD 221、GenV1 210。</figcaption>
+<figcaption>三路各 2,679 题都有判决。百分点按净差除以固定分母换算。OfficeQA 精确匹配为原版 80、GenV1 62。IFBench 严格为原版 221、GenV1 210。</figcaption>
 </figure>
 <!--/fig-->
 <p>以每道题为单位合计，HLE 的权重最大。十个二值项目改成每项等权，平均下降 26.07 个百分点。去掉 Apex、ArXivMath 和 HLE 后，其余七项平均仍下降 10.12 个百分点。两种口径都用来定位退化，不与外部榜单总分直接比较。</p>
@@ -1115,17 +1333,20 @@ footer a{white-space:normal}
 </section>
 <footer id="evidence">
 <h3>复核材料</h3>
-<p>样例以内容摘要前八位定位。原始批次的 95 组样例、234 份轨迹另经原生读取器核对，审计文件保留案例、采样与会话身份。教师例按交付分片和内容摘要定位。页面内诊断复判和额外预算重采均不改写原成绩。</p>
+<p>样例以内容摘要前八位定位。原始批次的 95 组样例、234 份轨迹另经原生读取器核对，审计文件保留案例、采样与会话身份。新增 9 组案例可在样例索引的 followup 组回查。教师例按交付分片和内容摘要定位。页面内诊断复判和额外预算重采均不改写原成绩。</p>
 <ul>
-<li><a href="../../abra-tasks/task-21-genv1-regression/report.md">详细研究记录</a></li>
-<li><a href="README.md">离线复核步骤</a></li>
-<li><a href="../task-20-deepseek-1214-genv1/comparison.json">Task-20 正式成绩</a></li>
-<li><a href="scores.csv">配对统计</a></li>
-<li><a href="cases.csv">样例与运行身份</a></li>
-<li><a href="results.sha256">复核文件校验值</a></li>
-<li><a href="delivery.json">交付分布</a></li>
-<li><a href="loader_reference.json">训练核验指纹</a></li>
-<li><a href="../task-20-deepseek-1214-genv1/budget-256k/comparison.json">256K 复测</a></li>
+<li><a href="report.md">详细研究记录</a></li>
+<li><a href="../../abra-experiments/task-21-genv1-regression/README.md">离线复核步骤</a></li>
+<li><a href="../../abra-experiments/task-20-deepseek-1214-genv1/comparison.json">Task-20 正式成绩</a></li>
+<li><a href="../../abra-experiments/task-21-genv1-regression/scores.csv">配对统计</a></li>
+<li><a href="../../abra-experiments/task-21-genv1-regression/cases.csv">样例与运行身份</a></li>
+<li><a href="../../abra-experiments/task-21-genv1-regression/results.sha256">复核文件校验值</a></li>
+<li><a href="../../abra-experiments/task-21-genv1-regression/delivery.json">交付分布</a></li>
+<li><a href="../../abra-experiments/task-21-genv1-regression/loader_reference.json">训练核验指纹</a></li>
+<li><a href="../../abra-experiments/task-20-deepseek-1214-genv1/budget-256k/comparison.json">256K 复测</a></li>
+<li><a href="../task-22-genv1-compact/report.md">Task-22 结项结果</a></li>
+<li><a href="../../abra-experiments/task-21-genv1-regression/findings.json">压缩与训练数据复核</a></li>
+<li><a href="../../abra-experiments/task-21-genv1-regression/check_compact.mjs">Pi 离线复现</a></li>
 </ul>
 </footer>
 </main>

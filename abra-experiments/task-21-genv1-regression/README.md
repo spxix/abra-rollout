@@ -1,19 +1,22 @@
 # Task-21　GenV1 配对归因与训练侧核验
 
-[diagnosis.html](diagnosis.html) 是独立可读的研究报告。按三方行为、具体分歧、教师监督、400K 适配和下一轮训练组织。[技术记录](../../abra-tasks/task-21-genv1-regression/report.md)保留统计口径和反例。网页中的证据链接使用仓库相对路径。[原始发布表](../../abra-tasks/task-20-deepseek-1214-genv1/summary.html)沿用 Task-20。
+[diagnosis.html](../../abra-tasks/task-21-genv1-regression/diagnosis.html) 是独立可读的研究报告。按三方行为、具体分歧、教师监督、400K 适配和下一轮训练组织。[技术记录](../../abra-tasks/task-21-genv1-regression/report.md)保留统计口径和反例。网页中的证据链接使用仓库相对路径。[原始发布表](../../abra-tasks/task-20-deepseek-1214-genv1/summary.html)沿用 Task-20。
+
+主对照为原版 DeepSeek V4.1 Flash 1214。沿用 Task-17 的服务字段，`kd` 对应主对照，`suwen` 对应同一模型在 Suwen 服务上的结果。
 
 | 文件 | 内容 |
 |---|---|
-| [scores.csv](scores.csv) | 11 项原始得分、Suwen 实际分母、GenV1 对 KD 的同题输赢与净差、百分点、原始和校正 p 值、双方正常交付子集 |
-| [cases.csv](cases.csv) | 四列逐项抽查 44 行、案例 234 行、256K 复测逐项抽查 18 行与案例 6 行。按 case 摘要前八位及分组、模型查找 sample、Run、Session、Task 和归档摘要。不同分组可能引用同一条轨迹 |
-| [results.sha256](results.sha256) | 三份本机明细的校验值，按下文重建后在本目录执行 `sha256sum -c results.sha256` 核对 |
+| [scores.csv](scores.csv) | 11 项原始得分、Suwen 实际分母、GenV1 对原版 1214 的同题输赢与净差、百分点、原始和校正 p 值、双方正常交付子集 |
+| [cases.csv](cases.csv) | 四列逐项抽查 44 行、案例 234 行、256K 复测逐项抽查 18 行与案例 6 行，`followup` 组另有 9 道同题在原版 1214、GenV1 默认及四个干预组的 54 行。按 case 摘要前八位及分组、模型查找 sample、Run、Session、Task 和归档摘要。不同分组可能引用同一条轨迹 |
+| [findings.json](findings.json) | 256K 增额、教师原件与交付、Pi 合成检查、五组压缩与提交结果、同题对照和测试重复漏项。`variants` 先列默认，再列四组干预。`cases` 的非空摘要样例依次为结局、调用、压缩、完全重读 |
+| [results.sha256](results.sha256) | 三份本机明细及新增脱敏汇总的校验值，按下文重建后在本目录执行 `sha256sum -c results.sha256` 核对 |
 | `pairs.json`（本地） | 四列成绩、缺测和输出计量、双向分差、终止原因、配对检验、首轮协议 |
 | `mechanisms.json`（本地） | `contrasts` 的互斥题组、HLE 匹配、数学长解与工具分解，`style` 的同长度对照，`phases` 的修改前后监督、压缩与工具通道，`budget` 的 256K 重采分组，各基准独立复核 |
 | `audit.json`（本地） | `columns` 逐项逐列抽查，`examples` 按 case 摘要前八位定位，`editing` 记录同一批软件示例的阶段，`budget_columns` 按复测项目抽查，`budget_examples` 绑定六份新答卷。身份由 Run、Session、Task 和 sample 共同确定 |
 | [delivery.json](delivery.json) | `selection` 回读 10,000 条入选阶段和 7,944 条质检判决，`file_order` 检查原顺序与两种混排，`domains` 给出 16 个来源的 1214 重编码、K3 对照和监督占比，`total.cuts.400000` 为已确认训练长度的参考计算，`final_positions` 区分整轨位置和单轮思考深度 |
 | [loader_reference.json](loader_reference.json) | 12 条定向样例、全量位置摘要、模型资产哈希。键为交付 Parquet 的 `id`，不含消息或 token 序列 |
 
-复查机制时，`contrasts.token_cost` 在同一输出上替换分词器，`contrasts.notation` 将数学思考的 1214 计量拆成单字符 ASCII 和其余 token。`math.prefixes` 包含分段判分和错配对照，`math.anchors` 检查整段候选与 KD 合格答案末框的字面匹配，`math.at_signals` 逐个判分提示处的候选。`math.teacher_candidates` 与 `math.student_candidates` 用相同候选读取规则核对能否逐字还原已接受末答。`budget.replay.prior` 把原轨迹中的候选命中与新作答交叉。`deepswe.after_turn.reads` 检查上下文压缩前后重复读取，`ifbench.instruction_transfer` 在实际交付示范上比较不同检查器，`ifbench.gap_replay` 只改动空白边界重放指定规则。
+复查机制时，`contrasts.token_cost` 在同一输出上替换分词器，`contrasts.notation` 将数学思考的 1214 计量拆成单字符 ASCII 和其余 token。`math.prefixes` 包含分段判分和错配对照，`math.anchors` 检查整段候选与原版合格答案末框的字面匹配，`math.at_signals` 逐个判分提示处的候选。`math.teacher_candidates` 与 `math.student_candidates` 用相同候选读取规则核对能否逐字还原已接受末答。`budget.replay.prior` 把原轨迹中的候选命中与新作答交叉。`deepswe.after_turn.reads` 检查上下文压缩前后重复读取，`ifbench.instruction_transfer` 在实际交付示范上比较不同检查器，`ifbench.gap_replay` 只改动空白边界重放指定规则。
 
 ## 给训练团队的最小核验
 
@@ -48,7 +51,7 @@ def row_weights(dataset, input_ids, loss_mask, *, next_token=False):
 
 ### 对照训练与判读
 
-若能重放真实配方，先固定原版 KD、原配方早期和末次检查点，核实服务、采样和实际数据路径一致。下面六组是同一交付包在无截断、每个目标 token 等权时的参考实验设计，字母与 Task-21 报告对应。若真实权重不同，按真实分母重算。不要把参考方案当作本次训练事实。
+若能重放真实配方，先固定原版 1214、原配方早期和末次检查点，核实服务、采样和实际数据路径一致。下面六组是同一交付包在无截断、每个目标 token 等权时的参考实验设计，字母与 Task-21 报告对应。若真实权重不同，按真实分母重算。不要把参考方案当作本次训练事实。
 
 | 名称 | 单独要看的变化 |
 |---|---|
@@ -89,6 +92,8 @@ assert stable(order) == reference["seed1214_epoch0_sha256"]
 在仓库根目录、原 eval-pre owner 和获授权的分析机环境执行。需要原始归档、Task-16 交付包及其封存验收、Task-17 至 Task-20 批次、Task-20 单次输出 256K 的独立补测与复判、1214 本地模型资产和原评分器环境。`remote.py` 锁定模型文件、分词器二进制、模板库和两个 Pi 日志读取器。只读原始输入，无新作答、裁判、云资源或评测状态变更。原始轨迹在分析机就地解析，评分数据仅在受权进程内传递。使用单线程内核及 2–3 个轻量工作进程。`derived/` 是 Git 忽略的可再生成缓存。
 
 `phases.py` 复用 Task-16 已锁定的教师原件与交付投影，按执行阶段分别核对 K3 和 1214。`resample.py` 读取 Task-20 [复测结果](../task-20-deepseek-1214-genv1/budget-256k/comparison.json)与复判归档，校验样本全集、身份、请求和得分。它只将复测用作独立证据，不替换任何成绩。若在复测判分完成前用 `--partial` 缓存现有摘要，需在正式复判后运行无参数版本核对并生成复核结果。
+
+[compact.py](compact.py) 在原件所在机器上复核教师事件、投影、评测摘要、下一请求及重读，按来源生成仅供本地分析的缓存。依赖已封存的 Task-22 运行目录、判分与 `derived/<组名>/samples.json`。只读沿用这些记录，缺失时不发起评测。[synthesis.py](synthesis.py) 交叉核对正式汇总、会话归档与独立测试哈希，读取同级 AbraNext 仓库、冻结提交及本机 npm 完整性缓存，用 Node 24 执行[合成检查](check_compact.mjs)。无外部模型请求。
 
 ```bash
 set -euo pipefail
@@ -132,11 +137,13 @@ for mode in prompts schema stops; do "$py" "$x/protocol.py" --mode "$mode"; done
 "$py" "$x/resample.py"
 "$py" "$x/paired.py" --final
 "$py" "$x/mechanisms.py" --final
+"$py" "$x/compact.py" teacher kd genbio genv1 200k 380k high medium
+"$py" "$x/synthesis.py" --refresh
 "$py" "$x/presentation.py" --final
 "$py" "$x/test_analysis.py"
 ```
 
-已有完整同版缓存时，只需最后四步重建汇总并校验。判分探针只回放原回答及诊断变体，个别候选判分异常单列。原生 Pi 复核的抽样按 `trail.py` 内固定摘要。更改测量逻辑后须在独立的空缓存中重新生成相应部分。`presentation.py --final` 保留网页正文，重建 21 张图表、两份 CSV 索引和本地明细校验值。复核既有发布时，先在本目录执行 `sha256sum -c results.sha256`，再直接运行 `presentation.py` 对比网页与索引，确认需要更新发布时才加 `--final`。网页不需服务器或外部脚本。
+已有完整同版缓存时，依次运行 `synthesis.py`、`presentation.py`、`test_analysis.py` 即可对照发布内容，不加写入参数。判分探针只回放原回答及诊断变体，个别候选判分异常单列。原生 Pi 复核的抽样按 `trail.py` 内固定摘要。更改测量逻辑后须在独立的空缓存中重新生成相应部分。`presentation.py --final` 保留网页正文，重建 25 张图表、两份 CSV 索引和本地明细校验值。复核既有发布时，先在本目录执行 `sha256sum -c results.sha256`，再直接运行 `presentation.py` 对比网页与索引，确认需要更新发布时才加 `--final`。网页不需服务器或外部脚本。
 
 ## 训练侧复核包
 
