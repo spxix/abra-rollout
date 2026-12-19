@@ -11,7 +11,7 @@
 | Task-20 GenV1 | 303,616 | 320,000 | 0 | 51/113 |
 | 1 · max 提前压缩 | 200,000 | 320,000 | 113 | 46/113，不扩测 |
 | 2 · max 推迟压缩 | 380,000 | 320,000，越过原触发线后按服务窗口检查 | 113 | 53/113，不扩测 |
-| 3 · high 原版压缩 | 303,616 | 320,000 | 113 | 待测 |
+| 3 · high 原版压缩 | 303,616 | 320,000 | 113 | 54/113，不扩测 |
 | 4 · medium 原版压缩 | 303,616 | 320,000 | 113 | 待测 |
 
 编排仓库 /SPXvePFS/users/wndai/abra-rollout 的 main 从 61b9325134b79111e40967053c27f7e77557a363 派生，适配提交 8e3ad77ba34eb7694322b37e811637a0ade38492，200K 实际冻结 c1bb6da7c920f0ca9d5e783d4315c13cd858544e，二者 general-rollout 内容一致，均已包含在本地回读的 origin/main 267f0c749533dbe2fbd2fdfa280c8358a71454ce。200K 外层 /SPXvePFS/users/wndai/.codex/worktrees/task-22-genv1-compact/AbraNext 的 codex/task-22-genv1-compact 从 Task-20 的 257a67623ee1cbf0bb98f15806075146bbacda28 派生，已推送并回读 f6f2fa9a0a43a54953c43b659b98803875344d85。high 和 medium 恢复 /SPXvePFS/users/wndai/.codex/worktrees/task-13-omni/AbraNext 的 wndai/task-13-omni 原提交与镜像。
@@ -84,3 +84,13 @@ DeepSWE 每组固定 113 题，只在同版干净容器验证已提交补丁，�
 ### high 与原版压缩
 
 00:49 UTC 在开发端点对 high 补做两种长度的流式、非流式合成探针，四次均正常返回目标模型和思考，均未回显内部档位。51 token 输入的两次回答均准确，1,052 token 输入的流式回答未精确匹配合成标记，非流式匹配。档位以实际发出参数和正式题行为联合判断。
+
+[配置核验](../../abra-experiments/task-22-genv1-compact/t22-high/checks/alignment.json)确认原始镜像、题序和输入材料一致，编排冻结 ad07a4bb88e5d83bb9bc1abadc3793efbad5dfdb。00:51:01 UTC 共享在途和 FC 活跃沙盒均为零，00:51:02 以 [DeepSWE 子集](../../abra-experiments/task-22-genv1-compact/t22-high-deepswe.json)启动首题 3217a46c-f415-4676-8fc8-bfab3c4dd88b。
+
+[首题验收](../../abra-experiments/task-22-genv1-compact/t22-high/checks/pilot.json)通过，137 次请求均为 high，均有思考内容。第 87 轮运行时计数 305,295，下一轮输入 29,088。已提交补丁 55,461 字节，独立测试失败，复判计零，保留首次结果。01:16:47 UTC 复核在途已清，[恢复原额度](../../abra-experiments/task-22-genv1-compact/t22-high/checks/expanded.json)派发其余 112 题。
+
+04:02:45 UTC 完成判分，04:04 完成复判，04:07:24 [核销](../../abra-experiments/task-22-genv1-compact/t22-high/resources.json)确认 113 个作答、99 个验证 Run 和复用的原构建均终态。22,484 次请求均匹配 high 且响应包含思考，169 次压缩。[配对结果](../../abra-experiments/task-22-genv1-compact/high.json)为 25 胜、66 平、22 负，净增 3 题，单侧 p = 0.385，不扩测。
+
+### medium 与原版压缩
+
+04:09 UTC [合成探针](../../abra-experiments/task-22-genv1-compact/effort-probes.json)使用和 high 相同的 51 和 1,052 token 输入。流式和非流式共四次均正常返回目标模型、思考和正确标记，无内部档位回显。

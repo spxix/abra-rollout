@@ -1,0 +1,37 @@
+[
+  {
+    "case": "dd0d22e9aa7725471f5b2dcac23943247d8877661c49541da66bc6c19efb063d",
+    "sample": 1,
+    "identity": {
+      "run": "3217a46c-f415-4676-8fc8-bfab3c4dd88b",
+      "session": "ses_01MA5WNYKGB8051HR3ZB3Z09M9",
+      "task": "run_01MA5WP2VMRC2YQH59Q2TC4864",
+      "execution": null,
+      "layout": "session"
+    },
+    "verify": {
+      "run": "d196e499-8c49-47a0-8b03-10651b7822da",
+      "session": "ses_01MA5XSKJTP61FBH2WECFQPRQK",
+      "task": "run_01MA5XSQS6S76P8BR7JDT91DAS",
+      "execution": null,
+      "layout": "session"
+    },
+    "requests": 137,
+    "effort": "high",
+    "cap": 65536,
+    "min_limit": 12517,
+    "above_320k_full_cap": 0,
+    "cuts": [
+      [
+        305263,
+        29088
+      ]
+    ],
+    "output": 208348,
+    "patch_bytes": 55461,
+    "termination": "stop",
+    "score": 0,
+    "label": "tests_failed",
+    "replayed": true
+  }
+]
