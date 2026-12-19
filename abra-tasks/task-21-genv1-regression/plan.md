@@ -60,3 +60,5 @@
 2026-12-19 UTC，完成 10 份教师构建、7,146 条交付来源、791 份 DeepSWE 作答和 135 份重复失败测试记录的关联复核。5 组 GenV1 共 1,091 次压缩，其中 1,087 次有后继请求。保留 Task-22 原成绩和结项状态。证据见[脱敏汇总](../../abra-experiments/task-21-genv1-regression/findings.json)与[案例索引](../../abra-experiments/task-21-genv1-regression/cases.csv)。
 
 50 项[离线检查](../../abra-experiments/task-21-genv1-regression/test_analysis.py)全部通过。[HTML 报告](diagnosis.html)断网检查 320 到 1,366 像素十档宽度、禁用脚本和 A4 打印。页面结构与案例解释直接维护在 HTML，25 张图表由脱敏数据重建。
+
+本轮报告、复核脚本与脱敏汇总已推送至 `origin/main` 的 [`c7ef999d77faae795968077d91540ea97d8063f0`](https://github.com/spxix/abra-rollout/commit/c7ef999d77faae795968077d91540ea97d8063f0)。其父提交对应本地 Task-22 已结项版本 `3474667` 的完整文件树。发布未改动 Task-22，也未纳入并行任务。
