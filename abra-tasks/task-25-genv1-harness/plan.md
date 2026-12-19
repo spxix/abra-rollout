@@ -32,3 +32,11 @@
 Pi 组编排提交 50f823459cc57126c2ea5cc1f7942ed2745d0656，外层镜像 sha256 为 fe95fcbc83bec2a73730690b72e7c8f48de2b18bb06582992efb78b40e663efb。首题真实压缩一次并继续作答，独立判分和归档复判均通过，18:33 UTC 扩至全量。[首题回执](../../abra-experiments/task-25-genv1-harness/t25-swap/checks/pilot.json)与[摘要记录](../../abra-experiments/task-25-genv1-harness/t25-swap/checks/journal.json)固定作答、验证和摘要请求身份。
 
 DSH 采用 deepseek-harness-sdk 0.3.0rc2 的 sdk-minimal，使用持久 Bash 和原生模型插件，关闭遥测与图像工具。mini-SWE-agent 3.1.0 采用 DefaultAgent、mini.yaml、DockerEnvironment 及其动作和观察格式。选用保留仓库提交的通用任务配置，SWE-bench 配置的交付方式会改写本任务的提交要求。两者使用同一独立 DinD 题容器，外层仅负责模型传输、取证、超时和导出。统一 3 小时，mini 关闭独立费用上限。SDK 接入在外层提交 3620d74107686f5af99179d7e4eb1d9cec2c8767，编排提交 7a91fc9dd2adc3141a4bb5e13882db40ff64e624。
+
+## 原生链路的入场核对
+
+DSH、mini 共用 [SDK 镜像](../../abra-experiments/task-25-genv1-harness/native-build/build.json)，两组各两列均锁定 113 题。启动控制器版本为 dc09f810047d5e59444324cba35609e0d7f29170。通用准备入口对所有任务要求共享 FC 环境无存量实例，实测当时有 10 个，全部使用起始快照中已有的模板。本任务清单仅含 DinD，镜像同步作业为零。为此在准备前按框架格式保留完整 FC 存量快照与摘要，不触发同步和删除。核销分别检查本批 DinD 关闭、平台终态及 FC 调用次数，共享存量另列。[DSH 存量](../../abra-experiments/task-25-genv1-harness/t25-dsh/checks/inventory-base.json)和 [mini 存量](../../abra-experiments/task-25-genv1-harness/t25-mini/checks/inventory-base.json)给出时间与指纹。
+
+AGY 的 [CLI 设置](https://antigravity.google/schemas/v1/settings.json)与本机模拟请求均指向 Gemini 格式的自定义模型。使用官方安装清单中 SHA-512 锁定的 1.6.1，CLI 和工具运行在原任务容器内，经只面向模型请求的标准输入输出通道到外层。题容器网络仍关闭，仅接收回环服务的临时占位密钥。外层保管真实认证，转为同服务的 OpenAI 请求，保留原始工具定义和观测，并按 CLI 回传的 thoughtSignature 定位此前的原模型消息。统一 max 由最外层模型适配器校验。外层提交 02d17eb4dda57af0a26239e86bdab744d76c8d5e 已推送回读，280 项原有测试通过。[受控双轮测试](../../abra-experiments/task-25-genv1-harness/checks/agy-fixture.json)核对两路模型配置的工具执行和思考回传。实际任务须另过小批门禁。
+
+语义盲审采用两种读法。主读法在历史审计时逐条判读，同状态对照时匿名成对并交换顺序。截断或数组条数不符均保留缺测。第二读法使用通用评测的 minimal、温度 0 和 32,768 上限，逐条判读无主结果的历史摘要，另对全部新摘要独立复核，保留两套记录。两种读法均用正确、空白、错称测试与提交均已完成的合成对照校准。可定位引文只证明两端原文存在，矛盾结论仍属裁判判断。重读的对照窗取同一切点前后各五次同类调用，固定参照为两窗之前且实际已移出的记录。区间按题整组重抽 5,000 次，保留同题的多次压缩和不同配置间依赖。

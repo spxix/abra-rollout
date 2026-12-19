@@ -1,0 +1,53 @@
+{
+  "version": "1.6.1",
+  "binary": "93a2c733b736b700109b4efe9455e553fd97727d69f3dd3974cda0229b899a57",
+  "adapter": "752db55cd9968dc0cc15f89505533bc91b33a3c90f5b1e6d995079b50be3a437",
+  "models": [
+    {
+      "model": "deepseek-v4.1-flash-1214-genv1",
+      "turns": 2,
+      "tools": [
+        "ask_question",
+        "define_subagent",
+        "edit_file",
+        "invoke_subagent",
+        "manage_subagents",
+        "manage_task",
+        "read_file",
+        "run_command",
+        "run_workflow",
+        "schedule",
+        "search_web",
+        "send_message",
+        "swarm",
+        "update_steps",
+        "write_file"
+      ],
+      "tool_result": true,
+      "reasoning_replayed": true
+    },
+    {
+      "model": "deepseek-v4.1-flash-1214",
+      "turns": 2,
+      "tools": [
+        "ask_question",
+        "define_subagent",
+        "edit_file",
+        "invoke_subagent",
+        "manage_subagents",
+        "manage_task",
+        "read_file",
+        "run_command",
+        "run_workflow",
+        "schedule",
+        "search_web",
+        "send_message",
+        "swarm",
+        "update_steps",
+        "write_file"
+      ],
+      "tool_result": true,
+      "reasoning_replayed": true
+    }
+  ]
+}
