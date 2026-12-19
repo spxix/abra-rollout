@@ -20,3 +20,15 @@
 ## 版本与验收
 
 编排仓库 /SPXvePFS/users/wndai/abra-rollout 使用 main，起点 eedcbe26a37203f666cc6bde3bccff73c2326d13。外层 /SPXvePFS/users/wndai/.codex/worktrees/task-25-genv1-harness/AbraNext 使用 codex/task-25-genv1-harness，从 257a67623ee1cbf0bb98f15806075146bbacda28 派生，摘要路由已推送并回读 1833f1ddabb2c27c5bb9b6b199f8d1a12cb54ff1。Node 24.22.3 与 Abra CLI 0.1.14。两服务开发入口流式短答均通过，外层通用测试 49 项通过，另用合成响应核对摘要路由、认证、max 和 13,107 上限。
+
+## 证据与批次
+
+历史审计按任务与切点核对 565 条轨迹的归档哈希。每次只取 Pi 实际生成的正文，另算文件后缀和保留段。成功 edit / write 的文件名若在此后新增段的完整记录里都未出现，用它追踪无新提示下的延续。文件名只是定位信号。测试计数只对照工具输出中可见的部分，不把漏写数字等同于忘记测试。重复读采用 Task-21 的工具参数和返回双重匹配，进一步核对修改位置和编辑所需原文。
+
+同历史集冻结 50 个不同题，五组各十题，每组按首压六题、更新四题抽取，每层原轨迹通过与未通过各半。唯一变化是摘要端点与模型，比较两臂实际输入 token 与历史记录。首压用分段模板和 8,192 上限，后续用更新模板和 13,107 上限。生成结束为 length 时 Pi 拒绝安装，按无可用摘要记录。既有会话确实写入的空正文单独计数。
+
+语义检查给原版 1214 同一段摘要输入和匿名候选，不给后续动作及分数。目标、工程状态、验证、下一步和提交分别取 0 至 2 分，来源无依据的项目单列。事实矛盾要求候选和来源两处引文可定位。配对样本调换顺序复核。优先采用通过正确、空白和虚构三种合成对照的 medium 设置。原版同时参与对照与裁判，以客观锚点和实际独立测试交叉检验。裁判截断、条数错误和缺字段均记为缺测，不改变原始候选。
+
+Pi 组编排提交 50f823459cc57126c2ea5cc1f7942ed2745d0656，外层镜像 sha256 为 fe95fcbc83bec2a73730690b72e7c8f48de2b18bb06582992efb78b40e663efb。首题真实压缩一次并继续作答，独立判分和归档复判均通过，18:33 UTC 扩至全量。[首题回执](../../abra-experiments/task-25-genv1-harness/t25-swap/checks/pilot.json)与[摘要记录](../../abra-experiments/task-25-genv1-harness/t25-swap/checks/journal.json)固定作答、验证和摘要请求身份。
+
+DSH 采用 deepseek-harness-sdk 0.3.0rc2 的 sdk-minimal，使用持久 Bash 和原生模型插件，关闭遥测与图像工具。mini-SWE-agent 3.1.0 采用 DefaultAgent、mini.yaml、DockerEnvironment 及其动作和观察格式。选用保留仓库提交的通用任务配置，SWE-bench 配置的交付方式会改写本任务的提交要求。两者使用同一独立 DinD 题容器，外层仅负责模型传输、取证、超时和导出。统一 3 小时，mini 关闭独立费用上限。SDK 接入在外层提交 3620d74107686f5af99179d7e4eb1d9cec2c8767，编排提交 7a91fc9dd2adc3141a4bb5e13882db40ff64e624。

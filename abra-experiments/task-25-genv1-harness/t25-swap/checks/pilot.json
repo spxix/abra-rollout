@@ -1,0 +1,37 @@
+[
+  {
+    "case": "dd0d22e9aa7725471f5b2dcac23943247d8877661c49541da66bc6c19efb063d",
+    "sample": 1,
+    "identity": {
+      "run": "342e38cf-b151-4f23-8c49-012df3305b09",
+      "session": "ses_01MA7R5KYXZEDNDG562P7AQ2A9",
+      "task": "run_01MA7R5P9PR9Q6EX79ETVW6C5M",
+      "execution": null,
+      "layout": "session"
+    },
+    "verify": {
+      "run": "48332b63-1f94-4129-9745-f2bc4ef50ef5",
+      "session": "ses_01MA7S2SA3GTR9V7Q2KZ67FNWB",
+      "task": "run_01MA7S2XFEDP90BKCMHK6Y7SXN",
+      "execution": null,
+      "layout": "session"
+    },
+    "requests": 76,
+    "effort": "max",
+    "cap": 65536,
+    "min_limit": 12895,
+    "above_320k_full_cap": 0,
+    "cuts": [
+      [
+        310920,
+        23311
+      ]
+    ],
+    "output": 157108,
+    "patch_bytes": 53465,
+    "termination": "stop",
+    "score": 1,
+    "label": "correct",
+    "replayed": true
+  }
+]
