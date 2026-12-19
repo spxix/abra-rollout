@@ -1,0 +1,6378 @@
+{
+  "actions": {
+    "deepswe10": {
+      "teacher": {
+        "n": 344,
+        "read": 2374,
+        "read_rows": 344,
+        "errors": 203,
+        "repeats": 0,
+        "turn": 4.0
+      },
+      "matched": {
+        "kd": {
+          "n": 113,
+          "read": 48,
+          "read_rows": 11,
+          "errors": 10,
+          "repeats": 0,
+          "turn": 4,
+          "pass": 92,
+          "thought": 134
+        },
+        "genbio": {
+          "n": 113,
+          "read": 756,
+          "read_rows": 113,
+          "errors": 49,
+          "repeats": 0,
+          "turn": 4,
+          "pass": 77,
+          "thought": 438
+        },
+        "genv1": {
+          "n": 113,
+          "read": 754,
+          "read_rows": 113,
+          "errors": 46,
+          "repeats": 0,
+          "turn": 4,
+          "pass": 51,
+          "thought": 442
+        }
+      }
+    },
+    "deepswe20": {
+      "teacher": {
+        "n": 338,
+        "read": 4529,
+        "read_rows": 338,
+        "errors": 319,
+        "repeats": 3,
+        "turn": 8.0
+      },
+      "matched": {
+        "kd": {
+          "n": 112,
+          "read": 70,
+          "read_rows": 11,
+          "errors": 49,
+          "repeats": 0,
+          "turn": 8.0,
+          "pass": 91,
+          "thought": 3072.5
+        },
+        "genbio": {
+          "n": 112,
+          "read": 1645,
+          "read_rows": 112,
+          "errors": 105,
+          "repeats": 0,
+          "turn": 7.0,
+          "pass": 77,
+          "thought": 909.5
+        },
+        "genv1": {
+          "n": 112,
+          "read": 1716,
+          "read_rows": 112,
+          "errors": 78,
+          "repeats": 1,
+          "turn": 7.0,
+          "pass": 51,
+          "thought": 780.0
+        }
+      },
+      "both_pass": {
+        "kd": {
+          "n": 45,
+          "read": 38,
+          "read_rows": 6,
+          "errors": 19,
+          "repeats": 0,
+          "turn": 8,
+          "pass": 45,
+          "thought": 3397
+        },
+        "genbio": {
+          "n": 45,
+          "read": 644,
+          "read_rows": 45,
+          "errors": 46,
+          "repeats": 0,
+          "turn": 7,
+          "pass": 37,
+          "thought": 801
+        },
+        "genv1": {
+          "n": 45,
+          "read": 681,
+          "read_rows": 45,
+          "errors": 37,
+          "repeats": 0,
+          "turn": 7,
+          "pass": 45,
+          "thought": 758
+        }
+      },
+      "loss": {
+        "kd": {
+          "n": 46,
+          "read": 26,
+          "read_rows": 3,
+          "errors": 16,
+          "repeats": 0,
+          "turn": 8.0,
+          "pass": 46,
+          "thought": 2286.0
+        },
+        "genbio": {
+          "n": 46,
+          "read": 676,
+          "read_rows": 46,
+          "errors": 42,
+          "repeats": 0,
+          "turn": 7.0,
+          "pass": 29,
+          "thought": 957.5
+        },
+        "genv1": {
+          "n": 46,
+          "read": 705,
+          "read_rows": 46,
+          "errors": 25,
+          "repeats": 0,
+          "turn": 7.0,
+          "pass": 0,
+          "thought": 820.5
+        }
+      }
+    },
+    "deepswe40": {
+      "teacher": {
+        "n": 278,
+        "read": 6892,
+        "read_rows": 278,
+        "errors": 483,
+        "repeats": 17,
+        "turn": 19.0
+      },
+      "matched": {
+        "kd": {
+          "n": 91,
+          "read": 68,
+          "read_rows": 9,
+          "errors": 115,
+          "repeats": 3,
+          "turn": 20,
+          "pass": 74,
+          "thought": 32479
+        },
+        "genbio": {
+          "n": 91,
+          "read": 2554,
+          "read_rows": 91,
+          "errors": 175,
+          "repeats": 3,
+          "turn": 16,
+          "pass": 65,
+          "thought": 9836
+        },
+        "genv1": {
+          "n": 91,
+          "read": 2771,
+          "read_rows": 91,
+          "errors": 143,
+          "repeats": 1,
+          "turn": 14,
+          "pass": 41,
+          "thought": 2400
+        }
+      }
+    },
+    "office10": {
+      "teacher": {
+        "n": 663,
+        "read": 1914,
+        "read_rows": 588,
+        "errors": 536,
+        "repeats": 126,
+        "turn": 7
+      },
+      "matched": {
+        "kd": {
+          "n": 125,
+          "read": 7,
+          "read_rows": 5,
+          "errors": 3,
+          "repeats": 0,
+          "turn": 6,
+          "pass": 88,
+          "thought": 1039
+        },
+        "genbio": {
+          "n": 125,
+          "read": 303,
+          "read_rows": 95,
+          "errors": 33,
+          "repeats": 0,
+          "turn": 9,
+          "pass": 76,
+          "thought": 2148
+        },
+        "genv1": {
+          "n": 125,
+          "read": 426,
+          "read_rows": 114,
+          "errors": 43,
+          "repeats": 0,
+          "turn": 7,
+          "pass": 72,
+          "thought": 1707
+        }
+      }
+    },
+    "office20": {
+      "teacher": {
+        "n": 174,
+        "read": 780,
+        "read_rows": 157,
+        "errors": 402,
+        "repeats": 67,
+        "turn": 15.0
+      },
+      "matched": {
+        "kd": {
+          "n": 99,
+          "read": 7,
+          "read_rows": 3,
+          "errors": 9,
+          "repeats": 0,
+          "turn": 12,
+          "pass": 66,
+          "thought": 3094
+        },
+        "genbio": {
+          "n": 99,
+          "read": 480,
+          "read_rows": 77,
+          "errors": 55,
+          "repeats": 0,
+          "turn": 17,
+          "pass": 59,
+          "thought": 5928
+        },
+        "genv1": {
+          "n": 99,
+          "read": 829,
+          "read_rows": 99,
+          "errors": 61,
+          "repeats": 0,
+          "turn": 13,
+          "pass": 52,
+          "thought": 3730
+        }
+      },
+      "both_pass": {
+        "kd": {
+          "n": 45,
+          "read": 5,
+          "read_rows": 1,
+          "errors": 3,
+          "repeats": 0,
+          "turn": 12,
+          "pass": 45,
+          "thought": 3846
+        },
+        "genbio": {
+          "n": 45,
+          "read": 217,
+          "read_rows": 35,
+          "errors": 25,
+          "repeats": 0,
+          "turn": 18,
+          "pass": 40,
+          "thought": 6540
+        },
+        "genv1": {
+          "n": 45,
+          "read": 370,
+          "read_rows": 45,
+          "errors": 33,
+          "repeats": 0,
+          "turn": 13,
+          "pass": 45,
+          "thought": 3649
+        }
+      },
+      "loss": {
+        "kd": {
+          "n": 21,
+          "read": 1,
+          "read_rows": 1,
+          "errors": 5,
+          "repeats": 0,
+          "turn": 12,
+          "pass": 21,
+          "thought": 3196
+        },
+        "genbio": {
+          "n": 21,
+          "read": 106,
+          "read_rows": 16,
+          "errors": 10,
+          "repeats": 0,
+          "turn": 18,
+          "pass": 13,
+          "thought": 5707
+        },
+        "genv1": {
+          "n": 21,
+          "read": 147,
+          "read_rows": 21,
+          "errors": 20,
+          "repeats": 0,
+          "turn": 15,
+          "pass": 0,
+          "thought": 3944
+        }
+      }
+    },
+    "office40": {
+      "teacher": {
+        "n": 21,
+        "read": 96,
+        "read_rows": 18,
+        "errors": 150,
+        "repeats": 4,
+        "turn": 36
+      },
+      "matched": {
+        "kd": {
+          "n": 17,
+          "read": 0,
+          "read_rows": 0,
+          "errors": 2,
+          "repeats": 0,
+          "turn": 25,
+          "pass": 7,
+          "thought": 8213
+        },
+        "genbio": {
+          "n": 17,
+          "read": 181,
+          "read_rows": 15,
+          "errors": 22,
+          "repeats": 0,
+          "turn": 34,
+          "pass": 6,
+          "thought": 17378
+        },
+        "genv1": {
+          "n": 17,
+          "read": 321,
+          "read_rows": 17,
+          "errors": 14,
+          "repeats": 0,
+          "turn": 22,
+          "pass": 7,
+          "thought": 9223
+        }
+      }
+    }
+  },
+  "teacher": {
+    "science_open": {
+      "keep": {
+        "n": 1033,
+        "predict": 184,
+        "two": 47,
+        "chars": 11946238,
+        "events": 245,
+        "head4096": {
+          "n": 366,
+          "any": [
+            18,
+            320,
+            63,
+            1,
+            247
+          ],
+          "median": [
+            0.0,
+            4.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "tail4096": {
+          "n": 366,
+          "any": [
+            16,
+            211,
+            9,
+            0,
+            238
+          ],
+          "median": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "head16384": {
+          "n": 52,
+          "any": [
+            4,
+            51,
+            48,
+            3,
+            38
+          ],
+          "median": [
+            0.0,
+            21.5,
+            1.0,
+            0.0,
+            1.0
+          ]
+        },
+        "tail16384": {
+          "n": 52,
+          "any": [
+            17,
+            49,
+            16,
+            2,
+            48
+          ],
+          "median": [
+            0.0,
+            7.0,
+            0.0,
+            0.0,
+            3.5
+          ]
+        },
+        "by_chars": [
+          {
+            "n": 667,
+            "predict": 73,
+            "two": 9,
+            "chars": 2959799,
+            "events": 83
+          },
+          {
+            "n": 314,
+            "predict": 78,
+            "two": 23,
+            "chars": 4546227,
+            "events": 106
+          },
+          {
+            "n": 42,
+            "predict": 24,
+            "two": 10,
+            "chars": 2531653,
+            "events": 36
+          },
+          {
+            "n": 10,
+            "predict": 9,
+            "two": 5,
+            "chars": 1908559,
+            "events": 20
+          }
+        ]
+      },
+      "local": {
+        "n": 24,
+        "predict": 23,
+        "two": 14,
+        "chars": 2399589,
+        "events": 45,
+        "head4096": {
+          "n": 24,
+          "any": [
+            1,
+            24,
+            11,
+            1,
+            20
+          ],
+          "median": [
+            0.0,
+            5.0,
+            0.0,
+            0.0,
+            2.0
+          ]
+        },
+        "tail4096": {
+          "n": 24,
+          "any": [
+            1,
+            14,
+            1,
+            0,
+            17
+          ],
+          "median": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "head16384": {
+          "n": 17,
+          "any": [
+            2,
+            17,
+            16,
+            1,
+            17
+          ],
+          "median": [
+            0,
+            19,
+            1,
+            0,
+            5
+          ]
+        },
+        "tail16384": {
+          "n": 17,
+          "any": [
+            5,
+            16,
+            5,
+            1,
+            17
+          ],
+          "median": [
+            0,
+            6,
+            0,
+            0,
+            7
+          ]
+        },
+        "by_chars": [
+          {
+            "n": 0,
+            "predict": 0,
+            "two": 0,
+            "chars": 0,
+            "events": 0
+          },
+          {
+            "n": 7,
+            "predict": 7,
+            "two": 5,
+            "chars": 183715,
+            "events": 14
+          },
+          {
+            "n": 11,
+            "predict": 10,
+            "two": 6,
+            "chars": 954871,
+            "events": 17
+          },
+          {
+            "n": 6,
+            "predict": 6,
+            "two": 3,
+            "chars": 1261003,
+            "events": 14
+          }
+        ]
+      },
+      "unrouted": {
+        "n": 1008,
+        "predict": 160,
+        "two": 32,
+        "chars": 9381697,
+        "events": 197,
+        "head4096": {
+          "n": 341,
+          "any": [
+            17,
+            295,
+            52,
+            0,
+            227
+          ],
+          "median": [
+            0,
+            4,
+            0,
+            0,
+            1
+          ]
+        },
+        "tail4096": {
+          "n": 341,
+          "any": [
+            14,
+            196,
+            8,
+            0,
+            220
+          ],
+          "median": [
+            0,
+            1,
+            0,
+            0,
+            1
+          ]
+        },
+        "head16384": {
+          "n": 34,
+          "any": [
+            2,
+            33,
+            31,
+            2,
+            20
+          ],
+          "median": [
+            0.0,
+            22.0,
+            1.0,
+            0.0,
+            1.0
+          ]
+        },
+        "tail16384": {
+          "n": 34,
+          "any": [
+            11,
+            32,
+            11,
+            1,
+            30
+          ],
+          "median": [
+            0.0,
+            7.5,
+            0.0,
+            0.0,
+            2.5
+          ]
+        },
+        "by_chars": [
+          {
+            "n": 667,
+            "predict": 73,
+            "two": 9,
+            "chars": 2959799,
+            "events": 83
+          },
+          {
+            "n": 307,
+            "predict": 71,
+            "two": 18,
+            "chars": 4362512,
+            "events": 92
+          },
+          {
+            "n": 31,
+            "predict": 14,
+            "two": 4,
+            "chars": 1576782,
+            "events": 19
+          },
+          {
+            "n": 3,
+            "predict": 2,
+            "two": 1,
+            "chars": 482604,
+            "events": 3
+          }
+        ]
+      },
+      "screen_exclusion": {
+        "n": 116,
+        "predict": 103,
+        "two": 76,
+        "chars": 5580012,
+        "events": 339,
+        "head4096": {
+          "n": 114,
+          "any": [
+            9,
+            108,
+            31,
+            1,
+            93
+          ],
+          "median": [
+            0.0,
+            5.0,
+            0.0,
+            0.0,
+            2.0
+          ]
+        },
+        "tail4096": {
+          "n": 114,
+          "any": [
+            22,
+            85,
+            6,
+            1,
+            89
+          ],
+          "median": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "head16384": {
+          "n": 57,
+          "any": [
+            28,
+            56,
+            50,
+            2,
+            52
+          ],
+          "median": [
+            0,
+            19,
+            1,
+            0,
+            6
+          ]
+        },
+        "tail16384": {
+          "n": 57,
+          "any": [
+            34,
+            56,
+            20,
+            4,
+            55
+          ],
+          "median": [
+            1,
+            9,
+            0,
+            0,
+            6
+          ]
+        },
+        "by_chars": [
+          {
+            "n": 2,
+            "predict": 0,
+            "two": 0,
+            "chars": 15719,
+            "events": 0
+          },
+          {
+            "n": 57,
+            "predict": 50,
+            "two": 33,
+            "chars": 1202736,
+            "events": 133
+          },
+          {
+            "n": 49,
+            "predict": 45,
+            "two": 36,
+            "chars": 2831598,
+            "events": 165
+          },
+          {
+            "n": 8,
+            "predict": 8,
+            "two": 7,
+            "chars": 1529959,
+            "events": 41
+          }
+        ]
+      },
+      "zero": {
+        "n": 561,
+        "predict": 171,
+        "two": 92,
+        "chars": 16430026,
+        "events": 493,
+        "head4096": {
+          "n": 282,
+          "any": [
+            14,
+            263,
+            110,
+            2,
+            187
+          ],
+          "median": [
+            0.0,
+            6.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "tail4096": {
+          "n": 282,
+          "any": [
+            28,
+            165,
+            4,
+            3,
+            170
+          ],
+          "median": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "head16384": {
+          "n": 121,
+          "any": [
+            28,
+            113,
+            106,
+            6,
+            101
+          ],
+          "median": [
+            0,
+            21,
+            1,
+            0,
+            3
+          ]
+        },
+        "tail16384": {
+          "n": 121,
+          "any": [
+            46,
+            113,
+            42,
+            6,
+            112
+          ],
+          "median": [
+            0,
+            8,
+            0,
+            0,
+            4
+          ]
+        },
+        "by_chars": [
+          {
+            "n": 279,
+            "predict": 24,
+            "two": 5,
+            "chars": 1237278,
+            "events": 30
+          },
+          {
+            "n": 161,
+            "predict": 57,
+            "two": 21,
+            "chars": 2579345,
+            "events": 96
+          },
+          {
+            "n": 84,
+            "predict": 54,
+            "two": 36,
+            "chars": 4918733,
+            "events": 165
+          },
+          {
+            "n": 37,
+            "predict": 36,
+            "two": 30,
+            "chars": 7694670,
+            "events": 202
+          }
+        ]
+      }
+    },
+    "deepmath": {
+      "keep": {
+        "n": 944,
+        "predict": 64,
+        "two": 15,
+        "chars": 9077714,
+        "events": 87,
+        "head4096": {
+          "n": 315,
+          "any": [
+            6,
+            307,
+            136,
+            1,
+            70
+          ],
+          "median": [
+            0,
+            5,
+            0,
+            0,
+            0
+          ]
+        },
+        "tail4096": {
+          "n": 315,
+          "any": [
+            15,
+            243,
+            14,
+            6,
+            208
+          ],
+          "median": [
+            0,
+            2,
+            0,
+            0,
+            1
+          ]
+        },
+        "head16384": {
+          "n": 25,
+          "any": [
+            2,
+            25,
+            25,
+            0,
+            11
+          ],
+          "median": [
+            0,
+            27,
+            2,
+            0,
+            0
+          ]
+        },
+        "tail16384": {
+          "n": 25,
+          "any": [
+            3,
+            25,
+            14,
+            1,
+            20
+          ],
+          "median": [
+            0,
+            10,
+            1,
+            0,
+            2
+          ]
+        },
+        "by_chars": [
+          {
+            "n": 629,
+            "predict": 19,
+            "two": 3,
+            "chars": 2918448,
+            "events": 22
+          },
+          {
+            "n": 290,
+            "predict": 34,
+            "two": 8,
+            "chars": 4137203,
+            "events": 47
+          },
+          {
+            "n": 21,
+            "predict": 7,
+            "two": 2,
+            "chars": 1277369,
+            "events": 10
+          },
+          {
+            "n": 4,
+            "predict": 4,
+            "two": 2,
+            "chars": 744694,
+            "events": 8
+          }
+        ]
+      },
+      "local": {
+        "n": 6,
+        "predict": 5,
+        "two": 3,
+        "chars": 729623,
+        "events": 12,
+        "head4096": {
+          "n": 6,
+          "any": [
+            0,
+            6,
+            5,
+            0,
+            2
+          ],
+          "median": [
+            0.0,
+            9.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "tail4096": {
+          "n": 6,
+          "any": [
+            2,
+            3,
+            0,
+            0,
+            4
+          ],
+          "median": [
+            0.0,
+            0.5,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "head16384": {
+          "n": 5,
+          "any": [
+            0,
+            5,
+            5,
+            0,
+            4
+          ],
+          "median": [
+            0,
+            27,
+            2,
+            0,
+            1
+          ]
+        },
+        "tail16384": {
+          "n": 5,
+          "any": [
+            1,
+            5,
+            4,
+            0,
+            5
+          ],
+          "median": [
+            0,
+            6,
+            1,
+            0,
+            2
+          ]
+        },
+        "by_chars": [
+          {
+            "n": 0,
+            "predict": 0,
+            "two": 0,
+            "chars": 0,
+            "events": 0
+          },
+          {
+            "n": 1,
+            "predict": 1,
+            "two": 1,
+            "chars": 28425,
+            "events": 4
+          },
+          {
+            "n": 2,
+            "predict": 1,
+            "two": 1,
+            "chars": 172907,
+            "events": 3
+          },
+          {
+            "n": 3,
+            "predict": 3,
+            "two": 1,
+            "chars": 528291,
+            "events": 5
+          }
+        ]
+      },
+      "unrouted": {
+        "n": 937,
+        "predict": 58,
+        "two": 11,
+        "chars": 8131688,
+        "events": 72,
+        "head4096": {
+          "n": 308,
+          "any": [
+            6,
+            300,
+            130,
+            1,
+            68
+          ],
+          "median": [
+            0.0,
+            5.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "tail4096": {
+          "n": 308,
+          "any": [
+            13,
+            240,
+            14,
+            6,
+            204
+          ],
+          "median": [
+            0.0,
+            2.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "head16384": {
+          "n": 19,
+          "any": [
+            2,
+            19,
+            19,
+            0,
+            7
+          ],
+          "median": [
+            0,
+            27,
+            2,
+            0,
+            0
+          ]
+        },
+        "tail16384": {
+          "n": 19,
+          "any": [
+            2,
+            19,
+            10,
+            1,
+            15
+          ],
+          "median": [
+            0,
+            13,
+            1,
+            0,
+            2
+          ]
+        },
+        "by_chars": [
+          {
+            "n": 629,
+            "predict": 19,
+            "two": 3,
+            "chars": 2918448,
+            "events": 22
+          },
+          {
+            "n": 289,
+            "predict": 33,
+            "two": 7,
+            "chars": 4108778,
+            "events": 43
+          },
+          {
+            "n": 19,
+            "predict": 6,
+            "two": 1,
+            "chars": 1104462,
+            "events": 7
+          },
+          {
+            "n": 0,
+            "predict": 0,
+            "two": 0,
+            "chars": 0,
+            "events": 0
+          }
+        ]
+      },
+      "screen_exclusion": {
+        "n": 58,
+        "predict": 48,
+        "two": 32,
+        "chars": 2700348,
+        "events": 131,
+        "head4096": {
+          "n": 57,
+          "any": [
+            7,
+            55,
+            27,
+            0,
+            32
+          ],
+          "median": [
+            0,
+            6,
+            0,
+            0,
+            1
+          ]
+        },
+        "tail4096": {
+          "n": 57,
+          "any": [
+            11,
+            40,
+            2,
+            2,
+            35
+          ],
+          "median": [
+            0,
+            1,
+            0,
+            0,
+            1
+          ]
+        },
+        "head16384": {
+          "n": 28,
+          "any": [
+            9,
+            28,
+            24,
+            5,
+            25
+          ],
+          "median": [
+            0.0,
+            21.5,
+            2.0,
+            0.0,
+            2.5
+          ]
+        },
+        "tail16384": {
+          "n": 28,
+          "any": [
+            16,
+            28,
+            17,
+            5,
+            26
+          ],
+          "median": [
+            1.0,
+            13.0,
+            1.0,
+            0.0,
+            4.0
+          ]
+        },
+        "by_chars": [
+          {
+            "n": 1,
+            "predict": 1,
+            "two": 0,
+            "chars": 6577,
+            "events": 1
+          },
+          {
+            "n": 29,
+            "predict": 22,
+            "two": 14,
+            "chars": 522943,
+            "events": 49
+          },
+          {
+            "n": 23,
+            "predict": 20,
+            "two": 14,
+            "chars": 1380135,
+            "events": 56
+          },
+          {
+            "n": 5,
+            "predict": 5,
+            "two": 4,
+            "chars": 790693,
+            "events": 25
+          }
+        ]
+      },
+      "zero": {
+        "n": 140,
+        "predict": 62,
+        "two": 37,
+        "chars": 7045798,
+        "events": 219,
+        "head4096": {
+          "n": 101,
+          "any": [
+            2,
+            99,
+            60,
+            2,
+            45
+          ],
+          "median": [
+            0,
+            7,
+            1,
+            0,
+            0
+          ]
+        },
+        "tail4096": {
+          "n": 101,
+          "any": [
+            7,
+            71,
+            2,
+            0,
+            59
+          ],
+          "median": [
+            0,
+            1,
+            0,
+            0,
+            1
+          ]
+        },
+        "head16384": {
+          "n": 55,
+          "any": [
+            7,
+            55,
+            55,
+            4,
+            36
+          ],
+          "median": [
+            0,
+            26,
+            2,
+            0,
+            1
+          ]
+        },
+        "tail16384": {
+          "n": 55,
+          "any": [
+            26,
+            55,
+            33,
+            2,
+            49
+          ],
+          "median": [
+            0,
+            12,
+            1,
+            0,
+            2
+          ]
+        },
+        "by_chars": [
+          {
+            "n": 39,
+            "predict": 5,
+            "two": 0,
+            "chars": 179581,
+            "events": 5
+          },
+          {
+            "n": 46,
+            "predict": 18,
+            "two": 10,
+            "chars": 788350,
+            "events": 42
+          },
+          {
+            "n": 39,
+            "predict": 25,
+            "two": 16,
+            "chars": 2559646,
+            "events": 82
+          },
+          {
+            "n": 16,
+            "predict": 14,
+            "two": 11,
+            "chars": 3518221,
+            "events": 90
+          }
+        ]
+      }
+    },
+    "ifevalg": {
+      "keep": {
+        "n": 353,
+        "predict": 24,
+        "two": 5,
+        "chars": 4308112,
+        "events": 29,
+        "head4096": {
+          "n": 155,
+          "any": [
+            6,
+            141,
+            32,
+            0,
+            3
+          ],
+          "median": [
+            0,
+            4,
+            0,
+            0,
+            0
+          ]
+        },
+        "tail4096": {
+          "n": 155,
+          "any": [
+            0,
+            77,
+            4,
+            0,
+            18
+          ],
+          "median": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "head16384": {
+          "n": 20,
+          "any": [
+            4,
+            20,
+            13,
+            0,
+            0
+          ],
+          "median": [
+            0.0,
+            15.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "tail16384": {
+          "n": 20,
+          "any": [
+            0,
+            18,
+            5,
+            0,
+            4
+          ],
+          "median": [
+            0.0,
+            4.5,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "by_chars": [
+          {
+            "n": 198,
+            "predict": 6,
+            "two": 0,
+            "chars": 914779,
+            "events": 6
+          },
+          {
+            "n": 135,
+            "predict": 10,
+            "two": 3,
+            "chars": 2065201,
+            "events": 13
+          },
+          {
+            "n": 18,
+            "predict": 6,
+            "two": 1,
+            "chars": 817371,
+            "events": 7
+          },
+          {
+            "n": 2,
+            "predict": 2,
+            "two": 1,
+            "chars": 510761,
+            "events": 3
+          }
+        ]
+      },
+      "local": {
+        "n": 6,
+        "predict": 3,
+        "two": 2,
+        "chars": 559585,
+        "events": 5,
+        "head4096": {
+          "n": 6,
+          "any": [
+            0,
+            6,
+            4,
+            0,
+            0
+          ],
+          "median": [
+            0.0,
+            7.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "tail4096": {
+          "n": 6,
+          "any": [
+            0,
+            2,
+            0,
+            0,
+            2
+          ],
+          "median": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "head16384": {
+          "n": 3,
+          "any": [
+            2,
+            3,
+            2,
+            0,
+            0
+          ],
+          "median": [
+            1,
+            17,
+            1,
+            0,
+            0
+          ]
+        },
+        "tail16384": {
+          "n": 3,
+          "any": [
+            0,
+            3,
+            1,
+            0,
+            1
+          ],
+          "median": [
+            0,
+            2,
+            0,
+            0,
+            0
+          ]
+        },
+        "by_chars": [
+          {
+            "n": 0,
+            "predict": 0,
+            "two": 0,
+            "chars": 0,
+            "events": 0
+          },
+          {
+            "n": 3,
+            "predict": 0,
+            "two": 0,
+            "chars": 49971,
+            "events": 0
+          },
+          {
+            "n": 2,
+            "predict": 2,
+            "two": 1,
+            "chars": 157585,
+            "events": 3
+          },
+          {
+            "n": 1,
+            "predict": 1,
+            "two": 1,
+            "chars": 352029,
+            "events": 2
+          }
+        ]
+      },
+      "unrouted": {
+        "n": 347,
+        "predict": 21,
+        "two": 3,
+        "chars": 3748527,
+        "events": 24,
+        "head4096": {
+          "n": 149,
+          "any": [
+            6,
+            135,
+            28,
+            0,
+            3
+          ],
+          "median": [
+            0,
+            3,
+            0,
+            0,
+            0
+          ]
+        },
+        "tail4096": {
+          "n": 149,
+          "any": [
+            0,
+            75,
+            4,
+            0,
+            16
+          ],
+          "median": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "head16384": {
+          "n": 17,
+          "any": [
+            2,
+            17,
+            11,
+            0,
+            0
+          ],
+          "median": [
+            0,
+            13,
+            1,
+            0,
+            0
+          ]
+        },
+        "tail16384": {
+          "n": 17,
+          "any": [
+            0,
+            15,
+            4,
+            0,
+            3
+          ],
+          "median": [
+            0,
+            5,
+            0,
+            0,
+            0
+          ]
+        },
+        "by_chars": [
+          {
+            "n": 198,
+            "predict": 6,
+            "two": 0,
+            "chars": 914779,
+            "events": 6
+          },
+          {
+            "n": 132,
+            "predict": 10,
+            "two": 3,
+            "chars": 2015230,
+            "events": 13
+          },
+          {
+            "n": 16,
+            "predict": 4,
+            "two": 0,
+            "chars": 659786,
+            "events": 4
+          },
+          {
+            "n": 1,
+            "predict": 1,
+            "two": 0,
+            "chars": 158732,
+            "events": 1
+          }
+        ]
+      }
+    },
+    "nemotron_if": {
+      "keep": {
+        "n": 404,
+        "predict": 26,
+        "two": 5,
+        "chars": 4597328,
+        "events": 41,
+        "head4096": {
+          "n": 182,
+          "any": [
+            8,
+            148,
+            26,
+            4,
+            2
+          ],
+          "median": [
+            0.0,
+            3.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "tail4096": {
+          "n": 182,
+          "any": [
+            3,
+            95,
+            8,
+            5,
+            16
+          ],
+          "median": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "head16384": {
+          "n": 17,
+          "any": [
+            1,
+            16,
+            8,
+            1,
+            2
+          ],
+          "median": [
+            0,
+            13,
+            0,
+            0,
+            0
+          ]
+        },
+        "tail16384": {
+          "n": 17,
+          "any": [
+            0,
+            16,
+            8,
+            2,
+            1
+          ],
+          "median": [
+            0,
+            4,
+            0,
+            0,
+            0
+          ]
+        },
+        "by_chars": [
+          {
+            "n": 222,
+            "predict": 6,
+            "two": 1,
+            "chars": 1056572,
+            "events": 7
+          },
+          {
+            "n": 165,
+            "predict": 15,
+            "two": 3,
+            "chars": 2584007,
+            "events": 18
+          },
+          {
+            "n": 16,
+            "predict": 4,
+            "two": 1,
+            "chars": 803013,
+            "events": 15
+          },
+          {
+            "n": 1,
+            "predict": 1,
+            "two": 0,
+            "chars": 153736,
+            "events": 1
+          }
+        ]
+      },
+      "local": {
+        "n": 2,
+        "predict": 1,
+        "two": 1,
+        "chars": 83393,
+        "events": 12,
+        "head4096": {
+          "n": 2,
+          "any": [
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          "median": [
+            0.0,
+            5.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "tail4096": {
+          "n": 2,
+          "any": [
+            0,
+            2,
+            2,
+            1,
+            0
+          ],
+          "median": [
+            0.0,
+            2.5,
+            1.0,
+            1.0,
+            0.0
+          ]
+        },
+        "head16384": {
+          "n": 1,
+          "any": [
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          "median": [
+            4,
+            16,
+            1,
+            0,
+            0
+          ]
+        },
+        "tail16384": {
+          "n": 1,
+          "any": [
+            0,
+            1,
+            1,
+            0,
+            0
+          ],
+          "median": [
+            0,
+            11,
+            2,
+            0,
+            0
+          ]
+        },
+        "by_chars": [
+          {
+            "n": 0,
+            "predict": 0,
+            "two": 0,
+            "chars": 0,
+            "events": 0
+          },
+          {
+            "n": 1,
+            "predict": 0,
+            "two": 0,
+            "chars": 23154,
+            "events": 0
+          },
+          {
+            "n": 1,
+            "predict": 1,
+            "two": 1,
+            "chars": 60239,
+            "events": 12
+          },
+          {
+            "n": 0,
+            "predict": 0,
+            "two": 0,
+            "chars": 0,
+            "events": 0
+          }
+        ]
+      },
+      "unrouted": {
+        "n": 401,
+        "predict": 24,
+        "two": 4,
+        "chars": 4360199,
+        "events": 28,
+        "head4096": {
+          "n": 179,
+          "any": [
+            8,
+            145,
+            25,
+            4,
+            2
+          ],
+          "median": [
+            0,
+            3,
+            0,
+            0,
+            0
+          ]
+        },
+        "tail4096": {
+          "n": 179,
+          "any": [
+            3,
+            93,
+            6,
+            4,
+            16
+          ],
+          "median": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "head16384": {
+          "n": 15,
+          "any": [
+            0,
+            14,
+            6,
+            1,
+            2
+          ],
+          "median": [
+            0,
+            12,
+            0,
+            0,
+            0
+          ]
+        },
+        "tail16384": {
+          "n": 15,
+          "any": [
+            0,
+            14,
+            7,
+            2,
+            1
+          ],
+          "median": [
+            0,
+            4,
+            0,
+            0,
+            0
+          ]
+        },
+        "by_chars": [
+          {
+            "n": 222,
+            "predict": 6,
+            "two": 1,
+            "chars": 1056572,
+            "events": 7
+          },
+          {
+            "n": 164,
+            "predict": 15,
+            "two": 3,
+            "chars": 2560853,
+            "events": 18
+          },
+          {
+            "n": 15,
+            "predict": 3,
+            "two": 0,
+            "chars": 742774,
+            "events": 3
+          },
+          {
+            "n": 0,
+            "predict": 0,
+            "two": 0,
+            "chars": 0,
+            "events": 0
+          }
+        ]
+      }
+    }
+  },
+  "paired": {
+    "math4096_opening": {
+      "n": 163,
+      "hits": {
+        "00": 163
+      },
+      "outcomes_if_genv1_hit": {}
+    },
+    "math4096": {
+      "all": {
+        "kd": {
+          "first": {
+            "n": 161,
+            "any": [
+              0,
+              10,
+              0,
+              2,
+              5
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 161,
+            "any": [
+              5,
+              4,
+              1,
+              7,
+              153
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              3
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 161,
+            "any": [
+              0,
+              8,
+              1,
+              1,
+              11
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 161,
+            "any": [
+              3,
+              6,
+              4,
+              6,
+              151
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              3
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 161,
+            "any": [
+              0,
+              161,
+              68,
+              3,
+              1
+            ],
+            "median": [
+              0,
+              10,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 161,
+            "any": [
+              0,
+              145,
+              15,
+              4,
+              15
+            ],
+            "median": [
+              0,
+              3,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loss_length": {
+        "kd": {
+          "first": {
+            "n": 103,
+            "any": [
+              0,
+              7,
+              0,
+              1,
+              2
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 103,
+            "any": [
+              2,
+              3,
+              0,
+              4,
+              100
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              3
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 103,
+            "any": [
+              0,
+              4,
+              0,
+              0,
+              6
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 103,
+            "any": [
+              2,
+              5,
+              3,
+              5,
+              97
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              3
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 103,
+            "any": [
+              0,
+              103,
+              41,
+              1,
+              1
+            ],
+            "median": [
+              0,
+              10,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 103,
+            "any": [
+              0,
+              98,
+              11,
+              1,
+              5
+            ],
+            "median": [
+              0,
+              3,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loss_both_deliver": {
+        "kd": {
+          "first": {
+            "n": 6,
+            "any": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 6,
+            "any": [
+              0,
+              1,
+              1,
+              0,
+              6
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              4.5
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 6,
+            "any": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 6,
+            "any": [
+              0,
+              0,
+              0,
+              0,
+              6
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              4.0
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 6,
+            "any": [
+              0,
+              6,
+              4,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              10.5,
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 6,
+            "any": [
+              0,
+              3,
+              0,
+              1,
+              2
+            ],
+            "median": [
+              0.0,
+              0.5,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "both_pass": {
+        "kd": {
+          "first": {
+            "n": 11,
+            "any": [
+              0,
+              0,
+              0,
+              0,
+              2
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 11,
+            "any": [
+              0,
+              0,
+              0,
+              0,
+              10
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              3
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 11,
+            "any": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 11,
+            "any": [
+              0,
+              1,
+              1,
+              0,
+              11
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              3
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 11,
+            "any": [
+              0,
+              11,
+              6,
+              0,
+              0
+            ],
+            "median": [
+              0,
+              7,
+              1,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 11,
+            "any": [
+              0,
+              6,
+              1,
+              0,
+              6
+            ],
+            "median": [
+              0,
+              1,
+              0,
+              0,
+              1
+            ]
+          }
+        }
+      },
+      "retry_correct": {
+        "genv1": {
+          "first": {
+            "n": 12,
+            "any": [
+              0,
+              12,
+              2,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              8.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 12,
+            "any": [
+              0,
+              11,
+              3,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              4.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "retry": {
+          "first": {
+            "n": 12,
+            "any": [
+              0,
+              12,
+              3,
+              1,
+              0
+            ],
+            "median": [
+              0.0,
+              9.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 12,
+            "any": [
+              0,
+              10,
+              1,
+              0,
+              9
+            ],
+            "median": [
+              0.0,
+              2.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          }
+        }
+      },
+      "retry_length": {
+        "genv1": {
+          "first": {
+            "n": 113,
+            "any": [
+              0,
+              113,
+              45,
+              3,
+              1
+            ],
+            "median": [
+              0,
+              10,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 113,
+            "any": [
+              0,
+              107,
+              9,
+              3,
+              7
+            ],
+            "median": [
+              0,
+              3,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "retry": {
+          "first": {
+            "n": 113,
+            "any": [
+              0,
+              113,
+              57,
+              2,
+              4
+            ],
+            "median": [
+              0,
+              11,
+              1,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 113,
+            "any": [
+              0,
+              104,
+              15,
+              2,
+              4
+            ],
+            "median": [
+              0,
+              2,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "retry_wrong": {
+        "genv1": {
+          "first": {
+            "n": 17,
+            "any": [
+              0,
+              17,
+              9,
+              0,
+              0
+            ],
+            "median": [
+              0,
+              10,
+              1,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 17,
+            "any": [
+              0,
+              16,
+              2,
+              0,
+              0
+            ],
+            "median": [
+              0,
+              4,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "retry": {
+          "first": {
+            "n": 17,
+            "any": [
+              0,
+              17,
+              10,
+              0,
+              2
+            ],
+            "median": [
+              0,
+              8,
+              1,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 17,
+            "any": [
+              0,
+              14,
+              1,
+              2,
+              9
+            ],
+            "median": [
+              0,
+              2,
+              0,
+              0,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "math16384_opening": {
+      "n": 157,
+      "hits": {
+        "00": 155,
+        "10": 2
+      },
+      "outcomes_if_genv1_hit": {}
+    },
+    "math16384": {
+      "all": {
+        "kd": {
+          "first": {
+            "n": 151,
+            "any": [
+              2,
+              29,
+              2,
+              8,
+              7
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 151,
+            "any": [
+              15,
+              21,
+              9,
+              11,
+              148
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              4
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 151,
+            "any": [
+              0,
+              25,
+              9,
+              5,
+              12
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 151,
+            "any": [
+              14,
+              32,
+              21,
+              15,
+              145
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              4
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 151,
+            "any": [
+              0,
+              151,
+              133,
+              12,
+              8
+            ],
+            "median": [
+              0,
+              34,
+              1,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 151,
+            "any": [
+              1,
+              151,
+              56,
+              10,
+              27
+            ],
+            "median": [
+              0,
+              13,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loss_length": {
+        "kd": {
+          "first": {
+            "n": 99,
+            "any": [
+              0,
+              20,
+              2,
+              5,
+              3
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 99,
+            "any": [
+              7,
+              16,
+              6,
+              6,
+              98
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              4
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 99,
+            "any": [
+              0,
+              14,
+              5,
+              3,
+              7
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 99,
+            "any": [
+              7,
+              21,
+              14,
+              13,
+              95
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              5
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 99,
+            "any": [
+              0,
+              99,
+              87,
+              7,
+              6
+            ],
+            "median": [
+              0,
+              34,
+              1,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 99,
+            "any": [
+              0,
+              99,
+              37,
+              3,
+              14
+            ],
+            "median": [
+              0,
+              13,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loss_both_deliver": {
+        "kd": {
+          "first": {
+            "n": 6,
+            "any": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 6,
+            "any": [
+              1,
+              1,
+              1,
+              0,
+              6
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              6.0
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 6,
+            "any": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 6,
+            "any": [
+              0,
+              2,
+              1,
+              0,
+              6
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              4.0
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 6,
+            "any": [
+              0,
+              6,
+              6,
+              0,
+              1
+            ],
+            "median": [
+              0.0,
+              32.5,
+              2.5,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 6,
+            "any": [
+              1,
+              6,
+              1,
+              1,
+              3
+            ],
+            "median": [
+              0.0,
+              10.5,
+              0.0,
+              0.0,
+              0.5
+            ]
+          }
+        }
+      },
+      "both_pass": {
+        "kd": {
+          "first": {
+            "n": 5,
+            "any": [
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 5,
+            "any": [
+              1,
+              1,
+              1,
+              1,
+              5
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              4
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 5,
+            "any": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 5,
+            "any": [
+              0,
+              3,
+              2,
+              0,
+              5
+            ],
+            "median": [
+              0,
+              1,
+              0,
+              0,
+              4
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 5,
+            "any": [
+              0,
+              5,
+              4,
+              0,
+              0
+            ],
+            "median": [
+              0,
+              27,
+              1,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 5,
+            "any": [
+              0,
+              5,
+              1,
+              1,
+              4
+            ],
+            "median": [
+              0,
+              9,
+              0,
+              0,
+              1
+            ]
+          }
+        }
+      },
+      "retry_correct": {
+        "genv1": {
+          "first": {
+            "n": 10,
+            "any": [
+              0,
+              10,
+              8,
+              2,
+              1
+            ],
+            "median": [
+              0.0,
+              31.5,
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 10,
+            "any": [
+              0,
+              10,
+              7,
+              1,
+              2
+            ],
+            "median": [
+              0.0,
+              12.0,
+              1.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "retry": {
+          "first": {
+            "n": 10,
+            "any": [
+              0,
+              10,
+              9,
+              1,
+              0
+            ],
+            "median": [
+              0.0,
+              31.0,
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 10,
+            "any": [
+              0,
+              10,
+              0,
+              1,
+              9
+            ],
+            "median": [
+              0.0,
+              8.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          }
+        }
+      },
+      "retry_length": {
+        "genv1": {
+          "first": {
+            "n": 113,
+            "any": [
+              0,
+              113,
+              99,
+              10,
+              6
+            ],
+            "median": [
+              0,
+              37,
+              1,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 113,
+            "any": [
+              0,
+              113,
+              42,
+              7,
+              14
+            ],
+            "median": [
+              0,
+              13,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "retry": {
+          "first": {
+            "n": 113,
+            "any": [
+              0,
+              113,
+              108,
+              7,
+              6
+            ],
+            "median": [
+              0,
+              37,
+              1,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 113,
+            "any": [
+              3,
+              113,
+              41,
+              9,
+              11
+            ],
+            "median": [
+              0,
+              11,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "retry_wrong": {
+        "genv1": {
+          "first": {
+            "n": 17,
+            "any": [
+              0,
+              17,
+              17,
+              0,
+              1
+            ],
+            "median": [
+              0,
+              30,
+              1,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 17,
+            "any": [
+              0,
+              17,
+              6,
+              1,
+              4
+            ],
+            "median": [
+              0,
+              13,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "retry": {
+          "first": {
+            "n": 17,
+            "any": [
+              0,
+              17,
+              16,
+              1,
+              3
+            ],
+            "median": [
+              0,
+              35,
+              2,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 17,
+            "any": [
+              2,
+              17,
+              5,
+              4,
+              11
+            ],
+            "median": [
+              0,
+              14,
+              0,
+              0,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "math": {
+      "all": {
+        "kd": {
+          "n": 163,
+          "predict": 30,
+          "chars": 26686352,
+          "events": 74,
+          "reset": 52
+        },
+        "genbio": {
+          "n": 163,
+          "predict": 26,
+          "chars": 29527002,
+          "events": 74,
+          "reset": 51
+        },
+        "genv1": {
+          "n": 163,
+          "predict": 21,
+          "chars": 46141243,
+          "events": 30,
+          "reset": 101
+        }
+      },
+      "loss_length": {
+        "kd": {
+          "n": 104,
+          "predict": 14,
+          "chars": 15238702,
+          "events": 29,
+          "reset": 29
+        },
+        "genbio": {
+          "n": 104,
+          "predict": 14,
+          "chars": 17017566,
+          "events": 29,
+          "reset": 34
+        },
+        "genv1": {
+          "n": 104,
+          "predict": 14,
+          "chars": 30864001,
+          "events": 18,
+          "reset": 62
+        }
+      },
+      "loss_both_deliver": {
+        "kd": {
+          "n": 6,
+          "predict": 1,
+          "chars": 942249,
+          "events": 5,
+          "reset": 2
+        },
+        "genbio": {
+          "n": 6,
+          "predict": 0,
+          "chars": 1003136,
+          "events": 0,
+          "reset": 0
+        },
+        "genv1": {
+          "n": 6,
+          "predict": 1,
+          "chars": 827051,
+          "events": 2,
+          "reset": 1
+        }
+      },
+      "both_pass": {
+        "kd": {
+          "n": 12,
+          "predict": 1,
+          "chars": 543550,
+          "events": 2,
+          "reset": 1
+        },
+        "genbio": {
+          "n": 12,
+          "predict": 1,
+          "chars": 632261,
+          "events": 1,
+          "reset": 0
+        },
+        "genv1": {
+          "n": 12,
+          "predict": 2,
+          "chars": 2056297,
+          "events": 6,
+          "reset": 6
+        }
+      }
+    },
+    "hle4096_opening": {
+      "n": 936,
+      "hits": {
+        "00": 893,
+        "10": 33,
+        "11": 1,
+        "01": 9
+      },
+      "outcomes_if_genv1_hit": {
+        "00": 4,
+        "11": 1,
+        "10": 4,
+        "01": 1
+      }
+    },
+    "hle4096": {
+      "all": {
+        "kd": {
+          "first": {
+            "n": 833,
+            "any": [
+              28,
+              74,
+              2,
+              11,
+              2
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 833,
+            "any": [
+              86,
+              36,
+              10,
+              43,
+              318
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 833,
+            "any": [
+              17,
+              215,
+              55,
+              5,
+              10
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 833,
+            "any": [
+              55,
+              415,
+              69,
+              14,
+              286
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 833,
+            "any": [
+              10,
+              833,
+              356,
+              13,
+              10
+            ],
+            "median": [
+              0,
+              10,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 833,
+            "any": [
+              19,
+              720,
+              74,
+              8,
+              175
+            ],
+            "median": [
+              0,
+              3,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loss_length": {
+        "kd": {
+          "first": {
+            "n": 155,
+            "any": [
+              2,
+              8,
+              0,
+              2,
+              0
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 155,
+            "any": [
+              6,
+              4,
+              3,
+              5,
+              78
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 155,
+            "any": [
+              0,
+              14,
+              4,
+              0,
+              1
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 155,
+            "any": [
+              8,
+              39,
+              8,
+              2,
+              73
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 155,
+            "any": [
+              1,
+              155,
+              72,
+              4,
+              0
+            ],
+            "median": [
+              0,
+              11,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 155,
+            "any": [
+              2,
+              144,
+              18,
+              0,
+              6
+            ],
+            "median": [
+              0,
+              3,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loss_both_deliver": {
+        "kd": {
+          "first": {
+            "n": 104,
+            "any": [
+              5,
+              4,
+              0,
+              1,
+              0
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 104,
+            "any": [
+              11,
+              3,
+              2,
+              3,
+              35
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 104,
+            "any": [
+              5,
+              25,
+              4,
+              2,
+              2
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 104,
+            "any": [
+              6,
+              39,
+              5,
+              0,
+              36
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 104,
+            "any": [
+              3,
+              104,
+              47,
+              2,
+              4
+            ],
+            "median": [
+              0.0,
+              9.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 104,
+            "any": [
+              4,
+              78,
+              12,
+              1,
+              32
+            ],
+            "median": [
+              0.0,
+              2.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "both_pass": {
+        "kd": {
+          "first": {
+            "n": 31,
+            "any": [
+              1,
+              4,
+              1,
+              0,
+              0
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 31,
+            "any": [
+              4,
+              0,
+              0,
+              3,
+              10
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 31,
+            "any": [
+              0,
+              6,
+              2,
+              0,
+              0
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 31,
+            "any": [
+              6,
+              9,
+              1,
+              1,
+              10
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 31,
+            "any": [
+              1,
+              31,
+              11,
+              0,
+              0
+            ],
+            "median": [
+              0,
+              7,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 31,
+            "any": [
+              1,
+              26,
+              2,
+              0,
+              13
+            ],
+            "median": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "retry_correct": {
+        "genv1": {
+          "first": {
+            "n": 24,
+            "any": [
+              0,
+              24,
+              11,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              9.5,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 24,
+            "any": [
+              0,
+              21,
+              3,
+              0,
+              1
+            ],
+            "median": [
+              0.0,
+              2.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "retry": {
+          "first": {
+            "n": 24,
+            "any": [
+              0,
+              24,
+              11,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              10.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 24,
+            "any": [
+              0,
+              15,
+              3,
+              0,
+              6
+            ],
+            "median": [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "retry_length": {
+        "genv1": {
+          "first": {
+            "n": 185,
+            "any": [
+              0,
+              185,
+              77,
+              5,
+              2
+            ],
+            "median": [
+              0,
+              10,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 185,
+            "any": [
+              0,
+              173,
+              22,
+              0,
+              6
+            ],
+            "median": [
+              0,
+              3,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "retry": {
+          "first": {
+            "n": 185,
+            "any": [
+              2,
+              183,
+              86,
+              6,
+              0
+            ],
+            "median": [
+              0,
+              10,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 185,
+            "any": [
+              1,
+              176,
+              22,
+              5,
+              7
+            ],
+            "median": [
+              0,
+              3,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "retry_wrong": {
+        "genv1": {
+          "first": {
+            "n": 173,
+            "any": [
+              2,
+              173,
+              82,
+              3,
+              0
+            ],
+            "median": [
+              0,
+              12,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 173,
+            "any": [
+              5,
+              169,
+              23,
+              0,
+              10
+            ],
+            "median": [
+              0,
+              3,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "retry": {
+          "first": {
+            "n": 173,
+            "any": [
+              2,
+              173,
+              78,
+              2,
+              2
+            ],
+            "median": [
+              0,
+              12,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 173,
+            "any": [
+              7,
+              133,
+              8,
+              3,
+              66
+            ],
+            "median": [
+              0,
+              2,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "hle16384_opening": {
+      "n": 805,
+      "hits": {
+        "00": 680,
+        "10": 84,
+        "01": 32,
+        "11": 9
+      },
+      "outcomes_if_genv1_hit": {
+        "00": 27,
+        "10": 12,
+        "01": 2
+      }
+    },
+    "hle16384": {
+      "all": {
+        "kd": {
+          "first": {
+            "n": 673,
+            "any": [
+              71,
+              181,
+              22,
+              22,
+              11
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 673,
+            "any": [
+              159,
+              88,
+              34,
+              74,
+              376
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 673,
+            "any": [
+              39,
+              348,
+              258,
+              18,
+              19
+            ],
+            "median": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 673,
+            "any": [
+              120,
+              429,
+              259,
+              49,
+              314
+            ],
+            "median": [
+              0,
+              8,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 673,
+            "any": [
+              35,
+              673,
+              613,
+              46,
+              48
+            ],
+            "median": [
+              0,
+              36,
+              2,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 673,
+            "any": [
+              75,
+              672,
+              325,
+              40,
+              190
+            ],
+            "median": [
+              0,
+              13,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loss_length": {
+        "kd": {
+          "first": {
+            "n": 151,
+            "any": [
+              7,
+              35,
+              5,
+              7,
+              1
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 151,
+            "any": [
+              16,
+              18,
+              8,
+              11,
+              101
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 151,
+            "any": [
+              3,
+              36,
+              25,
+              4,
+              1
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 151,
+            "any": [
+              14,
+              56,
+              36,
+              14,
+              81
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 151,
+            "any": [
+              3,
+              151,
+              135,
+              15,
+              7
+            ],
+            "median": [
+              0,
+              36,
+              2,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 151,
+            "any": [
+              7,
+              151,
+              54,
+              10,
+              17
+            ],
+            "median": [
+              0,
+              14,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loss_both_deliver": {
+        "kd": {
+          "first": {
+            "n": 70,
+            "any": [
+              11,
+              15,
+              3,
+              2,
+              3
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 70,
+            "any": [
+              17,
+              13,
+              7,
+              3,
+              33
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 70,
+            "any": [
+              7,
+              40,
+              29,
+              4,
+              1
+            ],
+            "median": [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 70,
+            "any": [
+              18,
+              44,
+              29,
+              1,
+              30
+            ],
+            "median": [
+              0.0,
+              4.5,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 70,
+            "any": [
+              9,
+              70,
+              62,
+              4,
+              6
+            ],
+            "median": [
+              0.0,
+              31.0,
+              2.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 70,
+            "any": [
+              14,
+              70,
+              49,
+              5,
+              30
+            ],
+            "median": [
+              0.0,
+              12.0,
+              1.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "both_pass": {
+        "kd": {
+          "first": {
+            "n": 18,
+            "any": [
+              1,
+              2,
+              0,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 18,
+            "any": [
+              5,
+              0,
+              0,
+              2,
+              13
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 18,
+            "any": [
+              1,
+              7,
+              5,
+              1,
+              1
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 18,
+            "any": [
+              7,
+              10,
+              6,
+              4,
+              9
+            ],
+            "median": [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.5
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 18,
+            "any": [
+              0,
+              18,
+              17,
+              1,
+              0
+            ],
+            "median": [
+              0.0,
+              32.5,
+              2.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 18,
+            "any": [
+              2,
+              18,
+              8,
+              0,
+              8
+            ],
+            "median": [
+              0.0,
+              15.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "retry_correct": {
+        "genv1": {
+          "first": {
+            "n": 24,
+            "any": [
+              0,
+              24,
+              23,
+              1,
+              2
+            ],
+            "median": [
+              0.0,
+              38.5,
+              2.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 24,
+            "any": [
+              2,
+              24,
+              10,
+              1,
+              3
+            ],
+            "median": [
+              0.0,
+              12.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "retry": {
+          "first": {
+            "n": 24,
+            "any": [
+              1,
+              24,
+              21,
+              0,
+              1
+            ],
+            "median": [
+              0.0,
+              37.5,
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 24,
+            "any": [
+              5,
+              24,
+              14,
+              1,
+              9
+            ],
+            "median": [
+              0.0,
+              10.0,
+              1.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "retry_length": {
+        "genv1": {
+          "first": {
+            "n": 185,
+            "any": [
+              4,
+              185,
+              168,
+              13,
+              9
+            ],
+            "median": [
+              0,
+              35,
+              1,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 185,
+            "any": [
+              1,
+              185,
+              63,
+              9,
+              21
+            ],
+            "median": [
+              0,
+              13,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "retry": {
+          "first": {
+            "n": 185,
+            "any": [
+              6,
+              185,
+              168,
+              21,
+              5
+            ],
+            "median": [
+              0,
+              35,
+              2,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 185,
+            "any": [
+              5,
+              185,
+              62,
+              14,
+              24
+            ],
+            "median": [
+              0,
+              11,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "retry_wrong": {
+        "genv1": {
+          "first": {
+            "n": 173,
+            "any": [
+              4,
+              173,
+              157,
+              15,
+              9
+            ],
+            "median": [
+              0,
+              39,
+              2,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 173,
+            "any": [
+              20,
+              173,
+              85,
+              10,
+              30
+            ],
+            "median": [
+              0,
+              14,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "retry": {
+          "first": {
+            "n": 173,
+            "any": [
+              6,
+              173,
+              159,
+              13,
+              12
+            ],
+            "median": [
+              0,
+              40,
+              1,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 173,
+            "any": [
+              25,
+              173,
+              76,
+              12,
+              79
+            ],
+            "median": [
+              0,
+              12,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "hle": {
+      "all": {
+        "kd": {
+          "n": 1000,
+          "predict": 452,
+          "chars": 125905773,
+          "events": 1170,
+          "reset": 321
+        },
+        "genbio": {
+          "n": 1000,
+          "predict": 411,
+          "chars": 181497110,
+          "events": 1435,
+          "reset": 349
+        },
+        "genv1": {
+          "n": 1000,
+          "predict": 413,
+          "chars": 212647987,
+          "events": 1140,
+          "reset": 492
+        }
+      },
+      "loss_length": {
+        "kd": {
+          "n": 156,
+          "predict": 45,
+          "chars": 27769852,
+          "events": 86,
+          "reset": 61
+        },
+        "genbio": {
+          "n": 156,
+          "predict": 42,
+          "chars": 32491441,
+          "events": 84,
+          "reset": 70
+        },
+        "genv1": {
+          "n": 156,
+          "predict": 57,
+          "chars": 49643170,
+          "events": 108,
+          "reset": 113
+        }
+      },
+      "loss_both_deliver": {
+        "kd": {
+          "n": 125,
+          "predict": 53,
+          "chars": 11050038,
+          "events": 134,
+          "reset": 30
+        },
+        "genbio": {
+          "n": 125,
+          "predict": 56,
+          "chars": 16267203,
+          "events": 184,
+          "reset": 24
+        },
+        "genv1": {
+          "n": 125,
+          "predict": 57,
+          "chars": 17427681,
+          "events": 155,
+          "reset": 42
+        }
+      },
+      "both_pass": {
+        "kd": {
+          "n": 49,
+          "predict": 20,
+          "chars": 2484268,
+          "events": 65,
+          "reset": 10
+        },
+        "genbio": {
+          "n": 49,
+          "predict": 19,
+          "chars": 3456365,
+          "events": 52,
+          "reset": 8
+        },
+        "genv1": {
+          "n": 49,
+          "predict": 21,
+          "chars": 5699037,
+          "events": 71,
+          "reset": 16
+        }
+      }
+    },
+    "if4096_opening": {
+      "n": 227,
+      "hits": {
+        "00": 213,
+        "01": 13,
+        "10": 1
+      },
+      "outcomes_if_genv1_hit": {
+        "00": 4,
+        "11": 6,
+        "10": 2,
+        "01": 1
+      }
+    },
+    "if4096": {
+      "all": {
+        "kd": {
+          "first": {
+            "n": 147,
+            "any": [
+              1,
+              1,
+              0,
+              5,
+              24
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 147,
+            "any": [
+              1,
+              22,
+              0,
+              1,
+              111
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 147,
+            "any": [
+              2,
+              9,
+              1,
+              5,
+              27
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 147,
+            "any": [
+              1,
+              49,
+              5,
+              3,
+              73
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 147,
+            "any": [
+              8,
+              130,
+              21,
+              5,
+              1
+            ],
+            "median": [
+              0,
+              4,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 147,
+            "any": [
+              1,
+              81,
+              9,
+              4,
+              17
+            ],
+            "median": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loss_length": {
+        "kd": {
+          "first": {
+            "n": 3,
+            "any": [
+              0,
+              0,
+              0,
+              3,
+              1
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              2,
+              0
+            ]
+          },
+          "last": {
+            "n": 3,
+            "any": [
+              0,
+              0,
+              0,
+              0,
+              2
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              3
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 3,
+            "any": [
+              0,
+              0,
+              0,
+              3,
+              1
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              3,
+              0
+            ]
+          },
+          "last": {
+            "n": 3,
+            "any": [
+              0,
+              0,
+              0,
+              1,
+              2
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 3,
+            "any": [
+              0,
+              3,
+              0,
+              3,
+              0
+            ],
+            "median": [
+              0,
+              3,
+              0,
+              1,
+              0
+            ]
+          },
+          "last": {
+            "n": 3,
+            "any": [
+              0,
+              3,
+              0,
+              0,
+              0
+            ],
+            "median": [
+              0,
+              3,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loss_both_deliver": {
+        "kd": {
+          "first": {
+            "n": 22,
+            "any": [
+              0,
+              0,
+              0,
+              0,
+              3
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 22,
+            "any": [
+              0,
+              4,
+              0,
+              0,
+              19
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.5
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 22,
+            "any": [
+              0,
+              1,
+              0,
+              0,
+              3
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 22,
+            "any": [
+              0,
+              8,
+              2,
+              0,
+              6
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 22,
+            "any": [
+              2,
+              21,
+              6,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              4.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 22,
+            "any": [
+              0,
+              12,
+              2,
+              1,
+              5
+            ],
+            "median": [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "both_pass": {
+        "kd": {
+          "first": {
+            "n": 79,
+            "any": [
+              1,
+              1,
+              0,
+              0,
+              14
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 79,
+            "any": [
+              1,
+              11,
+              0,
+              1,
+              60
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 79,
+            "any": [
+              0,
+              5,
+              1,
+              0,
+              19
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 79,
+            "any": [
+              1,
+              24,
+              1,
+              0,
+              41
+            ],
+            "median": [
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 79,
+            "any": [
+              3,
+              66,
+              6,
+              0,
+              1
+            ],
+            "median": [
+              0,
+              3,
+              0,
+              0,
+              0
+            ]
+          },
+          "last": {
+            "n": 79,
+            "any": [
+              1,
+              42,
+              3,
+              1,
+              8
+            ],
+            "median": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "retry_correct": {
+        "genv1": {
+          "first": {
+            "n": 2,
+            "any": [
+              0,
+              2,
+              0,
+              2,
+              0
+            ],
+            "median": [
+              0.0,
+              4.0,
+              0.0,
+              1.5,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 2,
+            "any": [
+              0,
+              2,
+              0,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              3.5,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "retry": {
+          "first": {
+            "n": 2,
+            "any": [
+              0,
+              2,
+              1,
+              2,
+              0
+            ],
+            "median": [
+              0.0,
+              5.0,
+              0.5,
+              5.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 2,
+            "any": [
+              0,
+              2,
+              0,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              1.5,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "retry_length": {
+        "genv1": {
+          "first": {
+            "n": 2,
+            "any": [
+              0,
+              2,
+              0,
+              2,
+              0
+            ],
+            "median": [
+              0.0,
+              4.5,
+              0.0,
+              1.5,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 2,
+            "any": [
+              0,
+              2,
+              0,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              3.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "retry": {
+          "first": {
+            "n": 2,
+            "any": [
+              0,
+              2,
+              0,
+              2,
+              0
+            ],
+            "median": [
+              0.0,
+              3.5,
+              0.0,
+              1.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 2,
+            "any": [
+              0,
+              2,
+              2,
+              0,
+              1
+            ],
+            "median": [
+              0.0,
+              2.5,
+              1.0,
+              0.0,
+              0.5
+            ]
+          }
+        }
+      },
+      "retry_wrong": {
+        "genv1": {
+          "first": {
+            "n": 4,
+            "any": [
+              0,
+              4,
+              0,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              6.5,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 4,
+            "any": [
+              0,
+              3,
+              1,
+              1,
+              0
+            ],
+            "median": [
+              0.0,
+              1.5,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "retry": {
+          "first": {
+            "n": 4,
+            "any": [
+              0,
+              4,
+              0,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              7.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 4,
+            "any": [
+              0,
+              2,
+              1,
+              0,
+              1
+            ],
+            "median": [
+              0.0,
+              1.5,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "if16384_opening": {
+      "n": 84,
+      "hits": {
+        "00": 72,
+        "01": 11,
+        "10": 1
+      },
+      "outcomes_if_genv1_hit": {
+        "10": 5,
+        "11": 3,
+        "00": 2,
+        "01": 1
+      }
+    },
+    "if16384": {
+      "all": {
+        "kd": {
+          "first": {
+            "n": 12,
+            "any": [
+              0,
+              1,
+              0,
+              2,
+              3
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 12,
+            "any": [
+              0,
+              2,
+              0,
+              0,
+              12
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              4.0
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 12,
+            "any": [
+              0,
+              3,
+              2,
+              1,
+              1
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 12,
+            "any": [
+              0,
+              10,
+              4,
+              2,
+              3
+            ],
+            "median": [
+              0.0,
+              6.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 12,
+            "any": [
+              1,
+              12,
+              7,
+              2,
+              0
+            ],
+            "median": [
+              0.0,
+              20.0,
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 12,
+            "any": [
+              0,
+              12,
+              3,
+              1,
+              2
+            ],
+            "median": [
+              0.0,
+              6.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "loss_length": {
+        "kd": {
+          "first": {
+            "n": 0,
+            "any": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "median": []
+          },
+          "last": {
+            "n": 0,
+            "any": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "median": []
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 0,
+            "any": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "median": []
+          },
+          "last": {
+            "n": 0,
+            "any": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "median": []
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 0,
+            "any": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "median": []
+          },
+          "last": {
+            "n": 0,
+            "any": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "median": []
+          }
+        }
+      },
+      "loss_both_deliver": {
+        "kd": {
+          "first": {
+            "n": 2,
+            "any": [
+              0,
+              0,
+              0,
+              1,
+              2
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.5,
+              2.5
+            ]
+          },
+          "last": {
+            "n": 2,
+            "any": [
+              0,
+              0,
+              0,
+              0,
+              2
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              5.0
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 2,
+            "any": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 2,
+            "any": [
+              0,
+              2,
+              1,
+              1,
+              0
+            ],
+            "median": [
+              0.0,
+              7.0,
+              1.0,
+              0.5,
+              0.0
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 2,
+            "any": [
+              0,
+              2,
+              2,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              17.0,
+              1.5,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 2,
+            "any": [
+              0,
+              2,
+              2,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              8.5,
+              1.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "both_pass": {
+        "kd": {
+          "first": {
+            "n": 2,
+            "any": [
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.5
+            ]
+          },
+          "last": {
+            "n": 2,
+            "any": [
+              0,
+              0,
+              0,
+              0,
+              2
+            ],
+            "median": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              4.0
+            ]
+          }
+        },
+        "genbio": {
+          "first": {
+            "n": 2,
+            "any": [
+              0,
+              1,
+              1,
+              0,
+              1
+            ],
+            "median": [
+              0.0,
+              2.5,
+              0.5,
+              0.0,
+              0.5
+            ]
+          },
+          "last": {
+            "n": 2,
+            "any": [
+              0,
+              1,
+              1,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              2.0,
+              0.5,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "genv1": {
+          "first": {
+            "n": 2,
+            "any": [
+              0,
+              2,
+              2,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              21.5,
+              1.5,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 2,
+            "any": [
+              0,
+              2,
+              1,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              3.5,
+              0.5,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "retry_correct": {
+        "genv1": {
+          "first": {
+            "n": 2,
+            "any": [
+              0,
+              2,
+              1,
+              2,
+              0
+            ],
+            "median": [
+              0.0,
+              15.5,
+              0.5,
+              3.5,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 2,
+            "any": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "median": [
+              1.0,
+              15.5,
+              0.5,
+              0.0,
+              0.5
+            ]
+          }
+        },
+        "retry": {
+          "first": {
+            "n": 2,
+            "any": [
+              0,
+              2,
+              1,
+              2,
+              0
+            ],
+            "median": [
+              0.0,
+              26.0,
+              0.5,
+              8.5,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 2,
+            "any": [
+              0,
+              2,
+              1,
+              1,
+              1
+            ],
+            "median": [
+              0.0,
+              8.5,
+              0.5,
+              0.5,
+              0.5
+            ]
+          }
+        }
+      },
+      "retry_length": {
+        "genv1": {
+          "first": {
+            "n": 2,
+            "any": [
+              0,
+              2,
+              2,
+              2,
+              0
+            ],
+            "median": [
+              0.0,
+              27.0,
+              1.0,
+              3.5,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 2,
+            "any": [
+              0,
+              2,
+              1,
+              1,
+              1
+            ],
+            "median": [
+              0.0,
+              15.0,
+              0.5,
+              0.5,
+              0.5
+            ]
+          }
+        },
+        "retry": {
+          "first": {
+            "n": 2,
+            "any": [
+              0,
+              2,
+              0,
+              2,
+              0
+            ],
+            "median": [
+              0.0,
+              29.0,
+              0.0,
+              2.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 2,
+            "any": [
+              0,
+              2,
+              2,
+              0,
+              1
+            ],
+            "median": [
+              0.0,
+              16.5,
+              3.0,
+              0.0,
+              0.5
+            ]
+          }
+        }
+      },
+      "retry_wrong": {
+        "genv1": {
+          "first": {
+            "n": 4,
+            "any": [
+              0,
+              4,
+              1,
+              0,
+              0
+            ],
+            "median": [
+              0.0,
+              21.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 4,
+            "any": [
+              0,
+              4,
+              2,
+              1,
+              0
+            ],
+            "median": [
+              0.0,
+              7.0,
+              0.5,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "retry": {
+          "first": {
+            "n": 4,
+            "any": [
+              0,
+              4,
+              3,
+              0,
+              1
+            ],
+            "median": [
+              0.0,
+              17.5,
+              1.5,
+              0.0,
+              0.0
+            ]
+          },
+          "last": {
+            "n": 4,
+            "any": [
+              0,
+              4,
+              1,
+              0,
+              1
+            ],
+            "median": [
+              0.0,
+              7.5,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "if": {
+      "all": {
+        "kd": {
+          "n": 300,
+          "predict": 6,
+          "chars": 4559688,
+          "events": 6,
+          "reset": 14
+        },
+        "genbio": {
+          "n": 300,
+          "predict": 14,
+          "chars": 6409443,
+          "events": 85,
+          "reset": 14
+        },
+        "genv1": {
+          "n": 300,
+          "predict": 62,
+          "chars": 15362077,
+          "events": 157,
+          "reset": 34
+        }
+      },
+      "loss_length": {
+        "kd": {
+          "n": 3,
+          "predict": 0,
+          "chars": 100527,
+          "events": 0,
+          "reset": 3
+        },
+        "genbio": {
+          "n": 3,
+          "predict": 0,
+          "chars": 71027,
+          "events": 0,
+          "reset": 3
+        },
+        "genv1": {
+          "n": 3,
+          "predict": 2,
+          "chars": 1147900,
+          "events": 4,
+          "reset": 3
+        }
+      },
+      "loss_both_deliver": {
+        "kd": {
+          "n": 37,
+          "predict": 1,
+          "chars": 754390,
+          "events": 1,
+          "reset": 1
+        },
+        "genbio": {
+          "n": 37,
+          "predict": 1,
+          "chars": 819857,
+          "events": 6,
+          "reset": 2
+        },
+        "genv1": {
+          "n": 37,
+          "predict": 13,
+          "chars": 2587409,
+          "events": 44,
+          "reset": 4
+        }
+      },
+      "both_pass": {
+        "kd": {
+          "n": 196,
+          "predict": 4,
+          "chars": 2089364,
+          "events": 4,
+          "reset": 6
+        },
+        "genbio": {
+          "n": 196,
+          "predict": 8,
+          "chars": 3324699,
+          "events": 23,
+          "reset": 4
+        },
+        "genv1": {
+          "n": 196,
+          "predict": 32,
+          "chars": 5645131,
+          "events": 56,
+          "reset": 15
+        }
+      }
+    }
+  }
+}

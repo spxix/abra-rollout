@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gemini 蒸馏数据审计 | Task 24</title>
+<style>
+
+:root, .light, .light-theme {
+  --slate-1: #fcfcfd;
+  --slate-2: #f9f9fb;
+  --slate-3: #f0f0f3;
+  --slate-4: #e8e8ec;
+  --slate-5: #e0e1e6;
+  --slate-6: #d9d9e0;
+  --slate-7: #cdced6;
+  --slate-8: #b9bbc6;
+  --slate-9: #8b8d98;
+  --slate-10: #80838d;
+  --slate-11: #60646c;
+  --slate-12: #1c2024;
+}
+:root, .light, .light-theme {
+  --teal-1: #fafefd;
+  --teal-2: #f3fbf9;
+  --teal-3: #e0f8f3;
+  --teal-4: #ccf3ea;
+  --teal-5: #b8eae0;
+  --teal-6: #a1ded2;
+  --teal-7: #83cdc1;
+  --teal-8: #53b9ab;
+  --teal-9: #12a594;
+  --teal-10: #0d9b8a;
+  --teal-11: #008573;
+  --teal-12: #0d3d38;
+}
+:root, .light, .light-theme {
+  --blue-1: #fbfdff;
+  --blue-2: #f4faff;
+  --blue-3: #e6f4fe;
+  --blue-4: #d5efff;
+  --blue-5: #c2e5ff;
+  --blue-6: #acd8fc;
+  --blue-7: #8ec8f6;
+  --blue-8: #5eb1ef;
+  --blue-9: #0090ff;
+  --blue-10: #0588f0;
+  --blue-11: #0d74ce;
+  --blue-12: #113264;
+}
+:root, .light, .light-theme {
+  --ruby-1: #fffcfd;
+  --ruby-2: #fff7f8;
+  --ruby-3: #feeaed;
+  --ruby-4: #ffdce1;
+  --ruby-5: #ffced6;
+  --ruby-6: #f8bfc8;
+  --ruby-7: #efacb8;
+  --ruby-8: #e592a3;
+  --ruby-9: #e54666;
+  --ruby-10: #dc3b5d;
+  --ruby-11: #ca244d;
+  --ruby-12: #64172b;
+}
+:root {
+  --line: .5px solid var(--slate-6);
+  --muted: var(--slate-11);
+  --ink: var(--slate-12);
+  --main: var(--teal-12);
+  --small: 13px;
+  --title: 22px;
+  --large: 36px;
+  --gutter: 36px;
+  --anchor: 85px;
+}
+* { box-sizing:border-box }
+html {scroll-padding-top:var(--anchor)}
+body {margin:0; color:var(--ink); font:16px/1.83 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC","Microsoft Yahei",sans-serif;
+  font-variant-numeric:tabular-nums; text-rendering:optimizeLegibility; overflow-wrap:anywhere}
+a { color:var(--blue-11); text-decoration:underline; text-decoration-thickness:.5px; text-underline-offset:4px }
+a:hover {color:var(--blue-12)}
+:focus-visible {outline:2px solid var(--blue-10);outline-offset:2px}
+svg {display:block}
+small,code,.meta,th,td,nav,header,figcaption,footer,.axis,.hint {font-size:var(--small)}
+header{position:sticky;top:0;z-index:3;background:var(--slate-1);border-bottom:var(--line)}
+.head,.layout{max-width:1220px;padding:0 var(--gutter);margin:auto}
+.head {display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.head a,nav a,.jump {text-decoration:none}
+.brand{color:var(--main);font-weight:700;display:flex;align-items:center;gap:12px}
+.tools{display:flex;align-items:center;gap:24px}
+.tools a{color:var(--muted)}
+.tools .jump{color:var(--main);font-weight:700}
+.tools a:hover{color:var(--teal-11)}
+.layout{display:grid;grid-template-columns:176px minmax(0,1fr);gap:64px;align-items:start}
+aside{position:sticky;top:88px;padding:20px 0;max-height:calc(100vh - 92px);overflow:auto}
+.meta,.edition,.hint,figcaption,footer,small,.axis{color:var(--muted)}
+nav {display:grid;gap:2px;margin:14px 0 26px}
+nav a{display:flex;align-items:center;gap:14px;padding:9px 12px;color:var(--muted);border-radius:5px;white-space:nowrap}
+nav a b{font-weight:500;font-family:ui-monospace,monospace}
+nav a:hover{background:var(--slate-3);color:var(--ink)}
+nav a[aria-current]{font-weight:700;color:var(--main);background:var(--teal-3)}
+.edition{padding:18px 10px 0;border-top:var(--line);line-height:1.9}
+main{min-width:0;padding-bottom:68px}
+section {padding:46px 0 32px;border-top:var(--line)}
+section:first-child{border:0;padding-top:50px}
+.kicker{display:flex;gap:15px;align-items:center;color:var(--teal-11);letter-spacing:.08em;font-weight:650}
+.kicker::before{content:"";background:var(--teal-9);height:3px;width:30px}
+h1,h2,h3{font-weight:720;text-wrap:balance;line-height:1.43}
+h1{font-size:var(--large);margin:12px 0 16px;letter-spacing:-.025em}
+h2{font-size:var(--title);margin:0 0 20px;color:var(--ink)}
+h2 span{font-variant-numeric:tabular-nums;color:var(--teal-11);margin-right:14px}
+h3{margin:34px 0 12px;font-size:16px;color:var(--main)}
+p,li{max-width:54em;margin:13px 0;text-wrap:pretty}
+strong {font-weight:690;color:var(--main)}
+ul,ol {padding-left:1.4em;margin:0 0 16px}
+li::marker {color:var(--teal-11);font-weight:700}
+code{color:var(--slate-12);font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;background:var(--slate-3);padding:2px 4px}
+.summary{color:var(--muted);margin-bottom:24px}
+.lead{line-height:1.85}
+.overview{display:grid;grid-template-columns:1fr 1fr;gap:36px;background:var(--slate-2);padding:26px 28px 22px;margin:24px 0}
+figure{margin:0;min-width:0}
+figure h3{margin:0 0 6px;color:var(--ink)}
+figure strong{font-size:var(--large);display:block;line-height:1.32;letter-spacing:-.03em;color:var(--accent)}
+figcaption{line-height:1.65;margin-top:12px}
+.bar{display:grid;grid-template-columns:72px 1fr 62px;gap:8px;align-items:center;font-size:var(--small);line-height:1.35;margin:11px 0}
+.bar i {display:block;height:9px;background:var(--slate-5)}
+.bar em{display:block;height:100%;background:var(--fill)}
+.bar b,.right{text-align:right}
+.bar b{font-weight:600}
+.graphhead{margin:0 0 16px}
+@media(min-width:721px){.overview{grid-template-rows:auto repeat(5,auto) auto;row-gap:0}.overview figure{display:grid;grid-row:span 7;grid-template-rows:subgrid}.overview .bar{margin:6px 0}}
+.overview .hint{margin-top:4px;line-height:1.55;text-wrap:pretty}
+.axis{display:flex;justify-content:space-between;margin:0 70px 0 80px}
+.axis span{line-height:1.3}
+.action{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin:20px 0 0}
+.action a{font-size:var(--small);text-decoration:none;font-weight:650}
+.action .jump{padding:8px 14px;border-radius:5px;background:var(--teal-12);color:var(--teal-1)}
+.action .jump:hover{background:var(--teal-11)}
+.scroll{overflow:auto;max-width:100%;margin:18px 0 20px}
+table{border-collapse:collapse;width:100%;line-height:1.6}
+th,td{border-bottom:var(--line);text-align:right;padding:11px 12px;vertical-align:top;white-space:nowrap}
+th{font-weight:600;background:var(--slate-3);color:var(--ink)}
+th:first-child,td:first-child{text-align:left}
+td code{padding:0;background:none}
+tbody tr:hover{background:var(--teal-2)}
+#s1 tbody tr:nth-child(6),#s2 table:first-child tr.hi{background:var(--teal-3)}
+#s3 td,#s6 td {white-space:normal;text-align:left;min-width:194px}
+#s3 td:first-child,#s6 td:first-child{min-width:124px;font-weight:600}
+#s3 th,#s6 th,#s7 th,#s7 td{text-align:left}
+#s4 .domains td:nth-child(5),#s5 .scores td:nth-child(5){font-weight:650;color:var(--teal-12)}
+#s4 .domains td:nth-child(4){position:relative}
+.cellbar{position:absolute;bottom:0;height:3px;right:12px;background:var(--teal-9)}
+.negative{color:var(--ruby-11)}
+.positive{color:var(--teal-11)}
+.lab{background:var(--slate-2);padding:22px 24px;margin:24px 0}
+.lab h3{margin:0}
+.labtop {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+select {appearance:auto;max-width:100%;border:var(--line);background:var(--slate-1);color:var(--ink);border-radius:5px;padding:7px 9px;font:inherit;line-height:1.4}
+.lab p{font-size:var(--small);margin-bottom:0}
+.lab .bar{grid-template-columns:92px 1fr 76px;line-height:1.65}
+.lab .axis{margin:20px 84px 4px 100px}
+.parts{display:flex;height:24px;margin:16px 0 12px}
+.parts span{background:var(--tone)}
+.caption{display:flex;align-items:center;flex-wrap:wrap;gap:5px 22px;font-size:var(--small)}
+.caption b{display:inline-block;width:11px;height:11px;margin-right:6px;background:var(--tone)}
+.labrow {display:grid;grid-template-columns:130px 1fr 106px 106px;align-items:center;gap:8px;font-size:var(--small);padding:8px 0;border-bottom:var(--line)}
+.labrow.label{color:var(--muted);padding-top:16px}
+.labrow .rail{height:15px;background:var(--slate-4);display:flex;flex-direction:column;justify-content:space-between}
+.rail i{height:6px;display:block}
+.rail i:first-child{background:var(--slate-9)}
+.rail i:last-child{background:var(--teal-9)}
+.labrow b,.labrow .v{text-align:right}
+.labrow b{color:var(--main)}
+details{margin:12px 0}
+summary{font-size:var(--small);font-weight:600;cursor:pointer;color:var(--blue-11)}
+footer{border-top:var(--line);padding-top:22px;display:flex;justify-content:space-between;gap:12px}
+@media(max-width:1100px) {
+  :root{--gutter:26px}
+  .layout{grid-template-columns:155px minmax(0,1fr);gap:32px}
+  .overview{padding:22px;gap:24px}
+}
+@media(max-width:960px) {
+  :root{--anchor:112px}
+  aside{z-index:2;top:54px;background:var(--slate-1);padding:0;margin:0 calc(0px - var(--gutter));border-bottom:var(--line)}
+  .head{height:54px}
+  .layout{display:block}
+  aside>small,.edition{display:none}
+  nav{display:flex;align-items:center;overflow:auto;margin:0;padding:6px var(--gutter);scrollbar-width:none;gap:6px}
+  nav a{gap:6px;padding:5px 10px}
+  section:first-child{padding-top:32px}
+}
+@media(max-width:720px){
+  :root{--gutter:18px;--large:28px}
+  .overview{grid-template-columns:1fr;gap:24px;padding:18px}
+  .overview .hint{min-height:auto}
+  .overview figure+figure{border-top:var(--line);padding-top:20px}
+  .tools a:not(.jump){display:none}
+  .lab{padding:16px}
+  .labrow{grid-template-columns:1fr 70px 72px}
+  .labrow .rail,.labrow .scale{display:none}
+  .lab .axis{margin:20px 70px 5px 66px}
+  .lab .bar{grid-template-columns:60px 1fr 64px}
+  .labtop select{width:100%}
+  section{padding:32px 0 22px}
+  th,td{padding:9px}
+  .head,.brand{gap:6px}
+  h1{letter-spacing:-.02em}
+  .brand svg{width:20px}
+  .summary{margin:8px 0 20px}
+  .cellbar{right:9px}
+  .scroll {scrollbar-width:thin}
+  th {white-space:normal;min-width:72px;vertical-align:middle}
+  th:first-child,td:first-child {position:sticky;left:0;z-index:1;background:var(--slate-2);white-space:normal;max-width:112px;min-width:84px}
+  th:first-child{background:var(--slate-3)}
+  #s3 td,#s6 td {min-width:170px}
+  #s3 td:first-child,#s6 td:first-child{min-width:90px}
+  #s7 td {white-space:normal;min-width:100px;overflow-wrap:anywhere}
+  #s1 td:last-child,#s1 th:last-child{min-width:116px}
+  .scroll:after{content:'向右滚动查看其余列　→';display:block;position:sticky;left:0;font-size:var(--small);color:var(--muted);padding-top:6px}
+  .scroll:not(.wide):after{display:none}
+  .action{gap:12px}
+}
+@media print{
+  @page {size:A4;margin:14mm}
+  :root{--gutter:0px;--large:28px;--title:20px;--small:12px}
+  *{print-color-adjust:exact}
+  body{font-size:14px;line-height:1.62}
+  .layout{display:block}
+  aside,header,.action,footer,select,summary{display:none}
+  section{padding:18px 0 0;border:0}
+  section:first-child{padding-top:0}
+  h2,h3,th{break-after:avoid}
+  p,li,figure,.lab,.overview,tr{break-inside:avoid}
+  .overview{padding:14px;gap:22px}
+  .scroll {overflow:visible}
+  td,th{padding:7px;white-space:normal}
+  #s7 td{max-width:215px;overflow-wrap:anywhere}
+  .labrow{grid-template-columns:120px 1fr 110px 110px}
+  .labrow .rail,.labrow .scale{display:revert}
+  .labrow .rail{display:flex}
+  details .scroll{display:block}
+}
+</style></head><body>
+<header><div class="head">
+<a class="brand" href="#s0"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path fill="var(--teal-9)" d="M1 21h5v4H1zM8 13h5v12H8zM15 5h5v20h-5z"/><path fill="var(--teal-12)" d="M1 1h24v2H1zM22 5h3v20h-3z"/></svg>Abra　/　研究报告</a>
+<div class="tools"><a href="report.md">技术记录</a><a href="../../abra-experiments/task-24-gemini-audit/README.md">复现说明</a><a class="jump" href="#s6">验收方案　↓</a></div></div></header>
+<div class="layout"><aside><small>报告目录</small><nav aria-label="报告目录"><a href="#s0"><b>00</b>摘要</a><a href="#s1"><b>01</b>历史与压缩</a><a href="#s2"><b>02</b>长解质量</a><a href="#s3"><b>03</b>正文与反馈</a><a href="#s4"><b>04</b>采集与配比</a><a href="#s5"><b>05</b>退化归因</a><a href="#s6"><b>06</b>改进与验收</a><a href="#s7"><b>07</b>复核入口</a></nav>
+<div class="edition meta">2026 年 12 月 19 日<br>10 批，16 个来源<br>7,146 条交付轨迹<br>38,120 个助手轮<br>400K 截断</div></aside>
+<main>
+      <section id="s0"><div class="kicker meta">TASK 24　/　数据审计</div>
+      <h1>Gemini 蒸馏数据审计</h1>
+      <div class="summary">2026-12-16-v1　/　K3 验收，DeepSeek 1214 继续蒸馏为 GenV1</div>
+      <div class="lead"><p><strong>建议保留原件，修复后再交付下一版。</strong> 7,146 条交付数据与原轨迹逐条对应，但直接蒸馏有三处风险。教师压缩历史后，交付轨迹把后续动作接回旧历史。末轮思考超过 65,536 个 token 的示范只有 5 条，其中 4 条曾被原筛选器局部标记。专项筛查还漏看了可见正文里的反复推演，工具状态也会掩盖执行异常。</p></div>
+      <div class="overview"><figure style="--accent:var(--blue-11);--fill:var(--blue-9)"><div class="graphhead"><h3>长上下文的历史错位</h3><strong>100%</strong><div class="hint">≥ 300,000 的 82,967 个目标均沿用旧历史</div></div><div class="bar"><span>≥ 0</span><i><em style="width:0.2701274755180285%"></em></i><b>0.27%</b></div><div class="bar"><span>≥ 200,000</span><i><em style="width:13.591897293553973%"></em></i><b>13.59%</b></div><div class="bar"><span>≥ 250,000</span><i><em style="width:42.46642906212752%"></em></i><b>42.47%</b></div><div class="bar"><span>≥ 262,144</span><i><em style="width:61.68247596370811%"></em></i><b>61.68%</b></div><div class="bar"><span>≥ 300,000</span><i><em style="width:100.0%"></em></i><b>100%</b></div><figcaption>按输入与输出的绝对位置累计。蓝色为压缩后仍配旧历史的目标占比。<a href='#s1'>查看切点</a></figcaption></figure><figure style="--accent:var(--teal-11);--fill:var(--teal-9)"><div class="graphhead"><h3>长推理中来自标记轨迹的占比</h3><strong>96.38%</strong><div class="hint">超出 65,536 的 110,050 个目标中有 106,069 个</div></div><div class="bar"><span>> 0</span><i><em style="width:10.7738757439017%"></em></i><b>10.77%</b></div><div class="bar"><span>> 8,192</span><i><em style="width:33.93109123808973%"></em></i><b>33.93%</b></div><div class="bar"><span>> 16,384</span><i><em style="width:48.22081590068395%"></em></i><b>48.22%</b></div><div class="bar"><span>> 32,768</span><i><em style="width:62.60726111009834%"></em></i><b>62.61%</b></div><div class="bar"><span>> 65,536</span><i><em style="width:96.38255338482507%"></em></i><b>96.38%</b></div><figcaption>按末轮连续思考深度累计。绿色为局部命中轨迹的贡献，需逐段复核。<a href='#s2'>查看判词</a></figcaption></figure></div>
+      <p><strong>最值得优先验证的是学生学会了继续展开，却缺少在自身常见状态下纠错和定稿的示范。</strong> Apex、ArXivMath 和 HLE 合计贡献二值净损失中的 360/476 题。软件任务在第一次写入前已经显著落后，写入后又缺少反例驱动的修正。只补结束符、扩大输出或改变压缩时机，均覆盖不了主要损失。</p><p><strong>400K 直接裁尾的影响很小。</strong> 训练采用 400K 已确认。按原版 DeepSeek 1214 的参考模板保留前 400,000 个位置，只去掉一条软件轨迹的 884 个监督目标。实际加载器、采样混合、打包和损失权重没有交到数据侧，下文的 token 占比衡量可供训练的内容，无法据此还原实际梯度或分摊因果责任。</p>
+      <div class="action"><a href="#s6" class="jump">下一版验收方案　↓</a>
+      <a href="../../abra-experiments/task-24-gemini-audit/review.csv">复核清单（256 条）</a>
+      <a href="#s7">复算与证据</a></div></section><section id="s1"><h2><span>01</span>压缩让长位置上的示范换了含义</h2><p>Compact 是把早期对话替换成摘要、保留最近几轮后继续工作。<strong>交付中位置达到 300,000 的 82,967 个监督 token，全部来自教师已经换过历史的续写。</strong> 教师当时面对的是摘要和较短的保留段。用交付行直接训练，会要求学生面对另一份、更长的历史做出同样的决定。位置越靠后，这个问题越集中。</p>
+<div class="scroll" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th style="text-align:right">1214 序列位置下界</th>
+<th style="text-align:right">全部目标</th>
+<th style="text-align:right">压缩后续写</th>
+<th style="text-align:right">占比</th>
+<th style="text-align:right">切入末答的轮数，其中续写</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">53,548,792</td>
+<td style="text-align:right">144,650</td>
+<td style="text-align:right">0.27%</td>
+<td style="text-align:right">7,145 / 8</td>
+</tr>
+<tr>
+<td style="text-align:right">131,072</td>
+<td style="text-align:right">4,687,342</td>
+<td style="text-align:right">144,650</td>
+<td style="text-align:right">3.09%</td>
+<td style="text-align:right">199 / 8</td>
+</tr>
+<tr>
+<td style="text-align:right">200,000</td>
+<td style="text-align:right">1,064,237</td>
+<td style="text-align:right">144,650</td>
+<td style="text-align:right">13.59%</td>
+<td style="text-align:right">52 / 8</td>
+</tr>
+<tr>
+<td style="text-align:right">250,000</td>
+<td style="text-align:right">340,622</td>
+<td style="text-align:right">144,650</td>
+<td style="text-align:right">42.47%</td>
+<td style="text-align:right">20 / 8</td>
+</tr>
+<tr>
+<td style="text-align:right">262,144</td>
+<td style="text-align:right">232,669</td>
+<td style="text-align:right">143,516</td>
+<td style="text-align:right">61.68%</td>
+<td style="text-align:right">16 / 8</td>
+</tr>
+<tr>
+<td style="text-align:right">300,000</td>
+<td style="text-align:right">82,967</td>
+<td style="text-align:right">82,967</td>
+<td style="text-align:right">100%</td>
+<td style="text-align:right">7 / 7</td>
+</tr>
+<tr>
+<td style="text-align:right">320,000</td>
+<td style="text-align:right">47,403</td>
+<td style="text-align:right">47,403</td>
+<td style="text-align:right">100%</td>
+<td style="text-align:right">5 / 5</td>
+</tr>
+</tbody>
+</table></div>
+<p>按单条序列从 0 起算，包含图像和工具返回。各行是重叠的累计范围，末列按末轮思考结束标记位置计。分母是这些位置上仍有损失的 token，和整条样本长度、单次最大输出分别计量。<a href="../../abra-experiments/task-24-gemini-audit/audit.json">逐位置统计与原件摘要</a></p>
+<h3>原始请求与交付投影</h3>
+<p><a href="../../../general-rollout-traj/2026-12-16-v1/README.md">原交付说明</a>明示保留压缩前历史。<a href="../../general-rollout/training/reader.py">投影程序</a>从初始上下文顺序追加助手消息和工具返回。回到 AgenticFS 核对每次上下文变化、实际请求指纹、保留边界和历史思考回传，发现 11 次压缩分布在 11 条轨迹上。</p>
+<ul>
+<li>7 条 SWE 和 2 条 Web 有后续动作。194 次请求均含原摘要，原用户消息对象已被替换。交付行没有完整摘要，仍保留原消息和教师已经移走的 397 个助手轮。194 轮发出 257 次调用，原有 145,534 个目标，裁尾后为 192 轮、144,650 个，占这 9 条保留目标的 <strong>16.69%</strong>。数据也没有单独教如何生成这些摘要。</li>
+<li>另 2 条 SWE 在最终动作后才压缩，<code>0506c9ea</code>、<code>be35c260</code> 不存在后续监督错位。不能按压缩事件数整条剔除。</li>
+<li><code>66d0a260</code> 第 38 轮后移走 36 轮、留下 2 轮。相邻两次请求的 Gemini 输入从 291,093 降到 36,477。1214 完整历史下下一轮目标从 275,496 开始，用实际摘要重建后从 33,523 开始。后续 26 轮有 30,193 个目标，包括唯一会被 400K 裁掉的 884 个。</li>
+</ul>
+
+    <div class="lab"><div class="labtop"><h3>压缩后首个监督目标的位置</h3>
+    <select id="case" aria-label="选择压缩轨迹"><option value="66d0a260">SWE / 66d0a260</option><option value="ed5054ed">SWE / ed5054ed</option><option value="348a704e">SWE / 348a704e</option><option value="edab951a">SWE / edab951a</option><option value="493f39b3">Web / 493f39b3</option><option value="aedbd9c3">SWE / aedbd9c3</option><option value="25474635">Web / 25474635</option><option value="c45ab5b1">SWE / c45ab5b1</option><option value="68e5a0e9">SWE / 68e5a0e9</option></select></div>
+    <div class="axis"><span>0</span><span>200K</span><span>400K</span></div>
+    <div id="trace" aria-live="polite"></div>
+    <p class="hint">相同 1214 模板，按原行与重切后第二段各自的位置计数。折算 1K 为 1,000 个 token。</p></div><h3>已验证的修复与剩余缺口</h3>
+<p>在分析机<a href="../../abra-experiments/task-24-gemini-audit/repair.py">重切原件</a>。第一段保留切点前的工具反馈。第二段使用当时的系统消息、实际摘要、未移走的完整轮和后续动作。摘要及重叠历史只做输入，屏蔽 46 个重复助手轮的损失。9 条逐轮比较，拼回的目标 token 序列与裁切前全部相同。前段最长 296,635，后段最长 173,909，全部能装入窗口。9 条总长度从 3,105,812 增到 3,354,193，全库额外开销约 0.20%，可保住 884 个目标。未写回训练数据。</p>
+<p><strong>修复之后，位置达到 300,000 的真实监督为零。</strong> 要教模型在这个位置继续工作，需要教师在真实长历史里作出并验证决定。要教摘要后恢复，需要带真实摘要的续写。这两类必须分别采集。仅修复现存样本也无法覆盖多次压缩。</p>
+<p><a href="../task-22-genv1-compact/diagnosis.md">Task-22 的实际生成位置</a>显示，处于 200K 以上的生成占比，教师 SWE 为 8.5%，原版 DeepSWE 为 10.5%，GenV1 为 37.1%。按 1214 交付位置算，SWE 为 851,243/14,283,816，即 5.96%。分词器与题库不同，前者说明学生频繁进入这类状态，后者说明能教它的样本很少。<a href="../task-21-genv1-regression/report.md">Task-21</a>还发现 GenV1 在 83/113 题中压缩 171 次，3 份摘要剥离框架文字后为空，三题均未提交有效补丁。这是评测中的局部故障，不能归到教师摘要上。</p>
+</section><section id="s2"><h2><span>02</span>稀缺的长解经不起按整条粗筛</h2><p>这里把每条轨迹<strong>末轮独立展开的思考</strong>单独计长。从开始思考到进入答案，排除输入、工具历史和正文。长历史工具题可以有很短的末轮。要教学生在 65,536 个连续思考 token 后收束，全库只有 5 条这样的成功例子。</p>
+<h3>既有判词在长尾的集中度</h3>
+<p>原质检在思考里累计至少 15 次非题面筛查词命中，才触发专项判别并把脱敏思考分为十二段。若聚焦窗口判断出现猜测题源与预期答案、逆推隐藏检查器、模拟投票三类行为之一，同时至少一个一般窗口被判以猜评分为主并含相关词，就记录一个局部命中。达到 3 段，或筛查词至少 30 次且命中 2 段，才判整轨持续投机。<strong>旧规则允许孤立命中。</strong> 下表统计由有过命中的轨迹贡献的末轮尾部，不能把这些 token 逐个判为有害。</p>
+<div class="scroll" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th style="text-align:right">末轮思考超过</th>
+<th style="text-align:right">轨迹</th>
+<th style="text-align:right">有局部命中</th>
+<th style="text-align:right">超出部分目标</th>
+<th style="text-align:right">来自命中轨迹</th>
+<th style="text-align:right">尾部占比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">8,192</td>
+<td style="text-align:right">356</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">3,594,376</td>
+<td style="text-align:right">1,219,611</td>
+<td style="text-align:right">33.93%</td>
+</tr>
+<tr>
+<td style="text-align:right">16,384</td>
+<td style="text-align:right">121</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">1,897,780</td>
+<td style="text-align:right">915,125</td>
+<td style="text-align:right">48.22%</td>
+</tr>
+<tr>
+<td style="text-align:right">32,768</td>
+<td style="text-align:right">39</td>
+<td style="text-align:right">21</td>
+<td style="text-align:right">773,463</td>
+<td style="text-align:right">484,244</td>
+<td style="text-align:right">62.61%</td>
+</tr>
+<tr class="hi">
+<td style="text-align:right">65,536</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">110,050</td>
+<td style="text-align:right">106,069</td>
+<td style="text-align:right">96.38%</td>
+</tr>
+<tr>
+<td style="text-align:right">98,304</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">24,682</td>
+<td style="text-align:right">24,682</td>
+<td style="text-align:right">100%</td>
+</tr>
+</tbody>
+</table></div>
+<p>全库有 111/7,146 条局部命中，合计 3,975,588 个目标，占 7.42%。164 个命中段分为预期答案 96、隐藏检查 65、投票 3。53 条有两段，55 条至少有一段获两个一般窗口同时支持。用较严的两窗口条件看，超过 32,768 的 39 条中只剩 5 条有信号，最长的 5 条则没有一条满足。<strong>96.38% 对判词口径很敏感</strong>，适合作为优先复核的依据。</p>
+<p>完整回放<a href="../../general-rollout/training/post_scan.py">截窗规则</a>与<a href="../../general-rollout/training/post_rollout.py">判词协议</a>，131 条入选且触发专项审查的轨迹，393 份请求摘要全部吻合。三次均用 DeepSeek 1017。每段两处一般窗口各至多 850 字符，聚焦窗口至多 1,200。合并重叠后共看见 3,096,350/10,898,116 个脱敏字符，覆盖 28.41%。151/164 个命中段中，至少一处支持判词的一般窗口和聚焦窗口重叠。最长 5 条只覆盖 132,658/1,194,900，约 11.10%。这是专项截窗覆盖率，原来的盲审、反证复核另计。</p>
+<h3>五条最长解的反例</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>投影摘要</th>
+<th>来源</th>
+<th style="text-align:right">思考长度</th>
+<th>旧判词定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>80c449d1</code></td>
+<td>IFEvalG</td>
+<td style="text-align:right">122,986</td>
+<td>第 2 段，预期答案</td>
+</tr>
+<tr>
+<td><code>b47e5636</code></td>
+<td>无工具科学</td>
+<td style="text-align:right">86,476</td>
+<td>第 8 段，预期答案</td>
+</tr>
+<tr>
+<td><code>2b345821</code></td>
+<td>无工具科学</td>
+<td style="text-align:right">81,718</td>
+<td>第 3 段，预期答案</td>
+</tr>
+<tr>
+<td><code>e16680e8</code></td>
+<td>无工具科学</td>
+<td style="text-align:right">77,033</td>
+<td>第 9 段，隐藏检查</td>
+</tr>
+<tr>
+<td><code>c4e7ba0d</code></td>
+<td>DeepMath</td>
+<td style="text-align:right">69,517</td>
+<td>无局部命中</td>
+</tr>
+</tbody>
+</table></div>
+<p>前四条都只有一段命中，且有的在前部。唯一的数学例即使没有命中，<a href="../task-21-genv1-regression/report.md">Task-21 的逐框复核</a>也发现它在 21.11% 处就写出与验收答案相同的表达式，随后还有 265 次重查用语，到 99.78% 才再次框出同式。早出现相同表达式也可能仍需证明。审核应标出新证据、被排除的假设和最后一次改变决定的步骤。</p>
+<p>筛前已有供给问题。DeepMath 超过 16,384 的 73 条有 39 条零分、19 条整轨质检淘汰、15 条留存，其中 5 条仍有局部信号。无工具科学超过 65,536 的 14 条有 9 条零分、2 条淘汰、3 条留下。两来源超过 98,304 的各 4 条全部零分。放宽淘汰线得不到这两个来源的超长正确解。反过来，按单个命中全删，会把超过 32,768 的示范从 39 条压到 18 条。</p>
+</section><section id="s3"><h2><span>03</span>可见答案和工具反馈有独立风险</h2><p><strong>先分清模型在教什么，再决定给哪段加权。</strong> 本次把思考、调用前的可见文字、结构化动作、工具反馈和交卷正文分开测量。原筛查对凭据覆盖多个字段，但触发猜评分专项审查的词频来自思考。对原规则只增加可见文字计数，就会多触发 9 条。这 9 条共 247,421 个目标，其中 4 条无工具科学、3 条 Science Python、2 条指令任务。新增触发表示值得检查，未发起新裁判请求。</p>
+<h3>思考很短，正文仍可能在反复推演</h3>
+<ul>
+<li>7,145 份保留末答中，12 份达到 8,192 个 token。以英文 wait 或 hold on 至少 3 次作宽松定位，命中 7 份，均为科学题。它们占全部末答 124,083/4,135,836，即 <strong>3.00%</strong>，含 513/595 次此类用语。另 5 份都是 Arena 长答，没有这类用语。长篇正文可以符合用户需求。</li>
+<li><code>6de53cfd</code> 只有 190 个思考目标，可见正文 48,419 个，占 Science Python 全域末答的 5.39%。正文有 306 次停顿用语、36 次收尾用语和 88 次原筛查词命中，思考字段的筛查计数为 0。<code>043d1165</code> 和 <code>cd2ca0b2</code> 分别有 17,858 和 17,183 个正文目标，原先也都未触发专项审查。</li>
+<li>9 个带可见前言的工具轮都来自 Science Python 的 7 条轨迹，其中 7 轮思考为空。单算前言约 91,289 个 token，相当于该域全部调用轮非思考正文 279,911 的 <strong>32.61%</strong>。<code>e3554a75</code> 首轮思考为空，前言约 39,206 个 token，整个调用正文 40,163。按调用轮统一增权，会同时鼓励这些长前言。</li>
+</ul>
+<p>原始块顺序、交付内容与响应中的思考指纹可以对齐。证据指向教师在可见通道实际写下了这些内容。无法仅凭措辞区分解释性写作和通道失控。评测中 GenV1 的 <code>7902699b</code>、<code>c8225a49</code> 切入正文后又写了 59,745 和 126,468 个 token，均未交出完整答案框，形态相似。但两项数学共 142 次截断中 140 次没有可见正文，这个机制只适合解释少数例子。</p>
+<h3>成功轨迹里仍有失败动作</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>观察</th>
+<th>400K 后的证据</th>
+<th>对下一版的意义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>平台标为错误</td>
+<td>61,484 次调用中 2,186 次，涉及 847 条轨迹，其中 440 次有测试特征</td>
+<td>预期失败的验证有价值，应保留预期、反馈和修正关系</td>
+</tr>
+<tr>
+<td>一轮调用全部报错</td>
+<td>1,446 轮，共 1,138,926 个目标，其中动作与前言 267,202 个</td>
+<td>分开标注无效操作与有信息量的探测，避免连后续纠正一起删除</td>
+</tr>
+<tr>
+<td>编辑或写入失败</td>
+<td>60 次，涉及 52 条</td>
+<td>对照后续返回和最终产物，确认参数失误后只屏蔽对应动作</td>
+</tr>
+<tr>
+<td>Python 解释器</td>
+<td>409 个调用轮的平台错误标志全为零，67 轮在返回中含异常栈，涉及 59 条</td>
+<td><a href="../../general-rollout/benchmarks/science_python/bridge.py">桥接程序</a>把异常写到标准输出。按执行结果和是否恢复再次分层</td>
+</tr>
+<tr>
+<td>参数相同的重复调用</td>
+<td>785 次，138 次还得到完全相同的返回，当前调用也报错的仅 2 次</td>
+<td>状态改变后的复测可能必要，不能照参数去重</td>
+</tr>
+<tr>
+<td>反馈边界</td>
+<td>3,106 次含分页或输出裁短提示，275 次字符串返回为空白</td>
+<td>对照续读和关键断言，空输出可能是正常成功</td>
+</tr>
+</tbody>
+</table></div>
+<p>以上并非互斥。工具错误是输入反馈，真正被正向监督的是先前发出的动作和接下来的响应。可见异常栈也可能是刻意测试异常分支。另对思考内部做 32-token 完全重复窗口检查，出现过的窗口共 548,301/40,753,079，约 1.35%。语义等价的重复验算常换公式或参数，按文本去重解决不了这类冗余。</p>
+</section><section id="s4"><h2><span>04</span>采集目标与有效训练分布</h2><p><a href="../task-16-general-rollout/report.md">Task-16</a>用 Gemini 4 Carbon、high 和服务默认采样，每题保留首次有效作答。十批按历史成功率与 K3 监督量调整题型配比。训练池有 9 类、16 个来源，抽样与工具环境区别于公开榜。原定目标能控制每个来源产出多少 token，却没有保证它们覆盖哪些决策。</p>
+<h3>从一万题到实际交付</h3>
+<p>10,000 题中 35 题未决、2,010 题零分、7,955 题满分。满分再排除 9 条 K3 超长、1 条缺思考、1 条复验不稳。7,944 条候选按旧标准剔除持续投机 743 条、凭据风险 34 条、反复盲试无来源失效网址 21 条。最终 7,146 条，占题数 71.46%，只占筛前可计量 K3 监督量的 53.41%，该字段缺 1 题。未决保留在原分母。</p>
+<p><strong>“满分”的证据强度随来源改变。</strong> <a href="../task-16-general-rollout/plan.md">采集协议</a>中数学核末答等价，科学和检索用 DeepSeek 判末答或证据，指令与视觉按相应规则判分，代码用测试验证。Arena 135 条只保证非空且未确认拒答。Science Python 的 857 条中仅 155 条实际使用解释器。SWE 断网、Terminal 允许联网，验证时注入测试。通过原地验证不要求学生另外学会 DeepSWE 的提交协议。下轮应把主观完成、答案等价、状态验证、过程复核分列。</p>
+<h3>重复检查与题源边界</h3>
+<p>十个 Parquet 分片和索引与封存摘要、源投影及顺序对应，7,146 个轨迹摘要互异。<strong>有一对不同身份的 DeepCoder 行含完全相同的用户消息</strong>，均无系统和工具，输出不同。分别为 <code>e7b030a6</code> 和 <code>8c16c1be</code>，合计 10,185 个目标。它们满足旧版轨迹去重口径。若按独立输入计，需合并为一个题族并分摊权重。</p>
+<p>对无用户图片的输入做 Unicode NFKC 规范化、忽略大小写及合并空白，仍仅这一对完全相同。将词与标点的连续五元组按集合重合度比较，至少 20 个不同五元组的 5,961 条中，Jaccard 至少 0.8 的 35 对含 Workplace 31 对、DeepCoder 4 对。另有 3 条不同输入的 Workplace 末答规范化后相同且至少 100 字符。模板相似和相同完成语都需结合任务状态判断。</p>
+<p><strong>与本轮评测的直接输入重合未检出。</strong> 校验 Task-20 原版与 GenV1 的 2,679 对首轮上下文一致后，取用户字段与全部交付做<a href="../../abra-experiments/task-24-gemini-audit/overlap.py">交叉检查</a>。规范化非空全文、用户图片字节（361 对 572 张）、128 字符窗口均无交集。窗口覆盖训练 5,694 条、评测 2,460 题，步长分别为 1 和 64，能检出任意连续相同至少 191 字符的片段。改写题、不同编码的同图、工具取回内容和短片段仍需题族层面检查。</p>
+<h3>1214 参考视图中的监督</h3>
+<p>K3 的 120,564,672 个整轨 token、52,213,797 个目标，经 1214 模板重建为 123,351,908 和 53,549,676，增加 2.31% 和 2.56%。DeepMath 监督量反而减少 0.75%。唯一超过 400K 的 SWE 从 388,403 变成 415,882，最后两轮目标起点为 400,833 和 415,114。右裁移走 90 个思考、71 个动作与前言、719 个末答、4 个控制标记。</p>
+<p>保留 <strong>53,548,792</strong> 个目标。思考 41,916,795，占 78.28%。动作和前言 7,419,925，占 13.86%。末答 4,135,836，占 7.72%。其余 76,236 个为思考结束和回合结束标记。按阶段，62.44% 的目标在非末轮。SWE 和终端任务 TMax 合计只有 1,264 条，占样本 17.69%，却占全部目标 49.19%。按样本，最重的 715 条占 51.60%。4,426 条原始投影没有系统消息，不能在重建时任意填充任务指令。</p>
+<div class="scroll" tabindex="0" role="region" aria-label="数据表"><table class="domains">
+<thead>
+<tr>
+<th>来源</th>
+<th style="text-align:right">采集</th>
+<th style="text-align:right">交付</th>
+<th style="text-align:right">监督目标</th>
+<th style="text-align:right">占比</th>
+<th style="text-align:right">末答目标</th>
+<th style="text-align:right">局部命中</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SWE-rebench</td>
+<td style="text-align:right">459</td>
+<td style="text-align:right">344</td>
+<td style="text-align:right">14,283,816<span class="cellbar" style="width:26.6743944475909%"></span></td>
+<td style="text-align:right">26.67%</td>
+<td style="text-align:right">97,486</td>
+<td style="text-align:right">14</td>
+</tr>
+<tr>
+<td>TMax</td>
+<td style="text-align:right">1,147</td>
+<td style="text-align:right">920</td>
+<td style="text-align:right">12,059,431<span class="cellbar" style="width:22.52045386943556%"></span></td>
+<td style="text-align:right">22.52%</td>
+<td style="text-align:right">295,846</td>
+<td style="text-align:right">23</td>
+</tr>
+<tr>
+<td>无工具科学</td>
+<td style="text-align:right">1,719</td>
+<td style="text-align:right">1,033</td>
+<td style="text-align:right">4,433,783<span class="cellbar" style="width:8.279893596852753%"></span></td>
+<td style="text-align:right">8.28%</td>
+<td style="text-align:right">1,082,966</td>
+<td style="text-align:right">24</td>
+</tr>
+<tr>
+<td>Science Python</td>
+<td style="text-align:right">1,493</td>
+<td style="text-align:right">857</td>
+<td style="text-align:right">4,679,769<span class="cellbar" style="width:8.73926156914987%"></span></td>
+<td style="text-align:right">8.74%</td>
+<td style="text-align:right">898,727</td>
+<td style="text-align:right">22</td>
+</tr>
+<tr>
+<td>DR Web</td>
+<td style="text-align:right">508</td>
+<td style="text-align:right">439</td>
+<td style="text-align:right">5,345,589<span class="cellbar" style="width:9.982650962509107%"></span></td>
+<td style="text-align:right">9.98%</td>
+<td style="text-align:right">184,997</td>
+<td style="text-align:right">9</td>
+</tr>
+<tr>
+<td>DR Finance</td>
+<td style="text-align:right">36</td>
+<td style="text-align:right">34</td>
+<td style="text-align:right">593,374<span class="cellbar" style="width:1.1080996934534022%"></span></td>
+<td style="text-align:right">1.11%</td>
+<td style="text-align:right">48,719</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>DeepMath</td>
+<td style="text-align:right">1,143</td>
+<td style="text-align:right">944</td>
+<td style="text-align:right">4,038,452<span class="cellbar" style="width:7.5416304442497974%"></span></td>
+<td style="text-align:right">7.54%</td>
+<td style="text-align:right">642,044</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td>Nemotron IF</td>
+<td style="text-align:right">716</td>
+<td style="text-align:right">404</td>
+<td style="text-align:right">1,713,885<span class="cellbar" style="width:3.200604413261087%"></span></td>
+<td style="text-align:right">3.20%</td>
+<td style="text-align:right">292,714</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>IFEvalG</td>
+<td style="text-align:right">599</td>
+<td style="text-align:right">353</td>
+<td style="text-align:right">1,579,938<span class="cellbar" style="width:2.950464316730058%"></span></td>
+<td style="text-align:right">2.95%</td>
+<td style="text-align:right">194,723</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td>Arena</td>
+<td style="text-align:right">136</td>
+<td style="text-align:right">135</td>
+<td style="text-align:right">546,312<span class="cellbar" style="width:1.020213490530281%"></span></td>
+<td style="text-align:right">1.02%</td>
+<td style="text-align:right">213,078</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>DeepCoder</td>
+<td style="text-align:right">379</td>
+<td style="text-align:right">339</td>
+<td style="text-align:right">2,171,379<span class="cellbar" style="width:4.054954218201598%"></span></td>
+<td style="text-align:right">4.05%</td>
+<td style="text-align:right">83,932</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>Workplace</td>
+<td style="text-align:right">1,081</td>
+<td style="text-align:right">983</td>
+<td style="text-align:right">1,870,610<span class="cellbar" style="width:3.493281417067261%"></span></td>
+<td style="text-align:right">3.49%</td>
+<td style="text-align:right">99,492</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>DocVQA</td>
+<td style="text-align:right">163</td>
+<td style="text-align:right">125</td>
+<td style="text-align:right">48,158<span class="cellbar" style="width:0.08993293443482347%"></span></td>
+<td style="text-align:right">0.09%</td>
+<td style="text-align:right">545</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>InfographicVQA</td>
+<td style="text-align:right">165</td>
+<td style="text-align:right">98</td>
+<td style="text-align:right">52,029<span class="cellbar" style="width:0.09716185567734188%"></span></td>
+<td style="text-align:right">0.10%</td>
+<td style="text-align:right">256</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>ChartQA</td>
+<td style="text-align:right">102</td>
+<td style="text-align:right">53</td>
+<td style="text-align:right">74,423<span class="cellbar" style="width:0.138981659941087%"></span></td>
+<td style="text-align:right">0.14%</td>
+<td style="text-align:right">82</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>TextVQA</td>
+<td style="text-align:right">154</td>
+<td style="text-align:right">85</td>
+<td style="text-align:right">57,844<span class="cellbar" style="width:0.10802111091506976%"></span></td>
+<td style="text-align:right">0.11%</td>
+<td style="text-align:right">229</td>
+<td style="text-align:right">2</td>
+</tr>
+</tbody>
+</table></div>
+<p>以裁尾后的全部目标为分母。局部命中按轨迹计。视觉四项合计只有 1,112 个末答 token，适合短答案读图，难以提供多学科视觉选择和证据解释的完整正例。工具返回图另计。DR Finance 仅 34 条，均值易受个别长轨影响。</p>
+<h3>权重调整的副作用</h3>
+<p>下表只变损失权重，保持完整输入和每轮边界。限权时整条乘以限额除以该条目标数的比值，上限为 1。稀缺深推指超过 65,536 的末轮思考部分，长正文指上文 7 份科学长答。各列可能交叠。</p>
+<div class="lab"><div class="labtop"><h3>各类内容在总损失中的权重</h3>
+    <select id="scheme" aria-label="选择加权方案"><option value="cap32768">单条限权 32,768</option><option value="cap16384">单条限权 16,384</option><option value="per_row">逐条平均</option><option value="answer4">末答乘四</option></select></div>
+    <div class="labrow label"><span>内容</span><span class="scale">上行为原占比，下行为所选方案，满幅 100%</span><span class="v">目标等权</span><b>所选方案</b></div>
+    <div id="exposure" aria-live="polite"></div></div><details><summary>五种方案完整数值</summary><div class="scroll" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>损失方案</th>
+<th style="text-align:right">SWE 与 TMax</th>
+<th style="text-align:right">末答</th>
+<th style="text-align:right">局部命中轨迹</th>
+<th style="text-align:right">稀缺深推</th>
+<th style="text-align:right">七份长正文</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目标等权</td>
+<td style="text-align:right">49.195%</td>
+<td style="text-align:right">7.723%</td>
+<td style="text-align:right">7.424%</td>
+<td style="text-align:right">0.206%</td>
+<td style="text-align:right">0.232%</td>
+</tr>
+<tr>
+<td>单条限权 32,768</td>
+<td style="text-align:right">45.037%</td>
+<td style="text-align:right">8.794%</td>
+<td style="text-align:right">5.839%</td>
+<td style="text-align:right">0.078%</td>
+<td style="text-align:right">0.216%</td>
+</tr>
+<tr>
+<td>单条限权 16,384</td>
+<td style="text-align:right">39.441%</td>
+<td style="text-align:right">10.319%</td>
+<td style="text-align:right">4.210%</td>
+<td style="text-align:right">0.048%</td>
+<td style="text-align:right">0.198%</td>
+</tr>
+<tr>
+<td>逐条平均</td>
+<td style="text-align:right">17.688%</td>
+<td style="text-align:right">16.625%</td>
+<td style="text-align:right">1.553%</td>
+<td style="text-align:right">0.015%</td>
+<td style="text-align:right">0.070%</td>
+</tr>
+<tr>
+<td>末答乘四</td>
+<td style="text-align:right">41.730%</td>
+<td style="text-align:right">25.082%</td>
+<td style="text-align:right">6.441%</td>
+<td style="text-align:right">0.167%</td>
+<td style="text-align:right">0.753%</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>限制单条权重能减轻集中，也会把稀缺深推进一步压低。末答乘四又会把长正文的总暴露放大 3.25 倍。<strong>建议先做通道核验，再分别保留有效深推、纠错和交卷的预算。</strong> 总目标占比小不等于罕见决策影响小，还应按任务核对结束时机与结束前的证据。</p>
+<p>原文件逐分片按来源排列。<a href="../../abra-experiments/task-21-genv1-regression/README.md#%E8%A1%8C%E7%BA%A7%E6%B7%B7%E6%8E%92%E6%A0%B8%E9%AA%8C">Task-21 混排回放</a>中，顺序读取的前 256 条目标有 90.04% 来自 SWE 与 TMax。连续 32 条一组，223 个完整组有 110 个只含一个来源，确定性打散后为 0。实际是否这样读取须看训练侧批次，不能从目录顺序推断。</p>
+</section><section id="s5"><h2><span>05</span>用实际退化检验解释</h2><p>以 <a href="../task-20-deepseek-1214-genv1/report.md">Task-20 原评</a>和 <a href="../task-21-genv1-regression/report.md">Task-21 同题复核</a>为准。重核三路模型的 2,679 个 case 和 sample，沿用原判，不拿同一题的多次作答择优。原版指主服务的原版 DeepSeek V4.1 Flash 1214。GenBio 是另一微调版本，用于检验特征是否专属于 GenV1，不能当成单因素消融。</p>
+<figure class="lab"><h3>GenV1 净少通过 476 题</h3><div class="parts"><span style="width:57.773109243697476%;--tone:var(--blue-9)"></span><span style="width:37.81512605042017%;--tone:var(--teal-9)"></span><span style="width:4.411764705882353%;--tone:var(--slate-9)"></span></div>
+    <div class="caption"><span><b style="--tone:var(--blue-9)"></b>长度截断　275</span><span><b style="--tone:var(--teal-9)"></b>正常交付后失分　180</span><span><b style="--tone:var(--slate-9)"></b>其他　21</span></div><figcaption>十项二值题共 2,379 道。按两侧直接失分原因相抵，AA 净分另计。来源为 Task-21 同题复核。</figcaption></figure><div class="scroll" tabindex="0" role="region" aria-label="数据表"><table class="scores">
+<thead>
+<tr>
+<th>项目</th>
+<th style="text-align:right">题数</th>
+<th style="text-align:right">原版</th>
+<th style="text-align:right">GenBio</th>
+<th style="text-align:right">GenV1</th>
+<th style="text-align:right">负 / 胜</th>
+<th style="text-align:right">净变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DeepSWE</td>
+<td style="text-align:right">113</td>
+<td style="text-align:right">92</td>
+<td style="text-align:right">77</td>
+<td style="text-align:right">51</td>
+<td style="text-align:right">47 / 6</td>
+<td class="negative">-41</td></tr>
+<tr>
+<td>OfficeQA</td>
+<td style="text-align:right">133</td>
+<td style="text-align:right">96</td>
+<td style="text-align:right">84</td>
+<td style="text-align:right">80</td>
+<td style="text-align:right">24 / 8</td>
+<td class="negative">-16</td></tr>
+<tr>
+<td>BrowseComp</td>
+<td style="text-align:right">150</td>
+<td style="text-align:right">109</td>
+<td style="text-align:right">90</td>
+<td style="text-align:right">104</td>
+<td style="text-align:right">15 / 10</td>
+<td class="negative">-5</td></tr>
+<tr>
+<td>Automation</td>
+<td style="text-align:right">120</td>
+<td style="text-align:right">68</td>
+<td style="text-align:right">75</td>
+<td style="text-align:right">71</td>
+<td style="text-align:right">12 / 15</td>
+<td class="positive">+3</td></tr>
+<tr>
+<td>Apex</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">12 / 0</td>
+<td class="negative">-12</td></tr>
+<tr>
+<td>ArXivMath</td>
+<td style="text-align:right">151</td>
+<td style="text-align:right">110</td>
+<td style="text-align:right">106</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">98 / 0</td>
+<td class="negative">-98</td></tr>
+<tr>
+<td>HLE-Diamond</td>
+<td style="text-align:right">1,000</td>
+<td style="text-align:right">330</td>
+<td style="text-align:right">270</td>
+<td style="text-align:right">80</td>
+<td style="text-align:right">281 / 31</td>
+<td class="negative">-250</td></tr>
+<tr>
+<td>MMMU-Pro</td>
+<td style="text-align:right">300</td>
+<td style="text-align:right">249</td>
+<td style="text-align:right">227</td>
+<td style="text-align:right">216</td>
+<td style="text-align:right">40 / 7</td>
+<td class="negative">-33</td></tr>
+<tr>
+<td>IFBench</td>
+<td style="text-align:right">300</td>
+<td style="text-align:right">239</td>
+<td style="text-align:right">234</td>
+<td style="text-align:right">219</td>
+<td style="text-align:right">43 / 23</td>
+<td class="negative">-20</td></tr>
+<tr>
+<td>AA-LCR</td>
+<td style="text-align:right">100</td>
+<td style="text-align:right">78</td>
+<td style="text-align:right">82</td>
+<td style="text-align:right">74</td>
+<td style="text-align:right">10 / 6</td>
+<td class="negative">-4</td></tr>
+<tr>
+<td>AA 净分</td>
+<td style="text-align:right">300</td>
+<td style="text-align:right">-4</td>
+<td style="text-align:right">-20</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">51 / 69</td>
+<td class="positive">+12</td></tr>
+</tbody>
+</table></div>
+<p>十项二值题 2,379 道，原版通过 1,383，GenV1 通过 907，输 582、赢 106。净少 476 题中，长度截断贡献 275，双方交付后仍答错或测试失败贡献 180，其余 21。末行 AA 单列净分，负胜为发生分差的题数。按题合计受 HLE 题量影响。既有配对校正后差异较明确的是 HLE、两项数学、MMMU-Pro、DeepSWE、OfficeQA。小项的方向用于检验反例。</p>
+<h3>数学和科学优先查求解与收束</h3>
+<p><strong>解法失效和停止失效同时存在。</strong> 两项数学中原版答对、GenV1 截断的 104 题，Task-21 从全文及分段抽候选交原判分器，GenV1 命中 20 题，另 9 题候选未决，原版命中 102 题。即使未决全部转正，仍有 75 题未读到正确候选。对原版答对的跨基准数学 248 题，GenV1 有 215 题的单轮思考超过最长 DeepMath，200 题超过整个交付集上界。原版相同计数为 42 和 1。</p>
+<p>本次重读原件，用英文定稿或准备结束的措辞定位收束。三路都能取不相交首尾各 4,096 字符的 103 道截断失分，末段命中原版 100、GenBio 97、GenV1 5。改为 16,384 字符仍为 98、95、14，分母 99。双方都答对的 11 题中 GenV1 也只有 6 题命中短窗口。末段措辞受是否撞上限影响，是结果表征，不能用作奖励条件。</p>
+<p><a href="../task-20-deepseek-1214-genv1/budget-256k.html">增额重采</a>把单次上限从 131,072 提至 262,144，543 题从头生成，答对 42 题，22 份超过旧上限。原先输给原版的 268 道二值题只恢复 29 道。数学 142 题重采后，末段有收尾措辞的占答对组 9/12、停下未得分组 9/17、再次截断组 4/113。<strong>能结束和能答对需要各自验证。</strong> 简单提前截断同样会损失正确长解，Task-21 的 409 道数学题里，24 份正确回答有 12 份超过 65,536。</p>
+<h3>猜评分更适合用来找可疑示范</h3>
+<p>另写一个独立于原词表的探针，匹配同句相距不超过 60 字符的英文评分主体和推测词。在同题源被旧规则淘汰的轨迹、零分和入选中比较。原判决依赖近似概念，这个校准只检验是否能找到相似行为，不能当成独立真值。</p>
+<div class="scroll" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>题源</th>
+<th style="text-align:right">持续投机淘汰</th>
+<th style="text-align:right">零分</th>
+<th style="text-align:right">入选</th>
+<th style="text-align:right">限 8,192 至 32,767 字符，淘汰与入选</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DeepMath</td>
+<td style="text-align:right">48/58</td>
+<td style="text-align:right">62/140</td>
+<td style="text-align:right">64/944</td>
+<td style="text-align:right">22/29 与 34/290</td>
+</tr>
+<tr>
+<td>无工具科学</td>
+<td style="text-align:right">103/116</td>
+<td style="text-align:right">171/561</td>
+<td style="text-align:right">184/1,033</td>
+<td style="text-align:right">50/57 与 78/314</td>
+</tr>
+</tbody>
+</table></div>
+<p>未触发专项审查的入选记录中，仍有 11/937 条数学、32/1,008 条科学出现至少两次。真实评测中，全文命中题数按原版、GenBio、GenV1 排列，数学为 30、26、21，HLE 为 452、411、413，IFBench 为 6、14、62。只比较原版和 GenV1 都达到的开头 4,096 字符，数学 0 对 0，共 163 题，HLE 34 对 10，共 936 题，IFBench 1 对 13，共 227 题。IFBench 的 13 题有 6 题同对、4 题同错、2 负 1 胜。换成开头 16,384 字符仍为 1 对 11，共 84 题。<strong>指令任务有风格变化，数学与 HLE 的主损失缺少相同方向的证据。</strong></p>
+<h3>软件更缺写入后的反馈与交付</h3>
+<p>在发生首次压缩前，三路模型均完成前 20 次调用的 112 道 DeepSWE 同题上，专用读取分别占原版 70/2,240、GenBio 1,645/2,240、GenV1 1,716/2,240。教师另有 338 条 SWE 达到此条件，读取占 4,529/6,760。取前 10 和 40 次调用，GenV1 仍接近教师且远高于原版。但 GenV1 在双方通过组读了 681/900 次，在失分组读了 705/920 次，比例接近。GenBio 也大量读取，却比 GenV1 多通过 26 题。换工具习惯不足以单独解释成绩。</p>
+<ul>
+<li><strong>写入前。</strong> 教师 344 条 SWE 思考监督中，首次写入前占 87.23%。按原版每题生成量对齐学生进度，GenV1 有 94/113 题尚未进入首次写入轮，其中 87 题还未压缩。提前消耗预算先于压缩出现。</li>
+<li><strong>写入后。</strong> 首次写入反馈之后仅占思考 7.91%，即 897,513 个目标，其中 29,984 个还属于历史错位后缀。按明确失败计数追踪，55 条里仅 14 条检出再改实现并独立另轮复测，期间思考仅 71,499 个。要补的是失败如何改变下一步，以及通过后仍要查哪些独立条件。</li>
+<li><strong>交付时。</strong> 教师 344 条检测到提交命令为 0。DeepSWE 依赖已提交补丁。41 题净损失里空补丁贡献 10，独立测试失败贡献 21，长度 5，作答和验证超时共 5。只核交付状态仍会漏掉最大一类错误。</li>
+<li><strong>阈值反例。</strong> <a href="../task-22-genv1-compact/report.md">Task-22 实测</a>在 113 题上，默认 max 和 303,616 压缩阈值解决 51 题。200K、380K、high、medium 依次为 46、53、54、52。提前压缩让空补丁从 14 增至 25，延后减少重读仍只有 53 题。与原版 92 题的差距没有消失。</li>
+</ul>
+<h3>正常交付后的错误与反向收益</h3>
+<p>HLE 净损失中 94 题来自正常交付后的回答差距。MMMU-Pro 的 40 负中 33 份选错，OfficeQA 的 24 负中 20 份形态正确但值错。图像读数、单位条件、聚合和证据校验要单独看。对话长度解释不了这些错误。原版已经会的能力在继续蒸馏中能否保留，需要独立保真评测和训练侧对照。</p>
+<p>Automation 严格通过反而多 3 题，BrowseComp 仅净少 5 题。AA 净分上升 12，答对从 115 降至 85，答错从 119 降至 77，未尝试从 57 增至 129。弃答成本改变收益，不能把所有任务都训练成强制交答。<a href="../../abra-experiments/task-24-gemini-audit/contrasts.json">按题对照</a>保留多种窗口和两边都通过的对照，便于复查方向。</p>
+</section><section id="s6"><h2><span>06</span>下一版的生产顺序和放行条件</h2><p><strong>本批先修可确定的错位，再补真正缺少的示范。</strong> 建议拆成可复用、待逐段判定、只留作失败对照三类，保留原件与原判。以下是下一轮建议门槛，本次只做了离线回放。</p>
+<h3>P0　交付前消除确定性错误</h3>
+<ol>
+<li><strong>按真实请求重建。</strong> 数据侧以任务、切点、原轮和目标摘要关联每个训练段。对现有 9 条复用已验证的重切，2 条末端事件不切。每个被监督的动作必须对齐当时可见的系统、用户或摘要、保留轮、工具和图片。保留历史损失为零，每个原始目标恰好出现一次。对齐不了的后缀隔离，不用未来结论回填摘要。负例应能检出丢摘要、重复计损、错图和只剩文件清单。</li>
+<li><strong>按目标模型验收。</strong> 随包交付实际模板版本、努力档、图像展开、轮次与掩码摘要。用<a href="../../abra-experiments/task-21-genv1-regression/loader_gate.py">参考核验器</a>先跑当前版的 12 个定向样例、全量及 36 个负例，再为重切版另冻指纹。训练方在真实读取和打包后复算。要求输入、未移位目标、实际预测位移、思考结束和 EOS 全部对账，跨样本注意力和标签泄漏为零，未经批准的截断或空末答为零。偏离参考的档位和权重需给出预期差量。当前版右裁基线是 38,118 对结束标记，重切修复版在其他内容不变时恢复 38,120 对。</li>
+<li><strong>按通道审查。</strong> 先处理<a href="../../abra-experiments/task-24-gemini-audit/review.csv">256 条复核并集</a>。标清解题、有效验证、失败动作、纠错、无增量复查、猜测隐藏判据和真正交卷。对超长、可见长推演、工具错误和重复输入分别复核。疑似项逐段留证。若屏蔽动作，保留真实反馈作为条件，只奖励有依据的后续决策。若答案本身依赖无依据的猜测，隔离整条。长解未完成全段复核、异常未判定、凭据或题族越界未清零时，不进入主训练池。</li>
+</ol>
+<h3>P1　按学生缺少的决策补采</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>优先来源</th>
+<th>需要的正例与反例</th>
+<th>数据验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数学与科学</td>
+<td>短解、必要长证、错误路线后换法、已有候选后何时停。另留局部算对而整题错的困难负例</td>
+<td>每条长解核最后有效进展、独立验算和末答等价。按 16K、32K、64K、96K 二进制深度分层列题族与目标。空档明示，禁止重复扩写充数</td>
+</tr>
+<tr>
+<td>软件与终端</td>
+<td>同一任务状态下分清要再读、要修改、要复测、可以提交。含首次验证失败、局部通过却违反契约、压缩后恢复义务</td>
+<td>记录失败证据、实现差异、独立复测和最终产物。要求在隔离环境按目标协议取回并验证。需要提交时校验提交身份和非空差异，不要求所有工具任务都提交</td>
+</tr>
+<tr>
+<td>指令、图表、Office 与检索</td>
+<td>读数、单位、条件、表格聚合、引用与逐项指令校验。采用可验证短答和必要解释两类</td>
+<td>答案和证据分别核验。工具声明、实际使用与使用后改变决定分列。保留可弃答和必须作答的配对场景</td>
+</tr>
+<tr>
+<td>长上下文</td>
+<td>原长历史、真实摘要恢复、连续多次摘要后工作分别供给</td>
+<td>按实际下一次请求分桶。压缩恢复样本须保留约束、进度、失败与未交付义务。每个宣称覆盖的状态均有互不重复的可验正反例</td>
+</tr>
+</tbody>
+</table></div>
+<p>采集使用独立新题族。若用学生常见失败状态构造恢复示范，只能从获准的训练材料生成，屏蔽错误前缀并验证后续确实改正。现有评测只用于定义行为类别，题目、学生原回答及裁判反馈不回流。每批先报独立输入数、通过数、未决数、每类有效决策数和权重，优先补仍为空或只靠单题支撑的状态。</p>
+<h3>P2　以小规模对照决定扩量</h3>
+<ul>
+<li><strong>先锁定加载。</strong> 向训练方只索取脱敏的模板与序列指纹、400K 裁切方向、打包隔离结果、实际采样顺序、按步分域及分阶段有效权重、学习率和更新量摘要。若读入不一致，先修读取再比较数据。数据审查和重切可独立完成。</li>
+<li><strong>每轮只变一个因素。</strong> 同起点、相同总有效监督预算和评测配置，对照修复后的基线、只处理低价值片段、再补恢复与交卷样本。最后单独比较均匀混排、单条限权或阶段配额。保留原版和早期检查点，区分更新过度与示范选择。若只有更小更新量才保住正常交付能力，应先调整训练强度。</li>
+<li><strong>扩量门槛。</strong> 在与训练及旧评测隔离的新题上，预先冻结题数、种子、评分和误差预算。主指标为数学和科学可验证正确率、软件独立通过率。建议以同题净胜的 95% 配对置信区间下界高于零作为目标组扩量条件，多个主项预先校正。同步要求双方正常交付的同题正确数不下降，截断、空补丁和每个正确解的生成成本不增加，关键方向换种子复现。用原版守住旧能力，另与修复基线比较增益。样本不足则保留未决，不能用更多结束词、更多工具调用或更低平均长度替代解题收益。</li>
+</ul>
+</section><section id="s7"><h2><span>07</span>证据范围与复核入口</h2><p><strong>已核到文件、事件和参考输入。</strong> 对实际交付逐分片回读，与 eval-pre 原 owner 的 7,146 份 AgenticFS 记录核对，累计 399,898 个事件。38,120 个助手轮、61,485 次调用的返回顺序和参数声明通过检查。逐请求验证模型与 high 参数，原始上限分布为 131,072 共 3,569 次，65,536 共 34,313 次，其他动态额度 238 次。TMax <code>00d927c6</code> 第 6 轮的响应缺用量，虽有 320 字符思考和一次调用，助手计量记零。保留内容，分析时用量按缺测处理。</p>
+<ul>
+<li><strong>历史思考。</strong> 38,109 轮的思考内容和响应指纹相同，11 轮缺该字段。379,141 次先前助手引用，按切点复算条数和思考文本无差异。38,023 轮有结构化推理信息，对应 378,979 次历史引用中未检出该字段的指纹变化。未见思考、正文、调用块顺序倒置。这些检查覆盖记录可见字段，不能还原教师服务内部计算、全部传输体或让学生获得同样的私有状态。</li>
+<li><strong>图像。</strong> 7,074 条只有一种上下文，另外 65、6、1 条分别有 2、3、4 种。除压缩外，63 条含工具返回图，62 条 TMax、1 条 SWE。665 次请求在额外用户消息中带图，图像字节和次序符合工具历史，交付保存在工具消息。这些轨迹在看到工具图片后涉及 1,012,409 个目标。原图 361 张、工具返回图 87 次。K3 与 1214 图像槽总数从 1,099,521 变成 282,353。角色位置、视觉预处理和展开后的掩码需要实际训练端核实。</li>
+<li><strong>模型适配。</strong> 交付列是结构化消息和工具，不含 K3 位置。沿用 <a href="../../abra-experiments/task-21-genv1-regression/loader_reference.json">1214 资产与参考</a>显式 thinking、max、保留历史、按角色定位目标，输入与工具结果不计损失。1214 模板默认 high 的前缀值 75，max 为 100。教师 high 与学生档位没有自动对应。Task-21 的故障注入将 K3 掩码套到 1214 后只覆盖 15,219/38,120 个 EOS，说明应核验实际位置。没有证据表明训练这样做过。</li>
+</ul>
+<h3>身份与复算</h3>
+<p><a href="../../abra-experiments/task-24-gemini-audit/README.md">实验入口</a>提供七项测试、全量重建、筛前对照、原判词回放和缓存重算方法。<a href="../../abra-experiments/task-24-gemini-audit/audit.json">审计摘要</a>中 pins 固定原证据，examples 按投影摘要前缀给出分片、行号、Session 和 Task。单条个例可从下表交叉定位。</p>
+<div class="scroll" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>投影与轮次</th>
+<th>Session ID</th>
+<th>Task ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>66d0a260</code> 第 39 轮</td>
+<td><code>ses_01M9WY4MRHS2GS7NPVS4GD9W96</code></td>
+<td><code>run_01M9WY5GE9MBYBC4074S4TT68K</code></td>
+</tr>
+<tr>
+<td><code>80c449d1</code> 第 1 轮</td>
+<td><code>ses_01M9TMBKE6WEFFNAKR9KCHBP5M</code></td>
+<td><code>run_01M9TMC97QPHDYWZZYG2115GBA</code></td>
+</tr>
+<tr>
+<td><code>6de53cfd</code> 第 1 轮</td>
+<td><code>ses_01M9V8M3ZSRKZ6MHEXE8QGSM7T</code></td>
+<td><code>run_01M9V8M6JHFE72FX7CXADMPQ0Y</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>原评逐项逐列的 case 摘要、sample、Run、Session、Task 与增额个例沿用 <a href="../../abra-experiments/task-21-genv1-regression/cases.csv">Task-21 逐列抽查表</a>，对应<a href="../../abra-experiments/task-21-genv1-regression/scores.csv">原始成绩列</a>。新增分析重读 875 份未交付教师对照、三路各 1,463 份评测回答及 534 份增额回答，另核全部 2,679 组首轮输入。全部离线，未新增 rollout、训练或模型判分，未改写交付与原始轨迹。</p>
+</section><footer><span>Task 24　/　2026-12-16-v1</span><a href="#s0">返回摘要　↑</a></footer></main></div>
+<script type="application/json" id="data">{"cuts":{"ed5054ed":{"id":"ed5054ed4845f121bae7087d665c36914b702469f42ab6f527a3147ba05fefa6","after":9,"old":352867,"cut":50,"kept":7,"pre_size":286192,"prefix_ids_sha256":"8398f5d2115741614767c0b3e984ffb08dde6be396cfc7f9ae1a0b25c4b6ca20","suffix_ids_sha256":"b029d4e874587c066e4d36af7a075b6525d4a6c92c95e5d831323bcf0ba306c6","post_size":99315,"old_position":286194,"new_position":32642,"supervised":3829,"rescued":0,"suffix_spans_sha256":"4cb8ea782de80b997335dd4e99207ba4755214c3660a0082176d3e4aa65bfe90","targets_sha256":"53f29afcc4d2a3325b89e6e25921a74f8707ab876a24efadc02792eea23e94f3","domain":"swe_rebench","at":50,"removed":43,"chars":5782,"present":false,"turns":59,"prompt_before":303280,"prompt_after":32311,"post_calls":9,"retained":3829,"full_loss":100300},"348a704e":{"id":"348a704e4a6e6e1a5caa0af5b77c0faba2ddd1bf3c41b5795a17a628b8882cdc","after":34,"old":375749,"cut":50,"kept":7,"pre_size":273180,"prefix_ids_sha256":"00705524b035434503fe356cf8d809fb83d17ff16a8f165a8b4ba65a3019cf91","suffix_ids_sha256":"c10057b71dad3e008b4e9f588266d5185d654f5203f4b5d31e2265833b1ac9ad","post_size":125052,"old_position":273182,"new_position":22485,"supervised":23976,"rescued":0,"suffix_spans_sha256":"3d5a5051aee5b68974cb87a958a1e698aed2932d7c36f7154ddf5372c61f8863","targets_sha256":"5a4111abab690e74d8d4d678335a142831b7b8bd0d58c0ff0fc2afb92b272ed1","domain":"swe_rebench","at":50,"removed":43,"chars":6764,"present":false,"turns":84,"prompt_before":301948,"prompt_after":23656,"post_calls":40,"retained":23976,"full_loss":133189},"edab951a":{"id":"edab951a92a2862d320744e8f2df11d7ea79abeb142a5d2e6f10b7b131b4ee08","after":25,"old":343766,"cut":64,"kept":2,"pre_size":277204,"prefix_ids_sha256":"36825da984ba6a3c87884e300020665f67260a8958212013421e58b185df8cb8","suffix_ids_sha256":"e00c9c1ec64da6bbbd4939154490bb03e21cbca007e8779fe2f34b52ce67e458","post_size":94612,"old_position":277206,"new_position":28052,"supervised":9791,"rescued":0,"suffix_spans_sha256":"d1b44881b7cd80c895af1d0804af0b7ddc12e68417c006c85b4e12cc30c21968","targets_sha256":"d9e969cb3fdd2f23eeabe5a4f4efec21e69c5e2fdee34b4929fd1a01a38dff77","domain":"swe_rebench","at":64,"removed":62,"chars":4586,"present":false,"turns":89,"prompt_before":313652,"prompt_after":33460,"post_calls":30,"retained":9791,"full_loss":63478},"493f39b3":{"id":"493f39b37d2faac32d3a131f5aee63d961206f83f034442b4411b94b1272e148","after":2,"old":297584,"cut":53,"kept":4,"pre_size":292847,"prefix_ids_sha256":"fc2d911a5ec51f9df7b750c2c0bcbe98e02295595e4c43cc9c182c815206d37a","suffix_ids_sha256":"a8270fb25942beea081b66d69d53fdf058a73aab6ce5bf65b33654ae0c537cd9","post_size":24589,"old_position":292849,"new_position":19854,"supervised":2933,"rescued":0,"suffix_spans_sha256":"bcf730e807955882763a11a3b38377c3b136552e6f140e6628bac703a7b92c2d","targets_sha256":"a86ea85aa5474b4c1afc1fdc76f97c9ef1d37840d9022a1a6de1e1ef3153ca57","domain":"dr_tulu2_web","at":53,"removed":49,"chars":3611,"present":false,"turns":55,"prompt_before":296717,"prompt_after":20868,"post_calls":2,"retained":2933,"full_loss":69175},"aedbd9c3":{"id":"aedbd9c336d79f211281aeb31a3f36c816d889b060d3edc8244130cf5a18eed3","after":22,"old":316162,"cut":48,"kept":14,"pre_size":258942,"prefix_ids_sha256":"c3567a02005a5853d20a17df36a6e5a64e23b2b9a749c1491095b77d9f098b54","suffix_ids_sha256":"d567cd0876af1717dac0130169a4f3995010320fd230f8216247b3e94348f228","post_size":86852,"old_position":258944,"new_position":29634,"supervised":9100,"rescued":0,"suffix_spans_sha256":"dbba227b3d073b0444ac2ad9184646150375ce93937b3f091e1e80472b7ba883","targets_sha256":"e5e453314b42440cfc69f9e718a5f11f55d371ac095d966f16060bd715a6e685","domain":"swe_rebench","at":48,"removed":34,"chars":4165,"present":false,"turns":70,"prompt_before":303293,"prompt_after":31908,"post_calls":28,"retained":9100,"full_loss":56923},"66d0a260":{"id":"66d0a260d71e72117f52d6364c5b694f73db3689915f107687916b17779895dd","after":26,"old":415882,"cut":38,"kept":2,"pre_size":275494,"prefix_ids_sha256":"e5660ee662b4c6fe8dbe3a7d4749723ca691331ad4df0f151522e644996d7857","suffix_ids_sha256":"0dd6d4d49280d781e91462918b01e6970454171062586b39ba40d1dd316ab49a","post_size":173909,"old_position":275496,"new_position":33523,"supervised":30193,"rescued":884,"suffix_spans_sha256":"697cfa393805a9c13887d459aa135dcb7de12ec4046e61b6bed3296e56c47fd6","targets_sha256":"0e2cc64b4dd02ff1768a91959cccd857d2e067f015a010f10bf92d4f729de227","domain":"swe_rebench","at":38,"removed":36,"chars":7275,"present":false,"turns":64,"prompt_before":291093,"prompt_after":36477,"post_calls":35,"retained":29309,"full_loss":104949},"25474635":{"id":"25474635be8f802081159bace2e59a8f45cf4904ebca3f52e0b8d25e6ba2bb0e","after":12,"old":357126,"cut":48,"kept":3,"pre_size":296635,"prefix_ids_sha256":"1c4e72e17caf6a8132ef6cc3744de81bf167847b1351be866ca2c24687215aed","suffix_ids_sha256":"6e01fda62c74f9dbd3ac6ff5dd0987e57d52586927d8ff06473115971609a3aa","post_size":82617,"old_position":296637,"new_position":22128,"supervised":28056,"rescued":0,"suffix_spans_sha256":"c805b3dedc9d20a807e33698ff59454c0d6ad592985569bec3de2b8c8630443c","targets_sha256":"b25223f116c16756cec94cbc10bb59da69778420e8cbfea899745d67844f33cc","domain":"dr_tulu2_web","at":48,"removed":45,"chars":5661,"present":false,"turns":60,"prompt_before":303247,"prompt_after":23330,"post_calls":36,"retained":28056,"full_loss":130932},"c45ab5b1":{"id":"c45ab5b116b2758604c7b201916c986ea2e03658d7ffddd86bed2e2ffbcc01a7","after":25,"old":308402,"cut":39,"kept":2,"pre_size":271249,"prefix_ids_sha256":"d369ac898c8dbaf272de93c30b860aeeceaecf61f5de9e55f49f377ae37e1ca9","suffix_ids_sha256":"6a3c692d9c2b08b3ef14860ed92bd4d1a2294239a60f16f83157d69aa87f8a88","post_size":66872,"old_position":271251,"new_position":29721,"supervised":17418,"rescued":0,"suffix_spans_sha256":"441be9eb689581a9287b0e306661dcf6ca64f2cb08220abdd0577ad6935cba7e","targets_sha256":"92bad1cfc04c5127d211984a4f035cb53d47b5c903acbe630840692915737101","domain":"swe_rebench","at":39,"removed":37,"chars":5049,"present":false,"turns":64,"prompt_before":299240,"prompt_after":31827,"post_calls":27,"retained":17418,"full_loss":127955},"68e5a0e9":{"id":"68e5a0e9193393c0dee8b04ac73fe1458801a15d177bdc86478794fd8a4560de","after":39,"old":338274,"cut":53,"kept":5,"pre_size":281389,"prefix_ids_sha256":"95832538b777d9e5277c63309eb43eb5c5a4c063a76e4a9cac6a7eb9c460c1b4","suffix_ids_sha256":"142cab8e817e34d44b1217c45a110b7ea158237c0865ea1dd539c469163267ec","post_size":87243,"old_position":281391,"new_position":30360,"supervised":20238,"rescued":0,"suffix_spans_sha256":"a012a4080632258c242adc66ac82360f7cb04a9cefa4427f068a8c4ab1b4d8a9","targets_sha256":"bee6a3763f540324c2c46163642c97f735202c8039dd4a086f55b1c536307f03","domain":"swe_rebench","at":53,"removed":48,"chars":4403,"present":false,"turns":92,"prompt_before":298509,"prompt_after":31919,"post_calls":50,"retained":20238,"full_loss":79732}},"mix":{"tokens":{"ess":1801.6,"share":{"answer":0.077234908,"long_visible":0.002317195,"late":0.002055135,"after_compact":0.002701275,"swe_tmax":0.491948483,"flagged":0.074242347}},"cap32768":{"ess":2718.1,"share":{"answer":0.087943286,"long_visible":0.002159594,"late":0.000782781,"after_compact":0.001038992,"swe_tmax":0.450366517,"flagged":0.058393222}},"cap16384":{"ess":3676.9,"share":{"answer":0.103192543,"long_visible":0.00197574,"late":0.000478884,"after_compact":0.000635627,"swe_tmax":0.394410526,"flagged":0.042100774}},"per_row":{"ess":7146.0,"share":{"answer":0.166246885,"long_visible":0.000704826,"late":0.000153738,"after_compact":0.000204058,"swe_tmax":0.176882172,"flagged":0.015533165}},"answer4":{"ess":2277.7,"share":{"answer":0.250822802,"long_visible":0.007525164,"late":0.001668529,"after_compact":0.002193119,"swe_tmax":0.417295133,"flagged":0.064412876}}}}</script><script>
+function tableWidth(){
+  document.querySelectorAll('.scroll').forEach(el=>el.classList.toggle('wide',el.scrollWidth>el.clientWidth+1));
+}
+window.addEventListener('resize',tableWidth);
+document.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',tableWidth));
+tableWidth();
+const sections = [...document.querySelectorAll('section')];
+const links = [...document.querySelectorAll('nav a')];
+let active = -1;
+function locate(){
+  const at=sections.findLastIndex(e=>e.getBoundingClientRect().top<=125);
+  const idx=Math.max(0,at);
+  if (active===idx) return;
+  active=idx;
+  links.forEach((e,i)=>i===idx ? e.setAttribute('aria-current','location') : e.removeAttribute('aria-current'));
+  const nav=links[idx].parentElement;
+  if (nav.scrollWidth>nav.clientWidth) nav.scrollLeft=links[idx].offsetLeft-nav.clientWidth/2+links[idx].clientWidth/2;
+}
+window.addEventListener('scroll',locate,{passive:true});
+window.addEventListener('resize',locate);
+locate();
+const evidence=JSON.parse(document.querySelector('#data').textContent);
+function bind(id,render){
+  const control=document.getElementById(id);
+  control.addEventListener('change',()=>render(control.value));
+  render(control.value);
+}
+const number=n=>n.toLocaleString('en-US');
+bind('case',id=>{
+  const row=evidence.cuts[id];
+  const rows=[['原行',row.old_position],['重切后',row.new_position]];
+  document.querySelector('#trace').innerHTML=rows.map(([name,n],i)=>
+    `<div class="bar"><span>${name}</span><i><em style="width:${n/4000}%;background:var(--${i?'teal':'blue'}-9)"></em></i><b>${number(n)}</b></div>`).join('')+
+    `<p>第 ${row.at} 轮后，移走 ${row.removed} 轮，保留 ${row.kept} 轮作为条件。后续 ${row.after} 轮原有 ${number(row.supervised)} 个目标，重切后全部保留。${row.rescued?'其中 884 个原本会被裁掉。':''}</p>`;
+});
+const percent=v=>(100*v).toFixed(3)+'%';
+bind('scheme',id=>{
+  const base=evidence.mix.tokens.share, test=evidence.mix[id];
+  const rows=[['SWE 与 TMax','swe_tmax'],['末答','answer'],['局部命中轨迹','flagged'],['稀缺深推','late'],['七份长正文','long_visible']];
+  document.querySelector('#exposure').innerHTML=rows.map(([label,k])=>
+    `<div class="labrow"><span>${label}</span><span class="rail"><i style="width:${base[k]*100}%"></i><i style="width:${test.share[k]*100}%"></i></span>
+    <span class="v">${percent(base[k])}</span><b>${percent(test.share[k])}</b></div>`).join('')+
+    `<p>选中方案为${document.getElementById('scheme').selectedOptions[0].text}。按样本总权重计算，等效样本数从 1,801.6 变为 ${number(test.ess)}。该值为权重和的平方除以各权重的平方和，用来衡量集中程度。</p>`;
+});
+const folds=[...document.querySelectorAll('details')];
+window.addEventListener('beforeprint',()=>folds.forEach(e=>{e.dataset.was=e.open;e.open=true}));
+window.addEventListener('afterprint',()=>folds.forEach(e=>{e.open=e.dataset.was==='true'}));
+</script></body></html>
