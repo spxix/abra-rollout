@@ -1,0 +1,54 @@
+{
+  "runs": {
+    "answer": 113,
+    "verify": 95
+  },
+  "peaks": {
+    "answer": 112,
+    "verify": 8,
+    "combined": 112,
+    "queued": 112,
+    "dispatchable": 0,
+    "simultaneous_answers": 112
+  },
+  "first": "2026-12-18T21:19:26.045994+00:00",
+  "last_answer_prepared": "2026-12-18T21:40:27.405118+00:00",
+  "all_scored": "2026-12-19T00:42:52.807870+00:00",
+  "settled": "2026-12-19T00:47:07.438167+00:00",
+  "decision": "a8aa0d37dec5b82996dcdeda9a4c41c3263971dc868c4ca2657c29374c3a418f",
+  "n": 113,
+  "incidents": {},
+  "observations": 900,
+  "timing": {
+    "unit": "slot_seconds",
+    "totals": {
+      "observed_seconds": 4558.599560499191,
+      "answer_open": 563855.5775067806,
+      "answer_reserved": 210586.0909869671,
+      "verify_open": 35394.16636586189,
+      "verify_reserved": 11686.776607990265,
+      "all_open": 599244.5308067799,
+      "all_reserved": 222272.86759495735,
+      "shared_limit_idle": 0.0,
+      "ready_idle": 0.0,
+      "readiness_idle": 0.0,
+      "queue_missing_seconds": 609.4203782081604,
+      "pending_response": 162036.47889566422,
+      "visible": 211497.664747715,
+      "trace_missing_slots": 3805.2861893177032,
+      "missing_seconds": 7648.154822349548,
+      "queued": 184447.86533784866,
+      "tail_idle": 353351.30877804756
+    },
+    "reservation_fraction": {
+      "answer": 0.3734752290970017,
+      "verify": 0.3301893449668108,
+      "all": 0.37092181266252877
+    }
+  },
+  "platform": {
+    "at": "2026-12-19T00:47:07.437532+00:00",
+    "terminal": 210,
+    "outside_active": 0
+  }
+}

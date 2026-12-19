@@ -1,0 +1,84 @@
+{
+  "at": "2026-12-19T07:40:32.396063+00:00",
+  "arms": {
+    "200k": {
+      "count": 212,
+      "ops": {
+        "verify": 97,
+        "answer": 113
+      },
+      "first": "2026-12-18T17:29:43.116102+00:00",
+      "settled": "2026-12-18T21:04:24.373276+00:00",
+      "decision": "dda811c800e7286cdd4dbfcb54742a7297d20ad2527a5e4ffc011f8ce21e5948",
+      "commit": "f6f2fa9a0a43a54953c43b659b98803875344d85",
+      "source": "c1bb6da7c920f0ca9d5e783d4315c13cd858544e",
+      "pilot": "57c24045-5f2c-4367-9a2f-32e68eec5bd8",
+      "digest": "6024df4d468420b785248e2a34756edf019c97e471a6d2d8c2235431c540ee54"
+    },
+    "380k": {
+      "count": 210,
+      "ops": {
+        "answer": 113,
+        "verify": 95
+      },
+      "first": "2026-12-18T21:19:26.045994+00:00",
+      "settled": "2026-12-19T00:47:07.438167+00:00",
+      "decision": "a8aa0d37dec5b82996dcdeda9a4c41c3263971dc868c4ca2657c29374c3a418f",
+      "commit": "c5ba46731714a60a9a53cad0b32046b62ce3f7f5",
+      "source": "f9fc55b3ab6fcc70e2d4bf73af49e71882d97def",
+      "pilot": "b2535413-2dd9-4f0f-a66a-a33bc6332161",
+      "digest": "f56941687abf28ad9483bce0d96c2c517d0f5c5ee0cb39a5d757ae9c574cc15d"
+    },
+    "high": {
+      "count": 212,
+      "ops": {
+        "answer": 113,
+        "verify": 99
+      },
+      "first": "2026-12-19T00:51:02.654109+00:00",
+      "settled": "2026-12-19T04:07:24.439638+00:00",
+      "decision": "f001fd0694c7e9e5a33fae93d3acef371908540ab66b801eb8ca5592dcf2cdca",
+      "commit": "257a67623ee1cbf0bb98f15806075146bbacda28",
+      "source": "ad07a4bb88e5d83bb9bc1abadc3793efbad5dfdb",
+      "pilot": "3217a46c-f415-4676-8fc8-bfab3c4dd88b",
+      "digest": "ccb109e0d32e35935737c2c83ad9e9909f844b44da2b7edd3208f8984eb00aa4"
+    },
+    "medium": {
+      "count": 208,
+      "ops": {
+        "verify": 95,
+        "answer": 113
+      },
+      "first": "2026-12-19T04:11:14.640528+00:00",
+      "settled": "2026-12-19T07:36:14.633675+00:00",
+      "decision": "6df1bc8546d6f612d2f3bdc0df174f00ee549ab2cf346f20976470eb3c51f950",
+      "commit": "257a67623ee1cbf0bb98f15806075146bbacda28",
+      "source": "2ebb74e34a1e97d188e19c06d627a90f78f2ff80",
+      "pilot": "550fe6f6-a62d-4a4c-8837-8f929368b4d4",
+      "digest": "f9518d0746b88cf277ade5517ac254e6afa0e848dd3f92ae8cbbefb455575134"
+    }
+  },
+  "counts": {
+    "answer": {
+      "COMPLETED": 452
+    },
+    "verify": {
+      "COMPLETED": 386
+    },
+    "build": {
+      "FAILED": 2,
+      "COMPLETED": 2
+    }
+  },
+  "new_unique": 842,
+  "outside_active": 0,
+  "digest": "277cc12dfd5ecdc27dd5d57af7aedc7addbd09be4fcf9fdf2b19379677b79946",
+  "fc": {
+    "at": "2026-12-19T07:40:32.401225+00:00",
+    "templates": 2,
+    "template_digest": "e1716649b07cc4ea1d2ab909d4b0aa8517875c783659f48c7c4930ea5550745e",
+    "unchanged": true,
+    "active": 0,
+    "deleted": 0
+  }
+}

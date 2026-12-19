@@ -1,0 +1,94 @@
+{
+  "service": {
+    "model": "deepseek-v4.1-flash-1214-genv1",
+    "route": "f266438dd9f1f48a73d047c3b16fc33b6f82a4bc5d6513d1beeed81323086b12",
+    "at": "2026-12-18T21:04:10.554108+00:00",
+    "max_model_len": 1048576
+  },
+  "inputs": [
+    {
+      "request": {
+        "id": "3289c7c8-b5d6-49d8-80ab-9c1980238615",
+        "at": "2026-12-18T21:03:03.723892+00:00",
+        "model": "deepseek-v4.1-flash-1214-genv1",
+        "effort": "max",
+        "marker_digest": "c921b550075699f744eca3635c762e92bf1cd07a2966269f7d68441295143894",
+        "route": "f266438dd9f1f48a73d047c3b16fc33b6f82a4bc5d6513d1beeed81323086b12",
+        "filler": 1000,
+        "stream": true,
+        "cap": 65536,
+        "digest": "be37685c47cd28ac7580d9dcd8c25de28e10e82579e40a73500d740b7abaad27"
+      },
+      "response": {
+        "id": "3289c7c8-b5d6-49d8-80ab-9c1980238615",
+        "http": 200,
+        "prompt": 1052,
+        "completion": 100,
+        "effort_echo": null,
+        "finish": "stop",
+        "same_model": true,
+        "reasoning": true,
+        "match": true,
+        "at": "2026-12-18T21:03:04.399507+00:00",
+        "seconds": 0.65
+      }
+    },
+    {
+      "request": {
+        "id": "80cf0a34-b0c1-42aa-b147-8462fbfb9908",
+        "at": "2026-12-18T21:03:04.408099+00:00",
+        "model": "deepseek-v4.1-flash-1214-genv1",
+        "effort": "max",
+        "marker_digest": "c921b550075699f744eca3635c762e92bf1cd07a2966269f7d68441295143894",
+        "route": "f266438dd9f1f48a73d047c3b16fc33b6f82a4bc5d6513d1beeed81323086b12",
+        "filler": 379948,
+        "stream": true,
+        "cap": 65536,
+        "digest": "e598ea65210cb27e0d2fbe87fdd9aec1ef9cedf965a7208364b350c17bb97b58"
+      },
+      "response": {
+        "id": "80cf0a34-b0c1-42aa-b147-8462fbfb9908",
+        "http": 200,
+        "prompt": 380000,
+        "completion": 156,
+        "effort_echo": null,
+        "finish": "stop",
+        "same_model": true,
+        "reasoning": true,
+        "match": true,
+        "at": "2026-12-18T21:03:45.766402+00:00",
+        "seconds": 41.33
+      }
+    },
+    {
+      "request": {
+        "id": "7a80be17-d986-47ee-bd60-5f19a5321325",
+        "at": "2026-12-18T21:04:10.565171+00:00",
+        "model": "deepseek-v4.1-flash-1214-genv1",
+        "effort": "max",
+        "marker_digest": "c921b550075699f744eca3635c762e92bf1cd07a2966269f7d68441295143894",
+        "route": "f266438dd9f1f48a73d047c3b16fc33b6f82a4bc5d6513d1beeed81323086b12",
+        "filler": 445484,
+        "stream": true,
+        "cap": 65536,
+        "digest": "65ea8fb2476877d0c5e7309d063c0c892b8fbae79265f34f979d9ab5e7b122a4"
+      },
+      "response": {
+        "id": "7a80be17-d986-47ee-bd60-5f19a5321325",
+        "http": 200,
+        "prompt": 445536,
+        "completion": 79,
+        "effort_echo": null,
+        "finish": "stop",
+        "same_model": true,
+        "reasoning": true,
+        "match": true,
+        "at": "2026-12-18T21:04:20.383048+00:00",
+        "seconds": 9.79
+      }
+    }
+  ],
+  "threshold": 380000,
+  "requested": 65536,
+  "compatible": true
+}
