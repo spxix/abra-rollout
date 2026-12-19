@@ -101,6 +101,14 @@ def figures(rows):
         "pending": 113 - observed,
         "passed": sum(r["score"] for r in rows),
         "verified": sum(bool(p.get("verify")) for p in patch),
+        "export_absent": sum(p["patch_bytes"] is None for p in patch),
+        "incomplete_usage": sum(r.get("missing_usage", 0) for r in rows),
+        "timed_out_with_patch": sum(
+            r["label"] == "timeout" and bool(r["patch"]["patch_bytes"]) for r in rows
+        ),
+        "interrupted": sum(
+            r["term"] == "error" and r["label"] != "timeout" for r in rows
+        ),
         "reasons": Counter(r["label"] for r in rows),
         "term": Counter(r["term"] for r in rows),
         "outcome": Counter(map(outcome, rows)),
@@ -182,6 +190,31 @@ def interaction(data, h, order):
         return sum(data[label][u]["label"] == "timeout" for u in keys)
 
     gap = effect(lambda x: x["score"])
+    ok = [
+        u
+        for u in keys
+        if all(
+            data[k][u]["term"] != "error" or data[k][u]["label"] == "timeout"
+            for k in (a, b)
+        )
+    ]
+    calibrated = [
+        u
+        for u in ok
+        if all(data[k][u]["label"] != "timeout" for k in (a, b, "pi-gen", "pi-kd"))
+    ]
+
+    def trimmed(subset):
+        pi = compare(data, "pi-kd", "pi-gen", subset)["score"]
+        here = compare(data, a, b, subset)["score"]
+        return dict(
+            n=len(subset),
+            pi=pi,
+            native=here,
+            difference=(here["greater"] - here["lower"])
+            - (pi["greater"] - pi["lower"]),
+        )
+
     raw = gap["difference"]
     return {
         "n": len(keys),
@@ -214,6 +247,8 @@ def interaction(data, h, order):
         ),
         "pi": compare(data, "pi-kd", "pi-gen", keys),
         "gap": gap,
+        "no_incidents": trimmed(ok),
+        "no_timeouts": trimmed(calibrated),
         "timeout_bounds": [
             raw - times(b) - times("pi-kd"),
             raw + times(a) + times("pi-gen"),

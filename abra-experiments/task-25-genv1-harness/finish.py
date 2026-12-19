@@ -122,8 +122,6 @@ def inspected(batch, cfg, s, proof=None):
     art = a["artifacts"]
     ident = a["identity"]
     r = x["receipt"]
-    q = [v for k, v in x["wire"] if k == "abra.request"]
-    turns = [v for k, v in x["wire"] if k == "abra.response"]
     score = read(batch / s.path / "score.json")
     result = score["result"]
     require(
@@ -140,9 +138,20 @@ def inspected(batch, cfg, s, proof=None):
             proof["identity"] == ident
             and proof["archive_sha256"] == art["archive_sha256"]
         )
+    require(r["archive_verified"])
+    work = archive.packet(batch, s, "answer") / ident["run"]
+    patch = ev.patch_metrics(batch, s, work, ident, art, r)
+    return describe(cfg, s, a, x, result, patch, proof is not None), (a, x)
+
+
+def describe(cfg, s, a, x, result, patch, checked):
+    art = a["artifacts"]
+    ident = a["identity"]
+    r = x["receipt"]
+    q = [v for k, v in x["wire"] if k == "abra.request"]
+    turns = [v for k, v in x["wire"] if k == "abra.response"]
     require(
         r["kill_ok"]
-        and r["archive_verified"]
         and r["network"] == "none"
         and all(m["model"] == cfg["model"] for m in x["assistants"])
     )
@@ -170,8 +179,6 @@ def inspected(batch, cfg, s, proof=None):
         )
     )
     require(all(old["identity"][k] != ident[k] for k in ("session", "task", "run")))
-    work = archive.packet(batch, s, "answer") / ident["run"]
-    patch = ev.patch_metrics(batch, s, work, ident, art, r)
     measured = [
         v
         for v in turns
@@ -215,7 +222,7 @@ def inspected(batch, cfg, s, proof=None):
             if h.get("headers_ms")
         ],
         usage=Counter(str(h.get("status")) for h in x["http_attempts"]),
-        checked=proof is not None,
+        checked=checked,
     )
     if r.get("native"):
         item["native"] = r["native"]
@@ -233,16 +240,19 @@ def inspected(batch, cfg, s, proof=None):
         require(q[0] == oldfirst and t["receipt"]["compaction"] == r["compaction"])
         item["compact"] = x["source"]["compactions"]
         item["calls"] = len(x["calls"])
-    return item, (a, x)
+    return item
 
 
-def extract(label, b):
+def extract(label, b, subset=None, exceptional=None):
     cfg = read(b / "config.json")
     analysis_host.configure(cfg)
     manifest = ledger.manifest(b, campaign.BASE, archived=True)
-    decisions_all = decisions.effective(b, manifest)
-    require(len(manifest) == len(decisions_all) == count(label))
-    keys = list(manifest)
+    decisions_all = decisions.effective(b, manifest) if subset is None else subset
+    require(len(manifest) == count(label))
+    if subset is None:
+        require(len(manifest) == len(decisions_all))
+    keys = [s for s in manifest if s in decisions_all]
+    require(len(keys) == len(decisions_all))
 
     def chunk(offset):
         rows = [
@@ -263,17 +273,26 @@ def extract(label, b):
         return records
 
     with ThreadPoolExecutor(2) as pool:
-        export = [
-            r for group in pool.map(chunk, range(0, count(label), 6)) for r in group
-        ]
+        export = [r for group in pool.map(chunk, range(0, len(keys), 6)) for r in group]
     require([r["key"] for r in export] == [ev.sample_key(s) for s in keys])
+    if subset is not None:
+        ordered = dict(zip(keys, export, strict=True))
+        for ex in exceptional:
+            require(
+                ex in manifest
+                and ex not in ordered
+                and exceptional[ex]["key"] == ev.sample_key(ex)
+            )
+            ordered[ex] = exceptional[ex]
+        export = [ordered[s] for s in manifest if s in ordered]
     if label.startswith("dsh-"):
         first = read(OUT / ("first-" + label + ".json"))
         require(first["checked"] and first["native"]["harness"] == "dsh")
         export = [first, *export]
     require(
-        len(export) == 113
-        and set(r["key"] for r in export) == {r["key"] for r in cases("genv1")}
+        (len(export) == 113 or subset is not None)
+        and len({r["key"] for r in export}) == len(export)
+        and {r["key"] for r in export} <= {r["key"] for r in cases("genv1")}
     )
     freeze(OUT / (label + ".json"), export)
     print(

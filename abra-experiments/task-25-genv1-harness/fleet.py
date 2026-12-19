@@ -130,6 +130,16 @@ def targets(info, paused):
         n = min(vleft, max(0, r["backlog"] + r["verifying"] - ver[k]))
         ver[k] += n
         vleft -= n
+    # A shared 1214 service becomes slower at higher load. Keep its first
+    # 80 requests in harness order and borrow unused capacity if GenV1
+    # has no work left for those slots. Keep running answers charged below.
+    gen = sum(r["want"] for k, r in info.items() if not k.endswith("-kd"))
+    limit = max(80, waiting - gen)
+    for k, r in info.items():
+        if k.endswith("-kd"):
+            r["unlimited"] = r["want"]
+            r["want"] = min(limit, r["want"])
+            limit -= r["want"]
     return desired(info, waiting), ver
 
 

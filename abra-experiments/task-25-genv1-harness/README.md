@@ -10,7 +10,7 @@
 | [probe.py](probe.py)、[route-test.mjs](route-test.mjs)、[experiment.py](experiment.py) | 端点与模型校验、合成摘要测试、Pi 摘要替换组控制器 |
 | [native.py](native.py)、[terminal.py](terminal.py)、[agy_probe.py](agy_probe.py) | 三套原生程序的模型接入与批次绑定。DSH 首题留在原账本，后续批次只含其余 112 题 |
 | [gates.py](gates.py)、[coordinator.py](coordinator.py)、[extend.py](extend.py) | 首题归档、清理和独立复判，验收通过后切入单题验证队列 |
-| [fleet.py](fleet.py)、[isolated.py](isolated.py)、[finish.py](finish.py) | 共享容量、原账本续连、判分复核与资源核销。保留提交前回执 |
+| [fleet.py](fleet.py)、[isolated.py](isolated.py)、[finish.py](finish.py)、[adjudicate.py](adjudicate.py)、[closeout.py](closeout.py) | 共享容量、原账本续连、判分复核与资源核销。保留提交前回执 |
 | [windows.py](windows.py)、[single_review.py](single_review.py)、[cross_read.py](cross_read.py)、[synthesis.py](synthesis.py) | 等长重读窗口、逐份匿名复核、交换裁判及配对统计 |
 | [after.py](after.py)、[compare.py](compare.py) | 换摘要组的实测切点与时序复核，同题成绩与差距分解 |
 | [occupancy.py](occupancy.py)、[publish.py](publish.py) | 汇总分钟观测与调度快照，从脱敏结果重建离线报告数据 |

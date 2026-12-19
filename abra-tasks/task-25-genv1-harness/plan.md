@@ -63,3 +63,13 @@ AGY 的 [CLI 设置](https://antigravity.google/schemas/v1/settings.json)与本�
 DSH 原配置的首题只对实际提交的作答和验证做终态、归档判分和清理回读。[原版](../../abra-experiments/task-25-genv1-harness/t25-dsh/checks/kd/readback.json)与 [GenV1](../../abra-experiments/task-25-genv1-harness/t25-dsh/checks/gen/readback.json)均已核销，原账本余下 112 题各自保持未提交。两列分别在合并统计时恢复 113 题。
 
 Pi 替换组 21:36 UTC 收齐 113 题，21:39 完成全量归档复核与[逐批核销](../../abra-experiments/task-25-genv1-harness/t25-swap/t25-swap-main/retirement.json)。两条作答超时轨迹的最后一轮中断，没有用量字段。保留超时与完整轮数，输出量只累加有计数的轮次。计算[摘要用时](../../abra-experiments/task-25-genv1-harness/results/summary-time.json)时，原组由正常作答以外的首个 HTTP 调用及后继事件识别，替换组逐请求核对摘要标记。请求到紧接的写入、下一次主请求或消息的时长包含服务等待，不能推断未写入时的模型终止原因。另查两次都无摘要写入、无额外 HTTP 尝试且请求与回答一一对应的题目，用于衡量未暴露于干预时的结果波动。
+
+## 例外样本与容量调整
+
+原生批次继续使用 128 个作答、8 个独立验证的总限额。DSH 原版的五分钟响应头等待中位数在 21:27 的 69 路为 5.46 秒，21:57 的 94 路为 16.85 秒，输出量在 90 路以上趋平。22:03 [调整原版服务并发](../../abra-experiments/task-25-genv1-harness/checks/shared/service.json)，GenV1 能补位期间原版以 80 路为目标，超过目标的已开跑作答继续保留。22:31 原版 80 路时同口径等待中位数 1.61 秒。各服务内仍按 DSH、mini、AGY 优先。
+
+[原生中断复核](../../abra-experiments/task-25-genv1-harness/adjudicate.py)只处理 DSH 最后一次请求收到 HTTP 200、无完整响应且 SDK 报 AssertionError 的已导出产物。单独核对 SDK、命令类型、会话、额度、容器和原补丁哈希，保留异常终止，按通用评分器的固定产物规则走原账本独立验证。通过数与剔除中断题的同题差距分列。不把该类中断推定为模型主动结束或已证实的网络故障。
+
+mini 的 GenV1 列有一例[超时且未导出](../../abra-experiments/task-25-genv1-harness/results/mini-timeout.json)。会话与模型请求均可校验，工具调用和观测按 ID 证明模型移除了容器设备文件，之后连续启动失败。通用收集器要求补丁存在才能完成归档，但既定严格判分先判 10,800 秒作答超时。本例保留归档异常，在[逐题复核](../../abra-experiments/task-25-genv1-harness/closeout.py)中按原评分器独立判超时，补丁字节数与工作区差异均保留缺测。首次作答不重采。
+
+未能完整派发的列按同一逐题复核入口逐一核实已提交回执、终态、清理和判分。截止时未启动的题保持未决，原分母仍为 113，互换模型及程序的比较仅使用共同可观察的题。已提交但缺失证据的题与未启动题分开。
