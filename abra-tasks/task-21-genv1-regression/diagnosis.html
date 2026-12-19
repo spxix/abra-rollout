@@ -942,7 +942,7 @@ footer a{white-space:normal}
 <p>训练示范集中在成功路径、早段分析和工具动作，与学生实际卡住的阶段明显错开。<strong>这是最值得优先检验的训练解释。</strong> 有效损失权重失衡、更新过大导致原能力遗忘，以及加载错误，仍需训练侧对照才能区分。</p>
 <ol class="decision">
 <li><div class="prio">P0</div><div><h4>开训前先核验真实输入，排除会使对照失效的错误</h4>
-<p>训练方用<a href="loader_reference.json">12 条定向样例和全量指纹</a>，先对照未截断、未打包的 1214 参考序列，再看实际 400K、图像展开、标签移位、跨样本隔离、最后一次切换与回合结束符。用真实批次回读逐来源和逐阶段的损失分母、行级混排与档位。参考检查已检出 36 个定向错标。发现错位，先只修加载，重放原配方。</p></div></li>
+<p>训练方用<a href="../../abra-experiments/task-21-genv1-regression/loader_reference.json">12 条定向样例和全量指纹</a>，先对照未截断、未打包的 1214 参考序列，再看实际 400K、图像展开、标签移位、跨样本隔离、最后一次切换与回合结束符。用真实批次回读逐来源和逐阶段的损失分母、行级混排与档位。参考检查已检出 36 个定向错标。发现错位，先只修加载，重放原配方。</p></div></li>
 <li><div class="prio">P1</div><div><h4>数据交付优先做同一前缀的不同后续</h4>
 <p>从隔离题池采集 KD 和学生容易走偏的状态。数学保留三类前缀，分别是局部算对却无法汇总、出现矛盾需要换方法、结论已验证可以提交。让教师从该状态继续，分别示范换路、补证、短复核后定稿。用独立求解与原协议核验，错误前缀只作条件。以相同来源、难度和目标 token 数的完整成功解作对照，单独测纠正示范的增益。</p>
 <p>软件任务冻结旧断言，保留失败现场，再给出第一个能区分对错的反例。覆盖省略与显式值、异常清理、外部导入环境、本地通过后还需验证或可以结束的两种分支。分别按工作区和已提交补丁验收。把实际压缩过的历史纳入训练，标明仍待提交的产物。</p></div></li>
@@ -1117,15 +1117,15 @@ footer a{white-space:normal}
 <h3>复核材料</h3>
 <p>样例以内容摘要前八位定位。原始批次的 95 组样例、234 份轨迹另经原生读取器核对，审计文件保留案例、采样与会话身份。教师例按交付分片和内容摘要定位。页面内诊断复判和额外预算重采均不改写原成绩。</p>
 <ul>
-<li><a href="../../abra-tasks/task-21-genv1-regression/report.md">详细研究记录</a></li>
-<li><a href="README.md">离线复核步骤</a></li>
-<li><a href="../task-20-deepseek-1214-genv1/comparison.json">Task-20 正式成绩</a></li>
-<li><a href="scores.csv">配对统计</a></li>
-<li><a href="cases.csv">样例与运行身份</a></li>
-<li><a href="results.sha256">复核文件校验值</a></li>
-<li><a href="delivery.json">交付分布</a></li>
-<li><a href="loader_reference.json">训练核验指纹</a></li>
-<li><a href="../task-20-deepseek-1214-genv1/budget-256k/comparison.json">256K 复测</a></li>
+<li><a href="report.md">详细研究记录</a></li>
+<li><a href="../../abra-experiments/task-21-genv1-regression/README.md">离线复核步骤</a></li>
+<li><a href="../../abra-experiments/task-20-deepseek-1214-genv1/comparison.json">Task-20 正式成绩</a></li>
+<li><a href="../../abra-experiments/task-21-genv1-regression/scores.csv">配对统计</a></li>
+<li><a href="../../abra-experiments/task-21-genv1-regression/cases.csv">样例与运行身份</a></li>
+<li><a href="../../abra-experiments/task-21-genv1-regression/results.sha256">复核文件校验值</a></li>
+<li><a href="../../abra-experiments/task-21-genv1-regression/delivery.json">交付分布</a></li>
+<li><a href="../../abra-experiments/task-21-genv1-regression/loader_reference.json">训练核验指纹</a></li>
+<li><a href="../../abra-experiments/task-20-deepseek-1214-genv1/budget-256k/comparison.json">256K 复测</a></li>
 </ul>
 </footer>
 </main>

@@ -6,7 +6,7 @@
 
 **优先验证训练示范与学生实际状态的错位。** 教师 344 条软件示范中，首次写入前占了 87.23% 的思考监督，看到首轮修改反馈后只剩 7.91%。学生在首次修改前后都增加了推演，尤其是改完后反复读、改和测。数学示范同样缺少长时间走偏后恢复的样本。7,146 条交付中仅 5 条末轮思考超过 65,536 个 token。400K 训练截断在 1214 参考实现中只切到一条软件示范。先核对实际标签、混排和训练档位，再分别小跑学生状态纠正、末答与切换标记加权、保留 KD 原能力的对照。真实转换和更新记录缺失，不能把已观察的失分数字直接分摊给某项训练原因。
 
-[HTML 研究报告](../../abra-experiments/task-21-genv1-regression/diagnosis.html)　[复核入口](../../abra-experiments/task-21-genv1-regression/README.md)　[训练侧核验样例](../../abra-experiments/task-21-genv1-regression/loader_reference.json)　[复核包生成说明](../../abra-experiments/task-21-genv1-regression/README.md#训练侧复核包)
+[HTML 研究报告](diagnosis.html)　[复核入口](../../abra-experiments/task-21-genv1-regression/README.md)　[训练侧核验样例](../../abra-experiments/task-21-genv1-regression/loader_reference.json)　[复核包生成说明](../../abra-experiments/task-21-genv1-regression/README.md#训练侧复核包)
 
 ## 失分集中在两个阶段
 

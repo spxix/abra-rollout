@@ -719,6 +719,10 @@ def scores(pairs):
     )
 
 
+def report_path(folder):
+    return folder.parents[1] / "abra-tasks" / folder.name / "diagnosis.html"
+
+
 def rendered(folder, *, source=None):
     def load(name):
         return json.loads((folder / (name + ".json")).read_text())
@@ -728,7 +732,7 @@ def rendered(folder, *, source=None):
     delivery = load("delivery")
     audit = load("audit")
     check(pairs["config"]["certified"])
-    html = (source or folder / "diagnosis.html").read_text()
+    html = (source or report_path(folder)).read_text()
     figures = {
         **opening(pairs, data["contrasts"]),
         **comparison(data),
@@ -838,9 +842,10 @@ if __name__ == "__main__":
         help="Refresh figures in the standalone document",
     )
     update = parser.parse_args().final
-    outputs = {"diagnosis.html": rendered(ROOT), **evidence_files(ROOT)}
-    for name, text in outputs.items():
+    outputs = {ROOT / name: text for name, text in evidence_files(ROOT).items()}
+    outputs[report_path(ROOT)] = rendered(ROOT)
+    for path, text in outputs.items():
         if update:
-            (ROOT / name).write_text(text)
+            path.write_text(text)
         else:
-            check((ROOT / name).read_text() == text)
+            check(path.read_text() == text)

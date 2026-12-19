@@ -1,6 +1,6 @@
 # Task-21　GenV1 配对归因与训练侧核验
 
-[diagnosis.html](diagnosis.html) 是独立可读的研究报告。按三方行为、具体分歧、教师监督、400K 适配和下一轮训练组织。[技术记录](../../abra-tasks/task-21-genv1-regression/report.md)保留统计口径和反例。网页中的证据链接使用仓库相对路径。[原始发布表](../../abra-tasks/task-20-deepseek-1214-genv1/summary.html)沿用 Task-20。
+[diagnosis.html](../../abra-tasks/task-21-genv1-regression/diagnosis.html) 是独立可读的研究报告。按三方行为、具体分歧、教师监督、400K 适配和下一轮训练组织。[技术记录](../../abra-tasks/task-21-genv1-regression/report.md)保留统计口径和反例。网页中的证据链接使用仓库相对路径。[原始发布表](../../abra-tasks/task-20-deepseek-1214-genv1/summary.html)沿用 Task-20。
 
 | 文件 | 内容 |
 |---|---|

@@ -1123,7 +1123,8 @@ class Published(unittest.TestCase):
                     self.assertTrue((f.parent / path).exists(), f.name)
 
     def test_offline_report(self):
-        html = (HERE / "diagnosis.html").read_text()
+        self.assertEqual(presentation.report_path(HERE), DOCS / "diagnosis.html")
+        html = (DOCS / "diagnosis.html").read_text()
         self.assertEqual(html, presentation.rendered(HERE))
         for name, expected in presentation.evidence_files(HERE).items():
             self.assertEqual((HERE / name).read_text(), expected)
@@ -1142,7 +1143,7 @@ class Published(unittest.TestCase):
             if href.startswith("#"):
                 self.assertIn(href[1:], ids)
             else:
-                self.assertTrue((HERE / href).is_file(), href)
+                self.assertTrue((DOCS / href).is_file(), href)
         cases = set(re.findall(r"<samp>([a-f0-9]{8})</samp>", html))
         self.assertGreaterEqual(len(cases), 30)
         examples = self.audit["examples"]
