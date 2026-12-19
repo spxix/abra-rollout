@@ -1,4 +1,4 @@
-"""Paired, case-clustered statistics. Only read frozen desensitized data."""
+"""Paired, case-clustered statistics. Bind raw and trimmed body hashes before exporting."""
 
 import collections as co
 import math
@@ -62,23 +62,49 @@ def judge(tag):
     return read(p) if p.exists() else None
 
 
-def supplement(tag, key, arm, cut, tokens, digest):
+def supplement(tag, key, arm, cut, tokens, digest, observed=None):
     file = HERE / "secondary" / (tag + ".json")
     if not file.exists():
         return None
     r = read(file)
-    assert (r["key"], r["arm"], r["cut"], r["input"], r["text"]) == (
-        key,
-        arm,
-        cut,
-        tokens,
-        digest,
-    )
+    assert (r["key"], r["arm"], r["cut"], r["input"]) == (key, arm, cut, tokens)
+    if r["text"] != digest:
+        # The SDK supplies the exact content, whereas the audit drops outer
+        # whitespace when measuring blank bodies. Prove both hashes on one input.
+        from history import recover
+
+        assert observed is not None
+        case, features = observed
+        path = HERE / "checks/whitespace" / (tag + ".json")
+        if not path.exists():
+            d = recover(case)
+            assert d["input"] == tokens
+            raw = d["observed"]
+            assert (
+                sha(raw.encode()) == r["text"] and sha(raw.strip().encode()) == digest
+            )
+            freeze(
+                path,
+                dict(
+                    archive=case["archive"],
+                    raw=r["text"],
+                    trimmed=digest,
+                    removed=len(raw) - len(raw.strip()),
+                ),
+            )
+        evidence = read(path)
+        assert (
+            evidence["archive"] == case["archive"]
+            and evidence["raw"] == r["text"]
+            and evidence["trimmed"] == digest
+            and evidence["removed"] > 0
+        )
+        features["trim"] = evidence
     return r["ratings"]
 
 
 def stream():
-    names = {(r["arm"], r["key"], r["cut"]): tag for tag, r, _ in queue("history")}
+    names = {(r["arm"], r["key"], r["cut"]): (tag, r) for tag, r, _ in queue("history")}
     out = []
     for arm in ARMS:
         roots = [
@@ -91,7 +117,7 @@ def stream():
             for c, features in zip(row["cuts"], carried.get(key, []), strict=True):
                 assert c["seq"] == features["seq"] and c["hash"] == features["hash"]
                 c.update(features)
-                tag = names[arm, key, c["seq"]]
+                tag, record = names[arm, key, c["seq"]]
                 j = judge(tag)
                 if j:
                     assert (j["key"], j["cut"], j["arm"], j["input"]) == (
@@ -103,7 +129,9 @@ def stream():
                     if j["ratings"]:
                         assert j["ratings"]["observed"]["chars"] == c["chars"]
                 primary = j["ratings"]["observed"] if j and j["ratings"] else None
-                backup = supplement(tag, key, arm, c["seq"], c["input"], c["hash"])
+                backup = supplement(
+                    tag, key, arm, c["seq"], c["input"], c["hash"], (record, c)
+                )
                 if backup:
                     assert backup["chars"] == c["chars"]
                 c.update(

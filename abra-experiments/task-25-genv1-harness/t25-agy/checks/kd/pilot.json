@@ -1,0 +1,56 @@
+[
+  {
+    "case": "dd0d22e9aa7725471f5b2dcac23943247d8877661c49541da66bc6c19efb063d",
+    "sample": 1,
+    "identity": {
+      "run": "05741da1-18f1-4e3f-8f18-ad8e90ae5d6d",
+      "session": "ses_01MA7V8FS2W7TR8YFS8N22Z6T2",
+      "task": "run_01MA7V8KWQVFM7T1CJ5ENB1GQ3",
+      "execution": null,
+      "layout": "session"
+    },
+    "verify": {
+      "run": "02d5b150-1003-475a-a6c8-e2ce39ec4783",
+      "session": "ses_01MA7ZSNZT8T694CACKCN39FM7",
+      "task": "run_01MA7ZST60TMR6NH70DK2AQMGF",
+      "execution": null,
+      "layout": "session"
+    },
+    "requests": 54,
+    "max_output": 65536,
+    "model": "deepseek-v4.1-flash-1214",
+    "effort": "max",
+    "first_input": 12509,
+    "output": 88910,
+    "native": {
+      "harness": "agy",
+      "version": "1.6.1",
+      "reason": "completed",
+      "calls": 54,
+      "actions": 73,
+      "tools": [
+        "ask_question",
+        "define_subagent",
+        "edit_file",
+        "invoke_subagent",
+        "manage_subagents",
+        "manage_task",
+        "read_file",
+        "run_command",
+        "run_workflow",
+        "schedule",
+        "search_web",
+        "send_message",
+        "swarm",
+        "update_steps",
+        "write_file"
+      ],
+      "quota": false
+    },
+    "patch_bytes": 24012,
+    "termination": "stop",
+    "score": 1,
+    "label": "correct",
+    "replayed": true
+  }
+]

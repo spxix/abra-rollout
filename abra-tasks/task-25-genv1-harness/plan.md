@@ -48,3 +48,18 @@ AGY 的 [CLI 设置](https://antigravity.google/schemas/v1/settings.json)与本�
 [共享调度](../../abra-experiments/task-25-genv1-harness/fleet.py)按实际验证积压分配空余验证额度，容量收回以控制器确认和保留量共同判定。19:30 UTC [切换调度](../../abra-experiments/task-25-genv1-harness/checks/shared/handover.json)后，按服务额度限制新增作答，既有作答继续计入物理沙盒占用，给已归档样本留出独立验证空间。通用控制器可合并至多四个验证请求，单题运行协议会在预约前拦截。用[独立派发](../../abra-experiments/task-25-genv1-harness/isolated.py)在原账本上分发每份归档，保留[受影响样本的记录](../../abra-experiments/task-25-genv1-harness/t25-swap/checks/prepare-3922e5e8f642.json)。作答程序和判分器不变。
 
 [对照统计](../../abra-experiments/task-25-genv1-harness/compare.py)以题为单位配对。新 Harness 分差减 Pi 分差取同题的四条结果，正值为差距扩大。按有无提交产物拆分未过题，分别核对独立验证中原本失败的测试是否转绿，以及回归测试是否保持。两列未齐全时同时列出固定分母中的缺测和实际可配对数。同时按两模型在新程序与 Pi 上都交付补丁的同题拆解实现差距，另给出仅允许明确作答超时改变时的算术上下界。按原始 Pi 是否压缩、是否交付划分的对照只描述已观察样本。除报告汇总外，保留[时序核查](../../abra-experiments/task-25-genv1-harness/after.py)区分摘要输入、保留段和稍后出现的工具结果。
+
+
+## 实际验收与复核
+
+三套原生程序的两列均通过首题门禁。表内为切换控制器、允许补位的 UTC 时间，实际开始取决于当时的剩余额度。mini 的 GenV1 首题正常失分并通过复核，其余五次验收样本均通过测试。
+
+| 程序 | 原版 1214 | GenV1 | 首题依据 |
+| --- | --- | --- | --- |
+| DSH 修正终端后 | 20:34:13 | 20:11:16 | [原版](../../abra-experiments/task-25-genv1-harness/t25-terminal/checks/kd/pilot.json) · [GenV1](../../abra-experiments/task-25-genv1-harness/t25-terminal/checks/gen/pilot.json) |
+| mini-SWE-agent | 20:20:34 | 19:18:27 | [原版](../../abra-experiments/task-25-genv1-harness/t25-mini/checks/kd/pilot.json) · [GenV1](../../abra-experiments/task-25-genv1-harness/t25-mini/checks/gen/pilot.json) |
+| AGY | 20:31:08 | 19:45:05 | [原版](../../abra-experiments/task-25-genv1-harness/t25-agy/checks/kd/pilot.json) · [GenV1](../../abra-experiments/task-25-genv1-harness/t25-agy/checks/gen/pilot.json) |
+
+DSH 原配置的首题只对实际提交的作答和验证做终态、归档判分和清理回读。[原版](../../abra-experiments/task-25-genv1-harness/t25-dsh/checks/kd/readback.json)与 [GenV1](../../abra-experiments/task-25-genv1-harness/t25-dsh/checks/gen/readback.json)均已核销，原账本余下 112 题各自保持未提交。两列分别在合并统计时恢复 113 题。
+
+Pi 替换组 21:36 UTC 收齐 113 题，21:39 完成全量归档复核与[逐批核销](../../abra-experiments/task-25-genv1-harness/t25-swap/t25-swap-main/retirement.json)。两条作答超时轨迹的最后一轮中断，没有用量字段。保留超时与完整轮数，输出量只累加有计数的轮次。计算[摘要用时](../../abra-experiments/task-25-genv1-harness/results/summary-time.json)时，原组由正常作答以外的首个 HTTP 调用及后继事件识别，替换组逐请求核对摘要标记。请求到紧接的写入、下一次主请求或消息的时长包含服务等待，不能推断未写入时的模型终止原因。另查两次都无摘要写入、无额外 HTTP 尝试且请求与回答一一对应的题目，用于衡量未暴露于干预时的结果波动。

@@ -1,0 +1,406 @@
+{
+  "n": 113,
+  "cases": 113,
+  "score": 55,
+  "cuts": 163,
+  "first": 82,
+  "multiple": 43,
+  "counts": {
+    "split": 82,
+    "next": 159,
+    "complete_context": 159,
+    "in_context": 159,
+    "edits": 1303,
+    "named": 1252,
+    "test_calls": 1383,
+    "counts": 199,
+    "count_kept": 21,
+    "errors": 159,
+    "error_kept": 65,
+    "command": 0,
+    "done_claim": 2,
+    "next_step": 163,
+    "cue": 163,
+    "input_cue": 163,
+    "count_clipped": 472,
+    "done_no_cmd": 2,
+    "known": 1432,
+    "total_mentions": 1353,
+    "filelist": 1432,
+    "stable": 40,
+    "carried": 24,
+    "kept": 24,
+    "list_after_drop": 0,
+    "still_hidden": 16,
+    "needs_commit": 120,
+    "latest_error": 15,
+    "latest_error_kept": 10,
+    "http200": 163,
+    "test_signal": 163,
+    "input_literal": 1,
+    "literal": 2
+  },
+  "latest": [
+    126,
+    126
+  ],
+  "last_test_count": [
+    1,
+    15
+  ],
+  "drop": 0,
+  "drop_empty": 0,
+  "missing_stays": 0,
+  "reappears": 0,
+  "blank": {
+    "events": 0,
+    "transitions": 0,
+    "resumed": 0,
+    "cue_back": 0,
+    "no_context": 0,
+    "per_type": {
+      "first": {
+        "n": 0,
+        "bounds": null
+      },
+      "update": {
+        "n": 0,
+        "bounds": null
+      }
+    },
+    "episodes": 0,
+    "cases": 0,
+    "labels": {},
+    "final": 0,
+    "had_impl": 0,
+    "had_green": 0,
+    "had_red": 0,
+    "edited_after": 0
+  },
+  "last": {
+    "all": {
+      "n": 78,
+      "executed": 64,
+      "mentioned_only": 2,
+      "miss": {
+        "length": 4,
+        "empty_patch": 5,
+        "timeout": 5
+      },
+      "changed_no_commit": 14,
+      "dirty_mention": 1
+    },
+    "explicit": {
+      "n": 63,
+      "executed": 51,
+      "mentioned_only": 2,
+      "miss": {
+        "empty_patch": 5,
+        "timeout": 4,
+        "length": 3
+      },
+      "changed_no_commit": 12,
+      "dirty_mention": 1
+    },
+    "cue": {
+      "n": 78,
+      "executed": 64,
+      "mentioned_only": 2,
+      "miss": {
+        "length": 4,
+        "empty_patch": 5,
+        "timeout": 5
+      },
+      "changed_no_commit": 14,
+      "dirty_mention": 1
+    },
+    "outside": {
+      "n": 0,
+      "executed": 0,
+      "mentioned_only": 0,
+      "miss": {},
+      "changed_no_commit": 0,
+      "dirty_mention": 0
+    },
+    "absent": {
+      "n": 0,
+      "executed": 0,
+      "mentioned_only": 0,
+      "miss": {},
+      "changed_no_commit": 0,
+      "dirty_mention": 0
+    },
+    "judged": {
+      "n": 0,
+      "executed": 0,
+      "mentioned_only": 0,
+      "miss": {},
+      "changed_no_commit": 0,
+      "dirty_mention": 0
+    }
+  },
+  "reads": {
+    "cuts": 155,
+    "cases": 77,
+    "left": 15,
+    "right": 51,
+    "delta": [
+      4.65,
+      1.73,
+      8.11
+    ],
+    "left_hits": 10,
+    "right_hits": 23
+  },
+  "bash": {
+    "cuts": 154,
+    "cases": 77,
+    "left": 1,
+    "right": 4,
+    "delta": [
+      0.39,
+      0.0,
+      0.9
+    ],
+    "left_hits": 1,
+    "right_hits": 4
+  },
+  "early": {
+    "n": 52,
+    "specific": 15,
+    "specific_5": 5,
+    "used_in_5": 5,
+    "exact_again": 12,
+    "file_list": 52,
+    "filename": 25,
+    "retained_copy": 0,
+    "content_in_body": 0,
+    "error": 0,
+    "no_edit_repeat": 4
+  },
+  "semantic": {
+    "n": 0,
+    "loss": {},
+    "errors": {},
+    "exact": {},
+    "major_exact": 0,
+    "goal": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "state": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "verification": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "next": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "commit": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "method": {
+    "primary": {
+      "n": 0,
+      "loss": {},
+      "errors": {},
+      "exact": {},
+      "major_exact": 0,
+      "goal": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "state": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "verification": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "next": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "commit": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "single": {
+      "n": 0,
+      "loss": {},
+      "errors": {},
+      "exact": {},
+      "major_exact": 0,
+      "goal": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "state": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "verification": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "next": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "commit": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "missing": 163,
+  "later": {
+    "n": 0,
+    "loss": {},
+    "errors": {},
+    "exact": {},
+    "major_exact": 0,
+    "goal": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "state": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "verification": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "next": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "commit": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "first_read": {
+    "n": 0,
+    "loss": {},
+    "errors": {},
+    "exact": {},
+    "major_exact": 0,
+    "goal": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "state": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "verification": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "next": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "commit": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "semantic_nonblank": {
+    "n": 0,
+    "loss": {},
+    "errors": {},
+    "exact": {},
+    "major_exact": 0,
+    "goal": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "state": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "verification": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "next": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "commit": [
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "case": "dd0d22e9aa7725471f5b2dcac23943247d8877661c49541da66bc6c19efb063d",
+    "sample": 1,
+    "identity": {
+      "run": "b8703178-9803-4420-aa7a-c3be9a5f82dc",
+      "session": "ses_01MA7T5WSRKFNC62SJ40AK5PA6",
+      "task": "run_01MA7T612TJ1YVQ14934XJCR6A",
+      "execution": null,
+      "layout": "session"
+    },
+    "verify": {
+      "run": "db85e1f9-e8bf-499b-b790-fb7ecfbd056a",
+      "session": "ses_01MA81C4BGVT7PVFET4Q81ZJYB",
+      "task": "run_01MA81C8Q6ZAFJK1TXQDX5DPKB",
+      "execution": null,
+      "layout": "session"
+    },
+    "requests": 89,
+    "max_output": 65536,
+    "model": "deepseek-v4.1-flash-1214",
+    "effort": "max",
+    "first_input": 1028,
+    "output": 118518,
+    "native": {
+      "harness": "dsh",
+      "version": "0.3.0rc2",
+      "reason": "completed",
+      "calls": 89,
+      "actions": 90,
+      "tools": [
+        "bash"
+      ],
+      "quota": false
+    },
+    "patch_bytes": 45525,
+    "termination": "stop",
+    "score": 1,
+    "label": "correct",
+    "replayed": true
+  }
+]

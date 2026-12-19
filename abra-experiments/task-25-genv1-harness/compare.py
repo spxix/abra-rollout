@@ -42,6 +42,8 @@ def historical(model):
             compact=r["compactions" if kd else "compact"],
             header_total=r["headers_ms" if kd else "header_ms"],
             checked=True,
+            requests=r["nreq" if kd else "requests"],
+            usage=r["http"],
         )
         for r in rows
     ]
@@ -258,6 +260,23 @@ def report(data):
             if r["arm"] == "genv1" and any(not q["chars"] for q in r["cuts"])
         ],
     }
+    if "swap" in data:
+        # A pathwise diagnostic. The recorded HTTP attempts are completely
+        # accounted for by main-model responses in both trajectories.
+        test = data["swap"]
+        parts["no_summary_requests"] = [
+            u
+            for u in order
+            if u in test
+            and not pi[u]["compact"]
+            and not test[u]["compact"]
+            and not test[u]["journal"]["uses"]
+            and pi[u]["turns"] == pi[u]["requests"]
+            and all(r["usage"] == {"200": r["turns"]} for r in (pi[u], test[u]))
+        ]
+        parts["both_compressed"] = [
+            u for u in order if u in test and pi[u]["compact"] and test[u]["compact"]
+        ]
     ret["cohorts"] = {}
     for name, keys in parts.items():
         ret["cohorts"][name] = {

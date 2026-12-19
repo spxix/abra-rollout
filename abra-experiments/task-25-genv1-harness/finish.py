@@ -172,7 +172,24 @@ def inspected(batch, cfg, s, proof=None):
     require(all(old["identity"][k] != ident[k] for k in ("session", "task", "run")))
     work = archive.packet(batch, s, "answer") / ident["run"]
     patch = ev.patch_metrics(batch, s, work, ident, art, r)
+    measured = [
+        v
+        for v in turns
+        if v.get("prompt_tokens") is not None and v.get("completion_tokens") is not None
+    ]
+    require(
+        measured
+        and (
+            measured == turns
+            or (
+                measured == turns[:-1]
+                and r.get("budget_exhausted")
+                and result["label"] == "timeout"
+            )
+        )
+    )
     item = dict(
+        missing_usage=len(turns) - len(measured),
         case=sha(s.case.encode()),
         key=ev.sample_key(s),
         sample=s.index,
@@ -185,9 +202,9 @@ def inspected(batch, cfg, s, proof=None):
         label=result.get("label"),
         patch=patch,
         first_input=turns[0]["prompt_tokens"],
-        max_input=max(v["prompt_tokens"] for v in turns),
-        output=sum(v["completion_tokens"] for v in turns),
-        input_tokens=sum(v["prompt_tokens"] for v in turns),
+        max_input=max(v["prompt_tokens"] for v in measured),
+        output=sum(v["completion_tokens"] for v in measured),
+        input_tokens=sum(v["prompt_tokens"] for v in measured),
         turns=len(x["assistants"]),
         calls=r.get("native", {}).get("actions", len(x["calls"])),
         wall_ms=r["answer_finished_ms"]
@@ -208,7 +225,7 @@ def inspected(batch, cfg, s, proof=None):
             replayed=sum(len(v["replay"]) for v in q),
             prompt_drops=sum(
                 left["prompt_tokens"] - right["prompt_tokens"] >= 20000
-                for left, right in zip(turns, turns[1:])
+                for left, right in zip(measured, measured[1:])
             ),
         )
     else:

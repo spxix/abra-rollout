@@ -136,7 +136,25 @@ def export(ready):
     assert len(tab) == len({r["case"] for r in tab}) == 113
     if ready:
         assert set(data) == set(LABELS) and len(swapped) == 113
+    timing = OUT / "summary-time.json"
+    clock = (
+        {k: v["metrics"] for k, v in read(timing).items()} if timing.exists() else None
+    )
+    if ready:
+        assert (
+            clock["genv1"]["installed"] == stats["columns"]["pi-gen"]["compact"] == 171
+        )
+        assert clock["swap"]["installed"] == stats["columns"]["swap"]["compact"] == 163
+        assert (
+            clock["swap"]["attempts"]
+            == stats["columns"]["swap"]["summary_calls"]
+            == 207
+        )
+        assert stats["cohorts"]["no_summary_requests"]["n"] == 24
+        assert C["pairs"]["valid"]["quality"]["overall"]["n"] == 39
+        assert C["pairs"]["cross_valid"]["overall"]["n"] == 43
     result = {
+        "clock": clock,
         "summary": stats,
         "compact": C,
         "swap": read(hist) if hist.exists() else None,

@@ -208,10 +208,6 @@ def main():
     freeze(HERE / "results/swapped-audit.json", historics(out))
 
 
-if __name__ == "__main__":
-    main()
-
-
 def discrepancy():
     """Check the timing of a specific numeric disagreement without disclosing any source text."""
     import re
@@ -279,3 +275,120 @@ sys.stdout.buffer.write(gzip.compress(json.dumps(out).encode()))
             commit=row["marks"]["commit"],
         ),
     )
+
+
+def latencies():
+    """Use the wall time between a summary's HTTP start and the very next journal action."""
+    from collections import Counter
+    from concurrent.futures import ThreadPoolExecutor
+    from statistics import median
+    from history import cases
+
+    events = r"""
+from datetime import datetime
+root,(swap,rows)=json.load(sys.stdin)
+def kind(e): return e.get("customType",e["type"])
+def when(e): return datetime.fromisoformat(e["timestamp"].replace("Z","+00:00")).timestamp()
+out=[]
+for row in rows:
+ entries=load(root,row)[0]
+ records=[]
+ for i,e in enumerate(entries):
+    if kind(e)!="abra.http.start" or e["data"]["attempt"]!=1: continue
+    left=kind(entries[i-1])
+    if left=="abra.request": continue
+    need(left=="acp_assistant_message" and (kind(entries[i+1])=="abra.summary")==swap)
+    j=i+1+int(swap)
+    header=entries[j]
+    need(kind(header)=="abra.http.headers" and header["data"]["call"]==e["data"]["call"])
+    nxt=entries[j+1]
+    need(header["data"]["status"]==200 and kind(nxt) in ("compaction","abra.request","message"))
+    records.append(dict(start=e["data"]["started_ms"],headers=header["data"]["headers_ms"]-e["data"]["started_ms"],end=kind(nxt),elapsed=round(1000*when(nxt))-e["data"]["started_ms"],output=nxt["usage"]["output"] if kind(nxt)=="compaction" else None,
+      digest=entries[i+1]["data"]["messages"] if swap else None))
+ need(sum(x["end"]=="compaction" for x in records)==row["compact"])
+ out.append(records)
+sys.stdout.buffer.write(gzip.compress(json.dumps(out).encode()))
+"""
+    outputs = {}
+    for arm, rows in [("genv1", cases("genv1")), ("swap", list(input_rows()))]:
+        swap = arm == "swap"
+        ref = {
+            r["archive"]: r
+            for r in (read(HERE / "results/swap.json") if swap else rows)
+        }
+        with ThreadPoolExecutor(2) as pool:
+            results = [
+                a
+                for group in pool.map(
+                    lambda i: remote(events, [swap, rows[i : i + 10]]),
+                    range(0, len(rows), 10),
+                )
+                for a in group
+            ]
+        saved = []
+        for r, records in zip(rows, results, strict=True):
+            a = ref[r["archive"]]
+            assert all(x["elapsed"] >= x["headers"] >= 0 for x in records)
+            if swap:
+                assert [x["digest"] for x in records] == [
+                    x["messages"] for x in a["journal"]["uses"]
+                ]
+            saved.append(
+                dict(
+                    key=a["key"],
+                    case=a["case"],
+                    archive=r["archive"],
+                    score=a["score"],
+                    label=a["label"],
+                    timeline=records,
+                )
+            )
+        whole = [x for row in results for x in row]
+        nonwrites = [
+            r for r in saved if any(x["end"] != "compaction" for x in r["timeline"])
+        ]
+        info = dict(
+            attempts=len(whole),
+            installed=sum(x["end"] == "compaction" for x in whole),
+            finish=Counter(x["end"] for x in whole),
+            episodes=sum(bool(row) for row in results),
+            nonwrites=len(nonwrites),
+            labels=Counter(r["label"] for r in nonwrites),
+            repeated=sum(
+                x["end"] != "compaction" and x["digest"] == y["digest"]
+                for row in results
+                for x, y in zip(row, row[1:])
+            )
+            if swap
+            else None,
+            by_group={},
+        )
+        for k, seq in [
+            ("all", whole),
+            ("written", [x for x in whole if x["end"] == "compaction"]),
+            ("missing", [x for x in whole if x["end"] != "compaction"]),
+        ]:
+            info["by_group"][k] = dict(
+                n=len(seq),
+                hours=round(sum(x["elapsed"] for x in seq) / 3600000, 2),
+                median_s=round(median(x["elapsed"] for x in seq) / 1000, 2),
+                median_header_s=round(median(x["headers"] for x in seq) / 1000, 2),
+                median_tokens=median(
+                    x["output"] for x in seq if x["output"] is not None
+                )
+                if k == "written"
+                else None,
+            )
+        print(arm, info, flush=True)
+        outputs[arm] = dict(metrics=info, rows=saved)
+    freeze(HERE / "results/summary-time.json", outputs)
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    if "--timing" in sys.argv:
+        latencies()
+    elif "--numeric" in sys.argv:
+        discrepancy()
+    else:
+        main()
