@@ -160,7 +160,9 @@ def align():
     )
     require(sched["judge"] == old_sched["judge"])
     for key in ["bindings", "ids", "units"]:
-        require(sched[key] == {"deepswe": old_sched[key]["deepswe"]})
+        require(
+            sched[key] == {k: v for k, v in old_sched[key].items() if k == "deepswe"}
+        )
     freeze(
         CHECKS / "alignment.json",
         dict(
