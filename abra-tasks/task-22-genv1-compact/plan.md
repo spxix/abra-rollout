@@ -1,6 +1,6 @@
 # Task-22 GenV1 压缩时机与思考档位实验计划
 
-**严格串行，四组都先判完 DeepSWE 的 113 题，再按同一标准决定是否扩测。** [需求](brief.md) · [指标与前期诊断](diagnosis.md) · [指标复算](../../abra-experiments/task-22-genv1-compact/context_metrics.py)
+**四组按序完成，各 113 题。没有一组达到扩测标准，所有新增 Run 已结清。** [结果与建议](report.md) · [需求](brief.md) · [指标与前期诊断](diagnosis.md) · [指标复算](../../abra-experiments/task-22-genv1-compact/context_metrics.py)
 
 ## 实验顺序与固定对照
 
@@ -12,7 +12,7 @@
 | 1 · max 提前压缩 | 200,000 | 320,000 | 113 | 46/113，不扩测 |
 | 2 · max 推迟压缩 | 380,000 | 320,000，越过原触发线后按服务窗口检查 | 113 | 53/113，不扩测 |
 | 3 · high 原版压缩 | 303,616 | 320,000 | 113 | 54/113，不扩测 |
-| 4 · medium 原版压缩 | 303,616 | 320,000 | 113 | 待测 |
+| 4 · medium 原版压缩 | 303,616 | 320,000 | 113 | 52/113，不扩测 |
 
 编排仓库 /SPXvePFS/users/wndai/abra-rollout 的 main 从 61b9325134b79111e40967053c27f7e77557a363 派生，适配提交 8e3ad77ba34eb7694322b37e811637a0ade38492，200K 实际冻结 c1bb6da7c920f0ca9d5e783d4315c13cd858544e，二者 general-rollout 内容一致，均已包含在本地回读的 origin/main 267f0c749533dbe2fbd2fdfa280c8358a71454ce。200K 外层 /SPXvePFS/users/wndai/.codex/worktrees/task-22-genv1-compact/AbraNext 的 codex/task-22-genv1-compact 从 Task-20 的 257a67623ee1cbf0bb98f15806075146bbacda28 派生，已推送并回读 f6f2fa9a0a43a54953c43b659b98803875344d85。high 和 medium 恢复 /SPXvePFS/users/wndai/.codex/worktrees/task-13-omni/AbraNext 的 wndai/task-13-omni 原提交与镜像。
 
@@ -45,13 +45,13 @@ DeepSWE 每组固定 113 题，只在同版干净容器验证已提交补丁，�
 
 [high 配置](../../abra-experiments/task-22-genv1-compact/t22-high.json)作为主批对照模板保留，不直接启动全量。每组单独提取 DeepSWE，显式将作答档位映射到同名的 high 或 medium。保留 Task-20 原外层、原窗口和默认压缩，工具题每轮上限 65,536，单轮窗口 400,000、输出上限 131,072。裁判不改档。禁用 256K 补测设置。
 
-2026-12-18 17:05–17:06 UTC，开发机同服务合成探针中 max 与 high 非流式均返回目标模型、思考、正文和正常停止，同题分别输出 139 和 168 tokens，无效枚举返回 400。high 流式也成功。进入 medium 组后做同口径验证。首题和全组均核对实际 reasoning_effort 指纹、响应模型、思考回传及请求上限，禁止静默回退。服务未回显内部档位时，将请求证据和思考量、首轮生成、工具行为的同题变化分开报告。
+2026-12-18 17:05–17:06 UTC，开发机同服务合成探针中 max 与 high 非流式均返回目标模型、思考、正文和正常停止，同题分别输出 139 和 168 tokens，无效枚举返回 400。high 流式也成功。medium 组已做同口径验证。首题和全组均核对实际 reasoning_effort 指纹、响应模型、思考回传及请求上限，禁止静默回退。服务未回显内部档位时，将请求证据和思考量、首轮生成、工具行为的同题变化分开报告。
 
 ## 分析与验收
 
 分别与 Task-20 做同题胜平负、净增解决题数、百分点差和配对不确定性分析。历史基线与新批不同时运行，记录端点、等待和超时变化。逐组抽核得分反转案例，保留脱敏 sample、Session 和 Task 引用。检查首次分歧、重读内容是否已变、测试反馈、提交动作、补丁质量和独立测试，区分漏交与实现错误。
 
-以[诊断口径](diagnosis.md)核对真实压缩位置、频次、保留长度、生成位置分布和总输出。另按原批首次到达 200K 与否分层，避免用新组压缩结果筛选对照。判断阈值的首要依据是独立测试解决率。若均值接近 KD 而解题无改善，不能据此推荐提前压缩。逐项比较生成和思考量、工具调用、截断、独立测试、有效交付与推理耗时。对 high、medium 检查成本下降是否伴随漏验证或提前结束。
+以[诊断口径](diagnosis.md)核对真实压缩位置、频次、保留长度、生成位置分布和总输出。另按原批首次到达 200K 与否分层，避免用新组压缩结果筛选对照。判断阈值的首要依据是独立测试解决率。若均值接近 KD 而解题无改善，不能据此推荐提前压缩。逐组比较生成和思考量、工具调用、截断、独立测试、有效交付与推理耗时。对 high、medium 检查成本下降是否伴随漏验证或提前结束。
 
 ## 执行记录
 
@@ -63,7 +63,7 @@ DeepSWE 每组固定 113 题，只在同版干净容器验证已提交补丁，�
 
 ### max 与 200K
 
-17:29 UTC，[镜像](../../abra-experiments/task-22-genv1-compact/t22-200k/build.json)实测生成和版本回读通过。[清单核验](../../abra-experiments/task-22-genv1-compact/t22-200k/checks/alignment.json)确认与原批同题、同序、输入和参考一致，沿用原端点、思考、工具、采样和 65,536 上限。[派发前盘点](../../abra-experiments/task-22-genv1-compact/t22-200k/checks/inventory-2026-12-18T172841.json)确认 Task-20 已无保留，FC 活跃为零。17:29:44 首题 [Run 57c24045-5f2c-4367-9a2f-32e68eec5bd8](../../abra-experiments/task-22-genv1-compact/t22-200k/checks/launch.json) 已受理。[控制器](../../abra-experiments/task-22-genv1-compact/t22-200k/t22-200k-main/status.json) · [分钟监测](../../abra-experiments/task-22-genv1-compact/t22-200k/checks/minutes.jsonl)。
+17:29 UTC，[镜像](../../abra-experiments/task-22-genv1-compact/t22-200k/build.json)实测生成和版本回读通过。[清单核验](../../abra-experiments/task-22-genv1-compact/t22-200k/checks/alignment.json)确认与原批同题、同序、输入和参考一致，沿用原端点、思考、工具、采样和 65,536 上限。派发前盘点确认 Task-20 已无保留，FC 活跃为零。17:29:44 首题 Run 57c24045-5f2c-4367-9a2f-32e68eec5bd8 已受理。[调度核验](../../abra-experiments/task-22-genv1-compact/t22-200k/checks/operations.json)。
 
 [首题核验](../../abra-experiments/task-22-genv1-compact/t22-200k/checks/pilot.json)通过，计入原分母。首轮请求与基线一致，全部 113 次主请求为 max、65,536。第 32 轮输入加输出 207,552，计入工具返回的运行时压缩记录 214,219，下一轮输入 28,526。工作区差异 52,270 字节，已提交补丁为空。验证 Run 9d7968d9-4d06-44ad-a626-b8f9f345120e 与归档复判均计零，未重采。复核两个构建和首题作答、验证四个 UUID 均终态且清理完成。17:50:06 UTC [恢复原额度](../../abra-experiments/task-22-genv1-compact/t22-200k/checks/expanded.json)，其余 112 题各自独立 Run。另有 4 个外部会话，未占满共享上限。
 
@@ -94,3 +94,17 @@ DeepSWE 每组固定 113 题，只在同版干净容器验证已提交补丁，�
 ### medium 与原版压缩
 
 04:09 UTC [合成探针](../../abra-experiments/task-22-genv1-compact/effort-probes.json)使用和 high 相同的 51 和 1,052 token 输入。流式和非流式共四次均正常返回目标模型、思考和正确标记，无内部档位回显。
+
+04:11:13 UTC 共享在途与 FC 活跃沙盒均为零。[配置核验](../../abra-experiments/task-22-genv1-compact/t22-medium/checks/alignment.json)和两份 DeepSWE 配置逐字段比对通过，批名、作答思考档位及映射以外完全一致，编排冻结 2ebb74e34a1e97d188e19c06d627a90f78f2ff80。04:11:14 启动首题 550fe6f6-a62d-4a4c-8837-8f929368b4d4。
+
+[首题](../../abra-experiments/task-22-genv1-compact/t22-medium/checks/pilot.json)95 次请求全部为 medium，响应均有思考，正常结束未达压缩阈值。已提交补丁 48,776 字节，独立测试失败，复判计零。04:28:47 UTC 共享在途与 FC 活跃沙盒均为零，[恢复原额度](../../abra-experiments/task-22-genv1-compact/t22-medium/checks/expanded.json)派发其余 112 题。
+
+07:31:28 UTC 完成 113 题，07:34 完成复判，07:36:14 [核销](../../abra-experiments/task-22-genv1-compact/t22-medium/resources.json)确认 113 个作答、95 个验证 Run 和复用构建均终态。24,081 次请求均匹配 medium，均有思考，压缩 187 次。[配对结果](../../abra-experiments/task-22-genv1-compact/medium.json)为 20 胜、74 平、19 负，净增 1 题，单侧 p = 0.500，不扩测。
+
+### 批次结清与复现
+
+07:40:32 UTC 按固定 UUID [全量回读](../../abra-experiments/task-22-genv1-compact/settlement.json)，核对各组上次核销早于下一组首题、452 个原始作答和 386 个验证 Run 全部完成、4 个构建 Run 终态。无待审计样本、在途或待回收资源。四批均为直接派发，未创建临时模板或镜像同步标签。两个预存模板保留。
+
+在工作区固定的 general-rollout 运行环境中，[实验入口](../../abra-experiments/task-22-genv1-compact/experiment.py)的 prepare、inventory、pilot、accept、expand 分别负责组配置、盘点、首题派发、验收和放量。200K 使用早期入口及等价独立盘点和放量操作，后续三组合入同一入口。已完成批次无需再次派发。各组运行身份以对应的 checks/alignment.json 与账本为准。
+
+离线检查使用 [analyze.py](../../abra-experiments/task-22-genv1-compact/analyze.py) 和 [study.py](../../abra-experiments/task-22-genv1-compact/study.py)，参数按 genv1、200k、380k、high、medium 顺序复用已核验的结果。study.py 的 compare 和 chart 分别生成配对区间、实例索引与分布图。分析沿用 Task-21 固定分词器和分析机轨迹，受限数据不复制。逐组 [context_metrics.py](../../abra-experiments/task-22-genv1-compact/context_metrics.py) 独立复算与汇总一致。

@@ -1,0 +1,2634 @@
+{
+  "arms": {
+    "genv1": {
+      "base_no_cut_then_cut": [
+        14,
+        37
+      ],
+      "first_thought_zero": 0,
+      "exposed_ge200k": 12725030,
+      "max_first_moment": 248316.22
+    },
+    "200k": {
+      "base_no_cut_then_cut": [
+        15,
+        31
+      ],
+      "first_thought_zero": 0,
+      "exposed_ge200k": 1178463,
+      "max_first_moment": 153313.57,
+      "versus_genv1": {
+        "output": {
+          "fewer": 44,
+          "more": 69,
+          "paired_sign_p": 0.023534002126010038,
+          "relative_pct": 23.827,
+          "ci95_pct": [
+            7.195,
+            43.468
+          ]
+        },
+        "thought": {
+          "fewer": 42,
+          "more": 71,
+          "paired_sign_p": 0.008149691373771119,
+          "relative_pct": 23.288,
+          "ci95_pct": [
+            7.51,
+            42.709
+          ]
+        },
+        "first_thought": {
+          "fewer": 58,
+          "more": 54,
+          "paired_sign_p": 0.7769647513696725,
+          "relative_pct": -13.891,
+          "ci95_pct": [
+            -33.346,
+            10.092
+          ]
+        },
+        "calls": {
+          "fewer": 29,
+          "more": 84,
+          "paired_sign_p": 2.200773062164681e-07,
+          "relative_pct": 43.945,
+          "ci95_pct": [
+            24.692,
+            65.878
+          ]
+        },
+        "compact": {
+          "fewer": 8,
+          "more": 88,
+          "paired_sign_p": 3.673235528056122e-18,
+          "relative_pct": 157.31,
+          "ci95_pct": [
+            113.661,
+            210.294
+          ]
+        },
+        "reads": {
+          "fewer": 22,
+          "more": 91,
+          "paired_sign_p": 3.69703787625371e-11,
+          "relative_pct": 54.583,
+          "ci95_pct": [
+            33.666,
+            78.819
+          ]
+        },
+        "same": {
+          "fewer": 20,
+          "more": 66,
+          "paired_sign_p": 6.669778822829638e-07,
+          "relative_pct": 146.226,
+          "ci95_pct": [
+            80.837,
+            239.792
+          ]
+        },
+        "duration_ms": {
+          "fewer": 55,
+          "more": 58,
+          "paired_sign_p": 0.8508699225134496,
+          "relative_pct": -4.384,
+          "ci95_pct": [
+            -15.116,
+            7.59
+          ]
+        }
+      }
+    },
+    "380k": {
+      "base_no_cut_then_cut": [
+        20,
+        33
+      ],
+      "first_thought_zero": 0,
+      "exposed_ge200k": 17698861,
+      "max_first_moment": 249087.27,
+      "versus_genv1": {
+        "output": {
+          "fewer": 52,
+          "more": 61,
+          "paired_sign_p": 0.4518532686657422,
+          "relative_pct": 4.688,
+          "ci95_pct": [
+            -8.514,
+            19.97
+          ]
+        },
+        "thought": {
+          "fewer": 55,
+          "more": 58,
+          "paired_sign_p": 0.8508699225134496,
+          "relative_pct": 4.316,
+          "ci95_pct": [
+            -8.421,
+            19.17
+          ]
+        },
+        "first_thought": {
+          "fewer": 53,
+          "more": 59,
+          "paired_sign_p": 0.6367997716142331,
+          "relative_pct": 14.133,
+          "ci95_pct": [
+            -18.732,
+            58.82
+          ]
+        },
+        "calls": {
+          "fewer": 51,
+          "more": 61,
+          "paired_sign_p": 0.39519335735782307,
+          "relative_pct": -3.117,
+          "ci95_pct": [
+            -15.278,
+            10.929
+          ]
+        },
+        "compact": {
+          "fewer": 44,
+          "more": 18,
+          "paired_sign_p": 0.0012990027709550095,
+          "relative_pct": -27.485,
+          "ci95_pct": [
+            -41.447,
+            -12.081
+          ]
+        },
+        "reads": {
+          "fewer": 54,
+          "more": 59,
+          "paired_sign_p": 0.7068822614919528,
+          "relative_pct": -8.846,
+          "ci95_pct": [
+            -19.649,
+            3.783
+          ]
+        },
+        "same": {
+          "fewer": 39,
+          "more": 24,
+          "paired_sign_p": 0.07692583360960925,
+          "relative_pct": -47.17,
+          "ci95_pct": [
+            -66.977,
+            -18.059
+          ]
+        },
+        "duration_ms": {
+          "fewer": 77,
+          "more": 36,
+          "paired_sign_p": 0.00014401960112955247,
+          "relative_pct": -22.226,
+          "ci95_pct": [
+            -30.499,
+            -12.772
+          ]
+        }
+      }
+    },
+    "high": {
+      "base_no_cut_then_cut": [
+        15,
+        39
+      ],
+      "first_thought_zero": 0,
+      "exposed_ge200k": 12478627,
+      "max_first_moment": 268555.89,
+      "versus_genv1": {
+        "output": {
+          "fewer": 67,
+          "more": 46,
+          "paired_sign_p": 0.05943072721456751,
+          "relative_pct": -3.151,
+          "ci95_pct": [
+            -13.236,
+            7.995
+          ]
+        },
+        "thought": {
+          "fewer": 66,
+          "more": 47,
+          "paired_sign_p": 0.08995433294496465,
+          "relative_pct": -2.967,
+          "ci95_pct": [
+            -12.744,
+            8.087
+          ]
+        },
+        "first_thought": {
+          "fewer": 63,
+          "more": 48,
+          "paired_sign_p": 0.1836571719017748,
+          "relative_pct": -17.206,
+          "ci95_pct": [
+            -36.218,
+            8.784
+          ]
+        },
+        "calls": {
+          "fewer": 63,
+          "more": 50,
+          "paired_sign_p": 0.2588620001653153,
+          "relative_pct": -1.686,
+          "ci95_pct": [
+            -12.185,
+            9.911
+          ]
+        },
+        "compact": {
+          "fewer": 30,
+          "more": 26,
+          "paired_sign_p": 0.6888797607233396,
+          "relative_pct": -1.17,
+          "ci95_pct": [
+            -15.578,
+            15.556
+          ]
+        },
+        "reads": {
+          "fewer": 61,
+          "more": 49,
+          "paired_sign_p": 0.2942337084442914,
+          "relative_pct": -3.576,
+          "ci95_pct": [
+            -14.619,
+            8.304
+          ]
+        },
+        "same": {
+          "fewer": 35,
+          "more": 28,
+          "paired_sign_p": 0.4499625362902225,
+          "relative_pct": -33.558,
+          "ci95_pct": [
+            -58.385,
+            22.539
+          ]
+        },
+        "duration_ms": {
+          "fewer": 88,
+          "more": 25,
+          "paired_sign_p": 2.0619745952810333e-09,
+          "relative_pct": -27.015,
+          "ci95_pct": [
+            -33.815,
+            -19.177
+          ]
+        }
+      }
+    },
+    "medium": {
+      "base_no_cut_then_cut": [
+        16,
+        36
+      ],
+      "first_thought_zero": 0,
+      "exposed_ge200k": 13752460,
+      "max_first_moment": 237655.76,
+      "versus_genv1": {
+        "output": {
+          "fewer": 47,
+          "more": 66,
+          "paired_sign_p": 0.08995433294496465,
+          "relative_pct": 4.187,
+          "ci95_pct": [
+            -9.4,
+            19.435
+          ]
+        },
+        "thought": {
+          "fewer": 48,
+          "more": 65,
+          "paired_sign_p": 0.13192429082426071,
+          "relative_pct": 3.851,
+          "ci95_pct": [
+            -8.997,
+            17.707
+          ]
+        },
+        "first_thought": {
+          "fewer": 56,
+          "more": 54,
+          "paired_sign_p": 0.9240973917982829,
+          "relative_pct": -9.771,
+          "ci95_pct": [
+            -33.262,
+            22.474
+          ]
+        },
+        "calls": {
+          "fewer": 46,
+          "more": 65,
+          "paired_sign_p": 0.08708912722374848,
+          "relative_pct": 6.888,
+          "ci95_pct": [
+            -8.534,
+            23.692
+          ]
+        },
+        "compact": {
+          "fewer": 24,
+          "more": 39,
+          "paired_sign_p": 0.07692583360960925,
+          "relative_pct": 9.357,
+          "ci95_pct": [
+            -11.268,
+            33.571
+          ]
+        },
+        "reads": {
+          "fewer": 45,
+          "more": 68,
+          "paired_sign_p": 0.038018645582796384,
+          "relative_pct": 5.313,
+          "ci95_pct": [
+            -9.775,
+            22.102
+          ]
+        },
+        "same": {
+          "fewer": 35,
+          "more": 37,
+          "paired_sign_p": 0.9062943247030809,
+          "relative_pct": -9.704,
+          "ci95_pct": [
+            -36.692,
+            25.059
+          ]
+        },
+        "duration_ms": {
+          "fewer": 64,
+          "more": 49,
+          "paired_sign_p": 0.18759872474577588,
+          "relative_pct": -17.235,
+          "ci95_pct": [
+            -26.724,
+            -6.336
+          ]
+        }
+      },
+      "versus_high": {
+        "output": {
+          "fewer": 38,
+          "more": 75,
+          "paired_sign_p": 0.0006407681883480872,
+          "relative_pct": 7.576,
+          "ci95_pct": [
+            -6.416,
+            23.037
+          ]
+        },
+        "thought": {
+          "fewer": 40,
+          "more": 73,
+          "paired_sign_p": 0.0024558111031850413,
+          "relative_pct": 7.026,
+          "ci95_pct": [
+            -6.877,
+            21.992
+          ]
+        },
+        "first_thought": {
+          "fewer": 58,
+          "more": 54,
+          "paired_sign_p": 0.7769647513696725,
+          "relative_pct": 8.979,
+          "ci95_pct": [
+            -13.455,
+            35.452
+          ]
+        },
+        "calls": {
+          "fewer": 44,
+          "more": 69,
+          "paired_sign_p": 0.023534002126010038,
+          "relative_pct": 8.72,
+          "ci95_pct": [
+            -8.524,
+            28.042
+          ]
+        },
+        "compact": {
+          "fewer": 23,
+          "more": 36,
+          "paired_sign_p": 0.11747735024505848,
+          "relative_pct": 10.651,
+          "ci95_pct": [
+            -11.111,
+            36.0
+          ]
+        },
+        "reads": {
+          "fewer": 46,
+          "more": 65,
+          "paired_sign_p": 0.08708912722374848,
+          "relative_pct": 9.219,
+          "ci95_pct": [
+            -8.12,
+            28.809
+          ]
+        },
+        "same": {
+          "fewer": 38,
+          "more": 31,
+          "paired_sign_p": 0.4703685318581444,
+          "relative_pct": 35.903,
+          "ci95_pct": [
+            -31.908,
+            137.248
+          ]
+        },
+        "duration_ms": {
+          "fewer": 36,
+          "more": 77,
+          "paired_sign_p": 0.00014401960112955247,
+          "relative_pct": 13.4,
+          "ci95_pct": [
+            0.583,
+            27.997
+          ]
+        }
+      }
+    }
+  },
+  "pass_count_histogram": {
+    "2": 21,
+    "4": 19,
+    "3": 24,
+    "1": 21,
+    "5": 9,
+    "0": 19
+  },
+  "examples": {
+    "dd0d22e9aa7725471f5b2dcac23943247d8877661c49541da66bc6c19efb063d": {
+      "genv1": {
+        "sample": 1,
+        "identity": {
+          "run": "909228df-534a-4651-bd47-95fb7b8d6f36",
+          "session": "ses_01MA3X0PVYFZD8RD95RSMECQWV",
+          "task": "run_01MA3X11179GEEMVWWSCG63Z01",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "correct",
+        "score": 1,
+        "requests": 78,
+        "first_thought": 47,
+        "output": 134148,
+        "thought": 101025,
+        "calls": 129,
+        "compact": 0,
+        "compactions": [],
+        "summaries": [],
+        "absent": false,
+        "after_cut": null,
+        "first_edit": 80,
+        "last_edit": 123,
+        "test_signals": 18,
+        "post_edit_clean": false,
+        "commit_index": 129,
+        "reads": 63,
+        "same": 0,
+        "around": null,
+        "patch": {
+          "files": 5,
+          "testfiles": 2,
+          "adds": 1640,
+          "deletes": 40,
+          "patch_bytes": 54348,
+          "worktree_bytes": 54678,
+          "verify": {
+            "run": "c8d66e46-7e66-4b1c-be30-1550f4a2d76b",
+            "session": "ses_01MA3YMRTE4KJWC402Y4ASH2M9",
+            "task": "run_01MA3YNJXHR7Z2189J6E549SPF",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            20,
+            20
+          ],
+          "p2p": [
+            3,
+            3
+          ]
+        },
+        "first_thought_matches_base": true,
+        "mentioned_before_last_cut": null
+      },
+      "200k": {
+        "sample": 1,
+        "identity": {
+          "run": "57c24045-5f2c-4367-9a2f-32e68eec5bd8",
+          "session": "ses_01MA538NKCW1PVFGF5H6Z2FKRT",
+          "task": "run_01MA538T0DGCW3M1VRBKJF0KQW",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "empty_patch",
+        "score": 0,
+        "requests": 113,
+        "first_thought": 40,
+        "output": 191145,
+        "thought": 146610,
+        "calls": 156,
+        "compact": 1,
+        "compactions": [
+          32
+        ],
+        "summaries": [
+          [
+            1002,
+            false,
+            false
+          ]
+        ],
+        "absent": true,
+        "after_cut": true,
+        "first_edit": 100,
+        "last_edit": 154,
+        "test_signals": 14,
+        "post_edit_clean": true,
+        "commit_index": null,
+        "reads": 74,
+        "same": 5,
+        "around": [
+          {
+            "eligible": 4,
+            "any": 1,
+            "half": 1,
+            "seen": 25,
+            "total": 141
+          },
+          {
+            "eligible": 3,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 54
+          },
+          {
+            "eligible": 5,
+            "any": 5,
+            "half": 5,
+            "seen": 178,
+            "total": 181
+          }
+        ],
+        "patch": {
+          "files": 0,
+          "testfiles": 0,
+          "adds": 0,
+          "deletes": 0,
+          "patch_bytes": 0,
+          "worktree_bytes": 52270,
+          "verify": {
+            "run": "9d7968d9-4d06-44ad-a626-b8f9f345120e",
+            "session": "ses_01MA547G8WNPG28WVJRA9W8JGX",
+            "task": "run_01MA547MNYQ9FEHXPP3SFZJJRV",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            0,
+            20
+          ],
+          "p2p": [
+            3,
+            3
+          ]
+        },
+        "first_thought_matches_base": false,
+        "mentioned_before_last_cut": true
+      },
+      "380k": {
+        "sample": 1,
+        "identity": {
+          "run": "b2535413-2dd9-4f0f-a66a-a33bc6332161",
+          "session": "ses_01MA5GD9T60MGQ0A2G402CS15J",
+          "task": "run_01MA5GDE6EZ0N5WRRYAST46JD1",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "correct",
+        "score": 1,
+        "requests": 100,
+        "first_thought": 90,
+        "output": 195444,
+        "thought": 157805,
+        "calls": 149,
+        "compact": 0,
+        "compactions": [],
+        "summaries": [],
+        "absent": false,
+        "after_cut": null,
+        "first_edit": 63,
+        "last_edit": 144,
+        "test_signals": 23,
+        "post_edit_clean": true,
+        "commit_index": 149,
+        "reads": 72,
+        "same": 0,
+        "around": null,
+        "patch": {
+          "files": 7,
+          "testfiles": 3,
+          "adds": 1740,
+          "deletes": 55,
+          "patch_bytes": 59386,
+          "worktree_bytes": 59848,
+          "verify": {
+            "run": "fd546c87-0435-4b1f-90ad-3fec7c0fc480",
+            "session": "ses_01MA5HCJFB4KX8W5AZHA90TJKP",
+            "task": "run_01MA5HCPR796DRTJVGYA1G83PC",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            20,
+            20
+          ],
+          "p2p": [
+            3,
+            3
+          ]
+        },
+        "first_thought_matches_base": false,
+        "mentioned_before_last_cut": null
+      },
+      "high": {
+        "sample": 1,
+        "identity": {
+          "run": "3217a46c-f415-4676-8fc8-bfab3c4dd88b",
+          "session": "ses_01MA5WNYKGB8051HR3ZB3Z09M9",
+          "task": "run_01MA5WP2VMRC2YQH59Q2TC4864",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "tests_failed",
+        "score": 0,
+        "requests": 137,
+        "first_thought": 30,
+        "output": 208348,
+        "thought": 153251,
+        "calls": 206,
+        "compact": 1,
+        "compactions": [
+          87
+        ],
+        "summaries": [
+          [
+            5545,
+            true,
+            false
+          ]
+        ],
+        "absent": false,
+        "after_cut": true,
+        "first_edit": 61,
+        "last_edit": 201,
+        "test_signals": 28,
+        "post_edit_clean": false,
+        "commit_index": 206,
+        "reads": 99,
+        "same": 0,
+        "around": [
+          {
+            "eligible": 5,
+            "any": 2,
+            "half": 2,
+            "seen": 35,
+            "total": 87
+          },
+          {
+            "eligible": 4,
+            "any": 3,
+            "half": 3,
+            "seen": 39,
+            "total": 59
+          },
+          {
+            "eligible": 5,
+            "any": 4,
+            "half": 2,
+            "seen": 130,
+            "total": 359
+          }
+        ],
+        "patch": {
+          "files": 7,
+          "testfiles": 2,
+          "adds": 1568,
+          "deletes": 58,
+          "patch_bytes": 55461,
+          "worktree_bytes": 55923,
+          "verify": {
+            "run": "d196e499-8c49-47a0-8b03-10651b7822da",
+            "session": "ses_01MA5XSKJTP61FBH2WECFQPRQK",
+            "task": "run_01MA5XSQS6S76P8BR7JDT91DAS",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            19,
+            20
+          ],
+          "p2p": [
+            3,
+            3
+          ]
+        },
+        "first_thought_matches_base": false,
+        "mentioned_before_last_cut": true
+      },
+      "medium": {
+        "sample": 1,
+        "identity": {
+          "run": "550fe6f6-a62d-4a4c-8837-8f929368b4d4",
+          "session": "ses_01MA67ZB5E51WVPEMPMQYZ7BNC",
+          "task": "run_01MA67ZFFSAZPPVS1MH1TZTBB6",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "tests_failed",
+        "score": 0,
+        "requests": 95,
+        "first_thought": 77,
+        "output": 145636,
+        "thought": 107774,
+        "calls": 133,
+        "compact": 0,
+        "compactions": [],
+        "summaries": [],
+        "absent": false,
+        "after_cut": null,
+        "first_edit": 69,
+        "last_edit": 128,
+        "test_signals": 19,
+        "post_edit_clean": true,
+        "commit_index": 133,
+        "reads": 69,
+        "same": 0,
+        "around": null,
+        "patch": {
+          "files": 6,
+          "testfiles": 2,
+          "adds": 1363,
+          "deletes": 70,
+          "patch_bytes": 48776,
+          "worktree_bytes": 49172,
+          "verify": {
+            "run": "f1dcf30e-7acb-4d02-bb5e-73fc475a596c",
+            "session": "ses_01MA68RRPE43N48A0WBEGCQY3T",
+            "task": "run_01MA68RX115260R53DENRAC69J",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            15,
+            20
+          ],
+          "p2p": [
+            3,
+            3
+          ]
+        },
+        "first_thought_matches_base": false,
+        "mentioned_before_last_cut": null
+      }
+    },
+    "2b68a7ed1d77db3403cb8387128bab78148a7a92f13f3f063f0698b9f23b524a": {
+      "genv1": {
+        "sample": 1,
+        "identity": {
+          "run": "e1b898ce-18b5-47ed-ad4c-f85ef33328a8",
+          "session": "ses_01MA3X152C27RJQ2FKS3QCRK7K",
+          "task": "run_01MA3X19BP8W55PCZVSANG86ZA",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "correct",
+        "score": 1,
+        "requests": 344,
+        "first_thought": 26,
+        "output": 370217,
+        "thought": 230118,
+        "calls": 581,
+        "compact": 3,
+        "compactions": [
+          51,
+          103,
+          186
+        ],
+        "summaries": [
+          [
+            7688,
+            true,
+            false
+          ],
+          [
+            15758,
+            true,
+            false
+          ],
+          [
+            18927,
+            true,
+            false
+          ]
+        ],
+        "absent": false,
+        "after_cut": true,
+        "first_edit": 209,
+        "last_edit": 578,
+        "test_signals": 32,
+        "post_edit_clean": true,
+        "commit_index": 581,
+        "reads": 363,
+        "same": 1,
+        "around": [
+          {
+            "eligible": 5,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 535
+          },
+          {
+            "eligible": 5,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 1266
+          },
+          {
+            "eligible": 5,
+            "any": 5,
+            "half": 5,
+            "seen": 970,
+            "total": 978
+          }
+        ],
+        "patch": {
+          "files": 18,
+          "testfiles": 5,
+          "adds": 1429,
+          "deletes": 379,
+          "patch_bytes": 87083,
+          "worktree_bytes": 88235,
+          "verify": {
+            "run": "5d3b30e4-76af-4796-92b1-7cdc9694cac1",
+            "session": "ses_01MA4289RWP29T29YGFVEGDB6Y",
+            "task": "run_01MA428E3NF5TZ8EVSF2E8FBWQ",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            14,
+            14
+          ],
+          "p2p": [
+            165,
+            165
+          ]
+        },
+        "first_thought_matches_base": true,
+        "mentioned_before_last_cut": true
+      },
+      "200k": {
+        "sample": 1,
+        "identity": {
+          "run": "d2098711-483b-4652-b242-5ae6b902cf70",
+          "session": "ses_01MA54EVFDPDT08YNCMKRX3CS2",
+          "task": "run_01MA54EZQSGT2GNNWKHXJSCZ1V",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "empty_patch",
+        "score": 0,
+        "requests": 303,
+        "first_thought": 204,
+        "output": 278434,
+        "thought": 150415,
+        "calls": 511,
+        "compact": 5,
+        "compactions": [
+          32,
+          80,
+          151,
+          192,
+          247
+        ],
+        "summaries": [
+          [
+            8746,
+            true,
+            false
+          ],
+          [
+            11022,
+            true,
+            false
+          ],
+          [
+            12300,
+            true,
+            false
+          ],
+          [
+            9865,
+            true,
+            false
+          ],
+          [
+            3780,
+            false,
+            false
+          ]
+        ],
+        "absent": true,
+        "after_cut": false,
+        "first_edit": 235,
+        "last_edit": 504,
+        "test_signals": 13,
+        "post_edit_clean": false,
+        "commit_index": null,
+        "reads": 320,
+        "same": 27,
+        "around": [
+          {
+            "eligible": 5,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 421
+          },
+          {
+            "eligible": 5,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 686
+          },
+          {
+            "eligible": 5,
+            "any": 5,
+            "half": 5,
+            "seen": 808,
+            "total": 808
+          }
+        ],
+        "patch": {
+          "files": 0,
+          "testfiles": 0,
+          "adds": 0,
+          "deletes": 0,
+          "patch_bytes": 0,
+          "worktree_bytes": 66701,
+          "verify": {
+            "run": "da5a2840-40db-43e2-8376-10079ca15459",
+            "session": "ses_01MA57WTQ57XSC4KCRQ1BGJWNT",
+            "task": "run_01MA57WZ3274EGNFH3Y4VGTVDE",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            0,
+            14
+          ],
+          "p2p": [
+            165,
+            165
+          ]
+        },
+        "first_thought_matches_base": false,
+        "mentioned_before_last_cut": true
+      },
+      "380k": {
+        "sample": 1,
+        "identity": {
+          "run": "b15297a0-684a-4ac7-bb19-75ef577990bb",
+          "session": "ses_01MA5HM7PD85YEP1JSJVAQWW06",
+          "task": "run_01MA5HMBS151NMWNCCX1G2ZF8Q",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "correct",
+        "score": 1,
+        "requests": 162,
+        "first_thought": 182,
+        "output": 224470,
+        "thought": 158745,
+        "calls": 280,
+        "compact": 1,
+        "compactions": [
+          75
+        ],
+        "summaries": [
+          [
+            12883,
+            true,
+            false
+          ]
+        ],
+        "absent": false,
+        "after_cut": true,
+        "first_edit": 168,
+        "last_edit": 274,
+        "test_signals": 13,
+        "post_edit_clean": true,
+        "commit_index": 280,
+        "reads": 177,
+        "same": 11,
+        "around": [
+          {
+            "eligible": 5,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 197
+          },
+          {
+            "eligible": 5,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 676
+          },
+          {
+            "eligible": 5,
+            "any": 5,
+            "half": 5,
+            "seen": 493,
+            "total": 495
+          }
+        ],
+        "patch": {
+          "files": 16,
+          "testfiles": 6,
+          "adds": 1105,
+          "deletes": 295,
+          "patch_bytes": 70333,
+          "worktree_bytes": 71357,
+          "verify": {
+            "run": "1baefe0f-d5cb-429b-a42d-45044c01883b",
+            "session": "ses_01MA5MD6PYMYK9S4X0QNJ0Q4S5",
+            "task": "run_01MA5MDB1WFHZSE1S2K1HR3MK4",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            14,
+            14
+          ],
+          "p2p": [
+            165,
+            165
+          ]
+        },
+        "first_thought_matches_base": false,
+        "mentioned_before_last_cut": true
+      },
+      "high": {
+        "sample": 1,
+        "identity": {
+          "run": "34426c05-d479-41aa-a4e1-5f575e6dc423",
+          "session": "ses_01MA5Y0ZB3HXCY5DWKGB0J31RN",
+          "task": "run_01MA5Y13FNP5S28T86B7W3RAEM",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "correct",
+        "score": 1,
+        "requests": 239,
+        "first_thought": 258,
+        "output": 316408,
+        "thought": 207418,
+        "calls": 401,
+        "compact": 2,
+        "compactions": [
+          56,
+          153
+        ],
+        "summaries": [
+          [
+            9165,
+            true,
+            false
+          ],
+          [
+            12722,
+            true,
+            false
+          ]
+        ],
+        "absent": false,
+        "after_cut": true,
+        "first_edit": 184,
+        "last_edit": 394,
+        "test_signals": 16,
+        "post_edit_clean": false,
+        "commit_index": 401,
+        "reads": 234,
+        "same": 19,
+        "around": [
+          {
+            "eligible": 5,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 298
+          },
+          {
+            "eligible": 5,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 199
+          },
+          {
+            "eligible": 5,
+            "any": 4,
+            "half": 4,
+            "seen": 363,
+            "total": 415
+          }
+        ],
+        "patch": {
+          "files": 20,
+          "testfiles": 6,
+          "adds": 1379,
+          "deletes": 270,
+          "patch_bytes": 85393,
+          "worktree_bytes": 86673,
+          "verify": {
+            "run": "44eaaecb-1382-45b7-be32-39d6fba572db",
+            "session": "ses_01MA618HST6H954VF1JYAB29JB",
+            "task": "run_01MA618P4CESVC3R70RAPW50Y6",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            14,
+            14
+          ],
+          "p2p": [
+            165,
+            165
+          ]
+        },
+        "first_thought_matches_base": false,
+        "mentioned_before_last_cut": true
+      },
+      "medium": {
+        "sample": 1,
+        "identity": {
+          "run": "5f15ce69-bd10-48b4-a1d5-e42ae49aa759",
+          "session": "ses_01MA6908R36ASBM62PQ8K9F6JW",
+          "task": "run_01MA690D56GHQ86DB8JEDWY18P",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "correct",
+        "score": 1,
+        "requests": 294,
+        "first_thought": 114,
+        "output": 366218,
+        "thought": 235197,
+        "calls": 472,
+        "compact": 3,
+        "compactions": [
+          51,
+          171,
+          281
+        ],
+        "summaries": [
+          [
+            10750,
+            true,
+            false
+          ],
+          [
+            12920,
+            true,
+            false
+          ],
+          [
+            16345,
+            true,
+            false
+          ]
+        ],
+        "absent": false,
+        "after_cut": true,
+        "first_edit": 138,
+        "last_edit": 412,
+        "test_signals": 32,
+        "post_edit_clean": true,
+        "commit_index": 472,
+        "reads": 286,
+        "same": 5,
+        "around": [
+          {
+            "eligible": 5,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 292
+          },
+          {
+            "eligible": 5,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 221
+          },
+          {
+            "eligible": 5,
+            "any": 5,
+            "half": 5,
+            "seen": 237,
+            "total": 240
+          }
+        ],
+        "patch": {
+          "files": 17,
+          "testfiles": 6,
+          "adds": 1367,
+          "deletes": 227,
+          "patch_bytes": 82371,
+          "worktree_bytes": 83459,
+          "verify": {
+            "run": "75d8d106-a59a-466f-86f3-804f30152849",
+            "session": "ses_01MA6D2AJ6FG57B0J59E8VZYMQ",
+            "task": "run_01MA6D2ER4KB3RWZKQHNSRK907",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            14,
+            14
+          ],
+          "p2p": [
+            165,
+            165
+          ]
+        },
+        "first_thought_matches_base": false,
+        "mentioned_before_last_cut": true
+      }
+    },
+    "90f5931e629ca2a37460868a13460630bf043406a94d9a39b2dc64cdc4b00783": {
+      "genv1": {
+        "sample": 1,
+        "identity": {
+          "run": "a9f1e99b-2db4-46dd-85a4-f66e7e79ff54",
+          "session": "ses_01MA3X158CPMQNFCSCW8WD5PDB",
+          "task": "run_01MA3X19HTNP4JT0Q5MR7N8ACW",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "empty_patch",
+        "score": 0,
+        "requests": 265,
+        "first_thought": 83,
+        "output": 406159,
+        "thought": 299226,
+        "calls": 354,
+        "compact": 2,
+        "compactions": [
+          40,
+          171
+        ],
+        "summaries": [
+          [
+            12286,
+            true,
+            false
+          ],
+          [
+            1044,
+            false,
+            false
+          ]
+        ],
+        "absent": true,
+        "after_cut": false,
+        "first_edit": 133,
+        "last_edit": 352,
+        "test_signals": 37,
+        "post_edit_clean": true,
+        "commit_index": null,
+        "reads": 186,
+        "same": 7,
+        "around": [
+          {
+            "eligible": 5,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 243
+          },
+          {
+            "eligible": 5,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 133
+          },
+          {
+            "eligible": 5,
+            "any": 5,
+            "half": 5,
+            "seen": 123,
+            "total": 125
+          }
+        ],
+        "patch": {
+          "files": 0,
+          "testfiles": 0,
+          "adds": 0,
+          "deletes": 0,
+          "patch_bytes": 0,
+          "worktree_bytes": 64085,
+          "verify": {
+            "run": "e558d4f2-2eb5-4708-86ec-e72a21d87301",
+            "session": "ses_01MA428B9753JTXAJE73KK8DAR",
+            "task": "run_01MA428FKWEC23M1W647QY9N2D",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            0,
+            94
+          ],
+          "p2p": [
+            599,
+            599
+          ]
+        },
+        "first_thought_matches_base": true,
+        "mentioned_before_last_cut": true
+      },
+      "200k": {
+        "sample": 1,
+        "identity": {
+          "run": "399a62ad-2fa0-4994-a0a9-304a65289d35",
+          "session": "ses_01MA54EKEK8JB8XVCA6ZB5N217",
+          "task": "run_01MA54EQSR3M05Q2ZMYHT73HX2",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "correct",
+        "score": 1,
+        "requests": 610,
+        "first_thought": 54,
+        "output": 666091,
+        "thought": 496015,
+        "calls": 751,
+        "compact": 6,
+        "compactions": [
+          38,
+          146,
+          285,
+          375,
+          467,
+          545
+        ],
+        "summaries": [
+          [
+            5347,
+            true,
+            false
+          ],
+          [
+            9478,
+            true,
+            false
+          ],
+          [
+            11465,
+            true,
+            false
+          ],
+          [
+            10702,
+            true,
+            false
+          ],
+          [
+            10716,
+            true,
+            false
+          ],
+          [
+            13715,
+            true,
+            false
+          ]
+        ],
+        "absent": false,
+        "after_cut": true,
+        "first_edit": 153,
+        "last_edit": 743,
+        "test_signals": 34,
+        "post_edit_clean": true,
+        "commit_index": 751,
+        "reads": 437,
+        "same": 2,
+        "around": [
+          {
+            "eligible": 5,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 316
+          },
+          {
+            "eligible": 5,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 512
+          },
+          {
+            "eligible": 5,
+            "any": 3,
+            "half": 3,
+            "seen": 131,
+            "total": 225
+          }
+        ],
+        "patch": {
+          "files": 14,
+          "testfiles": 4,
+          "adds": 1249,
+          "deletes": 187,
+          "patch_bytes": 73809,
+          "worktree_bytes": 74705,
+          "verify": {
+            "run": "e0ff900c-92dc-462a-8cbd-4b6c7ea995e3",
+            "session": "ses_01MA5A4SXKT72MTZTWEJNQHRQC",
+            "task": "run_01MA5A4Y6ZWDM87BXM9KFRK6HB",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            94,
+            94
+          ],
+          "p2p": [
+            599,
+            599
+          ]
+        },
+        "first_thought_matches_base": false,
+        "mentioned_before_last_cut": true
+      },
+      "380k": {
+        "sample": 1,
+        "identity": {
+          "run": "39f941bd-c8fd-4d26-8432-b67d7d16c1b4",
+          "session": "ses_01MA5HMH1QKQQA8S5Q9GZ5VJ30",
+          "task": "run_01MA5HMN58HPCAP1K9P883BCZV",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "tests_failed",
+        "score": 0,
+        "requests": 207,
+        "first_thought": 223,
+        "output": 360392,
+        "thought": 304530,
+        "calls": 258,
+        "compact": 1,
+        "compactions": [
+          67
+        ],
+        "summaries": [
+          [
+            5338,
+            true,
+            false
+          ]
+        ],
+        "absent": false,
+        "after_cut": true,
+        "first_edit": 79,
+        "last_edit": 254,
+        "test_signals": 22,
+        "post_edit_clean": true,
+        "commit_index": 258,
+        "reads": 164,
+        "same": 0,
+        "around": [
+          {
+            "eligible": 5,
+            "any": 4,
+            "half": 4,
+            "seen": 302,
+            "total": 379
+          },
+          {
+            "eligible": 5,
+            "any": 5,
+            "half": 5,
+            "seen": 72,
+            "total": 80
+          },
+          {
+            "eligible": 5,
+            "any": 4,
+            "half": 2,
+            "seen": 45,
+            "total": 98
+          }
+        ],
+        "patch": {
+          "files": 5,
+          "testfiles": 1,
+          "adds": 1238,
+          "deletes": 29,
+          "patch_bytes": 57346,
+          "worktree_bytes": 57666,
+          "verify": {
+            "run": "5126491e-8161-43d2-9ec3-f014ec8fb50a",
+            "session": "ses_01MA5N4682P3Q5GQV766KKBX4M",
+            "task": "run_01MA5N4ADNZX7VQZM066SJT0KK",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            92,
+            94
+          ],
+          "p2p": [
+            599,
+            599
+          ]
+        },
+        "first_thought_matches_base": false,
+        "mentioned_before_last_cut": true
+      },
+      "high": {
+        "sample": 1,
+        "identity": {
+          "run": "01709254-2091-4e1a-bb80-ec7196038812",
+          "session": "ses_01MA5Y100TYC0R9F0PSKTAWASZ",
+          "task": "run_01MA5Y149NTPAQC6X87T9701GQ",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "empty_patch",
+        "score": 0,
+        "requests": 37,
+        "first_thought": 77,
+        "output": 125495,
+        "thought": 122355,
+        "calls": 64,
+        "compact": 0,
+        "compactions": [],
+        "summaries": [],
+        "absent": false,
+        "after_cut": null,
+        "first_edit": null,
+        "last_edit": null,
+        "test_signals": 2,
+        "post_edit_clean": null,
+        "commit_index": null,
+        "reads": 49,
+        "same": 0,
+        "around": null,
+        "patch": {
+          "files": 0,
+          "testfiles": 0,
+          "adds": 0,
+          "deletes": 0,
+          "patch_bytes": 0,
+          "worktree_bytes": 0,
+          "verify": {
+            "run": "b2b45717-1e18-4a5d-b3ba-cdc3470e55d1",
+            "session": "ses_01MA5Z9SGRAMM62F89VVMA9H55",
+            "task": "run_01MA5Z9XNW4NQK9QFQ1F72KRMR",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            0,
+            94
+          ],
+          "p2p": [
+            599,
+            599
+          ]
+        },
+        "first_thought_matches_base": false,
+        "mentioned_before_last_cut": null
+      },
+      "medium": {
+        "sample": 1,
+        "identity": {
+          "run": "24155c4e-788a-43ae-882e-a5c5de215c01",
+          "session": "ses_01MA6907W5SQF63FA49P70G44V",
+          "task": "run_01MA690C3B29NQQK26H93NHATN",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "correct",
+        "score": 1,
+        "requests": 146,
+        "first_thought": 44,
+        "output": 275281,
+        "thought": 231828,
+        "calls": 198,
+        "compact": 1,
+        "compactions": [
+          58
+        ],
+        "summaries": [
+          [
+            5925,
+            true,
+            false
+          ]
+        ],
+        "absent": false,
+        "after_cut": true,
+        "first_edit": 112,
+        "last_edit": 194,
+        "test_signals": 15,
+        "post_edit_clean": true,
+        "commit_index": 197,
+        "reads": 118,
+        "same": 8,
+        "around": [
+          {
+            "eligible": 4,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 169
+          },
+          {
+            "eligible": 4,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 157
+          },
+          {
+            "eligible": 5,
+            "any": 4,
+            "half": 4,
+            "seen": 166,
+            "total": 183
+          }
+        ],
+        "patch": {
+          "files": 9,
+          "testfiles": 2,
+          "adds": 1026,
+          "deletes": 25,
+          "patch_bytes": 50211,
+          "worktree_bytes": 50787,
+          "verify": {
+            "run": "f9103724-3d15-4dcc-899d-aac81416c8f9",
+            "session": "ses_01MA6BTVZGJ88A62SAST1MVFS4",
+            "task": "run_01MA6BV0C779BHV0EFNY0XQYDP",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            94,
+            94
+          ],
+          "p2p": [
+            599,
+            599
+          ]
+        },
+        "first_thought_matches_base": false,
+        "mentioned_before_last_cut": true
+      }
+    },
+    "64a3243d866d5226aae32be18be575c1ab5e56894de540a413c08f99824f6fc4": {
+      "genv1": {
+        "sample": 1,
+        "identity": {
+          "run": "661a6d6a-0df2-46d6-b9e2-da291afd351f",
+          "session": "ses_01MA3X15VWAQ5EY1A76MXKVXRJ",
+          "task": "run_01MA3X1A4X88XW5CTNBSWR3RG8",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "correct",
+        "score": 1,
+        "requests": 213,
+        "first_thought": 121,
+        "output": 227227,
+        "thought": 152267,
+        "calls": 355,
+        "compact": 2,
+        "compactions": [
+          66,
+          142
+        ],
+        "summaries": [
+          [
+            8182,
+            true,
+            false
+          ],
+          [
+            11756,
+            true,
+            false
+          ]
+        ],
+        "absent": false,
+        "after_cut": true,
+        "first_edit": 210,
+        "last_edit": 350,
+        "test_signals": 20,
+        "post_edit_clean": false,
+        "commit_index": 355,
+        "reads": 218,
+        "same": 0,
+        "around": [
+          {
+            "eligible": 5,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 423
+          },
+          {
+            "eligible": 5,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 465
+          },
+          {
+            "eligible": 5,
+            "any": 5,
+            "half": 5,
+            "seen": 167,
+            "total": 170
+          }
+        ],
+        "patch": {
+          "files": 15,
+          "testfiles": 3,
+          "adds": 3285,
+          "deletes": 0,
+          "patch_bytes": 112963,
+          "worktree_bytes": 113893,
+          "verify": {
+            "run": "d517794f-7b51-42c8-ab9d-a3a4492bda2b",
+            "session": "ses_01MA4130ZTDKREZQZGFCXWNGZ2",
+            "task": "run_01MA4135DQ33XCVG54N1970RA3",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            2,
+            2
+          ],
+          "p2p": [
+            214,
+            214
+          ]
+        },
+        "first_thought_matches_base": true,
+        "mentioned_before_last_cut": true
+      },
+      "200k": {
+        "sample": 1,
+        "identity": {
+          "run": "172df387-7133-4f42-88f5-115788ac9914",
+          "session": "ses_01MA54EM19WM332ZEG5DZHSCBM",
+          "task": "run_01MA54ERF1GC5RXW5Y6J4G33PS",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "correct",
+        "score": 1,
+        "requests": 256,
+        "first_thought": 228,
+        "output": 195729,
+        "thought": 136672,
+        "calls": 409,
+        "compact": 4,
+        "compactions": [
+          40,
+          97,
+          164,
+          213
+        ],
+        "summaries": [
+          [
+            9193,
+            true,
+            false
+          ],
+          [
+            15611,
+            true,
+            false
+          ],
+          [
+            20038,
+            true,
+            false
+          ],
+          [
+            15929,
+            true,
+            false
+          ]
+        ],
+        "absent": false,
+        "after_cut": true,
+        "first_edit": 239,
+        "last_edit": 393,
+        "test_signals": 17,
+        "post_edit_clean": false,
+        "commit_index": 409,
+        "reads": 239,
+        "same": 40,
+        "around": [
+          {
+            "eligible": 5,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 196
+          },
+          {
+            "eligible": 4,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 452
+          },
+          {
+            "eligible": 4,
+            "any": 2,
+            "half": 2,
+            "seen": 245,
+            "total": 542
+          }
+        ],
+        "patch": {
+          "files": 15,
+          "testfiles": 5,
+          "adds": 2571,
+          "deletes": 1,
+          "patch_bytes": 92677,
+          "worktree_bytes": 93607,
+          "verify": {
+            "run": "5b4de7ac-82b8-48d8-90cc-e09542837f09",
+            "session": "ses_01MA57QQPE4NDAGY4WK55NK0PR",
+            "task": "run_01MA57QVYFFT40R00YKV28G703",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            2,
+            2
+          ],
+          "p2p": [
+            214,
+            214
+          ]
+        },
+        "first_thought_matches_base": false,
+        "mentioned_before_last_cut": true
+      },
+      "380k": {
+        "sample": 1,
+        "identity": {
+          "run": "a291ed6d-c19a-4a6d-a9c2-936d25db3106",
+          "session": "ses_01MA5HMGRGGSSQXFQ2NVMM03AZ",
+          "task": "run_01MA5HMK29Z7ZFN346H0BG9P0C",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "tests_failed",
+        "score": 0,
+        "requests": 180,
+        "first_thought": 95,
+        "output": 230919,
+        "thought": 160155,
+        "calls": 315,
+        "compact": 1,
+        "compactions": [
+          73
+        ],
+        "summaries": [
+          [
+            11474,
+            true,
+            false
+          ]
+        ],
+        "absent": false,
+        "after_cut": true,
+        "first_edit": 149,
+        "last_edit": 306,
+        "test_signals": 15,
+        "post_edit_clean": false,
+        "commit_index": 315,
+        "reads": 163,
+        "same": 0,
+        "around": [
+          {
+            "eligible": 4,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 200
+          },
+          {
+            "eligible": 3,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 100
+          },
+          {
+            "eligible": 5,
+            "any": 5,
+            "half": 5,
+            "seen": 488,
+            "total": 491
+          }
+        ],
+        "patch": {
+          "files": 15,
+          "testfiles": 4,
+          "adds": 3408,
+          "deletes": 0,
+          "patch_bytes": 116450,
+          "worktree_bytes": 117380,
+          "verify": {
+            "run": "2fc8b22d-9b3c-4a02-8bab-9d9393e9fbc8",
+            "session": "ses_01MA5MJ4SB84P7FT97MFESFGGX",
+            "task": "run_01MA5MJ902EQAGP773RR4JCFKW",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            0,
+            2
+          ],
+          "p2p": [
+            214,
+            214
+          ]
+        },
+        "first_thought_matches_base": false,
+        "mentioned_before_last_cut": true
+      },
+      "high": {
+        "sample": 1,
+        "identity": {
+          "run": "8c34a1a3-cb8b-4bb0-a36d-260d272366aa",
+          "session": "ses_01MA5Y0R4HQ45PTF52WDWRHYZV",
+          "task": "run_01MA5Y0W71G06K7W89NA4MG60C",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "tests_failed",
+        "score": 0,
+        "requests": 126,
+        "first_thought": 116,
+        "output": 132626,
+        "thought": 98506,
+        "calls": 182,
+        "compact": 1,
+        "compactions": [
+          93
+        ],
+        "summaries": [
+          [
+            8025,
+            true,
+            false
+          ]
+        ],
+        "absent": false,
+        "after_cut": true,
+        "first_edit": 119,
+        "last_edit": 174,
+        "test_signals": 9,
+        "post_edit_clean": false,
+        "commit_index": 182,
+        "reads": 87,
+        "same": 0,
+        "around": [
+          {
+            "eligible": 4,
+            "any": 4,
+            "half": 4,
+            "seen": 114,
+            "total": 114
+          },
+          {
+            "eligible": 5,
+            "any": 4,
+            "half": 4,
+            "seen": 56,
+            "total": 108
+          },
+          {
+            "eligible": 4,
+            "any": 3,
+            "half": 3,
+            "seen": 87,
+            "total": 157
+          }
+        ],
+        "patch": {
+          "files": 12,
+          "testfiles": 3,
+          "adds": 2396,
+          "deletes": 0,
+          "patch_bytes": 85858,
+          "worktree_bytes": 86602,
+          "verify": {
+            "run": "9bc46fec-3e83-44c0-9290-668822bac5b5",
+            "session": "ses_01MA60D7K4K5QPKWH1FZR8GZ0P",
+            "task": "run_01MA60DBY8RANJNA7DFECQM2E5",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            0,
+            2
+          ],
+          "p2p": [
+            214,
+            214
+          ]
+        },
+        "first_thought_matches_base": false,
+        "mentioned_before_last_cut": true
+      },
+      "medium": {
+        "sample": 1,
+        "identity": {
+          "run": "d6c066fa-f190-4d2a-b8b3-21887f95ec44",
+          "session": "ses_01MA69098P6A6VTJ85CT5YTKR5",
+          "task": "run_01MA690HERQCCJSWWQTYDNVEQK",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "correct",
+        "score": 1,
+        "requests": 212,
+        "first_thought": 140,
+        "output": 173191,
+        "thought": 119075,
+        "calls": 304,
+        "compact": 2,
+        "compactions": [
+          74,
+          196
+        ],
+        "summaries": [
+          [
+            8626,
+            true,
+            false
+          ],
+          [
+            12655,
+            true,
+            true
+          ]
+        ],
+        "absent": false,
+        "after_cut": true,
+        "first_edit": 193,
+        "last_edit": 298,
+        "test_signals": 19,
+        "post_edit_clean": false,
+        "commit_index": 304,
+        "reads": 176,
+        "same": 2,
+        "around": [
+          {
+            "eligible": 5,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 222
+          },
+          {
+            "eligible": 4,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 197
+          },
+          {
+            "eligible": 5,
+            "any": 3,
+            "half": 3,
+            "seen": 189,
+            "total": 219
+          }
+        ],
+        "patch": {
+          "files": 17,
+          "testfiles": 2,
+          "adds": 3132,
+          "deletes": 1,
+          "patch_bytes": 110968,
+          "worktree_bytes": 112022,
+          "verify": {
+            "run": "a2000a5e-b963-4176-9928-9b4fc3a4c924",
+            "session": "ses_01MA6C07FA6BVGCFDSXSXYEVHX",
+            "task": "run_01MA6C0BPD26KVH1HGDQJENGBM",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            2,
+            2
+          ],
+          "p2p": [
+            214,
+            214
+          ]
+        },
+        "first_thought_matches_base": false,
+        "mentioned_before_last_cut": true
+      }
+    },
+    "4c23752d427edc3088b1f177498cd74c16ab07f56fadd62eb0eebc0f57b3ee7c": {
+      "genv1": {
+        "sample": 1,
+        "identity": {
+          "run": "2de161f2-c041-4c74-bb90-a85c9383ce40",
+          "session": "ses_01MA3X1HFZTNS63P11P542GS6Y",
+          "task": "run_01MA3X1KPZRH8404RHQPP1XJDJ",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "empty_patch",
+        "score": 0,
+        "requests": 198,
+        "first_thought": 67,
+        "output": 218553,
+        "thought": 174482,
+        "calls": 271,
+        "compact": 1,
+        "compactions": [
+          59
+        ],
+        "summaries": [
+          [
+            8126,
+            true,
+            false
+          ]
+        ],
+        "absent": false,
+        "after_cut": true,
+        "first_edit": 200,
+        "last_edit": 270,
+        "test_signals": 1,
+        "post_edit_clean": false,
+        "commit_index": null,
+        "reads": 190,
+        "same": 2,
+        "around": [
+          {
+            "eligible": 4,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 129
+          },
+          {
+            "eligible": 5,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 161
+          },
+          {
+            "eligible": 5,
+            "any": 4,
+            "half": 4,
+            "seen": 293,
+            "total": 322
+          }
+        ],
+        "patch": {
+          "files": 0,
+          "testfiles": 0,
+          "adds": 0,
+          "deletes": 0,
+          "patch_bytes": 0,
+          "worktree_bytes": 54646,
+          "verify": {
+            "run": "c162e8a7-00f2-4ee1-83f8-b58add24912b",
+            "session": "ses_01MA3ZWR7CEFCF73BEN1P0Y5K7",
+            "task": "run_01MA3ZWWPB887MC752866QJS9R",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            0,
+            59
+          ],
+          "p2p": [
+            44,
+            44
+          ]
+        },
+        "first_thought_matches_base": true,
+        "mentioned_before_last_cut": true
+      },
+      "200k": {
+        "sample": 1,
+        "identity": {
+          "run": "cbc85bb1-3704-4069-89c5-aafcea685b0c",
+          "session": "ses_01MA54H6Y8CPZ49ENXT4JP6Z7Y",
+          "task": "run_01MA54HB8A3W7MQP3Z54GY9WCF",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "empty_patch",
+        "score": 0,
+        "requests": 295,
+        "first_thought": 55,
+        "output": 316473,
+        "thought": 221963,
+        "calls": 448,
+        "compact": 4,
+        "compactions": [
+          49,
+          106,
+          190,
+          254
+        ],
+        "summaries": [
+          [
+            6748,
+            true,
+            false
+          ],
+          [
+            9292,
+            true,
+            false
+          ],
+          [
+            12452,
+            true,
+            false
+          ],
+          [
+            11340,
+            true,
+            false
+          ]
+        ],
+        "absent": false,
+        "after_cut": true,
+        "first_edit": 228,
+        "last_edit": 437,
+        "test_signals": 19,
+        "post_edit_clean": false,
+        "commit_index": null,
+        "reads": 276,
+        "same": 2,
+        "around": [
+          {
+            "eligible": 5,
+            "any": 1,
+            "half": 0,
+            "seen": 6,
+            "total": 377
+          },
+          {
+            "eligible": 5,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 279
+          },
+          {
+            "eligible": 3,
+            "any": 2,
+            "half": 2,
+            "seen": 128,
+            "total": 150
+          }
+        ],
+        "patch": {
+          "files": 0,
+          "testfiles": 0,
+          "adds": 0,
+          "deletes": 0,
+          "patch_bytes": 0,
+          "worktree_bytes": 84207,
+          "verify": {
+            "run": "b7e15c81-d854-46e1-88a5-235357158816",
+            "session": "ses_01MA586XRFYTDE12J0MBPKJJNQ",
+            "task": "run_01MA58705ETX8GM37MQE40WP92",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            0,
+            59
+          ],
+          "p2p": [
+            44,
+            44
+          ]
+        },
+        "first_thought_matches_base": false,
+        "mentioned_before_last_cut": true
+      },
+      "380k": {
+        "sample": 1,
+        "identity": {
+          "run": "7c97b1cf-13b9-43a4-be71-807097d6c1f7",
+          "session": "ses_01MA5HMHYPPPHSGYSRY0B9DQDC",
+          "task": "run_01MA5HMP1H26HETFWKN5WB1B0V",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "tests_failed",
+        "score": 0,
+        "requests": 203,
+        "first_thought": 73,
+        "output": 304146,
+        "thought": 230950,
+        "calls": 280,
+        "compact": 1,
+        "compactions": [
+          73
+        ],
+        "summaries": [
+          [
+            9593,
+            true,
+            false
+          ]
+        ],
+        "absent": false,
+        "after_cut": true,
+        "first_edit": 115,
+        "last_edit": 275,
+        "test_signals": 26,
+        "post_edit_clean": true,
+        "commit_index": 280,
+        "reads": 144,
+        "same": 0,
+        "around": [
+          {
+            "eligible": 5,
+            "any": 1,
+            "half": 1,
+            "seen": 20,
+            "total": 170
+          },
+          {
+            "eligible": 5,
+            "any": 4,
+            "half": 3,
+            "seen": 104,
+            "total": 197
+          },
+          {
+            "eligible": 5,
+            "any": 4,
+            "half": 4,
+            "seen": 157,
+            "total": 223
+          }
+        ],
+        "patch": {
+          "files": 11,
+          "testfiles": 2,
+          "adds": 1869,
+          "deletes": 17,
+          "patch_bytes": 68375,
+          "worktree_bytes": 69079,
+          "verify": {
+            "run": "9f6cee1c-b407-4690-91f0-a8332a7699f1",
+            "session": "ses_01MA5NJ0B55F4T0PE3FS27KX1X",
+            "task": "run_01MA5NJ4PDB10ZN4GRXCRV0A3G",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            57,
+            59
+          ],
+          "p2p": [
+            44,
+            44
+          ]
+        },
+        "first_thought_matches_base": false,
+        "mentioned_before_last_cut": true
+      },
+      "high": {
+        "sample": 1,
+        "identity": {
+          "run": "05d39a3c-d899-429c-9409-30571e8d099c",
+          "session": "ses_01MA5Y102THQNHC7BEXJ531PCP",
+          "task": "run_01MA5Y146NGKN8DJ1ZEB90ARVG",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "correct",
+        "score": 1,
+        "requests": 275,
+        "first_thought": 77,
+        "output": 393767,
+        "thought": 274138,
+        "calls": 426,
+        "compact": 2,
+        "compactions": [
+          75,
+          205
+        ],
+        "summaries": [
+          [
+            8876,
+            true,
+            false
+          ],
+          [
+            11875,
+            true,
+            false
+          ]
+        ],
+        "absent": false,
+        "after_cut": true,
+        "first_edit": 124,
+        "last_edit": 423,
+        "test_signals": 29,
+        "post_edit_clean": false,
+        "commit_index": 426,
+        "reads": 260,
+        "same": 0,
+        "around": [
+          {
+            "eligible": 5,
+            "any": 2,
+            "half": 1,
+            "seen": 20,
+            "total": 154
+          },
+          {
+            "eligible": 5,
+            "any": 5,
+            "half": 5,
+            "seen": 246,
+            "total": 311
+          },
+          {
+            "eligible": 4,
+            "any": 0,
+            "half": 0,
+            "seen": 0,
+            "total": 147
+          }
+        ],
+        "patch": {
+          "files": 15,
+          "testfiles": 2,
+          "adds": 2289,
+          "deletes": 31,
+          "patch_bytes": 84128,
+          "worktree_bytes": 85088,
+          "verify": {
+            "run": "4a844727-8758-4381-863e-a22f38db553b",
+            "session": "ses_01MA62W2YNQHNF963VCNTJPFB8",
+            "task": "run_01MA62W77S8E6PY0EF4K4B23N8",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            59,
+            59
+          ],
+          "p2p": [
+            44,
+            44
+          ]
+        },
+        "first_thought_matches_base": false,
+        "mentioned_before_last_cut": true
+      },
+      "medium": {
+        "sample": 1,
+        "identity": {
+          "run": "ef46fc99-98eb-40ef-95af-c3ffcb0c6e0a",
+          "session": "ses_01MA6908V5FRCJZPFFB2J9RXS8",
+          "task": "run_01MA690CZ7D0SJN7P9R3TCPNBB",
+          "execution": null,
+          "layout": "session"
+        },
+        "label": "correct",
+        "score": 1,
+        "requests": 279,
+        "first_thought": 60,
+        "output": 322809,
+        "thought": 223864,
+        "calls": 424,
+        "compact": 2,
+        "compactions": [
+          47,
+          186
+        ],
+        "summaries": [
+          [
+            7156,
+            true,
+            false
+          ],
+          [
+            11007,
+            true,
+            true
+          ]
+        ],
+        "absent": false,
+        "after_cut": true,
+        "first_edit": 132,
+        "last_edit": 420,
+        "test_signals": 49,
+        "post_edit_clean": false,
+        "commit_index": 424,
+        "reads": 261,
+        "same": 0,
+        "around": [
+          {
+            "eligible": 5,
+            "any": 1,
+            "half": 1,
+            "seen": 35,
+            "total": 170
+          },
+          {
+            "eligible": 5,
+            "any": 5,
+            "half": 5,
+            "seen": 89,
+            "total": 92
+          },
+          {
+            "eligible": 5,
+            "any": 5,
+            "half": 5,
+            "seen": 122,
+            "total": 127
+          }
+        ],
+        "patch": {
+          "files": 16,
+          "testfiles": 3,
+          "adds": 1987,
+          "deletes": 57,
+          "patch_bytes": 83228,
+          "worktree_bytes": 84252,
+          "verify": {
+            "run": "a9334361-e4bb-4b11-9668-22c2260e67f3",
+            "session": "ses_01MA6E8GDXTYFZQ1K4DMMK2KSP",
+            "task": "run_01MA6E8MPVFWJFKTGQTKAQ7YW5",
+            "execution": null,
+            "layout": "session"
+          },
+          "f2p": [
+            59,
+            59
+          ],
+          "p2p": [
+            44,
+            44
+          ]
+        },
+        "first_thought_matches_base": false,
+        "mentioned_before_last_cut": true
+      }
+    }
+  }
+}

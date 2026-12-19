@@ -1,5 +1,6 @@
 """DeepSWE follow-up. Summarize request limits, exact re-reads and paired outcomes."""
 
+import itertools
 import statistics
 import sys
 from collections import Counter
@@ -421,8 +422,217 @@ def operations(name, rows):
     print(name, peaks, flush=True)
 
 
+def crosscheck():
+    """Summarize all five lanes with the same sampling unit and no outcome filtering."""
+    import math
+    import random
+
+    names = (REF, "200k", "380k", "high", "medium")
+    lanes = {name: local(name) for name in names}
+    base = lanes[REF]
+    result = {}
+    cases = {}
+    for name, rows in lanes.items():
+        require(
+            len(rows) == 113
+            and all(
+                r["key"] == b["key"] and r["first"] == b["first"]
+                for r, b in zip(rows, base, strict=True)
+            )
+        )
+        summaries = read(LOCAL / (name + ".json"))["deepswe"]
+        require(sum(r["score"] for r in rows) == summaries["net"])
+        position = [sum(d for p, d in r["positions"]) for r in rows]
+        require(sum(position) == summaries["output"])
+        by_cut = [
+            sum(
+                x["score"]
+                for x, y in zip(rows, base, strict=True)
+                if bool(y["compact"]) == k
+            )
+            for k in (False, True)
+        ]
+        result[name] = {
+            "base_no_cut_then_cut": by_cut,
+            "first_thought_zero": sum(not r["first_thought"] for r in rows),
+            "exposed_ge200k": sum(
+                max(0, min(d, p + d - 200000)) for r in rows for p, d in r["positions"]
+            ),
+            "max_first_moment": max(r["first_moment"] for r in rows),
+        }
+        for j in (0, 37, 47, 50, 76):
+            r = rows[j]
+            item = {
+                k: r[k]
+                for k in (
+                    "sample",
+                    "identity",
+                    "label",
+                    "score",
+                    "requests",
+                    "first_thought",
+                    "output",
+                    "thought",
+                    "calls",
+                    "compact",
+                    "compactions",
+                    "summaries",
+                    "absent",
+                    "after_cut",
+                    "first_edit",
+                    "last_edit",
+                    "test_signals",
+                    "post_edit_clean",
+                    "commit_index",
+                    "reads",
+                    "same",
+                    "around",
+                    "patch",
+                )
+            }
+            item["first_thought_matches_base"] = (
+                r["detail"]["requests"]["first_hash"]
+                == base[j]["detail"]["requests"]["first_hash"]
+            )
+            item["mentioned_before_last_cut"] = r["detail"]["pre"]
+            cases.setdefault(r["case"], {})[name] = item
+        if name == REF:
+            continue
+        for ref in [REF, "high"] if name == "medium" else [REF]:
+            rng = random.Random(22)
+            fields = (
+                "output",
+                "thought",
+                "first_thought",
+                "calls",
+                "compact",
+                "reads",
+                "same",
+                "duration_ms",
+            )
+            summary = {}
+            for k in fields:
+                vals = [(a[k], b[k]) for a, b in zip(lanes[ref], rows, strict=True)]
+                more = sum(b > a for a, b in vals)
+                less = sum(b < a for a, b in vals)
+                n = less + more
+                p = min(
+                    1,
+                    2 * sum(math.comb(n, i) for i in range(min(less, more) + 1)) / 2**n,
+                )
+
+                def diff(pairs):
+                    a, b = zip(*pairs)
+                    return round(100 * (sum(b) / sum(a) - 1), 3)
+
+                # Ratios of paired sums. Ties excluded only in the sign test.
+                values = sorted(
+                    diff(rng.choices(vals, k=len(vals))) for _ in range(10000)
+                )
+                summary[k] = {
+                    "fewer": less,
+                    "more": more,
+                    "paired_sign_p": p,
+                    "relative_pct": diff(vals),
+                    "ci95_pct": [values[250], values[9749]],
+                }
+            result[name]["versus_" + ref] = summary
+    common = Counter(
+        str(sum(r["score"] for r in group))
+        for group in zip(*lanes.values(), strict=True)
+    )
+    require(sum(common.values()) == 113)
+    freeze(
+        LOCAL / "comparison.json",
+        {"arms": result, "pass_count_histogram": common, "examples": cases},
+    )
+
+
+def distribution():
+    """Render the response-based distribution on a shared 0–100 percent scale."""
+    import io
+
+    from core.files import write
+    from PIL import Image, ImageDraw, ImageFont
+
+    image = Image.new("RGB", (2600, 1060), "white")
+    draw = ImageDraw.Draw(image)
+    ink = "#122b43"
+    gray = "#536a80"
+    colors = ("#d1e9f2", "#5daac0", "#f5bd65", "#c04d28")
+
+    def text(x, y, s, size=21, color=ink, anchor="lm", bold=False, chinese=False):
+        family = (
+            "droid/DroidSansFallbackFull"
+            if chinese
+            else "dejavu/DejaVuSans" + ("-Bold" if bold else "")
+        )
+        font = ImageFont.truetype(
+            "/usr/share/fonts/truetype/" + family + ".ttf", size * 2
+        )
+        draw.text((x * 2, y * 2), s, font=font, fill=color, anchor=anchor)
+
+    def box(a, b, c, d, color):
+        draw.rectangle(
+            (round(a * 2), round(b * 2), round(c * 2), round(d * 2)), fill=color
+        )
+
+    text(34, 40, "生成位置的上下文分布", 29, chinese=True)
+    for i, label in enumerate(("<100K", "100–200K", "200–300K", "≥300K")):
+        left = 386 + i * 176
+        box(left, 31, left + 20, 51, colors[i])
+        text(left + 29, 41, label, 19)
+    text(34, 99, "配置", 20, gray, chinese=True)
+    text(1094, 99, "≥200K", 20, gray, "mm", True)
+    text(1232, 99, "均值", 20, gray, "mm", chinese=True)
+    x, w = 218, 773
+    for p in range(0, 101, 20):
+        xx = x + w * p / 100
+        box(xx, 122, xx + 0.55, 504, "#cdd8df")
+        text(xx, 99, str(p) + "%", 17, gray, "mm")
+    for j, (name, label) in enumerate(
+        (
+            (REF, "max · Task-20"),
+            ("200k", "max · 200K"),
+            ("380k", "max · 380K"),
+            ("high", "high"),
+            ("medium", "medium"),
+        )
+    ):
+        data = read(LOCAL / (name + ".json"))["deepswe"]
+        y = 160 + j * 76
+        text(34, y, label, 21, ink, bold=True)
+        text(1094, y, f"{data['ge200k_pct']:.2f}%", 22, "#a23819", "mm", True)
+        text(1232, y, f"{data['mean'] / 1000:.1f}K", 21, ink, "mm")
+        bounds = [0] + [100 - data[f"ge{k}k_pct"] for k in (100, 200, 300)] + [100]
+        for k, (a, b) in enumerate(itertools.pairwise(bounds)):
+            if a == b:
+                continue
+            left, right = x + a * w / 100, x + b * w / 100
+            box(left, y - 22, right - 0.65, y + 22, colors[k])
+            if b - a > 10:
+                text(
+                    (left + right) / 2,
+                    y,
+                    f"{b - a:.1f}%",
+                    18,
+                    ink if k != 3 else "white",
+                    "mm",
+                    True,
+                )
+    buf = io.BytesIO()
+    image.save(buf, format="PNG")
+    write(LOCAL / "distribution.png", buf.getvalue())
+
+
 if __name__ == "__main__":
     for name in sys.argv[1:]:
+        if name == "chart":
+            distribution()
+            continue
+        if name == "compare":
+            crosscheck()
+            continue
         data = local(name)
         result = measures(data)
         runtime_positions(name, data)
