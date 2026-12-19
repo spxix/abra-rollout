@@ -78,11 +78,11 @@ def review(tag, d, options):
         stream=True,
         stream_options={"include_usage": True},
         store=False,
-        reasoning_effort="max",
-        max_completion_tokens=8192,
+        reasoning_effort="medium",
+        max_completion_tokens=16384,
         messages=[dict(role="system", content=RULES), dict(role="user", content=query)],
     )
-    ans, r = invoke("review", tag, KD, req)
+    ans, r = invoke("audit-medium", tag, KD, req)
     if not r["valid"] or r["stop"] != "stop":
         return None
     return parse(ans, source, options)
@@ -90,7 +90,7 @@ def review(tag, d, options):
 
 def one(task):
     tag, row, idx = task
-    path = HERE / "review" / (tag + ".json")
+    path = HERE / "ratings" / (tag + ".json")
     if path.exists():
         return
     assert not grade.quota(KD).paused()
@@ -162,7 +162,7 @@ if __name__ == "__main__":
     os.umask(0o077)
     group, n, workers = sys.argv[1:]
     tasks = [
-        t for t in queue(group) if not (HERE / "review" / (t[0] + ".json")).exists()
+        t for t in queue(group) if not (HERE / "ratings" / (t[0] + ".json")).exists()
     ][: int(n)]
     with ThreadPoolExecutor(int(workers)) as pool:
         pending = {pool.submit(one, x): x[0] for x in tasks}
