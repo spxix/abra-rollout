@@ -32,7 +32,7 @@ from experiment import (
     MAIN as PI,
 )
 
-SHA = "090b3c08a67f4ab9726a27935f5d85ae5e05da50"
+SHA = "3620d74107686f5af99179d7e4eb1d9cec2c8767"
 BUILD = HERE / "native-build"
 
 
