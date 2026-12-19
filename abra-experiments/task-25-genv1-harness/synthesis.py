@@ -177,6 +177,67 @@ def semantic(items):
     return result
 
 
+def progression(rows):
+    """First and final ratings within the same episode. Group resampling by case."""
+    repeated = [r for r in rows if len(r["cuts"]) >= 2]
+    pairs = [(r["key"], r["cuts"][0], r["cuts"][-1]) for r in repeated]
+    usable = [
+        (k, a["semantic"], b["semantic"])
+        for k, a, b in pairs
+        if a["chars"] and b["chars"] and a["semantic"] and b["semantic"]
+    ]
+    both = {}
+    for field in DIMS:
+        ranks = [
+            (k, a[field], b[field])
+            for k, a, b in usable
+            if min(a[field], b[field]) >= 0
+        ]
+        by_case = co.defaultdict(list)
+        for k, a, b in ranks:
+            by_case[k].append(int(b == 2) - int(a == 2))
+        both[field] = dict(
+            n=len(ranks),
+            cases=len(by_case),
+            first=sum(a == 2 for k, a, b in ranks),
+            last=sum(b == 2 for k, a, b in ranks),
+            gained=sum(a < 2 and b == 2 for k, a, b in ranks),
+            lost=sum(a == 2 and b < 2 for k, a, b in ranks),
+            delta=interval([(sum(v), len(v)) for v in by_case.values()]),
+        )
+    groups = {}
+    for r in rows:
+        for w in r["windows"]:
+            if w["kind"] != "read":
+                continue
+            c = r["cuts"][w["seq"] - 1]
+            assert w["seq"] == c["seq"] and len(w["left"]) == len(w["right"]) == 5
+            grade = c["semantic"]
+            label = (
+                "blank"
+                if not c["chars"]
+                else "unread"
+                if not grade
+                else "full"
+                if grade["state"] == grade["next"] == 2
+                else "partial"
+            )
+            t = groups.setdefault(label, dict(n=0, left=0, right=0))
+            t["n"] += 1
+            t["left"] += sum(w["left"])
+            t["right"] += sum(w["right"])
+    return dict(
+        n=len(repeated),
+        usable=len(usable),
+        by_field=both,
+        cue_loss=sum(a["cue"] and not b["cue"] for k, a, b in pairs),
+        cue_gain=sum(not a["cue"] and b["cue"] for k, a, b in pairs),
+        first_cue=sum(a["cue"] for k, a, b in pairs),
+        last_cue=sum(b["cue"] for k, a, b in pairs),
+        read_windows=groups,
+    )
+
+
 def historics(rows):
     cuts = [c for r in rows for c in r["cuts"]]
     events = [d for r in rows for d in r["early"] if d["strict"] and d["gone"]]
@@ -322,6 +383,7 @@ def historics(rows):
             ),
         ),
         last=rr,
+        **({"within": progression(rows)} if any(c["semantic"] for c in cuts) else {}),
         reads=matched(rows, "read"),
         bash=matched(rows, "bash"),
         early=dict(
