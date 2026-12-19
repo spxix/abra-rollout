@@ -26,11 +26,16 @@ def gather():
     series = {}
     approved = {}
     provenance = {}
+    partials = []
     for label in LABELS:
         b, c = cohort(label)
         if not (b / "events.jsonl").exists():
             continue
         series[label] = []
+        closed = read(c / "readback.json") if (c / "readback.json").exists() else {}
+        partial = closed.get("unsubmitted", 0) and not label.startswith("dsh-")
+        if partial:
+            partials.append(closed)
         for p in (b / "events.jsonl", c / "minutes.jsonl"):
             d = {}
             raw = p.read_bytes()
@@ -46,6 +51,20 @@ def gather():
                         == (1 if label.startswith("dsh") else x["planned"])
                         and not x["reserved_runs"]
                     )
+                    if partial and when(x["at"]) >= END:
+                        finished = (
+                            x["scored"] + x["quarantined"] == closed["submitted"]
+                            and sum(x["waiting"].values()) == closed["unsubmitted"]
+                            and not any(
+                                x[k]
+                                for k in (
+                                    "reserved_runs",
+                                    "holds",
+                                    "unknown",
+                                    "verify_backlog",
+                                )
+                            )
+                        )
                     if finished and label not in end:
                         end[label] = when(x["at"])
                     x = {
@@ -151,7 +170,9 @@ def gather():
         )
         if hold and free:
             idle["hold"] += elapsed * free
-        elif t >= END and backlog:
+        elif t >= END and (
+            backlog or any(when(v["at"]) >= END and v["unsubmitted"] for v in partials)
+        ):
             idle["deadline"] += elapsed * free
         else:
             refill = min(free, backlog)

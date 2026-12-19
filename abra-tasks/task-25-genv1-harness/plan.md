@@ -73,3 +73,5 @@ Pi 替换组 21:36 UTC 收齐 113 题，21:39 完成全量归档复核与[逐批
 mini 的 GenV1 列有一例[超时且未导出](../../abra-experiments/task-25-genv1-harness/results/mini-timeout.json)。会话与模型请求均可校验，工具调用和观测按 ID 证明模型移除了容器设备文件，之后连续启动失败。通用收集器要求补丁存在才能完成归档，但既定严格判分先判 10,800 秒作答超时。本例保留归档异常，在[逐题复核](../../abra-experiments/task-25-genv1-harness/closeout.py)中按原评分器独立判超时，补丁字节数与工作区差异均保留缺测。首次作答不重采。
 
 未能完整派发的列按同一逐题复核入口逐一核实已提交回执、终态、清理和判分。截止时未启动的题保持未决，原分母仍为 113，互换模型及程序的比较仅使用共同可观察的题。已提交但缺失证据的题与未启动题分开。
+
+mini 的 GenV1 列在 22:48 收齐。通用训练转换要求每条请求有闭合的回复，超时中断的原生会话不满足这一前提。本任务不做训练交付。原生列沿用 [DeepSWE 判分复核](../../general-rollout/core/decisions.py)，将回执和归档源指纹绑定，独立从分析机重新核对会话、任务与动作记录，逐 Run 回读清理状态。首列 [214 个 Run](../../abra-experiments/task-25-genv1-harness/t25-mini/checks/gen/readback.json) 已回读，首个 DSH 批次另含 [4 个评分相关 Run 和共享构建](../../abra-experiments/task-25-genv1-harness/t25-dsh/resources.json)。同一构建只计一次。

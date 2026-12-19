@@ -9,7 +9,6 @@ from backends import abra, analysis_host, audit
 from backends.abra import require
 from core import allocation, archive, campaign, decisions, grade, ledger
 from core.files import encoded, freeze, read, sha
-from training import measure
 
 import finish
 import native
@@ -160,7 +159,7 @@ def identity(label):
 
 
 def check_timeout():
-    _, b, c, cfg = identity("mini-gen")
+    _, b, _c, cfg = identity("mini-gen")
     rec = read(b / "runs" / FAILURE / "receipt.json")
     s = ledger.Sample(**next(iter(rec["inputs"].values()))["sample"])
     row = failed_export(b, cfg, s, FAILURE)
@@ -232,7 +231,12 @@ def audit_column(label):
         sources = {
             s: read(b / s.path / "answer.json")["artifacts"]["source"] for s in ordinary
         }
-        stamps = dict(measure(sources, b / "checks/counts"))
+        # Native interrupted requests cannot form Pi training conversations.
+        # DeepSWE replay checks the bound source, not training token counts.
+        # extract verifies each original session on the analysis host.
+        stamps = {
+            s: dict(source_sha256=sha(encoded(src))) for s, src in sources.items()
+        }
 
         def review(s):
             return decisions.resolve(b, s, rows[s], stamps[s], "deepswe", cfg, schedule)
@@ -289,9 +293,158 @@ def audit_column(label):
         print(name, report, flush=True)
 
 
+def release_unsent():
+    """Run after the scheduler exits and submitted work has no active references."""
+    from fleet import LABELS, OBS, state
+
+    with ledger.locked(OBS), ledger.locked(OBS / "tick"):
+        require(time.time() >= END)
+        unissued = []
+        for k in LABELS:
+            if state(k)[1]["finished"]:
+                continue
+            b, _c = cohort(k)
+            st = read(b / "status.json")
+            require(k.startswith(("mini-", "agy-", "terminal-")))
+            require(
+                sum(st["waiting"].values()) + st["scored"] + st["quarantined"]
+                == st["planned"]
+            )
+            require(
+                not any(
+                    st[key]
+                    for key in (
+                        "unknown",
+                        "reserved_runs",
+                        "holds",
+                        "verify_backlog",
+                        "quota_paused",
+                        "judge_reserved",
+                    )
+                )
+            )
+            require(allocation.usage(st) == allocation.ZERO)
+            unissued.append(b)
+        for b in unissued:
+            allocation.grant(b.parent, {b.name: allocation.ZERO})
+            for _ in range(30):
+                if (
+                    allocation.charge(read(b.parent / "allocation.json")[b.name])
+                    == allocation.ZERO
+                ):
+                    break
+                time.sleep(5)
+            else:
+                raise TimeoutError
+            (b / "pause-controller").touch()
+            print("paused", b.name, flush=True)
+
+
+def stop_monitor(label):
+    """A native column closes via readback even when it is not a training delivery."""
+    import signal
+    from pathlib import Path
+
+    b, c = cohort(label)
+    report = read(c / "readback.json")
+    require(report["readback"] and report["cloud_delete_calls"] == 0)
+    require(
+        allocation.charge(read(b.parent / "allocation.json")[b.name]) == allocation.ZERO
+    )
+    h, m = label.split("-")
+    pid = read(c / "launch.json")["monitor"]
+    cmdline = Path(f"/proc/{pid}/cmdline")
+    if cmdline.exists():
+        args = cmdline.read_bytes().decode().rstrip("\0").split("\0")
+        script = "terminal.py" if h == "terminal" else "native.py"
+        require(
+            args[1:]
+            == [str(finish.HERE / script), "watch", "dsh" if h == "terminal" else h, m]
+        )
+        os.kill(pid, signal.SIGTERM)
+
+
+def settle(group):
+    """Same FC inventory and platform reconciliation as campaign.settle, using per-run readbacks."""
+    from backends import mirror
+    from core.dispatch import TERMINAL
+
+    require(group in ("mini", "agy", "terminal", "dsh"))
+    root = finish.HERE / ("t25-" + group)
+    with ledger.locked(root):
+        protocol = campaign.experiment(root)
+        require(allocation.totals(read(root / "allocation.json")) == allocation.ZERO)
+        require(not campaign.job_list(root))
+        owned = set()
+        for name in protocol["shards"]:
+            b = root / name
+            model = name.split("-")[-1]
+            audit = read(root / "checks" / model / "readback.json")
+            require(audit["readback"] and audit["cloud_delete_calls"] == 0)
+            receipts = sorted(p.parent.name for p in b.glob("runs/*/receipt.json"))
+            require(
+                audit["submitted"] + audit["unsubmitted"]
+                == read(b / "status.json")["planned"]
+            )
+            require(not owned.intersection(receipts))
+            if group == "dsh":
+                require(receipts == audit["settled"])
+                first = read(finish.OUT / f"first-dsh-{model}.json")
+                require(sha(encoded(first)) == audit["source"])
+            else:
+                require(
+                    len(receipts) == audit["terminal"]
+                    and audit["ids"] == sha(encoded(receipts))
+                )
+                path = (
+                    finish.OUT
+                    / f"{'dsh' if group == 'terminal' else group}-{model}.json"
+                )
+                require(sha(path.read_bytes()) == audit["results"])
+            owned.update(receipts)
+        build = read(root / "build.json")["run"]
+        owned.add(build)
+        abra.preflight(read(root / "runtime.json"))
+        runs = abra.cli("list", "--all")
+        states = {r["runId"]: r["status"] for r in runs}
+        require(
+            len(states) == len(runs) and all(states.get(k) in TERMINAL for k in owned)
+        )
+        outside = sum(v not in TERMINAL for v in states.values())
+        platform = dict(
+            at=abra.now(), terminal=len(owned), outside_active=outside, build=build
+        )
+        folder = campaign.private(root) / "images"
+        if not (root / "resources.json").exists():
+            before = read(folder / "before.json")
+            require(sha(encoded(before)) == read(root / "preflight.json")["before"])
+            current = mirror.snapshot(before["repos"])
+            report = mirror.reconcile(folder, [], current)
+            require(report["cloud_delete_calls"] == 0)
+            freeze(folder / ("after-" + sha(encoded(current)) + ".json"), current)
+            freeze(
+                root / "resources.json",
+                dict(
+                    **report,
+                    platform=platform,
+                    at=current["at"],
+                    after=sha(encoded(current)),
+                    before=sha(encoded(before)),
+                ),
+            )
+        print(group, read(root / "resources.json"), flush=True)
+
+
 if __name__ == "__main__":
     os.umask(0o077)
     if sys.argv[1] == "check":
         check_timeout()
+    elif sys.argv[1] == "release":
+        release_unsent()
+    elif sys.argv[1] == "settle":
+        settle(sys.argv[2])
+    elif sys.argv[1] == "stop":
+        stop_monitor(sys.argv[2])
     else:
         audit_column(sys.argv[1])
+        stop_monitor(sys.argv[1])
