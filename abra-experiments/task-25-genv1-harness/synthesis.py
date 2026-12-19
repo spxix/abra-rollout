@@ -1,0 +1,409 @@
+"""Paired, case-clustered statistics. Only read frozen desensitized data."""
+
+import collections as co
+import math
+import os
+import random
+import statistics as st
+import sys
+
+from history import ARMS, HERE, freeze, read
+from review import queue
+
+OUT = HERE / "results"
+DIMS = ("goal", "state", "verification", "next", "commit")
+
+
+def interval(contributions):
+    # Each (sum, weight) pair is a case. Keep all its repeated arms and cuts together.
+    if not contributions:
+        return None
+    a, b = zip(*contributions)
+    value = sum(a) / sum(b)
+    rng = random.Random(251219)
+    n = len(a)
+    estimates = []
+    for _ in range(5000):
+        take = rng.choices(range(n), k=n)
+        w = sum(b[i] for i in take)
+        if w:
+            estimates.append(sum(a[i] for i in take) / w)
+    estimates.sort()
+    return [
+        round(x * 100, 2)
+        for x in (
+            value,
+            estimates[int(0.025 * len(estimates))],
+            estimates[int(0.975 * len(estimates))],
+        )
+    ]
+
+
+def paired(u, v):
+    assert len(u) == len(v)
+    delta = [a - b for a, b in zip(u, v, strict=True)]
+    a = sum(x > 1e-9 for x in delta)
+    b = sum(x < -1e-9 for x in delta)
+    n = a + b
+    p = min(1, 2 * sum(math.comb(n, i) for i in range(min(a, b) + 1)) / 2**n)
+    return dict(
+        n=len(delta),
+        greater=a,
+        lower=b,
+        ties=len(delta) - n,
+        mean=[round(st.mean(x) * 100, 2) for x in (u, v)] if delta else None,
+        delta=interval([(d, 1) for d in delta]),
+        p=round(p, 6),
+    )
+
+
+def judge(tag):
+    p = HERE / "ratings" / (tag + ".json")
+    return read(p) if p.exists() else None
+
+
+def stream():
+    names = {(r["arm"], r["key"], r["cut"]): tag for tag, r, _ in queue("history")}
+    out = []
+    for arm in ARMS:
+        roots = [
+            r for p in sorted((HERE / "audit" / arm).glob("*.json")) for r in read(p)
+        ]
+        carried = read(HERE / "transfer" / "observed" / (arm + ".json"))
+        windows = read(HERE / "windows" / (arm + ".json"))
+        for row in roots:
+            key = row["key"]
+            for c, features in zip(row["cuts"], carried.get(key, []), strict=True):
+                assert c["seq"] == features["seq"] and c["hash"] == features["hash"]
+                c.update(features)
+                tag = names[arm, key, c["seq"]]
+                j = judge(tag)
+                if j:
+                    assert (j["key"], j["cut"], j["arm"], j["input"]) == (
+                        key,
+                        c["seq"],
+                        arm,
+                        c["input"],
+                    )
+                    if j["ratings"]:
+                        assert j["ratings"]["observed"]["chars"] == c["chars"]
+                c.update(
+                    ref=tag,
+                    semantic=j["ratings"]["observed"] if j and j["ratings"] else None,
+                )
+            row.update(arm=arm, windows=windows.get(key, []))
+            out.append(row)
+    assert len(out) == 565 and sum(len(r["cuts"]) for r in out) == 1091
+    return out
+
+
+def matched(rows, kind):
+    values = co.defaultdict(list)
+    for r in rows:
+        for x in r["windows"]:
+            if x["kind"] == kind:
+                values[r["key"]].append((sum(x["left"]), sum(x["right"])))
+    items = [e for l in values.values() for e in l]
+    delta = interval([(sum(b - a for a, b in l), len(l) * 5) for l in values.values()])
+    return dict(
+        cuts=len(items),
+        cases=len(values),
+        left=sum(t[0] for t in items),
+        right=sum(t[1] for t in items),
+        delta=delta,
+        left_hits=sum(t[0] > 0 for t in items),
+        right_hits=sum(t[1] > 0 for t in items),
+    )
+
+
+def semantic(items):
+    result = dict(
+        n=len(items),
+        loss=co.Counter(r["loss"] for r in items),
+        errors=co.Counter(r["error"] for r in items),
+        exact=co.Counter(r["error_kind"] for r in items if r["exact"]),
+        major_exact=sum(r["exact"] and r["error"] == 2 for r in items),
+    )
+    for field in DIMS:
+        result[field] = [sum(r[field] == i for r in items) for i in [0, 1, 2, -1]]
+    return result
+
+
+def historics(rows):
+    cuts = [c for r in rows for c in r["cuts"]]
+    events = [d for r in rows for d in r["early"] if d["strict"] and d["gone"]]
+    empty = [r for r in rows if any(not c["chars"] for c in r["cuts"])]
+    last = [
+        (r, r["cuts"][-1])
+        for r in rows
+        if r["cuts"] and r["cuts"][-1]["next"] and not r["cuts"][-1]["already"]
+    ]
+    from_first = [(r, next(c for c in r["cuts"] if not c["chars"])) for r in empty]
+    total = lambda key: sum(c.get(key) or 0 for c in cuts)
+    rr = {}
+    for label, pred in [
+        ("all", lambda c: True),
+        ("explicit", lambda c: c["needs_commit"]),
+        ("cue", lambda c: c["cue"]),
+        ("outside", lambda c: not c["cue"] and c["in_context"]),
+        ("absent", lambda c: not c["in_context"]),
+        ("judged", lambda c: c["semantic"] and c["semantic"]["commit"] == 2),
+    ]:
+        subset = [(r, c) for r, c in last if pred(c)]
+        rr[label] = dict(
+            n=len(subset),
+            executed=sum(bool(c["post_commit"]) for r, c in subset),
+            mentioned_only=sum(
+                bool(c["post_mention"]) and not c["post_commit"] for r, c in subset
+            ),
+            miss=co.Counter(r["label"] for r, c in subset if not c["post_commit"]),
+        )
+    return dict(
+        n=len(rows),
+        cases=len({r["key"] for r in rows}),
+        score=sum(r["score"] for r in rows),
+        cuts=len(cuts),
+        first=sum(bool(r["cuts"]) for r in rows),
+        multiple=sum(len(r["cuts"]) >= 2 for r in rows),
+        counts={
+            k: total(k)
+            for k in (
+                "split",
+                "next",
+                "complete_context",
+                "in_context",
+                "edits",
+                "named",
+                "test_calls",
+                "counts",
+                "count_kept",
+                "errors",
+                "error_kept",
+                "command",
+                "done_claim",
+                "next_step",
+                "cue",
+                "input_cue",
+                "count_clipped",
+                "done_no_cmd",
+                "known",
+                "total_mentions",
+                "filelist",
+                "stable",
+                "carried",
+                "kept",
+                "list_after_drop",
+                "still_hidden",
+                "needs_commit",
+                "latest_error",
+                "latest_error_kept",
+                "http200",
+                "test_signal",
+                "input_literal",
+                "literal",
+            )
+        },
+        latest=[
+            sum(c["latest_named"] is True for c in cuts),
+            sum(c["latest_named"] is not None for c in cuts),
+        ],
+        last_test_count=[
+            sum(c["last_kept"] > 0 for c in cuts),
+            sum(c["last_count"] > 0 for c in cuts),
+        ],
+        drop=sum(c["input_cue"] and not c["cue"] for c in cuts),
+        drop_empty=sum(c["input_cue"] and not c["chars"] for c in cuts),
+        missing_stays=sum(not c["input_cue"] and not c["cue"] for c in cuts),
+        reappears=sum(not c["input_cue"] and c["cue"] for c in cuts),
+        blank=dict(
+            events=sum(not c["chars"] for c in cuts),
+            episodes=len(empty),
+            cases=len({r["key"] for r in empty}),
+            labels=co.Counter(r["label"] for r in empty),
+            final=sum(not r["cuts"][-1]["chars"] for r in empty),
+            had_impl=sum(
+                any(t <= c["at"] for t in r["marks"]["impl"]) for r, c in from_first
+            ),
+            had_green=sum(
+                any(t <= c["at"] for t in r["marks"]["local_green"])
+                for r, c in from_first
+            ),
+            had_red=sum(
+                any(t <= c["at"] for t in r["marks"]["red"]) for r, c in from_first
+            ),
+            edited_after=sum(
+                any(t > c["at"] for t in r["marks"]["impl"]) for r, c in from_first
+            ),
+        ),
+        last=rr,
+        reads=matched(rows, "read"),
+        bash=matched(rows, "bash"),
+        early=dict(
+            n=len(events),
+            **{
+                k: sum(bool(e[k]) for e in events)
+                for k in (
+                    "specific",
+                    "specific_5",
+                    "used_in_5",
+                    "exact_again",
+                    "file_list",
+                    "filename",
+                    "retained_copy",
+                    "content_in_body",
+                    "error",
+                )
+            },
+            no_edit_repeat=sum(
+                e["exact_again"] and not e["edits_after"] for e in events
+            ),
+        ),
+        semantic=semantic([c["semantic"] for c in cuts if c["semantic"]]),
+        semantic_nonblank=semantic(
+            [c["semantic"] for c in cuts if c["semantic"] and c["chars"]]
+        ),
+    )
+
+
+def pair_data():
+    result = []
+    stats = {a: read(HERE / "transfer" / "paired" / (a + ".json")) for a in ARMS}
+    for i, r in enumerate(read(HERE / "states.json")):
+        p = read(HERE / "pairs" / f"{i:02}.json")
+        x = stats[r["arm"]][r["key"]][0]
+        assert (x["seq"], r["key"], r["cut"]) == (p["cut"], p["key"], p["cut"])
+        assert len({s["messages"] for s in p["results"].values()}) == 1 and all(
+            s["valid"] and s["input"] == p["input"] for s in p["results"].values()
+        )
+        reviews = {}
+        for order in ("a", "b"):
+            v = judge(f"p{i:02}{order}")
+            if v and v["ratings"]:
+                assert v["key"] == r["key"] and v["cut"] == r["cut"]
+                assert all(
+                    x[k]["chars"] == v["ratings"][k]["chars"] for k in ("kd", "gen")
+                )
+                reviews[order] = v["ratings"]
+        result.append(
+            dict(
+                **p,
+                case=r["case"],
+                sample=r["sample"],
+                identity=r["identity"],
+                original_score=r["score"],
+                facts=x,
+                reviews=reviews,
+            )
+        )
+    return result
+
+
+def grade_summary(r, order="mean"):
+    # Restrict to common applicable dimensions in each judgment.
+    labels = []
+    for name, ratings in r["reviews"].items():
+        if order not in ("mean", name):
+            continue
+        fields = [f for f in DIMS if min(ratings[k][f] for k in ("kd", "gen")) >= 0]
+        vals = {k: {f: ratings[k][f] / 2 for f in fields} for k in ("kd", "gen")}
+        for k in vals:
+            vals[k]["overall"] = st.mean(vals[k].values())
+            vals[k]["contradiction"] = int(
+                bool(ratings[k]["error"] and ratings[k]["exact"])
+            )
+        labels.append(vals)
+    if not labels:
+        return {}
+    return {
+        key: tuple(
+            st.mean(v[k][key] for v in labels if key in v[k]) for k in ("kd", "gen")
+        )
+        for key in (*DIMS, "overall", "contradiction")
+        if any(key in v["gen"] for v in labels)
+    }
+
+
+def pair_stats(data):
+    def valid(r):
+        return all(row["stop"] == "stop" for row in r["results"].values())
+
+    def effect(group, order="mean"):
+        z = [grade_summary(r, order) for r in group]
+        keys = (*DIMS, "overall", "contradiction")
+        return {
+            f: paired(*zip(*[v[f] for v in z if f in v]))
+            for f in keys
+            if any(f in v for v in z)
+        }
+
+    def facts(rows, k):
+        z = [r["facts"][k] for r in rows]
+        results = [r["results"][k] for r in rows]
+        return dict(
+            cases=len(z),
+            cap=sum(item["stop"] == "length" for item in results),
+            blank=sum(item["stop"] == "stop" and not item["chars"] for item in results),
+            median_chars=st.median(a["chars"] for a in z),
+            median_output=st.median(a["output"] for a in results),
+            latest_named=[
+                sum(bool(x["latest_named"]) for x in z),
+                sum(x["latest_named"] is not None for x in z),
+            ],
+            **{
+                f: sum(x[f] for x in z)
+                for f in (
+                    "edits",
+                    "named",
+                    "cue",
+                    "next_step",
+                    "needs_commit",
+                    "errors",
+                    "error_kept",
+                    "last_count",
+                    "last_kept",
+                )
+            },
+        )
+
+    rev = [r for r in data if len(r["reviews"]) == 2]
+    report = dict(
+        n=len(data),
+        reviewed=co.Counter(len(r["reviews"]) for r in data),
+        input=[
+            min(r["input"] for r in data),
+            st.median(r["input"] for r in data),
+            max(r["input"] for r in data),
+        ],
+        both=sum(valid(r) for r in data),
+        first=sum(r["split"] for r in data),
+    )
+    report["availability"] = paired(
+        *[[int(r["results"][k]["stop"] == "stop") for r in data] for k in ("kd", "gen")]
+    )
+    for key, s in [
+        ("full", data),
+        ("valid", [r for r in data if valid(r)]),
+        ("prefix", [r for r in data if r["split"]]),
+        ("update", [r for r in data if not r["split"]]),
+    ]:
+        report[key] = dict(**{k: facts(s, k) for k in ("kd", "gen")}, quality=effect(s))
+    report["order"] = {key: effect(rev, key).get("overall") for key in ("a", "b")}
+    return report
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    rows = stream()
+    data = pair_data()
+    summary = {
+        "history": {
+            arm: historics([r for r in rows if arm in ("all", r["arm"])])
+            for arm in ["all", *ARMS]
+        },
+        "pairs": pair_stats(data),
+    }
+    if "--seal" in sys.argv:
+        freeze(OUT / "compact.json", summary)
+        freeze(OUT / "paired.json", data)
+        freeze(OUT / "checkpoints.json", rows)
+    print(summary["history"]["all"]["blank"], summary["pairs"]["reviewed"])

@@ -32,8 +32,49 @@ from experiment import (
     MAIN as PI,
 )
 
-SHA = "3620d74107686f5af99179d7e4eb1d9cec2c8767"
+SDK_SHA = "3620d74107686f5af99179d7e4eb1d9cec2c8767"
+SHA = SDK_SHA
 BUILD = HERE / "native-build"
+
+
+def select(h):
+    global SHA, BUILD
+    if h == "agy":
+        cfg = read(HERE / "checks" / "agy-runtime.json")
+        SHA = cfg["commit"]
+        BUILD = HERE / cfg["build"]
+    else:
+        SHA = SDK_SHA
+        BUILD = HERE / "native-build"
+
+
+def inventory_only(root):
+    # No FC mirrors or synchronization for this exact DinD subset. Persist the
+    # actual shared inventory, including unrelated live instances.
+    from backends import mirror
+
+    protocol = campaign.experiment(root)
+    require(
+        protocol["config"]["index_sha256"]
+        == read(PI.parent / "experiment.json")["config"]["index_sha256"]
+    )
+    require(not campaign.job_list(root) and protocol["config"]["direct_dispatch"])
+    before = campaign.private(root) / "images/before.json"
+    if not before.exists():
+        fc = mirror.snapshot([])
+        freeze(before, dict(**fc, jobs_sha256=protocol["jobs_sha256"]))
+    snap = read(before)
+    require(not snap["repos"] and snap["jobs_sha256"] == sha(encoded([])))
+    freeze(
+        root / "checks" / "inventory-base.json",
+        dict(
+            at=snap["at"],
+            before=sha(before.read_bytes()),
+            templates=len(snap["templates"]),
+            live=len(snap["sandboxes"]),
+            jobs=0,
+        ),
+    )
 
 
 def preflight(root):
@@ -46,11 +87,32 @@ def preflight(root):
         revision=abra.cli("profile", "--json")["revision"],
         **campaign.experiment(BASE)["config"]["teachers"]["genv1"]["provider"],
     )
-    build.version(A, BRANCH, SHA)
+    current = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=A, text=True
+    ).strip()
+    build.version(A, BRANCH, current)
+    if current != SHA:
+        subprocess.run(
+            ["git", "merge-base", "--is-ancestor", SHA, current], cwd=A, check=True
+        )
+        require(
+            (BUILD / "build.json").exists()
+            and build.verified(BUILD, SHA)
+            == abra.cli(
+                "profile", "--run", read(BUILD / "build.json")["run"], "--json"
+            )["image"]
+        )
     clear = abra.preflight(c)
     require(not grade.quota(c).paused() and not grade.quota(KD).paused())
     fc = mirror.snapshot([])
-    require(not fc["sandboxes"])
+    require(
+        not campaign.job_list(PI.parent)
+        and {
+            r["backend"]
+            for r in ledger.manifest(PI, campaign.BASE, archived=True).values()
+        }
+        == {"dind"}
+    )
     active = {r["runId"] for r in scan()}
     peers = {p.parent.name for p in PEER.glob("runs/*/receipt.json")}
     ours = {p.parent.name for p in HERE.glob("**/runs/*/receipt.json")}
@@ -81,7 +143,8 @@ def preflight(root):
     return c
 
 
-def build_native():
+def build_native(h="dsh"):
+    select(h)
     with ledger.locked(BUILD):
         cfg = preflight(BUILD)
         freeze(BUILD / "default/config.json", cfg)
@@ -90,7 +153,8 @@ def build_native():
 
 
 def paths(harness, model):
-    require(harness in ("mini", "dsh") and model in ("gen", "kd"))
+    select(harness)
+    require(harness in ("mini", "dsh", "agy") and model in ("gen", "kd"))
     root = HERE / ("t25-" + harness)
     return root, root / (root.name + "-" + model)
 
@@ -137,6 +201,7 @@ def prepare(h):
         config = HERE / (root.name + ".json")
         freeze(config, cfg)
         print(campaign.initialize(root, INDEX, config))
+        inventory_only(root)
         campaign.control(root, A, BRANCH)
     for m in ["kd", "gen"]:
         batch = paths(h, m)[1]
@@ -218,7 +283,7 @@ def install(h, m):
                 require(
                     d.get("native") is True
                     and started == answered
-                    and d["tools"] in (0, 1)
+                    and (0 <= d["tools"] <= 128 if h == "agy" else d["tools"] in (0, 1))
                 )
                 audit.check_params(d["params"], entry, d["output_limit"])
                 require(not {"temperature", "top_p", "top_k"} & d["params"].keys())
@@ -252,7 +317,8 @@ def install(h, m):
             require(
                 state["harness"] == h
                 and not state["quota"]
-                and state["version"] == {"dsh": "0.3.0rc2", "mini": "3.1.0"}[h]
+                and state["version"]
+                == {"dsh": "0.3.0rc2", "mini": "3.1.0", "agy": "1.6.1"}[h]
                 and state["calls"] == len(a["assistants"])
             )
             require(
@@ -263,7 +329,11 @@ def install(h, m):
                 require(
                     state["reason"]
                     in ("Submitted", "RepeatedFormatError", "length", "completed")
-                    and state["tools"] == ["bash"]
+                    and (
+                        "run_command" in state["tools"]
+                        if h == "agy"
+                        else state["tools"] == ["bash"]
+                    )
                 )
             require(a["source"]["verified"])
         check(a, spec, *args)
