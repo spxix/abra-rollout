@@ -7,7 +7,17 @@ from pathlib import Path
 
 from compare import columns, report
 from occupancy import gather
-from synthesis import ARMS, HERE, OUT, historics, pair_data, pair_stats, read, stream
+from synthesis import (
+    grade_summary,
+    ARMS,
+    HERE,
+    OUT,
+    historics,
+    pair_data,
+    pair_stats,
+    read,
+    stream,
+)
 
 ARTICLE = HERE.parents[1] / "abra-tasks" / HERE.name / "report.html"
 PREFIX = '<script type="application/json" id="study">'
@@ -62,23 +72,48 @@ def compact_path(row):
     ]
 
 
+def pair_view(r):
+    def points(d, mode="mean"):
+        v = grade_summary(d, mode).get("overall")
+        return [round(n * 100, 2) for n in v] if v else None
+
+    return dict(
+        case=r["case"][:12],
+        arm=r["arm"],
+        seq=r["cut"],
+        input=r["input"],
+        score=r["original_score"],
+        order=r["index"],
+        sizes=[
+            r["facts"][k]["chars"] if r["results"][k]["stop"] == "stop" else None
+            for k in ["kd", "gen"]
+        ],
+        main=points(r),
+        single=points(r, "single"),
+        cross=points(dict(r, reviews=r["cross"])),
+        orders=[len(r["reviews"]), len(r["cross"])],
+    )
+
+
 def export(ready):
     data = columns()
     if ready:
         stats = read(OUT / "comparisons.json")
         assert stats == json.loads(json.dumps(report(data)))
         C = read(OUT / "compact.json")
+        pairs = read(OUT / "paired.json")
         cuts = read(OUT / "checkpoints.json")
         occ = read(OUT / "occupancy.json")
     else:
         stats = report(data)
+        pairs = pair_data()
         cuts = stream()
         C = {
             "history": {
                 a: historics([r for r in cuts if a in ("all", r["arm"])])
                 for a in ["all", *ARMS]
             },
-            "pairs": pair_stats(pair_data()),
+            "pairs": pair_stats(pairs),
         }
         occ = gather()
     source = {r["key"]: r for r in cuts if r["arm"] == "genv1"}
@@ -109,6 +144,7 @@ def export(ready):
         "ledger": occ,
         "columns": LABELS,
         "cases": tab,
+        "states": [pair_view(r) for r in pairs],
         "complete": ready,
     }
     text = json.dumps(

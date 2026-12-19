@@ -190,7 +190,8 @@ def inspected(batch, cfg, s, proof=None):
         input_tokens=sum(v["prompt_tokens"] for v in turns),
         turns=len(x["assistants"]),
         calls=r.get("native", {}).get("actions", len(x["calls"])),
-        wall_ms=r["answer_finished_ms"] - r["started_ms"],
+        wall_ms=r["answer_finished_ms"]
+        - min(h["started_ms"] for h in x["http_attempts"]),
         headers_ms=[
             h["headers_ms"] - h["started_ms"]
             for h in x["http_attempts"]

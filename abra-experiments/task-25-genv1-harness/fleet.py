@@ -159,11 +159,17 @@ def tick():
 
         v = min(ver[k], room("verification_slots"), room("sandbox_slots"))
         a = min(want[k], room("slots"), room("sandbox_slots") - v)
+        # Keep running answers in the physical sandbox budget. Otherwise
+        # reducing admission could block independent verification until the
+        # last busy solver exits. The service limit governs new answers.
+        goal = a
+        if row["admitted"] and row["answers"] > goal:
+            a = min(row["answers"], room("slots"), room("sandbox_slots") - v)
         cap = {
             "slots": a,
             "verification_slots": v,
             "sandbox_slots": a + v,
-            "service_slots": a + 1,
+            "service_slots": goal,
             "judge_workers": 1,
         }
         if row["finished"]:
@@ -174,6 +180,7 @@ def tick():
             if any(x != allocation.ZERO for x in rec.values()):
                 rec["target"] = cap
                 row["grant"] = [a, v]
+                row["refill_limit"] = goal
             charged[k] = allocation.charge(rec)
     limits = {k: sum(x[k] for x in charged.values()) for k in LIMITS}
     require(all(limits[k] <= n for k, n in LIMITS.items()))

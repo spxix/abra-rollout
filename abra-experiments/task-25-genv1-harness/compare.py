@@ -40,6 +40,7 @@ def historical(model):
             **{k: r[k] for k in fields},
             wall_ms=r["elapsed_ms" if kd else "duration_ms"],
             compact=r["compactions" if kd else "compact"],
+            header_total=r["headers_ms" if kd else "header_ms"],
             checked=True,
         )
         for r in rows
@@ -89,6 +90,10 @@ def figures(rows):
     def red(kind):
         return sum(bool(p.get(kind)) and p[kind][0] < p[kind][1] for p in patch)
 
+    headers = [
+        r["header_total"] if "header_total" in r else sum(r["headers_ms"]) for r in rows
+    ]
+    assert all(t >= 0 and r["wall_ms"] > 0 for t, r in zip(headers, rows, strict=True))
     info = {
         "n": observed,
         "pending": 113 - observed,
@@ -102,6 +107,15 @@ def figures(rows):
         ),
         "f2p_failed": red("f2p"),
         "p2p_failed": red("p2p"),
+        "service": {
+            "header_total_ms": median(headers),
+            "share": round(100 * sum(headers) / sum(r["wall_ms"] for r in rows), 2),
+            "effective_output_per_s": round(
+                median(1000 * r["output"] / r["wall_ms"] for r in rows), 2
+            ),
+            "ge_3h": sum(r["wall_ms"] >= 10800000 for r in rows),
+            "hours": round(sum(r["wall_ms"] for r in rows) / 3600000, 2),
+        },
         "medians": {
             k: median(r[k] for r in rows)
             for k in ("turns", "calls", "wall_ms", "output")
@@ -162,11 +176,46 @@ def interaction(data, h, order):
             "ci": interval([(d, 1) for d in delta]),
         }
 
+    def times(label):
+        return sum(data[label][u]["label"] == "timeout" for u in keys)
+
+    gap = effect(lambda x: x["score"])
+    raw = gap["difference"]
     return {
         "n": len(keys),
         "native": compare(data, a, b, keys),
+        "four_deliveries": compare(
+            data,
+            a,
+            b,
+            [
+                u
+                for u in keys
+                if all(
+                    data[k][u]["patch"]["patch_bytes"]
+                    for k in [a, b, "pi-kd", "pi-gen"]
+                )
+            ],
+        ),
+        "pi_four_deliveries": compare(
+            data,
+            "pi-kd",
+            "pi-gen",
+            [
+                u
+                for u in keys
+                if all(
+                    data[k][u]["patch"]["patch_bytes"]
+                    for k in [a, b, "pi-kd", "pi-gen"]
+                )
+            ],
+        ),
         "pi": compare(data, "pi-kd", "pi-gen", keys),
-        "gap": effect(lambda x: x["score"]),
+        "gap": gap,
+        "timeout_bounds": [
+            raw - times(b) - times("pi-kd"),
+            raw + times(a) + times("pi-gen"),
+        ],
         "delivery_gap": effect(lambda x: int(bool(x["patch"]["patch_bytes"]))),
         "failed_after_delivery": effect(
             lambda x: int(outcome(x) == "tested_or_rejected")

@@ -93,8 +93,78 @@ sys.stdout.buffer.write(gzip.compress(json.dumps(out).encode()))
         )
 
 
+def validate_route(row):
+    """Reproject installed cuts. Identify extra HTTP attempts by chronology, not by turn count."""
+    import subprocess
+    from history import EXTRACT, PI, sha
+
+    events = r"""
+root,row=json.load(sys.stdin)
+events=load(root,row)[0]
+out=[]
+turn=0
+for e in events:
+    t=e.get("customType")
+    if t=="abra.summary":
+        out.append(dict(turn=turn,hash=e["data"]["messages"],limit=e["data"]["limit"],status=None,installed=False))
+    if t=="abra.http.headers" and out and out[-1]["status"] is None:
+        out[-1]["status"]=e["data"].get("status")
+    if e.get("message",{}).get("role")=="assistant":
+        turn+=1
+    if e["type"]=="compaction":
+        need(out and not out[-1]["installed"] and out[-1]["turn"]==turn)
+        out[-1]["installed"]=True
+sys.stdout.buffer.write(gzip.compress(json.dumps(out).encode()))
+"""
+    runs = remote(events, row)
+    installed = [r for r in runs if r["installed"]]
+    assert len(installed) == row["compact"]
+    for seq, t in enumerate(installed, 1):
+        raw = remote(EXTRACT, [row, seq])
+        p = subprocess.run(
+            ["node", str(HERE / "reconstruct.mjs"), str(PI)],
+            input=json.dumps(raw, ensure_ascii=False).encode(),
+            capture_output=True,
+        )
+        assert p.returncode == 0
+        j = json.loads(p.stdout)
+        assert t["limit"] == (8192 if j["split"] else 13107)
+        digest = sha(
+            json.dumps(
+                j["request"]["messages"], ensure_ascii=False, separators=(",", ":")
+            ).encode()
+        )
+        assert digest == t["hash"] and t["status"] == 200
+        t["body_hash"] = sha(j["observed"].strip().encode())
+        t["input"] = j["input"]
+    return runs
+
+
+def routes():
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(row):
+        path = HERE / "routes" / (row["archive"] + ".json")
+        if not path.exists():
+            freeze(
+                path,
+                dict(
+                    archive=row["archive"],
+                    identity=row["identity"],
+                    requests=validate_route(row),
+                ),
+            )
+        return len(read(path)["requests"])
+
+    with ThreadPoolExecutor(2) as pool:
+        counts = list(pool.map(one, input_rows()))
+    print("observed", len(counts), sum(counts))
+
+
 def main():
     os.umask(0o077)
+    if "--routes" in sys.argv:
+        return routes()
     data = list(input_rows())
     if "--seal" not in sys.argv:
         u = next(inspect(data[:1]))
@@ -107,6 +177,16 @@ def main():
         out.extend(inspect(data[i : i + 10]))
     for v, r in zip(out, bound, strict=True):
         assert r["archive"] == v["archive"] and r["compact"] == len(v["cuts"])
+        audit = read(HERE / "routes" / (r["archive"] + ".json"))
+        assert audit["identity"] == r["identity"]
+        route = audit["requests"]
+        assert [t["hash"] for t in route] == [
+            t["messages"] for t in r["journal"]["uses"]
+        ]
+        assert [t["body_hash"] for t in route if t["installed"]] == [
+            q["hash"] for q in v["cuts"]
+        ]
+        v["routes"] = route
         v.update(
             {
                 k: r[k]

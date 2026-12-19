@@ -159,7 +159,13 @@ def historics(rows):
         if r["cuts"] and r["cuts"][-1]["next"] and not r["cuts"][-1]["already"]
     ]
     from_first = [(r, next(c for c in r["cuts"] if not c["chars"])) for r in empty]
-    total = lambda key: sum(c.get(key) or 0 for c in cuts)
+    after_blank = [
+        d for r in rows for c, d in zip(r["cuts"], r["cuts"][1:]) if not c["chars"]
+    ]
+
+    def total(key):
+        return sum(c.get(key) or 0 for c in cuts)
+
     rr = {}
     for label, pred in [
         ("all", lambda c: True),
@@ -177,6 +183,17 @@ def historics(rows):
                 bool(c["post_mention"]) and not c["post_commit"] for r, c in subset
             ),
             miss=co.Counter(r["label"] for r, c in subset if not c["post_commit"]),
+            changed_no_commit=sum(
+                bool(r["patch"]["worktree_bytes"]) and not c["post_commit"]
+                for r, c in subset
+            ),
+            dirty_mention=sum(
+                r["label"] == "empty_patch"
+                and bool(c["post_mention"])
+                and bool(r["patch"]["worktree_bytes"])
+                and not c["post_commit"]
+                for r, c in subset
+            ),
         )
     return dict(
         n=len(rows),
@@ -237,6 +254,27 @@ def historics(rows):
         reappears=sum(not c["input_cue"] and c["cue"] for c in cuts),
         blank=dict(
             events=sum(not c["chars"] for c in cuts),
+            transitions=len(after_blank),
+            resumed=sum(bool(c["chars"]) for c in after_blank),
+            cue_back=sum(c["cue"] for c in after_blank),
+            no_context=sum(c["next"] and not c["in_context"] for c in after_blank),
+            per_type={
+                k: dict(n=len(out), bounds=[min(out), max(out)] if out else None)
+                for k, out in [
+                    (
+                        "first",
+                        [c["output"] for c in cuts if not c["chars"] and c["split"]],
+                    ),
+                    (
+                        "update",
+                        [
+                            c["output"]
+                            for c in cuts
+                            if not c["chars"] and not c["split"]
+                        ],
+                    ),
+                ]
+            },
             episodes=len(empty),
             cases=len({r["key"] for r in empty}),
             labels=co.Counter(r["label"] for r in empty),
@@ -314,17 +352,33 @@ def pair_data():
         assert len({s["messages"] for s in p["results"].values()}) == 1 and all(
             s["valid"] and s["input"] == p["input"] for s in p["results"].values()
         )
-        reviews = {}
-        for order in ("a", "b"):
-            v = judge(f"p{i:02}{order}")
-            if v and v["ratings"]:
-                assert v["key"] == r["key"] and v["cut"] == r["cut"]
+        reviews, cross = {}, {}
+        for folder, answers in (("ratings", reviews), ("cross", cross)):
+            for order in ("a", "b"):
+                tag = f"p{i:02}{order}"
+                path = HERE / folder / (tag + ".json")
+                if not path.exists():
+                    continue
+                v = read(path)
+                if not v["ratings"]:
+                    continue
+                assert (
+                    v["key"] == r["key"]
+                    and v["cut"] == r["cut"]
+                    and v["input"] == p["input"]
+                )
                 assert all(
                     x[k]["chars"] == v["ratings"][k]["chars"] for k in ("kd", "gen")
                 )
                 first = "gen" if (i % 2 == 1) != (order == "b") else "kd"
                 assert v["order"][0] == first
-                reviews[first] = v["ratings"]
+                if folder == "cross":
+                    fingerprints = [
+                        read(HERE / "calls" / name / tag / "receipt.json")["messages"]
+                        for name in ("audit-medium", "cross")
+                    ]
+                    assert len(set(fingerprints)) == 1
+                answers[first] = v["ratings"]
         singles = {}
         for k, a in p["results"].items():
             digest = a["hash"] if a["stop"] == "stop" else sha(b"")
@@ -343,6 +397,7 @@ def pair_data():
                 original_score=r["score"],
                 facts=x,
                 reviews=reviews,
+                cross=cross,
                 singles=singles,
             )
         )
@@ -443,6 +498,42 @@ def pair_stats(data):
         ("update", [r for r in data if not r["split"]]),
     ]:
         report[key] = dict(**{k: facts(s, k) for k in ("kd", "gen")}, quality=effect(s))
+
+    def cross_data(r):
+        return dict(r, reviews=r["cross"])
+
+    complete = [r for r in data if valid(r)]
+    report["cross_valid"] = effect([cross_data(r) for r in complete])
+    report["cross_full"] = effect([cross_data(r) for r in data])
+    common = [(r, r["reviews"].keys() & r["cross"].keys()) for r in complete]
+    # Compare the readers on identical states AND identical available orders.
+    report["common"] = {
+        method: effect(
+            [
+                dict(r, reviews={k: r[method][k] for k in sorted(shared)})
+                for r, shared in common
+                if shared
+            ]
+        )
+        for method in ["reviews", "cross"]
+    }
+    report["valid_order"] = {
+        key: effect([r for r in rev if valid(r)], key).get("overall")
+        for key in ("kd", "gen")
+    }
+    report["length"] = {}
+    for short in ("kd", "gen"):
+        other = "gen" if short == "kd" else "kd"
+        selection = [
+            r
+            for r in complete
+            if r["facts"][short]["chars"] < r["facts"][other]["chars"]
+        ]
+        report["length"][short] = dict(
+            n=len(selection),
+            primary=effect(selection).get("overall"),
+            cross=effect([cross_data(r) for r in selection]).get("overall"),
+        )
     report["order"] = {key: effect(rev, key).get("overall") for key in ("kd", "gen")}
     report["two_orders"] = effect(rev)
     report["complete_valid"] = effect([r for r in rev if valid(r)])
