@@ -4,7 +4,7 @@
 
 ## 基线和证据边界
 
-- 工作区 `/SPXvePFS/users/wndai/abra-rollout`，`main`，启动基线 `64bb128393859427f17de241d3f41f102b32c8bf`。评测收尾归档纳入 `639994d195dcb6a9b792fb0e91dbd7c95256243e`。未修改通用评测、模型、训练或 Harness 源码，未推送。
+- 工作区 `/SPXvePFS/users/wndai/abra-rollout`，`main`，启动基线 `64bb128393859427f17de241d3f41f102b32c8bf`。评测收尾归档纳入 `639994d195dcb6a9b792fb0e91dbd7c95256243e`。未修改通用评测、模型、训练或 Harness 源码。
 - 沿用 [Task-20 协议与锁定版本](../task-20-deepseek-1214-genv1/plan.md)。框架 `15f12b4487368d8e11c237328b33f1d94b4b63ed`，外层 [AbraNext 构建](../../abra-experiments/task-20-deepseek-1214-genv1/t20-deepseek-1214-genv1/build.json) `257a67623ee1cbf0bb98f15806075146bbacda28`。复用首次有效作答及统一判决，按固定子集与单采计分。封闭检索、独立补丁测试、无随机补猜和统一使用原版 1214 作为裁判与外部公开榜有差异。
 - [四路正式结果](../../abra-experiments/task-20-deepseek-1214-genv1/comparison.json)的 SHA-256 为 `bda1e1554dc09f6ccf9d1c72d1948d928b39d89e01f5c0c87c96544f72cdc6e7`。题序摘要为 `d693f0ba9e7730d973606693346fef676384883eb0fc3f4ef04b3f24cf650760`。逐题绑定输入、参考、样本号、Run、Session、Task、归档与判决。按列与正式成绩、长度分布比对，历史缺测单列。
 - 按 eval-pre 原 owner 在 AgenticFS 原位解析会话。原件和受限数据不复制到实验目录，只留脱敏特征及引用。仅由程序按摘要处理判分输入，不浏览题面与参考，不执行模型输出。针对分歧查看脱敏动作、测试和裁判证据。开发机做轻量编排与离线复核，分析机用 2–3 路低并发，按会话和分片分批读。没有新推理、裁判调用、训练、云资源或历史改判。
@@ -37,6 +37,12 @@
 
 补充分析不发起新作答。Task-20 的单轮增额作业使用冻结框架 `183c9adaf6fda143a205f7b7f5dff61d2bd27630`。复测索引摘要 `34d773ee77ba0546b0ca5c8a831ec645ed3d4da8221de63dede8a9ebc630f64d`，逐题核对会话、输入、输出计量与归档。交付包过滤前后通过原件和投影摘要关联，保留未决与质量排除，诊断用空白边界改动与其他候选读取均不作为正式输出。
 
+## 已结项干预与压缩原件复核
+
+本轮在同一工作区 `main` 上从 `eedcbe26a37203f666cc6bde3bccff73c2326d13` 续做。只读取 [Task-22 已判结果](../task-22-genv1-compact/report.md)和对应归档。默认、high 与 medium 沿用 Task-20 原版 Harness，200K 为 `f6f2fa9a0a43a54953c43b659b98803875344d85`，380K 为 `c5ba46731714a60a9a53cad0b32046b62ce3f7f5`。将触发时机、请求裁剪与思考档位分别核对。固定 113 题，同题净差分解到交付变化和双方均有非空补丁两部分。对至少两组独立测试失败的同题比较失败用例摘要，同时检查回归和必然重合的影响。原题不用于训练。
+
+[原件复核](../../abra-experiments/task-21-genv1-regression/compact.py)核对筛选前 459 条软件轨迹、交付投影与七组 DeepSWE 会话。按真实上下文、保留轮次和工具历史确认压缩后的提示。剔除准确匹配的框架固定内容，区分最后回答之后的压缩、读到空摘要后的提交、末轮工具标记残缺。首次空摘要的对照只用截至该次的状态。对重读跟踪后续编辑是否直接用了取回的文本。[汇总](../../abra-experiments/task-21-genv1-regression/synthesis.py)核对全部正式结果及补测、运行身份、工具声明、依赖锁和已归档测试，使用合成输入复核 Pi 正文检查。
+
 ## 验收进展
 
 2026-12-18 UTC，10:54 Task-20 首判完成，11:09 正式复判完成。按正式结果重建 11 项、2,679 道题的四路配对，10,716 个 Session 唯一，三路共 8,037 份轨迹逐份核验。对 95 组分歧和对照中的 234 份轨迹另用原生 Pi 读取器复核。逐项逐列抽查和原件身份见[审计](../../abra-experiments/task-21-genv1-regression/cases.csv)。
@@ -51,4 +57,8 @@
 
 补查写入后的首次非零测试失败数、回改实现及复测，重新提取教师 344 条、评测 339 条，除新增计数外原数据一致。仅用轮次、信号与轨迹内部命令等价类核对反馈顺序。
 
-46 项[离线检查](../../abra-experiments/task-21-genv1-regression/test_analysis.py)全部通过，覆盖全部 11 项、阶段分母、独立测试、选择回转、规则干预、训练投影、400K 边界、重采身份和图表重建。[HTML 报告](diagnosis.html)断网检查 320 到 1,366 像素十档宽度、禁用脚本和 A4 打印 16 页。桌面与手机视觉检查均无失败，保留四档字号，最大档仅用于主标题。页面结构与案例解释直接维护在 HTML，数字图表由上游脱敏数据重建。
+2026-12-19 UTC，完成 10 份教师构建、7,146 条交付来源、791 份 DeepSWE 作答和 135 份重复失败测试记录的关联复核。5 组 GenV1 共 1,091 次压缩，其中 1,087 次有后继请求。保留 Task-22 原成绩和结项状态。证据见[脱敏汇总](../../abra-experiments/task-21-genv1-regression/findings.json)与[案例索引](../../abra-experiments/task-21-genv1-regression/cases.csv)。
+
+50 项[离线检查](../../abra-experiments/task-21-genv1-regression/test_analysis.py)全部通过。[HTML 报告](diagnosis.html)断网检查 320 到 1,366 像素十档宽度、禁用脚本和 A4 打印。页面结构与案例解释直接维护在 HTML，25 张图表由脱敏数据重建。
+
+本轮报告、复核脚本与脱敏汇总已推送至 `origin/main` 的 [`c7ef999d77faae795968077d91540ea97d8063f0`](https://github.com/spxix/abra-rollout/commit/c7ef999d77faae795968077d91540ea97d8063f0)。其父提交对应本地 Task-22 已结项版本 `3474667` 的完整文件树。发布未改动 Task-22，也未纳入并行任务。

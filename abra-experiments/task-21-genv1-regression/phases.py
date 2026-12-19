@@ -520,11 +520,10 @@ def prescreen(row):
     return result
 
 
-def prescreen_driver(*, smoke=False):
+def prescreen_batches(*, smoke=False):
     import sys
 
-    from evidence import CACHE, HOST_ROOT, REPO, encoded, now, read, save
-    from remote import process
+    from evidence import HOST_ROOT, REPO, encoded, read
     from selection import SEAL
 
     sys.path.insert(0, str(REPO / "abra-experiments/task-16-general-rollout"))
@@ -537,7 +536,6 @@ def prescreen_driver(*, smoke=False):
     raw = (last / "checks/retention.json").read_bytes()
     need(digest(raw) == SEAL)
     seal = json.loads(raw)
-    results = []
     for n, p in enumerate(
         batches.HISTORY + [batches.root_for(i) for i in range(1, 6)], 1
     ):
@@ -581,10 +579,20 @@ def prescreen_driver(*, smoke=False):
                     "projection": r["projection_sha256"],
                     "k3": spans,
                     "end": r["termination"],
+                    "platform_output": (r.get("usage") or {}).get("outputTokens"),
                     "source": src,
                 }
             )
         need(not votes and seal["batches"][p.name] == rt.summarize(observed))
+        yield n, selection
+
+
+def prescreen_driver(*, smoke=False):
+    from evidence import CACHE, now, save
+    from remote import process
+
+    results = []
+    for n, selection in prescreen_batches(smoke=smoke):
         data = process(
             "phases", b'{"source":"selection"}\n' + json.dumps(selection).encode()
         )

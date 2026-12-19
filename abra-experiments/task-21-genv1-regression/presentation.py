@@ -647,6 +647,117 @@ def supervision(data, delivery):
     }
 
 
+def interventions(findings):
+    arms = findings["variants"]
+    labels = {
+        "genv1": "默认 max",
+        "200k": "200K",
+        "380k": "380K",
+        "high": "high",
+        "medium": "medium",
+    }
+    bars = [
+        '<div class="pairhead"><span>GenV1</span><span>在 ≥200K 生成</span><span>独立测试通过</span></div>'
+    ]
+    rows = []
+    for key, label in labels.items():
+        a = arms[key]
+        d = a["default"]
+        check(
+            a["pass"] - arms["genv1"]["pass"]
+            == d["quality"] + d["delivery"]
+            == d["won"] - d["lost"]
+        )
+        long = a["ge200"]
+        passed = a["pass"]
+        if key == "genv1":
+            split = "—"
+            flips = "—"
+        else:
+            split = f"{signed(d['quality'])} / {signed(d['delivery'])}"
+            flips = f"{d['won']} / {d['lost']}"
+        left = strip([long, 100 - long], ["gen-bar", "track"])
+        right = strip([passed, 113 - passed], ["pre", "track"])
+        bars.append(
+            f'<div class="pairrow"><b>{label}</b><div>{left}<span>{long:.2f}%</span></div>'
+            f"<div>{right}<span>{passed}/113</span></div></div>"
+        )
+        rows.append(
+            [
+                label,
+                f"{a['output'] / 113000:.1f}K",
+                a["handoff"]["n"],
+                a["read"]["same"],
+                a["empty"],
+                flips,
+                split,
+            ]
+        )
+    exposure = figure(
+        "长上下文占比变化很大，得分仍集中在 46 至 54 题",
+        "\n".join(bars),
+        "两侧横轴均为 0–100%。左侧分母是各组全部主生成 token，右侧分母是相同的 113 题。"
+        "200K、380K 调压缩时机，high、medium 调思考档位。摘要与判分用量另计。",
+        "chart",
+    )
+    changes = figure(
+        "同题得失拆开后，提前压缩主要输在交付",
+        table(
+            [
+                "配置",
+                "每题生成",
+                "压缩次数",
+                "完全重读",
+                "空补丁",
+                "胜 / 负",
+                "实现 / 交付",
+            ],
+            rows,
+            "stack stats",
+        ),
+        "均与默认 GenV1 配对。最后一列先列双方均交出非空补丁的净增通过数，再列仅一方交付的净增通过数。"
+        "完全重读要求同一作答内跨轮参数与返回均与上次一致。",
+    )
+    names = {
+        "59a1fe75": "纯思考，残缺 DSML",
+        "90f5931e": "可见总结，未提交",
+        "ce74c5fa": "可见总结，未提交",
+    }
+    cases = []
+    for tag, end in names.items():
+        c = findings["cases"][tag]
+        check(c["dsml"] == (c["last_visible"] == 0))
+        cases.append([tag, c["at"], c["output"], c["remaining"], end])
+    blank = figure(
+        "默认组有三次摘要消耗了输出额度，写入的正文却为空",
+        table(
+            ["样本", "压缩前轮次", "摘要输出", "此后轮数", "最后一轮"], cases, "stack"
+        ),
+        "三题均有一次 HTTP 200，压缩内容进入下一请求。摘要输出为服务记账 token。"
+        "三题原版 1214 都通过，GenV1 都交了空补丁。",
+    )
+    t = findings["teacher"]
+    kept = t["screen"]["retained"]
+    all_rows = [sum(col) for col in zip(*t["screen"].values(), strict=True)]
+    check(all_rows == [459, 23, 21, 623, 778])
+    history = figure(
+        "教师在压缩后继续工作的示范很少",
+        table(
+            ["SWE 候选", "轨迹", "压缩过", "仍续写", "后续助手轮", "后续调用"],
+            [["筛选前", *all_rows], ["实际交付", *kept]],
+            "stack stats",
+        ),
+        "每条最多压缩一次。交付组共有 11,997 个助手轮和 20,690 次调用。"
+        "未交付的 14 条压缩轨迹中，7 条得零、4 条未决、2 条基础排除、1 条质量筛除。",
+    )
+    return {
+        "exposure": exposure,
+        "changes": changes,
+        "blank": blank,
+        "history": history,
+    }
+
+
 def plans():
     rows = [
         [
@@ -673,7 +784,7 @@ def plans():
     return figure(
         "分阶段对照与否决条件",
         table(["对照", "只改变的因素", "判断依据"], rows, "stack prose"),
-        "A、B、E 先做。C 将 SWE 和 TMax 的总权重调到样本占比 17.69%，D 叠加 B。各组控制总权重。若直接降低所有思考权重，工具的相对权重也会上升。",
+        "权重实验内先做 A、B、E。C 将 SWE 和 TMax 的总权重调到样本占比 17.69%，D 叠加 B。各组控制总权重。直接降低所有思考权重会提高工具的相对权重。",
     )
 
 
@@ -749,6 +860,7 @@ def rendered(folder, *, source=None):
     pairs = load("pairs")
     delivery = load("delivery")
     audit = load("audit")
+    findings = load("findings")
     check(pairs["config"]["certified"])
     html = (source or report_path(folder)).read_text()
     figures = {
@@ -757,6 +869,7 @@ def rendered(folder, *, source=None):
         "readouts": candidate_rows(data),
         **resampling(data),
         **software(data),
+        **interventions(findings),
         **cross_task(data),
         **supervision(data, delivery),
         "experiments": plans(),
@@ -769,7 +882,7 @@ def rendered(folder, *, source=None):
     teachers.update(
         x["projection"][:8] for x in data["math"]["teacher_candidates"]["examples"]
     )
-    check(cases <= set(audit["examples"]) | teachers)
+    check(cases <= set(audit["examples"]) | teachers | set(findings["cases"]))
 
     def render_one(m):
         name = m[1]
@@ -829,7 +942,18 @@ def evidence_files(folder):
             "archive_sha256",
         ]
     )
-    for group in ("columns", "examples", "budget_columns", "budget_examples"):
+    audit["followup"] = json.loads((folder / "derived/case_links.json").read_text())
+    check(
+        audit["followup"].keys()
+        == json.loads((folder / "findings.json").read_text())["cases"].keys()
+    )
+    for group in (
+        "columns",
+        "examples",
+        "budget_columns",
+        "budget_examples",
+        "followup",
+    ):
         for _, record in sorted(audit[group].items()):
             by_lane = {"retry": record} if group == "budget_examples" else record
             for lane, item in sorted(by_lane.items()):
@@ -847,7 +971,7 @@ def evidence_files(folder):
     files = {"scores.csv": scores_out.getvalue(), "cases.csv": cases.getvalue()}
     files["results.sha256"] = "".join(
         f"{hashlib.sha256((folder / name).read_bytes()).hexdigest()}  {name}\n"
-        for name in ("pairs.json", "mechanisms.json", "audit.json")
+        for name in ("pairs.json", "mechanisms.json", "audit.json", "findings.json")
     )
     return files
 

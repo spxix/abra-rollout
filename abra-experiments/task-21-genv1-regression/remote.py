@@ -88,7 +88,7 @@ def bundle(module, tokenize=True, k3=False):
                 )
                 for name, b in sources.items():
                     z.writestr(lib + "/" + name, b)
-        if module == "phases":
+        if module in ("phases", "compact"):
             import base64
 
             import training
@@ -99,7 +99,10 @@ def bundle(module, tokenize=True, k3=False):
                 for source in ("reader.py", "joined.py"):
                     z.writestr(source, release.read(source))
             z.write(HERE / "execution.py", "execution.py")
-        if module in ("contract", "protocol", "phases"):
+        if module == "compact":
+            for source in ("phases.py", "protocol.py"):
+                z.write(HERE / source, source)
+        if module in ("contract", "protocol", "phases", "compact"):
             z.write(HERE / "delivery.py", "delivery.py")
         if module == "closure":
             z.write(HERE / "probes.py", "probes.py")
