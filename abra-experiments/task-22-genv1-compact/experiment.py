@@ -135,7 +135,7 @@ def align():
     require(list(rows.items()) == list(expected.items()) and len(rows) == 113)
     require(schedule["order"] == schedule["unit_order"] == ["deepswe"])
     for key in ("ids", "units", "bindings"):
-        require(schedule[key] == {"deepswe": old[key]["deepswe"]})
+        require(schedule[key] == {k: v for k, v in old[key].items() if k == "deepswe"})
     allowed = {"source_commit", "campaign", "revision"}
     if THINKING:
         require(cfg["thinking_level"] == arm and cfg["thinking_map"] == {arm: arm})

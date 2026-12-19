@@ -10,7 +10,7 @@
 |---|---:|---:|---:|---|
 | Task-20 GenV1 | 303,616 | 320,000 | 0 | 51/113 |
 | 1 · max 提前压缩 | 200,000 | 320,000 | 113 | 46/113，不扩测 |
-| 2 · max 推迟压缩 | 380,000 | 320,000，越过原触发线后按服务窗口检查 | 113 | 待测 |
+| 2 · max 推迟压缩 | 380,000 | 320,000，越过原触发线后按服务窗口检查 | 113 | 53/113，不扩测 |
 | 3 · high 原版压缩 | 303,616 | 320,000 | 113 | 待测 |
 | 4 · medium 原版压缩 | 303,616 | 320,000 | 113 | 待测 |
 
@@ -74,3 +74,13 @@ DeepSWE 每组固定 113 题，只在同版干净容器验证已提交补丁，�
 21:03–21:04 UTC，[合成探针](../../abra-experiments/task-22-genv1-compact/probe.py)在同一服务开发端点回读了首部标记，三次流式请求均有思考并正常停止。该检查验证可接受的输入与申请上限，未强制作满输出。开发机不能直连沙盒私网入口，正式沙盒另核实际请求。沿用 200K worktree 和分支，基于 f6f2fa9a0a43a54953c43b659b98803875344d85 修改 Pi 的旧窗口检查，已推送并回读 c5ba46731714a60a9a53cad0b32046b62ce3f7f5。边界、摘要预算和溢出控制检查及 280 项外层测试通过。
 
 21:07 UTC，[预检](../../abra-experiments/task-22-genv1-compact/t22-380k/checks/build-preflight.json)确认无活跃会话、FC 无活跃沙盒。首次构建 da05c036-e645-44bc-b563-48ed545cd601 收到 CI 400，未调用模型，已清理。[同提交重试](../../abra-experiments/task-22-genv1-compact/t22-380k/checks/build-2/preflight.json)为 f02caaa7-2133-41fa-9ece-5b7483ec3e79，云效 593。
+
+21:18 UTC，[镜像回读](../../abra-experiments/task-22-genv1-compact/t22-380k/build.json)和合成作答通过。编排冻结 f9fc55b3ab6fcc70e2d4bf73af49e71882d97def，派发前恢复按原批实际存在的资源绑定逐项比对。DeepSWE 不需要额外绑定。[核验结果](../../abra-experiments/task-22-genv1-compact/t22-380k/checks/alignment.json)与 200K 的题序、材料摘要和作答端点一致。21:19:24 盘点无在途，会话和 FC 沙盒均为零。21:19:26 首题 Run b2535413-2dd9-4f0f-a66a-a33bc6332161 已受理。
+
+[首题](../../abra-experiments/task-22-genv1-compact/t22-380k/checks/pilot.json)在 21:38:56 UTC 完成独立验证，提交 59,386 字节，得分和复判均为 1。100 次主请求的思考档位均为 max，原窗口内最小申请 16,698。超过 320,000 的 6 次请求全部申请 65,536，末轮输入 327,267，未触发压缩。21:40:23 UTC 复核所有已提交 Run 均终态、清理完成，FC 无在途。[恢复额度](../../abra-experiments/task-22-genv1-compact/t22-380k/checks/expanded.json)后按原序派发 112 题。
+
+2026-12-19 00:42:52 UTC 判完 113 题，00:45 完成复判，00:47:07 [核销](../../abra-experiments/task-22-genv1-compact/t22-380k/resources.json)确认 210 个 Run 全部终态，无活跃沙盒和模板变更。[124 次压缩](../../abra-experiments/task-22-genv1-compact/cuts-380k.json)的运行时计数最小 380,008，中位 381,700。81 题共 2,955 次输入超过 320K 的主请求[全部申请 65,536](../../abra-experiments/task-22-genv1-compact/study-380k.json)。[同题比较](../../abra-experiments/task-22-genv1-compact/380k.json)为 24 胜、67 平、22 负，净增 2 题，单侧 p = 0.441，不扩测。
+
+### high 与原版压缩
+
+00:49 UTC 在开发端点对 high 补做两种长度的流式、非流式合成探针，四次均正常返回目标模型和思考，均未回显内部档位。51 token 输入的两次回答均准确，1,052 token 输入的流式回答未精确匹配合成标记，非流式匹配。档位以实际发出参数和正式题行为联合判断。
