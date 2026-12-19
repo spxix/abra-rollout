@@ -40,3 +40,11 @@ DSH、mini 共用 [SDK 镜像](../../abra-experiments/task-25-genv1-harness/nati
 AGY 的 [CLI 设置](https://antigravity.google/schemas/v1/settings.json)与本机模拟请求均指向 Gemini 格式的自定义模型。使用官方安装清单中 SHA-512 锁定的 1.6.1，CLI 和工具运行在原任务容器内，经只面向模型请求的标准输入输出通道到外层。题容器网络仍关闭，仅接收回环服务的临时占位密钥。外层保管真实认证，转为同服务的 OpenAI 请求，保留原始工具定义和观测，并按 CLI 回传的 thoughtSignature 定位此前的原模型消息。统一 max 由最外层模型适配器校验。外层提交 02d17eb4dda57af0a26239e86bdab744d76c8d5e 已推送回读，280 项原有测试通过。[受控双轮测试](../../abra-experiments/task-25-genv1-harness/checks/agy-fixture.json)核对两路模型配置的工具执行和思考回传。实际任务须另过小批门禁。
 
 语义盲审采用两种读法。主读法在历史审计时逐条判读，同状态对照时匿名成对并交换顺序。截断或数组条数不符均保留缺测。第二读法使用通用评测的 minimal、温度 0 和 32,768 上限，逐条判读无主结果的历史摘要，另对全部新摘要独立复核，保留两套记录。两种读法均用正确、空白、错称测试与提交均已完成的合成对照校准。可定位引文只证明两端原文存在，矛盾结论仍属裁判判断。重读的对照窗取同一切点前后各五次同类调用，固定参照为两窗之前且实际已移出的记录。区间按题整组重抽 5,000 次，保留同题的多次压缩和不同配置间依赖。
+
+## 批次绑定和收集
+
+[AGY 镜像](../../abra-experiments/task-25-genv1-harness/agy-build/build.json)与两列清单已核验，编排版本为 6289751。DSH 两个首题均收到 `git branch` 的分页提示，等待 300 秒后终端重置并继续。SDK 设置的分页器和提示符未穿过 Docker exec 边界。保留两条首题及各自的独立判分，原账本停止新增。余下每列 112 题使用 [原生终端配置](../../abra-experiments/task-25-genv1-harness/terminal.py) 恢复 SDK 指定的 Bash 环境变量，仅透传显式终端项。修正后的外层提交为 5def5dddaad989773d5c386b687edc50d1369c4d，已推送回读。首题不重采，汇总另列剔除首题的配对敏感性。
+
+[共享调度](../../abra-experiments/task-25-genv1-harness/fleet.py)按实际验证积压分配空余验证额度，容量收回以控制器确认和保留量共同判定。通用控制器可合并至多四个验证请求，单题运行协议会在预约前拦截。用[独立派发](../../abra-experiments/task-25-genv1-harness/isolated.py)在原账本上分发每份归档，保留[受影响样本的记录](../../abra-experiments/task-25-genv1-harness/t25-swap/checks/prepare-3922e5e8f642.json)。作答程序和判分器不变。
+
+[对照统计](../../abra-experiments/task-25-genv1-harness/compare.py)以题为单位配对。新 Harness 分差减 Pi 分差取同题的四条结果，正值为差距扩大。按有无提交产物拆分未过题，分别核对独立验证中原本失败的测试是否转绿，以及回归测试是否保持。两列未齐全时同时列出固定分母中的缺测和实际可配对数。按原始 Pi 是否压缩划分的对照只描述已观察样本。除报告汇总外，保留[时序核查](../../abra-experiments/task-25-genv1-harness/after.py)区分摘要输入、保留段和稍后出现的工具结果。

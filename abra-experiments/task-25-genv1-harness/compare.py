@@ -1,0 +1,244 @@
+"""Matched DeepSWE effects. A missing observation never contributes a zero."""
+
+import os
+import sys
+from collections import Counter
+from statistics import median
+
+from history import HERE, T21, cases, encoded, freeze, read, sha
+from synthesis import interval, paired
+
+OUT = HERE / "results"
+HARNESSES = ["pi", "dsh", "mini", "agy"]
+MODELS = ["kd", "gen"]
+
+
+def historical(model):
+    kd = model == "kd"
+    rows = (
+        [r for r in read(T21 / "derived/kd.json")["rows"] if r["unit"] == "deepswe"]
+        if kd
+        else cases("genv1")
+    )
+    assert len(rows) == 113 and sum(r["score"] for r in rows) == (92 if kd else 51)
+    fields = [
+        "key",
+        "case",
+        "sample",
+        "identity",
+        "archive",
+        "score",
+        "label",
+        "term",
+        "patch",
+        "output",
+        "turns",
+        "calls",
+    ]
+    return [
+        dict(
+            **{k: r[k] for k in fields},
+            wall_ms=r["elapsed_ms" if kd else "duration_ms"],
+            compact=r["compactions" if kd else "compact"],
+            checked=True,
+        )
+        for r in rows
+    ]
+
+
+def outcome(r):
+    if r["score"] == 1:
+        return "pass"
+    if not r["patch"]["patch_bytes"]:
+        return "unsubmitted"
+    return "tested_or_rejected"
+
+
+def align(data):
+    ref = data["pi-gen"]
+    ordered = list(ref)
+    assert len(ordered) == 113
+    bindings = set()
+    prior_runs = set()
+    for key, column in data.items():
+        assert column.keys() <= ref.keys()
+        runs = {r["identity"]["run"] for r in column.values()}
+        assert not runs.intersection(prior_runs) and (
+            key == "pi-kd" or len(runs) == len(column)
+        )
+        prior_runs.update(runs)
+        for u, r in column.items():
+            assert r["case"] == ref[u]["case"] and r["sample"] == ref[u]["sample"] == 1
+            assert r["score"] in (0, 1) and r["checked"]
+            assert not r["score"] or (
+                r["patch"]["verify"] and r["patch"]["patch_bytes"]
+            )
+            for x in ("session", "task"):
+                val = r["identity"][x]
+                assert val and (x, val) not in bindings
+                bindings.add((x, val))
+    return ordered
+
+
+def figures(rows):
+    observed = len(rows)
+    if not observed:
+        return {"n": 0, "pending": 113}
+    patch = [r["patch"] for r in rows]
+
+    def red(kind):
+        return sum(bool(p.get(kind)) and p[kind][0] < p[kind][1] for p in patch)
+
+    info = {
+        "n": observed,
+        "pending": 113 - observed,
+        "passed": sum(r["score"] for r in rows),
+        "verified": sum(bool(p.get("verify")) for p in patch),
+        "reasons": Counter(r["label"] for r in rows),
+        "term": Counter(r["term"] for r in rows),
+        "outcome": Counter(map(outcome, rows)),
+        "dirty_unsubmitted": sum(
+            not p["patch_bytes"] and bool(p["worktree_bytes"]) for p in patch
+        ),
+        "f2p_failed": red("f2p"),
+        "p2p_failed": red("p2p"),
+        "medians": {
+            k: median(r[k] for r in rows)
+            for k in ("turns", "calls", "wall_ms", "output")
+        },
+    }
+    if "compact" in rows[0]:
+        info.update(
+            compact=sum(r["compact"] for r in rows),
+            with_compact=sum(bool(r["compact"]) for r in rows),
+        )
+        if "journal" in rows[0]:
+            info.update(
+                summary_calls=sum(len(r["journal"]["uses"]) for r in rows),
+                atypical=sum(not r["one_per_cut"] for r in rows),
+            )
+    else:
+        info.update(
+            termination=Counter(r["native"]["reason"] for r in rows),
+            prompt_drop=sum(r["prompt_drops"] for r in rows),
+            with_drop=sum(bool(r["prompt_drops"]) for r in rows),
+            with_commit_command=sum(
+                bool(r["journal"]["commit_commands"]) for r in rows
+            ),
+        )
+    return info
+
+
+def compare(data, a, b, keys):
+    selected = [u for u in keys if u in data[a] and u in data[b]]
+    rows = [(data[a][u], data[b][u]) for u in selected]
+
+    def diff(fn):
+        return paired([fn(x) for x, y in rows], [fn(y) for x, y in rows])
+
+    return {
+        "score": diff(lambda x: x["score"]),
+        "submitted": diff(lambda x: int(bool(x["patch"]["patch_bytes"]))),
+        "transitions": Counter(outcome(y) + "_to_" + outcome(x) for x, y in rows),
+        "both": sum(x["score"] and y["score"] for x, y in rows),
+        "neither": sum(not (x["score"] or y["score"]) for x, y in rows),
+    }
+
+
+def interaction(data, h, order):
+    a, b = h + "-kd", h + "-gen"
+    keys = [u for u in order if u in data[a] and u in data[b]]
+
+    def effect(fn):
+        delta = [
+            fn(data[a][u])
+            - fn(data[b][u])
+            - (fn(data["pi-kd"][u]) - fn(data["pi-gen"][u]))
+            for u in keys
+        ]
+        return {
+            "cases": Counter(delta),
+            "difference": sum(delta),
+            "ci": interval([(d, 1) for d in delta]),
+        }
+
+    return {
+        "n": len(keys),
+        "native": compare(data, a, b, keys),
+        "pi": compare(data, "pi-kd", "pi-gen", keys),
+        "gap": effect(lambda x: x["score"]),
+        "delivery_gap": effect(lambda x: int(bool(x["patch"]["patch_bytes"]))),
+        "failed_after_delivery": effect(
+            lambda x: int(outcome(x) == "tested_or_rejected")
+        ),
+        "kd": compare(data, a, "pi-kd", keys),
+        "gen": compare(data, b, "pi-gen", keys),
+        "same_context": sum(
+            data[a][u]["native_initial"] == data[b][u]["native_initial"] for u in keys
+        ),
+    }
+
+
+def report(data):
+    order = align(data)
+    pi = data["pi-gen"]
+    counts = {k: figures(list(c.values())) for k, c in data.items()}
+    ret = {
+        "order": sha(encoded(order)),
+        "columns": counts,
+        "pi": compare(data, "pi-kd", "pi-gen", order),
+        "harness": {},
+    }
+    for h in HARNESSES[1:]:
+        if all(h + "-" + m in data for m in MODELS):
+            ret["harness"][h] = interaction(data, h, order)
+            if h == "dsh":
+                ret["dsh_sensitivity"] = interaction(data, h, order[1:])
+    parts = {
+        "all": order,
+        "ever": [u for u in order if pi[u]["compact"]],
+        "never": [u for u in order if not pi[u]["compact"]],
+        "one": [u for u in order if pi[u]["compact"] == 1],
+        "repeat": [u for u in order if pi[u]["compact"] >= 2],
+        "both_never": [
+            u for u in order if not pi[u]["compact"] and not data["pi-kd"][u]["compact"]
+        ],
+        "original_blank": [
+            r["key"]
+            for r in __import__("synthesis").stream()
+            if r["arm"] == "genv1" and any(not q["chars"] for q in r["cuts"])
+        ],
+    }
+    ret["cohorts"] = {}
+    for name, keys in parts.items():
+        ret["cohorts"][name] = {
+            "n": len(keys),
+            "pi": compare(data, "pi-kd", "pi-gen", keys),
+        }
+        if "swap" in data:
+            ret["cohorts"][name]["swap"] = compare(data, "swap", "pi-gen", keys)
+    return ret
+
+
+def columns():
+    lanes = {"pi-" + m: historical(m) for m in MODELS}
+    for k in ["swap"] + [h + "-" + m for h in HARNESSES[1:] for m in MODELS]:
+        p = OUT / (k + ".json")
+        if p.exists():
+            lanes[k] = read(p)
+    result = {k: {r["key"]: r for r in rows} for k, rows in lanes.items()}
+    assert all(len(result[k]) == len(rows) for k, rows in lanes.items())
+    return result
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    data = columns()
+    summary = report(data)
+    if "--seal" in sys.argv:
+        for m in MODELS:
+            freeze(OUT / ("pi-" + m + ".json"), list(data["pi-" + m].values()))
+        freeze(OUT / "comparisons.json", summary)
+    for k, v in summary["columns"].items():
+        print(k, v["n"], v.get("passed"), v.get("reasons"))
+    print(summary["pi"]["score"], summary["cohorts"]["both_never"]["pi"]["score"])

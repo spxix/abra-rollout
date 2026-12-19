@@ -7,7 +7,7 @@ import random
 import statistics as st
 import sys
 
-from history import ARMS, HERE, freeze, read
+from history import ARMS, HERE, freeze, read, sha
 from review import queue
 
 OUT = HERE / "results"
@@ -62,6 +62,21 @@ def judge(tag):
     return read(p) if p.exists() else None
 
 
+def supplement(tag, key, arm, cut, tokens, digest):
+    file = HERE / "secondary" / (tag + ".json")
+    if not file.exists():
+        return None
+    r = read(file)
+    assert (r["key"], r["arm"], r["cut"], r["input"], r["text"]) == (
+        key,
+        arm,
+        cut,
+        tokens,
+        digest,
+    )
+    return r["ratings"]
+
+
 def stream():
     names = {(r["arm"], r["key"], r["cut"]): tag for tag, r, _ in queue("history")}
     out = []
@@ -87,9 +102,14 @@ def stream():
                     )
                     if j["ratings"]:
                         assert j["ratings"]["observed"]["chars"] == c["chars"]
+                primary = j["ratings"]["observed"] if j and j["ratings"] else None
+                backup = supplement(tag, key, arm, c["seq"], c["input"], c["hash"])
+                if backup:
+                    assert backup["chars"] == c["chars"]
                 c.update(
                     ref=tag,
-                    semantic=j["ratings"]["observed"] if j and j["ratings"] else None,
+                    semantic=primary or backup,
+                    reader="primary" if primary else "single" if backup else None,
                 )
             row.update(arm=arm, windows=windows.get(key, []))
             out.append(row)
@@ -259,6 +279,25 @@ def historics(rows):
             ),
         ),
         semantic=semantic([c["semantic"] for c in cuts if c["semantic"]]),
+        method={
+            m: semantic([c["semantic"] for c in cuts if c["reader"] == m])
+            for m in ("primary", "single")
+        },
+        missing=sum(not c["semantic"] for c in cuts),
+        later=semantic(
+            [
+                c["semantic"]
+                for c in cuts
+                if c["semantic"] and c["seq"] > 1 and c["chars"]
+            ]
+        ),
+        first_read=semantic(
+            [
+                c["semantic"]
+                for c in cuts
+                if c["semantic"] and c["seq"] == 1 and c["chars"]
+            ]
+        ),
         semantic_nonblank=semantic(
             [c["semantic"] for c in cuts if c["semantic"] and c["chars"]]
         ),
@@ -283,7 +322,18 @@ def pair_data():
                 assert all(
                     x[k]["chars"] == v["ratings"][k]["chars"] for k in ("kd", "gen")
                 )
-                reviews[order] = v["ratings"]
+                first = "gen" if (i % 2 == 1) != (order == "b") else "kd"
+                assert v["order"][0] == first
+                reviews[first] = v["ratings"]
+        singles = {}
+        for k, a in p["results"].items():
+            digest = a["hash"] if a["stop"] == "stop" else sha(b"")
+            q = supplement(
+                f"p{i:02}-{k}", r["key"], r["arm"], r["cut"], p["input"], digest
+            )
+            if q:
+                assert q["chars"] == x[k]["chars"]
+                singles[k] = q
         result.append(
             dict(
                 **p,
@@ -293,6 +343,7 @@ def pair_data():
                 original_score=r["score"],
                 facts=x,
                 reviews=reviews,
+                singles=singles,
             )
         )
     return result
@@ -301,7 +352,12 @@ def pair_data():
 def grade_summary(r, order="mean"):
     # Restrict to common applicable dimensions in each judgment.
     labels = []
-    for name, ratings in r["reviews"].items():
+    source = (
+        r["reviews"]
+        if order != "single"
+        else ({"single": r["singles"]} if len(r["singles"]) == 2 else {})
+    )
+    for name, ratings in source.items():
         if order not in ("mean", name):
             continue
         fields = [f for f in DIMS if min(ratings[k][f] for k in ("kd", "gen")) >= 0]
@@ -387,7 +443,43 @@ def pair_stats(data):
         ("update", [r for r in data if not r["split"]]),
     ]:
         report[key] = dict(**{k: facts(s, k) for k in ("kd", "gen")}, quality=effect(s))
-    report["order"] = {key: effect(rev, key).get("overall") for key in ("a", "b")}
+    report["order"] = {key: effect(rev, key).get("overall") for key in ("kd", "gen")}
+    report["two_orders"] = effect(rev)
+    report["complete_valid"] = effect([r for r in rev if valid(r)])
+    report["single"] = effect(data, "single")
+    report["single_valid"] = effect([r for r in data if valid(r)], "single")
+    for key in ("full", "valid"):
+        rows = [r for r in data if key == "full" or valid(r)]
+        for numerator, denominator in [
+            ("named", "edits"),
+            ("count_kept", "counts"),
+            ("error_kept", "errors"),
+        ]:
+            groups = [r["facts"] for r in rows if r["facts"]["kd"][denominator] > 0]
+            assert all(u["kd"][denominator] == u["gen"][denominator] for u in groups)
+            report[key][numerator + "_paired"] = paired(
+                *[
+                    [u[k][numerator] / u[k][denominator] for u in groups]
+                    for k in ("kd", "gen")
+                ]
+            )
+            report[key][numerator + "_weighted"] = interval(
+                [
+                    (u["kd"][numerator] - u["gen"][numerator], u["kd"][denominator])
+                    for u in groups
+                ]
+            )
+    report["same_direction"] = co.Counter()
+    for r in rev:
+        ls = [grade_summary(r, k)["overall"] for k in ("kd", "gen")]
+        signs = [int(x > y) - int(x < y) for x, y in ls]
+        report["same_direction"][
+            "agree"
+            if signs[0] == signs[1]
+            else "reverse"
+            if 0 not in signs
+            else "one_tie"
+        ] += 1
     return report
 
 

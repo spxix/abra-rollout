@@ -21,12 +21,20 @@ import evidence as ev
 OUT = HERE / "results"
 
 
+def count(label):
+    return 112 if label.startswith("dsh-") else 113
+
+
 def check(label):
+    if label.startswith("dsh-"):
+        import terminal
+
+        terminal.bind()
     b, c = gates.cohort(label)
     require(read(c / "expanded.json")["proof"] == sha((c / "pilot.json").read_bytes()))
     state = read(b / "status.json")
     require(
-        state["scored"] == state["planned"] == 113
+        state["scored"] == state["planned"] == count(label)
         and not any(
             state[k] for k in ("reserved_runs", "unknown", "holds", "quarantined")
         )
@@ -100,6 +108,7 @@ def inspected(batch, cfg, s, proof=None):
         sample=s.index,
         identity=ident,
         archive=art["archive_sha256"],
+        commit=cfg["commit"],
         source=sha(encoded(x["source"]["sources"])),
         score=result["score"],
         term=a["termination"],
@@ -139,7 +148,7 @@ def extract(label, b):
     analysis_host.configure(cfg)
     manifest = ledger.manifest(b, campaign.BASE, archived=True)
     decisions_all = decisions.effective(b, manifest)
-    require(len(manifest) == len(decisions_all) == 113)
+    require(len(manifest) == len(decisions_all) == count(label))
     keys = list(manifest)
 
     def chunk(offset):
@@ -159,9 +168,18 @@ def extract(label, b):
         return records
 
     with ThreadPoolExecutor(2) as pool:
-        export = [r for group in pool.map(chunk, range(0, 113, 6)) for r in group]
+        export = [
+            r for group in pool.map(chunk, range(0, count(label), 6)) for r in group
+        ]
     require([r["key"] for r in export] == [ev.sample_key(s) for s in keys])
-    require(set(r["key"] for r in export) == {r["key"] for r in cases("genv1")})
+    if label.startswith("dsh-"):
+        first = read(OUT / ("first-" + label + ".json"))
+        require(first["checked"] and first["native"]["harness"] == "dsh")
+        export = [first, *export]
+    require(
+        len(export) == 113
+        and set(r["key"] for r in export) == {r["key"] for r in cases("genv1")}
+    )
     freeze(OUT / (label + ".json"), export)
     print(
         label,
@@ -170,6 +188,83 @@ def extract(label, b):
         Counter(r["label"] for r in export),
         flush=True,
     )
+
+
+def first(label):
+    """The original full DSH ledger ran exactly its first case. Never mark 112 scored by proxy."""
+    from training import measure
+    from core.grade import original
+
+    require(label in ("dsh-gen", "dsh-kd"))
+    b, c = gates.cohort(label)
+    require((c / "manual").exists())
+    with ledger.locked(b):
+        status = read(b / "status.json")
+        require(status["scored"] == 1 and sum(status["waiting"].values()) == 112)
+        require(
+            not any(
+                status[k] for k in ("reserved_runs", "holds", "unknown", "quarantined")
+            )
+        )
+        require(
+            allocation.charge(read(b.parent / "allocation.json")[b.name])
+            == allocation.ZERO
+        )
+        cfg = read(b / "config.json")
+        analysis_host.configure(cfg)
+        native.install(*label.split("-"))
+        manifest = ledger.manifest(b, campaign.BASE, archived=True)
+        s = next(iter(manifest))
+        src = read(b / s.path / "answer.json")["artifacts"]["source"]
+        m = dict(measure({s: src}, b / "checks/counts"))[s]
+        verdict = decisions.resolve(
+            b, s, manifest[s], m, "deepswe", cfg, read(b / "schedule.json")
+        )
+        item, pair = inspected(b, cfg, s, verdict)
+        (trace,) = gates.trace([pair])
+        require(
+            not trace["uses"]
+            and trace["actions"] == item["calls"]
+            and trace["observations"] > 0
+        )
+        item["journal"] = trace
+        ids = []
+        for p in b.glob("runs/*/receipt.json"):
+            r = read(p)
+            (cid,) = r["ids"]
+            require(
+                r["inputs"][cid]["sample"] == vars(s)
+                and (p.parent / "settled.json").exists()
+            )
+            require((p.parent / (cid + ".validated.json")).exists())
+            state = abra.cli("status", p.parent.name, "--json")
+            require(
+                state["status"] in ("COMPLETED", "FAILED")
+                and state["cleanup"]["state"] == "completed"
+            )
+            data = read(p.parent / (cid + ".validated.json"))
+            archive_record, _ = original(b, s, data, r["kind"])
+            require(archive_record["receipt"]["kill_ok"])
+            ids.append(p.parent.name)
+        require(
+            set(ids)
+            == {v["run"] for v in (item["identity"], item["patch"].get("verify")) if v}
+        )
+        freeze(OUT / ("first-" + label + ".json"), item)
+        if not (c / "readback.json").exists():
+            freeze(
+                c / "readback.json",
+                dict(
+                    at=abra.now(),
+                    submitted=1,
+                    unsubmitted=112,
+                    settled=sorted(ids),
+                    readback=True,
+                    cloud_delete_calls=0,
+                    source=sha(encoded(item)),
+                ),
+            )
+        print(label, "first case", item["label"], len(ids))
 
 
 def finish(label):
@@ -198,7 +293,9 @@ def settle(h):
 
 if __name__ == "__main__":
     os.umask(0o077)
-    if sys.argv[1] == "settle":
+    if sys.argv[1] == "first":
+        first(sys.argv[2])
+    elif sys.argv[1] == "settle":
         settle(sys.argv[2])
     else:
         finish(sys.argv[1])
