@@ -21,6 +21,76 @@ import evidence as ev
 OUT = HERE / "results"
 
 
+TERMINAL = r"""
+from datetime import datetime
+root,records=json.load(sys.stdin)
+out=[]
+def stamp(v):
+ return datetime.fromisoformat(v['timestamp'].replace('Z','+00:00')).timestamp()
+for ident,sources in records:
+ (name,)=sources
+ path=Path(root)/ident['session']/'state'/name
+ need(path.resolve()==path)
+ buf=path.read_bytes()
+ need(digest(buf)==sources[name])
+ data=[json.loads(line) for line in buf.splitlines() if line.strip()]
+ need([e['data']['id'] for e in data if e.get('customType')=='runner_request_start']==[ident['task']])
+ turns=0
+ last=None
+ commands=[]
+ pages=[]
+ waits=[]
+ test=[]
+ started=[]
+ committed=[]
+ count=0
+ for v in data:
+    k=v.get("customType")
+    if k=='abra.response':
+        turns+=1
+        last=stamp(v)
+    if k=='abra.native.actions':
+        for obj in v["data"]:
+            count+=1
+            try:
+                args=json.loads(obj["function"]["arguments"])
+                command=args.get("command") or args.get("CommandLine")
+            except Exception:continue
+            if not isinstance(command,str):continue
+            commands.append(digest(command.encode()))
+            if not started and re.search(r'\bgit\s+branch\b',command):started.append(turns+1)
+            if re.search(r'\bgit\s+(?:-\S+\s+)*commit\b',command):committed.append(turns+1)
+            if re.search(r'\b(?:pytest|unittest|jest|vitest|rspec|mocha|go test|cargo test|npm test|mvn test|gradlew? test|ctest|make test|rake test)\b',command,re.I):test.append(turns+1)
+    if k=='abra.native.observations' and last is not None:
+        waits.append(round(stamp(v)-last,2))
+        for m in v['data']['messages']:
+            x=str(m.get('content',''))
+            if ('--More--' in x or '(END)' in x) and 'command timed out' in x.lower():
+                pages.append(turns)
+        last=None
+ out.append(dict(commands=len(commands),unique_commands=len(set(commands)),actions=count,commit=committed,
+     test_calls=len(test),last_test=test[-1] if test else None,pager_timeouts=pages,
+     first_branch=started[0] if started else None,first_tool_seconds=waits[0] if waits else None,
+     long_tools=sum(w>=290 for w in waits),max_tool_seconds=max(waits,default=None)))
+sys.stdout.buffer.write(gzip.compress(json.dumps(out).encode()))
+"""
+
+
+def native_trace(packets):
+    from history import remote
+
+    traces = gates.trace(packets)
+    extra = remote(
+        TERMINAL, [(a["identity"], x["source"]["sources"]) for a, x in packets]
+    )
+    for r, e in zip(traces, extra, strict=True):
+        require(r["actions"] == e["actions"])
+        # AGY uses CommandLine. DSH and mini use command.
+        require(r["commit_commands"] <= len(e["commit"]))
+        r.update(terminal=e, commit_commands=len(e["commit"]))
+    return traces
+
+
 def count(label):
     return 112 if label.startswith("dsh-") else 113
 
@@ -121,6 +191,11 @@ def inspected(batch, cfg, s, proof=None):
         turns=len(x["assistants"]),
         calls=r.get("native", {}).get("actions", len(x["calls"])),
         wall_ms=r["answer_finished_ms"] - r["started_ms"],
+        headers_ms=[
+            h["headers_ms"] - h["started_ms"]
+            for h in x["http_attempts"]
+            if h.get("headers_ms")
+        ],
         usage=Counter(str(h.get("status")) for h in x["http_attempts"]),
         checked=proof is not None,
     )
@@ -155,7 +230,9 @@ def extract(label, b):
         rows = [
             inspected(b, cfg, s, decisions_all[s]) for s in keys[offset : offset + 6]
         ]
-        journal = gates.trace([packet for _, packet in rows])
+        journal = (gates.trace if label == "swap" else native_trace)(
+            [packet for _, packet in rows]
+        )
         records = []
         for (item, (a, x)), tr in zip(rows, journal, strict=True):
             if label == "swap":
@@ -221,7 +298,7 @@ def first(label):
             b, s, manifest[s], m, "deepswe", cfg, read(b / "schedule.json")
         )
         item, pair = inspected(b, cfg, s, verdict)
-        (trace,) = gates.trace([pair])
+        (trace,) = native_trace([pair])
         require(
             not trace["uses"]
             and trace["actions"] == item["calls"]
