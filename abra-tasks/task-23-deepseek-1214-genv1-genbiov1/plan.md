@@ -41,7 +41,7 @@
 
 两批按实际保留额度共用最多 128 个作答、8 个裁判和 8 个验证槽位。主批工具题已完成，验证槽位分给补测 7 路和单独重验 1 路。两批起初各保留 4 路裁判，补测接近结束后改为主批 7 路、补测 1 路。跨批按实际释放量补位，限额调整均经原账本确认。监测首响应、长等待、已完成输出速率、活跃请求时长和剩余预算。各批分别正式复判并回读原件，整体验收额外核销重验、探针及所有新增 Run。
 
-初始四路历史对照和主批列不变。替换列逐题从首轮出发，全部作答超时位置采用对应补测，所有选中验证超时位置用同一补丁的新测试结论，其他位置逐题核对身份与结果未变。分别统计新增正确数、分差、再超时、其他失败、输出成本和缺测。补测在不同服务负载下重新采样，变化同时包含采样波动。
+原始记录与历史对照保持不变。合并计分时，全部作答超时位置采用对应补测，所有选中验证超时位置用同一补丁的新测试结论，其他位置逐题核对身份与结果未变。分别统计新增正确数、分差、再超时、其他失败、输出成本和缺测。补测在不同服务负载下重新采样，变化同时包含采样波动。
 
 ### 批次记录
 
@@ -49,10 +49,39 @@
 
 05:12:52 UTC，59 份补测回执全部受理，主批和补测共保留 89 路。05:19:30 将两批目标降至 77。按近五分钟已结束且输出至少 500 tokens 的请求估算，05:19 与 05:32 的单路速度中位数分别为 DeepSWE 41.3、49.3 token/s，BrowseComp-Plus 34.5、43.4 token/s。后续优先按约 78 路补回主批，视并发和响应变化再调。[跨批调节记录](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement/adjustments.jsonl)按时间保存分配与占用。
 
-主批[独立重验](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement/verification/t23-test-7ef150b2379c216b4e/result.json)在原时限内再次返回退出码 124，补丁和测试输入摘要一致，调用模型零次，清理完成。[两轮对照入口](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/impact.py)在各批收尾后核对题集、替换表、历史列、验证重放及所有运行回执，按基准计算分差和逐题输出变化，生成六列网页。
+主批[独立重验](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement/verification/t23-test-7ef150b2379c216b4e/result.json)在原时限内再次返回退出码 124，补丁和测试输入摘要一致，调用模型零次，清理完成。[两轮对照入口](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/impact.py)在各批收尾后核对题集、替换表、历史列、验证重放及所有运行回执，按基准计算分差和逐题输出变化，保留逐题审计记录。
 
 06:20 UTC，DeepSWE 与 BrowseComp-Plus 单路约 25–26 token/s，响应头 P95 最高 33.5 秒，两批合计从 78 路降到约 50 路。核对[全账号快照](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement/inventory-2026-12-20T062221.json)，未发现本账号其他在途作答。约 50 路与 60 路交替观测后，07:04 首响应头恢复，逐步升至约 71、78 和 86 路。07:49 主批积压 85 份待判，调整两批裁判上限。跨批合计裁判峰值 8 路。
 
 07:26 UTC，IFBench 的一次不完整归档触发隔离。比对相同会话和运行回执后，用 [Task-19 取件程序](../../abra-experiments/task-19-deepseek-1214-kd/recapture.py)挂接本任务路径，持锁重取同一原件，保留首次快照。主批按[原账本续接](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/t23-deepseek-1214-genv1-genbiov1/checks/resume.json)，未新建该题作答。08:13 补测与 08:18 主批均清零在途、完成初判，最终超时差集为空。主批与补测均完成正式复判、原件回读及容器退出核验。
 
-补测编排和原补丁重验入口冻结于 `e7f280029812bae602971ce5705fac4ba9a6b81f`，通用框架与外层 Harness 均未改版。补测沿用主批的 run、certify、retire、settle 流程，独立验证由原补丁重验入口回放判分。两轮报告入口在汇总前读取正式裁决和归档摘要，保留首轮 comparison.json，再核对 59 个作答替换和 1 个独立验证位置。按相同统计规则核算首轮、替换后及 GenV1 的完整交付。最终网页同时展示首轮、替换列和历史四路。
+补测编排和原补丁重验入口冻结于 `e7f280029812bae602971ce5705fac4ba9a6b81f`，通用框架与外层 Harness 均未改版。补测沿用主批的 run、certify、retire、settle 流程，独立验证由原补丁重验入口回放判分。[汇总入口](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/impact.py)核对 59 个作答位置和 1 个独立验证位置，保留[首轮记录](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/comparison.json)、[逐题记录](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement/replacements.json)和[汇总审计](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement/comparison.json)。加 `--publish` 可离线读取已验收的审计记录，统一生成[五路结果](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/results.json)及[网页](summary.html)。成绩、失分、同题胜平负、交付与长度均取相同的最终作答。历史四路不改动。已核对 55 个成绩格、60 个长度格和 55 条抽查，断网测试覆盖 320 至 1,920 像素的 12 种视口，A4 横向打印为两页。
+
+## 调度与运行核验
+
+[开发机](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/probes/public.json)和[沙盒](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/probes/runs/b200e3c3-be27-442b-a2d1-cf6967dccd79/verified.json)均实际请求目标模型。初始鉴权返回 401，核实 EAS 登记的双地址后，只同步本地受限配置中的本服务令牌。开发机模型列表、非流式及流式短答和沙盒短答均成功。未修改云端配置。
+
+2026-12-19 16:29 至 12-20 08:18 UTC，主批从派发到首判结束约 15 小时 49 分。补测于 05:01 至 08:13 与主批重叠。主批[调节记录](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/t23-deepseek-1214-genv1-genbiov1/checks/adjustments.jsonl)和[跨批记录](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement/adjustments.jsonl)保留派发上限变更。128 路启动，首响应变慢时减量，单轮任务期间按负载回升至 112 路。补测全部受理时合计 89 路，降至约 77 路后长请求提速。06:20 工具题与 IFBench 同时变慢，短时降至约 50 路。07:04 延迟回落，先后恢复到约 71、78、86 路。没有取消在途作答。
+
+| 核验项 | [主批运行统计](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/t23-deepseek-1214-genv1-genbiov1/checks/operations.json) | [补测运行统计](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement/t23-timeout/checks/operations.json) |
+|---|---:|---:|
+| 作答 Run / 独立验证 Run | 2,155 / 62 | 59 / 21 |
+| 作答保留 / 轨迹可见 / 作答区间重叠峰值 | 128 / 128 / 128 | 59 / 59 / 59 |
+| 首个 HTTP 响应头等待中位数 / P95，秒 | 2.04 / 15.80 | 1.22 / 19.19 |
+| 有效观测 / 缺测，秒 | 41,194 / 15,737 | 3,009 / 8,540 |
+| 排队状态缺测，秒 | 13,061 | 269 |
+| 个别轨迹缺测，槽秒 | 78,668 | 1,443 |
+| 可派发余量峰值 | 0 | 0 |
+| 尾批空闲 / 共享配额限制，槽秒 | 46,735 / 7,351 | 46,084 / 0 |
+
+合计控制器峰值为作答 128、验证 6、裁判 8、作答与验证合计 128。另有原补丁重验单独预留 1 路，在两批合计低于 90 路时执行。平台排队标记峰值 128，可与轨迹实际生成重叠。作答区间从首次模型请求计至作答结束，含工具时间。响应头等待不等于首 token 延迟。每占用或空闲一个槽位一秒计一槽秒。相邻快照间隔超过中位数三倍的时段归为缺测，补测尾段快照稀疏，不外推全程利用率。主批另有 473 秒整段轨迹观测缺失。
+
+主批 10 次相邻基准切换均观测到重叠。12-19 19:21:49 UTC，尚有 55 道 OfficeQA 在途时首道 BrowseComp-Plus 获得槽位。12-20 07:34:41，36 道 AA-LCR 与 3 道 AA-OmniScience 同时在途。核对依据为[主批调度事件](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/t23-deepseek-1214-genv1-genbiov1/t23-main/events.jsonl)与[补测调度事件](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement/t23-timeout/t23-resample/events.jsonl)。
+
+[主批审计](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/t23-deepseek-1214-genv1-genbiov1/checks/audit.json)记录 5 次活动观测超时、3 次取件错误和 1 次归档审计异常。IFBench 的一次不完整快照通过[重取同一会话](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/t23-deepseek-1214-genv1-genbiov1/checks/recapture/f4509f71-0df9-4ff6-a7d3-ad2e8f04316c/s-d1c5500841563d07b27d9568b120a3da/verified.json)恢复，原件重放得 1 分。主批和补测作答 HTTP 200 分别为 27,700 和 9,484 次，另有 4 次和 1 次无状态码，均为 DeepSWE 作答预算耗尽时的末次请求。裁判共 1,117 次 HTTP 200。
+
+## 再次超时的诊断
+
+[逐题分析](timing-analysis.html)与正式成绩分开。对 59 题共 118 个会话核对身份、归档哈希和计量，聚焦 13 道 DeepSWE 与 4 道 BrowseComp-Plus。用平台原始请求、消息和工具时间戳切分互斥区间，对齐同基准、输入输出量相近的请求，估算服务减速占用的时间。17 题即使全部得分，也不改变与四路对照的分项胜负关系。未启动第三轮。
+
+[分析入口](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/timeout_review.py)默认从本地脱敏时间记录复算，`--collect` 从原会话只读核对并提取计数和时间。使用 domain-abra 1.0.13 的区间切分与并集算法。[统计数据](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement/timing/timing-data.json)与[工具明细](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement/timing/tool-stats.csv)保留逐题摘要、时段对照和工具分布。离线网页已验证筛选与 CSV 导出。

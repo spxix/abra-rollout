@@ -27,7 +27,6 @@ from supplement import BASE, CFG, LOCAL, SUP, groups, targets
 
 NEW = CFG["control"]
 ADJUSTED = "timeout_replaced"
-LABELS = {NEW: "首轮", ADJUSTED: "超时替换后", **report.web.LABELS}
 PRIOR = report.prior
 
 
@@ -473,12 +472,6 @@ def compute():
 
 STYLES = """
 main{max-width:1800px}
-thead th:nth-child(5){background:#d6efe9;color:#075a4c}
-tbody td:nth-child(5){background:#f0faf6}
-td:nth-child(5) b{color:#07624e}td:nth-child(5) em{background:#13816a}
-td:nth-child(6) em{background:#997230}td:nth-child(7) em{background:#885e8d}
-td:nth-child(8) em{background:#836556}td:nth-child(9) em{background:#54667f}
-#scores .effect{font-size:14px;color:#23465a;line-height:1.6}
 @media screen and (min-width:901px){
 #scores td:nth-child(4),#scores td:nth-child(5){border-bottom-color:#dbe4ec}
 thead th:nth-child(n+4){overflow-wrap:anywhere;word-break:normal}
@@ -508,7 +501,6 @@ td[data-label]{padding-block:7px}
 main{width:100%}
 @page{size:A4 landscape;margin:7mm 8mm}
 #scores{break-before:auto;margin-top:6px}
-#scores .effect{font-size:10px}
 thead th:nth-child(n+4){font-size:10px;word-break:normal}
 #scores th,#scores td{line-height:1.26;padding:4px}
 #scores tbody b{font-size:12px}
@@ -525,73 +517,78 @@ section p{font-size:10px;line-height:1.4}
 """
 
 
-def render(data, date):
-    report.LABELS = LABELS
-    html = report.render(data, date).replace(
-        "GenV1 GenBioV1 与四路对照", "GenV1 GenBioV1 超时补测与四路对照"
-    )
-    impact = data["impact"]
-    all_ = impact["all"]
-    changes = []
-    for k in CFG["order"]:
-        if k in impact:
-            x = impact[k]
-            changes.append(f"{report.web.NAMES[k]} {x['delta']:+d}")
-    note = (
-        f"「超时替换后」采用首轮全部 {all_['resampled']} 道作答超时题的补测结果，并用原补丁重验 {all_['rechecked']} 道测试超时题。"
-        f"作答补测中 {all_['full_credit']} 题得满分，{all_['repeated_timeout']} 题再次作答超时。原补丁重验新增 {all_['test_delta']} 分。"
-        f"相对首轮的分项得分变化为{'、'.join(changes)}。"
-    )
-    html = html.replace("</style>", STYLES + "</style>").replace(
-        "按 GenV1 GenBioV1 的均值", "按 GenV1 GenBioV1 首轮的均值"
-    )
-    html = html.replace("</table>", f'</table><p class="effect">{note}</p>', 1)
-    require(html.count("<td data-label=") == 138 and html.count("<table ") == 2)
-    return html
+def merged(data):
+    """Use the same chosen attempts for every published metric and paired comparison."""
 
+    def columns(group):
+        return {NEW: group[ADJUSTED], **{k: group[k] for k in report.web.LABELS}}
 
-def fixture():
-    data = read(LOCAL.parent / "task-20-deepseek-1214-genv1/comparison.json")
-    for cols in [*data["results"].values(), data["total"]]:
-        cols.update({NEW: cols["genv1"], ADJUSTED: cols["genv1"]})
-    data["impact"] = {
-        k: {
-            "resampled": 0,
-            "rechecked": 0,
-            "full_credit": 0,
-            "repeated_timeout": 0,
-            "test_delta": 0,
-            "delta": 0,
-        }
-        for k in ("all", "deepswe", "office", "browsecomp")
+    results = {}
+    for unit, group in data["results"].items():
+        cols = columns(group)
+        for lane in report.web.LABELS:
+            entry = dict(cols[lane])
+            entry["paired"] = entry.pop("after")
+            entry["paired_length"] = entry.pop("after_length")
+            cols[lane] = entry
+        results[unit] = cols
+    require(sum(g[NEW]["scored"] for g in results.values()) == 2679)
+    return {
+        "results": results,
+        "total": columns(data["total"]),
+        "spot_checks": {u: columns(g) for u, g in data["spot_checks"].items()},
+        "delivery": {
+            u: {
+                "n": v["n"],
+                "complete": {
+                    NEW: v["complete"][ADJUSTED],
+                    "genv1": v["complete"]["genv1"],
+                },
+            }
+            for u, v in data["delivery"].items()
+        },
+        "judge": data["judge"],
     }
-    return render(data, "布局检查")
+
+
+def publish(data, changes, settlement):
+    require(
+        settlement["verified"]
+        and settlement["changes_sha256"]
+        == data["adjustments_sha256"]
+        == sha(encoded(changes))
+    )
+    result = merged(data)
+    html = report.render(result, settlement["at"][:10]).replace(
+        "</style>", STYLES + "</style>"
+    )
+    require(html.count("<td data-label=") == 115 and html.count("<table ") == 2)
+    freeze(LOCAL / "results.json", result)
+    write(report.DOCS / "summary.html", html.encode(), replace=True)
+    print(
+        "checked",
+        len(changes),
+        "positions and",
+        sum(map(len, result["spot_checks"].values())),
+        "spot checks",
+    )
 
 
 if __name__ == "__main__":
     os.umask(0o077)
-    if sys.argv[1:] == ["--layout"]:
-        print(fixture())
+    proof = SUP / "settlement.json"
+    if sys.argv[1:] == ["--publish"]:
+        require(
+            sha((SUP / "comparison.json").read_bytes())
+            == "549535e48e04098186b51dca15c664f7194e82e4814a869902d6aa7ed0e8f322"
+        )
+        report_data = read(SUP / "comparison.json")
+        changes = read(SUP / "replacements.json")
+        settlement = read(proof)
     else:
         require(not sys.argv[1:])
         report_data, changes = compute()
         freeze(SUP / "replacements.json", changes)
         freeze(SUP / "comparison.json", report_data)
-        proof = SUP / "settlement.json"
         settlement = read(proof) if proof.exists() else settle(changes)
-        require(
-            settlement["verified"]
-            and settlement["changes_sha256"] == sha(encoded(changes))
-        )
-        write(
-            report.DOCS / "summary.html",
-            render(report_data, settlement["at"][:10]).encode(),
-            replace=True,
-        )
-        print(
-            "checked",
-            len(changes),
-            "positions and",
-            len(report_data["spot_checks"]) * len(LABELS),
-            "paired spot checks",
-        )
+    publish(report_data, changes, settlement)
