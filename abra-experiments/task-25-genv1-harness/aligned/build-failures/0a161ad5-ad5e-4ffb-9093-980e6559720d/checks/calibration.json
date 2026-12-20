@@ -1,0 +1,241 @@
+{
+  "versions": {
+    "deepseek-harness-sdk": "0.3.0rc2",
+    "deepseek-harness-runtime-bin": "0.3.0rc2",
+    "mini-swe-agent": "3.1.0",
+    "agy": "1.6.1"
+  },
+  "files": {
+    "antigravity": "93a2c733b736b700109b4efe9455e553fd97727d69f3dd3974cda0229b899a57",
+    "compaction.js": "573f0321e9a93a4e8dca8c327f6459082ac438d1bc8b6c3c171d90894dd1543c",
+    "native.py": "80e30a5132d90c9c130002739e291972a3657a03815c9ec9d16f870c988164c2",
+    "agy.py": "17c7cda8485e1465b4ed93bddfe49e55304defba4f0179073bee820673d4987f",
+    "native.ts": "c396476440d164de0cf1902d8a4ee9047d4d0a0065694d2d74cb0e6b585b5319",
+    "mini.yaml": "b539a8965f5bf41dd0f32daafa5d2db22581923d13812fa378fd09569b9d6b0c"
+  },
+  "pi": [
+    false,
+    false,
+    true
+  ],
+  "models": {
+    "deepseek-v4.1-flash-1214": {
+      "dsh1": {
+        "output_chars": 1,
+        "increment": 18,
+        "tests": [
+          {
+            "usage": 303598,
+            "summary": false,
+            "calls": 4,
+            "summary_cap": null,
+            "tool_result": true,
+            "reasoning_replayed": true,
+            "continuation_verified": false,
+            "increment": null
+          },
+          {
+            "usage": 303599,
+            "summary": true,
+            "calls": 5,
+            "summary_cap": 65536,
+            "tool_result": true,
+            "reasoning_replayed": true,
+            "continuation_verified": true,
+            "increment": null
+          }
+        ]
+      },
+      "mini1": {
+        "output_chars": 1,
+        "increment": 26,
+        "tests": [
+          {
+            "usage": 303590,
+            "summary": false,
+            "calls": 4,
+            "summary_cap": null,
+            "tool_result": true,
+            "reasoning_replayed": true,
+            "continuation_verified": false,
+            "increment": 26
+          },
+          {
+            "usage": 303591,
+            "summary": true,
+            "calls": 5,
+            "summary_cap": 65536,
+            "tool_result": true,
+            "reasoning_replayed": true,
+            "continuation_verified": true,
+            "increment": 26
+          }
+        ]
+      },
+      "agy10": {
+        "output_chars": 10,
+        "increment": 24,
+        "tests": [
+          {
+            "usage": 303592,
+            "summary": false,
+            "calls": 4,
+            "summary_cap": null,
+            "tool_result": true,
+            "reasoning_replayed": true,
+            "continuation_verified": false,
+            "increment": null
+          },
+          {
+            "usage": 303593,
+            "summary": true,
+            "calls": 5,
+            "summary_cap": 16384,
+            "tool_result": true,
+            "reasoning_replayed": true,
+            "continuation_verified": true,
+            "increment": null
+          }
+        ]
+      },
+      "agy128": {
+        "output_chars": 128,
+        "increment": 63,
+        "tests": [
+          {
+            "usage": 303553,
+            "summary": false,
+            "calls": 4,
+            "summary_cap": null,
+            "tool_result": true,
+            "reasoning_replayed": true,
+            "continuation_verified": false,
+            "increment": null
+          },
+          {
+            "usage": 303554,
+            "summary": true,
+            "calls": 5,
+            "summary_cap": 16384,
+            "tool_result": true,
+            "reasoning_replayed": true,
+            "continuation_verified": true,
+            "increment": null
+          }
+        ]
+      }
+    },
+    "deepseek-v4.1-flash-1214-genv1-genbiov1": {
+      "dsh1": {
+        "output_chars": 1,
+        "increment": 18,
+        "tests": [
+          {
+            "usage": 303598,
+            "summary": false,
+            "calls": 4,
+            "summary_cap": null,
+            "tool_result": true,
+            "reasoning_replayed": true,
+            "continuation_verified": false,
+            "increment": null
+          },
+          {
+            "usage": 303599,
+            "summary": true,
+            "calls": 5,
+            "summary_cap": 65536,
+            "tool_result": true,
+            "reasoning_replayed": true,
+            "continuation_verified": true,
+            "increment": null
+          }
+        ]
+      },
+      "mini1": {
+        "output_chars": 1,
+        "increment": 26,
+        "tests": [
+          {
+            "usage": 303590,
+            "summary": false,
+            "calls": 4,
+            "summary_cap": null,
+            "tool_result": true,
+            "reasoning_replayed": true,
+            "continuation_verified": false,
+            "increment": 26
+          },
+          {
+            "usage": 303591,
+            "summary": true,
+            "calls": 5,
+            "summary_cap": 65536,
+            "tool_result": true,
+            "reasoning_replayed": true,
+            "continuation_verified": true,
+            "increment": 26
+          }
+        ]
+      },
+      "agy10": {
+        "output_chars": 10,
+        "increment": 24,
+        "tests": [
+          {
+            "usage": 303592,
+            "summary": false,
+            "calls": 4,
+            "summary_cap": null,
+            "tool_result": true,
+            "reasoning_replayed": true,
+            "continuation_verified": false,
+            "increment": null
+          },
+          {
+            "usage": 303593,
+            "summary": true,
+            "calls": 5,
+            "summary_cap": 16384,
+            "tool_result": true,
+            "reasoning_replayed": true,
+            "continuation_verified": true,
+            "increment": null
+          }
+        ]
+      },
+      "agy128": {
+        "output_chars": 128,
+        "increment": 63,
+        "tests": [
+          {
+            "usage": 303553,
+            "summary": false,
+            "calls": 4,
+            "summary_cap": null,
+            "tool_result": true,
+            "reasoning_replayed": true,
+            "continuation_verified": false,
+            "increment": null
+          },
+          {
+            "usage": 303554,
+            "summary": true,
+            "calls": 5,
+            "summary_cap": 16384,
+            "tool_result": true,
+            "reasoning_replayed": true,
+            "continuation_verified": true,
+            "increment": null
+          }
+        ]
+      }
+    }
+  },
+  "commit": "a34e711f7be187fe3d2202b48d4140223d1c3ffc",
+  "at": "2026-12-20T09:16:14.729045+00:00",
+  "fixture": "e744ef9bbf1155c35fb5f44fcda895e8538f59839c1f4f08d1316d806b119d25",
+  "tests": 280,
+  "typecheck": true,
+  "eslint": true
+}

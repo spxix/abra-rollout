@@ -41,15 +41,17 @@
 
 ### 版本与执行
 
-编排仓库 `/SPXvePFS/users/wndai/abra-rollout` 使用 main，接手基线 `6e2e6bf06243557701ccf0616738607b74d55e5c`，调度入口 `3bee7ee94a34e433801422073e0041345cdd9097`。Pi 使用 Task-23 已验收提交 `257a67623ee1cbf0bb98f15806075146bbacda28`。外层 `/SPXvePFS/users/wndai/.codex/worktrees/task-25-genv1-harness/AbraNext` 复用 `codex/task-25-genv1-harness`，原分支派生自 Pi 版本，本轮从 `5def5dddaad989773d5c386b687edc50d1369c4d` 修改，已推送并回读 `a34e711f7be187fe3d2202b48d4140223d1c3ffc`。
+编排仓库 `/SPXvePFS/users/wndai/abra-rollout` 使用 main，接手基线 `6e2e6bf06243557701ccf0616738607b74d55e5c`，调度入口 `3bee7ee94a34e433801422073e0041345cdd9097`。Pi 使用 Task-23 已验收提交 `257a67623ee1cbf0bb98f15806075146bbacda28`。外层 `/SPXvePFS/users/wndai/.codex/worktrees/task-25-genv1-harness/AbraNext` 复用 `codex/task-25-genv1-harness`，原分支派生自 Pi 版本，本轮从 `5def5dddaad989773d5c386b687edc50d1369c4d` 修改，运行代码为 `a34e711f7be187fe3d2202b48d4140223d1c3ffc`，调整镜像依赖后推送并回读 `5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a`。
 
 09:10 UTC 两个开发入口实答、eval-pre 身份、模板净化和[账户存量](../../abra-experiments/task-25-genv1-harness/aligned/checks/inventory-2026-12-20T091000.json)通过。[新 Pi 首题](../../abra-experiments/task-25-genv1-harness/aligned/t25-aligned-pi/checks/bio/launch.json)启动，已观察到工具调用与服务返回。新旧配置的镜像、清单和 Run 分开保留。
 
-09:16 UTC 外层 280 项测试、类型检查和 lint 通过。[临界实测](../../abra-experiments/task-25-genv1-harness/aligned/checks/calibration.json)直接调用 Pi 决策函数，另用固定动作、模拟服务用量和真实 SDK 或 CLI 检查两模型的工具往返、思考回传、摘要预算及写入后的下一轮。DSH 工具增量为 18，mini 为 26。AGY 10 字符和 128 字符回执对应的推断增量为 24 和 63。把该步增量计入后，四套程序在 303,616 继续，在 303,617 压缩。AGY 的增量是窗口差额与边界观测之差，不能独立读出其内部计数器。DSH 需有可移出的早期内容，且新摘要比移出内容短才能安装。09:17 UTC 用[独立构建](../../abra-experiments/task-25-genv1-harness/aligned/native-build/)验证新外层。
+09:16 UTC 外层 280 项测试、类型检查和 lint 通过。[临界实测](../../abra-experiments/task-25-genv1-harness/aligned/checks/calibration.json)直接调用 Pi 决策函数，另用固定动作、模拟服务用量和真实 SDK 或 CLI 检查两模型的工具往返、思考回传、摘要预算及写入后的下一轮。DSH 工具增量为 18，mini 为 26。AGY 10 字符和 128 字符回执对应的推断增量为 24 和 63。把该步增量计入后，四套程序在 303,616 继续，在 303,617 压缩。AGY 的增量是窗口差额与边界观测之差，不能独立读出其内部计数器。DSH 需有可移出的早期内容，且新摘要比移出内容短才能安装。[首个构建](../../abra-experiments/task-25-genv1-harness/aligned/build-failures/0a161ad5-ad5e-4ffb-9093-980e6559720d/checks/terminal.json)三次下载 AGY 均在 300 秒超时，已核销。仅改 Dockerfile，从历史镜像 `sha256:c0944630441bce95f093943291cfc8a1cf7661ac68db9d4eb2240cf1fb2f2ae6` 拷贝 AGY 可执行文件，校验版本和二进制 SHA-256。[两种模型的边界复测](../../abra-experiments/task-25-genv1-harness/aligned/checks/revalidation.json)与首轮逐项相同。09:47 UTC 以 `c9138d57-92f0-402c-84bf-df78bf8ecd62` [重新构建](../../abra-experiments/task-25-genv1-harness/aligned/native-build/)。
 
 [新 Pi 首题](../../abra-experiments/task-25-genv1-harness/aligned/t25-aligned-pi/checks/bio/pilot.json)于 09:32 UTC 完成长链路验收，原先失败的测试通过 20/20，回归通过 3/3。首请求与 Task-23 同题一致，完成 71 轮、119 次工具调用，核验 2,485 处历史思考回传。作答 1,096 秒，普通模型请求共 653 秒。作答及独立验证的身份、归档、判分复算和清理均已核对。
 
 [摘要对照](../../abra-experiments/task-25-genv1-harness/aligned/pairs/)按原 50 题、原事件和实际压缩输入匹配，模型请求输入为 40,326～303,947 token。触发时的上下文长度另取压缩条目的计数，上一轮回包没有包括随后的工具返回。摘要正常结束分别为新模型 50/50、原版 48/50、原 GenV1 46/50，其余为长度截断。评审只接收原摘要程序看到的历史及匿名候选，截断按无可用摘要处理。原版在[正序](../../abra-experiments/task-25-genv1-harness/aligned/checks/kd-judge-0.json)、[逆序](../../abra-experiments/task-25-genv1-harness/aligned/checks/kd-judge-1.json)和[单份对照](../../abra-experiments/task-25-genv1-harness/aligned/checks/kd-single.json)均识别出完整、空白及矛盾摘要。新模型将完整和空白候选的评分对调，单份判读也有一项解析失败，故不用作裁判。原版兼作参评模型，需同时检查机械指标、顺序敏感性和真实行为。
+
+[逐题核查程序](../../abra-experiments/task-25-genv1-harness/aligned/baselines.py)和[调度器](../../abra-experiments/task-25-genv1-harness/aligned/pace.py)版本为 `b3f62ae254d7dc2c8508fba15b90d3d9ee946e16`。复核 339 份 Pi 归档，同题材料、初始状态、执行配额、压缩设置和首请求去掉模型名后逐项相同。按每题至少输出 500 token 的请求先取速度中位数，再对有记录的题取中位数。Task-23 首轮 43/113，37 题超时，27.76 token/s，原版为 62.09，原 GenV1 为 94.41。报告中区分首轮与补测口径。
 
 ## 历史首轮范围
 
