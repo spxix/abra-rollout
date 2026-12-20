@@ -1,5 +1,7 @@
 # 原 GenV1 的 DeepSWE 得分与 Compact 质量
 
+[GenV1-GenBioV1 新批报告](aligned.html)　[新批协议和验收](plan.md#genv1-genbiov1-横评)
+
 [交互报告](report.html)　[逐题结果](report.html#cases)　[实验协议](plan.md)　[数据与复现](../../abra-experiments/task-25-genv1-harness/README.md)
 
 **旧配置结果。** 四套 Harness 的压缩触发线和推理服务负载不同。分差反映当时的整体运行条件，无法单独归因于 Harness。GenV1-GenBioV1 由新批次独立评测。

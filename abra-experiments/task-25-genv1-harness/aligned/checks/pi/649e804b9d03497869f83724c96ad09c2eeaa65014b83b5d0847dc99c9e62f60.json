@@ -1,0 +1,111 @@
+{
+  "unit": "deepswe",
+  "identity": {
+    "run": "0d747e44-7960-48c5-991b-bc246849257e",
+    "session": "ses_01MA9GKRRWEJHSDW1FPY3AANT5",
+    "task": "run_01MA9GKWY79SJNNN2H2PV7D3ZG",
+    "execution": null,
+    "layout": "session"
+  },
+  "archive": "649e804b9d03497869f83724c96ad09c2eeaa65014b83b5d0847dc99c9e62f60",
+  "turns": 102,
+  "model": "deepseek-v4.1-flash-1214-genv1-genbiov1",
+  "answer_hash": "bfff2c2a7cffd70279bf18a1ec86c8ce27a59429416de37ae80ee03ea7fceb64",
+  "calls": 146,
+  "sources": {
+    "958b2fc4-4ba5-4a7a-9766-a25af9d1795b.jsonl": "cd591bd17bbda837133ed4d491670dd1e8043f547025910cbb035d8df9a2a7ae"
+  },
+  "compact": 0,
+  "key": "ec7607b0f653a0c4f1b6b660757dfb7f083d64678e5c53cfacc2c3a674d9b2e0",
+  "case": "de6e75e29e89e753c59383ddd1bdcfd1fe6a529c3748e78b822bf88e65ee9b49",
+  "sample": 1,
+  "score": 0,
+  "term": "stop",
+  "label": "tests_failed",
+  "cuts": [],
+  "windows": [],
+  "marks": {
+    "write": [
+      32,
+      33,
+      35,
+      36,
+      38,
+      40,
+      43,
+      46,
+      48,
+      49,
+      64,
+      67,
+      68,
+      70,
+      72,
+      74,
+      76,
+      95
+    ],
+    "impl": [
+      32,
+      33,
+      35,
+      36,
+      38,
+      40,
+      43,
+      46,
+      48,
+      64,
+      72,
+      74,
+      76,
+      95
+    ],
+    "test_edit": [
+      49,
+      67,
+      68,
+      70,
+      74
+    ],
+    "test": [
+      6,
+      34,
+      37,
+      39,
+      41,
+      44,
+      45,
+      71,
+      73,
+      75,
+      77,
+      96,
+      100
+    ],
+    "red": [
+      34,
+      37,
+      39,
+      41,
+      44,
+      71,
+      73,
+      75,
+      77
+    ],
+    "local_green": [],
+    "commit": [
+      101
+    ],
+    "write_error": [
+      35,
+      67
+    ]
+  },
+  "early": [],
+  "reads": {
+    "exact": 2,
+    "all": 70
+  }
+}

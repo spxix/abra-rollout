@@ -1,0 +1,138 @@
+{
+  "unit": "deepswe",
+  "identity": {
+    "run": "0096f2e0-9b36-416c-8d9d-2670c0a86920",
+    "session": "ses_01MA9J1XMB02D5B98Q0JVQ26QQ",
+    "task": "run_01MA9J21S1DAGR11C40X644VKJ",
+    "execution": null,
+    "layout": "session"
+  },
+  "archive": "a8bc8c67d283188bbce74afa037adbca1c6218c1e1377166d6bc8957e4b96e3b",
+  "turns": 82,
+  "model": "deepseek-v4.1-flash-1214-genv1-genbiov1",
+  "answer_hash": "144831c1bf905260e9d38e66715348091a56ce24311448ca78ce273dd4817db9",
+  "calls": 117,
+  "sources": {
+    "b08e4cb6-d37a-4ec4-bfbe-bf5c98e17632.jsonl": "8a1824d32b5e915a1f3b13fba970535579e9e61bee2f8db3618d6b1c6bbe9a01"
+  },
+  "compact": 0,
+  "key": "59b6f60e9968425fe6ac72504ee32f0e79ee63e87acb15c478295958ef42034a",
+  "case": "6c923a679ac3e4422dab6c96eddb3f6ba5a7bd2ab65b96e650a69b0cb34ff3c2",
+  "sample": 1,
+  "score": 1,
+  "term": "stop",
+  "label": "correct",
+  "cuts": [],
+  "windows": [],
+  "marks": {
+    "write": [
+      13,
+      14,
+      15,
+      18,
+      22,
+      23,
+      45,
+      47,
+      50,
+      52,
+      55,
+      57,
+      58,
+      61,
+      63,
+      68,
+      69,
+      70,
+      74
+    ],
+    "impl": [
+      13,
+      14,
+      15,
+      45,
+      47,
+      50,
+      52,
+      55,
+      57,
+      58,
+      68
+    ],
+    "test_edit": [
+      18,
+      22,
+      23,
+      55,
+      61,
+      63,
+      69,
+      70,
+      74
+    ],
+    "test": [
+      4,
+      16,
+      19,
+      21,
+      22,
+      23,
+      24,
+      27,
+      35,
+      36,
+      37,
+      38,
+      39,
+      42,
+      44,
+      47,
+      48,
+      50,
+      51,
+      53,
+      54,
+      56,
+      59,
+      62,
+      64,
+      71,
+      72,
+      75,
+      79
+    ],
+    "red": [
+      4,
+      19,
+      21,
+      22,
+      23,
+      24,
+      44,
+      47,
+      48,
+      50,
+      51,
+      53,
+      54,
+      56,
+      59,
+      62
+    ],
+    "local_green": [
+      27
+    ],
+    "commit": [
+      81
+    ],
+    "write_error": [
+      22,
+      45
+    ]
+  },
+  "early": [],
+  "reads": {
+    "exact": 1,
+    "all": 40
+  }
+}

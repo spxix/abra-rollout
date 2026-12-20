@@ -1,0 +1,185 @@
+{
+  "unit": "deepswe",
+  "identity": {
+    "run": "1c3e043f-eef0-4406-aeb5-8868ea2b6c30",
+    "session": "ses_01MA9JM6A2MNKWE2TVNNENK5W3",
+    "task": "run_01MA9JMADQ6S77RB3KWS4ZVZP6",
+    "execution": null,
+    "layout": "session"
+  },
+  "archive": "00234b977563d1c0c1000945635b45ceecc236cdeb1354b381f52262fe6313e1",
+  "turns": 160,
+  "model": "deepseek-v4.1-flash-1214-genv1-genbiov1",
+  "answer_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "calls": 232,
+  "sources": {
+    "1c516850-d10a-4d48-9324-b95a47d2c2ed.jsonl": "3d93297a105a99a7c06e2ab8e0c89ee41f4767b94172816ea4c943fed9d85b2e"
+  },
+  "compact": 1,
+  "key": "ae939c80bf9923a6997f4329f68e54e08163f2103f2512c29548fee77e297695",
+  "case": "e3f5ee6f5d427ca3bce2bf8923090d21eb1f839feabcab0a95bc66950521e926",
+  "sample": 1,
+  "score": 0,
+  "term": "length",
+  "label": "length",
+  "cuts": [
+    {
+      "edits": 5,
+      "named": 5,
+      "latest_named": true,
+      "test_calls": 0,
+      "test_signal": true,
+      "counts": 0,
+      "last_count": 0,
+      "last_kept": 0,
+      "count_kept": 0,
+      "count_clipped": 0,
+      "errors": 0,
+      "error_kept": 0,
+      "command": 0,
+      "done_claim": false,
+      "next_step": true,
+      "cue": true,
+      "literal": false,
+      "prev_literal": false,
+      "prev_cue": false,
+      "seq": 1,
+      "chars": 6937,
+      "hash": "c90616303970df7edc0a08ffa8225d1280f1fc97ea9b976119270eb2ed04b8c6",
+      "before": 311116,
+      "first": 49,
+      "at": 54,
+      "input_cue": true,
+      "input_literal": false,
+      "output": 2900,
+      "new_user": 1,
+      "input": 171262,
+      "unmatched_count": 0,
+      "done_no_cmd": false,
+      "latest_error": false,
+      "latest_error_kept": false,
+      "passed_signal": true,
+      "problem_signal": true,
+      "needs_commit": true,
+      "total_mentions": 5,
+      "unique_errors": 0,
+      "unique_changes": 5,
+      "known": 5,
+      "filelist": 5,
+      "stable": 0,
+      "carried": 0,
+      "kept": 0,
+      "still_hidden": 0,
+      "freshly_lost": 0,
+      "just_edited": 0,
+      "list_after_drop": 0,
+      "reader": null,
+      "semantic": null,
+      "next": true,
+      "in_context": true,
+      "complete_context": true,
+      "already": false,
+      "post_commit": null,
+      "post_mention": 87,
+      "first5_exact": 0,
+      "next_reads": 96,
+      "phase_turns": 106,
+      "repeats": 2,
+      "headers": 1,
+      "http200": true,
+      "split": true,
+      "assistant": false,
+      "arguments": false,
+      "tools": false,
+      "message_hash": "3a47a8fd3a67f1a7c4edd271f23fe5a99c70d1129bcca430888cd7af1ca69f9d",
+      "split_request": true,
+      "limit": 8192
+    }
+  ],
+  "windows": [
+    {
+      "seq": 1,
+      "kind": "read",
+      "left": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "prior": 66,
+      "span": [
+        51,
+        59
+      ]
+    },
+    {
+      "seq": 1,
+      "kind": "bash",
+      "left": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "prior": 15,
+      "span": [
+        23,
+        63
+      ]
+    }
+  ],
+  "marks": {
+    "write": [
+      35,
+      39,
+      42,
+      45,
+      114,
+      119,
+      133,
+      145
+    ],
+    "impl": [
+      35,
+      39,
+      42,
+      45,
+      114,
+      119,
+      133,
+      145
+    ],
+    "test_edit": [],
+    "test": [
+      50
+    ],
+    "red": [
+      50
+    ],
+    "local_green": [],
+    "commit": [],
+    "write_error": []
+  },
+  "early": [],
+  "reads": {
+    "exact": 2,
+    "all": 168,
+    "lost": 2
+  }
+}

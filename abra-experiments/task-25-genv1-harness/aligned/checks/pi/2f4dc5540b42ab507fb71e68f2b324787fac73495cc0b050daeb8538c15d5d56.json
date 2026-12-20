@@ -1,0 +1,216 @@
+{
+  "unit": "deepswe",
+  "identity": {
+    "run": "aee50ecb-22b3-46a1-a0c7-de9862e91e9f",
+    "session": "ses_01MA9FR4FZYD9SXFH5ZKNVMRV7",
+    "task": "run_01MA9FR8M9HB4646QH97F2Z3NK",
+    "execution": null,
+    "layout": "session"
+  },
+  "archive": "2f4dc5540b42ab507fb71e68f2b324787fac73495cc0b050daeb8538c15d5d56",
+  "turns": 156,
+  "model": "deepseek-v4.1-flash-1214-genv1-genbiov1",
+  "answer_hash": "ee5d18f9261ccc1d49b06371983d883686e50d263c01ea70682c3b55bbe1a97b",
+  "calls": 262,
+  "sources": {
+    "a99fd0f9-1704-4810-aabc-0af9cb985a97.jsonl": "f30b3b8c5896abc1a1782bdf832ace247106204782d60e7f91f3b9523549e702"
+  },
+  "compact": 1,
+  "key": "bd0e221429fef44dd48f7fe25bdd0291121f69c77efcde6cabe918f7c114da79",
+  "case": "44286c8f88379266eecda2995c6872ccf49dc7258544702d4ef6ed0513399fce",
+  "sample": 1,
+  "score": 0,
+  "term": "stop",
+  "label": "tests_failed",
+  "cuts": [
+    {
+      "edits": 10,
+      "named": 10,
+      "latest_named": true,
+      "test_calls": 1,
+      "test_signal": true,
+      "counts": 2,
+      "last_count": 2,
+      "last_kept": 0,
+      "count_kept": 0,
+      "count_clipped": 0,
+      "errors": 0,
+      "error_kept": 0,
+      "command": 0,
+      "done_claim": false,
+      "next_step": true,
+      "cue": true,
+      "literal": false,
+      "prev_literal": false,
+      "prev_cue": false,
+      "seq": 1,
+      "chars": 7776,
+      "hash": "e2dfb7a6147841d294591a0cf291df9417a1e751dafb19258a2158c42165538b",
+      "before": 305618,
+      "first": 63,
+      "at": 79,
+      "input_cue": true,
+      "input_literal": false,
+      "output": 1975,
+      "new_user": 1,
+      "input": 172796,
+      "unmatched_count": 0,
+      "done_no_cmd": false,
+      "latest_error": false,
+      "latest_error_kept": false,
+      "passed_signal": true,
+      "problem_signal": true,
+      "needs_commit": true,
+      "total_mentions": 8,
+      "unique_errors": 0,
+      "unique_changes": 8,
+      "known": 8,
+      "filelist": 8,
+      "stable": 0,
+      "carried": 0,
+      "kept": 0,
+      "still_hidden": 0,
+      "freshly_lost": 0,
+      "just_edited": 0,
+      "list_after_drop": 0,
+      "reader": null,
+      "semantic": null,
+      "next": true,
+      "in_context": true,
+      "complete_context": true,
+      "already": false,
+      "post_commit": 155,
+      "post_mention": 154,
+      "first5_exact": 0,
+      "next_reads": 70,
+      "phase_turns": 77,
+      "repeats": 5,
+      "headers": 1,
+      "http200": true,
+      "split": true,
+      "assistant": false,
+      "arguments": false,
+      "tools": false,
+      "message_hash": "5d68835a51d78f7d04d73331404c5e2f16d1eacdb65b3b92ff1d853699e9f2ca",
+      "split_request": true,
+      "limit": 8192
+    }
+  ],
+  "windows": [
+    {
+      "seq": 1,
+      "kind": "read",
+      "left": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "prior": 91,
+      "span": [
+        75,
+        84
+      ]
+    },
+    {
+      "seq": 1,
+      "kind": "bash",
+      "left": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "prior": 23,
+      "span": [
+        68,
+        98
+      ]
+    }
+  ],
+  "marks": {
+    "write": [
+      38,
+      39,
+      46,
+      51,
+      53,
+      66,
+      67,
+      69,
+      83,
+      85,
+      94,
+      100,
+      102,
+      112,
+      118,
+      140,
+      142,
+      145,
+      146,
+      149
+    ],
+    "impl": [
+      38,
+      39,
+      46,
+      51,
+      53,
+      83,
+      94,
+      112,
+      140
+    ],
+    "test_edit": [
+      66,
+      67,
+      69,
+      85,
+      94,
+      100,
+      102,
+      112,
+      118,
+      140,
+      142,
+      145,
+      146,
+      149
+    ],
+    "test": [],
+    "red": [],
+    "local_green": [],
+    "commit": [
+      155
+    ],
+    "write_error": [
+      140,
+      142,
+      145
+    ]
+  },
+  "early": [],
+  "reads": {
+    "exact": 7,
+    "changed": 2,
+    "all": 173,
+    "lost": 5
+  }
+}

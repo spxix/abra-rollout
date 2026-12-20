@@ -1,0 +1,135 @@
+{
+  "unit": "deepswe",
+  "identity": {
+    "run": "af2fad93-c504-4289-8971-21f6601b5454",
+    "session": "ses_01MA9G1G7DY0B4RE60S7VPKDHM",
+    "task": "run_01MA9G1MHAZ4AHB5RQBQQQYVZW",
+    "execution": null,
+    "layout": "session"
+  },
+  "archive": "51af6350127b11ffbf2c79108ca5c84bfc2e0a98cd217e7dcd72c13aabf40afb",
+  "turns": 81,
+  "model": "deepseek-v4.1-flash-1214-genv1-genbiov1",
+  "answer_hash": "4e21a8206d71911c29c88d07ba5bed8887e538b8a43537597633de91daefde44",
+  "calls": 128,
+  "sources": {
+    "ac1a7edc-91eb-4473-9c2e-4f536d7ac9a4.jsonl": "684f463e7de1a2b32095cf255e0fe0c206497874f31fa5c7e872f0178bc92b7a"
+  },
+  "compact": 0,
+  "key": "18f64a44eb5073474a641a5e69ac6a07d20f4329252698166161c8e6173f786a",
+  "case": "6c4a6f69aeb18c567a5726d875e69d8d9282227994440956480d26c324c74a30",
+  "sample": 1,
+  "score": 0,
+  "term": "stop",
+  "label": "tests_failed",
+  "cuts": [],
+  "windows": [],
+  "marks": {
+    "write": [
+      34,
+      35,
+      38,
+      40,
+      42,
+      43,
+      45,
+      46,
+      48,
+      51,
+      54,
+      55,
+      68,
+      70,
+      71,
+      72,
+      75,
+      77
+    ],
+    "impl": [
+      34,
+      35,
+      38,
+      48,
+      51,
+      71,
+      75
+    ],
+    "test_edit": [
+      40,
+      42,
+      43,
+      45,
+      46,
+      48,
+      51,
+      54,
+      55,
+      68,
+      70,
+      72,
+      75,
+      77
+    ],
+    "test": [
+      2,
+      7,
+      36,
+      37,
+      38,
+      39,
+      42,
+      43,
+      45,
+      46,
+      48,
+      51,
+      54,
+      55,
+      62,
+      68,
+      70,
+      71,
+      72,
+      74,
+      75,
+      77,
+      80
+    ],
+    "red": [
+      7,
+      37,
+      38,
+      39,
+      42,
+      43,
+      45,
+      46,
+      48,
+      51,
+      54,
+      55,
+      62,
+      68,
+      70,
+      71,
+      72,
+      74
+    ],
+    "local_green": [
+      80
+    ],
+    "commit": [
+      80
+    ],
+    "write_error": [
+      48,
+      51,
+      55,
+      68
+    ]
+  },
+  "early": [],
+  "reads": {
+    "all": 41
+  }
+}

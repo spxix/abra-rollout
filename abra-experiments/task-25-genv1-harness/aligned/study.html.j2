@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DeepSWE 同题横评与压缩质量　GenV1-GenBioV1</title>
+<style>
+:root{
+ --sand-1:#fdfdfc;--sand-2:#f9f9f8;--sand-3:#f1f0ef;--sand-4:#e9e8e6;--sand-6:#dad9d6;--sand-8:#bcbbb5;--sand-12:#21201c;--sand-11:#63635e;--indigo-11:#3a5bc7;--indigo-9:#3e63dd;--indigo-3:#edf2fe;--indigo-12:#1f2d5c;--indigo-7:#abbdf9;--teal-11:#008573;--teal-10:#0d9b8a;--teal-3:#e0f8f3;--teal-12:#0d3d38;--teal-7:#83cdc1;--crimson-11:#cb1d63;--crimson-3:#ffe9f0;--crimson-12:#621639;--amber-11:#ab6400;--amber-3:#fff7c2;--amber-12:#4f3422;
+
+ --paper:var(--sand-1);--wash:var(--sand-2);--muted:var(--sand-3);--hover:var(--sand-4);--line:var(--sand-6);--edge:var(--sand-8);--ink:var(--sand-12);--sub:var(--sand-11);
+ --orig:var(--indigo-11);--bar-o:var(--indigo-9);--light-o:var(--indigo-3);--strong-o:var(--indigo-12);--edge-o:var(--indigo-7);
+ --gen:var(--teal-11);--bar-g:var(--teal-10);--light-g:var(--teal-3);--strong-g:var(--teal-12);--edge-g:var(--teal-7);
+ --bad:var(--crimson-11);--light-r:var(--crimson-3);--strong-r:var(--crimson-12);--warm:var(--amber-11);--light-a:var(--amber-3);--strong-a:var(--amber-12);
+ --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+ --fine:13px;--body:16px;--h:24px;--big:46px;
+}
+*{box-sizing:border-box}
+*{box-sizing:border-box}
+body{margin:0;font:var(--body)/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;background:var(--paper);color:var(--ink)}
+main,nav,footer{width:min(1096px,calc(100% - 112px));margin:auto}
+header{background:var(--paper);border-bottom:.5px solid var(--line);position:sticky;top:0;z-index:9}
+nav,.row,.controls,.choice,.key{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+nav{height:58px;gap:24px}
+nav strong{margin-right:auto;display:flex;align-items:center;gap:10px}
+nav svg{color:var(--gen)}
+a{color:var(--orig);text-underline-offset:4px}
+nav a{color:var(--sub);text-decoration:none;font-size:var(--fine)}
+nav a:hover,nav a[aria-current]{color:var(--ink);text-decoration:underline}
+h1,h2,h3,p,figure,ul,ol,dl,dd{margin:0}
+h1,h2{line-height:1.35;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:var(--big);letter-spacing:-.045em}
+h2,.large{font-size:var(--h);font-weight:650}
+h3,summary{font-size:var(--body);font-weight:650}
+h3{margin-top:22px}
+section{padding:48px 0;border-bottom:.5px solid var(--line);scroll-margin-top:54px}
+section:first-child{padding-top:46px}
+section p{margin:12px 0;max-width:93ch;text-wrap:pretty}
+section p:last-child{margin-bottom:0}
+.intro{max-width:840px;margin:18px 0 28px}
+.eyebrow,.small,figcaption,small,footer,th,details,button,select,input,.key,caption{font-size:var(--fine)}
+.eyebrow,.small,figcaption,small,footer,th,caption{color:var(--sub)}
+.eyebrow{margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.tag,.pass,.fail,.wait{padding:2px 7px;border-radius:4px;font-size:var(--fine);font-weight:550;display:inline-block}
+.tag,.wait{background:var(--light-a);color:var(--strong-a)}
+.pass{background:var(--light-g);color:var(--strong-g)}
+.fail{background:var(--light-r);color:var(--strong-r)}
+.bio{color:var(--gen)}.kd{color:var(--orig)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:20px 0 34px}
+.metric{border-top:.5px solid var(--edge);padding-top:14px;display:grid;gap:3px}
+.large{line-height:1.5}
+.row{justify-content:space-between;gap:10px}
+.key{gap:18px;color:var(--sub)}
+.key span{display:inline-flex;gap:7px;align-items:center}
+.key i,.swatch{display:inline-block;height:10px;width:10px;border-radius:2px;background:var(--bar-g)}
+.key .original{background:var(--bar-o)}
+.key .other,.other{background:var(--hover)}
+.key .empty,.empty{background:var(--muted)}
+.graph{margin:14px 0}
+.graphrow{display:grid;grid-template-columns:125px minmax(100px,1fr) 104px 94px;gap:18px;align-items:center;margin:9px 0}
+.graphrow strong{font-size:var(--body);font-weight:600}
+.graphrow b,.graphrow small{text-align:right}
+.track{height:17px;background:var(--muted);display:flex;border-radius:3px;overflow:hidden}
+.track span{display:block;background:var(--bar-o)}
+.track .new{background:var(--bar-g)}
+.track .past{background:var(--edge)}
+.track .lost{background:var(--hover)}
+.track .pending,.key .pending{background:repeating-linear-gradient(130deg,var(--wash),var(--wash) 3px,var(--line) 3px,var(--line) 4px)}
+figcaption{margin-top:12px}
+.scroller{max-width:100%;overflow:auto}
+table{border-spacing:0;border-collapse:collapse;width:100%;white-space:nowrap;margin:12px 0 2px;text-align:right}
+td,th{padding:10px 12px;border-bottom:.5px solid var(--line)}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+th{font-weight:500}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--wash)}
+.highlight td{background:var(--light-g);color:var(--strong-g)}
+code{font:var(--fine)/1.6 var(--mono);overflow-wrap:anywhere}
+.controls,.choice{gap:7px}
+.controls{margin:18px 0 6px;scroll-margin-top:76px} [data-jump]{font-family:var(--mono);color:var(--orig);padding:2px 6px;min-height:30px}
+button,input,select{min-height:36px;border-radius:6px;line-height:1.4;color:var(--ink);font-family:inherit;background:var(--paper);border:.5px solid var(--edge);padding:6px 12px}
+button,select,summary{cursor:pointer}
+input::placeholder{color:var(--sub);opacity:1}
+button:hover,select:hover{background:var(--muted)}
+button[aria-pressed=true]{background:var(--strong-o);color:var(--paper);border-color:var(--strong-o)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--orig);outline-offset:3px}
+details{border-top:.5px solid var(--line);margin-top:16px;padding:12px 0 0}
+details p{max-width:none}
+.note{background:var(--wash);padding:18px 22px;border-radius:8px;margin-top:22px}
+.note p{max-width:none;margin-top:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+ol,ul{padding-left:1.5em}
+li{margin:10px 0}
+#total{margin-left:auto}
+#caseid{font-family:var(--mono);width:146px}
+#caseInfo{padding-top:12px}
+#example .story{margin:14px 0}
+#example details{padding-bottom:8px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 12px;margin-top:12px}
+dt{color:var(--sub)}
+footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:24px 0 58px}
+[hidden]{display:none!important}
+@media(max-width:880px){
+ main,nav,footer{width:calc(100% - 54px)}
+ nav{gap:16px}
+ .grid{grid-template-columns:1fr;gap:12px}
+ .metrics{gap:14px}
+ .graphrow{gap:12px}
+}
+@media(max-width:680px){
+ :root{--big:30px;--h:21px}
+ main,nav,footer{width:calc(100% - 36px)}
+ nav{height:50px;gap:14px;justify-content:space-between}
+ nav strong span{display:none}nav strong{margin-right:0}
+ section,section:first-child{padding:32px 0}
+ .metrics{grid-template-columns:1fr;gap:12px;margin-bottom:26px}
+ .metric{grid-template-columns:auto 1fr;align-items:center;padding-top:10px}
+ .metric .large{text-align:right}
+ .metric small{grid-column:1/-1}
+ .graphrow{grid-template-columns:1fr auto auto;gap:6px 16px;margin:13px 0}
+ .graphrow .track{grid-row:2;grid-column:1/-1;height:13px}
+ td,th{padding:9px 10px}
+ [data-table] td,[data-table] th{font-size:var(--fine);padding:9px 4px} [data-table] tr>:first-child{padding-left:0;padding-right:4px} [data-table] tr>:last-child{padding-right:0}
+ .scroller tr>:first-child{background:var(--paper);position:sticky;left:0;padding-right:14px}
+ .scroller .highlight td:first-child{background:var(--light-g)}
+ details summary{font-size:var(--fine)}
+ .note{padding:14px}
+ .key{gap:11px}
+ #total{margin-left:0}
+ #caseid{width:132px}
+ .controls{gap:7px}
+ button,input,select{padding:7px 9px}
+}
+@media print{header,.controls,button,select,input{display:none}section{padding:22px 0}main,footer{width:100%}figure,table,.note,li{break-inside:avoid}.scroller{overflow:visible}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head>
+<body data-phase="{{ 'preview' if preview else 'full' }}">
+<header><nav aria-label="章节导航"><strong><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 4v16h18M7 14l5-5 3 3 6-8"/></svg><span>DeepSWE 研究</span></strong><a href="#score">得分</a><a href="#harness">横评</a><a href="#compact">摘要</a><a href="#example">同题</a><a href="#method">方法</a></nav></header>
+<main>
+{% macro graph(k, label) %}
+{% set d=stats[k] %}
+<div class="graphrow"><strong>{{label}}</strong>
+<div class="track" aria-hidden="true"><span class="{{'new' if k.endswith('bio') else ('past' if k in ['gen','t23'] else '')}}" style="width:{{d.score|pct}}"></span><span class="lost" style="width:{{(d.n-d.score)|pct}}"></span><span class="pending" style="width:{{(113-d.n)|pct}}"></span></div>
+<b>{{d.score}} / 113</b><small>{{d.score|pct if d.n==113 else '待答 '+(113-d.n)|string+' 题'}}</small></div>
+{% endmacro %}
+<section id="score">
+<div class="eyebrow"><b>TASK 25　/　DeepSWE v1.1</b><span>{{date}}</span>{% if preview %}<span class="tag">阶段快照，尚未结项</span>{% else %}<span class="pass">791 / 791 已判</span>{% endif %}</div>
+<h1>新模型 Pi {% if preview %}已{% endif %}通过 {{low}} 题，<br>与原版相差{% if preview %}至少 {% endif %}{{92-high}} 题</h1>
+<p class="intro">GenV1-GenBioV1 与原版 DeepSeek 1214 在相同的 113 题上作答。{% if preview %}新模型还有 {{113-p.n}} 题因服务中断待补，最终得分介于 <b>{{low}}/113（{{low|pct}}）</b> 与 <b>{{high}}/113（{{high|pct}}）</b> 之间。其余三套 Harness 还在采集，暂不能判断更换程序能否缩小差距。{% else %}与原 GenV1 相比，新模型多通过 {{low-51}} 题。下文将更换 Harness 带来的得分变化拆成新模型和原版各自的增减。{% endif %}</p>
+<div class="metrics">
+<div class="metric">新增作答已核验<span class="large">{{confirmed}} / 791</span><small>七组各 113 题，原版 Pi 复用历史成绩</small></div>
+<div class="metric">新 Pi 对原 GenV1<span class="large bio">+{{trans.matched.gen.change.delta}} 题</span><small>{{p.n}} 道已配对题，新增通过 {{trans.matched.gen.change.win}} 题，失去 {{trans.matched.gen.change.loss}} 题</small></div>
+<div class="metric">同历史摘要正常结束<span class="large">50 / 50</span><small>原版 48 份，原 GenV1 46 份</small></div>
+</div>
+<figure><div class="row"><h2>Pi 的四次评测</h2><div class="key"><span><i class="original"></i>原版</span><span><i></i>新模型</span>{% if preview %}<span><i class="pending"></i>待答</span>{% endif %}</div></div>
+<div class="graph">{% for k in ['pi-kd','pi-bio','gen','t23'] %}{{graph(k,PI[k])}}{% endfor %}</div>
+<figcaption>横条满宽为 113 题，实色表示通过。Task-23 首轮使用同一新模型，作答超时 37 题。该轮合并补测后为 58/113（51.33%），单独保留作参考。</figcaption>
+</figure>
+{% set g=trans.matched.gen %}{% set old=trans.matched.t23 %}{% set base=trans.matched['pi-kd'] %}
+<h3>相同题目上的得失</h3>
+<p>本轮与原 GenV1 均交出可判补丁的 {{g.together.n}} 题中，本轮通过 {{g.together.score[0]}} 题，原 GenV1 通过 {{g.together.score[1]}} 题。只有本轮交付的 {{g.one.n}} 题又贡献了 {{g.one.score[0]}} 分。相对原版，两侧都交付时仍少通过 {{base.together.score[1]-base.together.score[0]}} 题。</p>
+<div class="scroller"><table><thead><tr><th>比较对象</th><th>配对题数</th><th>新胜 / 新负</th><th>净增</th><th>双方均交付</th><th>仅新模型得分¹</th><th>仅对方得分¹</th></tr></thead>
+<tbody>{% for k in ['pi-kd','gen','t23'] %}{% set v=trans.matched[k] %}<tr><td>{{PI[k]}}</td><td>{{v.n}}</td><td>{{v.change.win}} / {{v.change.loss}}</td><td>{{'%+d'|format(v.change.delta)}}</td><td>{{'%+d'|format(v.together.score[0]-v.together.score[1])}}</td><td>+{{v.one.score[0]}}</td><td>{{-v.other.score[1]}}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="small">表中最后三列相加为净增。¹ 仅一方交出可判补丁时，按其得分计正负。交付要求有非空补丁并进入独立验证，剔除作答超时和生成截断。独立测试超时单列为验证失分。</p>
+<div class="note"><b>相同新模型在两次评测中的表现</b>
+<p>Task-23 首轮在这 {{old.n}} 题中超时 {{old.timeout_old.n}} 题，本轮其中 {{old.timeout_old.score[0]}} 题通过。双方都交付的 {{old.together.n}} 题中，本轮通过 {{old.together.score[0]}} 题，首轮通过 {{old.together.score[1]}} 题。同期长请求输出速度从 {{stats.t23.rate|round(1)}} 升至 {{p.rate|round(1)}} token/s。两次作答是独立采样，服务负载和轨迹都在变化。</p></div>
+</section>
+<section id="harness">
+<h2>四套 Harness 的交付与得分</h2>
+<p>Harness 是组织提示、工具、压缩和交付的代理程序。每列独立计分。{% if preview %}截至快照，原版三套程序各完成一道验收题。下表只报已通过题数，未完成的列不计算最终百分比。{% else %}原版和新模型各自与 Pi 做同题对照。只有新模型分数提高、两者分差也缩小时，才同时满足增分和追近两个目标。{% endif %}</p>
+<div class="scroller"><table><thead><tr><th>模型与程序</th><th>通过</th><th>得分率</th><th>待答</th><th>交付</th><th>作答超时</th><th>有压缩</th><th>用时 / 分</th><th>等待 / 秒</th></tr></thead>
+<tbody>{% for h,title in H.items() %}{% for m,name in M.items() %}{% set k=h+'-'+m %}{% set v=stats[k] %}
+<tr><td><b class="{{m}}">{{title}}</b>　{{name}}</td><td><b>{{v.score}}/113</b></td><td>{{v.score|pct if v.n==113 else '—'}}</td><td>{{113-v.n}}</td><td>{{v.submitted}}</td><td>{{v.timeout}}</td><td>{{v.touched}}</td><td>{{v.minutes|round(1)}}</td><td>{{'%.2f'|format(v.wait) if v.wait is not none else '—'}}</td></tr>
+{% endfor %}{% endfor %}</tbody></table></div>
+<p class="small">每列固定 113 题。交付、超时、出现过压缩的题数和耗时均按已判作答统计。用时为逐题中位数，等待为可观测请求等到响应头的秒数中位数。原版 Pi 使用历史数据。手机可横向滑动表格。</p>
+{% if analysis %}
+<h3>分差的变化来源</h3>
+<div class="scroller"><table><thead><tr><th>程序</th><th>原版 − 新模型</th><th>新模型较 Pi</th><th>原版较 Pi</th><th>分差缩小</th><th>95% 区间 / 百分点</th></tr></thead><tbody>
+{% for h,title in H.items() %}{% set v=analysis.matched[h] %}<tr><td>{{title}}</td><td>{{v.gap.delta}} 题</td><td>{{'%+d'|format(v.bio.delta)}}</td><td>{{'%+d'|format(v.kd.delta)}}</td><td>{{'%+d'|format(v.gain)}} 题</td><td>{{v.gain_ci|ci if h!='pi' else '—'}}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="small">分差缩小量等于新模型增分减原版增分。每次按题整组有放回抽取 113 题，重复 20,000 次取百分位区间，区间单位为百分点。</p>
+{% endif %}
+<details><summary>各列失败类型及模型请求速度</summary>
+<div class="scroller"><table><thead><tr><th>程序与模型</th><th>测试未过</th><th>测试超时</th><th>空补丁</th><th>生成截断</th><th>作答超时</th><th>其他</th><th>token/s</th></tr></thead>
+<tbody>{% for k,name in R.items() %}{% set v=stats[k] %}{% set tag=v.labels %}<tr><td>{{name}}</td>
+{% for t in ('tests_failed','tests_timeout','empty_patch','length','timeout') %}<td>{{tag.get(t,0)}}</td>{% endfor %}<td>{{v.n-v.score-tag.get('tests_failed',0)-tag.get('tests_timeout',0)-tag.get('empty_patch',0)-tag.get('length',0)-tag.get('timeout',0)}}</td><td>{{v.rate|round(2) if v.rate is not none else '—'}}</td></tr>{% endfor %}</tbody></table></div>
+<p>先对每题至少输出 500 token 的请求求速度中位数，再对有记录的题取中位数。测试未过包括未修好和引入回归。新 Pi 的 {{p.labels.get('tests_failed',0)}} 题中，仅修复测试未全通过 {{p.failure.get('fix',0)}} 题，仅回归失败 {{p.failure.get('regress',0)}} 题，两者均失败 {{p.failure.get('both',0)}} 题。</p></details>
+</section>
+<section id="compact">
+<h2>同一段历史下的摘要质量</h2>
+<p>Compact 把早期操作和观测压缩成一份供后续作答读取的摘要。冻结 50 道不同题的同一组历史输入，三种模型分别写摘要。新模型的正文提到 <b>310/322（96.27%）</b> 个已改文件名，原版为 307/322，原 GenV1 为 261/322。三份均正常结束的 44 题上，新模型为 273/285，原版为 275/285。</p>
+<div class="controls" aria-label="压缩样本范围">{% for k,title in G.items() %}<button data-group="{{k}}" aria-pressed="{{'true' if k=='all' else 'false'}}">{{title}}</button>{% endfor %}</div>
+{% for k,rows in groups.items() %}
+<div class="scroller" data-table="{{k}}" {{'hidden' if k!='all' else ''}}><table><thead><tr><th>正文指标</th><th class="kd">原版 1214</th><th>原 GenV1</th><th class="bio">新模型</th></tr></thead><tbody>
+{% for row in rows %}<tr>{% for v in row %}<td>{{v}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+{% endfor %}
+<p class="small">首次压缩 30 题，更新已有摘要 20 题，来自五种历史设置，每种 10 题，原作答通过和失败各半。长度单位为字符，生成截断按无可用正文处理。按压缩事件对直接写入或编辑成功的文件路径去重，在模型正文匹配文件名，不含 Pi 自动追加的文件清单。</p>
+<p>三种模型仅保留了 93 条可见测试计数中的 1～2 条。另有 153 条计数在摘要输入截短工具输出时已被移除。建议先保留测试结尾的结果、最近失败和未验收项，再验证接续作答是否减少重复测试并提高最终通过率。</p>
+{% if judge %}
+<details><summary>原版 1214 匿名交换顺序评审　双向可判 {{judge.double}}/50 题</summary>
+<p>每题打乱模型顺序后再逆序各判一次。100 次判读有 {{judge.orders.get('length',0)}} 次长度截断，{{judge.orders.get('format',0)}} 次格式异常。{{judge.single}} 题只有单向结果，{{judge.missing}} 题两次均不可用。原版同时参评，以下只用双向可判的题。每题先取两次分数均值，再跨题平均。指标为 0～2 分，矛盾程度越低越好，其余越高越好。</p>
+<div class="scroller"><table><thead><tr><th>指标</th><th>可比题数</th><th>原版</th><th>原 GenV1</th><th>新模型</th><th>顺序交换后三者分数全同</th></tr></thead><tbody>
+{% for k,title in F.items() %}{% set v=judge.both[k] %}<tr><td>{{title}}</td><td>{{v.n}}</td>{% for m in ['kd','gen','bio'] %}<td>{{'%.2f'|format(v.scores[m]) if v.n else '—'}}</td>{% endfor %}<td>{{v.exact|ratio}}</td></tr>{% endfor %}</tbody></table></div>
+</details>
+{% endif %}
+{% set nat=compact['pi-bio'] %}{% set a=nat.last_not_yet_committed['true'] %}{% set rep=trans.paired_repeat.gen %}
+<h3>真实作答中，提交动作与通过测试仍有距离</h3>
+<p>新 Pi 在 {{nat.with_cut.n}} 题中发生 {{nat.all.n}} 次压缩，{{nat.installed}} 次能查到下一轮输入。最后一次压缩前尚未提交、之后能看到提交提示的 {{a.n}} 题中，{{a.post}} 题随后尝试提交，{{a.wins}} 题通过。压缩后执行过提交命令、仍未通过测试的有 {{trans.commit['pi-bio'].get('acted_tests_failed',0)}} 题，另有 {{trans.commit['pi-bio'].get('acted_tests_timeout',0)}} 题独立测试超时。</p>
+<div class="scroller"><table><thead><tr><th>Pi 轨迹</th><th>压缩题 / 已判</th><th>累计压缩</th><th>提及提交</th><th>压缩后尝试提交¹</th><th>前五次重复读</th><th>后五次重复读</th></tr></thead>
+<tbody>{% for k,name in PI.items() %}{% set v=compact[k] %}{% set last=v.last_not_yet_committed['true'] %}{% set w=v.repeated.read %}<tr class="{{'highlight' if k=='pi-bio' else ''}}"><td>{{name}}</td><td>{{v.with_cut.n}}/{{v.total.n}}</td><td>{{v.all.n}}</td><td>{{v.all.cue}}/{{v.all.n}}</td><td>{{(last.post,last.n)|ratio}}</td><td>{{(w.left,w.base)|ratio}}</td><td>{{(w.right,w.base)|ratio}}</td></tr>{% endfor %}</tbody></table></div>
+<p class="small">¹ 限最后一次压缩前未提交、仍有下一轮且可见提交提示的题。重复读要求前后各有五次 read，与两侧窗口前冻结的同一段历史相比，参数和结果完全相同，结果不少于 200 字符。原版主要用 Bash，无可比 read 窗口。</p>
+<p>新模型在压缩后仍有重复读取。对新模型与原 GenV1 都有完整窗口的 {{rep.n}} 道同题，每题先算压缩前后重复率之差，再比较两代。新模型相对原 GenV1 的变化为 {{'%+.2f'|format(rep.pp)}} 个百分点，95% 区间 {{rep.ci|ci}}。{% if rep.ci[0] < 0 < rep.ci[1] %}区间跨过零，现有数据不足以确定改善。{% endif %}同一内容有时需要复核，重复读取只是一条行为线索。</p>
+</section>
+<section id="example">
+<h2>同题对照与反例</h2>
+<p>切换结果组合，可核对每份补丁、测试结果和最后一次压缩后的动作。题目用哈希前十位表示，全部为 sample 1。{% if preview %}尚未核准的列标为待核验。{% endif %}</p>
+<ul>
+<li><b>恢复交付</b>　<button data-jump="68815a217b">68815a217b</button>　原 GenV1 三次压缩后没有执行提交命令，留下空补丁。新模型在第 80 轮后的摘要中写明提交要求，第 160 轮发出提交命令。修复测试 26/26、回归测试 5,709/5,709。</li>
+<li><b>记得提交也会失败</b>　<button data-jump="b10897975c">b10897975c</button>　新模型第 86 轮后压缩，下一轮可见提交提示，第 102 轮提交。回归测试 1,272/1,272，修复测试 121/122。原 GenV1 这题没有压缩，取得 1 分。</li>
+<li><b>未压缩也会漏修</b>　<button data-jump="6c4a6f69ae">6c4a6f69ae</button>　两代模型都未触发压缩。新模型交付后通过 114/115 项修复测试，原版与原 GenV1 均得 1 分。只改摘要无法覆盖这类失分。</li>
+</ul>
+<div class="controls">
+<select id="filter" aria-label="同题结果筛选">
+<option value="fixed">新 Pi 通过，原 GenV1 失败</option>
+<option value="lost">新 Pi 失败，原 GenV1 通过</option>
+<option value="action">压缩后提交，独立测试未过</option>
+<option value="cut">未压缩仍失败</option>
+<option value="changed">换程序后新模型多解</option>
+<option value="cost">换程序后新模型失分</option>
+<option value="all">全部 113 题</option></select>
+<input id="caseid" type="search" aria-label="输入题目哈希前缀" placeholder="查找题目哈希" maxlength="10">
+<button id="prev">上一题</button><button id="next">下一题</button><small id="total" aria-live="polite"></small>
+</div>
+<div id="caseInfo"></div>
+<noscript>请启用本地 JavaScript 查看逐题证据。</noscript>
+</section>
+<section id="method"><h2>四套程序的实测压缩边界</h2>
+<p>模型训练序列上限 400,000 token。外层预留单轮输出 65,536 和跨词表换算余量 14,464，留下 320,000 上下文预算。Pi 再留出 16,384 token 用于压缩。两种模型标识均经临界测试，计入新工具观测后，<b>303,616 继续作答，303,617 发出摘要请求</b>，并核验摘要进入下一轮。</p>
+<div class="scroller"><table><thead><tr><th>程序</th><th>原边界</th><th>窗口参数</th><th>摘要输出上限</th><th>保留行为</th></tr></thead><tbody>
+<tr><td>Pi 1.0.0</td><td>303,616</td><td>320,000</td><td>8,192 或 13,107</td><td>近期保留 20,000</td></tr>
+<tr><td>DSH 0.3.0rc2</td><td>188,928</td><td>385,536</td><td>≤ 65,536</td><td>保留 16% 和完整工具对</td></tr>
+<tr><td>mini 3.1.0</td><td>288,000</td><td>320,000</td><td>65,536</td><td>保留系统和原任务</td></tr>
+<tr><td>AGY 1.6.1</td><td>约 254,000</td><td>369,152</td><td>16,384</td><td>闭源计量与本地工具</td></tr>
+</tbody></table></div>
+<p class="small">窗口参数包含的预留量不同。边界按原生估算器的决策时点校准，AGY 用两种长度的回执反推。DSH 还会按历史字符估算收窄可用输出，移出的内容必须长于摘要。真实轨迹可因整轮工具输出而越过边界。</p>
+<details><summary>可比范围、调速和异常处理</summary>
+<p>DeepSWE v1.1 固定 113 题，单次采样，max 思考、默认采样、普通请求最多 65,536 token。核对首请求、思考回传、题目与仓库指纹、镜像、工作用户和隔离环境。保留各程序原生提示与工具。DSH 使用持久 Bash，mini 使用独立 shell，AGY 限六个本地工具。私有服务和单次采样与公开榜条件有差异。</p>
+<p>作答限 180 分钟，只导出已提交改动。独立容器验证限 30 分钟，要求修复测试转绿、回归测试保持通过。保留模型首次结果，截断、超时和空补丁均计 0。原版和新模型分别按五分钟内等待、输出速度、总吞吐与错误调整并发。等待不可直接折算成补偿分。</p>
+<p>首批 DSH 接入层拒绝了原生 SDK 自动调低的输出上限，影响 22 次。新模型上游断流或返回 HTTP 503 影响 112 次。以上中断均已核对没有可用提交，保留原始回执，按原题序补答。旧配置的 AGY 补测取消 37 题，新旧账本分开。</p>
+</details>
+</section></main>
+<footer><span>Task 25　{{date}}　全部图表和逐题查询可离线使用</span><a href="#score">回到得分 ↑</a></footer>
+<script>
+const data={{cases|tojson}},names={{R|tojson}},byId=id=>document.getElementById(id)
+document.querySelectorAll('[data-group]').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('[data-group]').forEach(x=>x.setAttribute('aria-pressed',String(b===x)))
+ document.querySelectorAll('[data-table]').forEach(x=>x.hidden=x.dataset.table!==b.dataset.group)
+}))
+const nav=[...document.querySelectorAll('nav a')], update=()=>{let next=nav.filter(x=>document.querySelector(x.hash).getBoundingClientRect().top<130).pop()||nav[0];if(scrollY+innerHeight>=document.documentElement.offsetHeight-3)next=nav.at(-1);nav.forEach(x=>x.toggleAttribute('aria-current',x===next))}
+addEventListener('scroll',update,{passive:true});update()
+let offset=0
+const find=byId('caseid'),select=byId('filter'),where=byId('caseInfo')
+function fits(item){
+ const t=item.rows,x=t['pi-bio'],y=t.gen,other=['dsh-bio','mini-bio','agy-bio'].map(k=>t[k]).filter(Boolean)
+ if(find.value.trim())return item.id.startsWith(find.value.trim().toLowerCase())
+ if(select.value==='all')return true
+ if(!x)return false
+ return {fixed:x.s&&!y.s,lost:!x.s&&y.s,action:x.state==='acted'&&!x.s&&x.label!=='测试超时',cut:!x.n&&!x.s,changed:!x.s&&other.some(u=>u.s),cost:x.s&&other.some(u=>!u.s)}[select.value]
+}
+function identity(label,ids){
+ return ids?'<dl>'+ids.map((id,i)=>'<dt>'+label+' '+['Run','Session','Task'][i]+' ID</dt><dd><code>'+id+'</code></dd>').join('')+'</dl>':''
+}
+function describe(v){
+ if(!v.last)return '没有压缩记录。'
+ const [at,before,named,edits,explicit,cue,commit,next]=v.last
+ return '第 '+at+' 轮后压缩，计 '+before.toLocaleString('en-US')+' token。'+(edits?'正文提到 '+named+'/'+edits+' 个本段修改文件名。':'')+(explicit?'正文明确提到提交要求。':'正文未匹配明确提交要求。')+(!next?'此后无可核对的模型请求。':(cue?'下轮可见提交提示。':'下轮未匹配提交提示。')+(v.state==='prior'?'此前已尝试提交。':commit?'随后执行提交命令。':'随后未执行提交命令。'))
+}
+function show(delta=0){
+ const rows=data.filter(fits),n=rows.length
+ if(!delta)offset=0
+ byId('prev').disabled=byId('next').disabled=n<2
+ if(!n){byId('total').textContent='没有匹配的题目';where.innerHTML='';return}
+ offset=(offset+delta+n)%n
+ byId('total').textContent='第 '+(offset+1)+' 题，共 '+n+' 题'
+ const {id,rows:rr}=rows[offset]
+ let t='<div class="row"><b>Case <code>'+id+'</code></b><small>sample 1　通过数 / 测试总数</small></div>'
+ t+='<div class="scroller"><table><thead><tr><th>程序与模型</th><th>判分</th><th>修复测试</th><th>回归测试</th><th>轮数</th><th>压缩</th><th>用时 / 分</th></tr></thead><tbody>'
+ for(const [key,name] of Object.entries(names)){
+ const d=rr[key]
+ t+='<tr><td>'+name+'</td>'+(d?'<td><span class="'+(d.s?'pass':'fail')+'">'+d.s+'　'+d.label+'</span></td>'+[d.f,d.p,d.t,d.n,d.m].map(v=>'<td>'+v+'</td>').join(''):'<td><small>待核验</small></td><td colspan="5"></td>')+'</tr>'
+ }
+ t+='</tbody></table></div>'
+ for(const key of ['pi-bio','gen','pi-kd','t23'])if(rr[key] && (rr[key].n || key==='pi-bio'))t+='<p class="small story"><b>'+names[key]+'　</b>'+describe(rr[key])+'</p>'
+ t+='<details><summary>查看此题作答、验证身份及补丁字节数</summary>'
+ for(const [key,name] of Object.entries(names)){
+ const d=rr[key];if(!d)continue
+ t+='<h3>'+name+'　'+d.b.toLocaleString('en-US')+' B</h3>'+identity('作答',d.a)+identity('验证',d.v)
+ }
+ where.innerHTML=t+'</details>'
+}
+document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{select.value='all';find.value=b.dataset.jump;show();select.closest('.controls').scrollIntoView({block:'start'})})
+select.onchange=()=>{find.value='';show()}
+find.oninput=()=>show()
+byId('prev').onclick=()=>show(-1)
+byId('next').onclick=()=>show(1)
+show()
+</script></body></html>

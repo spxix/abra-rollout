@@ -1,0 +1,94 @@
+{
+  "unit": "deepswe",
+  "identity": {
+    "run": "f3d7aa22-4536-4c20-ba62-343ae5790392",
+    "session": "ses_01MA9K12716HAMDN0TEMSDC72Z",
+    "task": "run_01MA9K16HAA4JT58C6852WCBWG",
+    "execution": null,
+    "layout": "session"
+  },
+  "archive": "fd11f188ea58f482c8c7e4d623fe25ba83bcbfb8de19a3cfd32a5fe616036c8c",
+  "turns": 47,
+  "model": "deepseek-v4.1-flash-1214-genv1-genbiov1",
+  "answer_hash": "7d3fa1c366ac66ef391375bc1c4b79ac566f9924461936812dfb8697a8345322",
+  "calls": 85,
+  "sources": {
+    "f92255ad-d88f-4a3c-b49b-112a361dd812.jsonl": "281ed7b7b67aa619dbd419a2c5a89d9394c7ac97659d060b50ed1c7d4f32ddde"
+  },
+  "compact": 0,
+  "key": "131692c4a1e238aeb9835fc0cbabfe4b990584bcd2c06763b46327e4b0a01b19",
+  "case": "798a63d58f9ca3b145c88939e9375e77a8db8be92e88182a04730d66cb4d1035",
+  "sample": 1,
+  "score": 0,
+  "term": "stop",
+  "label": "tests_failed",
+  "cuts": [],
+  "windows": [],
+  "marks": {
+    "write": [
+      20,
+      21,
+      25,
+      27,
+      28,
+      29,
+      30,
+      31,
+      33,
+      34,
+      35,
+      38,
+      40,
+      41
+    ],
+    "impl": [
+      20,
+      21,
+      25,
+      27,
+      28,
+      29,
+      33,
+      34,
+      35,
+      38,
+      40,
+      41
+    ],
+    "test_edit": [
+      30,
+      31,
+      33
+    ],
+    "test": [
+      4,
+      18,
+      28,
+      29,
+      32,
+      33,
+      34,
+      38,
+      40,
+      41
+    ],
+    "red": [
+      18,
+      32,
+      34
+    ],
+    "local_green": [],
+    "commit": [
+      46
+    ],
+    "write_error": [
+      25,
+      27,
+      33
+    ]
+  },
+  "early": [],
+  "reads": {
+    "all": 30
+  }
+}
