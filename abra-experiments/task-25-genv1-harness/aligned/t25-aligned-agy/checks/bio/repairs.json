@@ -1,0 +1,1510 @@
+[
+  {
+    "case": "78074f67f7de67b6d1c08765288d57cc0aaf91d73b9772da42b3c9b06975a9c0",
+    "sample": 1,
+    "identity": {
+      "run": "12e5b16d-4d9b-40b2-b026-49e71cc78b60",
+      "session": "ses_01MA9RKNW1K5MHGRGFYZ5468H3",
+      "task": "run_01MA9RKT5E9Y1TWPF62VR4QFBM",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:28.091111+00:00",
+    "finished": "2026-12-20T13:01:08.414000+00:00",
+    "archive": "2de5adafd5ab7b995e2af580317c5fd5b15786c95c9c934cc601d83bd144f2fe",
+    "incident": "7c5501ce648786c925bb9c0398c5879e8fb779cadf718bdee6d694ec18d55a9d",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "09a84e7b13cdaefed147c4daa5bb1950f03a7f1bb1aef72814fbb125b656efd1",
+    "sample": 1,
+    "identity": {
+      "run": "1a0ac25c-d97f-499d-a007-49d11f013d71",
+      "session": "ses_01MA9RKG7H0D2RS3YYEKVQTD02",
+      "task": "run_01MA9RKMCZEH8DG3FN2P6BNMEM",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:28.102936+00:00",
+    "finished": "2026-12-20T13:01:09.464000+00:00",
+    "archive": "3e2217880844d5c9a939f31e9b4d59b1cefa78c2defcbd11baca145b910ec747",
+    "incident": "a31ef6d69dc380148fba911db48ee3e5403c5d80b8e1fbb702d9e20b0d37f08e",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "df41ea9422188075adb5965ce905b05e681aa45928e6abf802f1256f02bb3c10",
+    "sample": 1,
+    "identity": {
+      "run": "1c640650-ea16-456a-a6c9-35734b4d642e",
+      "session": "ses_01MA9RKG96PSJYEYXQJB4XBZ1G",
+      "task": "run_01MA9RKMCEPM8GCXAX9HMFMZJS",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:22.394499+00:00",
+    "finished": "2026-12-20T13:01:04.365000+00:00",
+    "archive": "4e542dadb319bc2b42e408b9a9bdffd04221393c612aaa9b5a2e4da107e27b79",
+    "incident": "6b1c70dcbbc6cd99c84fd87e45c776ff75f5bbe57cd2202c900c336543eb1298",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "e1db2c42db8fe2e89461a4d7b99ac72c0962cda27dda91d1bb23f37cd3ed32bd",
+    "sample": 1,
+    "identity": {
+      "run": "23ec8419-5666-490f-9351-16d0e7d42458",
+      "session": "ses_01MA9RKF29KNM5XK2AFEMHEKJ3",
+      "task": "run_01MA9RKH6Q9RD9VPEW5KVAV3EW",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:16.757705+00:00",
+    "finished": "2026-12-20T13:00:57.471000+00:00",
+    "archive": "b07406b67987683a53de503ccc6a111cac78db2c48bf69203236e148ca4e0a2c",
+    "incident": "d7dbf7d2f65c5bd1579e20acf573540afbde80dc1b722fdb6c9cd4e1aef40d90",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "59a1fe75c3b4c92d6d1bdcbc96934d8868811285a49c86e8eb5dd8af7b7add9e",
+    "sample": 1,
+    "identity": {
+      "run": "2980eb29-2637-4fc7-8388-3631fb85a73d",
+      "session": "ses_01MA9RKMPYR9S1HFEEGMHCK2VB",
+      "task": "run_01MA9RKS00FGGRESVR8QJM6D04",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:22.401368+00:00",
+    "finished": "2026-12-20T13:01:03.366000+00:00",
+    "archive": "1dbf9c7032315307fcea2ed06afe348374583bd1c97963c1754ed8bb5435d2e5",
+    "incident": "f70c74b547214889fe2becf70586ba23293fd9ecaecaaacddf7860070ce93c09",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "2b1176c096446ad9199dd9b3048cc821556e0a6533c4143e83f7a46c57b43233",
+    "sample": 1,
+    "identity": {
+      "run": "3101fbed-890a-47ad-9e8a-eb0dfc613118",
+      "session": "ses_01MA9RM0F2GKSEH7NVKGJRKEHF",
+      "task": "run_01MA9RM4RJPXGCGR04QD02Z56D",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:55.295567+00:00",
+    "finished": "2026-12-20T13:01:38.361000+00:00",
+    "archive": "60cfb8f859ac3f020c2055a2b6dde919726f415a266397718b58b673d4e5f2f2",
+    "incident": "1b26c8688b99ff410baf60b0cb003dacfe1e20c52c7b60ebe21113fcdc9ce82a",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "e7c781f27e00ad3c83fe1daac308dc67358b57751db12914da34e573307a24d9",
+    "sample": 1,
+    "identity": {
+      "run": "31904aaa-160b-46a6-b60f-0c5a84951b08",
+      "session": "ses_01MA9RKM0HK7DRQHYKZ53F89NF",
+      "task": "run_01MA9RKRAHAYSMRB2H6FYPDV4N",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:28.071856+00:00",
+    "finished": "2026-12-20T13:01:06.319000+00:00",
+    "archive": "913b348dbc205a32833812ba4531cde3cf3c3443369973464de914def7bf609e",
+    "incident": "c1f7e55ee7295b1dc1a73f9a4d0f2d1b272d879a8e512e6a95db1179488352d8",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "616c49ce485bd9ab897521695dd540e7cce1125e43bce4f15eca3d49eebb7a43",
+    "sample": 1,
+    "identity": {
+      "run": "4587d18f-d6cf-441d-b297-d3a5cd7041e2",
+      "session": "ses_01MA9RKMT9VRM20Z1H52T5WDSH",
+      "task": "run_01MA9RKS2Y3JKW96W2B8VDR91Q",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:02:11.062754+00:00",
+    "finished": "2026-12-20T13:01:53.083000+00:00",
+    "archive": "485d08af5e0aa770f417ce75ca0d7559d2a11f6a14b4d4004b48e07d7934e3a4",
+    "incident": "e10d8bd6f9a3ba64e53d4e5f3789e3c9aa86dc057140c76f44bbce48842baf3c",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "d978477850a80715ace85a236a10b5e53cc0ac42bb6262e0fa74e33b64d0a4c1",
+    "sample": 1,
+    "identity": {
+      "run": "4b895e0e-6521-4d5d-b30d-e31f67ceabd0",
+      "session": "ses_01MA9RKTN6EYFGA1STYMB4KJAN",
+      "task": "run_01MA9RKZ0RGAQH5Y9T7C9VW372",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:02:26.537610+00:00",
+    "finished": "2026-12-20T13:02:06.837000+00:00",
+    "archive": "86254c2b544a51b2a97382d4908ef99f4e82a36f1e47b87e5a067b5de5ce7eb5",
+    "incident": "6a4ab89e134fc649018f219450ebe381a3ae4ee2703e92ef9be1e61dabed3c20",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "c297f4024fa21eb87af97b2c4edf5a9b234a1c93c7a231cf76dc407ac18c7bf8",
+    "sample": 1,
+    "identity": {
+      "run": "50c5d5b3-a549-4eaf-91b3-cd4502e51e81",
+      "session": "ses_01MA9RKNVW648B771CKW1AY8T5",
+      "task": "run_01MA9RKT6N5VXS74RTFS1JXPKG",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:28.064671+00:00",
+    "finished": "2026-12-20T13:01:09.365000+00:00",
+    "archive": "8d639664e8774133a84b10c954247da58ce5054258ffec7ed6488fca28f99d06",
+    "incident": "8adbd5931b76775a9bdcdfdf785d9a1dd3055c6fb9f1f51076be80e2cc42a8e0",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "e47c48831189382f9b0e1f7379137c665ee167aa74028a00b4756dbd345175c1",
+    "sample": 1,
+    "identity": {
+      "run": "51f4bcd3-9cfe-4436-b78e-3b6d922a39b4",
+      "session": "ses_01MA9RKPKCKBQQ7TQPHX7D1EPT",
+      "task": "run_01MA9RKTVXGK04QZ6RW2ZM53ZM",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:33.665780+00:00",
+    "finished": "2026-12-20T13:01:15.335000+00:00",
+    "archive": "19d4ecdbbaf03d710bf3fb8d2f86cdb0b46b976140f80a8747e8820f90391911",
+    "incident": "112035b36328f1961a687ea2177aaf87d2657566c243997450f2d2ef95bd6802",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "113f13836213e6d54cb9ad6d4e0306eb853cfb582b3c6b37e34b4ddd798f2d20",
+    "sample": 1,
+    "identity": {
+      "run": "55b0a898-a65b-4d30-9628-10fe2484e5ff",
+      "session": "ses_01MA9RKPHYD3HSH1D4MEGK23PG",
+      "task": "run_01MA9RKTNC8HW27H2BJ9DRK1VQ",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:28.108903+00:00",
+    "finished": "2026-12-20T13:01:12.682000+00:00",
+    "archive": "7b60953bf4baa8349b086270d0e5bf8091c24a55967d751d2074e59513c047cb",
+    "incident": "edc8eb5356b010db224ac60623ebaae099ee367a9b2c40c588543a429f30a3c8",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "2e2eee45f2cdaf87c05fe2e1a8d4a11ec2a4dd7b22e80a7c15aea4e3edd5d2c3",
+    "sample": 1,
+    "identity": {
+      "run": "5e224fd6-4626-43d4-ae51-d964f1acd6d1",
+      "session": "ses_01MA9RKFBCWDED5CKYD1ZAFMBQ",
+      "task": "run_01MA9RKKFNA5W54936XX05YV0K",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:22.388417+00:00",
+    "finished": "2026-12-20T13:01:02.362000+00:00",
+    "archive": "cb43827c5052f2f24d8c25d853ba9f068c8b36fb47204b8ab19d5fc5e5becd59",
+    "incident": "55401f3e0b89e9184251726e9ddd7c1307eb35bc7c48f7cf6f1c1c5670084478",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "315c5dc9b3f76c87e1dd9f697c7135a9b6de76dcaaefeaf7f8d358c74aab48f5",
+    "sample": 1,
+    "identity": {
+      "run": "60c2bf73-5c58-4439-9b33-5d7f890b96ad",
+      "session": "ses_01MA9RKZKMZ8QTHWM1X2WZXN9R",
+      "task": "run_01MA9RM3W1TDZEG02MRVB4HZ6H",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:02:00.571452+00:00",
+    "finished": "2026-12-20T13:01:43.597000+00:00",
+    "archive": "7e4ea60f92126419ec0331da39f81402c7c6eaa67d01b40172eeca580d4f9f03",
+    "incident": "b9ab733b1ac5b2d7a7ff99e90ed265f7ce6cdb1f3f9b5245fedad8f5ae22562e",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "1f4f5e11f63794acaea0ee03ff526d941a10ecba19791d975fbc0777f3f91e2b",
+    "sample": 1,
+    "identity": {
+      "run": "6c5cf1bf-0ecb-4a49-b7e0-4c6bbbd7eac5",
+      "session": "ses_01MA9RKMXP3AXYGVVFYSY74HFF",
+      "task": "run_01MA9RKS6BW8T9ZK33DN7XEFPC",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:33.643065+00:00",
+    "finished": "2026-12-20T13:01:15.333000+00:00",
+    "archive": "649365600aa2389d97584d00bb329e89c4560733f0c1ac0c745181de803bee9a",
+    "incident": "c7a74874acab42f37b9249ee3c190306905e947df9f05adbe5a42ad0a8df3f8d",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "1d0122b138288d750b9f439538b1050b745e64a3aaa6088d68dd1e33d78eac8d",
+    "sample": 1,
+    "identity": {
+      "run": "6e578400-8f23-4165-9f69-65986a9a7b34",
+      "session": "ses_01MA9RKZFWQTMCJFW6943NADFW",
+      "task": "run_01MA9RM3VB1GW5RGXPQ7G4S7VT",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:39.224996+00:00",
+    "finished": "2026-12-20T13:01:19.628000+00:00",
+    "archive": "327926e6f7915892ec0aa9d42f91d550c2467d1cefb0c7afcaeaa3240a52a31f",
+    "incident": "494d0e78ef4e9171b83e5dc12d3e6b3e4ee3107bf94288235f32cfa5ddf232d6",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "ee1e04f6a106d4f2eef17603089c550557e9f99d7ebfc9cc8240fbf35538aa9b",
+    "sample": 1,
+    "identity": {
+      "run": "6e74d01d-b361-452f-9fee-3ca76acd4ddd",
+      "session": "ses_01MA9RM0DZ00PGES3XDZHSHEH7",
+      "task": "run_01MA9RM4H8GBQD4JXEN8KBMEQC",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:39.205557+00:00",
+    "finished": "2026-12-20T13:01:19.410000+00:00",
+    "archive": "3a86466c9c340088d8fde78e1204ada02c562d7ccd74c75a8504d4003f6ede21",
+    "incident": "2a7fbc131e7948ab42f79ba52933a9211919298e4a2688580ca749cfa07f6c00",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "d27c3b13d8103cf670beaf0da70e224bac61b4641979e19cc1a5b3cd856c44ff",
+    "sample": 1,
+    "identity": {
+      "run": "81206682-c54a-49dd-a36a-8503dc2942eb",
+      "session": "ses_01MA9RKZPGBZR6TS8SR0RBY90R",
+      "task": "run_01MA9RM41QCFJQC85PKE8PV8HK",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:39.199053+00:00",
+    "finished": "2026-12-20T13:01:20.408000+00:00",
+    "archive": "1ac4940fba3497148f71a20d00adfb636b9d6c64f7db0dc819467afb0ba0af0f",
+    "incident": "95802bc74aa83b5d2694e975c3fbef907b4dadf4427c6c405a7704d3a07bfe3c",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "44286c8f88379266eecda2995c6872ccf49dc7258544702d4ef6ed0513399fce",
+    "sample": 1,
+    "identity": {
+      "run": "8250587a-5fdd-47d9-adef-7790abc64009",
+      "session": "ses_01MA9RKMY8RAB5D9B6GXSSACT3",
+      "task": "run_01MA9RKS7G79H0NPRSXFB6840W",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:33.651849+00:00",
+    "finished": "2026-12-20T13:01:12.372000+00:00",
+    "archive": "40a890764a5322cb1546c70958975d0bdb59abf0b5d8cf2e5226649ffd3051d5",
+    "incident": "916db3adf81fc982cf6881a9fd961333d605a88a6843eb1a107cad37a5135dc0",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "2aaf5bff8dc05090caed80db794bf06f5f07910a22e55ee68981579af432ad89",
+    "sample": 1,
+    "identity": {
+      "run": "82c3e455-c04c-4a30-af48-de345de38a84",
+      "session": "ses_01MA9RM0JG98XM29C6VD116B3Q",
+      "task": "run_01MA9RM4WSSY7A0Z4WG38YHD6A",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:33.672840+00:00",
+    "finished": "2026-12-20T13:01:16.377000+00:00",
+    "archive": "06c6e2937de8901e46a0ac1e94c5dfc2375e1957c869cad646f6479ba1ae02d1",
+    "incident": "c4db7dfd94137552e327bbfbb13142d8d6d08c125246c1bd9b943bc3d26bdbb7",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "48c906cdff5be2ee3481e7e29808f0f0eb5336e77261a8f34c23e8667a933365",
+    "sample": 1,
+    "identity": {
+      "run": "970c337a-a9b6-41c3-abb9-287ad7a0e7b3",
+      "session": "ses_01MA9RKNMPBQ0EWG16F84E4HQ7",
+      "task": "run_01MA9RKSQ9CAMZ1R9NQJY0JZ0M",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:28.097115+00:00",
+    "finished": "2026-12-20T13:01:06.430000+00:00",
+    "archive": "608eb3946d1b96b58e022762447312e8f877adebbfaa98fe50147d41163b4eb4",
+    "incident": "29a567edccef58fb3860805a802287fe38a5071163c2b6ee3263ad0808435e44",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "6e90ecbe05619fb8b6d0ad9ae3349530f9d0e537d097a9d46f18a59cd299ace8",
+    "sample": 1,
+    "identity": {
+      "run": "acce00ea-27ab-4f67-83a4-634574577a4b",
+      "session": "ses_01MA9RKMXRF4JNXW0X0F9CSGC0",
+      "task": "run_01MA9RKS6KPYDWW8M8QR5JBY4P",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:22.379904+00:00",
+    "finished": "2026-12-20T13:01:06.280000+00:00",
+    "archive": "fc18c2788f2dd9152f3c8b28ebffe6d9859c95eb190ce13db7a4a55d8da21920",
+    "incident": "22269b1ed3c57d7aef60a90fee319eacbc21fbb54616f22279ccb0914db8e259",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "6ce70e5516041f6cdb5bc50eebb7d7781baf6331c0d0f44f73d2922d228726b3",
+    "sample": 1,
+    "identity": {
+      "run": "b011ef8d-61b2-46d7-b8a7-e0bb526d2f21",
+      "session": "ses_01MA9RKNPXH09X3JQ0FCBV60GY",
+      "task": "run_01MA9RKT06Q1TEBADZ2JE84BSM",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:33.658977+00:00",
+    "finished": "2026-12-20T13:01:11.352000+00:00",
+    "archive": "486d40898e0b7a277c326d008a4fd9b4392e4932bd2dd9139e7aaf5fb567ca8f",
+    "incident": "ff6580df3275b2104d76371e6e2a28b4c854503e7a9c6aa074996d784054bf6d",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "99cdc4aa1a44437a9db59b4d2ed62e5eb7cc88153b409318ff32494c0322e046",
+    "sample": 1,
+    "identity": {
+      "run": "b4032417-5c0b-4f2e-856d-48dfae1733bd",
+      "session": "ses_01MA9RKMW9RJCYMATFTD26J8JD",
+      "task": "run_01MA9RKS0JCCRH3KCFBVH8NYY7",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:28.085119+00:00",
+    "finished": "2026-12-20T13:01:11.308000+00:00",
+    "archive": "0459d536252608a3c556b38fdfacb1410d273e00a34e2b2098adfefbd11f7ac2",
+    "incident": "e6a92e1aee997caadee1095cfa789973754215014c2dba748233e60b47306848",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "ea37cc43c5a609deb1ac2aa376b232ea44a659a4fb4a5c058df31ce615342c21",
+    "sample": 1,
+    "identity": {
+      "run": "b796562a-f343-4704-be68-eb3c9dc7683d",
+      "session": "ses_01MA9RKZM94NF7SD3R25A4E4KT",
+      "task": "run_01MA9RM3PSC7JMTCHH6YKDPR7H",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:02:00.563109+00:00",
+    "finished": "2026-12-20T13:01:42.668000+00:00",
+    "archive": "de77a7b262e354f438ec91a1675baa595600a12cf45593b2339d4f4cf8678bcd",
+    "incident": "7eed96e4ccf97a5043d3b3b86014d43678378e1c9f25ca819a3f683a19a01881",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "aa4cba3eb2af5811f876696914f41fe8ade9d811f3c13b26ad9c4dea7f1c433e",
+    "sample": 1,
+    "identity": {
+      "run": "d667f3f3-7f90-4eaf-9228-47040716079d",
+      "session": "ses_01MA9RKG6CZFQAJZREZW3EMNAS",
+      "task": "run_01MA9RKMEW1H9TD4V2AXNK9PAT",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:22.410028+00:00",
+    "finished": "2026-12-20T13:01:04.505000+00:00",
+    "archive": "dc3b438c10f0e7c5bd5381cd382b96346cc536a559094e34b27e52f9b71eca2a",
+    "incident": "99447fb143471ac6ff912b1edf9b87c8785ed75607ca1826ffea7fa6610fd177",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "c6185b5577727c55d6f5b56e1fc0938c4138cd220f713182e76a3f1388e5ae7f",
+    "sample": 1,
+    "identity": {
+      "run": "e606a69b-3cdd-4343-b671-407b996cbbc8",
+      "session": "ses_01MA9RKNVCQ8DF2WCABKJEJ6HS",
+      "task": "run_01MA9RKT58KH990P9Q8EY9VSZ7",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:28.078204+00:00",
+    "finished": "2026-12-20T13:01:06.491000+00:00",
+    "archive": "fd20e5456941b4411152d082a0c451258fcc1e1971dea6dbfd9f0208d6f34ae0",
+    "incident": "ab45d76636357cfdd47610522241353595a089e6700cbbafb86475cce69aaffc",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "8dec30eec77711002e93f1ac356b382c0044f3bbd61e3329bf95353770b737ac",
+    "sample": 1,
+    "identity": {
+      "run": "e701b9d2-d386-466b-94c3-f1932dc4b716",
+      "session": "ses_01MA9RKZNQDB2MTK6KZ1F9W7Q7",
+      "task": "run_01MA9RM3XYHZM7VFB7QMY4V30Y",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:44.678388+00:00",
+    "finished": "2026-12-20T13:01:27.451000+00:00",
+    "archive": "2f123fbeb2c9f9638ac81bea172c8bffa325928c0d6cf0756640eeea8936fc66",
+    "incident": "f1dbc969c8db614fc22a3d09a53a4eeb087f126cea0f5f453f5cc4c071fe7a3d",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  },
+  {
+    "case": "77f845a8e794b1814e6fc23b3b5b3f2ee57d2911f6fec517c3dce73961c5b594",
+    "sample": 1,
+    "identity": {
+      "run": "ef9db045-2b8c-4a5c-b27b-14048731a042",
+      "session": "ses_01MA9RKF1DKANCFB6RMR6APKXS",
+      "task": "run_01MA9RKKB553GJ9QF4J1VZWAEW",
+      "execution": null,
+      "layout": "session"
+    },
+    "stage": "audit",
+    "at": "2026-12-20T13:01:39.191286+00:00",
+    "finished": "2026-12-20T13:01:19.366000+00:00",
+    "archive": "6040dfba2b7602460cf5ff0c8c872a29b1be15a75be1e6d90343fd9b67a30bc0",
+    "incident": "47756c0ab19e9c1b4a5cd65f0694683eeb3fcbb205da5c786183d270dc6a279b",
+    "patch_bytes": 0,
+    "worktree_bytes": 0,
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stop": "error",
+    "requests": 1,
+    "responses": 0,
+    "headers": {
+      "None": 1
+    },
+    "last": null,
+    "oom": false,
+    "cleanup": "completed",
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "reason": "service_503",
+    "trace": {
+      "tail": [
+        "abra.request",
+        "abra.http.start",
+        "abra.native.failure",
+        "abra.native.incident"
+      ],
+      "http": [
+        [
+          503,
+          false
+        ]
+      ],
+      "errors": [
+        "RuntimeError"
+      ]
+    },
+    "decision": "repair_service",
+    "probes": [
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff",
+      "244045f92066eda33426f98c8449cffa6c3d1fd84c934595020bd8c4a53416ff"
+    ]
+  }
+]

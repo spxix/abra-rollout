@@ -1,4 +1,4 @@
-"""Run the DSH remainder against a fixed image. Keep the first campaign immutable."""
+"""Resume interrupted routes from a verified subset and fixed image. Keep the first campaign immutable."""
 
 from pathlib import Path
 import sys
@@ -33,9 +33,16 @@ SHA = "14c28a266074dabef3fd5c58a472c77c9f3cb434"
 BINDINGS = (*study.BINDINGS, Path(__file__))
 
 
+ROUTES = ("dsh-bio", "dsh-kd", "pi-bio", "mini-bio", "agy-bio")
+
+
+def version(label):
+    return study.MODELS["bio"]["commit"] if label == "pi-bio" else SHA
+
+
 def paths(h, m):
-    require(h == "dsh" and m in ("bio", "kd"))
-    root = OUT / ("t25-resume-" + m)
+    require(f"{h}-{m}" in ROUTES)
+    root = OUT / ("t25-resume-" + h + "-" + m)
     return root, root / (root.name + "-" + m)
 
 
@@ -82,9 +89,13 @@ def remaining(label):
     require(
         all(
             x["patch_bytes"] == 0
-            and x["reason"] == "dsh_exit_after_tool_request"
+            and (x["reason"], x["decision"])
+            in (
+                ("dsh_exit_after_tool_request", "repair_adapter"),
+                ("service_503", "repair_service"),
+                ("stream_interrupted", "repair_service"),
+            )
             and x["stop"] == "error"
-            and x["decision"] == "repair_adapter"
             for x in repairs
         )
     )
@@ -105,14 +116,17 @@ def align(label):
     cfg = campaign.experiment(b.parent)["config"]
     require(cfg["bindings"] == {p.name: sha(p.read_bytes()) for p in BINDINGS})
     conf = read(b / "config.json")
-    require(cfg["harness"] == "dsh" and cfg["commit"] == conf["commit"] == SHA)
+    require(
+        cfg["harness"] == label.split("-")[0]
+        and cfg["commit"] == conf["commit"] == version(label)
+    )
     require(all(conf[k] == v for k, v in study.model(m).items()))
     require(conf["solve_timeout_sec"] == 10800 and conf["scoring"]["require_complete"])
     require(
         conf["owner"] == study.MODELS["bio"]["owner"] and conf["independent_tool_runs"]
     )
     require(
-        conf["image"] == build.verified(b.parent, SHA)
+        conf["image"] == build.verified(b.parent, version(label))
         and not campaign.job_list(b.parent)
     )
     sched = read(b / "schedule.json")
@@ -137,7 +151,7 @@ def align(label):
     freeze(
         c / "alignment.json",
         dict(
-            commit=SHA,
+            commit=version(label),
             source=conf["source_commit"],
             model=conf["model"],
             previous=sha((study.cohort(label)[1] / "readback.json").read_bytes()),
@@ -180,9 +194,11 @@ def prepare(label):
         freeze(pool, index)
         require(pool.stat().st_mode & 0o777 == 0o600)
         require(read(OUT / "checks/pressure.json")["commit"] == SHA)
-        write(root / "build.json", (BUILD / "build.json").read_bytes())
+        pi = label == "pi-bio"
+        origin = study.PEER.parent if pi else BUILD
+        write(root / "build.json", (origin / "build.json").read_bytes())
         require(
-            build.verified(root, SHA)
+            build.verified(root, version(label))
             == abra.cli("profile", "--run", read(root / "build.json")["run"], "--json")[
                 "image"
             ]
@@ -191,7 +207,7 @@ def prepare(label):
         cfg.update(
             name=root.name,
             index_sha256=sha(pool.read_bytes()),
-            commit=SHA,
+            commit=version(label),
             control=m,
             teachers={m: dict(provider=study.model(m), batches=[dict(name=b.name)])},
             bindings={p.name: sha(p.read_bytes()) for p in BINDINGS},
@@ -201,7 +217,9 @@ def prepare(label):
         freeze(config, cfg)
         print(campaign.initialize(root, pool, config), flush=True)
         native.inventory_only(root)
-        campaign.control(root, A, BRANCH)
+        campaign.control(
+            root, study.PI if pi else A, "origin/wndai/task-13-omni" if pi else BRANCH
+        )
     with ledger.locked(b):
         print(campaign.prepare_batch(b), flush=True)
         align(label)
@@ -211,9 +229,10 @@ def bind(label):
     b, c = cohort(label)
     conf = align(label)
     controller.Merge = Singleton
-    native.paths = paths
-    native.SHA = SHA
-    native.install(*label.split("-"))
+    if label != "pi-bio":
+        native.paths = paths
+        native.SHA = SHA
+        native.install(*label.split("-"))
     return b, c, conf
 
 
@@ -231,6 +250,18 @@ def watch(label):
 
 def start(label):
     b, c = cohort(label)
+    if label.endswith("-bio"):
+        probes = sorted((OUT / "checks/outage").glob("*/result.json"))
+        require(
+            len(probes) >= 2
+            and all(
+                read(p)
+                == dict(match=True, reasoning=True, ok=True, status=200, stop=True)
+                for p in probes[-2:]
+            )
+        )
+        gate = read(OUT / "checks/bio/result.json")
+        require(gate == read(probes[-1]))
     with ledger.locked(c / "launch"):
         align(label)
         require(
@@ -265,7 +296,7 @@ def start(label):
             at=abra.now(),
             controller=task.pid,
             monitor=monitor.pid,
-            commit=SHA,
+            commit=version(label),
             manifest=read(b / "manifest.sha256"),
         )
         freeze(c / "switch.json", record)

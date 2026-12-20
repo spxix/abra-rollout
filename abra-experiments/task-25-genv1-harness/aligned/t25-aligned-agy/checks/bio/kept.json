@@ -1,0 +1,191 @@
+[
+  {
+    "key": "5e4fa265d38a923298f0adfee964a8c445d6aaefabacc556c32500d06a00ee89",
+    "case": "dd0d22e9aa7725471f5b2dcac23943247d8877661c49541da66bc6c19efb063d",
+    "sample": 1,
+    "identity": {
+      "run": "ae1582b6-8af8-40be-8fec-ea0fa820d099",
+      "session": "ses_01MA9ESHCCBB9N4357A3ZYK49R",
+      "task": "run_01MA9ESNPRRDG43WJMAYS9MYRD",
+      "execution": null,
+      "layout": "session"
+    },
+    "commit": "5b4a920c6a0bffe0b62b6dcd7cebb8c12a836e7a",
+    "archive": "3f9647eafd1a2d4581858f8a1382ce95fb7bbfd24f0f23063f88b4bee3c1f5f6",
+    "source": "9ddda61cd844226a6d2a5c2b1fe19922dbaac05d5b90e796818429d56225808c",
+    "score": 1,
+    "label": "correct",
+    "term": "stop",
+    "checked": true,
+    "patch": {
+      "files": 9,
+      "testfiles": 2,
+      "adds": 1602,
+      "deletes": 85,
+      "patch_bytes": 57993,
+      "worktree_bytes": 58587,
+      "verify": {
+        "run": "5e9aa1c0-8b89-43d4-b715-e9541d559485",
+        "session": "ses_01MA9FKYH2EMGDXCV1T57R02FT",
+        "task": "run_01MA9FM0PYYWM2FK15X3ZBQW8F",
+        "execution": null,
+        "layout": "session"
+      },
+      "f2p": [
+        20,
+        20
+      ],
+      "p2p": [
+        3,
+        3
+      ]
+    },
+    "budget": false,
+    "first_input": 8893,
+    "max_input": 284096,
+    "output": 146716,
+    "input_tokens": 13319004,
+    "missing_usage": 0,
+    "turns": 66,
+    "calls": 136,
+    "wall_ms": 739002,
+    "solve_ms": 743492,
+    "headers_ms": [
+      1140,
+      367,
+      929,
+      2656,
+      3142,
+      1552,
+      522,
+      435,
+      791,
+      477,
+      508,
+      650,
+      533,
+      719,
+      512,
+      806,
+      532,
+      574,
+      581,
+      759,
+      648,
+      753,
+      725,
+      679,
+      726,
+      696,
+      706,
+      695,
+      721,
+      974,
+      743,
+      809,
+      900,
+      709,
+      1011,
+      727,
+      740,
+      755,
+      770,
+      1014,
+      1037,
+      765,
+      1094,
+      772,
+      799,
+      780,
+      1020,
+      1081,
+      854,
+      785,
+      795,
+      810,
+      848,
+      817,
+      801,
+      881,
+      894,
+      834,
+      880,
+      1048,
+      1595,
+      1517,
+      932,
+      14976,
+      938,
+      907
+    ],
+    "usage": {
+      "200": 66
+    },
+    "protocol": "d1b8f0eeab19db4a3adbc7b349d85cd77d76e6f69ace654d1c76b52cf6c570c4",
+    "replayed": 2145,
+    "reasoning": 66,
+    "checkpoints": [],
+    "compact": 0,
+    "native": {
+      "harness": "agy",
+      "version": "1.6.1",
+      "reason": "completed",
+      "calls": 66,
+      "actions": 136,
+      "tools": [
+        "edit_file",
+        "manage_task",
+        "read_file",
+        "run_command",
+        "update_steps",
+        "write_file"
+      ],
+      "quota": false
+    },
+    "native_initial": "0f63ba8caed1e31350939701cd65541e6631cb2331a65725ef57527922c60784",
+    "timing": {
+      "n": 66,
+      "first_ms": [
+        796.5,
+        1606
+      ],
+      "header_ms": [
+        806.5,
+        1614
+      ],
+      "long_rate": [
+        253.16,
+        299.27
+      ],
+      "elapsed": 608520,
+      "begin": 1797761375285,
+      "end": 1797762114099,
+      "slow": 1,
+      "summary_ms": 0,
+      "complete": 66
+    },
+    "journal": {
+      "uses": [],
+      "cuts": [],
+      "actions": 136,
+      "observations": 136,
+      "commit_commands": 1,
+      "errors": 0,
+      "terminal": {
+        "commands": 32,
+        "unique_commands": 25,
+        "actions": 136,
+        "commit": [
+          65
+        ],
+        "test_calls": 17,
+        "last_test": 63,
+        "pager_timeouts": [],
+        "first_branch": 1,
+        "first_tool_seconds": 0.04,
+        "long_tools": 0,
+        "max_tool_seconds": 10.69
+      }
+    }
+  }
+]

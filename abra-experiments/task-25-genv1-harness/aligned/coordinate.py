@@ -1,4 +1,4 @@
-"""Continue the existing live allocator across the DSH image boundary."""
+"""Continue the existing live allocator across checked campaign transitions."""
 
 import os
 import sys
@@ -18,7 +18,7 @@ base_advance = pace.advance
 
 
 def routed(label):
-    if label.startswith("dsh-"):
+    if label in cont.ROUTES:
         b, c = cont.cohort(label)
         if (c / "switch.json").is_file():
             return b, c
@@ -30,7 +30,7 @@ def state(label, now):
     # is only published after the old allocation has been acknowledged at zero.
     r, charged, metrics = base_state(label, now)
     b, c = pace.cohort(label)
-    if label.startswith("dsh-") and (c / "switch.json").exists():
+    if label in cont.ROUTES and (c / "switch.json").exists():
         s = read(b / "status.json")
         previous = read(study.cohort(label)[1] / "readback.json")
         require(previous["kept"] + s["planned"] == 113)
@@ -41,7 +41,7 @@ def state(label, now):
             sent = any(b.glob("runs/*/receipt.json"))
             r["admitted"] = not sent and not r["answers"] and not s["scored"]
             r["waiting"] = min(r["waiting"], 1) if r["admitted"] else 0
-    elif label.startswith("dsh-") and (c / "drain.json").is_file():
+    elif label in cont.ROUTES and (c / "drain.json").is_file():
         require(not any([r["answers"], r["verifying"], r["backlog"], r["unknown"]]))
         r.update(
             done=True,
@@ -55,6 +55,14 @@ def state(label, now):
 
 
 def advance(prev, metrics, now, active, ceiling):
+    if ceiling and prev.get("limit") == 0:
+        return dict(
+            limit=min(ceiling, 2),
+            time=now,
+            change="observe",
+            sample=metrics,
+            active=active,
+        )
     result = base_advance(prev, metrics, now, active, ceiling)
     # At one or two active solvers the ten-header window can stay empty of
     # decisions despite long, successful streams. Test a single extra slot

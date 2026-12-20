@@ -33,8 +33,8 @@ def inventory(owned):
     )
 
 
-def first():
-    root, b = study.paths("dsh", "bio")
+def first(h):
+    root, b = study.paths(h, "bio")
     with ledger.locked(root):
         require(
             allocation.totals(read(root / "allocation.json")) == allocation.ZERO
@@ -43,8 +43,9 @@ def first():
         protocol = campaign.experiment(root)
         owned = set()
         for name in protocol["shards"]:
-            label = "dsh-" + name.split("-")[-1]
-            cont.remaining(label)
+            label = h + "-" + name.split("-")[-1]
+            if label in cont.ROUTES:
+                cont.remaining(label)
             batch, c = study.cohort(label)
             require(batch == root / name)
             proof = read(c / "readback.json")
@@ -55,7 +56,9 @@ def first():
             )
             require(
                 not owned.intersection(ids)
-                and proof["submitted"] + proof["unsubmitted"] == 113
+                and proof.get("submitted", proof.get("answers"))
+                + proof.get("unsubmitted", 0)
+                == 113
             )
             owned.update(ids)
         rid = read(root / "build.json")["run"]
@@ -81,7 +84,7 @@ def first():
                     after=sha(encoded(current)),
                 ),
             )
-        print("first DSH batches", len(owned), flush=True)
+        print(h, "first batches", len(owned), flush=True)
 
 
 def close():
@@ -92,7 +95,7 @@ def close():
     cases = set()
     for label in LABELS:
         projects = [study.cohort(label)]
-        if label.startswith("dsh-"):
+        if label in cont.ROUTES:
             projects.append(cont.cohort(label))
         rows = read(OUT / "results" / (label + ".json"))
         require(len(rows) == len({t["case"] for t in rows}) == 113)
@@ -111,7 +114,14 @@ def close():
             require(set(runs) == {p.parent.name for p in b.glob("runs/*/receipt.json")})
             require(not set(owned).intersection(runs))
             if "interrupted" in rec:
-                counts["adapter"] += rec["interrupted"]
+                repairs = read(c / "repairs.json")
+                require(len(repairs) == rec["interrupted"])
+                counts["adapter"] += sum(
+                    r["decision"] == "repair_adapter" for r in repairs
+                )
+                counts["service"] += sum(
+                    r["decision"] == "repair_service" for r in repairs
+                )
             if "answers" in rec:
                 require(rec["results"] == sha(encoded(rows)))
             for rid, v in runs.items():
@@ -124,7 +134,7 @@ def close():
                 actual.add(rid)
                 counts[v["kind"]] += 1
         require(all(r["identity"]["run"] in actual for r in rows))
-    require(counts["answer"] - counts["adapter"] == 791)
+    require(counts["answer"] - counts["adapter"] - counts["service"] == 791)
     for root in sorted(roots):
         doc = read(root / "resources.json")
         require(doc["cloud_delete_calls"] == 0 and not campaign.job_list(root))
@@ -176,4 +186,4 @@ def close():
 
 
 if __name__ == "__main__":
-    {"first": first, "close": close}[sys.argv[1]]()
+    {"first": first, "close": close}[sys.argv[1]](*sys.argv[2:])

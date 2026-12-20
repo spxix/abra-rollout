@@ -1,4 +1,4 @@
-"""Combine disjoint DSH evidence. Preserve all earlier receipts and disputed outcomes."""
+"""Merge disjoint continuation evidence. Preserve all earlier receipts and disputed outcomes."""
 
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -57,6 +57,7 @@ def drain(label):
             c / "drain.json",
             dict(at=abra.now(), scored=s["scored"], quarantined=s["quarantined"]),
         )
+    allocation.grant(b.parent, {b.name: allocation.ZERO})
     for _ in range(120):
         if (
             allocation.charge(read(b.parent / "allocation.json")[b.name])
@@ -87,7 +88,9 @@ def receipts(b, items, repairs):
             ("answer", r["identity"]),
             (
                 "verify",
-                r.get("patch", {}).get("verify") if "patch_bytes" not in r else None,
+                r.get("patch", {}).get("verify")
+                if "patch_bytes" not in r
+                else r.get("prior_verification"),
             ),
         )
         if ident
@@ -148,6 +151,20 @@ def repair_list(b, c, label):
             e = dict(e, decision="repair_adapter", review=sha(encoded(review)))
         require(e["decision"] == "repair_adapter" and e["case"] not in affected)
         affected[e["case"]] = e
+    for f in sorted((c / "outage").glob("*.json")):
+        e = read(f)
+        require(f.stem == e["identity"]["run"] and e["cleanup"] == "completed")
+        require(
+            e["decision"] == "repair_service"
+            and not e["patch_bytes"]
+            and e["patch"] == sha(b"")
+        )
+        require(
+            e["reason"] in ("service_503", "stream_interrupted")
+            and e["stop"] == "error"
+        )
+        require(e["case"] not in affected and len(e["probes"]) == 2)
+        affected[e["case"]] = e
     for path in b.glob("quarantine/*/*/*/incident.json"):
         s = ledger.Sample(**read(path)["sample"])
         require(affected[cont.key(s)]["incident"] == sha(path.read_bytes()))
@@ -176,7 +193,15 @@ def first(label):
                     == "dsh_exit_after_tool_request"
                     and not item["score"]
                     and item["term"] == "error"
-                    and not item["patch"].get("verify")
+                    and item["patch"]["patch_bytes"] == 0
+                    and item["label"] == "empty_patch"
+                )
+                (old,) = [e for e in repairs if e["identity"] == item["identity"]]
+                require(old["archive"] == item["archive"] and old["patch_bytes"] == 0)
+                old.update(
+                    prior_verification=item["patch"].get("verify"),
+                    prior_score=item["score"],
+                    prior_result=sha(encoded(item)),
                 )
         kept = [i for i in scored if i["identity"]["run"] not in ids]
         require(len(kept) + len(repairs) == s["scored"] + s["quarantined"])
@@ -227,24 +252,34 @@ def pilot(label):
     require(
         item["checked"] and item["reasoning"] and item["replayed"] and item["calls"]
     )
-    require(item["journal"]["observations"] and not item.get("interruption"))
+    require(not item.get("interruption"))
     ident = item["identity"]
     (proof,) = history.remote(LIVE, [ident])
     require(
-        proof["context"] == item["native_initial"]
-        and proof["first_input"] == item["first_input"]
-    )
-    require(
-        proof["task"] == ident["task"]
-        and proof["tools"] == ["bash"]
+        proof["first_input"] == item["first_input"]
         and proof["replay"]
+        and proof["task"] == ident["task"]
     )
+    if label != "pi-bio":
+        require(
+            item["journal"]["observations"]
+            and proof["context"] == item["native_initial"]
+        )
+        require(
+            set(proof["tools"]) == (verify.LOCAL if label == "agy-bio" else {"bash"})
+        )
+    else:
+        ref = verify.gates.packet(study.PEER, s)[1]
+        require(
+            proof["context"]
+            == next(v["context"] for t, v in ref["wire"] if t == "abra.request")
+        )
     require(
         proof["model"] == verify.audit.fingerprint(cfg["model"])
         and proof["limit"] == 65536
     )
-    require(item["commit"] == cont.SHA and item["protocol"])
-    prior = read(study.cohort("dsh-bio")[1] / "pilot.json")[0]
+    require(item["commit"] == cont.version(label) and item["protocol"])
+    prior = read(study.cohort(label.split("-")[0] + "-bio")[1] / "pilot.json")[0]
     require(prior["patch"].get("verify") and prior["checked"])
     owned = receipts(b, [item], [])
     freeze(
@@ -322,7 +357,7 @@ def resume(label, final=False):
 if __name__ == "__main__":
     os.umask(0o077)
     op, label = sys.argv[1:]
-    require(label in ("dsh-kd", "dsh-bio"))
+    require(label in cont.ROUTES)
     dict(
         drain=drain,
         first=first,
