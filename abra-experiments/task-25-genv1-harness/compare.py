@@ -13,6 +13,65 @@ HARNESSES = ["pi", "dsh", "mini", "agy"]
 MODELS = ["kd", "gen"]
 
 
+CONTEXTS = r"""
+root,rec=json.load(sys.stdin)
+out=[]
+def encode(v):
+ return json.dumps(v,ensure_ascii=False,separators=(',',':'))
+def ctx(q):
+ path=Path(root)/q["session"]/"state"
+ need(path.resolve()==path)
+ rows=[]
+ for p in path.glob("*.jsonl"):
+    with p.open() as f:
+        for line in f:
+            r=json.loads(line)
+            if r.get('customType')=='abra.context':
+                d=r["data"]
+                if d["hash"]==q["initial"]:rows.append(d)
+                break
+ d,=rows
+ c={k:d[k] for k in ("messages","tools")}
+ need(digest(encode(c).encode())==q["initial"])
+ return c
+for pair in rec:
+ a,b=map(ctx,pair)
+ def norm(v):
+    return re.sub(r"/tmp/tmp[\w-]{8}","/tmp/<run>",encode(v))
+ def dated(v):
+    return re.sub(r"\b\d{4}-\d\d-\d\d\b","<date>",norm(v))
+ def feature(u,v):
+    return "exact" if u==v else "temp_path" if norm(u)==norm(v) else "date_or_path" if dated(u)==dated(v) else "other"
+ out.append(dict(context=feature(a,b),tools=feature(a["tools"],b["tools"]),messages=[[u["role"],v["role"],feature(u,v)] for u,v in zip(a["messages"],b["messages"])],sizes=[len(t["messages"])for t in [a,b]]))
+sys.stdout.buffer.write(gzip.compress(json.dumps(out).encode()))
+"""
+
+
+def contexts(data, h):
+    """Check the first request in both arms without exporting native prompts."""
+    from history import remote
+
+    keys = [u for u in data[h + "-kd"] if u in data[h + "-gen"]]
+    x = [
+        [
+            dict(
+                session=data[f"{h}-{m}"][u]["identity"]["session"],
+                initial=data[f"{h}-{m}"][u]["native_initial"],
+            )
+            for m in MODELS
+        ]
+        for u in keys
+    ]
+    observed = remote(CONTEXTS, x)
+    result = dict(zip(keys, observed, strict=True))
+    for u, p in result.items():
+        assert (p["context"] == "exact") == (
+            data[h + "-kd"][u]["native_initial"]
+            == data[h + "-gen"][u]["native_initial"]
+        )
+    return result
+
+
 def historical(model):
     kd = model == "kd"
     rows = (
@@ -216,7 +275,20 @@ def interaction(data, h, order):
         )
 
     raw = gap["difference"]
+    # Each missing score ranges independently over 0/1. The observed scores
+    # and both complete Pi baselines remain fixed.
+    recorded = sum(data[a][u]["score"] for u in order if u in data[a]) - sum(
+        data[b][u]["score"] for u in order if u in data[b]
+    )
+    pi_all = sum(data["pi-kd"][u]["score"] - data["pi-gen"][u]["score"] for u in order)
+    bounds = [
+        recorded - (len(order) - sum(u in data[b] for u in order)),
+        recorded + (len(order) - sum(u in data[a] for u in order)),
+    ]
+    assert len(keys) < len(order) or bounds == [raw + pi_all] * 2
     return {
+        "full_gap_range": bounds,
+        "full_change_range": [z - pi_all for z in bounds],
         "n": len(keys),
         "native": compare(data, a, b, keys),
         "four_deliveries": compare(
@@ -341,6 +413,8 @@ if __name__ == "__main__":
     if "--seal" in sys.argv:
         for m in MODELS:
             freeze(OUT / ("pi-" + m + ".json"), list(data["pi-" + m].values()))
+        assert set(summary["harness"]) == set(HARNESSES[1:])
+        freeze(OUT / "contexts.json", {h: contexts(data, h) for h in HARNESSES[1:]})
         freeze(OUT / "comparisons.json", summary)
     for k, v in summary["columns"].items():
         print(k, v["n"], v.get("passed"), v.get("reasons"))

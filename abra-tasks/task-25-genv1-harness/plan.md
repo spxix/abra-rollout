@@ -77,3 +77,9 @@ mini 的 GenV1 列有一例[超时且未导出](../../abra-experiments/task-25-g
 mini 的 GenV1 列在 22:48 收齐。通用训练转换要求每条请求有闭合的回复，超时中断的原生会话不满足这一前提。本任务不做训练交付。原生列沿用 [DeepSWE 判分复核](../../general-rollout/core/decisions.py)，将回执和归档源指纹绑定，独立从分析机重新核对会话、任务与动作记录，逐 Run 回读清理状态。首列 [214 个 Run](../../abra-experiments/task-25-genv1-harness/t25-mini/checks/gen/readback.json) 已回读，首个 DSH 批次另含 [4 个评分相关 Run 和共享构建](../../abra-experiments/task-25-genv1-harness/t25-dsh/resources.json)。同一构建只计一次。
 
 多次压缩的 232 条轨迹各取首份、末份，提交线索覆盖全部，语义对照仅用两份均非空且相应维度可判的轨迹。满分占比变化按题整组重抽，避免五种配置和同题多个切点被当成独立题。按工程状态和下一步两项是否都得满分分层，复核压缩前后的等长重读窗口。分层用于检验单靠摘要缺漏解释重复读取是否充分。
+
+## 截止与覆盖
+
+2026-12-20 01:50 UTC 停止新增作答，为已派任务保留完整作答、独立验证和收尾时间。共派 754 题次。Pi 代写一列、DSH 两列、mini 两列和 AGY 的 GenV1 列各派 113 题。AGY 原版最后一条回执在 01:49:39，覆盖冻结题序前 76 题，其余 37 题按未启动保留。AGY 的差距变化以这 76 题同时重算两列 Pi，另报不依赖缺测分布的全量界限。末批控制器在已派作答和验证全部释放后才停止。
+
+DSH 在 01:54 UTC 完成两列复核。后续两批[原版](../../abra-experiments/task-25-genv1-harness/t25-terminal/checks/kd/readback.json)和 [GenV1](../../abra-experiments/task-25-genv1-harness/t25-terminal/checks/gen/readback.json)各对应 112 题，合计 428 个 Run，与独立构建共同完成[资源回读](../../abra-experiments/task-25-genv1-harness/t25-terminal/resources.json)。原生首轮核对以同题的实际首请求指纹为准，分别核验角色、工具与各条消息，只检查会话差异，不改变输入。
