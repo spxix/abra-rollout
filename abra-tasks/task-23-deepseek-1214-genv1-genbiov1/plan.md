@@ -46,3 +46,7 @@
 ### 批次记录
 
 2026-12-20 04:59 UTC，[账号与云端盘点](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement/inventory-2026-12-20T045951.json)确认无外部 Run 和活跃 FC 沙盒。当前主仓 main 为 `e7a3a5df273e85ae76d5416600bcc1519e4533bf`，相对初次冻结提交，通用评测源码无改动。外层提交、镜像和模板版本沿用主批。主批 37 道 DeepSWE、1 道 OfficeQA、21 道 BrowseComp 的作答超时均核实为用尽 10,800 秒。[范围](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement/t23-timeout/checks/scope.json)与[材料对齐](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement/t23-timeout/checks/alignment.json)已冻结。05:01:01 启动[首个补测批次](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement/t23-timeout/checks/launch.json)，首份 Run 为 `2e82837d-c93b-456b-9f72-8c618501eb73`。主批独立测试超时的原验证为 `dbc6cbc1-d136-4e38-9911-66f9dd3dbaca`，重验为 `a458d457-feb3-40aa-8ffd-00407e527293`。
+
+05:12:52 UTC，59 份补测回执全部受理，主批和补测共保留 89 路。05:19:30 将两批目标降至 77。按近五分钟已结束且输出至少 500 tokens 的请求估算，05:19 与 05:32 的单路速度中位数分别为 DeepSWE 41.3、49.3 token/s，BrowseComp-Plus 34.5、43.4 token/s。后续优先按约 78 路补回主批，视并发和响应变化再调。[跨批调节记录](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement/adjustments.jsonl)按时间保存分配与占用。
+
+主批[独立重验](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement/verification/t23-test-7ef150b2379c216b4e/result.json)在原时限内再次返回退出码 124，补丁和测试输入摘要一致，调用模型零次，清理完成。[两轮对照入口](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/impact.py)在各批收尾后核对题集、替换表、历史列、验证重放及所有运行回执，按基准计算分差和逐题输出变化，生成六列网页。
