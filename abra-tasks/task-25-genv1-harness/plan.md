@@ -83,3 +83,5 @@ mini 的 GenV1 列在 22:48 收齐。通用训练转换要求每条请求有闭�
 2026-12-20 01:50 UTC 停止新增作答，为已派任务保留完整作答、独立验证和收尾时间。共派 754 题次。Pi 代写一列、DSH 两列、mini 两列和 AGY 的 GenV1 列各派 113 题。AGY 原版最后一条回执在 01:49:39，覆盖冻结题序前 76 题，其余 37 题按未启动保留。AGY 的差距变化以这 76 题同时重算两列 Pi，另报不依赖缺测分布的全量界限。末批控制器在已派作答和验证全部释放后才停止。
 
 DSH 在 01:54 UTC 完成两列复核。后续两批[原版](../../abra-experiments/task-25-genv1-harness/t25-terminal/checks/kd/readback.json)和 [GenV1](../../abra-experiments/task-25-genv1-harness/t25-terminal/checks/gen/readback.json)各对应 112 题，合计 428 个 Run，与独立构建共同完成[资源回读](../../abra-experiments/task-25-genv1-harness/t25-terminal/resources.json)。原生首轮核对以同题的实际首请求指纹为准，分别核验角色、工具与各条消息，只检查会话差异，不改变输入。
+
+历史 1,091 个切点和配对两种顺序的主审均已返回。无法判读的 169 个历史切点逐份补读，未替换有效判读。[判读回执](../../abra-experiments/task-25-genv1-harness/results/reviews.json)保留预登记 ID、配置、输入与输出指纹和有效性。历史、配对、交叉和逐份复核共 1,560 次，合成定标另列。对照生成另计 100 次，[配对记录](../../abra-experiments/task-25-genv1-harness/results/paired.json)逐对绑定真实历史与原会话身份。

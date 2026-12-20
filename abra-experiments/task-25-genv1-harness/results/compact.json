@@ -1,0 +1,5520 @@
+{
+  "history": {
+    "all": {
+      "n": 565,
+      "cases": 113,
+      "score": 256,
+      "cuts": 1091,
+      "first": 425,
+      "multiple": 232,
+      "counts": {
+        "split": 425,
+        "next": 1087,
+        "complete_context": 1087,
+        "in_context": 1014,
+        "edits": 6691,
+        "named": 6104,
+        "test_calls": 8887,
+        "counts": 1294,
+        "count_kept": 25,
+        "errors": 1192,
+        "error_kept": 277,
+        "command": 36,
+        "done_claim": 22,
+        "next_step": 1054,
+        "cue": 996,
+        "input_cue": 1030,
+        "count_clipped": 3291,
+        "done_no_cmd": 22,
+        "known": 9748,
+        "total_mentions": 8472,
+        "filelist": 9748,
+        "stable": 649,
+        "carried": 537,
+        "kept": 473,
+        "list_after_drop": 64,
+        "still_hidden": 75,
+        "needs_commit": 821,
+        "latest_error": 119,
+        "latest_error_kept": 53,
+        "http200": 1091,
+        "test_signal": 1049,
+        "input_literal": 6,
+        "literal": 8
+      },
+      "latest": [
+        791,
+        844
+      ],
+      "last_test_count": [
+        9,
+        137
+      ],
+      "drop": 40,
+      "drop_empty": 31,
+      "missing_stays": 55,
+      "reappears": 6,
+      "blank": {
+        "events": 32,
+        "transitions": 15,
+        "resumed": 15,
+        "cue_back": 2,
+        "no_context": 11,
+        "per_type": {
+          "first": {
+            "n": 9,
+            "bounds": [
+              215,
+              5867
+            ]
+          },
+          "update": {
+            "n": 23,
+            "bounds": [
+              223,
+              10600
+            ]
+          }
+        },
+        "episodes": 31,
+        "cases": 29,
+        "labels": {
+          "empty_patch": 26,
+          "timeout": 4,
+          "length": 1
+        },
+        "final": 17,
+        "had_impl": 29,
+        "had_green": 10,
+        "had_red": 27,
+        "edited_after": 26
+      },
+      "last": {
+        "all": {
+          "n": 417,
+          "executed": 313,
+          "mentioned_only": 34,
+          "miss": {
+            "empty_patch": 79,
+            "timeout": 13,
+            "length": 12
+          },
+          "changed_no_commit": 97,
+          "dirty_mention": 26
+        },
+        "explicit": {
+          "n": 336,
+          "executed": 274,
+          "mentioned_only": 22,
+          "miss": {
+            "empty_patch": 45,
+            "timeout": 9,
+            "length": 8
+          },
+          "changed_no_commit": 57,
+          "dirty_mention": 17
+        },
+        "cue": {
+          "n": 384,
+          "executed": 312,
+          "mentioned_only": 27,
+          "miss": {
+            "empty_patch": 52,
+            "timeout": 9,
+            "length": 11
+          },
+          "changed_no_commit": 65,
+          "dirty_mention": 19
+        },
+        "outside": {
+          "n": 8,
+          "executed": 1,
+          "mentioned_only": 2,
+          "miss": {
+            "empty_patch": 6,
+            "length": 1
+          },
+          "changed_no_commit": 7,
+          "dirty_mention": 2
+        },
+        "absent": {
+          "n": 25,
+          "executed": 0,
+          "mentioned_only": 5,
+          "miss": {
+            "empty_patch": 21,
+            "timeout": 4
+          },
+          "changed_no_commit": 25,
+          "dirty_mention": 5
+        },
+        "judged": {
+          "n": 361,
+          "executed": 297,
+          "mentioned_only": 25,
+          "miss": {
+            "empty_patch": 45,
+            "timeout": 9,
+            "length": 10
+          },
+          "changed_no_commit": 58,
+          "dirty_mention": 17
+        }
+      },
+      "within": {
+        "n": 232,
+        "usable": 193,
+        "by_field": {
+          "goal": {
+            "n": 193,
+            "cases": 80,
+            "first": 187,
+            "last": 187,
+            "gained": 6,
+            "lost": 6,
+            "delta": [
+              0.0,
+              -3.43,
+              3.57
+            ]
+          },
+          "state": {
+            "n": 193,
+            "cases": 80,
+            "first": 176,
+            "last": 120,
+            "gained": 8,
+            "lost": 64,
+            "delta": [
+              -29.02,
+              -36.02,
+              -22.4
+            ]
+          },
+          "verification": {
+            "n": 176,
+            "cases": 76,
+            "first": 116,
+            "last": 88,
+            "gained": 32,
+            "lost": 60,
+            "delta": [
+              -15.91,
+              -25.6,
+              -6.35
+            ]
+          },
+          "next": {
+            "n": 193,
+            "cases": 80,
+            "first": 165,
+            "last": 144,
+            "gained": 19,
+            "lost": 40,
+            "delta": [
+              -10.88,
+              -18.42,
+              -3.3
+            ]
+          },
+          "commit": {
+            "n": 183,
+            "cases": 79,
+            "first": 182,
+            "last": 180,
+            "gained": 1,
+            "lost": 3,
+            "delta": [
+              -1.09,
+              -3.31,
+              1.08
+            ]
+          }
+        },
+        "cue_loss": 25,
+        "cue_gain": 2,
+        "first_cue": 224,
+        "last_cue": 201,
+        "read_windows": {
+          "partial": {
+            "n": 335,
+            "left": 44,
+            "right": 113
+          },
+          "full": {
+            "n": 623,
+            "left": 71,
+            "right": 251
+          },
+          "blank": {
+            "n": 30,
+            "left": 3,
+            "right": 2
+          },
+          "unread": {
+            "n": 69,
+            "left": 15,
+            "right": 25
+          }
+        }
+      },
+      "reads": {
+        "cuts": 1057,
+        "cases": 112,
+        "left": 133,
+        "right": 391,
+        "delta": [
+          4.88,
+          3.49,
+          6.43
+        ],
+        "left_hits": 83,
+        "right_hits": 191
+      },
+      "bash": {
+        "cuts": 1050,
+        "cases": 112,
+        "left": 6,
+        "right": 21,
+        "delta": [
+          0.29,
+          0.09,
+          0.49
+        ],
+        "left_hits": 6,
+        "right_hits": 20
+      },
+      "early": {
+        "n": 401,
+        "specific": 102,
+        "specific_5": 28,
+        "used_in_5": 28,
+        "exact_again": 57,
+        "file_list": 401,
+        "filename": 232,
+        "retained_copy": 0,
+        "content_in_body": 0,
+        "error": 0,
+        "no_edit_repeat": 36
+      },
+      "semantic": {
+        "n": 1021,
+        "loss": {
+          "none": 528,
+          "tests": 304,
+          "blocker": 66,
+          "goal": 39,
+          "commit": 2,
+          "next": 36,
+          "edit": 29,
+          "other": 17
+        },
+        "errors": {
+          "2": 169,
+          "0": 573,
+          "1": 279
+        },
+        "exact": {
+          "other": 75,
+          "tests": 91,
+          "edit": 52,
+          "environment": 5,
+          "goal": 3
+        },
+        "major_exact": 58,
+        "goal": [
+          38,
+          14,
+          969,
+          0
+        ],
+        "state": [
+          41,
+          281,
+          699,
+          0
+        ],
+        "verification": [
+          96,
+          388,
+          498,
+          39
+        ],
+        "next": [
+          54,
+          199,
+          768,
+          0
+        ],
+        "commit": [
+          38,
+          1,
+          924,
+          58
+        ]
+      },
+      "method": {
+        "primary": {
+          "n": 922,
+          "loss": {
+            "none": 490,
+            "tests": 263,
+            "blocker": 53,
+            "goal": 39,
+            "commit": 2,
+            "next": 34,
+            "edit": 25,
+            "other": 16
+          },
+          "errors": {
+            "2": 147,
+            "0": 541,
+            "1": 234
+          },
+          "exact": {
+            "other": 60,
+            "tests": 83,
+            "edit": 46,
+            "environment": 5,
+            "goal": 3
+          },
+          "major_exact": 54,
+          "goal": [
+            38,
+            13,
+            871,
+            0
+          ],
+          "state": [
+            41,
+            237,
+            644,
+            0
+          ],
+          "verification": [
+            93,
+            334,
+            458,
+            37
+          ],
+          "next": [
+            51,
+            176,
+            695,
+            0
+          ],
+          "commit": [
+            38,
+            1,
+            837,
+            46
+          ]
+        },
+        "single": {
+          "n": 99,
+          "loss": {
+            "none": 38,
+            "tests": 41,
+            "blocker": 13,
+            "next": 2,
+            "edit": 4,
+            "other": 1
+          },
+          "errors": {
+            "1": 45,
+            "0": 32,
+            "2": 22
+          },
+          "exact": {
+            "other": 15,
+            "tests": 8,
+            "edit": 6
+          },
+          "major_exact": 4,
+          "goal": [
+            0,
+            1,
+            98,
+            0
+          ],
+          "state": [
+            0,
+            44,
+            55,
+            0
+          ],
+          "verification": [
+            3,
+            54,
+            40,
+            2
+          ],
+          "next": [
+            3,
+            23,
+            73,
+            0
+          ],
+          "commit": [
+            0,
+            0,
+            87,
+            12
+          ]
+        }
+      },
+      "missing": 70,
+      "later": {
+        "n": 576,
+        "loss": {
+          "tests": 207,
+          "none": 271,
+          "blocker": 45,
+          "commit": 1,
+          "edit": 25,
+          "next": 13,
+          "other": 10,
+          "goal": 4
+        },
+        "errors": {
+          "1": 200,
+          "0": 241,
+          "2": 135
+        },
+        "exact": {
+          "other": 49,
+          "tests": 67,
+          "environment": 3,
+          "edit": 38,
+          "goal": 1
+        },
+        "major_exact": 43,
+        "goal": [
+          5,
+          4,
+          567,
+          0
+        ],
+        "state": [
+          6,
+          241,
+          329,
+          0
+        ],
+        "verification": [
+          37,
+          271,
+          256,
+          12
+        ],
+        "next": [
+          13,
+          142,
+          421,
+          0
+        ],
+        "commit": [
+          5,
+          0,
+          514,
+          57
+        ]
+      },
+      "first_read": {
+        "n": 413,
+        "loss": {
+          "none": 257,
+          "tests": 97,
+          "blocker": 21,
+          "next": 23,
+          "edit": 4,
+          "goal": 7,
+          "other": 3,
+          "commit": 1
+        },
+        "errors": {
+          "2": 34,
+          "0": 300,
+          "1": 79
+        },
+        "exact": {
+          "other": 26,
+          "tests": 24,
+          "edit": 14,
+          "goal": 2,
+          "environment": 2
+        },
+        "major_exact": 15,
+        "goal": [
+          1,
+          10,
+          402,
+          0
+        ],
+        "state": [
+          3,
+          40,
+          370,
+          0
+        ],
+        "verification": [
+          30,
+          117,
+          242,
+          24
+        ],
+        "next": [
+          9,
+          57,
+          347,
+          0
+        ],
+        "commit": [
+          2,
+          1,
+          410,
+          0
+        ]
+      },
+      "semantic_nonblank": {
+        "n": 989,
+        "loss": {
+          "none": 528,
+          "tests": 304,
+          "blocker": 66,
+          "commit": 2,
+          "next": 36,
+          "edit": 29,
+          "goal": 11,
+          "other": 13
+        },
+        "errors": {
+          "2": 169,
+          "0": 541,
+          "1": 279
+        },
+        "exact": {
+          "other": 75,
+          "tests": 91,
+          "edit": 52,
+          "environment": 5,
+          "goal": 3
+        },
+        "major_exact": 58,
+        "goal": [
+          6,
+          14,
+          969,
+          0
+        ],
+        "state": [
+          9,
+          281,
+          699,
+          0
+        ],
+        "verification": [
+          67,
+          388,
+          498,
+          36
+        ],
+        "next": [
+          22,
+          199,
+          768,
+          0
+        ],
+        "commit": [
+          7,
+          1,
+          924,
+          57
+        ]
+      }
+    },
+    "genv1": {
+      "n": 113,
+      "cases": 113,
+      "score": 51,
+      "cuts": 171,
+      "first": 83,
+      "multiple": 40,
+      "counts": {
+        "split": 83,
+        "next": 169,
+        "complete_context": 169,
+        "in_context": 163,
+        "edits": 1153,
+        "named": 1040,
+        "test_calls": 1360,
+        "counts": 209,
+        "count_kept": 5,
+        "errors": 204,
+        "error_kept": 46,
+        "command": 1,
+        "done_claim": 1,
+        "next_step": 167,
+        "cue": 162,
+        "input_cue": 167,
+        "count_clipped": 500,
+        "done_no_cmd": 1,
+        "known": 1436,
+        "total_mentions": 1280,
+        "filelist": 1436,
+        "stable": 56,
+        "carried": 47,
+        "kept": 46,
+        "list_after_drop": 1,
+        "still_hidden": 7,
+        "needs_commit": 139,
+        "latest_error": 23,
+        "latest_error_kept": 11,
+        "http200": 171,
+        "test_signal": 167,
+        "input_literal": 0,
+        "literal": 0
+      },
+      "latest": [
+        131,
+        138
+      ],
+      "last_test_count": [
+        0,
+        14
+      ],
+      "drop": 6,
+      "drop_empty": 3,
+      "missing_stays": 3,
+      "reappears": 1,
+      "blank": {
+        "events": 3,
+        "transitions": 1,
+        "resumed": 1,
+        "cue_back": 0,
+        "no_context": 1,
+        "per_type": {
+          "first": {
+            "n": 1,
+            "bounds": [
+              1764,
+              1764
+            ]
+          },
+          "update": {
+            "n": 2,
+            "bounds": [
+              2736,
+              3409
+            ]
+          }
+        },
+        "episodes": 3,
+        "cases": 3,
+        "labels": {
+          "empty_patch": 3
+        },
+        "final": 2,
+        "had_impl": 3,
+        "had_green": 1,
+        "had_red": 2,
+        "edited_after": 3
+      },
+      "last": {
+        "all": {
+          "n": 80,
+          "executed": 62,
+          "mentioned_only": 5,
+          "miss": {
+            "empty_patch": 12,
+            "timeout": 5,
+            "length": 1
+          },
+          "changed_no_commit": 17,
+          "dirty_mention": 4
+        },
+        "explicit": {
+          "n": 66,
+          "executed": 53,
+          "mentioned_only": 4,
+          "miss": {
+            "empty_patch": 7,
+            "timeout": 5,
+            "length": 1
+          },
+          "changed_no_commit": 12,
+          "dirty_mention": 3
+        },
+        "cue": {
+          "n": 75,
+          "executed": 61,
+          "mentioned_only": 4,
+          "miss": {
+            "empty_patch": 8,
+            "timeout": 5,
+            "length": 1
+          },
+          "changed_no_commit": 13,
+          "dirty_mention": 3
+        },
+        "outside": {
+          "n": 2,
+          "executed": 1,
+          "mentioned_only": 0,
+          "miss": {
+            "empty_patch": 1
+          },
+          "changed_no_commit": 1,
+          "dirty_mention": 0
+        },
+        "absent": {
+          "n": 3,
+          "executed": 0,
+          "mentioned_only": 1,
+          "miss": {
+            "empty_patch": 3
+          },
+          "changed_no_commit": 3,
+          "dirty_mention": 1
+        },
+        "judged": {
+          "n": 71,
+          "executed": 57,
+          "mentioned_only": 4,
+          "miss": {
+            "empty_patch": 8,
+            "timeout": 5,
+            "length": 1
+          },
+          "changed_no_commit": 13,
+          "dirty_mention": 3
+        }
+      },
+      "within": {
+        "n": 40,
+        "usable": 35,
+        "by_field": {
+          "goal": {
+            "n": 35,
+            "cases": 35,
+            "first": 33,
+            "last": 34,
+            "gained": 2,
+            "lost": 1,
+            "delta": [
+              2.86,
+              -5.71,
+              11.43
+            ]
+          },
+          "state": {
+            "n": 35,
+            "cases": 35,
+            "first": 31,
+            "last": 21,
+            "gained": 2,
+            "lost": 12,
+            "delta": [
+              -28.57,
+              -45.71,
+              -8.57
+            ]
+          },
+          "verification": {
+            "n": 31,
+            "cases": 31,
+            "first": 22,
+            "last": 14,
+            "gained": 5,
+            "lost": 13,
+            "delta": [
+              -25.81,
+              -51.61,
+              0.0
+            ]
+          },
+          "next": {
+            "n": 35,
+            "cases": 35,
+            "first": 31,
+            "last": 26,
+            "gained": 3,
+            "lost": 8,
+            "delta": [
+              -14.29,
+              -31.43,
+              2.86
+            ]
+          },
+          "commit": {
+            "n": 34,
+            "cases": 34,
+            "first": 33,
+            "last": 33,
+            "gained": 1,
+            "lost": 1,
+            "delta": [
+              0.0,
+              -8.82,
+              8.82
+            ]
+          }
+        },
+        "cue_loss": 3,
+        "cue_gain": 1,
+        "first_cue": 38,
+        "last_cue": 36,
+        "read_windows": {
+          "partial": {
+            "n": 46,
+            "left": 13,
+            "right": 21
+          },
+          "full": {
+            "n": 111,
+            "left": 7,
+            "right": 41
+          },
+          "blank": {
+            "n": 3,
+            "left": 0,
+            "right": 0
+          },
+          "unread": {
+            "n": 7,
+            "left": 1,
+            "right": 0
+          }
+        }
+      },
+      "reads": {
+        "cuts": 167,
+        "cases": 82,
+        "left": 21,
+        "right": 62,
+        "delta": [
+          4.91,
+          2.42,
+          7.54
+        ],
+        "left_hits": 14,
+        "right_hits": 30
+      },
+      "bash": {
+        "cuts": 166,
+        "cases": 82,
+        "left": 1,
+        "right": 1,
+        "delta": [
+          0.0,
+          -0.34,
+          0.37
+        ],
+        "left_hits": 1,
+        "right_hits": 1
+      },
+      "early": {
+        "n": 65,
+        "specific": 16,
+        "specific_5": 8,
+        "used_in_5": 8,
+        "exact_again": 9,
+        "file_list": 65,
+        "filename": 35,
+        "retained_copy": 0,
+        "content_in_body": 0,
+        "error": 0,
+        "no_edit_repeat": 9
+      },
+      "semantic": {
+        "n": 164,
+        "loss": {
+          "none": 90,
+          "tests": 51,
+          "blocker": 8,
+          "goal": 4,
+          "commit": 1,
+          "next": 6,
+          "edit": 3,
+          "other": 1
+        },
+        "errors": {
+          "2": 28,
+          "0": 88,
+          "1": 48
+        },
+        "exact": {
+          "other": 11,
+          "tests": 16,
+          "edit": 9,
+          "environment": 1,
+          "goal": 1
+        },
+        "major_exact": 13,
+        "goal": [
+          4,
+          3,
+          157,
+          0
+        ],
+        "state": [
+          7,
+          35,
+          122,
+          0
+        ],
+        "verification": [
+          13,
+          57,
+          87,
+          7
+        ],
+        "next": [
+          7,
+          25,
+          132,
+          0
+        ],
+        "commit": [
+          6,
+          1,
+          155,
+          2
+        ]
+      },
+      "method": {
+        "primary": {
+          "n": 146,
+          "loss": {
+            "none": 81,
+            "tests": 44,
+            "blocker": 7,
+            "goal": 4,
+            "commit": 1,
+            "next": 5,
+            "edit": 3,
+            "other": 1
+          },
+          "errors": {
+            "2": 25,
+            "0": 82,
+            "1": 39
+          },
+          "exact": {
+            "other": 8,
+            "tests": 13,
+            "edit": 9,
+            "environment": 1,
+            "goal": 1
+          },
+          "major_exact": 12,
+          "goal": [
+            4,
+            3,
+            139,
+            0
+          ],
+          "state": [
+            7,
+            29,
+            110,
+            0
+          ],
+          "verification": [
+            13,
+            50,
+            76,
+            7
+          ],
+          "next": [
+            7,
+            22,
+            117,
+            0
+          ],
+          "commit": [
+            6,
+            1,
+            138,
+            1
+          ]
+        },
+        "single": {
+          "n": 18,
+          "loss": {
+            "none": 9,
+            "tests": 7,
+            "blocker": 1,
+            "next": 1
+          },
+          "errors": {
+            "1": 9,
+            "0": 6,
+            "2": 3
+          },
+          "exact": {
+            "other": 3,
+            "tests": 3
+          },
+          "major_exact": 1,
+          "goal": [
+            0,
+            0,
+            18,
+            0
+          ],
+          "state": [
+            0,
+            6,
+            12,
+            0
+          ],
+          "verification": [
+            0,
+            7,
+            11,
+            0
+          ],
+          "next": [
+            0,
+            3,
+            15,
+            0
+          ],
+          "commit": [
+            0,
+            0,
+            17,
+            1
+          ]
+        }
+      },
+      "missing": 7,
+      "later": {
+        "n": 79,
+        "loss": {
+          "tests": 32,
+          "none": 35,
+          "blocker": 5,
+          "commit": 1,
+          "edit": 2,
+          "next": 3,
+          "other": 1
+        },
+        "errors": {
+          "1": 29,
+          "0": 31,
+          "2": 19
+        },
+        "exact": {
+          "other": 6,
+          "tests": 12,
+          "environment": 1,
+          "edit": 4
+        },
+        "major_exact": 9,
+        "goal": [
+          0,
+          1,
+          78,
+          0
+        ],
+        "state": [
+          1,
+          29,
+          49,
+          0
+        ],
+        "verification": [
+          4,
+          39,
+          35,
+          1
+        ],
+        "next": [
+          1,
+          15,
+          63,
+          0
+        ],
+        "commit": [
+          1,
+          0,
+          76,
+          2
+        ]
+      },
+      "first_read": {
+        "n": 82,
+        "loss": {
+          "none": 55,
+          "tests": 19,
+          "blocker": 3,
+          "next": 3,
+          "edit": 1,
+          "goal": 1
+        },
+        "errors": {
+          "2": 9,
+          "0": 54,
+          "1": 19
+        },
+        "exact": {
+          "other": 5,
+          "tests": 4,
+          "edit": 5,
+          "goal": 1
+        },
+        "major_exact": 4,
+        "goal": [
+          1,
+          2,
+          79,
+          0
+        ],
+        "state": [
+          3,
+          6,
+          73,
+          0
+        ],
+        "verification": [
+          7,
+          18,
+          52,
+          5
+        ],
+        "next": [
+          3,
+          10,
+          69,
+          0
+        ],
+        "commit": [
+          2,
+          1,
+          79,
+          0
+        ]
+      },
+      "semantic_nonblank": {
+        "n": 161,
+        "loss": {
+          "none": 90,
+          "tests": 51,
+          "blocker": 8,
+          "commit": 1,
+          "next": 6,
+          "edit": 3,
+          "goal": 1,
+          "other": 1
+        },
+        "errors": {
+          "2": 28,
+          "0": 85,
+          "1": 48
+        },
+        "exact": {
+          "other": 11,
+          "tests": 16,
+          "edit": 9,
+          "environment": 1,
+          "goal": 1
+        },
+        "major_exact": 13,
+        "goal": [
+          1,
+          3,
+          157,
+          0
+        ],
+        "state": [
+          4,
+          35,
+          122,
+          0
+        ],
+        "verification": [
+          11,
+          57,
+          87,
+          6
+        ],
+        "next": [
+          4,
+          25,
+          132,
+          0
+        ],
+        "commit": [
+          3,
+          1,
+          155,
+          2
+        ]
+      }
+    },
+    "200k": {
+      "n": 113,
+      "cases": 113,
+      "score": 46,
+      "cuts": 440,
+      "first": 107,
+      "multiple": 78,
+      "counts": {
+        "split": 107,
+        "next": 439,
+        "complete_context": 439,
+        "in_context": 408,
+        "edits": 2025,
+        "named": 1883,
+        "test_calls": 2565,
+        "counts": 460,
+        "count_kept": 9,
+        "errors": 454,
+        "error_kept": 126,
+        "command": 0,
+        "done_claim": 12,
+        "next_step": 428,
+        "cue": 401,
+        "input_cue": 414,
+        "count_clipped": 1096,
+        "done_no_cmd": 12,
+        "known": 4003,
+        "total_mentions": 3370,
+        "filelist": 4003,
+        "stable": 440,
+        "carried": 355,
+        "kept": 311,
+        "list_after_drop": 44,
+        "still_hidden": 60,
+        "needs_commit": 338,
+        "latest_error": 50,
+        "latest_error_kept": 25,
+        "http200": 440,
+        "test_signal": 424,
+        "input_literal": 0,
+        "literal": 0
+      },
+      "latest": [
+        288,
+        304
+      ],
+      "last_test_count": [
+        5,
+        59
+      ],
+      "drop": 14,
+      "drop_empty": 12,
+      "missing_stays": 25,
+      "reappears": 1,
+      "blank": {
+        "events": 12,
+        "transitions": 4,
+        "resumed": 4,
+        "cue_back": 0,
+        "no_context": 3,
+        "per_type": {
+          "first": {
+            "n": 1,
+            "bounds": [
+              985,
+              985
+            ]
+          },
+          "update": {
+            "n": 11,
+            "bounds": [
+              661,
+              10600
+            ]
+          }
+        },
+        "episodes": 12,
+        "cases": 12,
+        "labels": {
+          "empty_patch": 9,
+          "timeout": 3
+        },
+        "final": 8,
+        "had_impl": 11,
+        "had_green": 3,
+        "had_red": 12,
+        "edited_after": 10
+      },
+      "last": {
+        "all": {
+          "n": 106,
+          "executed": 75,
+          "mentioned_only": 12,
+          "miss": {
+            "empty_patch": 23,
+            "length": 3,
+            "timeout": 5
+          },
+          "changed_no_commit": 31,
+          "dirty_mention": 11
+        },
+        "explicit": {
+          "n": 87,
+          "executed": 68,
+          "mentioned_only": 9,
+          "miss": {
+            "length": 3,
+            "timeout": 2,
+            "empty_patch": 14
+          },
+          "changed_no_commit": 19,
+          "dirty_mention": 8
+        },
+        "cue": {
+          "n": 94,
+          "executed": 75,
+          "mentioned_only": 9,
+          "miss": {
+            "length": 3,
+            "timeout": 2,
+            "empty_patch": 14
+          },
+          "changed_no_commit": 19,
+          "dirty_mention": 8
+        },
+        "outside": {
+          "n": 3,
+          "executed": 0,
+          "mentioned_only": 2,
+          "miss": {
+            "empty_patch": 3
+          },
+          "changed_no_commit": 3,
+          "dirty_mention": 2
+        },
+        "absent": {
+          "n": 9,
+          "executed": 0,
+          "mentioned_only": 1,
+          "miss": {
+            "empty_patch": 6,
+            "timeout": 3
+          },
+          "changed_no_commit": 9,
+          "dirty_mention": 1
+        },
+        "judged": {
+          "n": 90,
+          "executed": 71,
+          "mentioned_only": 9,
+          "miss": {
+            "length": 3,
+            "timeout": 2,
+            "empty_patch": 14
+          },
+          "changed_no_commit": 19,
+          "dirty_mention": 8
+        }
+      },
+      "within": {
+        "n": 78,
+        "usable": 65,
+        "by_field": {
+          "goal": {
+            "n": 65,
+            "cases": 65,
+            "first": 63,
+            "last": 64,
+            "gained": 2,
+            "lost": 1,
+            "delta": [
+              1.54,
+              -3.08,
+              6.15
+            ]
+          },
+          "state": {
+            "n": 65,
+            "cases": 65,
+            "first": 64,
+            "last": 48,
+            "gained": 1,
+            "lost": 17,
+            "delta": [
+              -24.62,
+              -35.38,
+              -13.85
+            ]
+          },
+          "verification": {
+            "n": 59,
+            "cases": 59,
+            "first": 43,
+            "last": 34,
+            "gained": 8,
+            "lost": 17,
+            "delta": [
+              -15.25,
+              -32.2,
+              0.0
+            ]
+          },
+          "next": {
+            "n": 65,
+            "cases": 65,
+            "first": 52,
+            "last": 52,
+            "gained": 9,
+            "lost": 9,
+            "delta": [
+              0.0,
+              -12.31,
+              12.31
+            ]
+          },
+          "commit": {
+            "n": 61,
+            "cases": 61,
+            "first": 61,
+            "last": 61,
+            "gained": 0,
+            "lost": 0,
+            "delta": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "cue_loss": 12,
+        "cue_gain": 0,
+        "first_cue": 78,
+        "last_cue": 66,
+        "read_windows": {
+          "blank": {
+            "n": 11,
+            "left": 0,
+            "right": 1
+          },
+          "full": {
+            "n": 236,
+            "left": 40,
+            "right": 108
+          },
+          "unread": {
+            "n": 41,
+            "left": 8,
+            "right": 20
+          },
+          "partial": {
+            "n": 141,
+            "left": 16,
+            "right": 39
+          }
+        }
+      },
+      "reads": {
+        "cuts": 429,
+        "cases": 107,
+        "left": 64,
+        "right": 168,
+        "delta": [
+          4.85,
+          3.27,
+          6.67
+        ],
+        "left_hits": 36,
+        "right_hits": 79
+      },
+      "bash": {
+        "cuts": 425,
+        "cases": 106,
+        "left": 3,
+        "right": 12,
+        "delta": [
+          0.42,
+          0.05,
+          0.81
+        ],
+        "left_hits": 3,
+        "right_hits": 12
+      },
+      "early": {
+        "n": 169,
+        "specific": 34,
+        "specific_5": 9,
+        "used_in_5": 9,
+        "exact_again": 38,
+        "file_list": 169,
+        "filename": 114,
+        "retained_copy": 0,
+        "content_in_body": 0,
+        "error": 0,
+        "no_edit_repeat": 19
+      },
+      "semantic": {
+        "n": 398,
+        "loss": {
+          "goal": 13,
+          "tests": 110,
+          "none": 207,
+          "blocker": 27,
+          "edit": 15,
+          "next": 16,
+          "other": 9,
+          "commit": 1
+        },
+        "errors": {
+          "0": 219,
+          "2": 69,
+          "1": 110
+        },
+        "exact": {
+          "edit": 22,
+          "other": 33,
+          "tests": 27,
+          "environment": 2
+        },
+        "major_exact": 22,
+        "goal": [
+          13,
+          4,
+          381,
+          0
+        ],
+        "state": [
+          13,
+          119,
+          266,
+          0
+        ],
+        "verification": [
+          30,
+          156,
+          192,
+          20
+        ],
+        "next": [
+          19,
+          91,
+          288,
+          0
+        ],
+        "commit": [
+          13,
+          0,
+          360,
+          25
+        ]
+      },
+      "method": {
+        "primary": {
+          "n": 352,
+          "loss": {
+            "goal": 13,
+            "tests": 93,
+            "none": 189,
+            "blocker": 21,
+            "next": 15,
+            "other": 9,
+            "edit": 11,
+            "commit": 1
+          },
+          "errors": {
+            "0": 202,
+            "2": 58,
+            "1": 92
+          },
+          "exact": {
+            "edit": 19,
+            "tests": 24,
+            "other": 28,
+            "environment": 2
+          },
+          "major_exact": 20,
+          "goal": [
+            13,
+            3,
+            336,
+            0
+          ],
+          "state": [
+            13,
+            96,
+            243,
+            0
+          ],
+          "verification": [
+            28,
+            129,
+            177,
+            18
+          ],
+          "next": [
+            17,
+            80,
+            255,
+            0
+          ],
+          "commit": [
+            13,
+            0,
+            318,
+            21
+          ]
+        },
+        "single": {
+          "n": 46,
+          "loss": {
+            "blocker": 6,
+            "tests": 17,
+            "none": 18,
+            "edit": 4,
+            "next": 1
+          },
+          "errors": {
+            "0": 17,
+            "2": 11,
+            "1": 18
+          },
+          "exact": {
+            "other": 5,
+            "tests": 3,
+            "edit": 3
+          },
+          "major_exact": 2,
+          "goal": [
+            0,
+            1,
+            45,
+            0
+          ],
+          "state": [
+            0,
+            23,
+            23,
+            0
+          ],
+          "verification": [
+            2,
+            27,
+            15,
+            2
+          ],
+          "next": [
+            2,
+            11,
+            33,
+            0
+          ],
+          "commit": [
+            0,
+            0,
+            42,
+            4
+          ]
+        }
+      },
+      "missing": 42,
+      "later": {
+        "n": 281,
+        "loss": {
+          "none": 137,
+          "blocker": 24,
+          "tests": 93,
+          "edit": 15,
+          "other": 6,
+          "next": 5,
+          "goal": 1
+        },
+        "errors": {
+          "2": 65,
+          "0": 117,
+          "1": 99
+        },
+        "exact": {
+          "edit": 21,
+          "other": 29,
+          "tests": 25,
+          "environment": 2
+        },
+        "major_exact": 20,
+        "goal": [
+          1,
+          2,
+          278,
+          0
+        ],
+        "state": [
+          1,
+          117,
+          163,
+          0
+        ],
+        "verification": [
+          13,
+          131,
+          128,
+          9
+        ],
+        "next": [
+          5,
+          74,
+          202,
+          0
+        ],
+        "commit": [
+          1,
+          0,
+          255,
+          25
+        ]
+      },
+      "first_read": {
+        "n": 105,
+        "loss": {
+          "tests": 17,
+          "none": 70,
+          "goal": 2,
+          "next": 11,
+          "blocker": 3,
+          "other": 1,
+          "commit": 1
+        },
+        "errors": {
+          "0": 90,
+          "1": 11,
+          "2": 4
+        },
+        "exact": {
+          "tests": 2,
+          "other": 4,
+          "edit": 1
+        },
+        "major_exact": 2,
+        "goal": [
+          0,
+          2,
+          103,
+          0
+        ],
+        "state": [
+          0,
+          2,
+          103,
+          0
+        ],
+        "verification": [
+          6,
+          25,
+          64,
+          10
+        ],
+        "next": [
+          2,
+          17,
+          86,
+          0
+        ],
+        "commit": [
+          0,
+          0,
+          105,
+          0
+        ]
+      },
+      "semantic_nonblank": {
+        "n": 386,
+        "loss": {
+          "tests": 110,
+          "none": 207,
+          "blocker": 27,
+          "edit": 15,
+          "goal": 3,
+          "next": 16,
+          "other": 7,
+          "commit": 1
+        },
+        "errors": {
+          "0": 207,
+          "2": 69,
+          "1": 110
+        },
+        "exact": {
+          "edit": 22,
+          "other": 33,
+          "tests": 27,
+          "environment": 2
+        },
+        "major_exact": 22,
+        "goal": [
+          1,
+          4,
+          381,
+          0
+        ],
+        "state": [
+          1,
+          119,
+          266,
+          0
+        ],
+        "verification": [
+          19,
+          156,
+          192,
+          19
+        ],
+        "next": [
+          7,
+          91,
+          288,
+          0
+        ],
+        "commit": [
+          1,
+          0,
+          360,
+          25
+        ]
+      }
+    },
+    "380k": {
+      "n": 113,
+      "cases": 113,
+      "score": 53,
+      "cuts": 124,
+      "first": 64,
+      "multiple": 33,
+      "counts": {
+        "split": 64,
+        "next": 124,
+        "complete_context": 124,
+        "in_context": 111,
+        "edits": 920,
+        "named": 790,
+        "test_calls": 1786,
+        "counts": 202,
+        "count_kept": 4,
+        "errors": 186,
+        "error_kept": 35,
+        "command": 19,
+        "done_claim": 4,
+        "next_step": 117,
+        "cue": 110,
+        "input_cue": 116,
+        "count_clipped": 655,
+        "done_no_cmd": 4,
+        "known": 1036,
+        "total_mentions": 885,
+        "filelist": 1036,
+        "stable": 37,
+        "carried": 34,
+        "kept": 32,
+        "list_after_drop": 2,
+        "still_hidden": 0,
+        "needs_commit": 87,
+        "latest_error": 10,
+        "latest_error_kept": 4,
+        "http200": 124,
+        "test_signal": 116,
+        "input_literal": 0,
+        "literal": 0
+      },
+      "latest": [
+        98,
+        109
+      ],
+      "last_test_count": [
+        1,
+        18
+      ],
+      "drop": 6,
+      "drop_empty": 5,
+      "missing_stays": 8,
+      "reappears": 0,
+      "blank": {
+        "events": 6,
+        "transitions": 4,
+        "resumed": 4,
+        "cue_back": 0,
+        "no_context": 4,
+        "per_type": {
+          "first": {
+            "n": 3,
+            "bounds": [
+              940,
+              2293
+            ]
+          },
+          "update": {
+            "n": 3,
+            "bounds": [
+              223,
+              2938
+            ]
+          }
+        },
+        "episodes": 5,
+        "cases": 5,
+        "labels": {
+          "empty_patch": 5
+        },
+        "final": 2,
+        "had_impl": 5,
+        "had_green": 2,
+        "had_red": 5,
+        "edited_after": 5
+      },
+      "last": {
+        "all": {
+          "n": 63,
+          "executed": 45,
+          "mentioned_only": 3,
+          "miss": {
+            "timeout": 2,
+            "empty_patch": 13,
+            "length": 3
+          },
+          "changed_no_commit": 17,
+          "dirty_mention": 2
+        },
+        "explicit": {
+          "n": 45,
+          "executed": 35,
+          "mentioned_only": 2,
+          "miss": {
+            "timeout": 2,
+            "length": 2,
+            "empty_patch": 6
+          },
+          "changed_no_commit": 9,
+          "dirty_mention": 1
+        },
+        "cue": {
+          "n": 57,
+          "executed": 45,
+          "mentioned_only": 2,
+          "miss": {
+            "timeout": 2,
+            "empty_patch": 7,
+            "length": 3
+          },
+          "changed_no_commit": 11,
+          "dirty_mention": 1
+        },
+        "outside": {
+          "n": 0,
+          "executed": 0,
+          "mentioned_only": 0,
+          "miss": {},
+          "changed_no_commit": 0,
+          "dirty_mention": 0
+        },
+        "absent": {
+          "n": 6,
+          "executed": 0,
+          "mentioned_only": 1,
+          "miss": {
+            "empty_patch": 6
+          },
+          "changed_no_commit": 6,
+          "dirty_mention": 1
+        },
+        "judged": {
+          "n": 54,
+          "executed": 44,
+          "mentioned_only": 2,
+          "miss": {
+            "timeout": 2,
+            "empty_patch": 6,
+            "length": 2
+          },
+          "changed_no_commit": 9,
+          "dirty_mention": 1
+        }
+      },
+      "within": {
+        "n": 33,
+        "usable": 27,
+        "by_field": {
+          "goal": {
+            "n": 27,
+            "cases": 27,
+            "first": 27,
+            "last": 25,
+            "gained": 0,
+            "lost": 2,
+            "delta": [
+              -7.41,
+              -18.52,
+              0.0
+            ]
+          },
+          "state": {
+            "n": 27,
+            "cases": 27,
+            "first": 23,
+            "last": 17,
+            "gained": 2,
+            "lost": 8,
+            "delta": [
+              -22.22,
+              -44.44,
+              0.0
+            ]
+          },
+          "verification": {
+            "n": 26,
+            "cases": 26,
+            "first": 15,
+            "last": 13,
+            "gained": 6,
+            "lost": 8,
+            "delta": [
+              -7.69,
+              -34.62,
+              19.23
+            ]
+          },
+          "next": {
+            "n": 27,
+            "cases": 27,
+            "first": 24,
+            "last": 20,
+            "gained": 2,
+            "lost": 6,
+            "delta": [
+              -14.81,
+              -33.33,
+              3.7
+            ]
+          },
+          "commit": {
+            "n": 26,
+            "cases": 26,
+            "first": 26,
+            "last": 25,
+            "gained": 0,
+            "lost": 1,
+            "delta": [
+              -3.85,
+              -11.54,
+              0.0
+            ]
+          }
+        },
+        "cue_loss": 3,
+        "cue_gain": 0,
+        "first_cue": 30,
+        "last_cue": 27,
+        "read_windows": {
+          "full": {
+            "n": 77,
+            "left": 7,
+            "right": 28
+          },
+          "partial": {
+            "n": 36,
+            "left": 3,
+            "right": 9
+          },
+          "blank": {
+            "n": 6,
+            "left": 0,
+            "right": 0
+          },
+          "unread": {
+            "n": 4,
+            "left": 0,
+            "right": 0
+          }
+        }
+      },
+      "reads": {
+        "cuts": 123,
+        "cases": 63,
+        "left": 10,
+        "right": 37,
+        "delta": [
+          4.39,
+          1.9,
+          7.38
+        ],
+        "left_hits": 6,
+        "right_hits": 18
+      },
+      "bash": {
+        "cuts": 122,
+        "cases": 62,
+        "left": 0,
+        "right": 2,
+        "delta": [
+          0.33,
+          0.0,
+          0.81
+        ],
+        "left_hits": 0,
+        "right_hits": 2
+      },
+      "early": {
+        "n": 39,
+        "specific": 9,
+        "specific_5": 4,
+        "used_in_5": 4,
+        "exact_again": 0,
+        "file_list": 39,
+        "filename": 14,
+        "retained_copy": 0,
+        "content_in_body": 0,
+        "error": 0,
+        "no_edit_repeat": 0
+      },
+      "semantic": {
+        "n": 120,
+        "loss": {
+          "tests": 36,
+          "none": 65,
+          "other": 1,
+          "next": 2,
+          "goal": 8,
+          "blocker": 7,
+          "edit": 1
+        },
+        "errors": {
+          "2": 17,
+          "0": 69,
+          "1": 34
+        },
+        "exact": {
+          "other": 11,
+          "tests": 11,
+          "edit": 5,
+          "goal": 1,
+          "environment": 1
+        },
+        "major_exact": 7,
+        "goal": [
+          7,
+          3,
+          110,
+          0
+        ],
+        "state": [
+          7,
+          29,
+          84,
+          0
+        ],
+        "verification": [
+          13,
+          44,
+          62,
+          1
+        ],
+        "next": [
+          8,
+          22,
+          90,
+          0
+        ],
+        "commit": [
+          6,
+          0,
+          106,
+          8
+        ]
+      },
+      "method": {
+        "primary": {
+          "n": 109,
+          "loss": {
+            "tests": 31,
+            "none": 62,
+            "next": 2,
+            "goal": 8,
+            "blocker": 5,
+            "edit": 1
+          },
+          "errors": {
+            "2": 15,
+            "0": 68,
+            "1": 26
+          },
+          "exact": {
+            "other": 8,
+            "tests": 10,
+            "edit": 5,
+            "goal": 1,
+            "environment": 1
+          },
+          "major_exact": 7,
+          "goal": [
+            7,
+            3,
+            99,
+            0
+          ],
+          "state": [
+            7,
+            24,
+            78,
+            0
+          ],
+          "verification": [
+            13,
+            36,
+            59,
+            1
+          ],
+          "next": [
+            8,
+            18,
+            83,
+            0
+          ],
+          "commit": [
+            6,
+            0,
+            97,
+            6
+          ]
+        },
+        "single": {
+          "n": 11,
+          "loss": {
+            "tests": 5,
+            "other": 1,
+            "none": 3,
+            "blocker": 2
+          },
+          "errors": {
+            "1": 8,
+            "0": 1,
+            "2": 2
+          },
+          "exact": {
+            "other": 3,
+            "tests": 1
+          },
+          "major_exact": 0,
+          "goal": [
+            0,
+            0,
+            11,
+            0
+          ],
+          "state": [
+            0,
+            5,
+            6,
+            0
+          ],
+          "verification": [
+            0,
+            8,
+            3,
+            0
+          ],
+          "next": [
+            0,
+            4,
+            7,
+            0
+          ],
+          "commit": [
+            0,
+            0,
+            9,
+            2
+          ]
+        }
+      },
+      "missing": 4,
+      "later": {
+        "n": 54,
+        "loss": {
+          "tests": 22,
+          "none": 26,
+          "other": 1,
+          "goal": 1,
+          "blocker": 2,
+          "next": 1,
+          "edit": 1
+        },
+        "errors": {
+          "1": 21,
+          "0": 22,
+          "2": 11
+        },
+        "exact": {
+          "other": 6,
+          "tests": 6,
+          "goal": 1,
+          "edit": 2
+        },
+        "major_exact": 3,
+        "goal": [
+          1,
+          1,
+          52,
+          0
+        ],
+        "state": [
+          1,
+          22,
+          31,
+          0
+        ],
+        "verification": [
+          3,
+          26,
+          24,
+          1
+        ],
+        "next": [
+          1,
+          14,
+          39,
+          0
+        ],
+        "commit": [
+          1,
+          0,
+          46,
+          7
+        ]
+      },
+      "first_read": {
+        "n": 60,
+        "loss": {
+          "tests": 14,
+          "none": 39,
+          "next": 1,
+          "goal": 1,
+          "blocker": 5
+        },
+        "errors": {
+          "2": 6,
+          "0": 41,
+          "1": 13
+        },
+        "exact": {
+          "edit": 3,
+          "other": 5,
+          "tests": 5,
+          "environment": 1
+        },
+        "major_exact": 4,
+        "goal": [
+          0,
+          2,
+          58,
+          0
+        ],
+        "state": [
+          0,
+          7,
+          53,
+          0
+        ],
+        "verification": [
+          4,
+          18,
+          38,
+          0
+        ],
+        "next": [
+          1,
+          8,
+          51,
+          0
+        ],
+        "commit": [
+          0,
+          0,
+          60,
+          0
+        ]
+      },
+      "semantic_nonblank": {
+        "n": 114,
+        "loss": {
+          "tests": 36,
+          "none": 65,
+          "other": 1,
+          "next": 2,
+          "goal": 2,
+          "blocker": 7,
+          "edit": 1
+        },
+        "errors": {
+          "2": 17,
+          "0": 63,
+          "1": 34
+        },
+        "exact": {
+          "other": 11,
+          "tests": 11,
+          "edit": 5,
+          "goal": 1,
+          "environment": 1
+        },
+        "major_exact": 7,
+        "goal": [
+          1,
+          3,
+          110,
+          0
+        ],
+        "state": [
+          1,
+          29,
+          84,
+          0
+        ],
+        "verification": [
+          7,
+          44,
+          62,
+          1
+        ],
+        "next": [
+          2,
+          22,
+          90,
+          0
+        ],
+        "commit": [
+          1,
+          0,
+          106,
+          7
+        ]
+      }
+    },
+    "high": {
+      "n": 113,
+      "cases": 113,
+      "score": 54,
+      "cuts": 169,
+      "first": 80,
+      "multiple": 39,
+      "counts": {
+        "split": 80,
+        "next": 168,
+        "complete_context": 168,
+        "in_context": 166,
+        "edits": 1180,
+        "named": 1141,
+        "test_calls": 1704,
+        "counts": 221,
+        "count_kept": 4,
+        "errors": 188,
+        "error_kept": 34,
+        "command": 16,
+        "done_claim": 2,
+        "next_step": 165,
+        "cue": 163,
+        "input_cue": 165,
+        "count_clipped": 552,
+        "done_no_cmd": 2,
+        "known": 1694,
+        "total_mentions": 1598,
+        "filelist": 1694,
+        "stable": 102,
+        "carried": 90,
+        "kept": 74,
+        "list_after_drop": 16,
+        "still_hidden": 7,
+        "needs_commit": 130,
+        "latest_error": 20,
+        "latest_error_kept": 9,
+        "http200": 169,
+        "test_signal": 165,
+        "input_literal": 6,
+        "literal": 8
+      },
+      "latest": [
+        135,
+        139
+      ],
+      "last_test_count": [
+        1,
+        24
+      ],
+      "drop": 5,
+      "drop_empty": 4,
+      "missing_stays": 1,
+      "reappears": 3,
+      "blank": {
+        "events": 4,
+        "transitions": 2,
+        "resumed": 2,
+        "cue_back": 1,
+        "no_context": 0,
+        "per_type": {
+          "first": {
+            "n": 2,
+            "bounds": [
+              215,
+              2386
+            ]
+          },
+          "update": {
+            "n": 2,
+            "bounds": [
+              3052,
+              4707
+            ]
+          }
+        },
+        "episodes": 4,
+        "cases": 4,
+        "labels": {
+          "empty_patch": 4
+        },
+        "final": 2,
+        "had_impl": 3,
+        "had_green": 2,
+        "had_red": 4,
+        "edited_after": 2
+      },
+      "last": {
+        "all": {
+          "n": 78,
+          "executed": 64,
+          "mentioned_only": 4,
+          "miss": {
+            "empty_patch": 14
+          },
+          "changed_no_commit": 11,
+          "dirty_mention": 3
+        },
+        "explicit": {
+          "n": 67,
+          "executed": 57,
+          "mentioned_only": 2,
+          "miss": {
+            "empty_patch": 10
+          },
+          "changed_no_commit": 7,
+          "dirty_mention": 1
+        },
+        "cue": {
+          "n": 76,
+          "executed": 64,
+          "mentioned_only": 3,
+          "miss": {
+            "empty_patch": 12
+          },
+          "changed_no_commit": 9,
+          "dirty_mention": 2
+        },
+        "outside": {
+          "n": 0,
+          "executed": 0,
+          "mentioned_only": 0,
+          "miss": {},
+          "changed_no_commit": 0,
+          "dirty_mention": 0
+        },
+        "absent": {
+          "n": 2,
+          "executed": 0,
+          "mentioned_only": 1,
+          "miss": {
+            "empty_patch": 2
+          },
+          "changed_no_commit": 2,
+          "dirty_mention": 1
+        },
+        "judged": {
+          "n": 67,
+          "executed": 60,
+          "mentioned_only": 2,
+          "miss": {
+            "empty_patch": 7
+          },
+          "changed_no_commit": 5,
+          "dirty_mention": 1
+        }
+      },
+      "within": {
+        "n": 39,
+        "usable": 31,
+        "by_field": {
+          "goal": {
+            "n": 31,
+            "cases": 31,
+            "first": 30,
+            "last": 31,
+            "gained": 1,
+            "lost": 0,
+            "delta": [
+              3.23,
+              0.0,
+              9.68
+            ]
+          },
+          "state": {
+            "n": 31,
+            "cases": 31,
+            "first": 25,
+            "last": 16,
+            "gained": 1,
+            "lost": 10,
+            "delta": [
+              -29.03,
+              -48.39,
+              -9.68
+            ]
+          },
+          "verification": {
+            "n": 29,
+            "cases": 29,
+            "first": 19,
+            "last": 10,
+            "gained": 3,
+            "lost": 12,
+            "delta": [
+              -31.03,
+              -55.17,
+              -6.9
+            ]
+          },
+          "next": {
+            "n": 31,
+            "cases": 31,
+            "first": 27,
+            "last": 23,
+            "gained": 3,
+            "lost": 7,
+            "delta": [
+              -12.9,
+              -32.26,
+              6.45
+            ]
+          },
+          "commit": {
+            "n": 30,
+            "cases": 30,
+            "first": 30,
+            "last": 30,
+            "gained": 0,
+            "lost": 0,
+            "delta": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "cue_loss": 1,
+        "cue_gain": 1,
+        "first_cue": 38,
+        "last_cue": 38,
+        "read_windows": {
+          "partial": {
+            "n": 54,
+            "left": 5,
+            "right": 20
+          },
+          "full": {
+            "n": 89,
+            "left": 7,
+            "right": 46
+          },
+          "unread": {
+            "n": 13,
+            "left": 6,
+            "right": 4
+          },
+          "blank": {
+            "n": 3,
+            "left": 2,
+            "right": 0
+          }
+        }
+      },
+      "reads": {
+        "cuts": 159,
+        "cases": 74,
+        "left": 20,
+        "right": 70,
+        "delta": [
+          6.29,
+          2.53,
+          11.05
+        ],
+        "left_hits": 14,
+        "right_hits": 33
+      },
+      "bash": {
+        "cuts": 159,
+        "cases": 75,
+        "left": 1,
+        "right": 5,
+        "delta": [
+          0.5,
+          0.12,
+          0.99
+        ],
+        "left_hits": 1,
+        "right_hits": 4
+      },
+      "early": {
+        "n": 71,
+        "specific": 26,
+        "specific_5": 4,
+        "used_in_5": 4,
+        "exact_again": 7,
+        "file_list": 71,
+        "filename": 44,
+        "retained_copy": 0,
+        "content_in_body": 0,
+        "error": 0,
+        "no_edit_repeat": 6
+      },
+      "semantic": {
+        "n": 156,
+        "loss": {
+          "blocker": 13,
+          "none": 78,
+          "next": 5,
+          "tests": 48,
+          "goal": 5,
+          "other": 1,
+          "edit": 6
+        },
+        "errors": {
+          "1": 35,
+          "0": 94,
+          "2": 27
+        },
+        "exact": {
+          "tests": 14,
+          "other": 10,
+          "edit": 7,
+          "environment": 1
+        },
+        "major_exact": 6,
+        "goal": [
+          4,
+          1,
+          151,
+          0
+        ],
+        "state": [
+          4,
+          52,
+          100,
+          0
+        ],
+        "verification": [
+          18,
+          62,
+          71,
+          5
+        ],
+        "next": [
+          8,
+          28,
+          120,
+          0
+        ],
+        "commit": [
+          4,
+          0,
+          147,
+          5
+        ]
+      },
+      "method": {
+        "primary": {
+          "n": 141,
+          "loss": {
+            "blocker": 9,
+            "none": 74,
+            "next": 5,
+            "tests": 41,
+            "goal": 5,
+            "other": 1,
+            "edit": 6
+          },
+          "errors": {
+            "1": 29,
+            "0": 89,
+            "2": 23
+          },
+          "exact": {
+            "tests": 13,
+            "other": 8,
+            "edit": 5,
+            "environment": 1
+          },
+          "major_exact": 5,
+          "goal": [
+            4,
+            1,
+            136,
+            0
+          ],
+          "state": [
+            4,
+            45,
+            92,
+            0
+          ],
+          "verification": [
+            17,
+            54,
+            65,
+            5
+          ],
+          "next": [
+            7,
+            26,
+            108,
+            0
+          ],
+          "commit": [
+            4,
+            0,
+            134,
+            3
+          ]
+        },
+        "single": {
+          "n": 15,
+          "loss": {
+            "tests": 7,
+            "none": 4,
+            "blocker": 4
+          },
+          "errors": {
+            "0": 5,
+            "1": 6,
+            "2": 4
+          },
+          "exact": {
+            "edit": 2,
+            "other": 2,
+            "tests": 1
+          },
+          "major_exact": 1,
+          "goal": [
+            0,
+            0,
+            15,
+            0
+          ],
+          "state": [
+            0,
+            7,
+            8,
+            0
+          ],
+          "verification": [
+            1,
+            8,
+            6,
+            0
+          ],
+          "next": [
+            1,
+            2,
+            12,
+            0
+          ],
+          "commit": [
+            0,
+            0,
+            13,
+            2
+          ]
+        }
+      },
+      "missing": 13,
+      "later": {
+        "n": 75,
+        "loss": {
+          "tests": 30,
+          "blocker": 9,
+          "none": 29,
+          "next": 3,
+          "edit": 4
+        },
+        "errors": {
+          "0": 34,
+          "2": 20,
+          "1": 21
+        },
+        "exact": {
+          "tests": 9,
+          "other": 1,
+          "edit": 6
+        },
+        "major_exact": 3,
+        "goal": [
+          0,
+          0,
+          75,
+          0
+        ],
+        "state": [
+          0,
+          39,
+          36,
+          0
+        ],
+        "verification": [
+          10,
+          37,
+          28,
+          0
+        ],
+        "next": [
+          2,
+          18,
+          55,
+          0
+        ],
+        "commit": [
+          0,
+          0,
+          70,
+          5
+        ]
+      },
+      "first_read": {
+        "n": 77,
+        "loss": {
+          "blocker": 4,
+          "none": 49,
+          "next": 2,
+          "tests": 18,
+          "other": 1,
+          "edit": 2,
+          "goal": 1
+        },
+        "errors": {
+          "1": 14,
+          "0": 56,
+          "2": 7
+        },
+        "exact": {
+          "tests": 5,
+          "other": 9,
+          "edit": 1,
+          "environment": 1
+        },
+        "major_exact": 3,
+        "goal": [
+          0,
+          1,
+          76,
+          0
+        ],
+        "state": [
+          0,
+          13,
+          64,
+          0
+        ],
+        "verification": [
+          4,
+          25,
+          43,
+          5
+        ],
+        "next": [
+          2,
+          10,
+          65,
+          0
+        ],
+        "commit": [
+          0,
+          0,
+          77,
+          0
+        ]
+      },
+      "semantic_nonblank": {
+        "n": 152,
+        "loss": {
+          "blocker": 13,
+          "none": 78,
+          "next": 5,
+          "tests": 48,
+          "other": 1,
+          "edit": 6,
+          "goal": 1
+        },
+        "errors": {
+          "1": 35,
+          "0": 90,
+          "2": 27
+        },
+        "exact": {
+          "tests": 14,
+          "other": 10,
+          "edit": 7,
+          "environment": 1
+        },
+        "major_exact": 6,
+        "goal": [
+          0,
+          1,
+          151,
+          0
+        ],
+        "state": [
+          0,
+          52,
+          100,
+          0
+        ],
+        "verification": [
+          14,
+          62,
+          71,
+          5
+        ],
+        "next": [
+          4,
+          28,
+          120,
+          0
+        ],
+        "commit": [
+          0,
+          0,
+          147,
+          5
+        ]
+      }
+    },
+    "medium": {
+      "n": 113,
+      "cases": 113,
+      "score": 52,
+      "cuts": 187,
+      "first": 91,
+      "multiple": 42,
+      "counts": {
+        "split": 91,
+        "next": 187,
+        "complete_context": 187,
+        "in_context": 166,
+        "edits": 1413,
+        "named": 1250,
+        "test_calls": 1472,
+        "counts": 202,
+        "count_kept": 3,
+        "errors": 160,
+        "error_kept": 36,
+        "command": 0,
+        "done_claim": 3,
+        "next_step": 177,
+        "cue": 160,
+        "input_cue": 168,
+        "count_clipped": 488,
+        "done_no_cmd": 3,
+        "known": 1579,
+        "total_mentions": 1339,
+        "filelist": 1579,
+        "stable": 14,
+        "carried": 11,
+        "kept": 10,
+        "list_after_drop": 1,
+        "still_hidden": 1,
+        "needs_commit": 127,
+        "latest_error": 16,
+        "latest_error_kept": 4,
+        "http200": 187,
+        "test_signal": 177,
+        "input_literal": 0,
+        "literal": 0
+      },
+      "latest": [
+        139,
+        154
+      ],
+      "last_test_count": [
+        2,
+        22
+      ],
+      "drop": 9,
+      "drop_empty": 7,
+      "missing_stays": 18,
+      "reappears": 1,
+      "blank": {
+        "events": 7,
+        "transitions": 4,
+        "resumed": 4,
+        "cue_back": 1,
+        "no_context": 3,
+        "per_type": {
+          "first": {
+            "n": 2,
+            "bounds": [
+              2329,
+              5867
+            ]
+          },
+          "update": {
+            "n": 5,
+            "bounds": [
+              3106,
+              6803
+            ]
+          }
+        },
+        "episodes": 7,
+        "cases": 7,
+        "labels": {
+          "empty_patch": 5,
+          "timeout": 1,
+          "length": 1
+        },
+        "final": 3,
+        "had_impl": 7,
+        "had_green": 2,
+        "had_red": 4,
+        "edited_after": 6
+      },
+      "last": {
+        "all": {
+          "n": 90,
+          "executed": 67,
+          "mentioned_only": 10,
+          "miss": {
+            "empty_patch": 17,
+            "length": 5,
+            "timeout": 1
+          },
+          "changed_no_commit": 21,
+          "dirty_mention": 6
+        },
+        "explicit": {
+          "n": 71,
+          "executed": 61,
+          "mentioned_only": 5,
+          "miss": {
+            "empty_patch": 8,
+            "length": 2
+          },
+          "changed_no_commit": 10,
+          "dirty_mention": 4
+        },
+        "cue": {
+          "n": 82,
+          "executed": 67,
+          "mentioned_only": 9,
+          "miss": {
+            "empty_patch": 11,
+            "length": 4
+          },
+          "changed_no_commit": 13,
+          "dirty_mention": 5
+        },
+        "outside": {
+          "n": 3,
+          "executed": 0,
+          "mentioned_only": 0,
+          "miss": {
+            "empty_patch": 2,
+            "length": 1
+          },
+          "changed_no_commit": 3,
+          "dirty_mention": 0
+        },
+        "absent": {
+          "n": 5,
+          "executed": 0,
+          "mentioned_only": 1,
+          "miss": {
+            "empty_patch": 4,
+            "timeout": 1
+          },
+          "changed_no_commit": 5,
+          "dirty_mention": 1
+        },
+        "judged": {
+          "n": 79,
+          "executed": 65,
+          "mentioned_only": 8,
+          "miss": {
+            "empty_patch": 10,
+            "length": 4
+          },
+          "changed_no_commit": 12,
+          "dirty_mention": 4
+        }
+      },
+      "within": {
+        "n": 42,
+        "usable": 35,
+        "by_field": {
+          "goal": {
+            "n": 35,
+            "cases": 35,
+            "first": 34,
+            "last": 33,
+            "gained": 1,
+            "lost": 2,
+            "delta": [
+              -2.86,
+              -14.29,
+              5.71
+            ]
+          },
+          "state": {
+            "n": 35,
+            "cases": 35,
+            "first": 33,
+            "last": 18,
+            "gained": 2,
+            "lost": 17,
+            "delta": [
+              -42.86,
+              -62.86,
+              -22.86
+            ]
+          },
+          "verification": {
+            "n": 31,
+            "cases": 31,
+            "first": 17,
+            "last": 17,
+            "gained": 10,
+            "lost": 10,
+            "delta": [
+              0.0,
+              -29.03,
+              25.81
+            ]
+          },
+          "next": {
+            "n": 35,
+            "cases": 35,
+            "first": 31,
+            "last": 23,
+            "gained": 2,
+            "lost": 10,
+            "delta": [
+              -22.86,
+              -40.0,
+              -5.71
+            ]
+          },
+          "commit": {
+            "n": 32,
+            "cases": 32,
+            "first": 32,
+            "last": 31,
+            "gained": 0,
+            "lost": 1,
+            "delta": [
+              -3.12,
+              -9.38,
+              0.0
+            ]
+          }
+        },
+        "cue_loss": 6,
+        "cue_gain": 0,
+        "first_cue": 40,
+        "last_cue": 34,
+        "read_windows": {
+          "full": {
+            "n": 110,
+            "left": 10,
+            "right": 28
+          },
+          "partial": {
+            "n": 58,
+            "left": 7,
+            "right": 24
+          },
+          "blank": {
+            "n": 7,
+            "left": 1,
+            "right": 1
+          },
+          "unread": {
+            "n": 4,
+            "left": 0,
+            "right": 1
+          }
+        }
+      },
+      "reads": {
+        "cuts": 179,
+        "cases": 88,
+        "left": 18,
+        "right": 54,
+        "delta": [
+          4.02,
+          2.02,
+          6.47
+        ],
+        "left_hits": 13,
+        "right_hits": 31
+      },
+      "bash": {
+        "cuts": 178,
+        "cases": 87,
+        "left": 1,
+        "right": 1,
+        "delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "left_hits": 1,
+        "right_hits": 1
+      },
+      "early": {
+        "n": 57,
+        "specific": 17,
+        "specific_5": 3,
+        "used_in_5": 3,
+        "exact_again": 3,
+        "file_list": 57,
+        "filename": 25,
+        "retained_copy": 0,
+        "content_in_body": 0,
+        "error": 0,
+        "no_edit_repeat": 2
+      },
+      "semantic": {
+        "n": 183,
+        "loss": {
+          "blocker": 11,
+          "tests": 59,
+          "none": 88,
+          "goal": 9,
+          "next": 7,
+          "other": 5,
+          "edit": 4
+        },
+        "errors": {
+          "0": 103,
+          "2": 28,
+          "1": 52
+        },
+        "exact": {
+          "tests": 23,
+          "edit": 9,
+          "other": 10,
+          "goal": 1
+        },
+        "major_exact": 10,
+        "goal": [
+          10,
+          3,
+          170,
+          0
+        ],
+        "state": [
+          10,
+          46,
+          127,
+          0
+        ],
+        "verification": [
+          22,
+          69,
+          86,
+          6
+        ],
+        "next": [
+          12,
+          33,
+          138,
+          0
+        ],
+        "commit": [
+          9,
+          0,
+          156,
+          18
+        ]
+      },
+      "method": {
+        "primary": {
+          "n": 174,
+          "loss": {
+            "blocker": 11,
+            "tests": 54,
+            "none": 84,
+            "goal": 9,
+            "next": 7,
+            "other": 5,
+            "edit": 4
+          },
+          "errors": {
+            "0": 100,
+            "2": 26,
+            "1": 48
+          },
+          "exact": {
+            "tests": 23,
+            "edit": 8,
+            "other": 8,
+            "goal": 1
+          },
+          "major_exact": 10,
+          "goal": [
+            10,
+            3,
+            161,
+            0
+          ],
+          "state": [
+            10,
+            43,
+            121,
+            0
+          ],
+          "verification": [
+            22,
+            65,
+            81,
+            6
+          ],
+          "next": [
+            12,
+            30,
+            132,
+            0
+          ],
+          "commit": [
+            9,
+            0,
+            150,
+            15
+          ]
+        },
+        "single": {
+          "n": 9,
+          "loss": {
+            "tests": 5,
+            "none": 4
+          },
+          "errors": {
+            "2": 2,
+            "0": 3,
+            "1": 4
+          },
+          "exact": {
+            "other": 2,
+            "edit": 1
+          },
+          "major_exact": 0,
+          "goal": [
+            0,
+            0,
+            9,
+            0
+          ],
+          "state": [
+            0,
+            3,
+            6,
+            0
+          ],
+          "verification": [
+            0,
+            4,
+            5,
+            0
+          ],
+          "next": [
+            0,
+            3,
+            6,
+            0
+          ],
+          "commit": [
+            0,
+            0,
+            6,
+            3
+          ]
+        }
+      },
+      "missing": 4,
+      "later": {
+        "n": 87,
+        "loss": {
+          "tests": 30,
+          "none": 44,
+          "goal": 2,
+          "other": 2,
+          "blocker": 5,
+          "edit": 3,
+          "next": 1
+        },
+        "errors": {
+          "0": 37,
+          "2": 20,
+          "1": 30
+        },
+        "exact": {
+          "tests": 15,
+          "edit": 5,
+          "other": 7
+        },
+        "major_exact": 8,
+        "goal": [
+          3,
+          0,
+          84,
+          0
+        ],
+        "state": [
+          3,
+          34,
+          50,
+          0
+        ],
+        "verification": [
+          7,
+          38,
+          41,
+          1
+        ],
+        "next": [
+          4,
+          21,
+          62,
+          0
+        ],
+        "commit": [
+          2,
+          0,
+          67,
+          18
+        ]
+      },
+      "first_read": {
+        "n": 89,
+        "loss": {
+          "blocker": 6,
+          "tests": 29,
+          "none": 44,
+          "goal": 2,
+          "next": 6,
+          "edit": 1,
+          "other": 1
+        },
+        "errors": {
+          "0": 59,
+          "2": 8,
+          "1": 22
+        },
+        "exact": {
+          "tests": 8,
+          "edit": 4,
+          "other": 3,
+          "goal": 1
+        },
+        "major_exact": 2,
+        "goal": [
+          0,
+          3,
+          86,
+          0
+        ],
+        "state": [
+          0,
+          12,
+          77,
+          0
+        ],
+        "verification": [
+          9,
+          31,
+          45,
+          4
+        ],
+        "next": [
+          1,
+          12,
+          76,
+          0
+        ],
+        "commit": [
+          0,
+          0,
+          89,
+          0
+        ]
+      },
+      "semantic_nonblank": {
+        "n": 176,
+        "loss": {
+          "blocker": 11,
+          "tests": 59,
+          "none": 88,
+          "goal": 4,
+          "next": 7,
+          "other": 3,
+          "edit": 4
+        },
+        "errors": {
+          "0": 96,
+          "2": 28,
+          "1": 52
+        },
+        "exact": {
+          "tests": 23,
+          "edit": 9,
+          "other": 10,
+          "goal": 1
+        },
+        "major_exact": 10,
+        "goal": [
+          3,
+          3,
+          170,
+          0
+        ],
+        "state": [
+          3,
+          46,
+          127,
+          0
+        ],
+        "verification": [
+          16,
+          69,
+          86,
+          5
+        ],
+        "next": [
+          5,
+          33,
+          138,
+          0
+        ],
+        "commit": [
+          2,
+          0,
+          156,
+          18
+        ]
+      }
+    }
+  },
+  "pairs": {
+    "n": 50,
+    "reviewed": {
+      "1": 26,
+      "2": 18,
+      "0": 6
+    },
+    "input": [
+      40326,
+      178667.0,
+      303947
+    ],
+    "both": 44,
+    "first": 30,
+    "availability": {
+      "n": 50,
+      "greater": 4,
+      "lower": 2,
+      "ties": 44,
+      "mean": [
+        96.0,
+        92.0
+      ],
+      "delta": [
+        4.0,
+        -6.0,
+        14.0
+      ],
+      "p": 0.6875
+    },
+    "full": {
+      "kd": {
+        "cases": 50,
+        "cap": 2,
+        "blank": 0,
+        "median_chars": 9282.5,
+        "median_output": 3787.5,
+        "latest_named": [
+          37,
+          40
+        ],
+        "edits": 322,
+        "named": 307,
+        "cue": 48,
+        "next_step": 48,
+        "needs_commit": 35,
+        "errors": 37,
+        "error_kept": 6,
+        "last_count": 9,
+        "last_kept": 1
+      },
+      "gen": {
+        "cases": 50,
+        "cap": 4,
+        "blank": 0,
+        "median_chars": 5954.0,
+        "median_output": 2638.0,
+        "latest_named": [
+          36,
+          40
+        ],
+        "edits": 322,
+        "named": 261,
+        "cue": 46,
+        "next_step": 46,
+        "needs_commit": 38,
+        "errors": 37,
+        "error_kept": 3,
+        "last_count": 9,
+        "last_kept": 0
+      },
+      "quality": {
+        "goal": {
+          "n": 44,
+          "greater": 6,
+          "lower": 1,
+          "ties": 37,
+          "mean": [
+            97.73,
+            89.2
+          ],
+          "delta": [
+            8.52,
+            -1.14,
+            18.75
+          ],
+          "p": 0.125
+        },
+        "state": {
+          "n": 44,
+          "greater": 19,
+          "lower": 4,
+          "ties": 21,
+          "mean": [
+            90.91,
+            71.02
+          ],
+          "delta": [
+            19.89,
+            9.09,
+            31.25
+          ],
+          "p": 0.002599
+        },
+        "verification": {
+          "n": 41,
+          "greater": 23,
+          "lower": 2,
+          "ties": 16,
+          "mean": [
+            87.8,
+            57.32
+          ],
+          "delta": [
+            30.49,
+            19.51,
+            41.46
+          ],
+          "p": 1.9e-05
+        },
+        "next": {
+          "n": 44,
+          "greater": 14,
+          "lower": 1,
+          "ties": 29,
+          "mean": [
+            93.75,
+            74.43
+          ],
+          "delta": [
+            19.32,
+            9.66,
+            30.11
+          ],
+          "p": 0.000977
+        },
+        "commit": {
+          "n": 44,
+          "greater": 4,
+          "lower": 1,
+          "ties": 39,
+          "mean": [
+            97.73,
+            90.91
+          ],
+          "delta": [
+            6.82,
+            -2.27,
+            15.91
+          ],
+          "p": 0.375
+        },
+        "overall": {
+          "n": 44,
+          "greater": 28,
+          "lower": 4,
+          "ties": 12,
+          "mean": [
+            93.3,
+            76.93
+          ],
+          "delta": [
+            16.36,
+            8.18,
+            25.68
+          ],
+          "p": 1.9e-05
+        },
+        "contradiction": {
+          "n": 44,
+          "greater": 5,
+          "lower": 4,
+          "ties": 35,
+          "mean": [
+            15.91,
+            13.64
+          ],
+          "delta": [
+            2.27,
+            -10.23,
+            14.77
+          ],
+          "p": 1
+        }
+      },
+      "named_paired": {
+        "n": 40,
+        "greater": 5,
+        "lower": 2,
+        "ties": 33,
+        "mean": [
+          94.49,
+          90.53
+        ],
+        "delta": [
+          3.96,
+          -7.24,
+          15.26
+        ],
+        "p": 0.453125
+      },
+      "named_weighted": [
+        14.29,
+        1.81,
+        27.68
+      ],
+      "count_kept_paired": {
+        "n": 25,
+        "greater": 1,
+        "lower": 0,
+        "ties": 24,
+        "mean": [
+          5.33,
+          1.33
+        ],
+        "delta": [
+          4.0,
+          0.0,
+          12.0
+        ],
+        "p": 1
+      },
+      "count_kept_weighted": [
+        1.08,
+        0.0,
+        4.0
+      ],
+      "error_kept_paired": {
+        "n": 17,
+        "greater": 3,
+        "lower": 0,
+        "ties": 14,
+        "mean": [
+          14.08,
+          5.88
+        ],
+        "delta": [
+          8.19,
+          0.0,
+          20.8
+        ],
+        "p": 0.25
+      },
+      "error_kept_weighted": [
+        8.11,
+        0.0,
+        15.91
+      ]
+    },
+    "valid": {
+      "kd": {
+        "cases": 44,
+        "cap": 0,
+        "blank": 0,
+        "median_chars": 9282.5,
+        "median_output": 3416.0,
+        "latest_named": [
+          34,
+          35
+        ],
+        "edits": 285,
+        "named": 275,
+        "cue": 44,
+        "next_step": 44,
+        "needs_commit": 31,
+        "errors": 31,
+        "error_kept": 6,
+        "last_count": 7,
+        "last_kept": 1
+      },
+      "gen": {
+        "cases": 44,
+        "cap": 0,
+        "blank": 0,
+        "median_chars": 6194.5,
+        "median_output": 2492.0,
+        "latest_named": [
+          34,
+          35
+        ],
+        "edits": 285,
+        "named": 256,
+        "cue": 44,
+        "next_step": 44,
+        "needs_commit": 36,
+        "errors": 31,
+        "error_kept": 3,
+        "last_count": 7,
+        "last_kept": 0
+      },
+      "quality": {
+        "goal": {
+          "n": 39,
+          "greater": 2,
+          "lower": 0,
+          "ties": 37,
+          "mean": [
+            100.0,
+            98.08
+          ],
+          "delta": [
+            1.92,
+            0.0,
+            5.13
+          ],
+          "p": 0.5
+        },
+        "state": {
+          "n": 39,
+          "greater": 15,
+          "lower": 3,
+          "ties": 21,
+          "mean": [
+            92.31,
+            78.85
+          ],
+          "delta": [
+            13.46,
+            4.49,
+            22.44
+          ],
+          "p": 0.007538
+        },
+        "verification": {
+          "n": 37,
+          "greater": 19,
+          "lower": 2,
+          "ties": 16,
+          "mean": [
+            87.84,
+            63.51
+          ],
+          "delta": [
+            24.32,
+            14.19,
+            34.46
+          ],
+          "p": 0.000221
+        },
+        "next": {
+          "n": 39,
+          "greater": 10,
+          "lower": 1,
+          "ties": 28,
+          "mean": [
+            95.51,
+            83.97
+          ],
+          "delta": [
+            11.54,
+            3.85,
+            19.23
+          ],
+          "p": 0.011719
+        },
+        "commit": {
+          "n": 39,
+          "greater": 0,
+          "lower": 0,
+          "ties": 39,
+          "mean": [
+            100.0,
+            100.0
+          ],
+          "delta": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p": 1
+        },
+        "overall": {
+          "n": 39,
+          "greater": 24,
+          "lower": 3,
+          "ties": 12,
+          "mean": [
+            95.26,
+            85.19
+          ],
+          "delta": [
+            10.06,
+            5.96,
+            14.1
+          ],
+          "p": 4.9e-05
+        },
+        "contradiction": {
+          "n": 39,
+          "greater": 5,
+          "lower": 3,
+          "ties": 31,
+          "mean": [
+            17.95,
+            12.82
+          ],
+          "delta": [
+            5.13,
+            -7.69,
+            17.95
+          ],
+          "p": 0.726562
+        }
+      },
+      "named_paired": {
+        "n": 35,
+        "greater": 2,
+        "lower": 0,
+        "ties": 33,
+        "mean": [
+          99.42,
+          97.75
+        ],
+        "delta": [
+          1.67,
+          0.0,
+          4.72
+        ],
+        "p": 0.5
+      },
+      "named_weighted": [
+        6.67,
+        0.0,
+        15.44
+      ],
+      "count_kept_paired": {
+        "n": 22,
+        "greater": 1,
+        "lower": 0,
+        "ties": 21,
+        "mean": [
+          6.06,
+          1.52
+        ],
+        "delta": [
+          4.55,
+          0.0,
+          13.64
+        ],
+        "p": 1
+      },
+      "count_kept_weighted": [
+        1.16,
+        0.0,
+        4.65
+      ],
+      "error_kept_paired": {
+        "n": 14,
+        "greater": 3,
+        "lower": 0,
+        "ties": 11,
+        "mean": [
+          17.09,
+          7.14
+        ],
+        "delta": [
+          9.95,
+          0.0,
+          25.0
+        ],
+        "p": 0.25
+      },
+      "error_kept_weighted": [
+        9.68,
+        0.0,
+        18.52
+      ]
+    },
+    "prefix": {
+      "kd": {
+        "cases": 30,
+        "cap": 0,
+        "blank": 0,
+        "median_chars": 8136.0,
+        "median_output": 2526.5,
+        "latest_named": [
+          20,
+          21
+        ],
+        "edits": 198,
+        "named": 188,
+        "cue": 30,
+        "next_step": 30,
+        "needs_commit": 18,
+        "errors": 18,
+        "error_kept": 2,
+        "last_count": 3,
+        "last_kept": 1
+      },
+      "gen": {
+        "cases": 30,
+        "cap": 2,
+        "blank": 0,
+        "median_chars": 4875.5,
+        "median_output": 2010.0,
+        "latest_named": [
+          19,
+          21
+        ],
+        "edits": 198,
+        "named": 175,
+        "cue": 28,
+        "next_step": 28,
+        "needs_commit": 21,
+        "errors": 18,
+        "error_kept": 0,
+        "last_count": 3,
+        "last_kept": 0
+      },
+      "quality": {
+        "goal": {
+          "n": 27,
+          "greater": 4,
+          "lower": 0,
+          "ties": 23,
+          "mean": [
+            100.0,
+            89.81
+          ],
+          "delta": [
+            10.19,
+            0.93,
+            21.3
+          ],
+          "p": 0.125
+        },
+        "state": {
+          "n": 27,
+          "greater": 9,
+          "lower": 2,
+          "ties": 16,
+          "mean": [
+            92.59,
+            76.85
+          ],
+          "delta": [
+            15.74,
+            2.78,
+            29.63
+          ],
+          "p": 0.06543
+        },
+        "verification": {
+          "n": 26,
+          "greater": 14,
+          "lower": 1,
+          "ties": 11,
+          "mean": [
+            88.46,
+            59.62
+          ],
+          "delta": [
+            28.85,
+            16.35,
+            42.31
+          ],
+          "p": 0.000977
+        },
+        "next": {
+          "n": 27,
+          "greater": 7,
+          "lower": 0,
+          "ties": 20,
+          "mean": [
+            95.37,
+            78.7
+          ],
+          "delta": [
+            16.67,
+            5.56,
+            28.7
+          ],
+          "p": 0.015625
+        },
+        "commit": {
+          "n": 27,
+          "greater": 2,
+          "lower": 0,
+          "ties": 25,
+          "mean": [
+            100.0,
+            92.59
+          ],
+          "delta": [
+            7.41,
+            0.0,
+            18.52
+          ],
+          "p": 0.5
+        },
+        "overall": {
+          "n": 27,
+          "greater": 17,
+          "lower": 2,
+          "ties": 8,
+          "mean": [
+            95.37,
+            79.72
+          ],
+          "delta": [
+            15.65,
+            7.04,
+            26.02
+          ],
+          "p": 0.000729
+        },
+        "contradiction": {
+          "n": 27,
+          "greater": 4,
+          "lower": 3,
+          "ties": 20,
+          "mean": [
+            18.52,
+            14.81
+          ],
+          "delta": [
+            3.7,
+            -12.96,
+            20.37
+          ],
+          "p": 1
+        }
+      }
+    },
+    "update": {
+      "kd": {
+        "cases": 20,
+        "cap": 2,
+        "blank": 0,
+        "median_chars": 13659.0,
+        "median_output": 7424.0,
+        "latest_named": [
+          17,
+          19
+        ],
+        "edits": 124,
+        "named": 119,
+        "cue": 18,
+        "next_step": 18,
+        "needs_commit": 17,
+        "errors": 19,
+        "error_kept": 4,
+        "last_count": 6,
+        "last_kept": 0
+      },
+      "gen": {
+        "cases": 20,
+        "cap": 2,
+        "blank": 0,
+        "median_chars": 8759.5,
+        "median_output": 3797.0,
+        "latest_named": [
+          17,
+          19
+        ],
+        "edits": 124,
+        "named": 86,
+        "cue": 18,
+        "next_step": 18,
+        "needs_commit": 17,
+        "errors": 19,
+        "error_kept": 3,
+        "last_count": 6,
+        "last_kept": 0
+      },
+      "quality": {
+        "goal": {
+          "n": 17,
+          "greater": 2,
+          "lower": 1,
+          "ties": 14,
+          "mean": [
+            94.12,
+            88.24
+          ],
+          "delta": [
+            5.88,
+            -11.76,
+            23.53
+          ],
+          "p": 1
+        },
+        "state": {
+          "n": 17,
+          "greater": 10,
+          "lower": 2,
+          "ties": 5,
+          "mean": [
+            88.24,
+            61.76
+          ],
+          "delta": [
+            26.47,
+            7.35,
+            45.59
+          ],
+          "p": 0.038574
+        },
+        "verification": {
+          "n": 15,
+          "greater": 9,
+          "lower": 1,
+          "ties": 5,
+          "mean": [
+            86.67,
+            53.33
+          ],
+          "delta": [
+            33.33,
+            13.33,
+            53.33
+          ],
+          "p": 0.021484
+        },
+        "next": {
+          "n": 17,
+          "greater": 7,
+          "lower": 1,
+          "ties": 9,
+          "mean": [
+            91.18,
+            67.65
+          ],
+          "delta": [
+            23.53,
+            5.88,
+            44.12
+          ],
+          "p": 0.070312
+        },
+        "commit": {
+          "n": 17,
+          "greater": 2,
+          "lower": 1,
+          "ties": 14,
+          "mean": [
+            94.12,
+            88.24
+          ],
+          "delta": [
+            5.88,
+            -11.76,
+            23.53
+          ],
+          "p": 1
+        },
+        "overall": {
+          "n": 17,
+          "greater": 11,
+          "lower": 2,
+          "ties": 4,
+          "mean": [
+            90.0,
+            72.5
+          ],
+          "delta": [
+            17.5,
+            1.03,
+            35.44
+          ],
+          "p": 0.022461
+        },
+        "contradiction": {
+          "n": 17,
+          "greater": 1,
+          "lower": 1,
+          "ties": 15,
+          "mean": [
+            11.76,
+            11.76
+          ],
+          "delta": [
+            0.0,
+            -17.65,
+            17.65
+          ],
+          "p": 1
+        }
+      }
+    },
+    "cross_valid": {
+      "goal": {
+        "n": 43,
+        "greater": 4,
+        "lower": 0,
+        "ties": 39,
+        "mean": [
+          100.0,
+          96.51
+        ],
+        "delta": [
+          3.49,
+          0.58,
+          7.56
+        ],
+        "p": 0.125
+      },
+      "state": {
+        "n": 43,
+        "greater": 8,
+        "lower": 2,
+        "ties": 33,
+        "mean": [
+          97.67,
+          92.44
+        ],
+        "delta": [
+          5.23,
+          0.0,
+          10.47
+        ],
+        "p": 0.109375
+      },
+      "verification": {
+        "n": 42,
+        "greater": 14,
+        "lower": 2,
+        "ties": 26,
+        "mean": [
+          95.24,
+          83.33
+        ],
+        "delta": [
+          11.9,
+          4.76,
+          19.05
+        ],
+        "p": 0.004181
+      },
+      "next": {
+        "n": 43,
+        "greater": 8,
+        "lower": 2,
+        "ties": 33,
+        "mean": [
+          97.09,
+          91.28
+        ],
+        "delta": [
+          5.81,
+          0.0,
+          11.63
+        ],
+        "p": 0.109375
+      },
+      "commit": {
+        "n": 43,
+        "greater": 1,
+        "lower": 0,
+        "ties": 42,
+        "mean": [
+          100.0,
+          98.84
+        ],
+        "delta": [
+          1.16,
+          0.0,
+          3.49
+        ],
+        "p": 1
+      },
+      "overall": {
+        "n": 43,
+        "greater": 17,
+        "lower": 4,
+        "ties": 22,
+        "mean": [
+          98.08,
+          92.73
+        ],
+        "delta": [
+          5.35,
+          1.95,
+          8.81
+        ],
+        "p": 0.007197
+      },
+      "contradiction": {
+        "n": 43,
+        "greater": 0,
+        "lower": 3,
+        "ties": 40,
+        "mean": [
+          3.49,
+          8.14
+        ],
+        "delta": [
+          -4.65,
+          -10.47,
+          0.0
+        ],
+        "p": 0.25
+      }
+    },
+    "cross_full": {
+      "goal": {
+        "n": 49,
+        "greater": 8,
+        "lower": 2,
+        "ties": 39,
+        "mean": [
+          95.92,
+          88.78
+        ],
+        "delta": [
+          7.14,
+          -3.06,
+          17.35
+        ],
+        "p": 0.109375
+      },
+      "state": {
+        "n": 49,
+        "greater": 12,
+        "lower": 4,
+        "ties": 33,
+        "mean": [
+          93.88,
+          85.2
+        ],
+        "delta": [
+          8.67,
+          -2.04,
+          19.39
+        ],
+        "p": 0.076813
+      },
+      "verification": {
+        "n": 48,
+        "greater": 18,
+        "lower": 4,
+        "ties": 26,
+        "mean": [
+          90.62,
+          76.56
+        ],
+        "delta": [
+          14.06,
+          3.12,
+          25.0
+        ],
+        "p": 0.004344
+      },
+      "next": {
+        "n": 49,
+        "greater": 12,
+        "lower": 4,
+        "ties": 33,
+        "mean": [
+          93.37,
+          84.18
+        ],
+        "delta": [
+          9.18,
+          -1.53,
+          19.9
+        ],
+        "p": 0.076813
+      },
+      "commit": {
+        "n": 49,
+        "greater": 5,
+        "lower": 2,
+        "ties": 42,
+        "mean": [
+          95.92,
+          90.82
+        ],
+        "delta": [
+          5.1,
+          -4.08,
+          15.31
+        ],
+        "p": 0.453125
+      },
+      "overall": {
+        "n": 49,
+        "greater": 21,
+        "lower": 6,
+        "ties": 22,
+        "mean": [
+          94.03,
+          85.36
+        ],
+        "delta": [
+          8.67,
+          -1.3,
+          18.29
+        ],
+        "p": 0.005925
+      },
+      "contradiction": {
+        "n": 49,
+        "greater": 0,
+        "lower": 3,
+        "ties": 46,
+        "mean": [
+          3.06,
+          7.14
+        ],
+        "delta": [
+          -4.08,
+          -9.18,
+          0.0
+        ],
+        "p": 0.25
+      }
+    },
+    "common": {
+      "reviews": {
+        "goal": {
+          "n": 35,
+          "greater": 2,
+          "lower": 0,
+          "ties": 33,
+          "mean": [
+            100.0,
+            97.86
+          ],
+          "delta": [
+            2.14,
+            0.0,
+            5.71
+          ],
+          "p": 0.5
+        },
+        "state": {
+          "n": 35,
+          "greater": 12,
+          "lower": 2,
+          "ties": 21,
+          "mean": [
+            95.71,
+            82.14
+          ],
+          "delta": [
+            13.57,
+            4.29,
+            22.86
+          ],
+          "p": 0.012939
+        },
+        "verification": {
+          "n": 33,
+          "greater": 17,
+          "lower": 1,
+          "ties": 15,
+          "mean": [
+            90.15,
+            65.15
+          ],
+          "delta": [
+            25.0,
+            15.91,
+            34.85
+          ],
+          "p": 0.000145
+        },
+        "next": {
+          "n": 35,
+          "greater": 9,
+          "lower": 0,
+          "ties": 26,
+          "mean": [
+            97.86,
+            85.71
+          ],
+          "delta": [
+            12.14,
+            5.71,
+            19.29
+          ],
+          "p": 0.003906
+        },
+        "commit": {
+          "n": 35,
+          "greater": 0,
+          "lower": 0,
+          "ties": 35,
+          "mean": [
+            100.0,
+            100.0
+          ],
+          "delta": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p": 1
+        },
+        "overall": {
+          "n": 35,
+          "greater": 22,
+          "lower": 2,
+          "ties": 11,
+          "mean": [
+            96.86,
+            86.5
+          ],
+          "delta": [
+            10.36,
+            6.93,
+            13.86
+          ],
+          "p": 3.6e-05
+        },
+        "contradiction": {
+          "n": 35,
+          "greater": 5,
+          "lower": 3,
+          "ties": 27,
+          "mean": [
+            17.14,
+            12.86
+          ],
+          "delta": [
+            4.29,
+            -10.0,
+            20.0
+          ],
+          "p": 0.726562
+        }
+      },
+      "cross": {
+        "goal": {
+          "n": 35,
+          "greater": 2,
+          "lower": 0,
+          "ties": 33,
+          "mean": [
+            100.0,
+            98.57
+          ],
+          "delta": [
+            1.43,
+            0.0,
+            3.57
+          ],
+          "p": 0.5
+        },
+        "state": {
+          "n": 35,
+          "greater": 5,
+          "lower": 1,
+          "ties": 29,
+          "mean": [
+            97.86,
+            92.86
+          ],
+          "delta": [
+            5.0,
+            -0.71,
+            11.43
+          ],
+          "p": 0.21875
+        },
+        "verification": {
+          "n": 34,
+          "greater": 9,
+          "lower": 0,
+          "ties": 25,
+          "mean": [
+            95.59,
+            83.82
+          ],
+          "delta": [
+            11.76,
+            5.15,
+            18.38
+          ],
+          "p": 0.003906
+        },
+        "next": {
+          "n": 35,
+          "greater": 5,
+          "lower": 2,
+          "ties": 28,
+          "mean": [
+            97.14,
+            92.14
+          ],
+          "delta": [
+            5.0,
+            -1.43,
+            11.43
+          ],
+          "p": 0.453125
+        },
+        "commit": {
+          "n": 35,
+          "greater": 0,
+          "lower": 0,
+          "ties": 35,
+          "mean": [
+            100.0,
+            100.0
+          ],
+          "delta": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p": 1
+        },
+        "overall": {
+          "n": 35,
+          "greater": 12,
+          "lower": 2,
+          "ties": 21,
+          "mean": [
+            98.21,
+            93.79
+          ],
+          "delta": [
+            4.43,
+            1.36,
+            7.71
+          ],
+          "p": 0.012939
+        },
+        "contradiction": {
+          "n": 35,
+          "greater": 0,
+          "lower": 1,
+          "ties": 34,
+          "mean": [
+            1.43,
+            4.29
+          ],
+          "delta": [
+            -2.86,
+            -8.57,
+            0.0
+          ],
+          "p": 1
+        }
+      }
+    },
+    "valid_order": {
+      "kd": {
+        "n": 18,
+        "greater": 14,
+        "lower": 2,
+        "ties": 2,
+        "mean": [
+          97.78,
+          84.44
+        ],
+        "delta": [
+          13.33,
+          7.22,
+          18.89
+        ],
+        "p": 0.004181
+      },
+      "gen": {
+        "n": 18,
+        "greater": 14,
+        "lower": 1,
+        "ties": 3,
+        "mean": [
+          97.22,
+          83.89
+        ],
+        "delta": [
+          13.33,
+          7.78,
+          18.33
+        ],
+        "p": 0.000977
+      }
+    },
+    "length": {
+      "kd": {
+        "n": 0,
+        "primary": null,
+        "cross": null
+      },
+      "gen": {
+        "n": 44,
+        "primary": {
+          "n": 39,
+          "greater": 24,
+          "lower": 3,
+          "ties": 12,
+          "mean": [
+            95.26,
+            85.19
+          ],
+          "delta": [
+            10.06,
+            5.96,
+            14.1
+          ],
+          "p": 4.9e-05
+        },
+        "cross": {
+          "n": 43,
+          "greater": 17,
+          "lower": 4,
+          "ties": 22,
+          "mean": [
+            98.08,
+            92.73
+          ],
+          "delta": [
+            5.35,
+            1.95,
+            8.81
+          ],
+          "p": 0.007197
+        }
+      }
+    },
+    "order": {
+      "kd": {
+        "n": 18,
+        "greater": 14,
+        "lower": 2,
+        "ties": 2,
+        "mean": [
+          97.78,
+          84.44
+        ],
+        "delta": [
+          13.33,
+          7.22,
+          18.89
+        ],
+        "p": 0.004181
+      },
+      "gen": {
+        "n": 18,
+        "greater": 14,
+        "lower": 1,
+        "ties": 3,
+        "mean": [
+          97.22,
+          83.89
+        ],
+        "delta": [
+          13.33,
+          7.78,
+          18.33
+        ],
+        "p": 0.000977
+      }
+    },
+    "two_orders": {
+      "goal": {
+        "n": 18,
+        "greater": 2,
+        "lower": 0,
+        "ties": 16,
+        "mean": [
+          100.0,
+          95.83
+        ],
+        "delta": [
+          4.17,
+          0.0,
+          11.11
+        ],
+        "p": 0.5
+      },
+      "state": {
+        "n": 18,
+        "greater": 8,
+        "lower": 1,
+        "ties": 9,
+        "mean": [
+          97.22,
+          81.94
+        ],
+        "delta": [
+          15.28,
+          2.78,
+          27.78
+        ],
+        "p": 0.039062
+      },
+      "verification": {
+        "n": 18,
+        "greater": 11,
+        "lower": 1,
+        "ties": 6,
+        "mean": [
+          91.67,
+          63.89
+        ],
+        "delta": [
+          27.78,
+          15.28,
+          40.28
+        ],
+        "p": 0.006348
+      },
+      "next": {
+        "n": 18,
+        "greater": 7,
+        "lower": 0,
+        "ties": 11,
+        "mean": [
+          98.61,
+          79.17
+        ],
+        "delta": [
+          19.44,
+          8.33,
+          31.94
+        ],
+        "p": 0.015625
+      },
+      "commit": {
+        "n": 18,
+        "greater": 0,
+        "lower": 0,
+        "ties": 18,
+        "mean": [
+          100.0,
+          100.0
+        ],
+        "delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "p": 1
+      },
+      "overall": {
+        "n": 18,
+        "greater": 14,
+        "lower": 2,
+        "ties": 2,
+        "mean": [
+          97.5,
+          84.17
+        ],
+        "delta": [
+          13.33,
+          7.78,
+          18.61
+        ],
+        "p": 0.004181
+      },
+      "contradiction": {
+        "n": 18,
+        "greater": 2,
+        "lower": 2,
+        "ties": 14,
+        "mean": [
+          11.11,
+          11.11
+        ],
+        "delta": [
+          0.0,
+          -16.67,
+          19.44
+        ],
+        "p": 1
+      }
+    },
+    "complete_valid": {
+      "goal": {
+        "n": 18,
+        "greater": 2,
+        "lower": 0,
+        "ties": 16,
+        "mean": [
+          100.0,
+          95.83
+        ],
+        "delta": [
+          4.17,
+          0.0,
+          11.11
+        ],
+        "p": 0.5
+      },
+      "state": {
+        "n": 18,
+        "greater": 8,
+        "lower": 1,
+        "ties": 9,
+        "mean": [
+          97.22,
+          81.94
+        ],
+        "delta": [
+          15.28,
+          2.78,
+          27.78
+        ],
+        "p": 0.039062
+      },
+      "verification": {
+        "n": 18,
+        "greater": 11,
+        "lower": 1,
+        "ties": 6,
+        "mean": [
+          91.67,
+          63.89
+        ],
+        "delta": [
+          27.78,
+          15.28,
+          40.28
+        ],
+        "p": 0.006348
+      },
+      "next": {
+        "n": 18,
+        "greater": 7,
+        "lower": 0,
+        "ties": 11,
+        "mean": [
+          98.61,
+          79.17
+        ],
+        "delta": [
+          19.44,
+          8.33,
+          31.94
+        ],
+        "p": 0.015625
+      },
+      "commit": {
+        "n": 18,
+        "greater": 0,
+        "lower": 0,
+        "ties": 18,
+        "mean": [
+          100.0,
+          100.0
+        ],
+        "delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "p": 1
+      },
+      "overall": {
+        "n": 18,
+        "greater": 14,
+        "lower": 2,
+        "ties": 2,
+        "mean": [
+          97.5,
+          84.17
+        ],
+        "delta": [
+          13.33,
+          7.78,
+          18.61
+        ],
+        "p": 0.004181
+      },
+      "contradiction": {
+        "n": 18,
+        "greater": 2,
+        "lower": 2,
+        "ties": 14,
+        "mean": [
+          11.11,
+          11.11
+        ],
+        "delta": [
+          0.0,
+          -16.67,
+          19.44
+        ],
+        "p": 1
+      }
+    },
+    "single": {
+      "goal": {
+        "n": 25,
+        "greater": 2,
+        "lower": 2,
+        "ties": 21,
+        "mean": [
+          92.0,
+          94.0
+        ],
+        "delta": [
+          -2.0,
+          -16.0,
+          12.0
+        ],
+        "p": 1
+      },
+      "state": {
+        "n": 25,
+        "greater": 6,
+        "lower": 3,
+        "ties": 16,
+        "mean": [
+          90.0,
+          82.0
+        ],
+        "delta": [
+          8.0,
+          -4.0,
+          22.0
+        ],
+        "p": 0.507812
+      },
+      "verification": {
+        "n": 24,
+        "greater": 8,
+        "lower": 3,
+        "ties": 13,
+        "mean": [
+          83.33,
+          66.67
+        ],
+        "delta": [
+          16.67,
+          -4.17,
+          35.42
+        ],
+        "p": 0.226562
+      },
+      "next": {
+        "n": 25,
+        "greater": 4,
+        "lower": 2,
+        "ties": 19,
+        "mean": [
+          88.0,
+          82.0
+        ],
+        "delta": [
+          6.0,
+          -4.0,
+          18.0
+        ],
+        "p": 0.6875
+      },
+      "commit": {
+        "n": 25,
+        "greater": 1,
+        "lower": 2,
+        "ties": 22,
+        "mean": [
+          92.0,
+          96.0
+        ],
+        "delta": [
+          -4.0,
+          -16.0,
+          8.0
+        ],
+        "p": 1
+      },
+      "overall": {
+        "n": 25,
+        "greater": 11,
+        "lower": 4,
+        "ties": 10,
+        "mean": [
+          88.4,
+          84.1
+        ],
+        "delta": [
+          4.3,
+          -7.8,
+          16.0
+        ],
+        "p": 0.118469
+      },
+      "contradiction": {
+        "n": 25,
+        "greater": 3,
+        "lower": 3,
+        "ties": 19,
+        "mean": [
+          12.0,
+          12.0
+        ],
+        "delta": [
+          0.0,
+          -20.0,
+          20.0
+        ],
+        "p": 1
+      }
+    },
+    "single_valid": {
+      "goal": {
+        "n": 22,
+        "greater": 1,
+        "lower": 0,
+        "ties": 21,
+        "mean": [
+          100.0,
+          97.73
+        ],
+        "delta": [
+          2.27,
+          0.0,
+          6.82
+        ],
+        "p": 1
+      },
+      "state": {
+        "n": 22,
+        "greater": 5,
+        "lower": 1,
+        "ties": 16,
+        "mean": [
+          97.73,
+          88.64
+        ],
+        "delta": [
+          9.09,
+          0.0,
+          20.45
+        ],
+        "p": 0.21875
+      },
+      "verification": {
+        "n": 22,
+        "greater": 7,
+        "lower": 2,
+        "ties": 13,
+        "mean": [
+          88.64,
+          68.18
+        ],
+        "delta": [
+          20.45,
+          2.27,
+          38.64
+        ],
+        "p": 0.179688
+      },
+      "next": {
+        "n": 22,
+        "greater": 3,
+        "lower": 1,
+        "ties": 18,
+        "mean": [
+          95.45,
+          90.91
+        ],
+        "delta": [
+          4.55,
+          -4.55,
+          13.64
+        ],
+        "p": 0.625
+      },
+      "commit": {
+        "n": 22,
+        "greater": 0,
+        "lower": 0,
+        "ties": 22,
+        "mean": [
+          100.0,
+          100.0
+        ],
+        "delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "p": 1
+      },
+      "overall": {
+        "n": 22,
+        "greater": 10,
+        "lower": 2,
+        "ties": 10,
+        "mean": [
+          96.36,
+          89.09
+        ],
+        "delta": [
+          7.27,
+          1.36,
+          13.18
+        ],
+        "p": 0.038574
+      },
+      "contradiction": {
+        "n": 22,
+        "greater": 3,
+        "lower": 3,
+        "ties": 16,
+        "mean": [
+          13.64,
+          13.64
+        ],
+        "delta": [
+          0.0,
+          -22.73,
+          22.73
+        ],
+        "p": 1
+      }
+    },
+    "same_direction": {
+      "agree": 17,
+      "one_tie": 1
+    }
+  }
+}

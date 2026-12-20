@@ -664,6 +664,70 @@ def pair_stats(data):
     return report
 
 
+def review_log():
+    """Bind applied, capped and invalid readings to individual pre-request receipts."""
+    import re
+
+    from core.files import encoded
+
+    log = {}
+    ids = set()
+    for source, folder in [
+        ("audit-medium", "ratings"),
+        ("cross", "cross"),
+        ("single", "secondary"),
+    ]:
+        by_tag = {}
+        for path in sorted((HERE / "calls" / source).glob("*/receipt.json")):
+            tag = path.parent.name
+            if not re.fullmatch(
+                r"(?:(?:genv1|high|medium|200k|380k)-\d{3}-\d{2}|p\d{2}(?:[ab]|-(?:gen|kd)))",
+                tag,
+            ):
+                continue
+            before = read(path)
+            after = read(path.parent / "result.json")
+            assert all(after[k] == v for k, v in before.items())
+            assert before["id"] not in ids and after["valid"] and after["match"]
+            ids.add(before["id"])
+            verdict = HERE / folder / (tag + ".json")
+            record = read(verdict) if verdict.exists() else {}
+            outcome = (
+                "rated"
+                if record.get("ratings")
+                else "capped"
+                if after["stop"] == "length"
+                else "invalid"
+            )
+            by_tag[tag] = dict(
+                id=before["id"],
+                at=before["at"],
+                status=after["status"],
+                stop=after["stop"],
+                model=before["model"],
+                effort=before["effort"],
+                limit=before["limit"],
+                messages=before["messages"],
+                request=before["body"],
+                reply=after["hash"],
+                outcome=outcome,
+                verdict=sha(encoded(record)) if record else None,
+            )
+        log[source] = by_tag
+    assert list(map(len, log.values())) == [1191, 100, 269]
+    failed = {
+        k
+        for k, v in log["audit-medium"].items()
+        if not k.startswith("p") and v["outcome"] != "rated"
+    }
+    assert failed == {k for k in log["single"] if not k.startswith("p")}
+    assert all(
+        log["audit-medium"][k]["messages"] == v["messages"]
+        for k, v in log["cross"].items()
+    )
+    return log
+
+
 if __name__ == "__main__":
     os.umask(0o077)
     rows = stream()
@@ -676,6 +740,7 @@ if __name__ == "__main__":
         "pairs": pair_stats(data),
     }
     if "--seal" in sys.argv:
+        freeze(OUT / "reviews.json", review_log())
         freeze(OUT / "compact.json", summary)
         freeze(OUT / "paired.json", data)
         freeze(OUT / "checkpoints.json", rows)
