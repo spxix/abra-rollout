@@ -2,6 +2,18 @@
 
 [需求](brief.md)　[实验目录](../../abra-experiments/task-25-genv1-harness/)　[历史基线](../task-20-deepseek-1214-genv1/report.md)　[失分归因](../task-21-genv1-regression/report.md)　[时机对照](../task-22-genv1-compact/report.md)
 
+## 旧配置已停止
+
+**旧配置不再派发。** 原版 1214 + AGY 首轮得分 **45/76（59.21%）**，另 37 题的补测全部取消，未计分。[补测核销](#旧配置补测核销)单列取消证据。原 GenV1 和新模型 GenV1-GenBioV1 的结果须分开统计。
+
+## 新会话接手范围
+
+- 先阅读 [AbraNext PR #565](https://github.com/spxix/AbraNext/pull/565)，核实 320K 的设计和 token 计数口径。用户提供的旧触发值为 Pi 303,616、DSH 188,928、mini 288,000、AGY 约 254,000。旧批没有四套程序的统一边界实测。新批以 Pi 为准，记录触发前后的实际输入、保留量、压缩动作和剩余差异。
+- 放量前独立复查模型身份、采样与输出预算、思考和工具回传、原生提示、超时与重试、隔离、交付及判分。用同题首请求、边界样例与并发 1 的全链路样本复核，区分协议错误与原生差异。新批单独建账并冻结版本，按服务的实际等待、吞吐与异常动态控制并发。旧并发上限不能直接用作新目标。
+- 原版 1214 复用 Pi，重测其余三列。GenV1-GenBioV1 四列重测。七列各 113 题，单独汇总同题差距、超时及服务开销。新模型压缩审计、同历史摘要对照、轨迹归因、报告和核销由新会话负责。下文均为旧批记录。
+
+## 首轮范围
+
 首轮执行窗口为 2026-12-19 17:54 至 12-20 05:54 UTC，优先完整回收三组 P0。留出最后一题 10,800 秒作答、1,800 秒验证及归档收尾时间。根据首题与实测吞吐调整 P1 投入。未通过隔离、协议与正负对照验证的路径不扩跑。
 
 ## 对照与评判
@@ -80,7 +92,7 @@ mini 的 GenV1 列在 22:48 收齐。通用训练转换要求每条请求有闭�
 
 ## 首轮截止与覆盖
 
-2026-12-20 01:50 UTC 停止新增作答，为已派任务保留完整作答、独立验证和收尾时间。共派 754 题次。Pi 代写一列、DSH 两列、mini 两列和 AGY 的 GenV1 列各派 113 题。AGY 原版最后一条回执在 01:49:39，覆盖冻结题序前 76 题，其余 37 题按未启动保留。AGY 的差距变化以这 76 题同时重算两列 Pi，另报不依赖缺测分布的全量界限。末批控制器在已派作答和验证全部释放后才停止。
+2026-12-20 01:50 UTC 停止新增作答，为已派任务保留完整作答、独立验证和收尾时间。共派 754 题次。Pi 代写一列、DSH 两列、mini 两列和 AGY 的 GenV1 列各派 113 题。AGY 原版最后一条回执在 01:49:39，覆盖冻结题序前 76 题，其余 37 题在首轮未派发。AGY 的差距变化以这 76 题同时重算两列 Pi，另报不依赖缺测分布的全量界限。末批控制器在已派作答和验证全部释放后才停止。
 
 DSH 在 01:54 UTC 完成两列复核。后续两批[原版](../../abra-experiments/task-25-genv1-harness/t25-terminal/checks/kd/readback.json)和 [GenV1](../../abra-experiments/task-25-genv1-harness/t25-terminal/checks/gen/readback.json)各对应 112 题，合计 428 个 Run，与独立构建共同完成[资源回读](../../abra-experiments/task-25-genv1-harness/t25-terminal/resources.json)。原生首轮核对以同题的实际首请求指纹为准，分别核验角色、工具与各条消息，只检查会话差异，不改变输入。
 
@@ -92,14 +104,12 @@ mini 原版 03:54 UTC 收齐，03:55 完成 [218 个 Run 核验](../../abra-expe
 
 ## 首轮核验
 
-12-20 04:51 UTC 原版 AGY 结束作答。未派发的 37 题保持原账本等待状态，已启动无待验证、在途或未知项后关闭派发，最后一列控制器确认归还容量后停止。04:53 完成 [76 题和 64 次验证回读](../../abra-experiments/task-25-genv1-harness/t25-agy/checks/kd/readback.json)，04:55 完成 [AGY 核销](../../abra-experiments/task-25-genv1-harness/t25-agy/resources.json)。其余批次见 [Pi](../../abra-experiments/task-25-genv1-harness/t25-swap/resources.json)、[mini](../../abra-experiments/task-25-genv1-harness/t25-mini/resources.json) 及上文两批 DSH。构建回读含外层准备阶段的 f6bc2234b1f524dce766b650906413045899b673 与 090b3c08a67f4ab9726a27935f5d85ae5e05da50，两次均未用于正式作答。最终分支在 GitHub 回读为 5def5dddaad989773d5c386b687edc50d1369c4d。
+12-20 04:51 UTC 原版 AGY 结束作答。首轮结束时余下 37 题未派发。已启动的 76 题均无待验证、在途或未知项，最后一列控制器确认归还容量后停止。04:53 完成 [76 题和 64 次验证回读](../../abra-experiments/task-25-genv1-harness/t25-agy/checks/kd/readback.json)，04:55 完成 [AGY 核销](../../abra-experiments/task-25-genv1-harness/t25-agy/resources.json)。其余批次见 [Pi](../../abra-experiments/task-25-genv1-harness/t25-swap/resources.json)、[mini](../../abra-experiments/task-25-genv1-harness/t25-mini/resources.json) 及上文两批 DSH。构建回读含外层准备阶段的 f6bc2234b1f524dce766b650906413045899b673 与 090b3c08a67f4ab9726a27935f5d85ae5e05da50，两次均未用于正式作答。最终分支在 GitHub 回读为 5def5dddaad989773d5c386b687edc50d1369c4d。
 
 完整核验按[复现入口](../../abra-experiments/task-25-genv1-harness/README.md)执行。九列共同做样本身份与独立判分检查，逐题对照原始和归一后的上下文指纹。语义审计、差距、缺测上下界和调度分别固定脱敏结果。离线重建时从已脱敏切点和九列重新计算主要统计，要求汇总一致。
 
-## 原版 1214 的 AGY 补测
+## 旧配置补测核销
 
-12-20 用户要求补齐 37 道未启动题。补测在首轮 12 小时窗口结束后单独计时。继续使用同一份 113 题清单和同一账本。首轮已判的 76 题按原始回执、归档哈希和判分记录锁定。GenV1 不再采样。
+2026-12-20 08:35 UTC 在 eval-pre 核对[服务探针](../../abra-experiments/task-25-genv1-harness/checks/kd-continuation/result.json)和[账号存量](../../abra-experiments/task-25-genv1-harness/t25-agy/checks/inventory-2026-12-20T083523.json)。沿用外层提交 02d17eb4dda57af0a26239e86bdab744d76c8d5e 和首轮账本。[37 份预登记回执](../../abra-experiments/task-25-genv1-harness/t25-agy/checks/kd/supplemental/receipts.json)与首轮 76 题无交集。[调度快照](../../abra-experiments/task-25-genv1-harness/t25-agy/checks/kd/supplemental/occupancy.json)覆盖 08:35:31 至 09:03:01，作答保留峰值 37，独立验证峰值 0。
 
-08:35 UTC 在 eval-pre 复核账号、镜像、模板环境、模型和空闲额度。[原版探针](../../abra-experiments/task-25-genv1-harness/checks/kd-continuation/result.json)正常，首轮 140 个作答和判分 Run 均已结束，[账号在途为 0](../../abra-experiments/task-25-genv1-harness/t25-agy/checks/inventory-2026-12-20T083523.json)。外层继续使用已验证的 AGY 提交 02d17eb4dda57af0a26239e86bdab744d76c8d5e、原沙盒、原生工具、3 小时作答与 30 分钟独立判分预算。08:35:30 至 08:35:31 为 [37 道题预登记回执](../../abra-experiments/task-25-genv1-harness/t25-agy/checks/kd/supplemental/receipts.json)，[作答并发 37，验证并发 8](../../abra-experiments/task-25-genv1-harness/t25-agy/checks/kd/supplemental/start.json)。新旧题集无交集。08:40:49 已观察到 37 条作答轨迹。
-
-补测结束后独立复核全部 113 条记录，逐行比对首轮 76 条，核对两模型的首请求和测试环境。单列首轮和补测的作答时间、服务等待及同题成绩。两轮之间的间隔不计入资源使用。全量统计按 113 题同题配对，保留首轮结果和资源回执。
+09:03 UTC 按用户要求停止旧配置派发。用回执、运行身份和会话核对[取消范围](../../abra-experiments/task-25-genv1-harness/t25-agy/checks/kd/supplemental/stop-request.json)。09:07:15 [逐 Run 回读](../../abra-experiments/task-25-genv1-harness/t25-agy/checks/kd/supplemental/stop-readback.json)确认 37/37 已取消并清理，新增判分 0。09:07:56 [配额记录](../../abra-experiments/task-25-genv1-harness/t25-agy/checks/kd/supplemental/release.json)确认控制器和监控均已退出，作答、验证、沙盒和服务保留量均为 0。暂停前的 status.json 记录 37 个保留位，属历史快照。保留暂停标记，不恢复这份账本。首轮 1,432 个 Run 与补测 37 个 Run 分开核算，见[核销汇总](../../abra-experiments/task-25-genv1-harness/t25-agy/checks/kd/supplemental/settlement.json)。

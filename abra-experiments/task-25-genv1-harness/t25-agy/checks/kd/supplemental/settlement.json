@@ -1,0 +1,67 @@
+{
+  "scope": "Task-25 original GenV1 study and canceled 1214 AGY supplement only",
+  "environment": "eval-pre",
+  "at": "2026-12-20T09:09:40.491642+00:00",
+  "status": "retired",
+  "resume": false,
+  "commit": "02d17eb4dda57af0a26239e86bdab744d76c8d5e",
+  "first_window": {
+    "score": 45,
+    "graded": 76,
+    "pool": 113,
+    "baseline": "f0d2af30c5d4a31af30233dd6c20efa2b64412ab35de3ab9ecae1f35b3b805f5",
+    "resources_sha256": "e3814cab3f83a5055fb04f1f7e8d76f9b40793916462baea9873a428f856a04c",
+    "total_runs": 1432
+  },
+  "supplement": {
+    "submitted": 37,
+    "canceled": 37,
+    "cleanup_completed": 37,
+    "graded": 0,
+    "verifiers": 0,
+    "readback_at": "2026-12-20T09:07:15.282536+00:00",
+    "admission_paused": true,
+    "released_at": "2026-12-20T09:07:56.572919+00:00"
+  },
+  "platform": {
+    "scan_started": "2026-12-20T09:07:25.919904+00:00",
+    "at": "2026-12-20T09:08:41.889539+00:00",
+    "original_terminal": 1432,
+    "supplemental_terminal": 37,
+    "supplemental_status": {
+      "CANCELED": 37
+    },
+    "total_terminal": 1469,
+    "outside_active": 0,
+    "active": 0,
+    "identities": "826a5292a2612a56dda86f924ecf0ee688d497a33d4f46e52587f8b8c7ee0a73",
+    "baseline": "c20f598edd38226c5f91a02ed8b8b1d425d5e75f8e663acff77f5e1fa5c1799f",
+    "supplemental": "db55d6c24e9af66fac6eaad5ada0093edd7c5d7fa8f6edd0c7346d4a779a3bd5"
+  },
+  "cloud": {
+    "at": "2026-12-20T09:08:41.896661+00:00",
+    "templates_unchanged": true,
+    "template_count": 2,
+    "live": 0,
+    "cloud_delete_calls": 0
+  },
+  "pending_cleanup": [],
+  "active_runs": [],
+  "reserved": {
+    "slots": 0,
+    "service_slots": 0,
+    "verification_slots": 0,
+    "judge_workers": 0,
+    "sandbox_slots": 0
+  },
+  "evidence_sha256": {
+    "inventory-after.json": "b3d57804bb60303f247b90438cbd60d1749741aebdbe29394337ad3e227be224",
+    "launch.json": "a4c3d207c637b060a38680bf636708269455dcdc59b0e1497eb4b138381f25dd",
+    "occupancy.json": "412f8085935a1d0fd6218d5abed110f857c82785d2580f0d8ca311b6fe7e52e8",
+    "receipts.json": "b4ec77e43ccb22dfc0f18573e6cdf8861294bde60cd4c22369622ba8d86d3cf7",
+    "release.json": "c6ba547b5df429ad78eee2998c2f9b968960c3abf58f23f1faa34650e0c70065",
+    "start.json": "0f533c64dbb9e121d4f8187b5e09270cbdd34f4c47058d72dcf3fceb50c965bf",
+    "stop-readback.json": "0049bf7edaff23f2bb631cfcc2b70c805103193d885afed7503668e407d0666c",
+    "stop-request.json": "fd93281a7131f3296af8f4c260ec491b925423ea0e4cf49cf230c7bf6ad8b7ee"
+  }
+}

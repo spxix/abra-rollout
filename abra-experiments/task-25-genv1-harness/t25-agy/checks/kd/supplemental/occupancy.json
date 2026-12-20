@@ -1,0 +1,139 @@
+{
+  "start": "2026-12-20T08:35:31+00:00",
+  "end": "2026-12-20T09:03:01+00:00",
+  "missing_s": 0,
+  "valid_s": 1649.8,
+  "visible_s": 1649.8,
+  "charged_peak": {
+    "slots": 37,
+    "verification_slots": 8,
+    "sandbox_slots": 45
+  },
+  "peak": {
+    "answers": 37,
+    "verifiers": 0,
+    "queued": 37,
+    "dispatchable": 0,
+    "unobserved": 37,
+    "trace": 37,
+    "observed_seconds": 1,
+    "waiting": 32,
+    "streaming": 32
+  },
+  "average": {
+    "answers": 37.0,
+    "verifiers": 0.0,
+    "queued": 36.825,
+    "dispatchable": 0.0,
+    "unobserved": 0.175,
+    "trace": 30.161,
+    "waiting": 11.743,
+    "streaming": 18.235
+  },
+  "slot_hours": {
+    "refill": 0.0,
+    "tail": 0.0
+  },
+  "overlap_minutes": {},
+  "admitted": {
+    "agy-kd": "2026-12-20T08:35:29+00:00"
+  },
+  "completed": {},
+  "observations": [
+    {
+      "at": "2026-12-20T08:35:31+00:00",
+      "answers": 37,
+      "verifiers": 0,
+      "queued": 0,
+      "dispatchable": 0,
+      "unobserved": 37,
+      "trace": 0,
+      "observed_seconds": 1,
+      "waiting": 0,
+      "streaming": 0,
+      "lanes": {
+        "agy-kd": 37
+      }
+    },
+    {
+      "at": "2026-12-20T08:40:31+00:00",
+      "answers": 37,
+      "verifiers": 0,
+      "queued": 37,
+      "dispatchable": 0,
+      "unobserved": 0,
+      "trace": 34,
+      "observed_seconds": 1,
+      "waiting": 28,
+      "streaming": 5,
+      "lanes": {
+        "agy-kd": 37
+      }
+    },
+    {
+      "at": "2026-12-20T08:45:59+00:00",
+      "answers": 37,
+      "verifiers": 0,
+      "queued": 37,
+      "dispatchable": 0,
+      "unobserved": 0,
+      "trace": 37,
+      "observed_seconds": 1,
+      "waiting": 16,
+      "streaming": 20,
+      "lanes": {
+        "agy-kd": 37
+      }
+    },
+    {
+      "at": "2026-12-20T08:51:15+00:00",
+      "answers": 37,
+      "verifiers": 0,
+      "queued": 37,
+      "dispatchable": 0,
+      "unobserved": 0,
+      "trace": 37,
+      "observed_seconds": 1,
+      "waiting": 10,
+      "streaming": 27,
+      "lanes": {
+        "agy-kd": 37
+      }
+    },
+    {
+      "at": "2026-12-20T08:55:31+00:00",
+      "answers": 37,
+      "verifiers": 0,
+      "queued": 37,
+      "dispatchable": 0,
+      "unobserved": 0,
+      "trace": 37,
+      "observed_seconds": 1,
+      "waiting": 12,
+      "streaming": 25,
+      "lanes": {
+        "agy-kd": 37
+      }
+    },
+    {
+      "at": "2026-12-20T09:00:38+00:00",
+      "answers": 37,
+      "verifiers": 0,
+      "queued": 37,
+      "dispatchable": 0,
+      "unobserved": 0,
+      "trace": 37,
+      "observed_seconds": 1,
+      "waiting": 14,
+      "streaming": 23,
+      "lanes": {
+        "agy-kd": 37
+      }
+    }
+  ],
+  "source": {
+    "t25-agy/t25-agy-kd/events.jsonl": "9525f69e7179133450ff280090afb66c804a9d14539aef8142770bd697ac5828",
+    "t25-agy/checks/kd/minutes.jsonl": "23db490a96f3f6ad75d144c0f4ce4592a598c63ae4144a2ff65593e0071aaa72",
+    "t25-agy/allocations.jsonl": "625f37dfe943dddf6779203c58bb52e16edc1d53197dd2508f1f4d8bbf61f3d5"
+  }
+}

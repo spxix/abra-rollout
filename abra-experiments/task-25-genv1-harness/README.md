@@ -1,5 +1,7 @@
 # Task-25 实验入口
 
+**旧 GenV1 批次已停止。** 下列脚本和结果对应首轮。原版 1214 + AGY 为 45/76（59.21%）。其余 37 题的旧配置补测已取消，未计入成绩。保留暂停标记，勿续跑旧账本。新模型的运行与结果独立记录。
+
 [协议与运行身份](../../abra-tasks/task-25-genv1-harness/plan.md)说明基线、外层提交和各实验的固定分母。评测使用仓库的 general-rollout 环境，分析脚本以本目录为工作目录。只向 Git 导出脱敏证据，命令不输出题面、摘要正文或模型回答。
 
 | 入口 | 功能 |
@@ -31,7 +33,8 @@
 | mini-SWE-agent | [1214](results/mini-kd.json)、[GenV1](results/mini-gen.json)，各 113 题 |
 | Antigravity CLI | [1214](results/agy-kd.json) 前 76 题、[GenV1](results/agy-gen.json) 113 题 |
 | 跨程序配对 | [成绩与分差](results/comparisons.json)、[初始上下文对照](results/contexts.json)、[三题测试交集](results/test-overlap.json) |
-| 运行核销 | [时间加权并发](results/occupancy.json)、[去重 Run 账本](results/resources.json) |
+| 首轮核销 | [时间加权并发](results/occupancy.json)、[去重 Run 账本](results/resources.json) |
+| 旧配置补测 | [37 份回执](t25-agy/checks/kd/supplemental/receipts.json)、[取消前状态](t25-agy/checks/kd/supplemental/stop-request.json)、[逐项清理](t25-agy/checks/kd/supplemental/stop-readback.json)、[配额释放](t25-agy/checks/kd/supplemental/release.json)、[核销汇总](t25-agy/checks/kd/supplemental/settlement.json) |
 
 ## 离线复核
 
@@ -41,4 +44,4 @@
 PYTHONPATH="$PWD/general-rollout" python3 -S abra-experiments/task-25-genv1-harness/publish.py --seal
 ```
 
-需要回到原评测环境时，用 [finish.py](finish.py) 核对 Pi 与 DSH 原首题，用 [closeout.py](closeout.py) 复核其余原生批次。首次结果冻结后，`synthesis.py --seal`、`compare.py --seal`、`compare.py --overlap` 和 `occupancy.py --seal --resources` 分别核对原始切点、跨程序差异、指定测试交集及资源清单。这些入口需要原路径、受限材料或平台权限。原始归档与明文沿用受限存储。
+首轮的 1,432 个 Run 已冻结在资源账本中。AGY 原版的本地账本随后追加了 37 份已取消的回执，不能再以首轮全量判分流程处理该目录。旧批复核使用上面的离线入口、首轮判分记录及补测核销汇总。原始轨迹、归档与明文沿用受限存储。
