@@ -92,11 +92,7 @@ def certify(b, c, s, row):
         and r["timeout_sec"] == 10800
         and r["initial_diff"] == sha(b"")
     )
-    require(
-        not r.get("max_steps")
-        and not r.get("step_limit_reached")
-        and not r["oom_observed"]
-    )
+    require(not r.get("max_steps") and not r.get("step_limit_reached"))
     q = [d for k, d in x["wire"] if k == "abra.request"]
     turns = [d for k, d in x["wire"] if k == "abra.response"]
     first = next(d for k, d in pi["wire"] if k == "abra.request")
@@ -114,11 +110,41 @@ def certify(b, c, s, row):
         measured
         and (measured == turns or (measured == turns[:-1] and r["budget_exhausted"]))
     )
+    interruption = None
     native = r.get("native")
     if native:
         h = native["harness"]
         require(native["calls"] == len(turns) and not native["quota"])
-        if not r["budget_exhausted"]:
+        if native["reason"] == "running" and not r["budget_exhausted"]:
+            rid = ident["run"]
+            path = (
+                b.parent / "checks" / b.name.split("-")[-1] / "audit" / (rid + ".json")
+            )
+            ev = read(path)
+            previous = b / "incidents" / rid / "incident.json"
+            require(
+                sha(previous.read_bytes()) == ev["incident"]
+                and ev["identity"] == ident
+                and ev["archive"] == proof["archive_sha256"]
+            )
+            require(
+                ev["patch"] == r["patch_sha256"]
+                and ev["patch_bytes"] == r["patch_bytes"]
+                and ev["case"] == sha(s.case.encode())
+            )
+            require(
+                ev["responses"] == len(turns)
+                and ev["requests"] == len(q)
+                and ev["trace"]["actions"] == native["actions"]
+            )
+            require(ev["stop"] == ans["termination"] == "error")
+            require(set(ev["trace"]["declared"]) == (LOCAL if h == "agy" else {"bash"}))
+            interruption = dict(
+                reason=ev["reason"],
+                audit=sha(path.read_bytes()),
+                failures=len(ev["trace"]["failures"]),
+            )
+        elif not r["budget_exhausted"]:
             require(set(native["tools"]) == (LOCAL if h == "agy" else {"bash"}))
     else:
         h = "pi"
@@ -138,8 +164,13 @@ def certify(b, c, s, row):
                 req.get("native")
                 and req["roles"].count("assistant") == len(req["replay"])
             )
+            if h == "dsh":
+                limit = req["output_limit"]
+                require(type(limit) is int and 0 < limit <= 65536)
+                require(params["max_completion_tokens"] == audit.fingerprint(limit))
             if req["checkpoint"]:
-                require(req["output_limit"] == (16384 if h == "agy" else 65536))
+                if h != "dsh":
+                    require(req["output_limit"] == (16384 if h == "agy" else 65536))
                 checkpoints.append(
                     dict(
                         call=j + 1,
@@ -162,7 +193,7 @@ def certify(b, c, s, row):
                         else None,
                     )
                 )
-            else:
+            elif h != "dsh":
                 require(req["output_limit"] == 65536)
     item = dict(
         key=finish.ev.sample_key(s),
@@ -205,6 +236,46 @@ def certify(b, c, s, row):
         checkpoints=checkpoints,
         compact=len(checkpoints) if native else x["source"]["compactions"],
     )
+    if r["oom_observed"]:
+        # An inner process can exhaust its memory allowance while the task is
+        # still live and the committed solution is independently verifiable.
+        require(
+            r["running"]
+            and r["container_exit"] == 0
+            and r["memory_bytes"] == r["stats_limit_bytes"]
+        )
+        item["memory_event"] = {
+            k: r[k]
+            for k in (
+                "running",
+                "container_exit",
+                "oom_observed",
+                "memory_bytes",
+                "memory_peak_bytes",
+                "oom_kill",
+                "oom_killed",
+                "daemon_oom_events",
+            )
+        }
+    if patch.get("verify"):
+        check = read(
+            archive.packet(b, s, "verify") / patch["verify"]["run"] / "archive.json"
+        )["receipt"]
+        require(check["kill_ok"] and check["archive_verified"])
+        if check.get("oom_observed"):
+            require(
+                proof["score"] == 1
+                and all(patch[k][0] == patch[k][1] for k in ("f2p", "p2p"))
+            )
+            item["verification_memory_event"] = True
+    if h == "dsh" and any(r["output_limit"] < 65536 for r in q):
+        item["native_reductions"] = [
+            [i, t["output_limit"]]
+            for i, t in enumerate(q, 1)
+            if t["output_limit"] < 65536
+        ]
+    if interruption:
+        item["interruption"] = interruption
     if native:
         item.update(native=native, native_initial=q[0]["context"])
     return item, (ans, x)
@@ -222,7 +293,10 @@ def group(b, c, items):
 
     for (item, _), trace, pace in zip(pairs, traces, timing(packets), strict=True):
         item["timing"] = pace
-        require(not trace["uses"] and not trace["errors"])
+        require(
+            not trace["uses"]
+            and trace["errors"] == item.get("interruption", {}).get("failures", 0)
+        )
         if "native" in item:
             require(trace["actions"] == item["calls"])
         else:

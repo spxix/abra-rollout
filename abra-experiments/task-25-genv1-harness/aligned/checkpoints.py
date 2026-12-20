@@ -58,9 +58,17 @@ def run(test):
         )
         print("Task-23 calibration", len(scan([one])[0]["cuts"]))
         return
-    rows = read(OUT / "results/pi-bio.json")
-    todo = list(after.input_rows())
-    require(len(rows) == len(todo) == 113)
+    partial = "--partial" in sys.argv
+    if partial:
+        c = cohort("pi-bio")[1]
+        known = {v["archive"]: v for v in map(read, c.glob("audited/*.json"))}
+        todo = [v for v in after.input_rows() if v["archive"] in known]
+        rows = [known[v["archive"]] for v in todo]
+        require(len(rows) == len(known))
+    else:
+        rows = read(OUT / "results/pi-bio.json")
+        todo = list(after.input_rows())
+        require(len(rows) == len(todo) == 113)
     out = []
     for r, d in zip(rows, todo, strict=True):
         require(
@@ -75,7 +83,8 @@ def run(test):
         v = read(f)
         require(v["identity"] == d["identity"] and v["sources"] == d["sources"])
         out.append(v)
-    freeze(OUT / "results/pi-checkpoints.json", out)
+    if not partial:
+        freeze(OUT / "results/pi-checkpoints.json", out)
     print("certified", len(out), sum(len(r["cuts"]) for r in out))
 
 
