@@ -32,3 +32,17 @@
 [收尾程序](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/finish.sh)等待全量判分、控制器退出、额度清零和审计无未决，依次正式复判、[五路对照和网页生成](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/conclude.py)、原件回读和整批资源核销。四路历史回放逐项复现既有成绩，已判题数为 2,679、2,679、2,679、2,677。离线自对照校验覆盖全部 55 个分项成绩、60 个长度单元和 55 条抽查身份。
 
 16:33:36 UTC，DeepSWE 可见作答从 111 到 112 路，滚动首响应头中位数从 2.35 秒升至 4.42 秒、P95 从 8.37 秒升至 12.61 秒，最近一分钟完成请求由 184 降至 139。按[调节记录](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/t23-deepseek-1214-genv1-genbiov1/checks/adjustments.jsonl)将作答目标从 128 调到 96，保留 128 个在途作答。[额度账本](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/t23-deepseek-1214-genv1-genbiov1/allocations.jsonl)分别记录目标、生效与实际占用。
+
+## 超时补测与原补丁重验
+
+根据[追加需求](brief.md#追加实验--作答超时补测与独立测试重验)，[选题与调度入口](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement.py)只读主批首判，按样本身份和原件摘要绑定结果，交叉验证作答计时耗尽标记与终止原因。仅对主批的作答超时每题独立重采一次，长度截断、测试失败和正常失分不重采。按原序建独立清单，补测仍超时也使用补测结果。主批运行期间和结束时复核新增超时，扣除已纳入补测的样本，非空才追加批次。正式复判后要求补测样本并集与主批作答超时集合完全一致、分批互斥，样本、输入、参考、服务、端点、思考、工具、预算及裁判均与主批一致。
+
+[独立验证入口](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/recheck.py)扫描主批和补测批次的测试超时，逐份核实原补丁、测试包、基础提交、镜像和原裁决。每份只在独立的干净容器重验一次，仍限时 1,800 秒，核对离线模型配置、零模型调用、运行身份、输出和判分回放。原验证保留。后续复核从原 UUID 取件，禁止重复发起同一份重验。
+
+两批按实际保留额度共用最多 128 个作答、8 个裁判和 8 个验证槽位。主批工具题已完成，验证槽位分给补测 7 路和单独重验 1 路。两批各保留 4 路裁判，跨批手动分配作答上限，按实际释放量补位。监测首响应、长等待、已完成输出速率、活跃请求时长和剩余预算。各批分别正式复判并回读原件，整体验收额外核销重验、探针及所有新增 Run。
+
+初始四路历史对照和主批列不变。替换列逐题从首轮出发，全部作答超时位置采用对应补测，所有选中验证超时位置用同一补丁的新测试结论，其他位置逐题核对身份与结果未变。分别统计新增正确数、分差、再超时、其他失败、输出成本和缺测。补测在不同服务负载下重新采样，变化同时包含采样波动。
+
+### 批次记录
+
+2026-12-20 04:59 UTC，[账号与云端盘点](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement/inventory-2026-12-20T045951.json)确认无外部 Run 和活跃 FC 沙盒。当前主仓 main 为 `e7a3a5df273e85ae76d5416600bcc1519e4533bf`，相对初次冻结提交，通用评测源码无改动。外层提交、镜像和模板版本沿用主批。主批 37 道 DeepSWE、1 道 OfficeQA、21 道 BrowseComp 的作答超时均核实为用尽 10,800 秒。[范围](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement/t23-timeout/checks/scope.json)与[材料对齐](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement/t23-timeout/checks/alignment.json)已冻结。05:01:01 启动[首个补测批次](../../abra-experiments/task-23-deepseek-1214-genv1-genbiov1/supplement/t23-timeout/checks/launch.json)，首份 Run 为 `2e82837d-c93b-456b-9f72-8c618501eb73`。主批独立测试超时的原验证为 `dbc6cbc1-d136-4e38-9911-66f9dd3dbaca`，重验为 `a458d457-feb3-40aa-8ffd-00407e527293`。

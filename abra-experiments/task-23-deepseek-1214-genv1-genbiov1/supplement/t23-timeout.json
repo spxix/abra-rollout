@@ -1,0 +1,54 @@
+{
+  "name": "t23-timeout",
+  "commit": "257a67623ee1cbf0bb98f15806075146bbacda28",
+  "index_sha256": "392fa80861b5698605c88717f368ac5928cb051dde1b5b6af50e104af63050c0",
+  "order": [
+    "deepswe",
+    "office",
+    "browsecomp"
+  ],
+  "training": [],
+  "control": "genv1_genbiov1",
+  "teachers": {
+    "genv1_genbiov1": {
+      "provider": {
+        "service": "ds41_1214_genv1_genbiov1_tmp_router",
+        "model": "deepseek-v4.1-flash-1214-genv1-genbiov1",
+        "quota": "suwen-metagross",
+        "thinking_level": "max"
+      },
+      "batches": [
+        {
+          "name": "t23-resample"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "service": "ds_flash_1214_kd",
+    "model": "deepseek-v4.1-flash-1214",
+    "quota": "suwen-metagross",
+    "endpoint_sha256": "8d28f417c8bf6da276cffe2f7e2e6b056a1cd2526e10bc2356705133cc7e26c3",
+    "shared_workers": 8
+  },
+  "scoring": {
+    "require_complete": true,
+    "binary_full_credit": [
+      "ifevalg",
+      "docvqa",
+      "infographicvqa",
+      "textvqa"
+    ]
+  },
+  "solve_timeout_sec": 10800,
+  "limits": {
+    "slots": 128,
+    "service_slots": 136,
+    "verification_slots": 8,
+    "judge_workers": 8,
+    "sandbox_slots": 136
+  },
+  "direct_dispatch": true,
+  "independent_tool_runs": true,
+  "reuse_build_sha256": "3abc80fbecc95cab56b0598575347698cc1a1190a1109bd1dba4a37990bf81ff"
+}
