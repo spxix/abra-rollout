@@ -53,6 +53,14 @@
 
 [逐题核查程序](../../abra-experiments/task-25-genv1-harness/aligned/baselines.py)和[调度器](../../abra-experiments/task-25-genv1-harness/aligned/pace.py)版本为 `b3f62ae254d7dc2c8508fba15b90d3d9ee946e16`。复核 339 份 Pi 归档，同题材料、初始状态、执行配额、压缩设置和首请求去掉模型名后逐项相同。按每题至少输出 500 token 的请求先取速度中位数，再对有记录的题取中位数。Task-23 首轮 43/113，37 题超时，27.76 token/s，原版为 62.09，原 GenV1 为 94.41。报告中区分首轮与补测口径。
 
+### 真实请求与放量
+
+[原生程序镜像](../../abra-experiments/task-25-genv1-harness/aligned/native-build/build.json)通过构建、算术实答和回读，Docker 镜像摘要为 `sha256:2aeb071b4a2d3e3ad88c48e8c40e7dd690a60fe306f8cc2724262a6398971c09`，主仓配置基线为 `6a71c5936d455dcad6c3d4e3ac02f05af075f82e`。10:08 UTC 六列均以首题并发 1 启动。七列材料及顺序各自只有一种摘要，独立清单包含批次身份，哈希各异。历史原版 Pi 的 113 份作答分布于 71 个 Run，各自 Session 和 Task 唯一。本轮作答和验证按一次一题隔离。
+
+[首请求和思考回传](../../abra-experiments/task-25-genv1-harness/aligned/inspect_wire.py)已从会话读取并核对。原版与新模型在 [DSH](../../abra-experiments/task-25-genv1-harness/aligned/checks/dsh-wire.json) 首轮均为 1,021 token，在 [mini](../../abra-experiments/task-25-genv1-harness/aligned/checks/mini-wire.json) 均为 1,549，同程序正文和工具一致。[AGY](../../abra-experiments/task-25-genv1-harness/aligned/checks/agy-wire.json) 为 8,923 和 8,893，工具一致，运行标识、日期和路径归一后正文相同。各组首轮均回传思考，输出限额 65,536，未改写采样温度。首轮输入跨程序保留原生差异。
+
+10:14 UTC 七列首请求检查齐全。新模型先以总并发 10 补入已验收的 Pi。原版三列首请求从发出至收到响应头分别为 179、302、203 秒，先停止追加。每列必须分别完成[作答及判分验收](../../abra-experiments/task-25-genv1-harness/aligned/verify.py)，无需等待对侧同题计分。每次调速保留旧额度直至控制器确认释放。压缩评审与作答共享原版服务，另留两个名额。
+
 ## 历史首轮范围
 
 首轮执行窗口为 2026-12-19 17:54 至 12-20 05:54 UTC，优先完整回收三组 P0。留出最后一题 10,800 秒作答、1,800 秒验证及归档收尾时间。根据首题与实测吞吐调整 P1 投入。未通过隔离、协议与正负对照验证的路径不扩跑。

@@ -286,6 +286,8 @@ def pilot(label):
         all(live[k] == rows[0]["identity"][k] for k in ("session", "task", "run"))
         and live["first_input"] == rows[0]["first_input"]
     )
+    if not label.startswith("pi-"):
+        require(live["context"] == rows[0]["native_initial"] and live["replay"])
     freeze(checks / "pilot.json", rows)
     print(label, "accepted", len(rows), rows[0]["score"], len(ids), flush=True)
 
@@ -299,11 +301,34 @@ def compare(h):
         require(rows[0]["commit"] == read(PEER / "config.json")["commit"])
         pairs = {"pi": "matched_wire_and_material"}
     else:
+        x = read(OUT / "checks" / f"{h}-wire.json")["first"]
         data = {}
+        proofs = 0
         for m in ("kd", "bio"):
-            _, checks = cohort(h + "-" + m)
-            rows = read(checks / "pilot.json")
-            data[h + ("-kd" if m == "kd" else "-gen")] = {r["key"]: r for r in rows}
+            label = h + "-" + m
+            batch, checks = cohort(label)
+            key = finish.ev.sample_key(
+                next(iter(ledger.manifest(batch, campaign.BASE)))
+            )
+            live = x[label]
+            require(
+                read(checks / "launch.json")["run"] == live["run"] and live["replay"]
+            )
+            p = checks / "pilot.json"
+            if p.is_file():
+                row = read(p)[0]
+                require(
+                    row["key"] == key
+                    and row["native_initial"] == live["context"]
+                    and row["identity"]["session"] == live["session"]
+                )
+                proofs += 1
+            data[h + ("-kd" if m == "kd" else "-gen")] = {
+                key: dict(identity=live, native_initial=live["context"])
+            }
+        # The allocator separately requires a full answer, replay and cleanup for
+        # each column. The pair check uses the first two live inputs of this harness.
+        require(proofs > 0)
         analysis_host.configure(read(cohort(h + "-bio")[0] / "config.json"))
         pairs = old.contexts(data, h)
         require(

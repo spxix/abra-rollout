@@ -1,0 +1,73 @@
+{
+  "first": {
+    "dsh-kd": {
+      "task": "run_01MA9ESFCH70J8N0RSK1GFV1P8",
+      "context": "2b52f0eb6ee261469164795582793b1d5eec7ef24eac6d1b790a1fdd8f855374",
+      "model": "34511351b0320ab94e5b02d5ceb0d18e24c62d8eb3e46139a2c916188bf10a4e",
+      "limit": 65536,
+      "sample": {
+        "stream": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
+        "stream_options": "32a3a72925fa09a1e0f4d3f525264edb5e3c19b6c99cc09518ea7d5409b90aad",
+        "store": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa",
+        "reasoning_effort": "9baf3a40312f39849f46dad1040f2f039f1cffa1238c41e9db675315cfad39b6"
+      },
+      "tools": [
+        "bash"
+      ],
+      "first_input": 1021,
+      "reasoning": {
+        "reasoning_content": "ce601c77656e99e896c773f6e69e25d63bdbc98a444295ccdde6d97f3b7a423b"
+      },
+      "replay": true,
+      "run": "163a3d3b-21ff-4066-b985-59dfb008fd9b",
+      "session": "ses_01MA9ESB92P8WF73EZVB8QHNRE"
+    },
+    "dsh-bio": {
+      "task": "run_01MA9ESE0RV1V9YJMZN707JHSX",
+      "context": "2b52f0eb6ee261469164795582793b1d5eec7ef24eac6d1b790a1fdd8f855374",
+      "model": "706342f82fcd71293cac8e036f8d4122fba451c2271b65142be1b054fde304d8",
+      "limit": 65536,
+      "sample": {
+        "stream": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
+        "stream_options": "32a3a72925fa09a1e0f4d3f525264edb5e3c19b6c99cc09518ea7d5409b90aad",
+        "store": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa",
+        "reasoning_effort": "9baf3a40312f39849f46dad1040f2f039f1cffa1238c41e9db675315cfad39b6"
+      },
+      "tools": [
+        "bash"
+      ],
+      "first_input": 1021,
+      "reasoning": {
+        "reasoning_content": "488a59850a9d72721f0967b30d2c271b64f5c1b198a209880cea8600b966cca6"
+      },
+      "replay": true,
+      "run": "ac65699e-3c56-4510-bd6c-1ba1300c9751",
+      "session": "ses_01MA9ESBMW34310CXG49HHH0XV"
+    }
+  },
+  "pair": {
+    "context": "exact",
+    "tools": "exact",
+    "messages": [
+      [
+        "system",
+        "system",
+        "exact"
+      ],
+      [
+        "user",
+        "user",
+        "exact"
+      ],
+      [
+        "user",
+        "user",
+        "exact"
+      ]
+    ],
+    "sizes": [
+      3,
+      3
+    ]
+  }
+}

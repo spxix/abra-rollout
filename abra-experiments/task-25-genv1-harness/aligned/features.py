@@ -69,7 +69,7 @@ if __name__ == "__main__":
         for k in ("bio", "gen", "kd"):
             data = [r[k] for r in rows]
 
-            def n(v):
+            def n(v, data=data):
                 return sum(a[v] for a in data)
 
             print(

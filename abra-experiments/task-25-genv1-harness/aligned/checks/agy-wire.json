@@ -1,0 +1,78 @@
+{
+  "first": {
+    "agy-kd": {
+      "task": "run_01MA9ESKNTEKRSK0JZTTM6W2FT",
+      "context": "fc31b7b2bd84e972a16ecf3ddd3fe3c7451dc469afd9303a529f3d15e4fe6ae8",
+      "model": "34511351b0320ab94e5b02d5ceb0d18e24c62d8eb3e46139a2c916188bf10a4e",
+      "limit": 65536,
+      "sample": {
+        "stream": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
+        "stream_options": "32a3a72925fa09a1e0f4d3f525264edb5e3c19b6c99cc09518ea7d5409b90aad",
+        "store": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa",
+        "reasoning_effort": "9baf3a40312f39849f46dad1040f2f039f1cffa1238c41e9db675315cfad39b6"
+      },
+      "tools": [
+        "read_file",
+        "run_command",
+        "manage_task",
+        "update_steps",
+        "write_file",
+        "edit_file"
+      ],
+      "first_input": 8923,
+      "reasoning": {
+        "reasoning_content": "cd6a8a3baaee0ffc5baea41268bbe6d4c0feaf1d6f06f7b7c5fee8891ed7191a"
+      },
+      "replay": true,
+      "run": "f9cc87f8-9ff4-4c7c-8894-c3fcf0cb06eb",
+      "session": "ses_01MA9ESFD3DG85AZZE8TS6XMDH"
+    },
+    "agy-bio": {
+      "task": "run_01MA9ESNPRRDG43WJMAYS9MYRD",
+      "context": "0f63ba8caed1e31350939701cd65541e6631cb2331a65725ef57527922c60784",
+      "model": "706342f82fcd71293cac8e036f8d4122fba451c2271b65142be1b054fde304d8",
+      "limit": 65536,
+      "sample": {
+        "stream": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
+        "stream_options": "32a3a72925fa09a1e0f4d3f525264edb5e3c19b6c99cc09518ea7d5409b90aad",
+        "store": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa",
+        "reasoning_effort": "9baf3a40312f39849f46dad1040f2f039f1cffa1238c41e9db675315cfad39b6"
+      },
+      "tools": [
+        "read_file",
+        "run_command",
+        "manage_task",
+        "update_steps",
+        "write_file",
+        "edit_file"
+      ],
+      "first_input": 8893,
+      "reasoning": {
+        "reasoning_content": "f701d06d85e2c22533c7205729e1bf43b59ae0cb8926c1869bd81098f97796b3"
+      },
+      "replay": true,
+      "run": "ae1582b6-8af8-40be-8fec-ea0fa820d099",
+      "session": "ses_01MA9ESHCCBB9N4357A3ZYK49R"
+    }
+  },
+  "pair": {
+    "context": "time_or_run_metadata",
+    "tools": "exact",
+    "messages": [
+      [
+        "system",
+        "system",
+        "path_uuid"
+      ],
+      [
+        "user",
+        "user",
+        "time_or_run_metadata"
+      ]
+    ],
+    "sizes": [
+      2,
+      2
+    ]
+  }
+}
