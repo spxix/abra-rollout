@@ -5,8 +5,9 @@ import sys
 from collections import Counter
 from statistics import median
 
-from history import HERE, T21, cases, encoded, freeze, read, sha
-from synthesis import interval, paired
+from core.files import encoded, freeze, read, sha
+
+from synthesis import HERE, interval, paired
 
 OUT = HERE / "results"
 HARNESSES = ["pi", "dsh", "mini", "agy"]
@@ -38,10 +39,16 @@ for pair in rec:
  a,b=map(ctx,pair)
  def norm(v):
     return re.sub(r"/tmp/tmp[\w-]{8}","/tmp/<run>",encode(v))
+ def run_metadata(v):
+    x=re.sub(r'/tmp/agy-[a-f0-9]{32}',"<home>",norm(v))
+    return re.sub(r'\b[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\b',"<uuid>",x)
  def dated(v):
-    return re.sub(r"\b\d{4}-\d\d-\d\d\b","<date>",norm(v))
+    x=re.sub(r"\b\d{4}-\d\d-\d\d","<date>",run_metadata(v))
+    return re.sub(r"\d\d:\d\d(:\d\d)?(\.\d+)?","<time>",x)
  def feature(u,v):
-    return "exact" if u==v else "temp_path" if norm(u)==norm(v) else "date_or_path" if dated(u)==dated(v) else "other"
+    for name,transform in [("exact",encode),("temp_path",norm),("path_uuid",run_metadata),("time_or_run_metadata",dated)]:
+        if transform(u)==transform(v):return name
+    return "other"
  out.append(dict(context=feature(a,b),tools=feature(a["tools"],b["tools"]),messages=[[u["role"],v["role"],feature(u,v)] for u,v in zip(a["messages"],b["messages"])],sizes=[len(t["messages"])for t in [a,b]]))
 sys.stdout.buffer.write(gzip.compress(json.dumps(out).encode()))
 """
@@ -73,6 +80,8 @@ def contexts(data, h):
 
 
 def historical(model):
+    from history import T21, cases
+
     kd = model == "kd"
     rows = (
         [r for r in read(T21 / "derived/kd.json")["rows"] if r["unit"] == "deepswe"]
@@ -463,7 +472,7 @@ def portability(data):
     )
 
 
-def report(data):
+def report(data, checkpoints=None):
     order = align(data)
     pi = data["pi-gen"]
     counts = {k: figures(list(c.values())) for k, c in data.items()}
@@ -480,6 +489,10 @@ def report(data):
                 ret["dsh_sensitivity"] = interaction(data, h, order[1:])
     if all(h + "-" + m in data for h in HARNESSES for m in MODELS):
         ret["portability"] = portability(data)
+    if checkpoints is None:
+        from synthesis import stream
+
+        checkpoints = stream()
     parts = {
         "all": order,
         "ever": [u for u in order if pi[u]["compact"]],
@@ -491,7 +504,7 @@ def report(data):
         ],
         "original_blank": [
             r["key"]
-            for r in __import__("synthesis").stream()
+            for r in checkpoints
             if r["arm"] == "genv1" and any(not q["chars"] for q in r["cuts"])
         ],
     }

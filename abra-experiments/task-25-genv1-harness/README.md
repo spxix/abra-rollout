@@ -16,3 +16,29 @@
 | [occupancy.py](occupancy.py)、[publish.py](publish.py) | 汇总分钟观测与调度快照，从脱敏结果重建离线报告数据 |
 
 依赖原始数据、AgenticFS、受限配置和授权模型服务的步骤仅能在原评测环境执行。固定样本重放已保存的结果时先核对请求指纹。默认通用启动命令不带本实验的摘要路由或原生 Harness 绑定。
+
+## 已核验结果
+
+[离线交互报告](../../abra-tasks/task-25-genv1-harness/report.html)和[书面报告](../../abra-tasks/task-25-genv1-harness/report.md)共用以下脱敏结果。题目通过同一 `key` 关联，报告显示 `case` 的 SHA-256 前缀。所有列的 sample 均为 1。
+
+| 用途 | 固定证据 |
+| --- | --- |
+| 五组历史与摘要质量 | [1,091 个切点](results/checkpoints.json)、[分组汇总](results/compact.json)、[原文数字时序核查](results/numeric-check.json) |
+| 同历史生成与盲审 | [50 对候选](results/paired.json)、[1,560 次判读回执](results/reviews.json)、[分层清单](states.json) |
+| Pi 基线 | [1214](results/pi-kd.json)、[GenV1](results/pi-gen.json) |
+| 仅换摘要 | [113 题](results/swap.json)、[压缩记录](results/swapped-checkpoints.json)、[汇总](results/swapped-audit.json)、[请求时序](results/summary-time.json) |
+| DSH | [1214](results/dsh-kd.json)、[GenV1](results/dsh-gen.json)，各 113 题，含原始首题 |
+| mini-SWE-agent | [1214](results/mini-kd.json)、[GenV1](results/mini-gen.json)，各 113 题 |
+| Antigravity CLI | [1214](results/agy-kd.json) 前 76 题、[GenV1](results/agy-gen.json) 113 题 |
+| 跨程序配对 | [成绩与分差](results/comparisons.json)、[初始上下文对照](results/contexts.json)、[三题测试交集](results/test-overlap.json) |
+| 运行核销 | [时间加权并发](results/occupancy.json)、[去重 Run 账本](results/resources.json) |
+
+## 离线复核
+
+直接打开 HTML 即可筛选结果和定位会话。需要重建时，在仓库根目录使用 Python 3.12 运行以下命令。它只读本仓库的核心文件工具和本任务脱敏数据，校验切点、配对与跨程序统计，更新现有 HTML 中的内嵌数据，不发起模型请求。
+
+```bash
+PYTHONPATH="$PWD/general-rollout" python3 -S abra-experiments/task-25-genv1-harness/publish.py --seal
+```
+
+需要回到原评测环境时，用 [finish.py](finish.py) 核对 Pi 与 DSH 原首题，用 [closeout.py](closeout.py) 复核其余原生批次。首次结果冻结后，`synthesis.py --seal`、`compare.py --seal`、`compare.py --overlap` 和 `occupancy.py --seal --resources` 分别核对原始切点、跨程序差异、指定测试交集及资源清单。这些入口需要原路径、受限材料或平台权限。原始归档与明文沿用受限存储。

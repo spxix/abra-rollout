@@ -246,6 +246,8 @@ def resources():
     totals = Counter()
     groups = {}
     builds = {}
+    previous = HERE / "results/resources.json"
+    existing = read(previous)["builds"] if previous.exists() else {}
     for root in [HERE / "t25-swap", *sorted(HERE.glob("*build*"))]:
         for p in root.glob("default/runs/*/receipt.json"):
             rec = read(p)
@@ -262,7 +264,7 @@ def resources():
             else:
                 assert st["status"] == "FAILED"
             builds[rid] = dict(
-                at=abra.now(),
+                at=existing[rid]["at"] if rid in existing else abra.now(),
                 commit=rec["commit"],
                 status=st["status"],
                 cleanup="completed",

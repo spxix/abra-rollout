@@ -26,12 +26,16 @@ data=[json.loads(line) for line in raw.splitlines() if line.strip()]
 need([e['data']['id'] for e in data if e.get('customType')=='runner_request_start']==[identity['task']])
 events=[(e.get('customType'),e.get('data')) for e in data]
 acts=[j['function']['name'] for k,v in events if k=='abra.native.actions' for j in v]
-need(acts and set(acts)=={'bash'})
+if h=='agy':
+ declared={it['function']['name']for k,v in events if k=='abra.context' for it in v['tools']}
+ need('run_command' in acts and set(acts)<=declared and len(declared)<=128)
+else:
+ need(acts and set(acts)=={'bash'})
 errors=[v['kind'] for k,v in events if k=='abra.native.incident']
 failures=[v for k,v in events if k=='abra.native.failure']
 if failures:
  (failure,)=failures
- need(h=='mini' and errors==['RuntimeError'] and failure['status']==502 and failure['quota'] is False)
+ need(h in ('mini','agy') and errors==['RuntimeError'] and failure['status']==502 and failure['quota'] is False)
  need([k for k,v in events[-3:]]==['abra.http.start','abra.native.failure','abra.native.incident'])
  status=502
 else:
@@ -43,7 +47,7 @@ sys.stdout.buffer.write(gzip.compress(json.dumps([len(acts),status,errors[0]]).e
 
 
 def inspect(label, rid):
-    require(label in ("terminal-gen", "terminal-kd", "mini-kd", "mini-gen"))
+    require(label in ("terminal-gen", "terminal-kd", "mini-kd", "mini-gen", "agy-kd"))
     h, m = label.split("-")
     if h == "terminal":
         terminal.bind()
@@ -79,7 +83,7 @@ def inspect(label, rid):
     n = rc["native"]
     require(
         n["harness"] == h
-        and n["version"] == {"dsh": "0.3.0rc2", "mini": "3.1.0"}[h]
+        and n["version"] == {"dsh": "0.3.0rc2", "mini": "3.1.0", "agy": "1.6.1"}[h]
         and n["reason"] == "running"
         and not n["quota"]
     )

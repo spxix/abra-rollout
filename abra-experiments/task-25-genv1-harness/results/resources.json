@@ -1,0 +1,96 @@
+{
+  "answer": 754,
+  "verify": 672,
+  "builds": {
+    "bc67e438-7aea-447d-8824-834a1f869ee0": {
+      "at": "2026-12-20T04:55:10.557257+00:00",
+      "commit": "1833f1ddabb2c27c5bb9b6b199f8d1a12cb54ff1",
+      "status": "COMPLETED",
+      "cleanup": "completed"
+    },
+    "9ad7989f-8bc0-44e8-beef-e3cd23e21e4d": {
+      "at": "2026-12-20T04:55:10.762058+00:00",
+      "commit": "02d17eb4dda57af0a26239e86bdab744d76c8d5e",
+      "status": "COMPLETED",
+      "cleanup": "completed"
+    },
+    "15d397cd-508d-419a-a9b7-f2e647c68977": {
+      "at": "2026-12-20T04:55:10.972595+00:00",
+      "commit": "3620d74107686f5af99179d7e4eb1d9cec2c8767",
+      "status": "COMPLETED",
+      "cleanup": "completed"
+    },
+    "4cf314d4-ffaf-4ea2-b51d-30654efc14d2": {
+      "at": "2026-12-20T04:55:11.117018+00:00",
+      "commit": "090b3c08a67f4ab9726a27935f5d85ae5e05da50",
+      "status": "FAILED",
+      "cleanup": "completed"
+    },
+    "4e96cf17-9f5d-4bf4-8332-a51968df0b58": {
+      "at": "2026-12-20T04:55:11.351052+00:00",
+      "commit": "f6bc2234b1f524dce766b650906413045899b673",
+      "status": "FAILED",
+      "cleanup": "completed"
+    },
+    "b625ac9f-61c6-424c-a2c8-106ae88e5c53": {
+      "at": "2026-12-20T04:55:11.586789+00:00",
+      "commit": "5def5dddaad989773d5c386b687edc50d1369c4d",
+      "status": "COMPLETED",
+      "cleanup": "completed"
+    }
+  },
+  "total": 1432,
+  "identities": "c20f598edd38226c5f91a02ed8b8b1d425d5e75f8e663acff77f5e1fa5c1799f",
+  "groups": {
+    "swap": {
+      "build": "bc67e438-7aea-447d-8824-834a1f869ee0",
+      "answer": 113,
+      "verify": 96,
+      "at": "2026-12-19T21:41:34.984817+00:00",
+      "templates_unchanged": true,
+      "live": 2,
+      "cloud_delete_calls": 0,
+      "inventory": "48b26e4639dbd5f3ba6a83ac2ec3091dac75c18a306261c05597b7689e1b7408"
+    },
+    "dsh": {
+      "build": "15d397cd-508d-419a-a9b7-f2e647c68977",
+      "verify": 2,
+      "answer": 2,
+      "at": "2026-12-19T22:53:34.261105+00:00",
+      "templates_unchanged": true,
+      "live": 2,
+      "cloud_delete_calls": 0,
+      "inventory": "ed5f69377915a4e6e6ae4c11107032000f0ca7eb477dd2dda309fe73c29447fd"
+    },
+    "terminal": {
+      "build": "b625ac9f-61c6-424c-a2c8-106ae88e5c53",
+      "verify": 204,
+      "answer": 224,
+      "at": "2026-12-20T01:56:15.430370+00:00",
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0,
+      "inventory": "3171e6591a11fc4cd61dcdde74a2ff1f117c7310b40c58d4ffa4e2c14cc3f6e3"
+    },
+    "mini": {
+      "build": "15d397cd-508d-419a-a9b7-f2e647c68977",
+      "answer": 226,
+      "verify": 206,
+      "at": "2026-12-20T03:57:15.418793+00:00",
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0,
+      "inventory": "2a575f6dee7f3e1da74160764a59d1ebf684683726252845e10e8b6379c74a0e"
+    },
+    "agy": {
+      "build": "9ad7989f-8bc0-44e8-beef-e3cd23e21e4d",
+      "answer": 189,
+      "verify": 164,
+      "at": "2026-12-20T04:55:04.654289+00:00",
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0,
+      "inventory": "bddc2b630061e56288741c52d0b5d47ef6fad8e1633ff8a320ff078769562e53"
+    }
+  }
+}

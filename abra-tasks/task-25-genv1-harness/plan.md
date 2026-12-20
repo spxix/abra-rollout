@@ -43,7 +43,7 @@ AGY 的 [CLI 设置](https://antigravity.google/schemas/v1/settings.json)与本�
 
 ## 批次绑定和收集
 
-[AGY 镜像](../../abra-experiments/task-25-genv1-harness/agy-build/build.json)与两列清单已核验，编排版本为 6289751。DSH 两个首题均收到 `git branch` 的分页提示，等待 300 秒后终端重置并继续。SDK 设置的分页器和提示符未穿过 Docker exec 边界。保留两条首题及各自的独立判分，原账本停止新增。余下每列 112 题使用 [原生终端配置](../../abra-experiments/task-25-genv1-harness/terminal.py) 恢复 SDK 指定的 Bash 环境变量，仅透传显式终端项。修正后的外层提交为 5def5dddaad989773d5c386b687edc50d1369c4d，已推送回读。首题不重采，汇总另列剔除首题的配对敏感性。
+[AGY 镜像](../../abra-experiments/task-25-genv1-harness/agy-build/build.json)与两列清单已核验，编排版本为 6289751d9e396070f44cced46f4f8ad618244661。DSH 两个首题均收到 `git branch` 的分页提示，等待 300 秒后终端重置并继续。SDK 设置的分页器和提示符未穿过 Docker exec 边界。保留两条首题及各自的独立判分，原账本停止新增。余下每列 112 题使用 [原生终端配置](../../abra-experiments/task-25-genv1-harness/terminal.py) 恢复 SDK 指定的 Bash 环境变量，仅透传显式终端项。修正后的外层提交为 5def5dddaad989773d5c386b687edc50d1369c4d，已推送回读。首题不重采，汇总另列剔除首题的配对敏感性。
 
 [共享调度](../../abra-experiments/task-25-genv1-harness/fleet.py)按实际验证积压分配空余验证额度，容量收回以控制器确认和保留量共同判定。19:30 UTC [切换调度](../../abra-experiments/task-25-genv1-harness/checks/shared/handover.json)后，按服务额度限制新增作答，既有作答继续计入物理沙盒占用，给已归档样本留出独立验证空间。通用控制器可合并至多四个验证请求，单题运行协议会在预约前拦截。用[独立派发](../../abra-experiments/task-25-genv1-harness/isolated.py)在原账本上分发每份归档，保留[受影响样本的记录](../../abra-experiments/task-25-genv1-harness/t25-swap/checks/prepare-3922e5e8f642.json)。作答程序和判分器不变。
 
@@ -68,7 +68,7 @@ Pi 替换组 21:36 UTC 收齐 113 题，21:39 完成全量归档复核与[逐批
 
 原生批次继续使用 128 个作答、8 个独立验证的总限额。DSH 原版的五分钟响应头等待中位数在 21:27 的 69 路为 5.46 秒，21:57 的 94 路为 16.85 秒，输出量在 90 路以上趋平。22:03 [调整原版服务并发](../../abra-experiments/task-25-genv1-harness/checks/shared/service.json)，GenV1 能补位期间原版以 80 路为目标，超过目标的已开跑作答继续保留。22:31 原版 80 路时同口径等待中位数 1.61 秒。各服务内仍按 DSH、mini、AGY 优先。
 
-[原生中断复核](../../abra-experiments/task-25-genv1-harness/adjudicate.py)处理有完整导出证据的中断。DSH 最后一次请求收到 HTTP 200、无完整响应且 SDK 报 AssertionError。mini 原版有一条[末次请求 502](../../abra-experiments/task-25-genv1-harness/t25-mini/checks/kd/audit/d77ab9bf-3c50-4bdd-a996-a285b38b7caa.json)，服务未报额度耗尽，保留 48 次有效响应及原导出。单独核对 SDK、命令类型、会话、额度、容器和原补丁哈希，保留异常终止，按通用评分器的固定产物规则走原账本独立验证。通过数与剔除中断题的同题差距分列。不把该类中断推定为模型主动结束或已证实的网络故障。
+[原生中断复核](../../abra-experiments/task-25-genv1-harness/adjudicate.py)处理有完整导出证据的中断。DSH 最后一次请求收到 HTTP 200、无完整响应且 SDK 报 AssertionError。mini 原版有一条[末次请求 502](../../abra-experiments/task-25-genv1-harness/t25-mini/checks/kd/audit/d77ab9bf-3c50-4bdd-a996-a285b38b7caa.json)，服务未报额度耗尽，保留 48 次有效响应及原导出。单独核对 SDK、命令类型、会话、额度、容器和原补丁哈希，保留异常终止，按通用评分器的固定产物规则走原账本独立验证。AGY 原版的[第 112 次请求](../../abra-experiments/task-25-genv1-harness/t25-agy/checks/kd/audit/fef823f8-3a01-4843-bf3a-659dd030528e.json)也遇到 502，174 个动作均在声明的工具范围内。通过数与剔除中断题的同题差距分列。不把该类中断推定为模型主动结束或已证实的网络故障。
 
 mini 的 GenV1 列有一例[超时且未导出](../../abra-experiments/task-25-genv1-harness/results/mini-timeout.json)。会话与模型请求均可校验，工具调用和观测按 ID 证明模型移除了容器设备文件，之后连续启动失败。通用收集器要求补丁存在才能完成归档，但既定严格判分先判 10,800 秒作答超时。本例保留归档异常，在[逐题复核](../../abra-experiments/task-25-genv1-harness/closeout.py)中按原评分器独立判超时，补丁字节数与工作区差异均保留缺测。首次作答不重采。
 
@@ -89,3 +89,9 @@ DSH 在 01:54 UTC 完成两列复核。后续两批[原版](../../abra-experimen
 AGY 的 GenV1 列 03:44 UTC 收齐，03:47 完成 [213 个 Run 回读](../../abra-experiments/task-25-genv1-harness/t25-agy/checks/gen/readback.json)。对原版 Pi 通过而 GenV1 四套程序均提交非空补丁并测试失败的三题，逐一核验独立测试报告哈希、测试集合、去重数和失败数。只输出集合摘要与交集计数，区分固定未修复项和位置变化。另在 AGY 原版已覆盖的前缀上对齐四套程序的八列。
 
 mini 原版 03:54 UTC 收齐，03:55 完成 [218 个 Run 核验](../../abra-experiments/task-25-genv1-harness/t25-mini/checks/kd/readback.json)。[批次账本汇总](../../abra-experiments/task-25-genv1-harness/occupancy.py)按 Run ID 去重，单列共用构建及两次准备失败的构建，并核实全部清理状态。
+
+## 最终核验
+
+12-20 04:51 UTC 原版 AGY 结束作答。未派发的 37 题保持原账本等待状态，已启动无待验证、在途或未知项后关闭派发，最后一列控制器确认归还容量后停止。04:53 完成 [76 题和 64 次验证回读](../../abra-experiments/task-25-genv1-harness/t25-agy/checks/kd/readback.json)，04:55 完成 [AGY 核销](../../abra-experiments/task-25-genv1-harness/t25-agy/resources.json)。其余批次见 [Pi](../../abra-experiments/task-25-genv1-harness/t25-swap/resources.json)、[mini](../../abra-experiments/task-25-genv1-harness/t25-mini/resources.json) 及上文两批 DSH。构建回读含外层准备阶段的 f6bc2234b1f524dce766b650906413045899b673 与 090b3c08a67f4ab9726a27935f5d85ae5e05da50，两次均未用于正式作答。最终分支在 GitHub 回读为 5def5dddaad989773d5c386b687edc50d1369c4d。
+
+完整核验按[复现入口](../../abra-experiments/task-25-genv1-harness/README.md)执行。九列共同做样本身份与独立判分检查，逐题对照原始和归一后的上下文指纹。语义审计、差距、缺测上下界和调度分别固定脱敏结果。离线重建时从已脱敏切点和九列重新计算主要统计，要求汇总一致。

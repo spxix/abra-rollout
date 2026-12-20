@@ -6,9 +6,12 @@ import os
 import random
 import statistics as st
 import sys
+from pathlib import Path
 
-from history import ARMS, HERE, freeze, read, sha
-from review import queue
+from core.files import freeze, read, sha
+
+HERE = Path(__file__).resolve().parent
+ARMS = ["genv1", "200k", "380k", "high", "medium"]
 
 OUT = HERE / "results"
 DIMS = ("goal", "state", "verification", "next", "commit")
@@ -104,6 +107,10 @@ def supplement(tag, key, arm, cut, tokens, digest, observed=None):
 
 
 def stream():
+    from history import ARMS as source_arms
+    from review import queue
+
+    assert ARMS == source_arms
     names = {(r["arm"], r["key"], r["cut"]): (tag, r) for tag, r, _ in queue("history")}
     out = []
     for arm in ARMS:

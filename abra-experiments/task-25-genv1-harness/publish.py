@@ -6,7 +6,6 @@ import sys
 from pathlib import Path
 
 from compare import columns, report
-from occupancy import gather
 from synthesis import (
     ARMS,
     HERE,
@@ -96,15 +95,27 @@ def pair_view(r):
 
 
 def export(ready):
-    data = columns()
     if ready:
+        data = {
+            label: {r["key"]: r for r in read(OUT / (label + ".json"))}
+            for label in LABELS
+        }
         stats = read(OUT / "comparisons.json")
-        assert stats == json.loads(json.dumps(report(data)))
         C = read(OUT / "compact.json")
         pairs = read(OUT / "paired.json")
         cuts = read(OUT / "checkpoints.json")
         occ = read(OUT / "occupancy.json")
+        assert stats == json.loads(json.dumps(report(data, cuts)))
+        assert len(cuts) == 565 and sum(len(r["cuts"]) for r in cuts) == 1091
+        assert len(pairs) == 50 and len({r["case"] for r in pairs}) == 50
+        assert C["pairs"] == json.loads(json.dumps(pair_stats(pairs)))
+        for arm in ("all", *ARMS):
+            by_arm = historics([r for r in cuts if arm in ("all", r["arm"])])
+            assert C["history"][arm] == json.loads(json.dumps(by_arm))
     else:
+        from occupancy import gather
+
+        data = columns()
         stats = report(data)
         pairs = pair_data()
         cuts = stream()

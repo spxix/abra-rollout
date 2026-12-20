@@ -1,0 +1,2956 @@
+{
+  "order": "446726637412c337f51b6196eedd01e62847eba9767a252ca301369c645c8885",
+  "columns": {
+    "pi-kd": {
+      "n": 113,
+      "pending": 0,
+      "passed": 92,
+      "verified": 113,
+      "export_absent": 0,
+      "incomplete_usage": 0,
+      "timed_out_with_patch": 0,
+      "interrupted": 0,
+      "reasons": {
+        "correct": 92,
+        "tests_failed": 18,
+        "tests_timeout": 2,
+        "empty_patch": 1
+      },
+      "term": {
+        "stop": 113
+      },
+      "outcome": {
+        "pass": 92,
+        "tested_or_rejected": 20,
+        "unsubmitted": 1
+      },
+      "dirty_unsubmitted": 1,
+      "f2p_failed": 17,
+      "p2p_failed": 5,
+      "service": {
+        "header_total_ms": 46431,
+        "share": 3.66,
+        "effective_output_per_s": 50.6,
+        "ge_3h": 0,
+        "hours": 50.74
+      },
+      "medians": {
+        "turns": 40,
+        "calls": 60,
+        "wall_ms": 1384685,
+        "output": 73001
+      },
+      "compact": 8,
+      "with_compact": 5
+    },
+    "pi-gen": {
+      "n": 113,
+      "pending": 0,
+      "passed": 51,
+      "verified": 101,
+      "export_absent": 0,
+      "incomplete_usage": 0,
+      "timed_out_with_patch": 0,
+      "interrupted": 0,
+      "reasons": {
+        "correct": 51,
+        "tests_failed": 35,
+        "empty_patch": 14,
+        "timeout": 5,
+        "length": 7,
+        "tests_timeout": 1
+      },
+      "term": {
+        "stop": 101,
+        "error": 3,
+        "length": 7,
+        "aborted": 2
+      },
+      "outcome": {
+        "pass": 51,
+        "tested_or_rejected": 36,
+        "unsubmitted": 26
+      },
+      "dirty_unsubmitted": 19,
+      "f2p_failed": 47,
+      "p2p_failed": 5,
+      "service": {
+        "header_total_ms": 221637,
+        "share": 7.34,
+        "effective_output_per_s": 77.95,
+        "ge_3h": 0,
+        "hours": 125.35
+      },
+      "medians": {
+        "turns": 160,
+        "calls": 237,
+        "wall_ms": 3057167,
+        "output": 228192
+      },
+      "compact": 171,
+      "with_compact": 83
+    },
+    "swap": {
+      "n": 113,
+      "pending": 0,
+      "passed": 55,
+      "verified": 96,
+      "export_absent": 0,
+      "incomplete_usage": 2,
+      "timed_out_with_patch": 0,
+      "interrupted": 0,
+      "reasons": {
+        "correct": 55,
+        "length": 12,
+        "empty_patch": 8,
+        "timeout": 5,
+        "tests_failed": 33
+      },
+      "term": {
+        "stop": 96,
+        "length": 12,
+        "error": 3,
+        "aborted": 2
+      },
+      "outcome": {
+        "pass": 55,
+        "unsubmitted": 25,
+        "tested_or_rejected": 33
+      },
+      "dirty_unsubmitted": 16,
+      "f2p_failed": 39,
+      "p2p_failed": 3,
+      "service": {
+        "header_total_ms": 202873,
+        "share": 8.12,
+        "effective_output_per_s": 87.72,
+        "ge_3h": 0,
+        "hours": 111.13
+      },
+      "medians": {
+        "turns": 146,
+        "calls": 239,
+        "wall_ms": 2526872,
+        "output": 218116
+      },
+      "compact": 163,
+      "with_compact": 82,
+      "summary_calls": 207,
+      "atypical": 17
+    },
+    "dsh-kd": {
+      "n": 113,
+      "pending": 0,
+      "passed": 70,
+      "verified": 98,
+      "export_absent": 0,
+      "incomplete_usage": 0,
+      "timed_out_with_patch": 1,
+      "interrupted": 3,
+      "reasons": {
+        "correct": 70,
+        "tests_failed": 24,
+        "timeout": 15,
+        "empty_patch": 3,
+        "tests_timeout": 1
+      },
+      "term": {
+        "stop": 95,
+        "error": 18
+      },
+      "outcome": {
+        "pass": 70,
+        "tested_or_rejected": 26,
+        "unsubmitted": 17
+      },
+      "dirty_unsubmitted": 15,
+      "f2p_failed": 22,
+      "p2p_failed": 5,
+      "service": {
+        "header_total_ms": 979284,
+        "share": 17.31,
+        "effective_output_per_s": 21.12,
+        "ge_3h": 0,
+        "hours": 215.77
+      },
+      "medians": {
+        "turns": 114,
+        "calls": 119,
+        "wall_ms": 6476918,
+        "output": 140017
+      },
+      "termination": {
+        "completed": 95,
+        "running": 18
+      },
+      "prompt_drop": 236,
+      "with_drop": 88,
+      "with_commit_command": 96
+    },
+    "dsh-gen": {
+      "n": 113,
+      "pending": 0,
+      "passed": 53,
+      "verified": 108,
+      "export_absent": 0,
+      "incomplete_usage": 0,
+      "timed_out_with_patch": 0,
+      "interrupted": 0,
+      "reasons": {
+        "tests_failed": 34,
+        "correct": 53,
+        "empty_patch": 21,
+        "length": 2,
+        "timeout": 3
+      },
+      "term": {
+        "stop": 108,
+        "length": 2,
+        "error": 3
+      },
+      "outcome": {
+        "tested_or_rejected": 34,
+        "pass": 53,
+        "unsubmitted": 26
+      },
+      "dirty_unsubmitted": 23,
+      "f2p_failed": 51,
+      "p2p_failed": 5,
+      "service": {
+        "header_total_ms": 175596,
+        "share": 6.44,
+        "effective_output_per_s": 103.26,
+        "ge_3h": 0,
+        "hours": 109.02
+      },
+      "medians": {
+        "turns": 197,
+        "calls": 199,
+        "wall_ms": 2829716,
+        "output": 261350
+      },
+      "termination": {
+        "completed": 108,
+        "length": 2,
+        "running": 3
+      },
+      "prompt_drop": 875,
+      "with_drop": 108,
+      "with_commit_command": 87
+    },
+    "mini-kd": {
+      "n": 113,
+      "pending": 0,
+      "passed": 80,
+      "verified": 105,
+      "export_absent": 0,
+      "incomplete_usage": 0,
+      "timed_out_with_patch": 0,
+      "interrupted": 1,
+      "reasons": {
+        "correct": 80,
+        "timeout": 8,
+        "tests_failed": 23,
+        "empty_patch": 1,
+        "tests_timeout": 1
+      },
+      "term": {
+        "stop": 104,
+        "error": 9
+      },
+      "outcome": {
+        "pass": 80,
+        "unsubmitted": 9,
+        "tested_or_rejected": 24
+      },
+      "dirty_unsubmitted": 9,
+      "f2p_failed": 21,
+      "p2p_failed": 6,
+      "service": {
+        "header_total_ms": 773870,
+        "share": 19.79,
+        "effective_output_per_s": 23.94,
+        "ge_3h": 0,
+        "hours": 176.03
+      },
+      "medians": {
+        "turns": 83,
+        "calls": 95,
+        "wall_ms": 4787386,
+        "output": 117070
+      },
+      "termination": {
+        "Submitted": 104,
+        "running": 9
+      },
+      "prompt_drop": 48,
+      "with_drop": 21,
+      "with_commit_command": 103
+    },
+    "mini-gen": {
+      "n": 113,
+      "pending": 0,
+      "passed": 65,
+      "verified": 101,
+      "export_absent": 1,
+      "incomplete_usage": 0,
+      "timed_out_with_patch": 0,
+      "interrupted": 0,
+      "reasons": {
+        "tests_failed": 35,
+        "correct": 65,
+        "timeout": 8,
+        "length": 4,
+        "empty_patch": 1
+      },
+      "term": {
+        "stop": 101,
+        "error": 8,
+        "length": 4
+      },
+      "outcome": {
+        "tested_or_rejected": 35,
+        "pass": 65,
+        "unsubmitted": 13
+      },
+      "dirty_unsubmitted": 9,
+      "f2p_failed": 30,
+      "p2p_failed": 10,
+      "service": {
+        "header_total_ms": 237419,
+        "share": 8.08,
+        "effective_output_per_s": 88.37,
+        "ge_3h": 0,
+        "hours": 131.44
+      },
+      "medians": {
+        "turns": 184,
+        "calls": 197,
+        "wall_ms": 2935291,
+        "output": 259346
+      },
+      "termination": {
+        "Submitted": 100,
+        "running": 8,
+        "length": 4,
+        "RepeatedFormatError": 1
+      },
+      "prompt_drop": 468,
+      "with_drop": 82,
+      "with_commit_command": 100
+    },
+    "agy-kd": {
+      "n": 76,
+      "pending": 37,
+      "passed": 45,
+      "verified": 64,
+      "export_absent": 0,
+      "incomplete_usage": 0,
+      "timed_out_with_patch": 0,
+      "interrupted": 1,
+      "reasons": {
+        "correct": 45,
+        "tests_failed": 18,
+        "timeout": 12,
+        "empty_patch": 1
+      },
+      "term": {
+        "stop": 63,
+        "error": 13
+      },
+      "outcome": {
+        "pass": 45,
+        "tested_or_rejected": 18,
+        "unsubmitted": 13
+      },
+      "dirty_unsubmitted": 12,
+      "f2p_failed": 15,
+      "p2p_failed": 4,
+      "service": {
+        "header_total_ms": 1349797.0,
+        "share": 24.42,
+        "effective_output_per_s": 24.17,
+        "ge_3h": 0,
+        "hours": 139.25
+      },
+      "medians": {
+        "turns": 74.0,
+        "calls": 127.0,
+        "wall_ms": 5705042.0,
+        "output": 140803.0
+      },
+      "termination": {
+        "completed": 63,
+        "running": 13
+      },
+      "prompt_drop": 71,
+      "with_drop": 40,
+      "with_commit_command": 62
+    },
+    "agy-gen": {
+      "n": 113,
+      "pending": 0,
+      "passed": 65,
+      "verified": 100,
+      "export_absent": 0,
+      "incomplete_usage": 0,
+      "timed_out_with_patch": 1,
+      "interrupted": 0,
+      "reasons": {
+        "correct": 65,
+        "tests_failed": 35,
+        "timeout": 13
+      },
+      "term": {
+        "stop": 100,
+        "error": 13
+      },
+      "outcome": {
+        "pass": 65,
+        "tested_or_rejected": 36,
+        "unsubmitted": 12
+      },
+      "dirty_unsubmitted": 10,
+      "f2p_failed": 31,
+      "p2p_failed": 10,
+      "service": {
+        "header_total_ms": 312429,
+        "share": 9.74,
+        "effective_output_per_s": 129.4,
+        "ge_3h": 0,
+        "hours": 143.27
+      },
+      "medians": {
+        "turns": 243,
+        "calls": 397,
+        "wall_ms": 3682502,
+        "output": 388644
+      },
+      "termination": {
+        "completed": 100,
+        "running": 13
+      },
+      "prompt_drop": 799,
+      "with_drop": 109,
+      "with_commit_command": 101
+    }
+  },
+  "pi": {
+    "score": {
+      "n": 113,
+      "greater": 47,
+      "lower": 6,
+      "ties": 60,
+      "mean": [
+        81.42,
+        45.13
+      ],
+      "delta": [
+        36.28,
+        24.78,
+        46.9
+      ],
+      "p": 0.0
+    },
+    "submitted": {
+      "n": 113,
+      "greater": 26,
+      "lower": 1,
+      "ties": 86,
+      "mean": [
+        99.12,
+        76.99
+      ],
+      "delta": [
+        22.12,
+        14.16,
+        30.09
+      ],
+      "p": 0.0
+    },
+    "transitions": {
+      "pass_to_pass": 45,
+      "tested_or_rejected_to_pass": 27,
+      "unsubmitted_to_pass": 20,
+      "tested_or_rejected_to_tested_or_rejected": 9,
+      "pass_to_tested_or_rejected": 5,
+      "unsubmitted_to_tested_or_rejected": 6,
+      "pass_to_unsubmitted": 1
+    },
+    "both": 45,
+    "neither": 15
+  },
+  "harness": {
+    "dsh": {
+      "full_gap_range": [
+        17,
+        17
+      ],
+      "full_change_range": [
+        -24,
+        -24
+      ],
+      "n": 113,
+      "native": {
+        "score": {
+          "n": 113,
+          "greater": 31,
+          "lower": 14,
+          "ties": 68,
+          "mean": [
+            61.95,
+            46.9
+          ],
+          "delta": [
+            15.04,
+            2.65,
+            26.55
+          ],
+          "p": 0.016094
+        },
+        "submitted": {
+          "n": 113,
+          "greater": 17,
+          "lower": 8,
+          "ties": 88,
+          "mean": [
+            84.96,
+            76.99
+          ],
+          "delta": [
+            7.96,
+            -0.88,
+            16.81
+          ],
+          "p": 0.107752
+        },
+        "transitions": {
+          "tested_or_rejected_to_pass": 18,
+          "pass_to_pass": 39,
+          "unsubmitted_to_pass": 13,
+          "tested_or_rejected_to_tested_or_rejected": 13,
+          "unsubmitted_to_unsubmitted": 9,
+          "pass_to_tested_or_rejected": 9,
+          "tested_or_rejected_to_unsubmitted": 3,
+          "unsubmitted_to_tested_or_rejected": 4,
+          "pass_to_unsubmitted": 5
+        },
+        "both": 39,
+        "neither": 29
+      },
+      "four_deliveries": {
+        "score": {
+          "n": 67,
+          "greater": 15,
+          "lower": 7,
+          "ties": 45,
+          "mean": [
+            71.64,
+            59.7
+          ],
+          "delta": [
+            11.94,
+            -1.49,
+            25.37
+          ],
+          "p": 0.133801
+        },
+        "submitted": {
+          "n": 67,
+          "greater": 0,
+          "lower": 0,
+          "ties": 67,
+          "mean": [
+            100,
+            100
+          ],
+          "delta": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p": 1
+        },
+        "transitions": {
+          "tested_or_rejected_to_pass": 15,
+          "pass_to_pass": 33,
+          "tested_or_rejected_to_tested_or_rejected": 12,
+          "pass_to_tested_or_rejected": 7
+        },
+        "both": 33,
+        "neither": 12
+      },
+      "pi_four_deliveries": {
+        "score": {
+          "n": 67,
+          "greater": 21,
+          "lower": 3,
+          "ties": 43,
+          "mean": [
+            85.07,
+            58.21
+          ],
+          "delta": [
+            26.87,
+            13.43,
+            38.81
+          ],
+          "p": 0.000277
+        },
+        "submitted": {
+          "n": 67,
+          "greater": 0,
+          "lower": 0,
+          "ties": 67,
+          "mean": [
+            100,
+            100
+          ],
+          "delta": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p": 1
+        },
+        "transitions": {
+          "pass_to_pass": 36,
+          "tested_or_rejected_to_pass": 21,
+          "tested_or_rejected_to_tested_or_rejected": 7,
+          "pass_to_tested_or_rejected": 3
+        },
+        "both": 36,
+        "neither": 7
+      },
+      "pi": {
+        "score": {
+          "n": 113,
+          "greater": 47,
+          "lower": 6,
+          "ties": 60,
+          "mean": [
+            81.42,
+            45.13
+          ],
+          "delta": [
+            36.28,
+            24.78,
+            46.9
+          ],
+          "p": 0.0
+        },
+        "submitted": {
+          "n": 113,
+          "greater": 26,
+          "lower": 1,
+          "ties": 86,
+          "mean": [
+            99.12,
+            76.99
+          ],
+          "delta": [
+            22.12,
+            14.16,
+            30.09
+          ],
+          "p": 0.0
+        },
+        "transitions": {
+          "pass_to_pass": 45,
+          "tested_or_rejected_to_pass": 27,
+          "unsubmitted_to_pass": 20,
+          "tested_or_rejected_to_tested_or_rejected": 9,
+          "pass_to_tested_or_rejected": 5,
+          "unsubmitted_to_tested_or_rejected": 6,
+          "pass_to_unsubmitted": 1
+        },
+        "both": 45,
+        "neither": 15
+      },
+      "gap": {
+        "cases": {
+          "1": 25,
+          "-1": 35,
+          "0": 46,
+          "-2": 7
+        },
+        "difference": -24,
+        "ci": [
+          -21.24,
+          -37.17,
+          -5.31
+        ]
+      },
+      "no_incidents": {
+        "n": 110,
+        "pi": {
+          "n": 110,
+          "greater": 47,
+          "lower": 6,
+          "ties": 57,
+          "mean": [
+            82.73,
+            45.45
+          ],
+          "delta": [
+            37.27,
+            26.36,
+            48.18
+          ],
+          "p": 0.0
+        },
+        "native": {
+          "n": 110,
+          "greater": 31,
+          "lower": 13,
+          "ties": 66,
+          "mean": [
+            63.64,
+            47.27
+          ],
+          "delta": [
+            16.36,
+            4.55,
+            28.18
+          ],
+          "p": 0.00956
+        },
+        "difference": -23
+      },
+      "no_timeouts": {
+        "n": 94,
+        "pi": {
+          "n": 94,
+          "greater": 35,
+          "lower": 5,
+          "ties": 54,
+          "mean": [
+            82.98,
+            51.06
+          ],
+          "delta": [
+            31.91,
+            20.21,
+            43.62
+          ],
+          "p": 1e-06
+        },
+        "native": {
+          "n": 94,
+          "greater": 30,
+          "lower": 9,
+          "ties": 55,
+          "mean": [
+            73.4,
+            51.06
+          ],
+          "delta": [
+            22.34,
+            9.57,
+            35.11
+          ],
+          "p": 0.001065
+        },
+        "difference": -9
+      },
+      "timeout_bounds": [
+        -27,
+        -4
+      ],
+      "delivery_gap": {
+        "cases": {
+          "0": 76,
+          "1": 12,
+          "-1": 22,
+          "-2": 3
+        },
+        "difference": -16,
+        "ci": [
+          -14.16,
+          -25.66,
+          -2.65
+        ]
+      },
+      "failed_after_delivery": {
+        "cases": {
+          "-1": 26,
+          "1": 26,
+          "0": 57,
+          "2": 4
+        },
+        "difference": 8,
+        "ci": [
+          7.08,
+          -7.08,
+          21.24
+        ]
+      },
+      "kd": {
+        "score": {
+          "n": 113,
+          "greater": 4,
+          "lower": 26,
+          "ties": 83,
+          "mean": [
+            61.95,
+            81.42
+          ],
+          "delta": [
+            -19.47,
+            -28.32,
+            -10.62
+          ],
+          "p": 5.9e-05
+        },
+        "submitted": {
+          "n": 113,
+          "greater": 1,
+          "lower": 17,
+          "ties": 95,
+          "mean": [
+            84.96,
+            99.12
+          ],
+          "delta": [
+            -14.16,
+            -21.24,
+            -7.96
+          ],
+          "p": 0.000145
+        },
+        "transitions": {
+          "pass_to_pass": 66,
+          "pass_to_tested_or_rejected": 13,
+          "pass_to_unsubmitted": 13,
+          "tested_or_rejected_to_tested_or_rejected": 13,
+          "tested_or_rejected_to_unsubmitted": 4,
+          "tested_or_rejected_to_pass": 3,
+          "unsubmitted_to_pass": 1
+        },
+        "both": 66,
+        "neither": 17
+      },
+      "gen": {
+        "score": {
+          "n": 113,
+          "greater": 28,
+          "lower": 26,
+          "ties": 59,
+          "mean": [
+            46.9,
+            45.13
+          ],
+          "delta": [
+            1.77,
+            -11.5,
+            14.16
+          ],
+          "p": 0.891923
+        },
+        "submitted": {
+          "n": 113,
+          "greater": 14,
+          "lower": 14,
+          "ties": 85,
+          "mean": [
+            76.99,
+            76.99
+          ],
+          "delta": [
+            0.0,
+            -8.85,
+            8.85
+          ],
+          "p": 1
+        },
+        "transitions": {
+          "pass_to_tested_or_rejected": 17,
+          "tested_or_rejected_to_pass": 20,
+          "pass_to_unsubmitted": 9,
+          "unsubmitted_to_pass": 8,
+          "unsubmitted_to_unsubmitted": 12,
+          "pass_to_pass": 25,
+          "tested_or_rejected_to_tested_or_rejected": 11,
+          "unsubmitted_to_tested_or_rejected": 6,
+          "tested_or_rejected_to_unsubmitted": 5
+        },
+        "both": 25,
+        "neither": 34
+      },
+      "same_context": 0
+    },
+    "mini": {
+      "full_gap_range": [
+        15,
+        15
+      ],
+      "full_change_range": [
+        -26,
+        -26
+      ],
+      "n": 113,
+      "native": {
+        "score": {
+          "n": 113,
+          "greater": 26,
+          "lower": 11,
+          "ties": 76,
+          "mean": [
+            70.8,
+            57.52
+          ],
+          "delta": [
+            13.27,
+            3.54,
+            23.89
+          ],
+          "p": 0.020074
+        },
+        "submitted": {
+          "n": 113,
+          "greater": 8,
+          "lower": 4,
+          "ties": 101,
+          "mean": [
+            92.04,
+            88.5
+          ],
+          "delta": [
+            3.54,
+            -2.65,
+            9.73
+          ],
+          "p": 0.387695
+        },
+        "transitions": {
+          "tested_or_rejected_to_pass": 21,
+          "pass_to_pass": 54,
+          "pass_to_unsubmitted": 3,
+          "pass_to_tested_or_rejected": 8,
+          "unsubmitted_to_pass": 5,
+          "tested_or_rejected_to_tested_or_rejected": 13,
+          "tested_or_rejected_to_unsubmitted": 1,
+          "unsubmitted_to_unsubmitted": 5,
+          "unsubmitted_to_tested_or_rejected": 3
+        },
+        "both": 54,
+        "neither": 22
+      },
+      "four_deliveries": {
+        "score": {
+          "n": 81,
+          "greater": 19,
+          "lower": 5,
+          "ties": 57,
+          "mean": [
+            81.48,
+            64.2
+          ],
+          "delta": [
+            17.28,
+            6.17,
+            28.4
+          ],
+          "p": 0.006611
+        },
+        "submitted": {
+          "n": 81,
+          "greater": 0,
+          "lower": 0,
+          "ties": 81,
+          "mean": [
+            100,
+            100
+          ],
+          "delta": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p": 1
+        },
+        "transitions": {
+          "tested_or_rejected_to_pass": 19,
+          "pass_to_pass": 47,
+          "pass_to_tested_or_rejected": 5,
+          "tested_or_rejected_to_tested_or_rejected": 10
+        },
+        "both": 47,
+        "neither": 10
+      },
+      "pi_four_deliveries": {
+        "score": {
+          "n": 81,
+          "greater": 25,
+          "lower": 5,
+          "ties": 51,
+          "mean": [
+            83.95,
+            59.26
+          ],
+          "delta": [
+            24.69,
+            12.35,
+            37.04
+          ],
+          "p": 0.000325
+        },
+        "submitted": {
+          "n": 81,
+          "greater": 0,
+          "lower": 0,
+          "ties": 81,
+          "mean": [
+            100,
+            100
+          ],
+          "delta": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p": 1
+        },
+        "transitions": {
+          "pass_to_pass": 43,
+          "tested_or_rejected_to_pass": 25,
+          "tested_or_rejected_to_tested_or_rejected": 8,
+          "pass_to_tested_or_rejected": 5
+        },
+        "both": 43,
+        "neither": 8
+      },
+      "pi": {
+        "score": {
+          "n": 113,
+          "greater": 47,
+          "lower": 6,
+          "ties": 60,
+          "mean": [
+            81.42,
+            45.13
+          ],
+          "delta": [
+            36.28,
+            24.78,
+            46.9
+          ],
+          "p": 0.0
+        },
+        "submitted": {
+          "n": 113,
+          "greater": 26,
+          "lower": 1,
+          "ties": 86,
+          "mean": [
+            99.12,
+            76.99
+          ],
+          "delta": [
+            22.12,
+            14.16,
+            30.09
+          ],
+          "p": 0.0
+        },
+        "transitions": {
+          "pass_to_pass": 45,
+          "tested_or_rejected_to_pass": 27,
+          "unsubmitted_to_pass": 20,
+          "tested_or_rejected_to_tested_or_rejected": 9,
+          "pass_to_tested_or_rejected": 5,
+          "unsubmitted_to_tested_or_rejected": 6,
+          "pass_to_unsubmitted": 1
+        },
+        "both": 45,
+        "neither": 15
+      },
+      "gap": {
+        "cases": {
+          "1": 18,
+          "-1": 34,
+          "0": 56,
+          "-2": 5
+        },
+        "difference": -26,
+        "ci": [
+          -23.01,
+          -36.28,
+          -8.85
+        ]
+      },
+      "no_incidents": {
+        "n": 112,
+        "pi": {
+          "n": 112,
+          "greater": 47,
+          "lower": 6,
+          "ties": 59,
+          "mean": [
+            81.25,
+            44.64
+          ],
+          "delta": [
+            36.61,
+            25.89,
+            47.32
+          ],
+          "p": 0.0
+        },
+        "native": {
+          "n": 112,
+          "greater": 26,
+          "lower": 11,
+          "ties": 75,
+          "mean": [
+            71.43,
+            58.04
+          ],
+          "delta": [
+            13.39,
+            2.68,
+            23.21
+          ],
+          "p": 0.020074
+        },
+        "difference": -26
+      },
+      "no_timeouts": {
+        "n": 99,
+        "pi": {
+          "n": 99,
+          "greater": 39,
+          "lower": 6,
+          "ties": 54,
+          "mean": [
+            82.83,
+            49.49
+          ],
+          "delta": [
+            33.33,
+            21.21,
+            44.44
+          ],
+          "p": 1e-06
+        },
+        "native": {
+          "n": 99,
+          "greater": 23,
+          "lower": 8,
+          "ties": 68,
+          "mean": [
+            77.78,
+            62.63
+          ],
+          "delta": [
+            15.15,
+            5.05,
+            25.25
+          ],
+          "p": 0.010674
+        },
+        "difference": -18
+      },
+      "timeout_bounds": [
+        -34,
+        -13
+      ],
+      "delivery_gap": {
+        "cases": {
+          "0": 86,
+          "-1": 21,
+          "-2": 2,
+          "1": 4
+        },
+        "difference": -21,
+        "ci": [
+          -18.58,
+          -28.32,
+          -9.73
+        ]
+      },
+      "failed_after_delivery": {
+        "cases": {
+          "-1": 23,
+          "1": 24,
+          "0": 64,
+          "2": 2
+        },
+        "difference": 5,
+        "ci": [
+          4.42,
+          -8.85,
+          17.7
+        ]
+      },
+      "kd": {
+        "score": {
+          "n": 113,
+          "greater": 8,
+          "lower": 20,
+          "ties": 85,
+          "mean": [
+            70.8,
+            81.42
+          ],
+          "delta": [
+            -10.62,
+            -19.47,
+            -1.77
+          ],
+          "p": 0.035698
+        },
+        "submitted": {
+          "n": 113,
+          "greater": 1,
+          "lower": 9,
+          "ties": 103,
+          "mean": [
+            92.04,
+            99.12
+          ],
+          "delta": [
+            -7.08,
+            -12.39,
+            -1.77
+          ],
+          "p": 0.021484
+        },
+        "transitions": {
+          "pass_to_pass": 72,
+          "pass_to_unsubmitted": 8,
+          "pass_to_tested_or_rejected": 12,
+          "tested_or_rejected_to_pass": 7,
+          "tested_or_rejected_to_tested_or_rejected": 12,
+          "tested_or_rejected_to_unsubmitted": 1,
+          "unsubmitted_to_pass": 1
+        },
+        "both": 72,
+        "neither": 13
+      },
+      "gen": {
+        "score": {
+          "n": 113,
+          "greater": 28,
+          "lower": 14,
+          "ties": 71,
+          "mean": [
+            57.52,
+            45.13
+          ],
+          "delta": [
+            12.39,
+            1.77,
+            23.01
+          ],
+          "p": 0.043559
+        },
+        "submitted": {
+          "n": 113,
+          "greater": 16,
+          "lower": 3,
+          "ties": 94,
+          "mean": [
+            88.5,
+            76.99
+          ],
+          "delta": [
+            11.5,
+            4.42,
+            18.58
+          ],
+          "p": 0.004425
+        },
+        "transitions": {
+          "pass_to_tested_or_rejected": 14,
+          "tested_or_rejected_to_pass": 17,
+          "pass_to_pass": 37,
+          "unsubmitted_to_pass": 11,
+          "unsubmitted_to_unsubmitted": 10,
+          "tested_or_rejected_to_tested_or_rejected": 16,
+          "unsubmitted_to_tested_or_rejected": 5,
+          "tested_or_rejected_to_unsubmitted": 3
+        },
+        "both": 37,
+        "neither": 34
+      },
+      "same_context": 113
+    },
+    "agy": {
+      "full_gap_range": [
+        -20,
+        17
+      ],
+      "full_change_range": [
+        -61,
+        -24
+      ],
+      "n": 76,
+      "native": {
+        "score": {
+          "n": 76,
+          "greater": 10,
+          "lower": 9,
+          "ties": 57,
+          "mean": [
+            59.21,
+            57.89
+          ],
+          "delta": [
+            1.32,
+            -10.53,
+            11.84
+          ],
+          "p": 1
+        },
+        "submitted": {
+          "n": 76,
+          "greater": 2,
+          "lower": 7,
+          "ties": 67,
+          "mean": [
+            82.89,
+            89.47
+          ],
+          "delta": [
+            -6.58,
+            -14.47,
+            1.32
+          ],
+          "p": 0.179688
+        },
+        "transitions": {
+          "pass_to_pass": 35,
+          "tested_or_rejected_to_tested_or_rejected": 11,
+          "pass_to_tested_or_rejected": 6,
+          "unsubmitted_to_unsubmitted": 6,
+          "tested_or_rejected_to_pass": 9,
+          "tested_or_rejected_to_unsubmitted": 4,
+          "pass_to_unsubmitted": 3,
+          "unsubmitted_to_tested_or_rejected": 1,
+          "unsubmitted_to_pass": 1
+        },
+        "both": 35,
+        "neither": 22
+      },
+      "four_deliveries": {
+        "score": {
+          "n": 54,
+          "greater": 7,
+          "lower": 6,
+          "ties": 41,
+          "mean": [
+            72.22,
+            70.37
+          ],
+          "delta": [
+            1.85,
+            -11.11,
+            14.81
+          ],
+          "p": 1
+        },
+        "submitted": {
+          "n": 54,
+          "greater": 0,
+          "lower": 0,
+          "ties": 54,
+          "mean": [
+            100,
+            100
+          ],
+          "delta": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p": 1
+        },
+        "transitions": {
+          "pass_to_pass": 32,
+          "pass_to_tested_or_rejected": 6,
+          "tested_or_rejected_to_tested_or_rejected": 9,
+          "tested_or_rejected_to_pass": 7
+        },
+        "both": 32,
+        "neither": 9
+      },
+      "pi_four_deliveries": {
+        "score": {
+          "n": 54,
+          "greater": 17,
+          "lower": 4,
+          "ties": 33,
+          "mean": [
+            81.48,
+            57.41
+          ],
+          "delta": [
+            24.07,
+            9.26,
+            38.89
+          ],
+          "p": 0.007197
+        },
+        "submitted": {
+          "n": 54,
+          "greater": 0,
+          "lower": 0,
+          "ties": 54,
+          "mean": [
+            100,
+            100
+          ],
+          "delta": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p": 1
+        },
+        "transitions": {
+          "pass_to_pass": 27,
+          "tested_or_rejected_to_pass": 17,
+          "tested_or_rejected_to_tested_or_rejected": 6,
+          "pass_to_tested_or_rejected": 4
+        },
+        "both": 27,
+        "neither": 6
+      },
+      "pi": {
+        "score": {
+          "n": 76,
+          "greater": 32,
+          "lower": 5,
+          "ties": 39,
+          "mean": [
+            81.58,
+            46.05
+          ],
+          "delta": [
+            35.53,
+            22.37,
+            48.68
+          ],
+          "p": 7e-06
+        },
+        "submitted": {
+          "n": 76,
+          "greater": 13,
+          "lower": 0,
+          "ties": 63,
+          "mean": [
+            100,
+            82.89
+          ],
+          "delta": [
+            17.11,
+            9.21,
+            26.32
+          ],
+          "p": 0.000244
+        },
+        "transitions": {
+          "pass_to_pass": 30,
+          "tested_or_rejected_to_pass": 21,
+          "unsubmitted_to_pass": 11,
+          "tested_or_rejected_to_tested_or_rejected": 7,
+          "pass_to_tested_or_rejected": 5,
+          "unsubmitted_to_tested_or_rejected": 2
+        },
+        "both": 30,
+        "neither": 9
+      },
+      "gap": {
+        "cases": {
+          "0": 32,
+          "-1": 32,
+          "1": 10,
+          "-2": 2
+        },
+        "difference": -26,
+        "ci": [
+          -34.21,
+          -50.0,
+          -17.11
+        ]
+      },
+      "no_incidents": {
+        "n": 75,
+        "pi": {
+          "n": 75,
+          "greater": 31,
+          "lower": 5,
+          "ties": 39,
+          "mean": [
+            81.33,
+            46.67
+          ],
+          "delta": [
+            34.67,
+            20.0,
+            48.0
+          ],
+          "p": 1.3e-05
+        },
+        "native": {
+          "n": 75,
+          "greater": 10,
+          "lower": 9,
+          "ties": 56,
+          "mean": [
+            60.0,
+            58.67
+          ],
+          "delta": [
+            1.33,
+            -9.33,
+            13.33
+          ],
+          "p": 1
+        },
+        "difference": -25
+      },
+      "no_timeouts": {
+        "n": 60,
+        "pi": {
+          "n": 60,
+          "greater": 23,
+          "lower": 4,
+          "ties": 33,
+          "mean": [
+            83.33,
+            51.67
+          ],
+          "delta": [
+            31.67,
+            16.67,
+            46.67
+          ],
+          "p": 0.000311
+        },
+        "native": {
+          "n": 60,
+          "greater": 9,
+          "lower": 6,
+          "ties": 45,
+          "mean": [
+            73.33,
+            68.33
+          ],
+          "delta": [
+            5.0,
+            -8.33,
+            16.67
+          ],
+          "p": 0.607239
+        },
+        "difference": -16
+      },
+      "timeout_bounds": [
+        -35,
+        -10
+      ],
+      "delivery_gap": {
+        "cases": {
+          "0": 55,
+          "-1": 18,
+          "1": 2,
+          "-2": 1
+        },
+        "difference": -18,
+        "ci": [
+          -23.68,
+          -35.53,
+          -13.16
+        ]
+      },
+      "failed_after_delivery": {
+        "cases": {
+          "0": 39,
+          "1": 20,
+          "-1": 14,
+          "-2": 1,
+          "2": 2
+        },
+        "difference": 8,
+        "ci": [
+          10.53,
+          -6.58,
+          27.63
+        ]
+      },
+      "kd": {
+        "score": {
+          "n": 76,
+          "greater": 2,
+          "lower": 19,
+          "ties": 55,
+          "mean": [
+            59.21,
+            81.58
+          ],
+          "delta": [
+            -22.37,
+            -32.89,
+            -11.84
+          ],
+          "p": 0.000221
+        },
+        "submitted": {
+          "n": 76,
+          "greater": 0,
+          "lower": 13,
+          "ties": 63,
+          "mean": [
+            82.89,
+            100
+          ],
+          "delta": [
+            -17.11,
+            -26.32,
+            -9.21
+          ],
+          "p": 0.000244
+        },
+        "transitions": {
+          "pass_to_pass": 43,
+          "pass_to_tested_or_rejected": 9,
+          "pass_to_unsubmitted": 10,
+          "tested_or_rejected_to_tested_or_rejected": 9,
+          "tested_or_rejected_to_unsubmitted": 3,
+          "tested_or_rejected_to_pass": 2
+        },
+        "both": 43,
+        "neither": 12
+      },
+      "gen": {
+        "score": {
+          "n": 76,
+          "greater": 19,
+          "lower": 10,
+          "ties": 47,
+          "mean": [
+            57.89,
+            46.05
+          ],
+          "delta": [
+            11.84,
+            -1.32,
+            25.0
+          ],
+          "p": 0.136046
+        },
+        "submitted": {
+          "n": 76,
+          "greater": 8,
+          "lower": 3,
+          "ties": 65,
+          "mean": [
+            89.47,
+            82.89
+          ],
+          "delta": [
+            6.58,
+            -1.32,
+            14.47
+          ],
+          "p": 0.226562
+        },
+        "transitions": {
+          "pass_to_pass": 25,
+          "tested_or_rejected_to_pass": 15,
+          "unsubmitted_to_pass": 4,
+          "unsubmitted_to_tested_or_rejected": 4,
+          "unsubmitted_to_unsubmitted": 5,
+          "tested_or_rejected_to_tested_or_rejected": 11,
+          "pass_to_tested_or_rejected": 9,
+          "tested_or_rejected_to_unsubmitted": 2,
+          "pass_to_unsubmitted": 1
+        },
+        "both": 25,
+        "neither": 22
+      },
+      "same_context": 0
+    }
+  },
+  "dsh_sensitivity": {
+    "full_gap_range": [
+      16,
+      16
+    ],
+    "full_change_range": [
+      -25,
+      -25
+    ],
+    "n": 112,
+    "native": {
+      "score": {
+        "n": 112,
+        "greater": 30,
+        "lower": 14,
+        "ties": 68,
+        "mean": [
+          61.61,
+          47.32
+        ],
+        "delta": [
+          14.29,
+          2.68,
+          25.0
+        ],
+        "p": 0.022629
+      },
+      "submitted": {
+        "n": 112,
+        "greater": 17,
+        "lower": 8,
+        "ties": 87,
+        "mean": [
+          84.82,
+          76.79
+        ],
+        "delta": [
+          8.04,
+          -0.89,
+          16.96
+        ],
+        "p": 0.107752
+      },
+      "transitions": {
+        "pass_to_pass": 39,
+        "unsubmitted_to_pass": 13,
+        "tested_or_rejected_to_tested_or_rejected": 13,
+        "unsubmitted_to_unsubmitted": 9,
+        "pass_to_tested_or_rejected": 9,
+        "tested_or_rejected_to_unsubmitted": 3,
+        "unsubmitted_to_tested_or_rejected": 4,
+        "tested_or_rejected_to_pass": 17,
+        "pass_to_unsubmitted": 5
+      },
+      "both": 39,
+      "neither": 29
+    },
+    "four_deliveries": {
+      "score": {
+        "n": 66,
+        "greater": 14,
+        "lower": 7,
+        "ties": 45,
+        "mean": [
+          71.21,
+          60.61
+        ],
+        "delta": [
+          10.61,
+          -3.03,
+          24.24
+        ],
+        "p": 0.189247
+      },
+      "submitted": {
+        "n": 66,
+        "greater": 0,
+        "lower": 0,
+        "ties": 66,
+        "mean": [
+          100,
+          100
+        ],
+        "delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "p": 1
+      },
+      "transitions": {
+        "pass_to_pass": 33,
+        "tested_or_rejected_to_tested_or_rejected": 12,
+        "pass_to_tested_or_rejected": 7,
+        "tested_or_rejected_to_pass": 14
+      },
+      "both": 33,
+      "neither": 12
+    },
+    "pi_four_deliveries": {
+      "score": {
+        "n": 66,
+        "greater": 21,
+        "lower": 3,
+        "ties": 42,
+        "mean": [
+          84.85,
+          57.58
+        ],
+        "delta": [
+          27.27,
+          13.64,
+          39.39
+        ],
+        "p": 0.000277
+      },
+      "submitted": {
+        "n": 66,
+        "greater": 0,
+        "lower": 0,
+        "ties": 66,
+        "mean": [
+          100,
+          100
+        ],
+        "delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "p": 1
+      },
+      "transitions": {
+        "tested_or_rejected_to_pass": 21,
+        "pass_to_pass": 35,
+        "tested_or_rejected_to_tested_or_rejected": 7,
+        "pass_to_tested_or_rejected": 3
+      },
+      "both": 35,
+      "neither": 7
+    },
+    "pi": {
+      "score": {
+        "n": 112,
+        "greater": 47,
+        "lower": 6,
+        "ties": 59,
+        "mean": [
+          81.25,
+          44.64
+        ],
+        "delta": [
+          36.61,
+          25.0,
+          47.32
+        ],
+        "p": 0.0
+      },
+      "submitted": {
+        "n": 112,
+        "greater": 26,
+        "lower": 1,
+        "ties": 85,
+        "mean": [
+          99.11,
+          76.79
+        ],
+        "delta": [
+          22.32,
+          14.29,
+          30.36
+        ],
+        "p": 0.0
+      },
+      "transitions": {
+        "tested_or_rejected_to_pass": 27,
+        "pass_to_pass": 44,
+        "unsubmitted_to_pass": 20,
+        "tested_or_rejected_to_tested_or_rejected": 9,
+        "pass_to_tested_or_rejected": 5,
+        "unsubmitted_to_tested_or_rejected": 6,
+        "pass_to_unsubmitted": 1
+      },
+      "both": 44,
+      "neither": 15
+    },
+    "gap": {
+      "cases": {
+        "-1": 35,
+        "1": 24,
+        "0": 46,
+        "-2": 7
+      },
+      "difference": -25,
+      "ci": [
+        -22.32,
+        -38.39,
+        -6.25
+      ]
+    },
+    "no_incidents": {
+      "n": 109,
+      "pi": {
+        "n": 109,
+        "greater": 47,
+        "lower": 6,
+        "ties": 56,
+        "mean": [
+          82.57,
+          44.95
+        ],
+        "delta": [
+          37.61,
+          26.61,
+          48.62
+        ],
+        "p": 0.0
+      },
+      "native": {
+        "n": 109,
+        "greater": 30,
+        "lower": 13,
+        "ties": 66,
+        "mean": [
+          63.3,
+          47.71
+        ],
+        "delta": [
+          15.6,
+          4.59,
+          26.61
+        ],
+        "p": 0.013718
+      },
+      "difference": -24
+    },
+    "no_timeouts": {
+      "n": 93,
+      "pi": {
+        "n": 93,
+        "greater": 35,
+        "lower": 5,
+        "ties": 53,
+        "mean": [
+          82.8,
+          50.54
+        ],
+        "delta": [
+          32.26,
+          20.43,
+          44.09
+        ],
+        "p": 1e-06
+      },
+      "native": {
+        "n": 93,
+        "greater": 29,
+        "lower": 9,
+        "ties": 55,
+        "mean": [
+          73.12,
+          51.61
+        ],
+        "delta": [
+          21.51,
+          9.68,
+          33.33
+        ],
+        "p": 0.001658
+      },
+      "difference": -10
+    },
+    "timeout_bounds": [
+      -28,
+      -5
+    ],
+    "delivery_gap": {
+      "cases": {
+        "0": 75,
+        "1": 12,
+        "-1": 22,
+        "-2": 3
+      },
+      "difference": -16,
+      "ci": [
+        -14.29,
+        -25.89,
+        -2.68
+      ]
+    },
+    "failed_after_delivery": {
+      "cases": {
+        "1": 26,
+        "0": 57,
+        "2": 4,
+        "-1": 25
+      },
+      "difference": 9,
+      "ci": [
+        8.04,
+        -6.25,
+        22.32
+      ]
+    },
+    "kd": {
+      "score": {
+        "n": 112,
+        "greater": 4,
+        "lower": 26,
+        "ties": 82,
+        "mean": [
+          61.61,
+          81.25
+        ],
+        "delta": [
+          -19.64,
+          -28.57,
+          -11.61
+        ],
+        "p": 5.9e-05
+      },
+      "submitted": {
+        "n": 112,
+        "greater": 1,
+        "lower": 17,
+        "ties": 94,
+        "mean": [
+          84.82,
+          99.11
+        ],
+        "delta": [
+          -14.29,
+          -21.43,
+          -8.04
+        ],
+        "p": 0.000145
+      },
+      "transitions": {
+        "pass_to_pass": 65,
+        "pass_to_tested_or_rejected": 13,
+        "pass_to_unsubmitted": 13,
+        "tested_or_rejected_to_tested_or_rejected": 13,
+        "tested_or_rejected_to_unsubmitted": 4,
+        "tested_or_rejected_to_pass": 3,
+        "unsubmitted_to_pass": 1
+      },
+      "both": 65,
+      "neither": 17
+    },
+    "gen": {
+      "score": {
+        "n": 112,
+        "greater": 28,
+        "lower": 25,
+        "ties": 59,
+        "mean": [
+          47.32,
+          44.64
+        ],
+        "delta": [
+          2.68,
+          -10.71,
+          15.18
+        ],
+        "p": 0.783846
+      },
+      "submitted": {
+        "n": 112,
+        "greater": 14,
+        "lower": 14,
+        "ties": 84,
+        "mean": [
+          76.79,
+          76.79
+        ],
+        "delta": [
+          0.0,
+          -9.82,
+          8.93
+        ],
+        "p": 1
+      },
+      "transitions": {
+        "tested_or_rejected_to_pass": 20,
+        "pass_to_unsubmitted": 9,
+        "unsubmitted_to_pass": 8,
+        "unsubmitted_to_unsubmitted": 12,
+        "pass_to_tested_or_rejected": 16,
+        "pass_to_pass": 25,
+        "tested_or_rejected_to_tested_or_rejected": 11,
+        "unsubmitted_to_tested_or_rejected": 6,
+        "tested_or_rejected_to_unsubmitted": 5
+      },
+      "both": 25,
+      "neither": 34
+    },
+    "same_context": 0
+  },
+  "portability": {
+    "unique": {
+      "pi": 7,
+      "dsh": 5,
+      "mini": 6,
+      "agy": 3
+    },
+    "distribution": [
+      19,
+      21,
+      22,
+      35,
+      16
+    ],
+    "pi_misses": 62,
+    "recovered": 43,
+    "always_failed": 19,
+    "kd_pi_only": 11,
+    "all_test_fail": 7,
+    "kd_pi_after_four": 3,
+    "mini_agy_both": 49,
+    "mini_only": 16,
+    "agy_only": 16,
+    "eight": {
+      "n": 76,
+      "scores": {
+        "pi": [
+          62,
+          35
+        ],
+        "dsh": [
+          48,
+          36
+        ],
+        "mini": [
+          54,
+          47
+        ],
+        "agy": [
+          45,
+          44
+        ]
+      },
+      "always_kd_no_gen": 1,
+      "always_gen_no_kd": 0
+    }
+  },
+  "cohorts": {
+    "all": {
+      "n": 113,
+      "pi": {
+        "score": {
+          "n": 113,
+          "greater": 47,
+          "lower": 6,
+          "ties": 60,
+          "mean": [
+            81.42,
+            45.13
+          ],
+          "delta": [
+            36.28,
+            24.78,
+            46.9
+          ],
+          "p": 0.0
+        },
+        "submitted": {
+          "n": 113,
+          "greater": 26,
+          "lower": 1,
+          "ties": 86,
+          "mean": [
+            99.12,
+            76.99
+          ],
+          "delta": [
+            22.12,
+            14.16,
+            30.09
+          ],
+          "p": 0.0
+        },
+        "transitions": {
+          "pass_to_pass": 45,
+          "tested_or_rejected_to_pass": 27,
+          "unsubmitted_to_pass": 20,
+          "tested_or_rejected_to_tested_or_rejected": 9,
+          "pass_to_tested_or_rejected": 5,
+          "unsubmitted_to_tested_or_rejected": 6,
+          "pass_to_unsubmitted": 1
+        },
+        "both": 45,
+        "neither": 15
+      },
+      "swap": {
+        "score": {
+          "n": 113,
+          "greater": 23,
+          "lower": 19,
+          "ties": 71,
+          "mean": [
+            48.67,
+            45.13
+          ],
+          "delta": [
+            3.54,
+            -7.96,
+            14.16
+          ],
+          "p": 0.643969
+        },
+        "submitted": {
+          "n": 113,
+          "greater": 14,
+          "lower": 13,
+          "ties": 86,
+          "mean": [
+            77.88,
+            76.99
+          ],
+          "delta": [
+            0.88,
+            -7.96,
+            9.73
+          ],
+          "p": 1
+        },
+        "transitions": {
+          "pass_to_pass": 32,
+          "tested_or_rejected_to_pass": 15,
+          "unsubmitted_to_pass": 8,
+          "unsubmitted_to_unsubmitted": 12,
+          "tested_or_rejected_to_unsubmitted": 8,
+          "pass_to_unsubmitted": 5,
+          "pass_to_tested_or_rejected": 14,
+          "unsubmitted_to_tested_or_rejected": 6,
+          "tested_or_rejected_to_tested_or_rejected": 13
+        },
+        "both": 32,
+        "neither": 39
+      }
+    },
+    "ever": {
+      "n": 83,
+      "pi": {
+        "score": {
+          "n": 83,
+          "greater": 35,
+          "lower": 5,
+          "ties": 43,
+          "mean": [
+            80.72,
+            44.58
+          ],
+          "delta": [
+            36.14,
+            22.89,
+            49.4
+          ],
+          "p": 1e-06
+        },
+        "submitted": {
+          "n": 83,
+          "greater": 20,
+          "lower": 1,
+          "ties": 62,
+          "mean": [
+            98.8,
+            75.9
+          ],
+          "delta": [
+            22.89,
+            13.25,
+            32.53
+          ],
+          "p": 2.1e-05
+        },
+        "transitions": {
+          "tested_or_rejected_to_pass": 19,
+          "pass_to_pass": 32,
+          "unsubmitted_to_pass": 16,
+          "tested_or_rejected_to_tested_or_rejected": 7,
+          "pass_to_tested_or_rejected": 4,
+          "unsubmitted_to_tested_or_rejected": 4,
+          "pass_to_unsubmitted": 1
+        },
+        "both": 32,
+        "neither": 11
+      },
+      "swap": {
+        "score": {
+          "n": 83,
+          "greater": 16,
+          "lower": 14,
+          "ties": 53,
+          "mean": [
+            46.99,
+            44.58
+          ],
+          "delta": [
+            2.41,
+            -10.84,
+            15.66
+          ],
+          "p": 0.855536
+        },
+        "submitted": {
+          "n": 83,
+          "greater": 12,
+          "lower": 11,
+          "ties": 60,
+          "mean": [
+            77.11,
+            75.9
+          ],
+          "delta": [
+            1.2,
+            -9.64,
+            12.05
+          ],
+          "p": 1
+        },
+        "transitions": {
+          "tested_or_rejected_to_pass": 10,
+          "pass_to_pass": 23,
+          "unsubmitted_to_unsubmitted": 8,
+          "unsubmitted_to_pass": 6,
+          "tested_or_rejected_to_unsubmitted": 6,
+          "pass_to_unsubmitted": 5,
+          "pass_to_tested_or_rejected": 9,
+          "unsubmitted_to_tested_or_rejected": 6,
+          "tested_or_rejected_to_tested_or_rejected": 10
+        },
+        "both": 23,
+        "neither": 30
+      }
+    },
+    "never": {
+      "n": 30,
+      "pi": {
+        "score": {
+          "n": 30,
+          "greater": 12,
+          "lower": 1,
+          "ties": 17,
+          "mean": [
+            83.33,
+            46.67
+          ],
+          "delta": [
+            36.67,
+            16.67,
+            56.67
+          ],
+          "p": 0.003418
+        },
+        "submitted": {
+          "n": 30,
+          "greater": 6,
+          "lower": 0,
+          "ties": 24,
+          "mean": [
+            100,
+            80.0
+          ],
+          "delta": [
+            20.0,
+            6.67,
+            33.33
+          ],
+          "p": 0.03125
+        },
+        "transitions": {
+          "pass_to_pass": 13,
+          "unsubmitted_to_pass": 4,
+          "tested_or_rejected_to_tested_or_rejected": 2,
+          "tested_or_rejected_to_pass": 8,
+          "pass_to_tested_or_rejected": 1,
+          "unsubmitted_to_tested_or_rejected": 2
+        },
+        "both": 13,
+        "neither": 4
+      },
+      "swap": {
+        "score": {
+          "n": 30,
+          "greater": 7,
+          "lower": 5,
+          "ties": 18,
+          "mean": [
+            53.33,
+            46.67
+          ],
+          "delta": [
+            6.67,
+            -16.67,
+            30.0
+          ],
+          "p": 0.774414
+        },
+        "submitted": {
+          "n": 30,
+          "greater": 2,
+          "lower": 2,
+          "ties": 26,
+          "mean": [
+            80.0,
+            80.0
+          ],
+          "delta": [
+            0.0,
+            -13.33,
+            13.33
+          ],
+          "p": 1
+        },
+        "transitions": {
+          "pass_to_pass": 9,
+          "unsubmitted_to_pass": 2,
+          "tested_or_rejected_to_pass": 5,
+          "tested_or_rejected_to_unsubmitted": 2,
+          "pass_to_tested_or_rejected": 5,
+          "unsubmitted_to_unsubmitted": 4,
+          "tested_or_rejected_to_tested_or_rejected": 3
+        },
+        "both": 9,
+        "neither": 9
+      }
+    },
+    "one": {
+      "n": 43,
+      "pi": {
+        "score": {
+          "n": 43,
+          "greater": 13,
+          "lower": 4,
+          "ties": 26,
+          "mean": [
+            76.74,
+            55.81
+          ],
+          "delta": [
+            20.93,
+            4.65,
+            39.53
+          ],
+          "p": 0.049042
+        },
+        "submitted": {
+          "n": 43,
+          "greater": 6,
+          "lower": 1,
+          "ties": 36,
+          "mean": [
+            97.67,
+            86.05
+          ],
+          "delta": [
+            11.63,
+            0.0,
+            23.26
+          ],
+          "p": 0.125
+        },
+        "transitions": {
+          "tested_or_rejected_to_pass": 9,
+          "pass_to_pass": 20,
+          "unsubmitted_to_pass": 4,
+          "pass_to_tested_or_rejected": 3,
+          "tested_or_rejected_to_tested_or_rejected": 4,
+          "unsubmitted_to_tested_or_rejected": 2,
+          "pass_to_unsubmitted": 1
+        },
+        "both": 20,
+        "neither": 6
+      },
+      "swap": {
+        "score": {
+          "n": 43,
+          "greater": 6,
+          "lower": 8,
+          "ties": 29,
+          "mean": [
+            51.16,
+            55.81
+          ],
+          "delta": [
+            -4.65,
+            -20.93,
+            11.63
+          ],
+          "p": 0.790527
+        },
+        "submitted": {
+          "n": 43,
+          "greater": 6,
+          "lower": 3,
+          "ties": 34,
+          "mean": [
+            93.02,
+            86.05
+          ],
+          "delta": [
+            6.98,
+            -6.98,
+            20.93
+          ],
+          "p": 0.507812
+        },
+        "transitions": {
+          "tested_or_rejected_to_pass": 3,
+          "pass_to_pass": 16,
+          "unsubmitted_to_pass": 3,
+          "tested_or_rejected_to_unsubmitted": 2,
+          "pass_to_tested_or_rejected": 7,
+          "tested_or_rejected_to_tested_or_rejected": 8,
+          "pass_to_unsubmitted": 1,
+          "unsubmitted_to_tested_or_rejected": 3
+        },
+        "both": 16,
+        "neither": 13
+      }
+    },
+    "repeat": {
+      "n": 40,
+      "pi": {
+        "score": {
+          "n": 40,
+          "greater": 22,
+          "lower": 1,
+          "ties": 17,
+          "mean": [
+            85.0,
+            32.5
+          ],
+          "delta": [
+            52.5,
+            35.0,
+            70.0
+          ],
+          "p": 6e-06
+        },
+        "submitted": {
+          "n": 40,
+          "greater": 14,
+          "lower": 0,
+          "ties": 26,
+          "mean": [
+            100,
+            65.0
+          ],
+          "delta": [
+            35.0,
+            20.0,
+            50.0
+          ],
+          "p": 0.000122
+        },
+        "transitions": {
+          "pass_to_pass": 12,
+          "unsubmitted_to_pass": 12,
+          "tested_or_rejected_to_tested_or_rejected": 3,
+          "pass_to_tested_or_rejected": 1,
+          "tested_or_rejected_to_pass": 10,
+          "unsubmitted_to_tested_or_rejected": 2
+        },
+        "both": 12,
+        "neither": 5
+      },
+      "swap": {
+        "score": {
+          "n": 40,
+          "greater": 10,
+          "lower": 6,
+          "ties": 24,
+          "mean": [
+            42.5,
+            32.5
+          ],
+          "delta": [
+            10.0,
+            -10.0,
+            30.0
+          ],
+          "p": 0.454498
+        },
+        "submitted": {
+          "n": 40,
+          "greater": 6,
+          "lower": 8,
+          "ties": 26,
+          "mean": [
+            60.0,
+            65.0
+          ],
+          "delta": [
+            -5.0,
+            -22.5,
+            12.5
+          ],
+          "p": 0.790527
+        },
+        "transitions": {
+          "pass_to_pass": 7,
+          "unsubmitted_to_unsubmitted": 8,
+          "tested_or_rejected_to_unsubmitted": 4,
+          "pass_to_unsubmitted": 4,
+          "tested_or_rejected_to_pass": 7,
+          "unsubmitted_to_tested_or_rejected": 3,
+          "tested_or_rejected_to_tested_or_rejected": 2,
+          "unsubmitted_to_pass": 3,
+          "pass_to_tested_or_rejected": 2
+        },
+        "both": 7,
+        "neither": 17
+      }
+    },
+    "both_never": {
+      "n": 30,
+      "pi": {
+        "score": {
+          "n": 30,
+          "greater": 12,
+          "lower": 1,
+          "ties": 17,
+          "mean": [
+            83.33,
+            46.67
+          ],
+          "delta": [
+            36.67,
+            16.67,
+            56.67
+          ],
+          "p": 0.003418
+        },
+        "submitted": {
+          "n": 30,
+          "greater": 6,
+          "lower": 0,
+          "ties": 24,
+          "mean": [
+            100,
+            80.0
+          ],
+          "delta": [
+            20.0,
+            6.67,
+            33.33
+          ],
+          "p": 0.03125
+        },
+        "transitions": {
+          "pass_to_pass": 13,
+          "unsubmitted_to_pass": 4,
+          "tested_or_rejected_to_tested_or_rejected": 2,
+          "tested_or_rejected_to_pass": 8,
+          "pass_to_tested_or_rejected": 1,
+          "unsubmitted_to_tested_or_rejected": 2
+        },
+        "both": 13,
+        "neither": 4
+      },
+      "swap": {
+        "score": {
+          "n": 30,
+          "greater": 7,
+          "lower": 5,
+          "ties": 18,
+          "mean": [
+            53.33,
+            46.67
+          ],
+          "delta": [
+            6.67,
+            -16.67,
+            30.0
+          ],
+          "p": 0.774414
+        },
+        "submitted": {
+          "n": 30,
+          "greater": 2,
+          "lower": 2,
+          "ties": 26,
+          "mean": [
+            80.0,
+            80.0
+          ],
+          "delta": [
+            0.0,
+            -13.33,
+            13.33
+          ],
+          "p": 1
+        },
+        "transitions": {
+          "pass_to_pass": 9,
+          "unsubmitted_to_pass": 2,
+          "tested_or_rejected_to_pass": 5,
+          "tested_or_rejected_to_unsubmitted": 2,
+          "pass_to_tested_or_rejected": 5,
+          "unsubmitted_to_unsubmitted": 4,
+          "tested_or_rejected_to_tested_or_rejected": 3
+        },
+        "both": 9,
+        "neither": 9
+      }
+    },
+    "original_blank": {
+      "n": 3,
+      "pi": {
+        "score": {
+          "n": 3,
+          "greater": 3,
+          "lower": 0,
+          "ties": 0,
+          "mean": [
+            100,
+            0
+          ],
+          "delta": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "p": 0.25
+        },
+        "submitted": {
+          "n": 3,
+          "greater": 3,
+          "lower": 0,
+          "ties": 0,
+          "mean": [
+            100,
+            0
+          ],
+          "delta": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "p": 0.25
+        },
+        "transitions": {
+          "unsubmitted_to_pass": 3
+        },
+        "both": 0,
+        "neither": 0
+      },
+      "swap": {
+        "score": {
+          "n": 3,
+          "greater": 1,
+          "lower": 0,
+          "ties": 2,
+          "mean": [
+            33.33,
+            0
+          ],
+          "delta": [
+            33.33,
+            0.0,
+            100.0
+          ],
+          "p": 1
+        },
+        "submitted": {
+          "n": 3,
+          "greater": 2,
+          "lower": 0,
+          "ties": 1,
+          "mean": [
+            66.67,
+            0
+          ],
+          "delta": [
+            66.67,
+            0.0,
+            100.0
+          ],
+          "p": 0.5
+        },
+        "transitions": {
+          "unsubmitted_to_unsubmitted": 1,
+          "unsubmitted_to_pass": 1,
+          "unsubmitted_to_tested_or_rejected": 1
+        },
+        "both": 0,
+        "neither": 2
+      }
+    },
+    "no_summary_requests": {
+      "n": 24,
+      "pi": {
+        "score": {
+          "n": 24,
+          "greater": 9,
+          "lower": 1,
+          "ties": 14,
+          "mean": [
+            83.33,
+            50.0
+          ],
+          "delta": [
+            33.33,
+            12.5,
+            54.17
+          ],
+          "p": 0.021484
+        },
+        "submitted": {
+          "n": 24,
+          "greater": 4,
+          "lower": 0,
+          "ties": 20,
+          "mean": [
+            100,
+            83.33
+          ],
+          "delta": [
+            16.67,
+            4.17,
+            33.33
+          ],
+          "p": 0.125
+        },
+        "transitions": {
+          "unsubmitted_to_pass": 3,
+          "tested_or_rejected_to_tested_or_rejected": 2,
+          "pass_to_pass": 11,
+          "pass_to_tested_or_rejected": 1,
+          "tested_or_rejected_to_pass": 6,
+          "unsubmitted_to_tested_or_rejected": 1
+        },
+        "both": 11,
+        "neither": 3
+      },
+      "swap": {
+        "score": {
+          "n": 24,
+          "greater": 5,
+          "lower": 5,
+          "ties": 14,
+          "mean": [
+            50.0,
+            50.0
+          ],
+          "delta": [
+            0.0,
+            -25.0,
+            25.0
+          ],
+          "p": 1
+        },
+        "submitted": {
+          "n": 24,
+          "greater": 1,
+          "lower": 1,
+          "ties": 22,
+          "mean": [
+            83.33,
+            83.33
+          ],
+          "delta": [
+            0.0,
+            -12.5,
+            12.5
+          ],
+          "p": 1
+        },
+        "transitions": {
+          "unsubmitted_to_pass": 1,
+          "tested_or_rejected_to_pass": 4,
+          "pass_to_tested_or_rejected": 5,
+          "unsubmitted_to_unsubmitted": 3,
+          "pass_to_pass": 7,
+          "tested_or_rejected_to_tested_or_rejected": 3,
+          "tested_or_rejected_to_unsubmitted": 1
+        },
+        "both": 7,
+        "neither": 7
+      }
+    },
+    "both_compressed": {
+      "n": 77,
+      "pi": {
+        "score": {
+          "n": 77,
+          "greater": 32,
+          "lower": 5,
+          "ties": 40,
+          "mean": [
+            79.22,
+            44.16
+          ],
+          "delta": [
+            35.06,
+            22.08,
+            48.05
+          ],
+          "p": 7e-06
+        },
+        "submitted": {
+          "n": 77,
+          "greater": 19,
+          "lower": 1,
+          "ties": 57,
+          "mean": [
+            98.7,
+            75.32
+          ],
+          "delta": [
+            23.38,
+            14.29,
+            33.77
+          ],
+          "p": 4e-05
+        },
+        "transitions": {
+          "tested_or_rejected_to_pass": 17,
+          "pass_to_pass": 29,
+          "unsubmitted_to_pass": 15,
+          "tested_or_rejected_to_tested_or_rejected": 7,
+          "pass_to_tested_or_rejected": 4,
+          "unsubmitted_to_tested_or_rejected": 4,
+          "pass_to_unsubmitted": 1
+        },
+        "both": 29,
+        "neither": 11
+      },
+      "swap": {
+        "score": {
+          "n": 77,
+          "greater": 16,
+          "lower": 13,
+          "ties": 48,
+          "mean": [
+            48.05,
+            44.16
+          ],
+          "delta": [
+            3.9,
+            -9.09,
+            16.88
+          ],
+          "p": 0.711071
+        },
+        "submitted": {
+          "n": 77,
+          "greater": 12,
+          "lower": 9,
+          "ties": 56,
+          "mean": [
+            79.22,
+            75.32
+          ],
+          "delta": [
+            3.9,
+            -7.79,
+            15.58
+          ],
+          "p": 0.663624
+        },
+        "transitions": {
+          "tested_or_rejected_to_pass": 10,
+          "pass_to_pass": 21,
+          "unsubmitted_to_unsubmitted": 7,
+          "unsubmitted_to_pass": 6,
+          "tested_or_rejected_to_unsubmitted": 4,
+          "pass_to_unsubmitted": 5,
+          "pass_to_tested_or_rejected": 8,
+          "unsubmitted_to_tested_or_rejected": 6,
+          "tested_or_rejected_to_tested_or_rejected": 10
+        },
+        "both": 21,
+        "neither": 27
+      }
+    }
+  }
+}
