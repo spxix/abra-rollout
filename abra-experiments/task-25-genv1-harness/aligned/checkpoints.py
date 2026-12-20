@@ -7,6 +7,7 @@ from study import OUT, PEER, MODELS, cohort, freeze, read, require, sha
 from backends import analysis_host
 import after
 import history
+import continuation
 
 
 def reconstruct(row, cut):
@@ -59,16 +60,26 @@ def run(test):
         print("Task-23 calibration", len(scan([one])[0]["cuts"]))
         return
     partial = "--partial" in sys.argv
+    available = {}
+    inputs = {}
+    for folder, c in [cohort("pi-bio"), continuation.cohort("pi-bio")]:
+        if not (folder / "manifest.sha256").is_file():
+            continue
+        after.MAIN = folder
+        for row in after.input_rows():
+            require(row["archive"] not in inputs)
+            inputs[row["archive"]] = row
+        for p in c.glob("audited/*.json"):
+            item = read(p)
+            require(item["archive"] not in available)
+            available[item["archive"]] = item
     if partial:
-        c = cohort("pi-bio")[1]
-        known = {v["archive"]: v for v in map(read, c.glob("audited/*.json"))}
-        todo = [v for v in after.input_rows() if v["archive"] in known]
-        rows = [known[v["archive"]] for v in todo]
-        require(len(rows) == len(known))
+        rows = list(available.values())
     else:
         rows = read(OUT / "results/pi-bio.json")
-        todo = list(after.input_rows())
-        require(len(rows) == len(todo) == 113)
+        require(len(inputs) == len(rows) == len(available) == 113)
+        require(all(available[row["archive"]] == row for row in rows))
+    todo = [inputs[r["archive"]] for r in rows]
     out = []
     for r, d in zip(rows, todo, strict=True):
         require(
