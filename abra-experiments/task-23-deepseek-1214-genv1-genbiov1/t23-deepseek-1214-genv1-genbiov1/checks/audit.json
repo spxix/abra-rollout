@@ -1,0 +1,33 @@
+{
+  "rows": 2679,
+  "verdicts": {
+    "scored": 2679
+  },
+  "judge": {
+    "service": "ds_flash_1214_kd",
+    "model": "deepseek-v4.1-flash-1214",
+    "quota": "suwen-metagross",
+    "endpoint_sha256": "8d28f417c8bf6da276cffe2f7e2e6b056a1cd2526e10bc2356705133cc7e26c3",
+    "shared_workers": 8
+  },
+  "http": {
+    "answer": {
+      "200": 27700,
+      "None": 4
+    },
+    "judge": {
+      "200": 1105
+    }
+  },
+  "decisions": "9f6685afa380ef3469322ea8a07c9c0bc7f69dac7da42068df72e38b0282b5f5",
+  "mmmu_pro": {
+    "verified": 300,
+    "digest": "6afde4b87a5792d7bd6cd1bdb86c27c0881691d682e9f8c431c8552a1027bd7f"
+  },
+  "discrepancies": 0,
+  "incidents": {
+    "archive/RuntimeError": 3,
+    "activity/TimeoutExpired": 5,
+    "audit/ValueError": 1
+  }
+}

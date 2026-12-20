@@ -374,6 +374,8 @@ def effects(detail):
 def compute():
     rows = ledger.manifest(BASE, campaign.BASE, archived=True)
     history = report.history(rows)
+    genv1 = decisions.effective(report.original.MAIN, rows)
+    require(all(genv1[s]["identity"] == history["genv1"][s]["identity"] for s in rows))
     initial, base_eff = checked(BASE, rows)
     baseline = report.compare(rows, {NEW: initial, **history})
     require(baseline == read(LOCAL / "comparison.json"))
@@ -394,6 +396,29 @@ def compute():
     revised, detail = join(rows, initial, fresh, tested, base_eff, new_eff)
     adjusted = report.compare(rows, {NEW: revised, **history})
     impact = effects(detail)
+    delivery = {}
+    for unit in [*CFG["order"], "all"]:
+        samples = [s for s in rows if unit == "all" or s.dataset == unit]
+        retry = [s for s in samples if s in fresh]
+        require(all(not base_eff[s]["complete"] for s in retry))
+        delivery[unit] = {
+            "n": len(samples),
+            "complete": {
+                NEW: sum(base_eff[s]["complete"] for s in samples),
+                ADJUSTED: sum(new_eff.get(s, base_eff[s])["complete"] for s in samples),
+                "genv1": sum(genv1[s]["complete"] for s in samples),
+            },
+        }
+        if retry:
+            scores = [revised[s]["result"]["score"] for s in retry]
+            original = [genv1[s]["score"] for s in retry]
+            impact[unit]["genv1_score"] = sum(original)
+            impact[unit]["paired_genv1"] = PRIOR.paired(scores, original)
+            impact[unit]["faster"] = sum(
+                r["selected_metrics"]["tps"] > r["first_metrics"]["tps"]
+                for r in detail
+                if r["mode"] == "answer" and (unit == "all" or r["dataset"] == unit)
+            )
     table = {}
     checks = {}
     for unit in CFG["order"]:
@@ -441,6 +466,7 @@ def compute():
         "judge": CFG["judge"],
         "spot_checks": checks,
         "impact": impact,
+        "delivery": delivery,
         "adjustments_sha256": sha(encoded(detail)),
     }, detail
 
