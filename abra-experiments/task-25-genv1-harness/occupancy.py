@@ -236,12 +236,103 @@ def gather():
     }
 
 
+def resources():
+    """Account once for each build (including setup failures), answer and verifier."""
+    from core.files import encoded
+
+    from fleet import abra, allocation
+
+    ids = set()
+    totals = Counter()
+    groups = {}
+    builds = {}
+    for root in [HERE / "t25-swap", *sorted(HERE.glob("*build*"))]:
+        for p in root.glob("default/runs/*/receipt.json"):
+            rec = read(p)
+            rid = rec["run_id"]
+            assert p.parent.name == rid and rid not in ids
+            st = abra.cli("status", rid, "--json")
+            assert st["runId"] == rid and st["cleanup"]["state"] == "completed"
+            assert st["status"] in ("COMPLETED", "FAILED")
+            if (root / "build.json").exists():
+                assert (
+                    st["status"] == "COMPLETED"
+                    and read(root / "build.json")["run"] == rid
+                )
+            else:
+                assert st["status"] == "FAILED"
+            builds[rid] = dict(
+                at=abra.now(),
+                commit=rec["commit"],
+                status=st["status"],
+                cleanup="completed",
+            )
+            ids.add(rid)
+    for group in ("swap", "dsh", "terminal", "mini", "agy"):
+        root = HERE / ("t25-" + group)
+        rec = read(root / "resources.json")
+        assert (
+            rec["cloud_delete_calls"] == 0
+            and allocation.totals(read(root / "allocation.json")) == allocation.ZERO
+        )
+        build = read(root / "build.json")["run"]
+        assert builds[build]["status"] == "COMPLETED"
+        counts = Counter()
+        for label in LABELS:
+            b, c = cohort(label)
+            if b.parent != root:
+                continue
+            report = read(
+                b / "retirement.json" if label == "swap" else c / "readback.json"
+            )
+            assert report["readback"] and not report["cloud_delete_calls"]
+            local = []
+            for p in b.glob("runs/*/receipt.json"):
+                row = read(p)
+                rid = row["run_id"]
+                assert (
+                    rid not in ids
+                    and rid == p.parent.name
+                    and row["kind"] in ("answer", "verify")
+                )
+                assert (p.parent / "settled.json").is_file()
+                local.append(rid)
+                ids.add(rid)
+                counts[row["kind"]] += 1
+            if label != "swap":
+                if group == "dsh":
+                    assert report["settled"] == sorted(local)
+                else:
+                    assert report["ids"] == sha(encoded(sorted(local)))
+        totals.update(counts)
+        assert rec["platform"]["terminal"] == sum(counts.values()) + 1
+        groups[group] = dict(
+            build=build,
+            **counts,
+            at=rec["platform"]["at"],
+            templates_unchanged=rec["templates_unchanged"],
+            live=rec["live"],
+            cloud_delete_calls=rec["cloud_delete_calls"],
+            inventory=sha((root / "resources.json").read_bytes()),
+        )
+    assert totals["answer"] == 754 and len(ids) == len(builds) + sum(totals.values())
+    return dict(
+        **totals,
+        builds=builds,
+        total=len(ids),
+        identities=sha(encoded(sorted(ids))),
+        groups=groups,
+    )
+
+
 if __name__ == "__main__":
     os.umask(0o077)
     r = gather()
     if "--seal" in sys.argv:
         assert set(r["completed"]) == set(LABELS)
         freeze(HERE / "results/occupancy.json", r)
+    if "--resources" in sys.argv:
+        freeze(HERE / "results/resources.json", resources())
     print(
         {
             k: r[k]

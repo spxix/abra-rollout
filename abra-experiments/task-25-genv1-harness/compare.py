@@ -434,6 +434,10 @@ def portability(data):
     both = [u for u in keys if points("mini-gen", u) and points("agy-gen", u)]
     equal = [u for u in keys if u in data["agy-kd"]]
     return dict(
+        unique={
+            h: sum(points(h + "-gen", u) and passed(u) == 1 for u in keys)
+            for h in HARNESSES
+        },
         distribution=[sum(passed(u) == n for u in keys) for n in range(5)],
         pi_misses=sum(not points("pi-gen", u) for u in keys),
         recovered=sum(not points("pi-gen", u) and passed(u) > 0 for u in keys),

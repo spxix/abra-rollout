@@ -8,10 +8,10 @@ from pathlib import Path
 from compare import columns, report
 from occupancy import gather
 from synthesis import (
-    grade_summary,
     ARMS,
     HERE,
     OUT,
+    grade_summary,
     historics,
     pair_data,
     pair_stats,
@@ -153,7 +153,21 @@ def export(ready):
         assert stats["cohorts"]["no_summary_requests"]["n"] == 24
         assert C["pairs"]["valid"]["quality"]["overall"]["n"] == 39
         assert C["pairs"]["cross_valid"]["overall"]["n"] == 43
+    reconciliation = None
+    if ready:
+        reconciliation = read(OUT / "resources.json")
+        assert reconciliation["answer"] == sum(
+            r["n"] for k, r in stats["columns"].items() if not k.startswith("pi-")
+        )
+        assert stats["portability"]["all_test_fail"] >= len(
+            read(OUT / "test-overlap.json")
+        )
+        assert all(
+            len(v) == stats["harness"][h]["n"]
+            for h, v in read(OUT / "contexts.json").items()
+        )
     result = {
+        "resources": reconciliation,
         "clock": clock,
         "summary": stats,
         "compact": C,
