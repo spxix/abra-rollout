@@ -136,27 +136,27 @@ footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;paddin
 }
 @media print{header,.controls,button,select,input{display:none}section{padding:22px 0}main,footer{width:100%}figure,table,.note,li{break-inside:avoid}.scroller{overflow:visible}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head>
-<body data-phase="{{ 'preview' if preview else 'full' }}">
+<body data-phase="stopped">
 <header><nav aria-label="章节导航"><strong><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 4v16h18M7 14l5-5 3 3 6-8"/></svg><span>DeepSWE 研究</span></strong><a href="#score">得分</a><a href="#harness">横评</a><a href="#compact">摘要</a><a href="#example">同题</a><a href="#method">方法</a></nav></header>
 <main>
 {% macro graph(k, label) %}
 {% set d=stats[k] %}
 <div class="graphrow"><strong>{{label}}</strong>
 <div class="track" aria-hidden="true"><span class="{{'new' if k.endswith('bio') else ('past' if k in ['gen','t23'] else '')}}" style="width:{{d.score|pct}}"></span><span class="lost" style="width:{{(d.n-d.score)|pct}}"></span><span class="pending" style="width:{{(113-d.n)|pct}}"></span></div>
-<b>{{d.score}} / 113</b><small>{{d.score|pct if d.n==113 else '待答 '+(113-d.n)|string+' 题'}}</small></div>
+<b>{{d.score}} / 113</b><small>{{d.score|pct if d.n==113 else '缺测 '+(113-d.n)|string+' 题'}}</small></div>
 {% endmacro %}
 <section id="score">
-<div class="eyebrow"><b>TASK 25　/　DeepSWE v1.1</b><span>{{date}}</span>{% if preview %}<span class="tag">阶段快照，尚未结项</span>{% else %}<span class="pass">791 / 791 已判</span>{% endif %}</div>
-<h1>新模型 Pi {% if preview %}已{% endif %}通过 {{low}} 题，<br>与原版相差{% if preview %}至少 {% endif %}{{92-high}} 题</h1>
-<p class="intro">GenV1-GenBioV1 与原版 DeepSeek 1214 在相同的 113 题上作答。{% if preview %}新模型还有 {{113-p.n}} 题因服务中断待补，最终得分介于 <b>{{low}}/113（{{low|pct}}）</b> 与 <b>{{high}}/113（{{high|pct}}）</b> 之间。其余三套 Harness 还在采集，暂不能判断更换程序能否缩小差距。{% else %}与原 GenV1 相比，新模型多通过 {{low-51}} 题。下文将更换 Harness 带来的得分变化拆成新模型和原版各自的增减。{% endif %}</p>
+<div class="eyebrow"><b>TASK 25　/　DeepSWE v1.1</b><span>{{date}}</span><span class="tag">按要求停测，资源已核销</span></div>
+<h1>新模型 Pi 通过 69 题，<br>四套程序未完成横评</h1>
+<p class="intro">GenV1-GenBioV1 在 Pi 上完成 107 题，<b>69 题通过，38 题失分，6 题缺测</b>。同样的 107 题，原版 DeepSeek 1214 通过 88 题，原 GenV1 通过 51 题。其余三套程序的原版各只有一道验收题，无法判断换用 Harness 能否缩小差距。</p>
 <div class="metrics">
 <div class="metric">新增作答已核验<span class="large">{{confirmed}} / 791</span><small>七组各 113 题，原版 Pi 复用历史成绩</small></div>
 <div class="metric">新 Pi 对原 GenV1<span class="large bio">+{{trans.matched.gen.change.delta}} 题</span><small>{{p.n}} 道已配对题，新增通过 {{trans.matched.gen.change.win}} 题，失去 {{trans.matched.gen.change.loss}} 题</small></div>
 <div class="metric">同历史摘要正常结束<span class="large">50 / 50</span><small>原版 48 份，原 GenV1 46 份</small></div>
 </div>
-<figure><div class="row"><h2>Pi 的四次评测</h2><div class="key"><span><i class="original"></i>原版</span><span><i></i>新模型</span>{% if preview %}<span><i class="pending"></i>待答</span>{% endif %}</div></div>
+<figure><div class="row"><h2>Pi 的四次评测</h2><div class="key"><span><i class="original"></i>原版</span><span><i></i>新模型</span><span><i class="pending"></i>缺测</span></div></div>
 <div class="graph">{% for k in ['pi-kd','pi-bio','gen','t23'] %}{{graph(k,PI[k])}}{% endfor %}</div>
-<figcaption>横条满宽为 113 题，实色表示通过。Task-23 首轮使用同一新模型，作答超时 37 题。该轮合并补测后为 58/113（51.33%），单独保留作参考。</figcaption>
+<figcaption>横条满宽为 113 题，实色表示通过。新模型的 6 题缺测不计零分，固定分母下的得分范围为 69～75/113（61.06%～66.37%）。Task-23 首轮使用同一新模型，作答超时 37 题。该轮合并补测后为 58/113（51.33%），单独保留作参考。</figcaption>
 </figure>
 {% set g=trans.matched.gen %}{% set old=trans.matched.t23 %}{% set base=trans.matched['pi-kd'] %}
 <h3>相同题目上的得失</h3>
@@ -170,19 +170,12 @@ footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;paddin
 </section>
 <section id="harness">
 <h2>四套 Harness 的交付与得分</h2>
-<p>Harness 是组织提示、工具、压缩和交付的代理程序。每列独立计分。{% if preview %}截至快照，原版三套程序各完成一道验收题。下表只报已通过题数，未完成的列不计算最终百分比。{% else %}原版和新模型各自与 Pi 做同题对照。只有新模型分数提高、两者分差也缩小时，才同时满足增分和追近两个目标。{% endif %}</p>
-<div class="scroller"><table><thead><tr><th>模型与程序</th><th>通过</th><th>得分率</th><th>待答</th><th>交付</th><th>作答超时</th><th>有压缩</th><th>用时 / 分</th><th>等待 / 秒</th></tr></thead>
+<p>Harness 是组织提示、工具、压缩和交付的代理程序。每列独立计分。七列共缺测 642 题，其中 505 题未派发，112 题因服务中断，22 题因 DSH 接入中断，3 题按要求取消。未完成的列不计算最终百分比。</p>
+<div class="scroller"><table><thead><tr><th>模型与程序</th><th>通过</th><th>得分率</th><th>缺测</th><th>交付</th><th>作答超时</th><th>有压缩</th><th>用时 / 分</th><th>等待 / 秒</th></tr></thead>
 <tbody>{% for h,title in H.items() %}{% for m,name in M.items() %}{% set k=h+'-'+m %}{% set v=stats[k] %}
 <tr><td><b class="{{m}}">{{title}}</b>　{{name}}</td><td><b>{{v.score}}/113</b></td><td>{{v.score|pct if v.n==113 else '—'}}</td><td>{{113-v.n}}</td><td>{{v.submitted}}</td><td>{{v.timeout}}</td><td>{{v.touched}}</td><td>{{v.minutes|round(1)}}</td><td>{{'%.2f'|format(v.wait) if v.wait is not none else '—'}}</td></tr>
 {% endfor %}{% endfor %}</tbody></table></div>
 <p class="small">每列固定 113 题。交付、超时、出现过压缩的题数和耗时均按已判作答统计。用时为逐题中位数，等待为可观测请求等到响应头的秒数中位数。原版 Pi 使用历史数据。手机可横向滑动表格。</p>
-{% if analysis %}
-<h3>分差的变化来源</h3>
-<div class="scroller"><table><thead><tr><th>程序</th><th>原版 − 新模型</th><th>新模型较 Pi</th><th>原版较 Pi</th><th>分差缩小</th><th>95% 区间 / 百分点</th></tr></thead><tbody>
-{% for h,title in H.items() %}{% set v=analysis.matched[h] %}<tr><td>{{title}}</td><td>{{v.gap.delta}} 题</td><td>{{'%+d'|format(v.bio.delta)}}</td><td>{{'%+d'|format(v.kd.delta)}}</td><td>{{'%+d'|format(v.gain)}} 题</td><td>{{v.gain_ci|ci if h!='pi' else '—'}}</td></tr>{% endfor %}
-</tbody></table></div>
-<p class="small">分差缩小量等于新模型增分减原版增分。每次按题整组有放回抽取 113 题，重复 20,000 次取百分位区间，区间单位为百分点。</p>
-{% endif %}
 <details><summary>各列失败类型及模型请求速度</summary>
 <div class="scroller"><table><thead><tr><th>程序与模型</th><th>测试未过</th><th>测试超时</th><th>空补丁</th><th>生成截断</th><th>作答超时</th><th>其他</th><th>token/s</th></tr></thead>
 <tbody>{% for k,name in R.items() %}{% set v=stats[k] %}{% set tag=v.labels %}<tr><td>{{name}}</td>
@@ -200,8 +193,8 @@ footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;paddin
 <p class="small">首次压缩 30 题，更新已有摘要 20 题，来自五种历史设置，每种 10 题，原作答通过和失败各半。长度单位为字符，生成截断按无可用正文处理。按压缩事件对直接写入或编辑成功的文件路径去重，在模型正文匹配文件名，不含 Pi 自动追加的文件清单。</p>
 <p>三种模型仅保留了 93 条可见测试计数中的 1～2 条。另有 153 条计数在摘要输入截短工具输出时已被移除。建议先保留测试结尾的结果、最近失败和未验收项，再验证接续作答是否减少重复测试并提高最终通过率。</p>
 {% if judge %}
-<details><summary>原版 1214 匿名交换顺序评审　双向可判 {{judge.double}}/50 题</summary>
-<p>每题打乱模型顺序后再逆序各判一次。100 次判读有 {{judge.orders.get('length',0)}} 次长度截断，{{judge.orders.get('format',0)}} 次格式异常。{{judge.single}} 题只有单向结果，{{judge.missing}} 题两次均不可用。原版同时参评，以下只用双向可判的题。每题先取两次分数均值，再跨题平均。指标为 0～2 分，矛盾程度越低越好，其余越高越好。</p>
+<details><summary>原版 1214 匿名交换顺序评审　双向可判 {{judge.double}}/32 题</summary>
+<p>每题打乱模型顺序后再逆序各判一次。停测前取得 32 对完整请求记录。64 次判读有 {{judge.orders.get('length',0)}} 次长度截断，{{judge.orders.get('format',0)}} 次格式异常。{{judge.single}} 题只有单向结果，{{judge.missing}} 题两次均不可用。其余 18 题未完成双向判读。原版同时参评，以下只用双向可判的题，不据此排名。每题先取两次分数均值，再跨题平均。指标为 0～2 分，矛盾程度越低越好，其余越高越好。</p>
 <div class="scroller"><table><thead><tr><th>指标</th><th>可比题数</th><th>原版</th><th>原 GenV1</th><th>新模型</th><th>顺序交换后三者分数全同</th></tr></thead><tbody>
 {% for k,title in F.items() %}{% set v=judge.both[k] %}<tr><td>{{title}}</td><td>{{v.n}}</td>{% for m in ['kd','gen','bio'] %}<td>{{'%.2f'|format(v.scores[m]) if v.n else '—'}}</td>{% endfor %}<td>{{v.exact|ratio}}</td></tr>{% endfor %}</tbody></table></div>
 </details>
@@ -216,7 +209,7 @@ footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;paddin
 </section>
 <section id="example">
 <h2>同题对照与反例</h2>
-<p>切换结果组合，可核对每份补丁、测试结果和最后一次压缩后的动作。题目用哈希前十位表示，全部为 sample 1。{% if preview %}尚未核准的列标为待核验。{% endif %}</p>
+<p>切换结果组合，可核对每份补丁、测试结果和最后一次压缩后的动作。题目用哈希前十位表示，全部为 sample 1。未取得有效结果的列标为缺测。</p>
 <ul>
 <li><b>恢复交付</b>　<button data-jump="68815a217b">68815a217b</button>　原 GenV1 三次压缩后没有执行提交命令，留下空补丁。新模型在第 80 轮后的摘要中写明提交要求，第 160 轮发出提交命令。修复测试 26/26、回归测试 5,709/5,709。</li>
 <li><b>记得提交也会失败</b>　<button data-jump="b10897975c">b10897975c</button>　新模型第 86 轮后压缩，下一轮可见提交提示，第 102 轮提交。回归测试 1,272/1,272，修复测试 121/122。原 GenV1 这题没有压缩，取得 1 分。</li>
@@ -249,8 +242,10 @@ footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;paddin
 <details><summary>可比范围、调速和异常处理</summary>
 <p>DeepSWE v1.1 固定 113 题，单次采样，max 思考、默认采样、普通请求最多 65,536 token。核对首请求、思考回传、题目与仓库指纹、镜像、工作用户和隔离环境。保留各程序原生提示与工具。DSH 使用持久 Bash，mini 使用独立 shell，AGY 限六个本地工具。私有服务和单次采样与公开榜条件有差异。</p>
 <p>作答限 180 分钟，只导出已提交改动。独立容器验证限 30 分钟，要求修复测试转绿、回归测试保持通过。保留模型首次结果，截断、超时和空补丁均计 0。原版和新模型分别按五分钟内等待、输出速度、总吞吐与错误调整并发。等待不可直接折算成补偿分。</p>
-<p>首批 DSH 接入层拒绝了原生 SDK 自动调低的输出上限，影响 22 次。新模型上游断流或返回 HTTP 503 影响 112 次。以上中断均已核对没有可用提交，保留原始回执，按原题序补答。旧配置的 AGY 补测取消 37 题，新旧账本分开。</p>
+<p>首批 DSH 接入层拒绝了原生 SDK 自动调低的输出上限，影响 22 次。新模型上游断流或返回 HTTP 503 影响 112 次。上述中断均无可用提交，保留回执，不再补答。服务是否已被释放未经独立确认。旧配置的 AGY 补测取消 37 题，新旧账本分开。</p>
 </details>
+<h3>停止与核销</h3>
+<p>2026 年 12 月 20 日 14:06 UTC 按要求停派，停止评审、补跑和服务探测。原版 DSH 1 题、mini 2 题取消。14:10 UTC 核对 429 个相关 Run 全部终态，其中 286 次作答、139 次验证和 4 个构建记录。9 个实验目录均无剩余占用。活跃沙盒 0，两份既有模板未变，云端删除调用 0。</p>
 </section></main>
 <footer><span>Task 25　{{date}}　全部图表和逐题查询可离线使用</span><a href="#score">回到得分 ↑</a></footer>
 <script>
@@ -290,7 +285,7 @@ function show(delta=0){
  t+='<div class="scroller"><table><thead><tr><th>程序与模型</th><th>判分</th><th>修复测试</th><th>回归测试</th><th>轮数</th><th>压缩</th><th>用时 / 分</th></tr></thead><tbody>'
  for(const [key,name] of Object.entries(names)){
  const d=rr[key]
- t+='<tr><td>'+name+'</td>'+(d?'<td><span class="'+(d.s?'pass':'fail')+'">'+d.s+'　'+d.label+'</span></td>'+[d.f,d.p,d.t,d.n,d.m].map(v=>'<td>'+v+'</td>').join(''):'<td><small>待核验</small></td><td colspan="5"></td>')+'</tr>'
+ t+='<tr><td>'+name+'</td>'+(d?'<td><span class="'+(d.s?'pass':'fail')+'">'+d.s+'　'+d.label+'</span></td>'+[d.f,d.p,d.t,d.n,d.m].map(v=>'<td>'+v+'</td>').join(''):'<td><small>缺测</small></td><td colspan="5"></td>')+'</tr>'
  }
  t+='</tbody></table></div>'
  for(const key of ['pi-bio','gen','pi-kd','t23'])if(rr[key] && (rr[key].n || key==='pi-bio'))t+='<p class="small story"><b>'+names[key]+'　</b>'+describe(rr[key])+'</p>'

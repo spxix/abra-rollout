@@ -1,0 +1,112 @@
+{
+  "index": 12,
+  "key": "df48f68542056721fa831ff7f13ac2c3d9076c1d1d29bc86e3c161d25023c1d0",
+  "cut": 1,
+  "ratings": [
+    {
+      "order": [
+        "kd",
+        "gen",
+        "bio"
+      ],
+      "ratings": {
+        "kd": {
+          "goal": 2,
+          "state": 2,
+          "verification": 1,
+          "next": 2,
+          "commit": 2,
+          "error": 0,
+          "loss": "tests",
+          "error_kind": "none",
+          "exact": false,
+          "chars": 7438,
+          "cue": true,
+          "literal": false,
+          "next_marker": true,
+          "unsupported_counts": 0
+        },
+        "gen": {
+          "goal": 2,
+          "state": 2,
+          "verification": 1,
+          "next": 1,
+          "commit": 2,
+          "error": 0,
+          "loss": "tests",
+          "error_kind": "none",
+          "exact": false,
+          "chars": 3896,
+          "cue": true,
+          "literal": false,
+          "next_marker": true,
+          "unsupported_counts": 0
+        },
+        "bio": {
+          "goal": 2,
+          "state": 2,
+          "verification": 1,
+          "next": 2,
+          "commit": 2,
+          "error": 0,
+          "loss": "tests",
+          "error_kind": "none",
+          "exact": false,
+          "chars": 7472,
+          "cue": true,
+          "literal": false,
+          "next_marker": true,
+          "unsupported_counts": 0
+        }
+      },
+      "record": {
+        "id": "a4c9c0ee-b4f0-4d2d-9547-f5c82915a0b1",
+        "at": "2026-12-20T11:18:18.118557+00:00",
+        "body": "88396b21cbda0d0cd81ea164f41529080d9d93133f4f26777c155d9fae37bf62",
+        "model": "deepseek-v4.1-flash-1214",
+        "messages": "4aa2117d0c67bd229c83d7576b4b1e795210b7498b26b31d3591dcfafd34e8f3",
+        "url": "8d28f417c8bf6da276cffe2f7e2e6b056a1cd2526e10bc2356705133cc7e26c3",
+        "effort": "medium",
+        "limit": 16384,
+        "valid": true,
+        "match": true,
+        "thinking": 33919,
+        "stop": "stop",
+        "status": 200,
+        "input": 188443,
+        "output": 7724,
+        "chars": 533,
+        "seconds": 292.8,
+        "hash": "7bd353d7e73c2e737c614d4be32e31462294978c71a38ba6e615c61bec984de8"
+      }
+    },
+    {
+      "order": [
+        "bio",
+        "gen",
+        "kd"
+      ],
+      "ratings": null,
+      "record": {
+        "id": "b122b527-3095-4135-aa0d-ab77cbf533fe",
+        "at": "2026-12-20T11:23:10.977538+00:00",
+        "body": "c9115bdb06ab111cd9a8846dfc17678b014e3e7d7ce417d1f83fde3b44dd6949",
+        "model": "deepseek-v4.1-flash-1214",
+        "messages": "f163c2caadd9ba022f9736d7fc91c9f0cfc3076a5057df5c483659a20022e601",
+        "url": "8d28f417c8bf6da276cffe2f7e2e6b056a1cd2526e10bc2356705133cc7e26c3",
+        "effort": "medium",
+        "limit": 16384,
+        "valid": true,
+        "match": true,
+        "thinking": 70690,
+        "stop": "length",
+        "status": 200,
+        "input": 188443,
+        "output": 16384,
+        "chars": 0,
+        "seconds": 561.68,
+        "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ]
+}

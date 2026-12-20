@@ -1,0 +1,397 @@
+{
+  "status": "stopped_by_user",
+  "at": "2026-12-20T14:11:04.084156+00:00",
+  "valid": 149,
+  "planned": 791,
+  "missing": 642,
+  "columns": {
+    "pi-bio": {
+      "denominator": 113,
+      "submitted": 113,
+      "never_submitted": 0,
+      "cancelled": 0,
+      "service": 6,
+      "adapter": 0,
+      "kept": {
+        "n": 107,
+        "score": 69,
+        "labels": {
+          "correct": 69,
+          "tests_failed": 27,
+          "length": 8,
+          "tests_timeout": 2,
+          "empty_patch": 1
+        },
+        "timeout": 0,
+        "failure": {
+          "correct": 69,
+          "fix": 24,
+          "length": 8,
+          "both": 1,
+          "regress": 2,
+          "tests_timeout": 2,
+          "empty_patch": 1
+        },
+        "stopped": {
+          "stop": 99,
+          "length": 8
+        },
+        "submitted": 98,
+        "empty_dirty": 1,
+        "compact": 116,
+        "touched": 73,
+        "touched_pass": 50,
+        "repeat": 30,
+        "minutes": 36.514,
+        "ordinary_minutes": 36.514,
+        "generation_minutes": 28.151,
+        "calls": 221,
+        "turns": 141,
+        "output": 205504,
+        "output_total": 26862968,
+        "rate": 126.03,
+        "speed_n": 107,
+        "wait": 0.828,
+        "p95": 2.17,
+        "first_s": null,
+        "slow": 233,
+        "observed_headers": 17225,
+        "missing_usage": 0,
+        "first": 1797757890030,
+        "last": 1797770746148
+      },
+      "missing": 6
+    },
+    "dsh-kd": {
+      "denominator": 113,
+      "submitted": 2,
+      "never_submitted": 111,
+      "cancelled": 1,
+      "service": 0,
+      "adapter": 0,
+      "kept": {
+        "n": 1,
+        "score": 1,
+        "labels": {
+          "correct": 1
+        },
+        "timeout": 0,
+        "failure": {
+          "correct": 1
+        },
+        "stopped": {
+          "stop": 1
+        },
+        "submitted": 1,
+        "empty_dirty": 0,
+        "compact": 0,
+        "touched": 0,
+        "touched_pass": 0,
+        "repeat": 0,
+        "minutes": 176.349,
+        "ordinary_minutes": 176.349,
+        "generation_minutes": 172.923,
+        "calls": 103,
+        "turns": 104,
+        "output": 143414,
+        "output_total": 143414,
+        "rate": 22.3,
+        "speed_n": 1,
+        "wait": 47.222,
+        "p95": 180.613,
+        "first_s": 47.222,
+        "slow": 94,
+        "observed_headers": 104,
+        "missing_usage": 0,
+        "first": 1797761370758,
+        "last": 1797771945941
+      },
+      "missing": 112
+    },
+    "dsh-bio": {
+      "denominator": 113,
+      "submitted": 40,
+      "never_submitted": 73,
+      "cancelled": 0,
+      "service": 2,
+      "adapter": 22,
+      "kept": {
+        "n": 16,
+        "score": 10,
+        "labels": {
+          "correct": 10,
+          "tests_failed": 3,
+          "empty_patch": 1,
+          "length": 2
+        },
+        "timeout": 0,
+        "failure": {
+          "correct": 10,
+          "fix": 3,
+          "empty_patch": 1,
+          "length": 2
+        },
+        "stopped": {
+          "stop": 14,
+          "length": 2
+        },
+        "submitted": 13,
+        "empty_dirty": 0,
+        "compact": 5,
+        "touched": 5,
+        "touched_pass": 4,
+        "repeat": 0,
+        "minutes": 23.248,
+        "ordinary_minutes": 23.248,
+        "generation_minutes": 19.018,
+        "calls": 72.0,
+        "turns": 66.5,
+        "output": 150446.5,
+        "output_total": 2327209,
+        "rate": 130.71,
+        "speed_n": 16,
+        "wait": 0.746,
+        "p95": 1.615,
+        "first_s": 0.708,
+        "slow": 14,
+        "observed_headers": 1298,
+        "missing_usage": 0,
+        "first": 1797761366958,
+        "last": 1797771334382
+      },
+      "missing": 97
+    },
+    "mini-kd": {
+      "denominator": 113,
+      "submitted": 3,
+      "never_submitted": 110,
+      "cancelled": 2,
+      "service": 0,
+      "adapter": 0,
+      "kept": {
+        "n": 1,
+        "score": 1,
+        "labels": {
+          "correct": 1
+        },
+        "timeout": 0,
+        "failure": {
+          "correct": 1
+        },
+        "stopped": {
+          "stop": 1
+        },
+        "submitted": 1,
+        "empty_dirty": 0,
+        "compact": 0,
+        "touched": 0,
+        "touched_pass": 0,
+        "repeat": 0,
+        "minutes": 134.767,
+        "ordinary_minutes": 134.767,
+        "generation_minutes": 133.599,
+        "calls": 85,
+        "turns": 77,
+        "output": 108773,
+        "output_total": 108773,
+        "rate": 18.89,
+        "speed_n": 1,
+        "wait": 40.717,
+        "p95": 216.354,
+        "first_s": 40.715,
+        "slow": 71,
+        "observed_headers": 77,
+        "missing_usage": 0,
+        "first": 1797761369623,
+        "last": 1797769452148
+      },
+      "missing": 112
+    },
+    "mini-bio": {
+      "denominator": 113,
+      "submitted": 97,
+      "never_submitted": 16,
+      "cancelled": 0,
+      "service": 75,
+      "adapter": 0,
+      "kept": {
+        "n": 22,
+        "score": 15,
+        "labels": {
+          "correct": 15,
+          "tests_failed": 6,
+          "length": 1
+        },
+        "timeout": 0,
+        "failure": {
+          "correct": 15,
+          "fix": 6,
+          "length": 1
+        },
+        "stopped": {
+          "stop": 21,
+          "length": 1
+        },
+        "submitted": 21,
+        "empty_dirty": 0,
+        "compact": 5,
+        "touched": 5,
+        "touched_pass": 4,
+        "repeat": 0,
+        "minutes": 21.126,
+        "ordinary_minutes": 21.126,
+        "generation_minutes": 18.784,
+        "calls": 76.0,
+        "turns": 73.0,
+        "output": 130144.0,
+        "output_total": 2968127,
+        "rate": 122.685,
+        "speed_n": 22,
+        "wait": 0.685,
+        "p95": 1.434,
+        "first_s": 0.681,
+        "slow": 11,
+        "observed_headers": 1746,
+        "missing_usage": 0,
+        "first": 1797761368493,
+        "last": 1797771489612
+      },
+      "missing": 91
+    },
+    "agy-kd": {
+      "denominator": 113,
+      "submitted": 1,
+      "never_submitted": 112,
+      "cancelled": 0,
+      "service": 0,
+      "adapter": 0,
+      "kept": {
+        "n": 1,
+        "score": 1,
+        "labels": {
+          "correct": 1
+        },
+        "timeout": 0,
+        "failure": {
+          "correct": 1
+        },
+        "stopped": {
+          "stop": 1
+        },
+        "submitted": 1,
+        "empty_dirty": 0,
+        "compact": 0,
+        "touched": 0,
+        "touched_pass": 0,
+        "repeat": 0,
+        "minutes": 135.927,
+        "ordinary_minutes": 135.927,
+        "generation_minutes": 135.201,
+        "calls": 108,
+        "turns": 63,
+        "output": 131701,
+        "output_total": 131701,
+        "rate": 22.19,
+        "speed_n": 1,
+        "wait": 54.622,
+        "p95": 200.306,
+        "first_s": 54.628,
+        "slow": 61,
+        "observed_headers": 63,
+        "missing_usage": 0,
+        "first": 1797761370278,
+        "last": 1797769521243
+      },
+      "missing": 112
+    },
+    "agy-bio": {
+      "denominator": 113,
+      "submitted": 30,
+      "never_submitted": 83,
+      "cancelled": 0,
+      "service": 29,
+      "adapter": 0,
+      "kept": {
+        "n": 1,
+        "score": 1,
+        "labels": {
+          "correct": 1
+        },
+        "timeout": 0,
+        "failure": {
+          "correct": 1
+        },
+        "stopped": {
+          "stop": 1
+        },
+        "submitted": 1,
+        "empty_dirty": 0,
+        "compact": 0,
+        "touched": 0,
+        "touched_pass": 0,
+        "repeat": 0,
+        "minutes": 12.392,
+        "ordinary_minutes": 12.392,
+        "generation_minutes": 10.142,
+        "calls": 136,
+        "turns": 66,
+        "output": 146716,
+        "output_total": 146716,
+        "rate": 253.16,
+        "speed_n": 1,
+        "wait": 0.793,
+        "p95": 1.584,
+        "first_s": 0.796,
+        "slow": 1,
+        "observed_headers": 66,
+        "missing_usage": 0,
+        "first": 1797761375285,
+        "last": 1797762114099
+      },
+      "missing": 112
+    }
+  },
+  "roles": {
+    "answer": 286,
+    "verify": 139
+  },
+  "review": {
+    "planned": 100,
+    "started": 67,
+    "records": 65,
+    "complete_pairs": 32,
+    "unpaired": 1,
+    "interrupted": 2,
+    "not_started": 33
+  },
+  "cloud": {
+    "at": "2026-12-20T14:10:58.140936+00:00",
+    "snapshot": "f932070f1fb9c9bd1b23524b375fd66c58b0e60e9ed1f36004ce313a3bf2ba88",
+    "templates": 2,
+    "sandboxes": 0,
+    "roots": 9,
+    "cloud_delete_calls": 0,
+    "account": "60a1f001ad84fe3b15ef9cfec9d4012e194a202534647f17b1d1f88130c4717c"
+  },
+  "account": {
+    "at": "2026-12-20T14:10:58.132251+00:00",
+    "started": "2026-12-20T14:09:36.909987+00:00",
+    "terminal": 429,
+    "by_status": {
+      "COMPLETED": 425,
+      "CANCELED": 3,
+      "FAILED": 1
+    },
+    "outside_active": 0,
+    "ids": "d38ea055f26576b1ab47b1fc1ac7dd95aa0cd6bc8c11faeb04693114d0304db1",
+    "builds": [
+      "0a161ad5-ad5e-4ffb-9093-980e6559720d",
+      "3b9f08f3-3026-4cd9-a94e-decd2d448580",
+      "8eacdbcf-c44b-4b08-af81-b60ee7506cf9",
+      "c9138d57-92f0-402c-84bf-df78bf8ecd62"
+    ]
+  },
+  "ids": "767ff5574eb213ea15f30c474e720323631070a6a066b03c198b2b839892f038",
+  "readback": "45a37f045e6289eccc64affac6fd2b525fcbee6e986c4050ce60f9da8d530fd4",
+  "remaining": 0
+}

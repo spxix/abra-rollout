@@ -1,7 +1,6 @@
 """Render the offline report from verified projections only, without contacting services."""
 
 import re
-import sys
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
@@ -130,9 +129,9 @@ def cases(scores, events):
     return entries
 
 
-def build(preview):
-    src = pt.snapshot() if preview else fx.load()
-    scores, events = pt.projections(src, preview)
+def build():
+    src = pt.snapshot()
+    scores, events = pt.projections(src, True)
     transitions = pt.compare(scores, events)
     details = cases(scores, events)
     stats = {k: fx.describe(rows) for k, rows in src.items()}
@@ -146,21 +145,20 @@ def build(preview):
         k: compact_rows([pairs[k][t] for t in ("kd", "gen", "bio")]) for k in GROUPS
     }
     active = {k: comp.natural(list(events[k].values())) for k in PI}
-    if preview:
-        analysis = None
-        judge = None
-        date = "2026-12-20 13:08 UTC"
-    else:
-        require(totals == 791 and len(read(fx.DATA / "closure.json")) > 0)
-        analysis = fx.analyze(src)
-        require(transitions == read(fx.DATA / "pi-transitions.json"))
-        import json
-
-        require(json.loads(json.dumps(analysis)) == read(fx.DATA / "effects.json"))
-        doc = read(fx.DATA / "compact-impact.json")
-        judge = doc["judge"]
-        require(doc["same_history"] == pairs and judge["tasks"] == 50)
-        date = read(fx.DATA / "occupancy.json")["end"][:16].replace("T", " ") + " UTC"
+    stop = read(fx.DATA / "stopped.json")
+    require(
+        stop["valid"] == totals
+        and stop["missing"] == 791 - totals
+        and not stop["cloud"]["sandboxes"]
+    )
+    require(transitions == read(fx.DATA / "pi-transitions.json"))
+    doc = read(fx.DATA / "compact-impact.json")
+    judge = doc["judge"]
+    require(
+        doc["same_history"] == pairs
+        and judge["tasks"] == stop["review"]["complete_pairs"]
+    )
+    date = stop["cloud"]["at"][:16].replace("T", " ") + " UTC"
     env = Environment(
         loader=FileSystemLoader(OUT),
         autoescape=True,
@@ -171,7 +169,7 @@ def build(preview):
     env.policies["json.dumps_kwargs"] = {"sort_keys": False, "separators": (",", ":")}
     env.filters.update(pct=pct, ratio=ratio, ci=interval)
     body = env.get_template("study.html.j2").render(
-        preview=preview,
+        stop=stop,
         H=H,
         M=M,
         PI=PI,
@@ -185,7 +183,6 @@ def build(preview):
         date=date,
         low=low,
         high=high,
-        analysis=analysis,
         trans=transitions,
         compact=active,
         groups=groups,
@@ -194,11 +191,9 @@ def build(preview):
     )
     require("https://" not in body and "<script src" not in body and "NaN" not in body)
     target = DOC / "aligned.html"
-    if preview and target.exists():
-        require('data-phase="preview"' in target.read_text())
     target.write_text(body)
     print(target.name, totals, len(body))
 
 
 if __name__ == "__main__":
-    build("--preview" in sys.argv)
+    build()

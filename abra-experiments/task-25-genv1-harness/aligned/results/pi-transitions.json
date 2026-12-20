@@ -1,0 +1,372 @@
+{
+  "matched": {
+    "pi-kd": {
+      "n": 107,
+      "score": [
+        69,
+        88
+      ],
+      "together": {
+        "n": 97,
+        "score": [
+          68,
+          80
+        ],
+        "wins": [
+          8,
+          20
+        ]
+      },
+      "one": {
+        "n": 1,
+        "score": [
+          1,
+          0
+        ],
+        "wins": [
+          1,
+          0
+        ]
+      },
+      "other": {
+        "n": 9,
+        "score": [
+          0,
+          8
+        ],
+        "wins": [
+          0,
+          8
+        ]
+      },
+      "none": {
+        "n": 0,
+        "score": [
+          0,
+          0
+        ],
+        "wins": [
+          0,
+          0
+        ]
+      },
+      "timeout_old": {
+        "n": 0,
+        "score": [
+          0,
+          0
+        ],
+        "wins": [
+          0,
+          0
+        ]
+      },
+      "change": {
+        "n": 107,
+        "win": 9,
+        "loss": 28,
+        "same_pass": 60,
+        "delta": -19,
+        "ci": [
+          -28.0374,
+          -7.4766
+        ],
+        "p": 0.0025632079923525453
+      },
+      "lost": {
+        "tests_failed": 19,
+        "length": 7,
+        "tests_timeout": 1,
+        "empty_patch": 1
+      },
+      "recovered": {
+        "tests_failed": 7,
+        "tests_timeout": 1,
+        "empty_patch": 1
+      }
+    },
+    "gen": {
+      "n": 107,
+      "score": [
+        69,
+        51
+      ],
+      "together": {
+        "n": 84,
+        "score": [
+          57,
+          51
+        ],
+        "wins": [
+          17,
+          11
+        ]
+      },
+      "one": {
+        "n": 14,
+        "score": [
+          12,
+          0
+        ],
+        "wins": [
+          12,
+          0
+        ]
+      },
+      "other": {
+        "n": 2,
+        "score": [
+          0,
+          0
+        ],
+        "wins": [
+          0,
+          0
+        ]
+      },
+      "none": {
+        "n": 7,
+        "score": [
+          0,
+          0
+        ],
+        "wins": [
+          0,
+          0
+        ]
+      },
+      "timeout_old": {
+        "n": 3,
+        "score": [
+          2,
+          0
+        ],
+        "wins": [
+          2,
+          0
+        ]
+      },
+      "change": {
+        "n": 107,
+        "win": 29,
+        "loss": 11,
+        "same_pass": 40,
+        "delta": 18,
+        "ci": [
+          5.6075,
+          28.0374
+        ],
+        "p": 0.006426576095691416
+      },
+      "lost": {
+        "tests_failed": 11
+      },
+      "recovered": {
+        "tests_failed": 17,
+        "empty_patch": 8,
+        "timeout": 2,
+        "length": 2
+      }
+    },
+    "t23": {
+      "n": 107,
+      "score": [
+        69,
+        43
+      ],
+      "together": {
+        "n": 58,
+        "score": [
+          37,
+          43
+        ],
+        "wins": [
+          4,
+          10
+        ]
+      },
+      "one": {
+        "n": 40,
+        "score": [
+          32,
+          0
+        ],
+        "wins": [
+          32,
+          0
+        ]
+      },
+      "other": {
+        "n": 0,
+        "score": [
+          0,
+          0
+        ],
+        "wins": [
+          0,
+          0
+        ]
+      },
+      "none": {
+        "n": 9,
+        "score": [
+          0,
+          0
+        ],
+        "wins": [
+          0,
+          0
+        ]
+      },
+      "timeout_old": {
+        "n": 32,
+        "score": [
+          26,
+          0
+        ],
+        "wins": [
+          26,
+          0
+        ]
+      },
+      "change": {
+        "n": 107,
+        "win": 36,
+        "loss": 10,
+        "same_pass": 33,
+        "delta": 26,
+        "ci": [
+          13.0841,
+          35.514
+        ],
+        "p": 0.00015641720852954677
+      },
+      "lost": {
+        "tests_failed": 9,
+        "tests_timeout": 1
+      },
+      "recovered": {
+        "timeout": 26,
+        "tests_failed": 4,
+        "empty_patch": 2,
+        "length": 4
+      }
+    }
+  },
+  "repeat": {
+    "pi-kd": {
+      "n": 0,
+      "more": 0,
+      "less": 0,
+      "counts": [
+        0,
+        0,
+        0
+      ],
+      "pp": null,
+      "ci": null
+    },
+    "gen": {
+      "n": 82,
+      "more": 21,
+      "less": 4,
+      "counts": [
+        21,
+        62,
+        835
+      ],
+      "pp": 5.895,
+      "ci": [
+        2.7898,
+        9.4797
+      ]
+    },
+    "t23": {
+      "n": 67,
+      "more": 8,
+      "less": 4,
+      "counts": [
+        8,
+        20,
+        375
+      ],
+      "pp": 3.134,
+      "ci": [
+        -0.597,
+        7.6119
+      ]
+    },
+    "pi-bio": {
+      "n": 69,
+      "more": 13,
+      "less": 1,
+      "counts": [
+        9,
+        35,
+        540
+      ],
+      "pp": 4.222,
+      "ci": [
+        1.4976,
+        7.6039
+      ]
+    }
+  },
+  "paired_repeat": {
+    "gen": {
+      "n": 65,
+      "pp": -2.215,
+      "ci": [
+        -7.2205,
+        2.6564
+      ]
+    },
+    "t23": {
+      "n": 53,
+      "pp": 1.535,
+      "ci": [
+        -2.956,
+        6.4025
+      ]
+    }
+  },
+  "commit": {
+    "pi-kd": {
+      "none": 108,
+      "acted": 4,
+      "acted_tests_failed": 2,
+      "acted_correct": 2,
+      "prior": 1
+    },
+    "gen": {
+      "none": 30,
+      "acted": 62,
+      "acted_tests_failed": 25,
+      "acted_correct": 36,
+      "missing": 3,
+      "idle": 15,
+      "end": 2,
+      "prior": 1,
+      "acted_tests_timeout": 1
+    },
+    "t23": {
+      "none": 41,
+      "acted": 30,
+      "acted_correct": 20,
+      "idle": 41,
+      "end": 1,
+      "acted_tests_failed": 9,
+      "acted_tests_timeout": 1
+    },
+    "pi-bio": {
+      "acted": 68,
+      "acted_correct": 48,
+      "acted_tests_failed": 18,
+      "none": 34,
+      "idle": 3,
+      "acted_tests_timeout": 2,
+      "prior": 1,
+      "end": 1
+    }
+  }
+}
