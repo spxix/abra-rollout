@@ -8,7 +8,7 @@
 
 ## GenV1-GenBioV1 横评
 
-**新批只认 [aligned 账本](../../abra-experiments/task-25-genv1-harness/aligned/study.py)。** 2026-12-20 09:04 UTC 接手，目标 21:04 UTC，届时未结清则按实测速度更新预计余时。原版 Pi 固定为原始 92/113，其余七列均重新作答。Task-23 的主批、超时补测及原 GenV1 的四组数据只作历史参照。首轮的截止逻辑不参与本次调度。
+**本轮已按用户指示停止，禁止恢复派发。** 2026-12-20 09:04 UTC 接手，14:06 UTC 取消原定 12 小时目标与全量补齐要求。七列各 113 题，原版 Pi 复用 92/113。保留 149 份有效作答，642 题缺测。[停测报告](aligned.md)与[交互页面](aligned.html)独立记录本轮结果，Task-23 首轮、补测与原 GenV1 只作历史对照。
 
 ### 计划阻断项
 
@@ -73,9 +73,9 @@
 
 ### 服务中断与续跑
 
-**截至 2026-12-20 13:08 UTC，新模型保留 146 份作答，306 份待答。** 12:58 UTC 后 GenV1-GenBioV1 多路断流，12:59 UTC 将该服务的新增名额降至 0。原版的最后一个首题在 176.3 分钟正常结束，修复测试 20/20、回归 3/3，三个原版首题均正确。原版按自身吞吐调速。[独立实答](../../abra-experiments/task-25-genv1-harness/aligned/checks/outage/)和沙盒都观测到 HTTP 503，未命中额度耗尽。新模型恢复前只做低频探测。两次连续的开发机实答通过后先在 eval-pre 低并发复核，确认模型、思考回传及完整归档。各程序的放量仍由本列首题验收控制。
+新模型 12:58 UTC 起多路断流，12:59 UTC 暂停新增，保留 146 份有效作答。[独立探测](../../abra-experiments/task-25-genv1-harness/aligned/checks/outage/)和沙盒均观测到 HTTP 503，未确认服务是否释放。原版 DSH 首题用时 176.3 分钟，修复测试 20/20、回归 3/3。三列原版首题均已核验。
 
-| 新模型 | 首批派发 | 保留 | 接入中断 | 服务中断 | 尚未派发 | 续跑 |
+| 新模型 | 首批派发 | 保留 | 接入中断 | 服务中断 | 尚未派发 | 缺测 |
 |---|---:|---:|---:|---:|---:|---:|
 | [Pi](../../abra-experiments/task-25-genv1-harness/aligned/t25-aligned-pi/checks/bio/readback.json) | 113 | 107 | 0 | 6 | 0 | 6 |
 | [DSH](../../abra-experiments/task-25-genv1-harness/aligned/t25-aligned-dsh/checks/bio/readback.json) | 40 | 16 | 22 | 2 | 73 | 97 |
@@ -84,7 +84,13 @@
 
 [中断核验](../../abra-experiments/task-25-genv1-harness/aligned/outage.py)确认 106 次 503，另 6 次在首条流式事件后异常终止。全部 112 次均无已提交补丁。DSH 的 22 次接入中断有 17 次仅用可见消息即可复现额度下降，另 5 次末次工具输出未落盘，按断言、未请求即中断、末次调用类型和既往输出规模复核。首批 280 个作答 Run 与 136 个验证 Run 均已按身份核验终态和清理。中断不进有效分数，各组分母不变，原先保留的正常失分没有进入续跑清单。
 
-主仓 `d5df75e58b9945a30ab2b01eaedebda64cd674b2` 固定原账本与中断证据，续跑清单采用 `4cc0839e523b7a5b676a0c9d5b7c285209fc78c1` 的[补集核对](../../abra-experiments/task-25-genv1-harness/aligned/continuation.py)。每列原题序与清单摘要在各自的 `t25-resume-<程序>-<模型>/checks/<模型>/alignment.json`。新 Pi 沿用原版 Pi 提交，其他续跑复用[修复镜像](../../abra-experiments/task-25-genv1-harness/aligned/pressure-build/build.json) `sha256:d3b44d3d1e9caeadec6eaec8b5754a71b28b84488c9fe9398bb19b51100b0be4`，mini 与 AGY 的行为及边界矩阵未变。原版 DSH 保留首题，剩余 112 题在该镜像上运行。旧账本与续跑各自回读，合并时按原题序检查唯一性并[去重核销](../../abra-experiments/task-25-genv1-harness/aligned/close.py)。
+主仓 `d5df75e58b9945a30ab2b01eaedebda64cd674b2` 固定原账本与中断证据，续跑清单采用 `4cc0839e523b7a5b676a0c9d5b7c285209fc78c1` 的[补集核对](../../abra-experiments/task-25-genv1-harness/aligned/continuation.py)。每列原题序与清单摘要在各自的 `t25-resume-<程序>-<模型>/checks/<模型>/alignment.json`。新 Pi 沿用原版 Pi 提交，其他续跑复用[修复镜像](../../abra-experiments/task-25-genv1-harness/aligned/pressure-build/build.json) `sha256:d3b44d3d1e9caeadec6eaec8b5754a71b28b84488c9fe9398bb19b51100b0be4`，mini 与 AGY 的行为及边界矩阵未变。原版 DSH 修复批派发一题，停测时取消。四列新模型续跑均未派题。
+
+### 停测核销
+
+14:06 UTC 两路作答额度设为零，停止评审、探测和补测，按[回执与会话](../../abra-experiments/task-25-genv1-harness/aligned/checks/owner-stop/request.json)确认原版 DSH 一题、mini 两题的在途归属后取消。14:09 UTC 三笔均已回读清理完成并释放本地额度。原控制器暂停时的状态文件保留为历史证据，终态以[按运行核对](../../abra-experiments/task-25-genv1-harness/aligned/checks/owner-stop/all-runs.json)和[资源快照](../../abra-experiments/task-25-genv1-harness/aligned/checks/owner-stop/inventory.json)为准。14:10:58 UTC 核对九个目录、429 个终态运行、零活跃沙盒、零待清理资源，预存模板未变。
+
+主仓 `b4c7f554caf5aef41532a9f27d38158cb1b1a791` 保存[终止核对程序](../../abra-experiments/task-25-genv1-harness/aligned/stopped.py)、[配对统计](../../abra-experiments/task-25-genv1-harness/aligned/patterns.py)、[脱敏结果](../../abra-experiments/task-25-genv1-harness/aligned/results/stopped.json)和[页面生成程序](../../abra-experiments/task-25-genv1-harness/aligned/publish.py)。发布页面直接读取冻结记录。12 小时目标、故障续跑与完整横评门禁只适用于停止前的原方案。
 
 ## 历史首轮范围
 

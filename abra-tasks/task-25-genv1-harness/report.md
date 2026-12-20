@@ -1,6 +1,6 @@
 # 原 GenV1 的 DeepSWE 得分与 Compact 质量
 
-[GenV1-GenBioV1 新批报告](aligned.html)　[新批协议和验收](plan.md#genv1-genbiov1-横评)
+[GenV1-GenBioV1 停测报告](aligned.md)　[离线页面](aligned.html)　[新批协议和验收](plan.md#genv1-genbiov1-横评)
 
 [交互报告](report.html)　[逐题结果](report.html#cases)　[实验协议](plan.md)　[数据与复现](../../abra-experiments/task-25-genv1-harness/README.md)
 
