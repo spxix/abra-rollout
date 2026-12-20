@@ -85,3 +85,5 @@ mini 的 GenV1 列在 22:48 收齐。通用训练转换要求每条请求有闭�
 DSH 在 01:54 UTC 完成两列复核。后续两批[原版](../../abra-experiments/task-25-genv1-harness/t25-terminal/checks/kd/readback.json)和 [GenV1](../../abra-experiments/task-25-genv1-harness/t25-terminal/checks/gen/readback.json)各对应 112 题，合计 428 个 Run，与独立构建共同完成[资源回读](../../abra-experiments/task-25-genv1-harness/t25-terminal/resources.json)。原生首轮核对以同题的实际首请求指纹为准，分别核验角色、工具与各条消息，只检查会话差异，不改变输入。
 
 历史 1,091 个切点和配对两种顺序的主审均已返回。无法判读的 169 个历史切点逐份补读，未替换有效判读。[判读回执](../../abra-experiments/task-25-genv1-harness/results/reviews.json)保留预登记 ID、配置、输入与输出指纹和有效性。历史、配对、交叉和逐份复核共 1,560 次，合成定标另列。对照生成另计 100 次，[配对记录](../../abra-experiments/task-25-genv1-harness/results/paired.json)逐对绑定真实历史与原会话身份。
+
+AGY 的 GenV1 列 03:44 UTC 收齐，03:47 完成 [213 个 Run 回读](../../abra-experiments/task-25-genv1-harness/t25-agy/checks/gen/readback.json)。对原版 Pi 通过而 GenV1 四套程序均提交非空补丁并测试失败的三题，逐一核验独立测试报告哈希、测试集合、去重数和失败数。只输出集合摘要与交集计数，区分固定未修复项和位置变化。另在 AGY 原版已覆盖的前缀上对齐四套程序的八列。

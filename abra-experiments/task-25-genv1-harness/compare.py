@@ -337,6 +337,128 @@ def interaction(data, h, order):
     }
 
 
+def failure_overlap(data):
+    """Compare only the specific discordant cases with four measured test failures."""
+    import json
+
+    from core import archive, campaign, ledger
+
+    from experiment import BASE
+    from fleet import cohort
+
+    roots = {
+        "pi-gen": BASE / "t20-main",
+        "dsh-gen": cohort("terminal-gen")[0],
+        "mini-gen": cohort("mini-gen")[0],
+        "agy-gen": cohort("agy-gen")[0],
+    }
+    index = {
+        k: {
+            sha(s.case.encode()): s
+            for s in ledger.manifest(b, campaign.BASE, archived=True)
+            if s.dataset == "deepswe"
+        }
+        for k, b in roots.items()
+    }
+    result = []
+    for u, base in data["pi-kd"].items():
+        if not base["score"] or not all(
+            data[k][u]["label"] == "tests_failed" and data[k][u]["patch"]["patch_bytes"]
+            for k in roots
+        ):
+            continue
+        all_tests = None
+        sets = []
+        hashes = {}
+        for k, b in roots.items():
+            r = data[k][u]
+            s = index[k][r["case"]]
+            proof = read(b / s.path / "verification.json")
+            assert proof["identity"] == r["patch"]["verify"]
+            folder = archive.packet(b, s, "verify") / proof["identity"]["run"] / "files"
+            raw = (folder / "ctrf.json").read_bytes()
+            assert sha(raw) == proof["files"]["ctrf.json"]
+            records = json.loads(raw)["results"]["tests"]
+            tests = {t["name"] for t in records}
+            assert all(t["status"] in ("passed", "failed") for t in records)
+            if all_tests is None:
+                all_tests = tests
+            assert all_tests == tests and len(records) == len(tests)
+            failed = {t["name"] for t in records if t["status"] == "failed"}
+            metrics = [r["patch"][field] for field in ("f2p", "p2p")]
+            assert len(failed) == sum(n - m for m, n in metrics) and len(tests) == sum(
+                n for m, n in metrics
+            )
+            sets.append(failed)
+            hashes[k] = dict(
+                report=sha(raw), count=len(failed), failed=sha(encoded(sorted(failed)))
+            )
+        common = set.intersection(*sets)
+        result.append(
+            dict(
+                case=base["case"],
+                sample=base["sample"],
+                n=len(all_tests),
+                tests=sha(encoded(sorted(all_tests))),
+                reports=hashes,
+                common=len(common),
+                intersection=sha(encoded(sorted(common))),
+                union=len(set.union(*sets)),
+            )
+        )
+    return result
+
+
+def portability(data):
+    """Describe which cases moved across programs, without scoring an oracle chooser."""
+    keys = list(data["pi-gen"])
+    labels = [h + "-gen" for h in HARNESSES]
+    assert all(set(data[k]) == set(keys) for k in labels)
+
+    def points(k, u):
+        return data[k][u]["score"]
+
+    def passed(u):
+        return sum(points(k, u) for k in labels)
+
+    def only_tests(u):
+        return all(
+            data[k][u]["label"] == "tests_failed" and data[k][u]["patch"]["patch_bytes"]
+            for k in labels
+        )
+
+    def always(k, u):
+        return all(points(h + "-" + k, u) for h in HARNESSES if u in data[h + "-" + k])
+
+    zero = [u for u in keys if not passed(u)]
+    both = [u for u in keys if points("mini-gen", u) and points("agy-gen", u)]
+    equal = [u for u in keys if u in data["agy-kd"]]
+    return dict(
+        distribution=[sum(passed(u) == n for u in keys) for n in range(5)],
+        pi_misses=sum(not points("pi-gen", u) for u in keys),
+        recovered=sum(not points("pi-gen", u) and passed(u) > 0 for u in keys),
+        always_failed=len(zero),
+        kd_pi_only=sum(points("pi-kd", u) for u in zero),
+        all_test_fail=sum(bool(only_tests(u)) for u in zero),
+        kd_pi_after_four=sum(points("pi-kd", u) for u in zero if only_tests(u)),
+        mini_agy_both=len(both),
+        mini_only=sum(points("mini-gen", u) and not points("agy-gen", u) for u in keys),
+        agy_only=sum(points("agy-gen", u) and not points("mini-gen", u) for u in keys),
+        eight=dict(
+            n=len(equal),
+            scores={
+                h: [sum(points(h + "-" + k, u) for u in equal) for k in MODELS]
+                for h in HARNESSES
+            },
+            always_kd_no_gen=sum(always("kd", u) and not passed(u) for u in equal),
+            always_gen_no_kd=sum(
+                always("gen", u) and not any(points(h + "-kd", u) for h in HARNESSES)
+                for u in equal
+            ),
+        ),
+    )
+
+
 def report(data):
     order = align(data)
     pi = data["pi-gen"]
@@ -352,6 +474,8 @@ def report(data):
             ret["harness"][h] = interaction(data, h, order)
             if h == "dsh":
                 ret["dsh_sensitivity"] = interaction(data, h, order[1:])
+    if all(h + "-" + m in data for h in HARNESSES for m in MODELS):
+        ret["portability"] = portability(data)
     parts = {
         "all": order,
         "ever": [u for u in order if pi[u]["compact"]],
@@ -409,6 +533,9 @@ def columns():
 if __name__ == "__main__":
     os.umask(0o077)
     data = columns()
+    if "--overlap" in sys.argv:
+        freeze(OUT / "test-overlap.json", failure_overlap(data))
+        sys.exit(0)
     summary = report(data)
     if "--seal" in sys.argv:
         for m in MODELS:
