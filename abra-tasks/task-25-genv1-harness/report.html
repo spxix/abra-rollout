@@ -340,18 +340,23 @@ footer{padding:24px 0 42px;border-top:.5px solid var(--line)}footer a{display:in
 <a href="#results">结果</a><a href="#swap">摘要替换</a><a href="#audit">审计</a><a href="#pairs">摘要对照</a><a href="#cases">轨迹</a><a href="#decisions">建议</a><a href="#method">方法</a>
 </nav></header>
 <main>
-<div class="intro"><div class="eyebrow">TASK 25　/　DEEPSWE V1.1</div>
+<div class="intro"><div class="eyebrow">TASK 25　/　DEEPSWE V1.1　/　旧配置</div>
 <h1>GenV1 的 DeepSWE 得分与摘要质量</h1>
-<p><span>原版 DeepSeek 1214 最高 <b>92/113</b>（Pi）。</span> <span>GenV1 最高 <b>65/113</b>（mini、AGY）。</span></p></div>
+<p><span>原版 DeepSeek 1214 最高 <b>92/113</b>（Pi）。</span> <span>GenV1 最高 <b>65/113</b>（mini、AGY）。</span></p>
+<p class="note">原 GenV1 历史结果。<a href="#legacy">压缩触发线与服务负载</a>不同，分差无法单独归因于 Harness。</p></div>
 <section id="results">
 <div class="line firstline"><div class="head"><span class="no">01</span><h2>DeepSWE 成绩</h2></div>
 <div class="switch" id="metric" aria-label="成绩指标" role="group"><button aria-pressed="true" data-k="passed">测试通过</button><button aria-pressed="false" data-k="delivered">非空补丁</button></div></div>
 <figure id="scoreboard"><div id="bars"></div><figcaption id="barcap"></figcaption></figure>
+<h3 id="legacy" style="scroll-margin-top:100px">压缩阈值与服务负载</h3>
+<div class="scroll" id="legacyMetrics"></div>
+<p class="note">窗口均为 320K。触发线取自用户提供的旧配置口径，首轮未统一实测。等待占比为累计等待 HTTP 响应头的时间除以累计作答时间，样本范围同上表。</p>
+<p>压缩越早，模型越早依赖摘要。原版在 AGY 上有 24.42% 的作答时间用于等待响应头，在 Pi 上为 3.66%。三小时限时下，这会减少可用于解题的时间。</p>
 <h3>四套 Harness 共同覆盖的 76 题</h3>
 <div class="scroll" id="common"></div>
 <p class="note">所有列均限定为 AGY 原版实际评测的前 76 题。分差为原版通过率减 GenV1 通过率。</p>
-<p><b>AGY 的同题分差最小，原版在 AGY 的得分也最低。</b> 分差为 1.32 个百分点，95% 区间为 [−10.53, +11.84]。37 题未启动，原版最终得分可能在 45/113 与 82/113 之间。</p>
-<p><b>三套新 Harness 都缩小了两模型的分差，原因不同。</b> DSH 的变化主要来自原版得分下降。mini 和 AGY 同时出现原版得分下降和 GenV1 得分上升。原版在本次评测中的服务等待占比更高，建议优先在相同负载下复测 mini 和 Pi。</p>
+<p><b>AGY 的同题分差最小，原版在 AGY 的得分也最低。</b> 分差为 1.32 个百分点，95% 区间为 [−10.53, +11.84]。其余 37 题无成绩。按全部答错和全部答对计算，原版全量得分的理论边界为 45/113 和 82/113。</p>
+<p><b>旧配置下，DSH、mini 和 AGY 的同题分差均小于 Pi。</b> DSH 的变化主要来自原版得分下降。mini 和 AGY 同时出现原版得分下降和 GenV1 得分上升。</p>
 <details><summary>相对 Pi 的通过率变化与 95% 区间</summary>
 <div class="scroll" id="gap"></div>
 <p class="note">单位为百分点。每题保留两个模型在 Pi 和新程序的四个得分，按题重抽 5,000 次。分差变化取新程序分差减 Pi 分差，负值表示收窄。DSH 和 mini 使用全部 113 题，AGY 使用前 76 题。</p></details>
@@ -436,6 +441,7 @@ footer{padding:24px 0 42px;border-top:.5px solid var(--line)}footer a{display:in
 <div class="head"><span class="no">04</span><h2>同一段历史上的摘要能力</h2></div>
 <p>给两个模型完全相同的 50 份压缩前历史。原版正常生成 <b>48/50</b>，GenV1 正常生成 <b>46/50</b>，其余触及长度上限。44 对双方都有正文，两个裁判都把<b>验证进度</b>评为 GenV1 最薄弱的一项。</p>
 <h3>摘要质量评分，满分 100 分</h3>
+<p class="note">采用本任务的<a href="../../abra-experiments/task-25-genv1-harness/review.py">五项盲审规则</a>。原版 1214 和 GenV1 分别对照压缩前输入给匿名摘要打分，每项 0 至 2 分，折算为百分制。DeepSWE 得分另由独立测试决定。</p>
 <div class="switch" role="group" id="reading" aria-label="配对评审口径">
 <button aria-pressed="true" data-k="valid">1214 主审</button><button aria-pressed="false" data-k="full">含截断</button><button aria-pressed="false" data-k="single">逐份复核</button><button aria-pressed="false" data-k="cross">GenV1 复核</button></div>
 <div class="scroll" id="dimensions"></div>
@@ -505,7 +511,7 @@ footer{padding:24px 0 42px;border-top:.5px solid var(--line)}footer a{display:in
 <p class="note screen">筛选按题号右侧的两列计算。选择题号可查看九组结果，窄屏默认只列出选中的对照组。</p>
 <div class="controls screen">
 <label>对照程序<select id="axis"><option value="swap">Pi 摘要替换</option><option value="pi">Pi 原始基线</option><option value="dsh">DSH</option><option value="mini">mini-SWE-agent</option><option value="agy">AGY</option></select></label>
-<label>通过情况<select id="filter"><option value="all">所有结果</option><option value="ab">对照中仅左列通过</option><option value="ba">对照中仅右列通过</option><option value="both">均通过</option><option value="neither">均未通过</option><option value="absent">有一列未启动</option></select></label>
+<label>通过情况<select id="filter"><option value="all">所有结果</option><option value="ab">对照中仅左列通过</option><option value="ba">对照中仅右列通过</option><option value="both">均通过</option><option value="neither">均未通过</option><option value="absent">有一列补测已取消</option></select></label>
 <label>题号摘要<input id="query" type="search" maxlength="12" placeholder="哈希前缀" autocomplete="off"></label>
 </div>
 <div id="casegrid" class="scroll cases screen"></div>
@@ -518,7 +524,7 @@ footer{padding:24px 0 42px;border-top:.5px solid var(--line)}footer a{display:in
 <div><strong>还原教师的实际输入</strong><p>按请求指纹重建摘要、近期原文和思考回传，单独保存摘要生成的输入与目标。分别验收摘要质量、压缩后第一步、下一次测试和最终提交。</p></div>
 <div><strong>补充失败后的修复示范</strong><p>优先覆盖测试未通过、长工具输出和多次更新。训练时区分已经执行与计划执行、已修改与已提交。用留出的同历史样本检查工程状态、验证进度和下一步。</p></div>
 <div><strong>记录摘要请求的终止原因</strong><p>单列空正文、未写入、连续重试及耗时。对看见提示却未提交的轨迹，核对最后一次测试、工作区和 Git 提交。保留精确编辑所需的重读。</p></div>
-<div><strong>优先复测 mini 与 Pi</strong><p>GenV1 在 mini 和 AGY 均为 65/113，作答耗时中位数分别为 48.9 和 61.4 分钟。建议交错运行 mini 与 Pi，控制服务负载，同时报告通过率、非空补丁率、测试修复率和回归保持率。</p></div>
+<div><strong>校准四套 Harness</strong><p>以 Pi 的实际压缩触发线为准，测量各程序触发前后的上下文长度。依据服务延迟和吞吐调节并发，分别报告通过率、非空补丁率、测试修复率和回归保持率。</p></div>
 <div><strong>单独检验模型修复能力</strong><p>两模型在 Pi 都没有压缩的 30 题上，原版为 25/30，GenV1 为 14/30。部分测试在四套程序下都未修复。压缩问题不足以解释全部差距。应在留出题上继续验证代码修复能力。</p></div>
 </div>
 </section>
@@ -541,7 +547,7 @@ footer{padding:24px 0 42px;border-top:.5px solid var(--line)}footer a{display:in
 <p class="note">剔除新程序异常中断或四次作答中有超时的题。三个子集上模型分差仍然收窄。这是按结果选题的敏感性分析，正式得分见首表。</p>
 <div id="bound" class="scroll"></div>
 <p class="note">左界仅将新程序的 GenV1 和原始 Pi 的原版作答超时全部视为可挽回，右界反过来。两端是差距变化的算术边界，正式计分仍用首次结果。这项敏感性只覆盖明确的作答超时，无法校正时间压力对其余轨迹的影响。</p></details>
-<details><summary>调度与资源核销</summary><div id="capacity"></div></details>
+<details><summary>调度与资源核销</summary><div id="capacity"></div><p>旧配置补测另有 37 个作答 Run。37/37 已取消并清理，新增判分 0 题。<a href="../../abra-experiments/task-25-genv1-harness/t25-agy/checks/kd/supplemental/settlement.json">核销回读</a>确认旧批合计 1,469 个 Run 全部结束。</p></details>
 <p class="note">本页内嵌脱敏统计及逐题运行标识，可离线阅读。题面、参考答案、思考原文和完整补丁沿用受限存储。题号以 SHA-256 前缀展示。配对区间均为 5,000 次重抽的 95% 分位区间。</p>
 </section>
 </main>
@@ -583,9 +589,10 @@ toggle("metric",m=>{
  }
  const entries=[["Pi","pi-kd","pi-gen"],["DSH","dsh-kd","dsh-gen"],['<span class="longname">mini-SWE-agent</span><span class="shortname">mini</span>',"mini-kd","mini-gen"],["AGY¹","agy-kd","agy-gen"],["Pi 代写²",null,"swap"]];
  html("bars",table(["Harness","原版 1214","GenV1"],entries.map(([h,a,b])=>[h,cell(a,"orig"),cell(b,"stud")]),"board"));
- html("barcap",`${isPass?"得分为独立测试通过题数 / 已判题数":"非空补丁率为导出非空 Git 补丁的题数 / 已判题数"}。每题作答一次，条长表示比例。<br>¹ AGY 原版完成 76/113，37 题未启动。<br>² Pi 代写由 GenV1 作答，原版 1214 生成摘要。`)
+ html("barcap",`${isPass?"得分为独立测试通过题数 / 已判题数":"非空补丁率为导出非空 Git 补丁的题数 / 已判题数"}。每题作答一次，条长表示比例。<br>¹ AGY 原版完成 76/113，另 37 题补测已取消，未计分。<br>² Pi 代写由 GenV1 作答，原版 1214 生成摘要。`)
 });
 const eight=T.portability.eight;
+html("legacyMetrics",table(["Harness","触发线<br>（token）","原版 1214<br>等待占比","GenV1<br>等待占比"],[["pi","303,616"],["dsh","188,928"],["mini","288,000"],["agy","约 254,000"]].map(([h,n])=>[h==="mini"?"mini":hs[h],n,...["kd","gen"].map(m=>C[h+"-"+m].service.share.toFixed(2)+"%")])));
 html("common",table(["Harness","原版 1214","GenV1","分差（百分点）"],Object.entries(eight.scores).map(([h,[a,b]])=>[h==="mini"?"mini":hs[h],fullscore(a,eight.n),fullscore(b,eight.n),(100*(a-b)/eight.n).toFixed(2)]),"commonTable"));
 html("prior",table(["压缩次数","Pi","Pi 代写","DSH","mini","AGY"],["0 次","1 次","≥ 2 次"].map((name,k)=>{
  const items=S.cases.filter(x=>Math.min(2,x.r[1][8])===k);
@@ -595,7 +602,7 @@ html("gap",table(["相对 Pi","同题数","原版 1214","GenV1","分差变化 [9
  hs[h],v.n,signed(v.kd.score.delta[0]),signed(v.gen.score.delta[0]),ci(v.gap.ci)])));
 function bothscores(c){return [ratio(c.both+c.score.greater,c.score.n),ratio(c.both+c.score.lower,c.score.n)]}
 html("four",table(["新程序","Pi 原版","Pi GenV1","新程序原版","新程序 GenV1"],Object.entries(T.harness).map(([h,v])=>[hs[h],...bothscores(v.pi_four_deliveries),...bothscores(v.four_deliveries)])));
-html("outcome",table(["程序与模型","得分","未交付","其中有改动","提交未通过","未启动"],L.map(k=>{
+html("outcome",table(["程序与模型","得分","未交付","其中有改动","提交未通过","已取消"],L.map(k=>{
  const r=C[k];return [title(k),ratio(r.passed,r.n),r.outcome.unsubmitted||0,r.dirty_unsubmitted,r.outcome.tested_or_rejected||0,r.pending]
 })));
 const ports=T.portability;
@@ -703,7 +710,7 @@ toggle("reading",key=>{
 });
 
 const reasons={correct:"通过",empty_patch:"空补丁",length:"截断",timeout:"作答超时",tests_failed:"测试失败",tests_timeout:"测试超时",patch_failed:"应用失败",apply_failed:"应用失败",patch_apply_failed:"应用失败",error:"错误"};
-const tag=r=>!r?'<span class="minor">未启动</span>':`<span class="flag ${r[1]?"pass":r[2]?"zero":"miss"}">${reasons[r[0]]||r[0]}</span>`;
+const tag=r=>!r?'<span class="minor">已取消</span>':`<span class="flag ${r[1]?"pass":r[2]?"zero":"miss"}">${reasons[r[0]]||r[0]}</span>`;
 const orderFor={swap:[1,2],pi:[0,1],dsh:[3,4],mini:[5,6],agy:[7,8]};
 const sizeObserver=new ResizeObserver(entries=>{
  for(const e of entries){
@@ -721,7 +728,7 @@ const choose=(code,i)=>{
  const options=L.map((s,j)=>t.r[j]?`<option value="${j}" ${i===j?"selected":""}>${title(s)}</option>`:"").join("");
  const tv=t.r.map((r,j)=>r?[modelName(L[j]),reasons[r[0]]||r[0],num(r[2]),num(r[3]),num(r[4]),num(r[5]),num(r[6]),r[7],r[8]??"—"]:null).filter(Boolean);
  const testVal=a=>a?a.map(n=>`<span class="numeral">${num(n)}</span>`).join("/<wbr>"):"—";
- const grades=t.r.map((r,j)=>r?[modelName(L[j]).replace(" / ","<span class='break'> / </span>"),reasons[r[0]]||r[0],testVal(r[12]),testVal(r[13])]:[modelName(L[j]).replace(" / ","<span class='break'> / </span>"),"未启动","—","—"]);
+ const grades=t.r.map((r,j)=>r?[modelName(L[j]).replace(" / ","<span class='break'> / </span>"),reasons[r[0]]||r[0],testVal(r[12]),testVal(r[13])]:[modelName(L[j]).replace(" / ","<span class='break'> / </span>"),"已取消","—","—"]);
  const cuts=i===1?t.p:i===2?t.s:null;
  const frames=cuts&&cuts.length?`<h3>压缩后状态</h3><p class="note">每行对应一次写入。重读次数取此后前五次读取。</p><div class="scroll">${table(["轮次","正文字符","正文有提交提示","上下文有提交提示","前五次重读","下一次提交轮次"],cuts.map(r=>[r[0],num(r[1]),r[2]?"有":"无",r[3]==null?"未续写":r[3]?"有":"无",r[4],r[6]||"未出现"]))}</div>`:"";
  const recordOpen=el("runDetails")?.open,volumeOpen=el("volumeDetails")?.open;
@@ -794,7 +801,7 @@ html("capacity",`<p>统计时段为 ${O.start.slice(0,16).replace("T"," ")} 至 
 <div class="scroll">${table(["空闲原因","作答槽时（小时）"],Object.entries(O.slot_hours).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[({refill:"额度交接与补位",pilots:"首题验收与准备",tail:"余题不足",deadline:"截止后停止派发",hold:"异常暂停"})[k],v.toFixed(2)]),"compare")}</div>`);
 if(S.resources){
  const r=S.resources;
- el("capacity").insertAdjacentHTML("beforeend",`<p>去重后的 ${num(r.total)} 个 Run 均已核销，包括 ${r.answer} 次作答、${r.verify} 次独立验证和 ${Object.keys(r.builds).length} 次构建。两次准备阶段构建失败，未用于正式评测。平台回读确认在途作答、验证和沙盒保留量均为零。</p>`)
+ el("capacity").insertAdjacentHTML("beforeend",`<p>首轮去重后的 ${num(r.total)} 个 Run 均已核销，包括 ${r.answer} 次作答、${r.verify} 次独立验证和 ${Object.keys(r.builds).length} 次构建。两次准备阶段构建失败，未用于正式评测。平台回读确认在途作答、验证和沙盒保留量均为零。</p>`)
 }
 const sections=[...document.querySelectorAll("nav a")];
 const mark=()=>{
