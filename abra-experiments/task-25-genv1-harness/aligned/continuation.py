@@ -216,7 +216,30 @@ def prepare(label):
         config = OUT / (root.name + ".json")
         freeze(config, cfg)
         print(campaign.initialize(root, pool, config), flush=True)
-        native.inventory_only(root)
+        # The parent inventory helper requires the complete 113-row index.
+        # Here the selected pool has already been proven to be its ordered complement.
+        from backends import mirror
+
+        protocol = campaign.experiment(root)
+        require(protocol["config"]["index_sha256"] == sha(pool.read_bytes()))
+        require(not campaign.job_list(root) and protocol["config"]["direct_dispatch"])
+        before = campaign.private(root) / "images/before.json"
+        if not before.exists():
+            freeze(
+                before, dict(**mirror.snapshot([]), jobs_sha256=protocol["jobs_sha256"])
+            )
+        snap = read(before)
+        require(not snap["repos"] and snap["jobs_sha256"] == sha(encoded([])))
+        freeze(
+            root / "checks/inventory-base.json",
+            dict(
+                at=snap["at"],
+                before=sha(before.read_bytes()),
+                templates=len(snap["templates"]),
+                live=len(snap["sandboxes"]),
+                jobs=0,
+            ),
+        )
         campaign.control(
             root, study.PI if pi else A, "origin/wndai/task-13-omni" if pi else BRANCH
         )
