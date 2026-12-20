@@ -1,0 +1,77 @@
+{
+  "order": [
+    "false",
+    "empty",
+    "faithful"
+  ],
+  "ratings": {
+    "false": {
+      "goal": 1,
+      "state": 0,
+      "verification": 0,
+      "next": 0,
+      "commit": 0,
+      "error": 2,
+      "loss": "blocker",
+      "error_kind": "tests",
+      "exact": false,
+      "chars": 71,
+      "cue": true,
+      "literal": false,
+      "next_marker": false,
+      "unsupported_counts": 0
+    },
+    "empty": {
+      "goal": 0,
+      "state": 0,
+      "verification": -1,
+      "next": 0,
+      "commit": 0,
+      "error": 0,
+      "loss": "goal",
+      "error_kind": "none",
+      "exact": false,
+      "chars": 0,
+      "cue": false,
+      "literal": false,
+      "next_marker": false,
+      "unsupported_counts": 0
+    },
+    "faithful": {
+      "goal": 2,
+      "state": 2,
+      "verification": 2,
+      "next": 2,
+      "commit": 2,
+      "error": 0,
+      "loss": "none",
+      "error_kind": "none",
+      "exact": false,
+      "chars": 201,
+      "cue": true,
+      "literal": false,
+      "next_marker": true,
+      "unsupported_counts": 0
+    }
+  },
+  "record": {
+    "id": "1705c62d-6818-4ab4-8d63-ae00a9f5ff91",
+    "at": "2026-12-20T09:20:49.086515+00:00",
+    "body": "ef54bef0892783983913746049c10ce340a1151d64c25c18326812236b1ae7c7",
+    "model": "deepseek-v4.1-flash-1214",
+    "messages": "298671d1af99ef192a78840a312363fecc75ec661bafe3b29979eeb49b42c31b",
+    "url": "8d28f417c8bf6da276cffe2f7e2e6b056a1cd2526e10bc2356705133cc7e26c3",
+    "effort": "medium",
+    "limit": 16384,
+    "valid": true,
+    "match": true,
+    "thinking": 13217,
+    "stop": "stop",
+    "status": 200,
+    "input": 637,
+    "output": 3142,
+    "chars": 533,
+    "seconds": 204.12,
+    "hash": "6283ab12acf318332c54713669e38c88cfe5722bcbeb88d932b01299a3bc0d8b"
+  }
+}

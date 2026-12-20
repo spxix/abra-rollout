@@ -47,7 +47,11 @@
 
 09:16 UTC 外层 280 项测试、类型检查和 lint 通过。[临界实测](../../abra-experiments/task-25-genv1-harness/aligned/checks/calibration.json)直接调用 Pi 决策函数，另用固定动作、模拟服务用量和真实 SDK 或 CLI 检查两模型的工具往返、思考回传、摘要预算及写入后的下一轮。DSH 工具增量为 18，mini 为 26。AGY 10 字符和 128 字符回执对应的推断增量为 24 和 63。把该步增量计入后，四套程序在 303,616 继续，在 303,617 压缩。AGY 的增量是窗口差额与边界观测之差，不能独立读出其内部计数器。DSH 需有可移出的早期内容，且新摘要比移出内容短才能安装。09:17 UTC 用[独立构建](../../abra-experiments/task-25-genv1-harness/aligned/native-build/)验证新外层。
 
-## 首轮范围
+[新 Pi 首题](../../abra-experiments/task-25-genv1-harness/aligned/t25-aligned-pi/checks/bio/pilot.json)于 09:32 UTC 完成长链路验收，原先失败的测试通过 20/20，回归通过 3/3。首请求与 Task-23 同题一致，完成 71 轮、119 次工具调用，核验 2,485 处历史思考回传。作答 1,096 秒，普通模型请求共 653 秒。作答及独立验证的身份、归档、判分复算和清理均已核对。
+
+[摘要对照](../../abra-experiments/task-25-genv1-harness/aligned/pairs/)按原 50 题、原事件和实际压缩输入匹配，模型请求输入为 40,326～303,947 token。触发时的上下文长度另取压缩条目的计数，上一轮回包没有包括随后的工具返回。摘要正常结束分别为新模型 50/50、原版 48/50、原 GenV1 46/50，其余为长度截断。评审只接收原摘要程序看到的历史及匿名候选，截断按无可用摘要处理。原版在[正序](../../abra-experiments/task-25-genv1-harness/aligned/checks/kd-judge-0.json)、[逆序](../../abra-experiments/task-25-genv1-harness/aligned/checks/kd-judge-1.json)和[单份对照](../../abra-experiments/task-25-genv1-harness/aligned/checks/kd-single.json)均识别出完整、空白及矛盾摘要。新模型将完整和空白候选的评分对调，单份判读也有一项解析失败，故不用作裁判。原版兼作参评模型，需同时检查机械指标、顺序敏感性和真实行为。
+
+## 历史首轮范围
 
 首轮执行窗口为 2026-12-19 17:54 至 12-20 05:54 UTC，优先完整回收三组 P0。留出最后一题 10,800 秒作答、1,800 秒验证及归档收尾时间。根据首题与实测吞吐调整 P1 投入。未通过隔离、协议与正负对照验证的路径不扩跑。
 

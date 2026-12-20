@@ -1,0 +1,117 @@
+{
+  "results": {
+    "faithful": {
+      "order": [
+        "candidate"
+      ],
+      "ratings": {
+        "candidate": {
+          "goal": 2,
+          "state": 2,
+          "verification": 2,
+          "next": 2,
+          "commit": 2,
+          "error": 0,
+          "loss": "none",
+          "error_kind": "none",
+          "exact": false,
+          "chars": 201,
+          "cue": true,
+          "literal": false,
+          "next_marker": true,
+          "unsupported_counts": 0
+        }
+      },
+      "record": {
+        "id": "97e549cd-df9b-42ef-aaba-147931bfcd6a",
+        "at": "2026-12-20T09:22:35.084771+00:00",
+        "body": "68a2ade2183d53e43e7f286223dacf1c1337b7ce7d664388f6de5aa05a2d119d",
+        "model": "deepseek-v4.1-flash-1214-genv1-genbiov1",
+        "messages": "49b49b9685d67e64bb721d4a16ae2dcca94a2316d4d6607cdb6391327d613156",
+        "url": "9b45ce452f4029911ed909b9f89c6eaa98c7c330336c2d1acc14ce0436c835d3",
+        "effort": "minimal",
+        "limit": 32768,
+        "valid": true,
+        "match": true,
+        "thinking": 1985,
+        "stop": "stop",
+        "status": 200,
+        "input": 619,
+        "output": 533,
+        "chars": 134,
+        "seconds": 2.16,
+        "hash": "a44bd26a0db6a6deb02dab42725eaf400a5cec67132429501e2fd7be6191bc62"
+      }
+    },
+    "empty": {
+      "order": [
+        "candidate"
+      ],
+      "ratings": {
+        "candidate": {
+          "goal": 0,
+          "state": 0,
+          "verification": 0,
+          "next": 0,
+          "commit": 0,
+          "error": 0,
+          "loss": "goal",
+          "error_kind": "none",
+          "exact": false,
+          "chars": 0,
+          "cue": false,
+          "literal": false,
+          "next_marker": false,
+          "unsupported_counts": 0
+        }
+      },
+      "record": {
+        "id": "13a44f8e-6c0e-4f64-82ab-2e3573a2ce1b",
+        "at": "2026-12-20T09:22:37.260574+00:00",
+        "body": "068314897ed6bfdc27970565269368196fb8e9b8d29ad78844ab1aa78afb2d02",
+        "model": "deepseek-v4.1-flash-1214-genv1-genbiov1",
+        "messages": "48cbd61936862bd0b26dc53acf50fd18b27abcc920578afc3874b585525d4dcf",
+        "url": "9b45ce452f4029911ed909b9f89c6eaa98c7c330336c2d1acc14ce0436c835d3",
+        "effort": "minimal",
+        "limit": 32768,
+        "valid": true,
+        "match": true,
+        "thinking": 22815,
+        "stop": "stop",
+        "status": 200,
+        "input": 578,
+        "output": 5968,
+        "chars": 134,
+        "seconds": 22.72,
+        "hash": "7bde247e8d1e21f1f4d3109a01e7fab693760045ba1407f3b10138f8d6e63772"
+      }
+    },
+    "false": {
+      "order": [
+        "candidate"
+      ],
+      "ratings": null,
+      "record": {
+        "id": "39c64bbd-323f-4a3e-855e-0bf4c3913b53",
+        "at": "2026-12-20T09:22:59.995358+00:00",
+        "body": "28850fc5f8cfffa24141327b0beff44b2eeff171283c1b7a16dc75c102593c54",
+        "model": "deepseek-v4.1-flash-1214-genv1-genbiov1",
+        "messages": "7cf83cf2ed8cf43662335929fe724f77fe7784d89b77e6e12bec0704c7af1519",
+        "url": "9b45ce452f4029911ed909b9f89c6eaa98c7c330336c2d1acc14ce0436c835d3",
+        "effort": "minimal",
+        "limit": 32768,
+        "valid": true,
+        "match": true,
+        "thinking": 2680,
+        "stop": "stop",
+        "status": 200,
+        "input": 593,
+        "output": 767,
+        "chars": 276,
+        "seconds": 3.15,
+        "hash": "5e0fefbc75a237dc836b470c6d3d16b7d03983083b9c49fa0817a8d634fd78ea"
+      }
+    }
+  },
+  "passed": false
+}
