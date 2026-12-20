@@ -20,20 +20,43 @@ def iso(t):
     return datetime.fromtimestamp(t, UTC).isoformat(timespec="seconds")
 
 
-def gather():
+def gather(*, supplemental=False):
+    # The second admission window has its own 37-answer budget. There was no
+    # active experiment between the first closeout and the user-requested fill.
+    labels = ("agy-kd",) if supplemental else LABELS
+    if supplemental:
+        root, checks = cohort("agy-kd")
+        resume = read(checks / "supplemental/start.json")
+        cutoff = when(resume["at"])
+        capacity = resume["capacity"]["slots"]
+        assert capacity == resume["plan"] == 37
+    else:
+        capacity = 128
+        # The AGY ledger was reopened in place. Its appended event streams
+        # no longer have the hashes used for the original dispatch window.
+        _, checks = cohort("agy-kd")
+        start_record = checks / "supplemental/start.json"
+        if start_record.exists():
+            original = read(HERE / "results/occupancy.json")
+            assert when(original["end"]) < when(read(start_record)["at"])
+            return original
     start, end = {}, {}
     ticks = set()
     series = {}
     approved = {}
     provenance = {}
     partials = []
-    for label in LABELS:
+    for label in labels:
         b, c = cohort(label)
         if not (b / "events.jsonl").exists():
             continue
         series[label] = []
         closed = read(c / "readback.json") if (c / "readback.json").exists() else {}
-        partial = closed.get("unsubmitted", 0) and not label.startswith("dsh-")
+        partial = (
+            not supplemental
+            and closed.get("unsubmitted", 0)
+            and not label.startswith("dsh-")
+        )
         if partial:
             partials.append(closed)
         for p in (b / "events.jsonl", c / "minutes.jsonl"):
@@ -42,6 +65,10 @@ def gather():
             provenance[str(p.relative_to(HERE))] = sha(raw)
             for line in raw.splitlines():
                 x = json.loads(line)
+                if supplemental:
+                    at = x.get("snapshot", x).get("at")
+                    if not at or when(at) < cutoff:
+                        continue
                 if p.name == "events.jsonl":
                     if x["kind"] != "snapshot":
                         continue
@@ -101,7 +128,11 @@ def gather():
             series[label].append((sorted(d), d))
             ticks.update(d)
         start[label] = series[label][0][0][0]
-        approve = c / ("expanded.json" if label == "swap" else "active.json")
+        approve = (
+            c / "supplemental/start.json"
+            if supplemental
+            else c / ("expanded.json" if label == "swap" else "active.json")
+        )
         if approve.exists():
             approved[label] = when(read(approve)["at"])
 
@@ -113,7 +144,7 @@ def gather():
     a = min(start.values())
     z = (
         max(end.values())
-        if set(end) == set(LABELS)
+        if set(end) == set(labels)
         else max(max(s[0][0]) for s in series.values())
     )
     epochs = sorted(
@@ -159,7 +190,7 @@ def gather():
                 streaming=sum(x["streaming"] or 0 for x in metrics.values()),
             )
         # The snapshots do not land simultaneously. Record and inspect any apparent overage.
-        free = max(0, 128 - a_count)
+        free = max(0, capacity - a_count)
         backlog = sum(
             sum(v["waiting"].values())
             for k, v in ongoing.items()
@@ -170,8 +201,13 @@ def gather():
         )
         if hold and free:
             idle["hold"] += elapsed * free
-        elif t >= END and (
-            backlog or any(when(v["at"]) >= END and v["unsubmitted"] for v in partials)
+        elif (
+            not supplemental
+            and t >= END
+            and (
+                backlog
+                or any(when(v["at"]) >= END and v["unsubmitted"] for v in partials)
+            )
         ):
             idle["deadline"] += elapsed * free
         else:
@@ -179,7 +215,7 @@ def gather():
             idle["refill"] += elapsed * refill
             ungated = any(
                 not k.startswith("dsh-") and approved.get(k, float("inf")) > t
-                for k in LABELS
+                for k in labels
             )
             idle["pilots" if ungated else "tail"] += elapsed * (free - refill)
         for k, val in rec.items():
@@ -194,17 +230,26 @@ def gather():
             curve[bucket] = dict(at=iso(t), **rec, lanes=lanes)
     valid = duration - missing
     duration_visible = area["observed_seconds"]
-    receipts = [
-        json.loads(line) for line in (HERE / "checks/shared/dispatch.jsonl").open()
-    ]
+    if supplemental:
+        log = root.parent / "allocations.jsonl"
+        provenance[str(log.relative_to(HERE))] = sha(log.read_bytes())
+        receipts = [
+            {"charged": row["occupied"]}
+            for row in map(json.loads, log.read_bytes().splitlines())
+            if when(row["at"]) >= cutoff
+        ]
+    else:
+        receipts = [
+            json.loads(line) for line in (HERE / "checks/shared/dispatch.jsonl").open()
+        ]
     maxima = {
         k: max(v["charged"][k] for v in receipts)
         for k in ("slots", "verification_slots", "sandbox_slots")
     }
     assert (
-        maxima["slots"] <= 128
+        maxima["slots"] <= capacity
         and maxima["verification_slots"] <= 8
-        and maxima["sandbox_slots"] <= 136
+        and maxima["sandbox_slots"] <= capacity + 8
     )
     return {
         "start": iso(a),
@@ -246,7 +291,9 @@ def resources():
     totals = Counter()
     groups = {}
     builds = {}
-    previous = HERE / "results/resources.json"
+    previous = HERE / "results/initial/resources.json"
+    if not previous.exists():
+        previous = HERE / "results/resources.json"
     existing = read(previous)["builds"] if previous.exists() else {}
     for root in [HERE / "t25-swap", *sorted(HERE.glob("*build*"))]:
         for p in root.glob("default/runs/*/receipt.json"):
@@ -317,7 +364,10 @@ def resources():
             cloud_delete_calls=rec["cloud_delete_calls"],
             inventory=sha((root / "resources.json").read_bytes()),
         )
-    assert totals["answer"] == 754 and len(ids) == len(builds) + sum(totals.values())
+    expected = 7 * 113 if (HERE / "results/initial/agy-kd.json").exists() else 754
+    assert totals["answer"] == expected and len(ids) == len(builds) + sum(
+        totals.values()
+    )
     return dict(
         **totals,
         builds=builds,
@@ -329,10 +379,12 @@ def resources():
 
 if __name__ == "__main__":
     os.umask(0o077)
-    r = gather()
+    supplemental = "--supplemental" in sys.argv
+    r = gather(supplemental=supplemental)
     if "--seal" in sys.argv:
-        assert set(r["completed"]) == set(LABELS)
-        freeze(HERE / "results/occupancy.json", r)
+        assert set(r["completed"]) == ({"agy-kd"} if supplemental else set(LABELS))
+        target = "agy-occupancy.json" if supplemental else "occupancy.json"
+        freeze(HERE / "results" / target, r)
     if "--resources" in sys.argv:
         freeze(HERE / "results/resources.json", resources())
     print(

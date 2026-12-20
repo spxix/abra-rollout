@@ -489,6 +489,26 @@ def report(data, checkpoints=None):
                 ret["dsh_sensitivity"] = interaction(data, h, order[1:])
     if all(h + "-" + m in data for h in HARNESSES for m in MODELS):
         ret["portability"] = portability(data)
+    if len(data.get("agy-kd", {})) == 113:
+        prior = read(OUT / "initial/agy-kd.json")
+        first = [r["key"] for r in prior]
+        assert len(set(first)) == len(first) == 76
+        assert [data["agy-kd"][u] for u in first] == prior
+        rest = [u for u in order if u not in first]
+        assert len(rest) == 37
+        ret["agy_batches"] = {}
+        for group, keys in (("initial", first), ("supplemental", rest)):
+            rows = [data["agy-kd"][u] for u in keys]
+            summary = figures(rows)
+            ret["agy_batches"][group] = {
+                "n": len(keys),
+                "original": summary["passed"],
+                "genv1": sum(data["agy-gen"][u]["score"] for u in keys),
+                "original_timeouts": summary["reasons"]["timeout"],
+                "original_minutes": round(summary["medians"]["wall_ms"] / 60000, 1),
+                "original_wait_pct": summary["service"]["share"],
+                "keys_sha256": sha(encoded(keys)),
+            }
     if checkpoints is None:
         from synthesis import stream
 

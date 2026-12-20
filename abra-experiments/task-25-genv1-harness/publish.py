@@ -165,6 +165,7 @@ def export(ready):
         assert C["pairs"]["valid"]["quality"]["overall"]["n"] == 39
         assert C["pairs"]["cross_valid"]["overall"]["n"] == 43
     reconciliation = None
+    supplemental = None
     if ready:
         reconciliation = read(OUT / "resources.json")
         assert reconciliation["answer"] == sum(
@@ -177,6 +178,24 @@ def export(ready):
             len(v) == stats["harness"][h]["n"]
             for h, v in read(OUT / "contexts.json").items()
         )
+        if "agy_batches" in stats:
+            supplemental = read(OUT / "agy-occupancy.json")
+            assert all(set(column) == set(source) for column in data.values())
+            assert all(r["n"] == 113 for r in stats["columns"].values())
+            assert set(supplemental["completed"]) == {"agy-kd"}
+            assert occ["end"] < supplemental["start"]
+            assert supplemental["peak"]["answers"] == 37
+            assert supplemental["charged_peak"] == {
+                "slots": 37,
+                "verification_slots": 8,
+                "sandbox_slots": 45,
+            }
+            assert reconciliation["answer"] == 791
+            assert reconciliation["total"] == (
+                reconciliation["answer"]
+                + reconciliation["verify"]
+                + len(reconciliation["builds"])
+            )
     result = {
         "resources": reconciliation,
         "clock": clock,
@@ -190,6 +209,8 @@ def export(ready):
         "states": [pair_view(r) for r in pairs],
         "complete": ready,
     }
+    if supplemental:
+        result["supplemental"] = supplemental
     text = json.dumps(
         result, ensure_ascii=False, separators=(",", ":"), allow_nan=False
     )

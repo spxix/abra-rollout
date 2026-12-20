@@ -244,6 +244,20 @@ def audit_column(label):
         with ThreadPoolExecutor(4) as pool:
             decisions_all = dict(zip(ordinary, pool.map(review, ordinary), strict=True))
         finish.extract(name, b, decisions_all, exceptional)
+        if (c / "supplemental/start.json").exists():
+            start = read(c / "supplemental/start.json")
+            first = finish.OUT / "initial" / (name + ".json")
+            require(sha(first.read_bytes()) == start["baseline"])
+            before = read(first)
+            after = read(finish.OUT / (name + ".json"))
+            require(len(after) == len(planned) == len(before) + start["plan"])
+            require(after[: len(before)] == before)
+            previous_ids = sorted(
+                d.name
+                for d, _ in runs.values()
+                if read(d / "receipt.json")["prepared"] < start["at"]
+            )
+            require(sha(encoded(previous_ids)) == start["old_ids"])
 
         def terminal_state(pair):
             (s, kind), (d, cid) = pair
@@ -352,7 +366,8 @@ def stop_monitor(label):
         allocation.charge(read(b.parent / "allocation.json")[b.name]) == allocation.ZERO
     )
     h, m = label.split("-")
-    pid = read(c / "launch.json")["monitor"]
+    resume = c / "supplemental/launch.json"
+    pid = read(resume if resume.exists() else c / "launch.json")["monitor"]
     cmdline = Path(f"/proc/{pid}/cmdline")
     if cmdline.exists():
         args = cmdline.read_bytes().decode().rstrip("\0").split("\0")
