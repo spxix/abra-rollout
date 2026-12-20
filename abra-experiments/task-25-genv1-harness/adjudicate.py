@@ -1,4 +1,4 @@
-"""Recover independent verification for an exported, hash-bound DSH patch after an interrupted stream."""
+"""Recover independent verification for an exported, hash-bound native patch after an interrupted stream."""
 
 import os
 import subprocess
@@ -16,7 +16,7 @@ from fleet import cohort
 from history import HERE, remote
 
 TRACE = r"""
-root,(identity,src)=json.load(sys.stdin)
+root,(identity,src,h)=json.load(sys.stdin)
 (name,)=src
 p=Path(root)/identity['session']/'state'/name
 need(p.resolve()==p)
@@ -28,21 +28,31 @@ events=[(e.get('customType'),e.get('data')) for e in data]
 acts=[j['function']['name'] for k,v in events if k=='abra.native.actions' for j in v]
 need(acts and set(acts)=={'bash'})
 errors=[v['kind'] for k,v in events if k=='abra.native.incident']
-need(errors==['AssertionError'] and not any(k=='abra.native.failure' for k,v in events))
-need([k for k,v in events[-4:]]==['abra.http.start','abra.http.headers','abra.http','abra.native.incident'])
-sys.stdout.buffer.write(gzip.compress(json.dumps(len(acts)).encode()))
+failures=[v for k,v in events if k=='abra.native.failure']
+if failures:
+ (failure,)=failures
+ need(h=='mini' and errors==['RuntimeError'] and failure['status']==502 and failure['quota'] is False)
+ need([k for k,v in events[-3:]]==['abra.http.start','abra.native.failure','abra.native.incident'])
+ status=502
+else:
+ need(h=='dsh' and errors==['AssertionError'])
+ need([k for k,v in events[-4:]]==['abra.http.start','abra.http.headers','abra.http','abra.native.incident'])
+ status=200
+sys.stdout.buffer.write(gzip.compress(json.dumps([len(acts),status,errors[0]]).encode()))
 """
 
 
 def inspect(label, rid):
-    require(label in ("terminal-gen", "terminal-kd"))
-    m = label.split("-")[1]
-    terminal.bind()
+    require(label in ("terminal-gen", "terminal-kd", "mini-kd", "mini-gen"))
+    h, m = label.split("-")
+    if h == "terminal":
+        terminal.bind()
+        h = "dsh"
     b, c = cohort(label)
     cfg = read(b / "config.json")
     analysis_host.configure(cfg)
-    terminal.align("dsh", m)
-    native.install("dsh", m)
+    native.align(h, m)
+    native.install(h, m)
     d = b / "runs" / rid
     rec = read(d / "receipt.json")
     (cid,) = rec["ids"]
@@ -68,8 +78,8 @@ def inspect(label, rid):
     rc = raw["receipt"]
     n = rc["native"]
     require(
-        n["harness"] == "dsh"
-        and n["version"] == "0.3.0rc2"
+        n["harness"] == h
+        and n["version"] == {"dsh": "0.3.0rc2", "mini": "3.1.0"}[h]
         and n["reason"] == "running"
         and not n["quota"]
     )
@@ -92,11 +102,19 @@ def inspect(label, rid):
         and not raw["ready_conflict"]
     )
     require(grade.stop(raw, require_complete=True) is None)
-    require(
-        [k for k, v in raw["wire"][-2:]] == ["abra.request", "abra.http"]
-        and all(h["status"] == 200 for h in raw["http_attempts"])
-    )
-    require(remote(TRACE, [ident, raw["source"]["sources"]]) == n["actions"])
+    actions, status, kind = remote(TRACE, [ident, raw["source"]["sources"], h])
+    require(actions == n["actions"])
+    if status == 502:
+        require(
+            raw["wire"][-1][0] == "abra.request"
+            and raw["http_attempts"][-1]["status"] is None
+        )
+    else:
+        require(
+            [k for k, v in raw["wire"][-2:]] == ["abra.request", "abra.http"]
+            and raw["http_attempts"][-1]["status"] == 200
+        )
+    require(all(t["status"] == 200 for t in raw["http_attempts"][:-1]))
     st = abra.cli("status", rid, "--json")
     require(
         st["status"] in ("COMPLETED", "FAILED")
@@ -117,8 +135,8 @@ def inspect(label, rid):
         stage=e["stage"],
         incident=sha(path.read_bytes()),
         at=e["at"],
-        kind="AssertionError",
-        last_http=200,
+        kind=kind,
+        last_http=status,
         missing_complete_response=True,
         stop=proof["stop"],
         actions=n["actions"],

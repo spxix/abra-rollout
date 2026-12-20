@@ -68,7 +68,7 @@ Pi 替换组 21:36 UTC 收齐 113 题，21:39 完成全量归档复核与[逐批
 
 原生批次继续使用 128 个作答、8 个独立验证的总限额。DSH 原版的五分钟响应头等待中位数在 21:27 的 69 路为 5.46 秒，21:57 的 94 路为 16.85 秒，输出量在 90 路以上趋平。22:03 [调整原版服务并发](../../abra-experiments/task-25-genv1-harness/checks/shared/service.json)，GenV1 能补位期间原版以 80 路为目标，超过目标的已开跑作答继续保留。22:31 原版 80 路时同口径等待中位数 1.61 秒。各服务内仍按 DSH、mini、AGY 优先。
 
-[原生中断复核](../../abra-experiments/task-25-genv1-harness/adjudicate.py)只处理 DSH 最后一次请求收到 HTTP 200、无完整响应且 SDK 报 AssertionError 的已导出产物。单独核对 SDK、命令类型、会话、额度、容器和原补丁哈希，保留异常终止，按通用评分器的固定产物规则走原账本独立验证。通过数与剔除中断题的同题差距分列。不把该类中断推定为模型主动结束或已证实的网络故障。
+[原生中断复核](../../abra-experiments/task-25-genv1-harness/adjudicate.py)处理有完整导出证据的中断。DSH 最后一次请求收到 HTTP 200、无完整响应且 SDK 报 AssertionError。mini 原版有一条[末次请求 502](../../abra-experiments/task-25-genv1-harness/t25-mini/checks/kd/audit/d77ab9bf-3c50-4bdd-a996-a285b38b7caa.json)，服务未报额度耗尽，保留 48 次有效响应及原导出。单独核对 SDK、命令类型、会话、额度、容器和原补丁哈希，保留异常终止，按通用评分器的固定产物规则走原账本独立验证。通过数与剔除中断题的同题差距分列。不把该类中断推定为模型主动结束或已证实的网络故障。
 
 mini 的 GenV1 列有一例[超时且未导出](../../abra-experiments/task-25-genv1-harness/results/mini-timeout.json)。会话与模型请求均可校验，工具调用和观测按 ID 证明模型移除了容器设备文件，之后连续启动失败。通用收集器要求补丁存在才能完成归档，但既定严格判分先判 10,800 秒作答超时。本例保留归档异常，在[逐题复核](../../abra-experiments/task-25-genv1-harness/closeout.py)中按原评分器独立判超时，补丁字节数与工作区差异均保留缺测。首次作答不重采。
 
