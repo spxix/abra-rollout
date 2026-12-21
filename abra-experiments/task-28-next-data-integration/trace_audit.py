@@ -78,7 +78,7 @@ if __name__ == "__main__":
     for path in sorted((HERE / "checks").glob("*.outcomes.json")):
         name = path.name.split(".")[0]
         root = HERE / "pilots" / ("t28-" + name.replace("_", "-"))
-        if name == "openthoughts":
+        if name in ("openthoughts", "multi_if", "sequor"):
             root = root.with_name(root.name + "-recovery")
         proof = HERE / "checks" / (name + ".trace.json")
         result = read(path)

@@ -1,0 +1,68 @@
+{
+  "samples": [
+    {
+      "probe": "terminal-7e8f65badca0",
+      "image": {
+        "repo": "spx-sandbox/t28-shared",
+        "tag": "sha-52160dd3fd9effd0694e6fb5",
+        "digest": "sha256:52160dd3fd9effd0694e6fb5d5f75f4f62f501491649e67dae738bf75c44a094"
+      },
+      "files": {
+        "runner.py": "45334894d2bed90d55bb5da2e4d71908ef70b213a59171d62ab5a4cdf97cc908",
+        "bridge.py": "273167e0fbeb8dc5cb0920ef3853bbbc7fd4cb402dad572370494a3ccc085165"
+      },
+      "sample": "07b4a57c2339",
+      "positive": true,
+      "observed": {
+        "setup": 0,
+        "exit": 0,
+        "deps": false,
+        "tests": 6,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pending": 0,
+        "other": 0,
+        "score": 1,
+        "label": "pass"
+      }
+    },
+    {
+      "probe": "terminal-d30cbb08016f",
+      "image": {
+        "repo": "spx-sandbox/t28-shared",
+        "tag": "sha-52160dd3fd9effd0694e6fb5",
+        "digest": "sha256:52160dd3fd9effd0694e6fb5d5f75f4f62f501491649e67dae738bf75c44a094"
+      },
+      "files": {
+        "runner.py": "45334894d2bed90d55bb5da2e4d71908ef70b213a59171d62ab5a4cdf97cc908",
+        "bridge.py": "273167e0fbeb8dc5cb0920ef3853bbbc7fd4cb402dad572370494a3ccc085165"
+      },
+      "sample": "07b4a57c2339",
+      "positive": false,
+      "observed": {
+        "setup": 0,
+        "exit": 1,
+        "deps": false,
+        "tests": 6,
+        "passed": 0,
+        "failed": 6,
+        "skipped": 0,
+        "pending": 0,
+        "other": 0,
+        "score": 0,
+        "label": "tests_failed"
+      }
+    }
+  ],
+  "image": {
+    "repo": "spx-sandbox/t28-shared",
+    "tag": "sha-52160dd3fd9effd0694e6fb5",
+    "digest": "sha256:52160dd3fd9effd0694e6fb5d5f75f4f62f501491649e67dae738bf75c44a094"
+  },
+  "files": {
+    "runner.py": "45334894d2bed90d55bb5da2e4d71908ef70b213a59171d62ab5a4cdf97cc908",
+    "bridge.py": "273167e0fbeb8dc5cb0920ef3853bbbc7fd4cb402dad572370494a3ccc085165"
+  },
+  "sha256": "1c4501b7d2e91bc284585791c38bb3e5d05518994102cee5f3212b5743c376ab"
+}

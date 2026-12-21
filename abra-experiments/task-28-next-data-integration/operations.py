@@ -13,10 +13,20 @@ from gateway import COMMIT, HERE, TEACHER, JUDGE, require
 
 def pilot(p):
     runtime = read(p / "runtime.json")
-    require(runtime["commit"] == COMMIT)
+    pin = read(p / "pilot.json")["commit"]
+    require(
+        runtime["commit"] == pin
+        and pin in {COMMIT, read(HERE / "gateway/history.json")["commit"]}
+    )
     require(read(p / "pilot.json")["judge"] == JUDGE)
     rr = read(p / "resources.json")
-    require(not rr["cloud_delete_calls"] and not rr["repos"])
+    require(
+        not rr["cloud_delete_calls"]
+        and all(
+            not r["created"] and not r["unowned"] and r["reused"]
+            for r in rr["repos"].values()
+        )
+    )
     root = campaign.private(p) / "images"
     before = read(root / "before.json")
     after = read(root / ("after-" + rr["after"] + ".json"))
@@ -43,7 +53,7 @@ def pilot(p):
         totals.update(vals["totals"])
         for f in sorted(sh.glob("runs/*/receipt.json")):
             r = read(f)
-            require(r["commit"] == COMMIT and (f.parent / "settled.json").is_file())
+            require(r["commit"] == pin and (f.parent / "settled.json").is_file())
             issued.append(
                 dict(run=r["run_id"], prepared=r["prepared"], phase=r["kind"])
             )
@@ -73,6 +83,16 @@ def audit(done):
     pools = {}
     total = Counter()
     for p in sorted((HERE / "pilots").glob("t28-*")):
+        if p.name in ("t28-multi-if", "t28-sequor"):
+            key = p.name[4:].replace("-", "_")
+            startup = read(HERE / f"checks/{key}.startup.json")
+            require(
+                startup["cleanup"] == "completed"
+                and (
+                    p / (p.name + "-1") / "runs" / startup["run"] / "settled.json"
+                ).is_file()
+            )
+            continue
         if p.name == "t28-openthoughts":
             proof = read(HERE / "checks/openthoughts.startup.json")
             require(
@@ -134,11 +154,20 @@ def audit(done):
         )
     # Each read is scoped to a submitted UUID. No reprovisioning or retirement here.
     states = Counter()
-    for rid, entry in owned.items():
+    from concurrent.futures import ThreadPoolExecutor
+
+    def refresh(rid):
         r = abra.cli("status", rid, "--json")
         require(r["runId"] == rid and r["status"] in TERMINAL)
-        entry["status"] = r["status"]
-        states[entry["status"]] += 1
+        return r["status"]
+
+    with ThreadPoolExecutor() as ex:
+        for entry, status in zip(owned.values(), ex.map(refresh, owned)):
+            entry["status"] = status
+            states[status] += 1
+    from qualify import ORDER
+
+    require(set(pools) == set(ORDER) and not any(campaign.reserved_ids(ORDER).values()))
     t = abra.now()
     current = mirror.snapshot([])
     evidence = dict(

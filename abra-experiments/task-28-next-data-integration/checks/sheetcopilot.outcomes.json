@@ -1,0 +1,87 @@
+{
+  "pool": 220,
+  "planned": 1,
+  "scored": 1,
+  "unresolved": 0,
+  "positive": 0,
+  "labels": {
+    "workbook": 1
+  },
+  "eligible": 0,
+  "rows": 0,
+  "full_tokens": 0,
+  "supervision_tokens": 0,
+  "run_ms": 124861,
+  "queue_ms": 118,
+  "input_tokens": 121785,
+  "output_tokens": 9771,
+  "tool_calls": 10,
+  "billed_amount": null,
+  "training_sha256": "f15989a51b0c22c2f56403b62b04d8d909bf4d631776bb9d432756b3b44c9e0a",
+  "runtime_sha256": "cf5c79b0734a7edf335f24f54c5f56cd35a62c0586a7a63ade540cc32993cd44",
+  "samples": [
+    {
+      "sample_sha256": "d48071cf1a519419aafabe5b0071be8666aef9bfe6a8881ab964fb8ccf57f920",
+      "case_sha256": "b8e433f8de99c7a1774b733779e17ec2bdc0eb5fea3fba071e9f822469a11d8b",
+      "sample": 1,
+      "identity": {
+        "run": "f01f16f5-27d2-44a4-a7b7-8cd8764b84bd",
+        "session": "ses_01MACXM27HGDWG92KEFEJPF7A9",
+        "task": "run_01MACXM6J22VZ5ANRJW01EKSQQ",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 0,
+      "result": {
+        "status": "ok",
+        "score": 0,
+        "error": false,
+        "references": 2,
+        "label": "workbook"
+      },
+      "usage": {
+        "calls": 11,
+        "errors": 0,
+        "durationMs": 84978,
+        "maxDurationMs": 15918,
+        "firstByteMs": 3483,
+        "inputTokens": 121785,
+        "outputTokens": 9771
+      },
+      "timing": {
+        "queuedMs": 118,
+        "runMs": 124861
+      },
+      "trace": {
+        "requests": 11,
+        "responses": 11,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 11,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0,
+        "calls": 10,
+        "python_calls": 0,
+        "tool_errors": 0,
+        "last_tool_error": 0
+      },
+      "k3": {
+        "full_tokens": 18861,
+        "supervision_tokens": 9564,
+        "assistant_turns": 11,
+        "missing_thinking_turns": 0,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": false,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-sheetcopilot-1",
+      "decision_sha256": "20137fe297d4f4964b37c804eaa102d99721032496ffd83891d641fac55b2eeb"
+    }
+  ]
+}
