@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GenV1 蒸馏退化诊断与下一版数据方向</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --bg: #ffffff;
+  --surface: #f7f8fa;
+  --border: #e1e5ec;
+  --border-strong: #c5ccd8;
+  --ink: #161a20;
+  --ink-secondary: #37404d;
+  --muted: #5a6473;
+
+  --kd: #2456a6;
+  --kd-bar: #3b71ca;
+  --gen: #be2746;
+  --gen-bar: #dc3b5d;
+  --pos: #0d746b;
+  --pos-bar: #149688;
+  --neutral-bar: #8c96a6;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 20px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+  font-size: 15.5px;
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+body { margin: 0; }
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 28px 64px;
+}
+
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+
+h1 {
+  font-size: 26px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.subtitle {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.jump-bar {
+  margin-top: 14px;
+  padding: 9px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 13.5px;
+}
+
+.jump-bar a { color: var(--kd); text-decoration: none; font-weight: 500; }
+.jump-bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.lead {
+  margin-top: 18px;
+  font-size: 16px;
+  line-height: 1.68;
+  color: var(--ink);
+}
+
+section {
+  margin-top: 38px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-strong);
+}
+
+section.first {
+  margin-top: 22px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+h2 {
+  font-size: 19.5px;
+  line-height: 1.35;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+h3 {
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 700;
+  margin-top: 26px;
+  margin-bottom: 8px;
+  color: var(--ink);
+}
+
+h2 + h3 { margin-top: 14px; }
+
+.cat-meta {
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--muted);
+  margin-left: 8px;
+}
+
+ul.points, ol.points {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+ul.points li, ol.points li {
+  font-size: 15px;
+  line-height: 1.66;
+  color: var(--ink-secondary);
+}
+
+ul.points li strong, ol.points li strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9em;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #eef1f5;
+  color: var(--ink);
+}
+
+/* Tables */
+.table-wrap {
+  margin-top: 14px;
+  overflow-x: auto;
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.48; }
+th, td { padding: 8px 10px; text-align: right; vertical-align: top; border-bottom: 1px solid var(--border); }
+tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+th:first-child, td:first-child, .text-col { text-align: left; }
+thead th {
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border-strong);
+}
+tbody th { font-weight: 600; color: var(--ink); }
+.num-neg { color: var(--gen); font-weight: 650; }
+.num-pos { color: var(--pos); font-weight: 650; }
+.num-kd  { color: var(--kd);  font-weight: 650; }
+.nowrap  { white-space: nowrap; }
+.subline { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+.table-note { margin-top: 8px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+
+/* Charts */
+figure.chart {
+  margin-top: 16px;
+  padding: 14px 16px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-bottom: 10px;
+}
+
+.chart-title { font-size: 14.5px; font-weight: 650; color: var(--ink); }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: var(--muted); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex-shrink: 0; }
+figure svg { display: block; width: 100%; height: auto; }
+figcaption { margin-top: 8px; font-size: 12.5px; line-height: 1.52; color: var(--muted); }
+
+@media (max-width: 720px) {
+  main { padding: 20px 16px 44px; }
+  h1 { font-size: 22px; }
+  figure.chart { padding: 12px 10px 10px; }
+}
+
+@media print {
+  @page { size: A4; margin: 12mm 13mm; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .jump-bar { display: none; }
+  main { max-width: none; padding: 0; }
+  section { margin-top: 20px; padding-top: 14px; }
+  figure.chart, .table-wrap, tr { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  body { font-size: 13px; line-height: 1.52; }
+  h1 { font-size: 20px; }
+  table { font-size: 12px; }
+  th, td { padding: 5px 7px; }
+}
+</style>
+</head>
+<body>
+<main>
+
+  <header>
+    <h1>GenV1 蒸馏退化诊断与下一版数据方向</h1>
+    <p class="subtitle">对照基线：原版 DeepSeek V4.1 Flash 1214 KD ｜ 11 项公开基准 2,679 题 ｜ 汇总评测、专项干预与 7,146 条蒸馏数据审计</p>
+    <nav class="jump-bar" aria-label="目录">
+      <a href="#scores">一、完整评测结果</a>
+      <a href="#loss-by-task">二、分任务类别失分分析</a>
+      <a href="#data-audit">三、蒸馏数据问题与链路核查</a>
+      <a href="#next-data">四、下一版数据方向</a>
+    </nav>
+    <p class="lead"><strong>总判断：</strong>GenV1 在 11 项基准上 9 降 2 升（6 项显著退化），平均输出由 26.3K 增至 67.7K tokens（2.58×）。它学会了教师的展开风格与专用工具习惯，但蒸馏数据缺少长推演收束、改后排错、压缩恢复与交付示范，同时存在薄弱域样本偏少、来源单一及配比偏斜问题。扩至 256K、调 Compact 阈值、降思考档位和原版代写摘要均未救回主差距，下一版重点转向数据侧修补、多数据集扩量与调整 token 配比。</p>
+  </header>
+
+  <!-- ==================== 一、完整评测结果 ==================== -->
+  <section class="first" id="scores">
+    <h2>一、完整评测结果与失分构成</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>基准与口径</th>
+            <th class="text-col">能力分类</th>
+            <th>原版 1214 KD</th>
+            <th>GenV1 默认</th>
+            <th>相对原版</th>
+            <th>GenBio</th>
+            <th>Suwen</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>DeepSWE v1.1</th>
+            <td class="text-col nowrap">软件工程</td>
+            <td class="num-kd">81.42%<span class="subline nowrap">92/113 · 77.9K</span></td>
+            <td><strong>45.13%</strong><span class="subline nowrap">51/113 · 303.3K</span></td>
+            <td class="num-neg nowrap">−36.28 pp*</td>
+            <td>68.14%<span class="subline nowrap">77/113 · 197.3K</span></td>
+            <td>76.11%<span class="subline nowrap">86/113 · 77.5K</span></td>
+          </tr>
+          <tr>
+            <th>OfficeQA Pro v1<span class="subline">1% 容差</span></th>
+            <td class="text-col nowrap">检索问答</td>
+            <td class="num-kd">72.18%<span class="subline nowrap">96/133 · 23.9K</span></td>
+            <td><strong>60.15%</strong><span class="subline nowrap">80/133 · 44.5K</span></td>
+            <td class="num-neg nowrap">−12.03 pp*</td>
+            <td>63.16%<span class="subline nowrap">84/133 · 65.7K</span></td>
+            <td>71.43%<span class="subline nowrap">95/133 · 23.4K</span></td>
+          </tr>
+          <tr>
+            <th>BrowseComp-Plus<span class="subline">固定子集</span></th>
+            <td class="text-col nowrap">检索问答</td>
+            <td class="num-kd">72.67%<span class="subline nowrap">109/150 · 41.0K</span></td>
+            <td><strong>69.33%</strong><span class="subline nowrap">104/150 · 135.6K</span></td>
+            <td class="num-neg nowrap">−3.33 pp</td>
+            <td>60.00%<span class="subline nowrap">90/150 · 180.5K</span></td>
+            <td>70.67%<span class="subline nowrap">106/150 · 38.3K</span></td>
+          </tr>
+          <tr>
+            <th>AutomationBench<span class="subline">子集，严格</span></th>
+            <td class="text-col nowrap">通用智能体</td>
+            <td class="num-kd">56.67%<span class="subline nowrap">68/120 · 35.5K</span></td>
+            <td><strong>59.17%</strong><span class="subline nowrap">71/120 · 41.5K</span></td>
+            <td class="num-pos nowrap">+2.50 pp</td>
+            <td>62.50%<span class="subline nowrap">75/120 · 42.9K</span></td>
+            <td>58.33%<span class="subline nowrap">70/120 · 34.0K</span></td>
+          </tr>
+          <tr>
+            <th>Apex 2025</th>
+            <td class="text-col nowrap">数学推理</td>
+            <td class="num-kd">100.00%<span class="subline nowrap">12/12 · 50.6K</span></td>
+            <td><strong>0.00%</strong><span class="subline nowrap">0/12 · 119.8K</span></td>
+            <td class="num-neg nowrap">−100.00 pp*</td>
+            <td>100.00%<span class="subline nowrap">12/12 · 44.2K</span></td>
+            <td>91.67%<span class="subline nowrap">11/12 · 42.7K</span></td>
+          </tr>
+          <tr>
+            <th>ArXivMath</th>
+            <td class="text-col nowrap">数学推理</td>
+            <td class="num-kd">72.85%<span class="subline nowrap">110/151 · 46.5K</span></td>
+            <td><strong>7.95%</strong><span class="subline nowrap">12/151 · 123.2K</span></td>
+            <td class="num-neg nowrap">−64.90 pp*</td>
+            <td>70.20%<span class="subline nowrap">106/151 · 54.7K</span></td>
+            <td>76.16%<span class="subline nowrap">115/151 · 46.5K</span></td>
+          </tr>
+          <tr>
+            <th>HLE-Diamond</th>
+            <td class="text-col nowrap">知识与推理</td>
+            <td class="num-kd">33.00%<span class="subline nowrap">330/1,000 · 35.7K</span></td>
+            <td><strong>8.00%</strong><span class="subline nowrap">80/1,000 · 78.9K</span></td>
+            <td class="num-neg nowrap">−25.00 pp*</td>
+            <td>27.00%<span class="subline nowrap">270/1,000 · 58.8K</span></td>
+            <td>33.10%¹<span class="subline nowrap">331/1,000 · 35.0K</span></td>
+          </tr>
+          <tr>
+            <th>AA-OmniScience<span class="subline">净分率</span></th>
+            <td class="text-col nowrap">知识与推理</td>
+            <td class="num-kd">−1.33%<span class="subline nowrap">−4/300 · 1.2K</span><span class="subline nowrap">对115 错119 部分9<br>未57 截0</span></td>
+            <td><strong>+2.67%</strong><span class="subline nowrap">+8/300 · 16.7K</span><span class="subline nowrap">对85 错77 部分5<br>未129 截4</span></td>
+            <td class="num-pos nowrap">+4.00 pp</td>
+            <td>−6.67%<span class="subline nowrap">−20/300 · 4.7K</span><span class="subline nowrap">对110 错130 部分13<br>未45 截2</span></td>
+            <td>+2.67%<span class="subline nowrap">+8/300 · 1.2K</span><span class="subline nowrap">对120 错112 部分10<br>未58 截0</span></td>
+          </tr>
+          <tr>
+            <th>MMMU-Pro<span class="subline">Vision-only · 子集</span></th>
+            <td class="text-col nowrap">多模态理解</td>
+            <td class="num-kd">83.00%<span class="subline nowrap">249/300 · 8.9K</span></td>
+            <td><strong>72.00%</strong><span class="subline nowrap">216/300 · 19.2K</span></td>
+            <td class="num-neg nowrap">−11.00 pp*</td>
+            <td>75.67%<span class="subline nowrap">227/300 · 20.9K</span></td>
+            <td>82.00%<span class="subline nowrap">246/300 · 8.8K</span></td>
+          </tr>
+          <tr>
+            <th>IFBench<span class="subline">宽松口径</span></th>
+            <td class="text-col nowrap">指令遵循</td>
+            <td class="num-kd">79.67%<span class="subline nowrap">239/300 · 4.5K</span></td>
+            <td><strong>73.00%</strong><span class="subline nowrap">219/300 · 17.5K</span></td>
+            <td class="num-neg nowrap">−6.67 pp</td>
+            <td>78.00%<span class="subline nowrap">234/300 · 7.1K</span></td>
+            <td>78.00%<span class="subline nowrap">234/300 · 4.8K</span></td>
+          </tr>
+          <tr>
+            <th>AA-LCR v1.1</th>
+            <td class="text-col nowrap">长上下文</td>
+            <td class="num-kd">78.00%<span class="subline nowrap">78/100 · 2.8K</span></td>
+            <td><strong>74.00%</strong><span class="subline nowrap">74/100 · 7.4K</span></td>
+            <td class="num-neg nowrap">−4.00 pp</td>
+            <td>82.00%<span class="subline nowrap">82/100 · 7.4K</span></td>
+            <td>87.00%<span class="subline nowrap">87/100 · 2.6K</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">* 双侧精确配对检验经 Holm 11 次多重比较校正后 p &lt; 0.05。十项二值基准合计净少 476 题（582 负 − 106 胜），其中数学、HLE 与 DeepSWE 占 401 题（84.2%）。全套输出（均值 / 中位数 / P95）：GenV1 67.7K / 35.8K / 153.4K，原版 KD 26.3K / 13.4K / 91.4K（+157.5%），GenBio 52.8K / 24.6K / 151.4K，Suwen 25.7K / 12.7K / 88.3K（2,676 题）。¹ Suwen 在 HLE 有 2 题未判（保留分母，不计错答）。单次采样、固定子集、离线封闭工具，四项开放题统一由原版 1214 判分。</p>
+
+    <figure class="chart">
+      <div class="chart-head">
+        <div class="chart-title">图 1　各主要退化基准的净失分构成（按自身净失分独立归一化至 100%）</div>
+        <div class="chart-legend">
+          <span><i class="swatch" style="background:var(--gen-bar)"></i>长度截断</span>
+          <span><i class="swatch" style="background:var(--kd-bar)"></i>正常交卷错答 / 测试失败</span>
+          <span><i class="swatch" style="background:var(--neutral-bar)"></i>空补丁 / 无答 / 超时</span>
+        </div>
+      </div>
+      <svg viewBox="0 0 980 248" role="img" aria-label="六个主要退化基准按净失分100%归一化的构成条形图">
+        <text x="240" y="33" text-anchor="end" font-size="13.5" font-weight="600" fill="#161a20">Apex + ArXivMath（−110）</text>
+        <rect x="252" y="16" width="481.2" height="23" rx="2" fill="#dc3b5d"/>
+        <text x="492.6" y="32" text-anchor="middle" font-size="12.5" fill="#ffffff" font-weight="650">截断 94.5%（104）</text>
+        <rect x="734.2" y="16" width="27.8" height="23" rx="2" fill="#3b71ca"/>
+        <text x="774" y="32" font-size="12.5" fill="#5a6473">交卷错答 6</text>
+
+        <text x="240" y="70" text-anchor="end" font-size="13.5" font-weight="600" fill="#161a20">HLE-Diamond（−250）</text>
+        <rect x="252" y="53" width="317.6" height="23" rx="2" fill="#dc3b5d"/>
+        <text x="410.8" y="69" text-anchor="middle" font-size="12.5" fill="#ffffff" font-weight="650">截断 62.4%（156）</text>
+        <rect x="570.6" y="53" width="191.4" height="23" rx="2" fill="#3b71ca"/>
+        <text x="666.3" y="69" text-anchor="middle" font-size="12.5" fill="#ffffff" font-weight="650">交卷错答 37.6%（94）</text>
+        <text x="774" y="69" font-size="12.5" fill="#5a6473">双线并存</text>
+
+        <text x="240" y="107" text-anchor="end" font-size="13.5" font-weight="600" fill="#161a20">DeepSWE v1.1（−41）</text>
+        <rect x="252" y="90" width="61.9" height="23" rx="2" fill="#dc3b5d"/>
+        <text x="283.0" y="106" text-anchor="middle" font-size="12" fill="#ffffff" font-weight="650">12%</text>
+        <rect x="314.9" y="90" width="260.2" height="23" fill="#3b71ca"/>
+        <text x="445.0" y="106" text-anchor="middle" font-size="12.5" fill="#ffffff" font-weight="650">测试失败 51.2%（21）</text>
+        <rect x="576.1" y="90" width="185.9" height="23" rx="2" fill="#8c96a6"/>
+        <text x="669.0" y="106" text-anchor="middle" font-size="12.5" fill="#ffffff" font-weight="650">空补丁 10 + 超时 5</text>
+        <text x="774" y="106" font-size="12.5" fill="#5a6473">实现 + 交付</text>
+
+        <text x="240" y="144" text-anchor="end" font-size="13.5" fill="#161a20">MMMU-Pro（−33）</text>
+        <rect x="252" y="127" width="77.0" height="23" rx="2" fill="#dc3b5d"/>
+        <text x="290.5" y="143" text-anchor="middle" font-size="12" fill="#ffffff" font-weight="650">15%</text>
+        <rect x="330.0" y="127" width="400.2" height="23" fill="#3b71ca"/>
+        <text x="530.1" y="143" text-anchor="middle" font-size="12.5" fill="#ffffff" font-weight="650">交卷选错 78.8%（26）</text>
+        <rect x="731.2" y="127" width="30.8" height="23" rx="2" fill="#8c96a6"/>
+        <text x="774" y="143" font-size="12.5" fill="#5a6473">空答 2</text>
+
+        <text x="240" y="181" text-anchor="end" font-size="13.5" fill="#161a20">OfficeQA Pro（−16）</text>
+        <rect x="252" y="164" width="63.5" height="23" rx="2" fill="#dc3b5d"/>
+        <text x="283.8" y="180" text-anchor="middle" font-size="12" fill="#ffffff" font-weight="650">13%</text>
+        <rect x="316.5" y="164" width="412.8" height="23" fill="#3b71ca"/>
+        <text x="522.9" y="180" text-anchor="middle" font-size="12.5" fill="#ffffff" font-weight="650">交卷算错 81.3%（13）</text>
+        <rect x="730.3" y="164" width="31.7" height="23" rx="2" fill="#8c96a6"/>
+        <text x="774" y="180" font-size="12.5" fill="#5a6473">无答 1</text>
+
+        <text x="240" y="218" text-anchor="end" font-size="13.5" fill="#161a20">IFBench（−20）</text>
+        <rect x="252" y="201" width="50.8" height="23" rx="2" fill="#dc3b5d"/>
+        <text x="277.4" y="217" text-anchor="middle" font-size="12" fill="#ffffff" font-weight="650">10%</text>
+        <rect x="303.8" y="201" width="381.0" height="23" fill="#3b71ca"/>
+        <text x="494.3" y="217" text-anchor="middle" font-size="12.5" fill="#ffffff" font-weight="650">交卷违约 75.0%（15）</text>
+        <rect x="685.8" y="201" width="76.2" height="23" rx="2" fill="#8c96a6"/>
+        <text x="723.9" y="217" text-anchor="middle" font-size="12" fill="#ffffff" font-weight="650">空答 3</text>
+        <text x="774" y="217" font-size="12.5" fill="#5a6473">交卷违约为主</text>
+      </svg>
+      <figcaption>按得分较低一方的直接结局互斥拆分，各基准独立以自身净失分题数为 100%。</figcaption>
+    </figure>
+  </section>
+
+  <!-- ==================== 二、分任务类别失分分析 ==================== -->
+  <section id="loss-by-task">
+    <h2>二、分任务类别失分分析</h2>
+
+    <h3>2.1 数学推理<span class="cat-meta">Apex 2025（−100 pp*）· ArXivMath（−64.9 pp*）· 净少 110 题 · 输出 2.6×</span></h3>
+    <ul class="points">
+      <li><strong>94.5% 死于 128K 截断，且大多并未算出正解：</strong>163 题中 142 题打满 131,072 tokens（140 题无正文）。用 7 种离线读法加分段与全文提取，104 道截断失分中至少 <strong>75 题</strong> 从未出现正确候选（原版命中 102/104），排除“已算完、只差交卷”。</li>
+      <li><strong>并非复读机死循环，而是走偏后高密度重算且反复推翻：</strong>24-token 连续重复占比仅 <code>1.34%</code>，但字符数翻倍（2.03×）、千字 token 密度由 288 涨至 436；82/104 题无完整答案框，全文冒出 1,653 个候选（原版 249），中途算对过的 11 题全在后文推翻，末段感叹号飙至 135（教师由 72 收到 58）。</li>
+      <li><strong>放宽到 256K 无效且昂贵，也不能硬砍长度：</strong>数学 142 题重采后 113 题再打满，Apex 仍 0/12，ArXivMath 仅 12 → 24（原版对题仅追回 11/104）；同时跨三项答对的 24 道数学题有一半超 65K，且 GenBio 输出也涨至 2.01× 但在 409 道数学题仅少 17 题（GenV1 掉 224 题），掉分在于走偏不收束而非单纯偏长。</li>
+    </ul>
+
+    <figure class="chart">
+      <div class="chart-head">
+        <div class="chart-title">图 2　数学 104 题截断候选检出 &amp; 全套 543 题提至 256K 重采去向</div>
+      </div>
+      <svg viewBox="0 0 980 280" role="img" aria-label="左图为数学104题截断失分候选检出对比，右图为543题256K重采结局与新增输出去向">
+        <text x="10" y="21" font-size="14.5" font-weight="650" fill="#161a20">A. 数学 104 题截断失分：离线能否读出正确候选</text>
+        <text x="126" y="62" text-anchor="end" font-size="13" fill="#161a20">原版同题完整思考</text>
+        <rect x="135" y="47" width="233.1" height="21" rx="2" fill="#3b71ca"/>
+        <text x="382" y="62" font-size="13" fill="#2456a6" font-weight="650">101 / 104</text>
+
+        <text x="126" y="103" text-anchor="end" font-size="13" fill="#161a20">GenV1 完整思考</text>
+        <rect x="135" y="88" width="240" height="21" rx="2" fill="#eef1f5"/>
+        <rect x="135" y="88" width="27.7" height="21" rx="2" fill="#149688"/>
+        <text x="382" y="103" font-size="13" fill="#161a20" font-weight="650">12 / 104</text>
+
+        <text x="126" y="144" text-anchor="end" font-size="13" fill="#161a20">GenV1 全文+分段</text>
+        <rect x="135" y="129" width="240" height="21" rx="2" fill="#eef1f5"/>
+        <rect x="135" y="129" width="46.2" height="21" rx="2" fill="#149688"/>
+        <rect x="182.2" y="129" width="20.8" height="21" fill="#8c96a6"/>
+        <text x="382" y="144" font-size="13" fill="#161a20" font-weight="650">20 + 9 未决</text>
+
+        <text x="126" y="185" text-anchor="end" font-size="13" fill="#161a20" font-weight="650">无任何正确候选</text>
+        <rect x="135" y="170" width="240" height="21" rx="2" fill="#eef1f5"/>
+        <rect x="135" y="170" width="173.1" height="21" rx="2" fill="#dc3b5d"/>
+        <text x="382" y="185" font-size="13" fill="#be2746" font-weight="650">≥ 75 / 104</text>
+
+        <text x="10" y="226" font-size="12.5" fill="#5a6473">注：随机错配误命中基线 8/104；答对的 24 道数学题有 12 题超 65K。</text>
+
+        <line x1="486" y1="8" x2="486" y2="264" stroke="#e1e5ec" stroke-width="1"/>
+
+        <text x="510" y="21" font-size="14.5" font-weight="650" fill="#161a20">B. 全套 543 题单轮截断提至 256K 重采去向</text>
+        <text x="510" y="54" font-size="13" font-weight="600" fill="#161a20">543 题结局分布</text>
+        <rect x="510" y="64" width="249.4" height="26" rx="2" fill="#dc3b5d"/>
+        <text x="634" y="82" text-anchor="middle" font-size="12.5" fill="#ffffff" font-weight="650">再截断 301（55.4%）</text>
+        <rect x="760.4" y="64" width="165.7" height="26" fill="#8c96a6"/>
+        <text x="843" y="82" text-anchor="middle" font-size="12.5" fill="#ffffff" font-weight="650">未得分 200</text>
+        <rect x="927.1" y="64" width="32.9" height="26" rx="2" fill="#149688"/>
+        <text x="960" y="110" text-anchor="end" font-size="13" fill="#0d746b" font-weight="650">新答对 42 题（7.7%，其中 22 题超 128K）</text>
+
+        <text x="510" y="143" font-size="13" font-weight="600" fill="#161a20">净增输出去向（+41.66M tokens，较原同题 +58.5%）</text>
+        <rect x="510" y="153" width="426.1" height="26" rx="2" fill="#dc3b5d"/>
+        <text x="723" y="171" text-anchor="middle" font-size="13" fill="#ffffff" font-weight="650">301 题再次截断消耗 +39.45M（94.7%）</text>
+        <rect x="937.1" y="153" width="22.9" height="26" rx="2" fill="#149688"/>
+
+        <text x="510" y="206" font-size="12.5" fill="#5a6473">· 二值 539 题新对 41 题，原版答对的 268 题仅追回 29 题。</text>
+        <text x="510" y="226" font-size="12.5" fill="#5a6473">· ArXivMath 12 → 24、HLE 80 → 105，全套输出再涨 23.0%。</text>
+        <text x="510" y="246" font-size="12.5" fill="#5a6473">· 缺 128K 重采对照，20 题在旧上限内答对含采样波动。</text>
+      </svg>
+    </figure>
+
+    <h3>2.2 高难综合推理<span class="cat-meta">HLE-Diamond（−25.0 pp*）· 净少 250 题 · 输出 2.2×</span></h3>
+    <ul class="points">
+      <li><strong>截断（−156）与正常交卷错答（−94）双线并存：</strong>HLE 数学子集（246 题）以截断为主（95 截断 / 19 交卷错），其余学科（754 题）以交卷错答为主（75 交卷错 / 61 截断）；双方正常交卷的 609 题为 80 vs 174，即便截断全修好仍差 94 题。</li>
+      <li><strong>少截断未自动换来多答对：</strong>同历史难度匹配（各 181 题）下，非数学组截断远少于数学组（81 vs 128），但正确题数同样极低（12 vs 11，原版均为 82）；384 题扩至 256K 重采仅新对 25 题（原版对题仅追回 14/156）。</li>
+      <li><strong>首选即偏离且过度自信：</strong>可追踪显式选择的 89 题中，GenV1 独输 27 题里有 23 题首次表态即错（非最后改错）；可读置信度的 585 题里，395 题自报 ≥90% 却仅 65 题正确（16.5%，原版 36.4%），前 4K tokens 不确定词由原版 50 降至 0。</li>
+    </ul>
+
+    <h3>2.3 软件工程<span class="cat-meta">DeepSWE v1.1（−36.3 pp*）· 净少 41 题 · 输出 3.9× · 轮次 4.5×</span></h3>
+    <ul class="points">
+      <li><strong>实现错误与漏交各占一半：</strong>净少 41 题拆为独立测试失败 21、空补丁 10（全批 14 份中 12 份工作区有改动未提交）、截断 5、超时 5。</li>
+      <li><strong>首写前落后先于压缩发生，改后陷入碎步死磕：</strong>专用 <code>read</code> 占比由原版 1.0% 升至 53.3%（贴近教师 52.3%；但 GenBio 同样 46.0% 却过 77 题，工具习惯本身非主因）。用完原版等量输出后仍有 <strong>94/113 题</strong> 未进首写轮（87 题未压缩），双方都未压缩的 30 题照样掉 36.7 pp；单轮思考并未膨胀（改后 735 vs 原版 814 tokens），纯由 4.5× 碎步轮次拉高，改后调用中位数 164（教师仅 8）。</li>
+      <li><strong>自写测试大增却与实现共享错误假设：</strong>测试新增行中位数为原版 3.4 倍（847 vs 250 行），多次改测试使本地 pytest 变绿但独立测试仍败，且 37/49 题跨配置反复漏掉同一隐藏用例。</li>
+      <li><strong>Compact 是放大器，调阈值、降档位与原版代写均未救分：</strong>平均上下文飙至 169.6K（≥200K 占 37.1%）、压缩 171 次（原版 8 次）；GenV1 摘要最易漏验证进度（50 对同历史盲审 63.5 vs 原版 87.8），压后重读率升至 7.4%（但 102/401 次为精确编辑所需）。提前 200K 逼出 61% 首写前压缩、空补丁涨至 25（反跌至 46）；380K（53）、high（54）、medium（52）与原版代写（55，p = 0.644，更新期写入失败 43/124 白耗 5.65 小时）均无显著增益。</li>
+      <li><strong>换执行框架能止漏交，止不住实现出错：</strong>换 <code>mini-SWE-agent</code> 或 <code>AGY CLI</code> 把空补丁压至 1 / 0、拉升至 <strong>65/113</strong>（+14 题，共同 76 题与原版分差由 −35.5 pp 收窄至 −9.2 / −1.3 pp），但 Pi、mini、AGY 三套框架下 <strong>独立测试失败全部精确为 35 题</strong>。</li>
+    </ul>
+
+    <figure class="chart">
+      <div class="chart-head">
+        <div class="chart-title">图 3　DeepSWE v1.1 全链路干预对照（Pi 调参、原版代写与四套执行框架，统一 0%–100% 刻度）</div>
+        <div class="chart-legend">
+          <span><i class="swatch" style="background:var(--kd-bar)"></i>原版 1214 KD</span>
+          <span><i class="swatch" style="background:var(--gen-bar)"></i>GenV1（Pi 框架）</span>
+          <span><i class="swatch" style="background:var(--pos-bar)"></i>GenV1（其他框架）</span>
+        </div>
+      </div>
+      <svg viewBox="0 0 980 456" role="img" aria-label="DeepSWE 113题基线、Pi调参、原版代写摘要与四套执行框架的通过率对比图">
+        <g stroke="#e2e6ec" stroke-width="1">
+          <line x1="250" y1="24" x2="250" y2="440" stroke="#7d8796"/>
+          <line x1="366" y1="24" x2="366" y2="440" stroke-dasharray="3 3"/>
+          <line x1="482" y1="24" x2="482" y2="440" stroke-dasharray="3 3"/>
+          <line x1="598" y1="24" x2="598" y2="440" stroke-dasharray="3 3"/>
+          <line x1="714" y1="24" x2="714" y2="440" stroke-dasharray="3 3"/>
+          <line x1="830" y1="24" x2="830" y2="440" stroke-dasharray="3 3"/>
+        </g>
+        <line x1="511.8" y1="24" x2="511.8" y2="440" stroke="#dc3b5d" stroke-width="1" stroke-dasharray="4 3" opacity="0.55"/>
+        <line x1="722.2" y1="24" x2="722.2" y2="440" stroke="#3b71ca" stroke-width="1" stroke-dasharray="4 3" opacity="0.55"/>
+        <g fill="#5a6473" font-size="12.5" text-anchor="middle">
+          <text x="250" y="15">0%</text>
+          <text x="366" y="15">20%</text>
+          <text x="482" y="15">40%</text>
+          <text x="598" y="15">60%</text>
+          <text x="714" y="15">80%</text>
+          <text x="830" y="15">100%</text>
+        </g>
+
+        <text x="238" y="48" text-anchor="end" font-size="13.5" font-weight="650" fill="#2456a6">Pi 基线 · 原版 1214</text>
+        <rect x="250" y="35" width="472.2" height="17" rx="2" fill="#3b71ca"/>
+        <text x="730" y="48" font-size="13" font-weight="650" fill="#2456a6">81.4%（92/113）</text>
+
+        <text x="238" y="75" text-anchor="end" font-size="13.5" font-weight="650" fill="#be2746">Pi 基线 · GenV1 默认</text>
+        <rect x="250" y="62" width="261.8" height="17" rx="2" fill="#dc3b5d"/>
+        <text x="520" y="75" font-size="13" font-weight="650" fill="#be2746">45.1%（51/113，空补丁 14 / 测败 35）</text>
+
+        <rect x="0" y="90" width="980" height="27" fill="#eef1f5"/>
+        <text x="16" y="109" font-size="12.5" font-weight="600" fill="#5a6473">Pi 内调整摘要策略与思考强度</text>
+
+        <text x="238" y="136" text-anchor="end" font-size="13" fill="#161a20">提前压缩 200K</text>
+        <rect x="250" y="123" width="236.1" height="16" rx="2" fill="#e56b84"/>
+        <text x="494" y="136" font-size="13" fill="#5a6473">40.7%（46/113，−5，空补丁 25 / 重读 1,827）</text>
+
+        <text x="238" y="162" text-anchor="end" font-size="13" fill="#161a20">思考档位 medium</text>
+        <rect x="250" y="149" width="266.9" height="16" rx="2" fill="#e56b84"/>
+        <text x="525" y="162" font-size="13" fill="#5a6473">46.0%（52/113，+1，输出反增 4.2%）</text>
+
+        <text x="238" y="188" text-anchor="end" font-size="13" fill="#161a20">延后压缩 380K</text>
+        <rect x="250" y="175" width="272.0" height="16" rx="2" fill="#e56b84"/>
+        <text x="530" y="188" font-size="13" fill="#5a6473">46.9%（53/113，+2，≥200K 占 49.3%）</text>
+
+        <text x="238" y="214" text-anchor="end" font-size="13" fill="#161a20">思考档位 high</text>
+        <rect x="250" y="201" width="277.2" height="16" rx="2" fill="#e56b84"/>
+        <text x="535" y="214" font-size="13" fill="#5a6473">47.8%（54/113，+3，未达显著）</text>
+
+        <text x="238" y="240" text-anchor="end" font-size="13" fill="#161a20">原版 1214 代写摘要</text>
+        <rect x="250" y="227" width="282.3" height="16" rx="2" fill="#e56b84"/>
+        <text x="540" y="240" font-size="13" fill="#5a6473">48.7%（55/113，+4，p = 0.644）</text>
+
+        <rect x="0" y="254" width="980" height="27" fill="#eef1f5"/>
+        <text x="16" y="273" font-size="12.5" font-weight="600" fill="#5a6473">切换执行框架（上条原版 KD · 下条 GenV1）</text>
+
+        <text x="238" y="308" text-anchor="end" font-size="13" fill="#161a20">DSH · 原版 / GenV1</text>
+        <rect x="250" y="288" width="359.3" height="13" rx="2" fill="#3b71ca"/>
+        <text x="617" y="299" font-size="12.5" fill="#2456a6">61.9%（70/113）</text>
+        <rect x="250" y="308" width="272.0" height="13" rx="2" fill="#149688"/>
+        <text x="530" y="319" font-size="12.5" fill="#0d746b">46.9%（53/113，+2，空补丁 21 / 测败 34）</text>
+
+        <text x="238" y="362" text-anchor="end" font-size="13" font-weight="650" fill="#161a20">mini-SWE · 原版 / GenV1</text>
+        <rect x="250" y="342" width="410.6" height="13" rx="2" fill="#3b71ca"/>
+        <text x="668" y="353" font-size="12.5" fill="#2456a6">70.8%（80/113，−12）</text>
+        <rect x="250" y="362" width="333.6" height="13" rx="2" fill="#149688"/>
+        <text x="591" y="373" font-size="12.5" font-weight="650" fill="#0d746b">57.5%（65/113，+14，空补丁 1 / 测败 35）</text>
+
+        <text x="238" y="416" text-anchor="end" font-size="13" font-weight="650" fill="#161a20">AGY CLI · 原版¹ / GenV1</text>
+        <rect x="250" y="396" width="343.4" height="13" rx="2" fill="#7da2dc"/>
+        <text x="601" y="407" font-size="12.5" fill="#2456a6">59.2%（45/76¹，37 题未启动）</text>
+        <rect x="250" y="416" width="333.6" height="13" rx="2" fill="#149688"/>
+        <text x="591" y="427" font-size="12.5" font-weight="650" fill="#0d746b">57.5%（65/113；同 76 题 44/76，测败 35）</text>
+      </svg>
+      <figcaption>¹ 原版 1214 在 AGY CLI 仅启动固定题序前 76 题（37 题未启动留作未决，全量区间 45–82/113）；剔除服务中断与超时子集后各框架分差收窄方向一致。</figcaption>
+    </figure>
+
+    <h3>2.4 正常交付退化类<span class="cat-meta">其余 5 项合计净少 78 题 · 75%–81% 正常交卷出错</span></h3>
+    <ul class="points">
+      <li><strong>多模态 MMMU-Pro（−11.0 pp*，−33 题）：</strong>78.8% 正常交卷选错，28 题可追踪独输中 23 题首次表态即错，错在读图坐标与实体绑定；思考反而略短于原版，非截断或控长问题。</li>
+      <li><strong>文档计算 OfficeQA Pro（−12.0 pp*，−16 题）：</strong>81.3% 正常交卷算错（20/24 独输形态对但值错，精确匹配 80 → 62），错在行列定位与单位换算（如百万倍误乘）；工具轮次与单轮输出双涨。</li>
+      <li><strong>指令遵循 IFBench（−6.7 pp，−20 题）：</strong>75.0% 正常交卷违约（35/43 独输仅单条规则，42 题思考内有计数仍错），错在连续词距与位置计数误差传播（改空白边界即可复现修复）。</li>
+      <li><strong>网页检索 BrowseComp-Plus（−3.3 pp，−5 题）：</strong>双方各 7 题触及 100 步限抵消，其余为交卷答错 4 + 截断 1；膨胀形态与 DeepSWE 相反——总调用反降（21.4K vs 23.1K），但工具轮思考暴涨 4.5×（795 → 3,585 tokens），线索查到未收束或在摘要中丢失。</li>
+      <li><strong>长上下文 AA-LCR（−4.0 pp，−4 题）：</strong>非主退化点，原版两服务间波动已达 9 题（KD 78 vs Suwen 87），个别独输错在权益口径选取与单位折算。</li>
+    </ul>
+
+    <h3>2.5 两项正向收益辨析<span class="cat-meta">AA-OmniScience（+4.0 pp）· AutomationBench（+2.5 pp）</span></h3>
+    <ul class="points">
+      <li><strong>AA-OmniScience（净分 −4 → +8 / 300）：</strong>答错倒扣规则下，未尝试题数翻倍（57 → 129）少答错 42 题，抵消了实际答对反少 30 题（115 → 85）；弃答 75 题净赚 +29 分，但双方直接作答反转的 24 题反净输 −12 分。</li>
+      <li><strong>AutomationBench（71 vs 68 / 120）：</strong>调用更精简（中位 65.5 vs 93.5）、API 报错更少，严格通过多 3 题，但平均局部业务断言完成度略低于原版（0.856 vs 0.878），禁止性断言失败略多（16 vs 13）。</li>
+    </ul>
+  </section>
+
+  <!-- ==================== 三、蒸馏数据问题与链路核查 ==================== -->
+  <section id="data-audit">
+    <h2>三、蒸馏数据问题与链路核查</h2>
+    <ul class="points">
+      <li><strong>SWE 监督前重后轻，缺少改后排错、压缩恢复与提交示范：</strong>教师 344 条 SWE 轨迹 <strong>87.2%</strong> 思考在首次写入前，改后反馈仅占 <strong>7.9%</strong>（失败后改实现再独立复测仅 0.63%）；因原地验证，<code>git commit</code> 为 0 条；仅 9/344 条触发压缩（≥200K 生成仅 8.5%，学生为 37.1%）。</li>
+      <li><strong>深推示范稀缺且教师满分自带冗长复查：</strong>7,146 条中末轮思考 &gt;65K 仅 <strong>5 条</strong>（DeepMath 仅 1 条、最深 69.5K，而学生 215/248 题超此深度），筛前 &gt;98K 数学与科学全零分；且 DeepMath 开头密度已达 387 tokens/千字，唯一 &gt;65K 样本在 21% 出正解后又重查 265 次。</li>
+      <li><strong>域配比偏斜、薄弱域量少且交付分片未打散：</strong>现版已按监督 token 配比，但 SWE + Terminal 仍占 K3 47.6% / 1214 49.2%（仅占 17.7% 样本），数学占 7.5%、指令 6.2%；视觉 4 集共 361 条（占 0.43%、末答合计仅 1,112 tokens，349 条 ≤8 tokens）、DR Finance 仅 34 条；交付分片按来源连续排列（前 256 行 90.0% 为 SWE+TMax）。</li>
+      <li><strong>256 条局部异常并集与 9 条压缩错位已锁定：</strong>含 9 条压缩续写接回旧历史（占全库 0.27%，却占 ≥300K 监督 100%；400K 截断另仅切 1 条 884 tokens）、1,446 轮全错工具（2.13%）与 Science Python 67 轮 stdout 隐藏异常栈、111 条局部投机命中（7.42%）、7 条科学正文长推演（占末答 3.00%）。不可粗暴按单次命中整条删（会把 &gt;32K 长解从 39 条砍到 18 条）或直接对末答加权（会放大正文长推演 3.25×）。</li>
+      <li><strong>链路核查已排除全局故障，锁定 3 个局部工程 Bug：</strong>2,679 组首轮输入与限额一致、138 万次思考回传 0 错位、7 项无裁判基准仍净少 217 题、与评测题直接重合为 0；检出 Pi 放行 32 次空正文摘要（被文件清单掩盖，31 轨 0/31 全零分）、25 例正常 <code>stop</code> 末轮纯思考、7 例工具末轮残缺 DSML。</li>
+    </ul>
+
+    <figure class="chart">
+      <div class="chart-head">
+        <div class="chart-title">图 4　SWE 思考阶段失衡 &amp; 四类关键决策状态的供需倒挂</div>
+      </div>
+      <svg viewBox="0 0 980 278" role="img" aria-label="左图为教师SWE思考监督与学生实际耗用的阶段对比，右图为四类关键状态在教师交付中的占比与学生评测触发占比对比">
+        <text x="10" y="21" font-size="14.5" font-weight="650" fill="#161a20">A. SWE 思考分布：首次写入前 vs 看到反馈后</text>
+        <rect x="10" y="33" width="10" height="10" rx="2" fill="#149688"/>
+        <text x="25" y="42" font-size="12.5" fill="#5a6473">首次写入前</text>
+        <rect x="106" y="33" width="10" height="10" rx="2" fill="#9fb3c8"/>
+        <text x="121" y="42" font-size="12.5" fill="#5a6473">写入当轮</text>
+        <rect x="190" y="33" width="10" height="10" rx="2" fill="#dc3b5d"/>
+        <text x="205" y="42" font-size="12.5" fill="#5a6473">看到修改反馈后</text>
+
+        <text x="106" y="81" text-anchor="end" font-size="13" font-weight="600" fill="#161a20">教师交付</text>
+        <text x="106" y="99" text-anchor="end" font-size="12" fill="#5a6473">（344 条）</text>
+        <rect x="114" y="66" width="287.8" height="27" rx="2" fill="#149688"/>
+        <text x="257.9" y="84" text-anchor="middle" font-size="13" fill="#ffffff" font-weight="650">87.2%</text>
+        <rect x="402.3" y="66" width="15.6" height="27" fill="#9fb3c8"/>
+        <rect x="418.4" y="66" width="25.6" height="27" rx="2" fill="#dc3b5d"/>
+        <text x="444" y="111" text-anchor="end" font-size="12.5" fill="#be2746" font-weight="650">反馈后仅 7.9%（失败复测仅 0.63%）</text>
+
+        <text x="106" y="145" text-anchor="end" font-size="13" font-weight="600" fill="#2456a6">原版 1214</text>
+        <text x="106" y="163" text-anchor="end" font-size="12" fill="#5a6473">（106 题）</text>
+        <rect x="114" y="130" width="157.4" height="27" rx="2" fill="#149688"/>
+        <text x="192.7" y="148" text-anchor="middle" font-size="13" fill="#ffffff" font-weight="650">47.7%</text>
+        <rect x="271.9" y="130" width="21.5" height="27" fill="#9fb3c8"/>
+        <rect x="293.9" y="130" width="150.1" height="27" rx="2" fill="#dc3b5d"/>
+        <text x="369.0" y="148" text-anchor="middle" font-size="13" fill="#ffffff" font-weight="650">45.6%</text>
+
+        <text x="106" y="203" text-anchor="end" font-size="13" font-weight="600" fill="#be2746">GenV1</text>
+        <text x="106" y="221" text-anchor="end" font-size="12" fill="#5a6473">（106 题）</text>
+        <rect x="114" y="188" width="147.2" height="27" rx="2" fill="#149688"/>
+        <text x="187.6" y="206" text-anchor="middle" font-size="13" fill="#ffffff" font-weight="650">44.6%</text>
+        <rect x="261.7" y="188" width="7.2" height="27" fill="#9fb3c8"/>
+        <rect x="269.4" y="188" width="174.6" height="27" rx="2" fill="#dc3b5d"/>
+        <text x="356.7" y="206" text-anchor="middle" font-size="13" fill="#ffffff" font-weight="650">53.1%</text>
+        <text x="10" y="258" font-size="12.5" fill="#5a6473">另：400K 截断仅切掉 1 条的 884 tokens（0.00165%）。</text>
+
+        <line x1="468" y1="8" x2="468" y2="266" stroke="#e1e5ec" stroke-width="1"/>
+
+        <text x="488" y="21" font-size="14.5" font-weight="650" fill="#161a20">B. 关键决策状态的供给 vs 学生触发占比</text>
+        <rect x="488" y="33" width="10" height="10" rx="2" fill="#149688"/>
+        <text x="503" y="42" font-size="12.5" fill="#5a6473">教师交付占比</text>
+        <rect x="602" y="33" width="10" height="10" rx="2" fill="#dc3b5d"/>
+        <text x="617" y="42" font-size="12.5" fill="#5a6473">学生评测占比</text>
+
+        <text x="604" y="79" text-anchor="end" font-size="13" font-weight="600" fill="#161a20">数学思考 &gt;65K</text>
+        <rect x="614" y="60" width="196" height="11" rx="2" fill="#eef1f5"/>
+        <rect x="614" y="60" width="2" height="11" rx="1" fill="#149688"/>
+        <text x="818" y="70" font-size="12.5" fill="#0d746b">0.1%（1/944）</text>
+        <rect x="614" y="76" width="196" height="11" rx="2" fill="#eef1f5"/>
+        <rect x="614" y="76" width="169.9" height="11" rx="2" fill="#dc3b5d"/>
+        <text x="818" y="86" font-size="12.5" fill="#be2746" font-weight="650">86.7%（215/248）</text>
+
+        <text x="604" y="129" text-anchor="end" font-size="13" font-weight="600" fill="#161a20">SWE 触发压缩</text>
+        <rect x="614" y="110" width="196" height="11" rx="2" fill="#eef1f5"/>
+        <rect x="614" y="110" width="5.1" height="11" rx="2" fill="#149688"/>
+        <text x="818" y="120" font-size="12.5" fill="#0d746b">2.6%（9/344）</text>
+        <rect x="614" y="126" width="196" height="11" rx="2" fill="#eef1f5"/>
+        <rect x="614" y="126" width="144.1" height="11" rx="2" fill="#dc3b5d"/>
+        <text x="818" y="136" font-size="12.5" fill="#be2746" font-weight="650">73.5%（83/113）</text>
+
+        <text x="604" y="179" text-anchor="end" font-size="13" font-weight="600" fill="#161a20">SWE ≥200K 生成</text>
+        <rect x="614" y="160" width="196" height="11" rx="2" fill="#eef1f5"/>
+        <rect x="614" y="160" width="16.7" height="11" rx="2" fill="#149688"/>
+        <text x="818" y="170" font-size="12.5" fill="#0d746b">8.5%</text>
+        <rect x="614" y="176" width="196" height="11" rx="2" fill="#eef1f5"/>
+        <rect x="614" y="176" width="72.7" height="11" rx="2" fill="#dc3b5d"/>
+        <text x="818" y="186" font-size="12.5" fill="#be2746" font-weight="650">37.1%</text>
+
+        <text x="604" y="229" text-anchor="end" font-size="13" font-weight="600" fill="#161a20">SWE 要求提交</text>
+        <rect x="614" y="210" width="196" height="11" rx="2" fill="#eef1f5"/>
+        <text x="818" y="220" font-size="12.5" fill="#0d746b">0.0%（0/344）</text>
+        <rect x="614" y="226" width="196" height="11" rx="2" fill="#dc3b5d"/>
+        <text x="818" y="236" font-size="12.5" fill="#be2746" font-weight="650">100%（评测必交）</text>
+
+        <text x="488" y="262" font-size="12.5" fill="#5a6473">注：9 条压缩续写历史错位占全库 0.27%，重切即可修复。</text>
+      </svg>
+      <figcaption>左图分母为教师 344 条 SWE 与同题 106 题；右图第一项为教师 DeepMath 末轮 &gt;65K（1/944，最深 69.5K）对比学生在原版答对的 248 道数学题中超此深度占比（215/248）。</figcaption>
+    </figure>
+  </section>
+
+  <!-- ==================== 四、下一版数据方向 ==================== -->
+  <section id="next-data">
+    <h2>四、下一版数据方向</h2>
+    <ol class="points">
+      <li><strong>修 Bug、清坏 Pattern、补缺失 Pattern（含升级筛选）：</strong>重切 9 条压缩续写轨迹修正历史投影，交付前行级打散分片；升级分通道筛选，对 256 条异常并集（全错工具轮、Python stdout 异常栈、科学正文长推演、工具长前言、局部投机与无增量复查）做按通道清理或局部掩码（不粗暴整条删掉稀缺长解）；定向补足 SWE 改后排错、独立复测、压缩恢复与 <code>git commit</code> 协议示范，以及数学/科学长推理中的换法与收束过程。</li>
+      <li><strong>每类扩充数量与多样性（多数据集混合）：</strong>每类能力混合引入多个数据集，扩充薄弱域样本规模（如视觉 4 集共 361 条且末答仅 1,112 tokens、DR Finance 34 条、SWE 344 条、DeepMath 944 条），解决单数据集数量少以及题型、验证与交付 pattern 单一的问题。</li>
+      <li><strong>进一步调整各域监督 Token 配比：</strong>当前版本已按监督 token 配比，但实际分布仍高度集中（SWE + Terminal 占 K3 47.6% / 1214 49.2%，数学 7.5%、指令 6.2%、视觉四项合计 0.43%）；结合本轮各能力域退化情况重新调整域间及关键阶段（如 SWE 改后排错、数学有效深推）的 token 占比。</li>
+    </ol>
+  </section>
+
+</main>
+</body>
+</html>
