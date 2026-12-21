@@ -566,3 +566,28 @@ def parallel():
         ),
     )
     print(name, total, len(seen), excluded)
+
+
+def wrappers():
+    """Index the original shell wrappers by the digest stored with each hidden test."""
+    import gzip
+    from publish import private
+
+    dest = DATA / "prepared/lego/wrappers.gz"
+    private(dest)
+    wanted = {
+        r["reference"]["script"]
+        for r in map(json.loads, (dest.parent / "rows.bin").open("rb"))
+    }
+    by_hash = {}
+    for k, fileset in tasks(
+        next(p for p in files("lego") if p.name.endswith(".tar.gz"))
+    ):
+        script = fileset["tests/test.sh"]
+        h = sha(script)
+        if h in wanted:
+            by_hash[h] = script.decode()
+    require(wanted == set(by_hash))
+    data = gzip.compress(encoded(by_hash), mtime=0)
+    write(dest, data)
+    print("wrappers", len(by_hash), sha(data))

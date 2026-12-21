@@ -79,6 +79,13 @@ def control(args):
         cwd=cwd,
         timeout=600,
     )
+    if lego:
+        sys.path.insert(0, str(folder))
+        from prelude import prepare
+
+        setup = prepare(d["tests/test.sh"].decode())
+        if setup:
+            case["prelude"] = setup
     raw["bundle.gz"] = gzip.compress(encoded(case), mtime=0)
     im = read(HERE / "checks/images/ubuntu.bound.json")["image"]
     env = deepcoder.verification_env(None, "control", {})
@@ -118,7 +125,7 @@ def main():
             )
         )
         freeze(
-            HERE / f"checks/{name}.controls.json",
+            HERE / f"checks/full/{name}.controls.json",
             dict(
                 samples=items,
                 image=items[0]["image"],
@@ -130,3 +137,81 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def publish_setup():
+    """Retain every approved row and the frozen pilots while extending the verifier bootstrap."""
+    from publish import BASE, digest, write, assets, adapter, pool, prepare
+    from readback import one
+    from core import campaign
+
+    base = HERE / "checks"
+    checks = base / "full"
+    cat = read(assets.CATALOG)
+    for name in ("lego", "nemotron"):
+        require((HERE / f"pilots/t28-{name}/resources.json").is_file())
+        require(not campaign.reserved_ids([name])[name])
+        old = read(base / f"{name}.audit.json")
+        controls = checks / f"{name}.controls.json"
+        proof = read(controls)
+        view = cat["pools"][name]
+        require(
+            proof["sha256"] == view["sha256"] and old["build"] == cat["sources"][name]
+        )
+        require(
+            all(
+                r["files"] == proof["files"] and r["image"] == proof["image"]
+                for r in proof["samples"]
+            )
+        )
+        source = BASE / f"benchmarks/{name}/source.json"
+        lock = read(source)
+        require(proof["image"] == lock["image"])
+        if name == "lego":
+            setup = read(base / "lego.setup.json")
+            require(setup["wrappers"] == digest(DATA / "prepared/lego/wrappers.gz"))
+            require(
+                setup["adapter"] == digest(BASE / "benchmarks/_terminal/prelude.py")
+            )
+            require(read(base / "lego.setup-probe.json")["files"] == proof["files"])
+            lock.update(bootstrap=setup["adapter"])
+        for k, v in proof["files"].items():
+            require(digest(BASE / "benchmarks/_terminal" / k) == v)
+        freeze(checks / f"{name}.json", read(base / f"{name}.json"))
+        audit = checks / f"{name}.audit.json"
+        freeze(
+            audit,
+            dict(
+                old,
+                controls=digest(controls),
+                prior=digest(base / f"{name}.audit.json"),
+            ),
+        )
+        require(
+            lock["audit_sha256"] in (digest(base / f"{name}.audit.json"), digest(audit))
+        )
+        lock.update(verifier_files=proof["files"], audit_sha256=digest(audit))
+        write(source, encoded(lock), replace=True)
+        view.update(source_sha256=digest(source), audit_sha256=digest(audit))
+    write(assets.CATALOG, encoded(cat), replace=True)
+    for name in ("lego", "nemotron"):
+        ref = assets.binding(name)
+        _, _, backend = adapter(name, ref)
+        prior = read(base / f"{name}.prepared.json")
+        cid = next(
+            r["id"]
+            for r in map(json.loads, pool.records(name, ref["pool_index"]))
+            if sha(r["id"].encode()) == prior["reserve"]
+        )
+        case = prepare.prepare_one(
+            name, None, [cid], backend, solve_timeout_sec=10800, binding=ref
+        )[cid]
+        require(
+            all(
+                case["files"][k] == v
+                for k, v in prior["case"]["files"].items()
+                if k not in ("runner.py", "bundle.gz", "task_spec.json")
+            )
+        )
+        freeze(checks / f"{name}.prepared.json", dict(prior, case=case))
+        one(name)

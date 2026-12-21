@@ -36,10 +36,12 @@ def items(name):
 
         for row in candidates(name):
             yield row, [row["oracle"], row["reference"]["test"]]
-    elif name in ("smith", "swe_gym", "feature"):
+    elif name in ("smith", "swe_gym", "feature", "swe_gym_extra"):
         from candidates import software
 
-        yield from software(name)
+        yield from software(
+            name.removesuffix("_extra"), supplemental=name == "swe_gym_extra"
+        )
     elif name in ("multi_if", "sequor"):
         from candidates import dialogs
 

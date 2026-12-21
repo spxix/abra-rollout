@@ -40,19 +40,21 @@ def inventory():
     by_name = {}
     counts = collections.Counter()
     for name in ORDER:
-        proof_dir = CHECK if name in PRIOR else HERE / "checks"
+        added = name == "swe_gym" and (CHECK / "swe_gym.json").exists()
+        proof_dir = CHECK if (CHECK / (name + ".json")).is_file() else HERE / "checks"
         meta = read(proof_dir / (name + ".json"))
         if name in EXTRA:
-            require(meta["screen"] == digest(CHECK / (name + ".screen.json")))
+            screen = name + "_extra" if added else name
+            require(meta["screen"] == digest(CHECK / (screen + ".screen.json")))
             require(
                 read(proof_dir / (name + ".controls.json"))["sha256"] == meta["sha256"]
             )
         proofs = {}
         passed = set()
         attempted = 0
-        from full_pool import screened
+        from extend import stream as screened
 
-        for x in calibrated(name, proofs) if name in PRIOR else screened(name):
+        for x in calibrated(name, proofs) if name in PRIOR else screened(screen):
             attempted += 1
             if x is not None:
                 require(x["id"] not in passed)

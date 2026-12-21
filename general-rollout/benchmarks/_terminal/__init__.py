@@ -4,6 +4,7 @@ import json, gzip
 from pathlib import Path
 from core.files import read, encoded, sha
 from core.errors import InconclusiveVerifier
+from .prelude import prepare as prelude
 from .._closed import selected_pool
 from .._harbor import output
 
@@ -17,6 +18,7 @@ dependencies = (
     "_harbor.py",
     "_terminal/__init__.py",
     "_terminal/runner.py",
+    "_terminal/prelude.py",
     "_terminal/bridge.py",
 )
 
@@ -26,6 +28,10 @@ def prepare(src, lock, wanted=None):
     scripts = {k: (HERE / k).read_bytes() for k in ("bridge.py", "runner.py")}
     if {k: sha(v) for k, v in scripts.items()} != lock["verifier_files"]:
         raise ValueError("terminal bridge drift")
+    if name == "lego":
+        wrappers = json.loads(
+            gzip.decompress((ROOT / name / "wrappers.gz").read_bytes())
+        )
     with (ROOT / name / "fixtures.bin").open("rb") as stream:
         for line in selected_pool(name, lock, wanted):
             r = json.loads(line)
@@ -44,6 +50,13 @@ def prepare(src, lock, wanted=None):
                 seeds=bundle["seeds"],
             )
             controls = dict(cwd=r["cwd"], timeout=d["timeout"], tests=bundle["tests"])
+            if name == "lego":
+                script = wrappers[d["script"]]
+                if sha(script.encode()) != d["script"]:
+                    raise ValueError("verifier wrapper drift")
+                setup = prelude(script)
+                if setup:
+                    controls["prelude"] = setup
             prompt = (
                 r["prompt"]
                 + "\n\nUse the offline shell. Each command starts in "

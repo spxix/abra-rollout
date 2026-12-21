@@ -45,7 +45,7 @@ def one(name, extra=None):
         ref = assets.attached(
             name,
             [identity],
-            ref["pool_index"]["sha256"],
+            read(HERE / f"checks/images/{name}.bound.json")["job"]["manifest_sha256"],
             dirpath / "software-runtime/bindings",
         )
     with tempfile.TemporaryDirectory(dir=dirpath) as work:
@@ -90,7 +90,7 @@ try {await readInput(process.argv[1])} catch {process.exitCode=3}"""
         identity in {x["id"] for x in read(index)["rows"]} if index.exists() else None
     )
     if reserved is not None:
-        if checks.name == "full":
+        if checks.name == "full" and not software:
             require(reserved == (expected["count"] == len(read(index)["rows"])))
         else:
             require(reserved == (software or expected["count"] <= 3))

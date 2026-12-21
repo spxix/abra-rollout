@@ -10,14 +10,14 @@ from core import assets, campaign, prepare, pool
 import readback
 
 
-def install(name, catalog):
+def install(name, catalog, baseline=OLD):
     directory = STAGE / ("finqa-by-question" if name == "finqa" else name)
     path = CHECK / (name + ".json")
     control = CHECK / (name + ".controls.json")
     audit = CHECK / (name + ".audit.json")
     m = read(path)
-    old = OLD["pools"][name]
-    require(m["prefix"] == digest(prior(name)) == OLD["sources"][name])
+    old = baseline["pools"][name]
+    require(m["prefix"] == digest(prior(name)) == baseline["sources"][name])
     require(
         read(audit)["build"] == digest(path)
         and read(audit)["controls"] == digest(control)

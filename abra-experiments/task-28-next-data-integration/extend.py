@@ -23,6 +23,12 @@ from expand import keys, ORDER
 from core import assets
 
 
+def stream(name):
+    if name == "swe_gym_extra":
+        yield from screened("swe_gym")
+    yield from screened(name)
+
+
 def merge(name, previous, target=None):
     ids = set()
     groups = set(previous)
@@ -34,7 +40,7 @@ def merge(name, previous, target=None):
     index = hashlib.sha256()
     families = set()
     histories = set()
-    for row in screened(name):
+    for row in stream(name):
         require(row["id"] not in ids)
         ids.add(row["id"])
         terms = keys(row)
@@ -93,16 +99,19 @@ def stage(name):
     previous = set()
     cat = read(assets.CATALOG)
     for other, binding in cat["pools"].items():
-        if other not in guard.OLD and other != name:
+        if other not in guard.OLD and other != name.removesuffix("_extra"):
             for line in pool.records(other, binding):
                 previous.update(keys(json.loads(line)))
-    if name == "nemotron":
+    if name in ("nemotron", "swe_gym_extra"):
         for other in ("feature", "lego", "sheetcopilot"):
             if other not in cat["pools"]:
                 with (DATA / "prepared" / other / "rows.bin").open("rb") as f:
                     for line in f:
                         previous.update(keys(json.loads(line)))
-    folder = DATA / "prepared" / name
+    more = name == "swe_gym_extra"
+    from expand import STAGE
+
+    folder = STAGE / "swe_gym" if more else DATA / "prepared" / name
     private(folder / "rows.bin")
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=folder) as d:
@@ -118,7 +127,18 @@ def stage(name):
             with dest.open("rb") as stream:
                 require(hashlib.file_digest(stream, "sha256").hexdigest() == h)
     scan = CHECK / (name + ".screen.json")
-    require(meta["raw"] == read(scan)["passed"] and meta["accepted"] > 0)
+    if more:
+        name = "swe_gym"
+        old = read(HERE / "checks/swe_gym.json")
+        require(old["raw"] + read(scan)["passed"] == meta["raw"])
+        require(old["screen"] == digest(CHECK / "swe_gym.screen.json"))
+        with (folder / "rows.bin").open("rb") as f:
+            require(sha(f.read(old["bytes"])) == old["sha256"])
+        meta.update(
+            prefix=digest(HERE / "checks/swe_gym.json"), prefix_count=old["accepted"]
+        )
+    else:
+        require(meta["raw"] == read(scan)["passed"] and meta["accepted"] > 0)
     source = SOURCE / name / "data.json"
     if not source.exists():
         source = SOURCE / name / ("hub.json" if name == "contests" else "git.json")
@@ -132,9 +152,52 @@ def stage(name):
         sha256=data,
         index_sha256=index,
     )
-    freeze(HERE / "checks" / (name + ".json"), meta)
+    if more:
+        freeze(CHECK / "swe_gym.json", meta)
+        controls = HERE / "checks/swe_gym.controls.json"
+        require(read(controls)["sha256"] == old["sha256"])
+        freeze(
+            CHECK / "swe_gym.controls.json",
+            dict(
+                sha256=meta["sha256"],
+                proofs={str(controls.relative_to(HERE)): digest(controls)},
+            ),
+        )
+        freeze(
+            CHECK / "swe_gym.audit.json",
+            dict(
+                build=digest(CHECK / "swe_gym.json"),
+                controls=digest(CHECK / "swe_gym.controls.json"),
+                prior=digest(HERE / "checks/swe_gym.audit.json"),
+                checked=meta["accepted"],
+                cross_pool_hits=0,
+            ),
+        )
+    else:
+        freeze(HERE / "checks" / (name + ".json"), meta)
     print(name, meta["accepted"], meta["excluded"], flush=True)
     return meta
+
+
+def append_gym():
+    from release import install
+    from readback import historical, one
+    from core.files import write
+    from core import campaign
+
+    name = "swe_gym"
+    pilot = HERE / "pilots/t28-swe-gym"
+    base = historical(read(pilot / "runtime.json")["source_commit"])
+    catalog = read(assets.CATALOG)
+    require(not campaign.reserved_ids([name])[name])
+    install(name, catalog, base)
+    write(assets.CATALOG, encoded(catalog), replace=True)
+    expected = read(HERE / "checks/swe_gym.prepared.json")
+    freeze(
+        CHECK / "swe_gym.prepared.json",
+        dict(expected, count=catalog["pools"][name]["count"]),
+    )
+    one(name)
 
 
 def finance():
@@ -178,7 +241,9 @@ def finance():
 if __name__ == "__main__":
     os.umask(0o077)
     for name in sys.argv[1:]:
-        if name == "tatqa":
+        if name == "--publish-gym":
+            append_gym()
+        elif name == "tatqa":
             finance()
         else:
             stage(name)

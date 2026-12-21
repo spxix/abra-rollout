@@ -51,6 +51,15 @@ def ready(specs, *, variants=False):
                 for v in pool.records(name, ref["pool_index"], reserved[name])
             )
         folded = 0
+        # Prioritize multi-step tasks without imposing a quota on any stratum.
+        ranks = (
+            {"engineering": 1}
+            if name == "lego"
+            else {"medium_shard1": 1, "medium_shard2": 1, "easy": 2}
+            if name == "nemotron"
+            else {}
+        )
+        buckets = [[], [], []]
         for line in pool.records(name, ref["pool_index"]):
             x = json.loads(line)
             if x["id"] not in reserved[name]:
@@ -59,9 +68,11 @@ def ready(specs, *, variants=False):
                         folded += 1
                         continue
                     seen.add(x["family"])
-                rows.append(
+                buckets[ranks.get(x.get("stratum"), 0)].append(
                     dict(dataset=name, id=x["id"], item=name, material_sha256=sha(line))
                 )
+        for bucket in buckets:
+            rows.extend(bucket)
         remaining = len(rows) - size
         require(remaining + folded + len(reserved[name]) == current["accepted"])
         if folded:

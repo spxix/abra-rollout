@@ -1,0 +1,92 @@
+{
+  "pool": 9705,
+  "planned": 1,
+  "scored": 1,
+  "unresolved": 0,
+  "positive": 1,
+  "labels": {
+    "pass": 1
+  },
+  "eligible": 1,
+  "rows": 1,
+  "full_tokens": 5002,
+  "supervision_tokens": 2790,
+  "run_ms": 61178,
+  "queue_ms": 297,
+  "input_tokens": 17499,
+  "output_tokens": 2928,
+  "tool_calls": 5,
+  "billed_amount": null,
+  "training_sha256": "100c4eea2fe109481f5fc618b5b923c6a7c29dbb4d433c77ea09dd09716b58db",
+  "runtime_sha256": "ddd1a5ca4fc0e2e15f7fe51e1f882790754263a7faefc8a49b665463a9f6f087",
+  "samples": [
+    {
+      "sample_sha256": "63133f5015820d4b5e6f16e2a49c9f80a159a17a7f6833dff784fd89720488b5",
+      "case_sha256": "f7017783ba618397aa6c225316b66ef8784982f64a05bdaa29d7aa1a3e9793b6",
+      "sample": 1,
+      "identity": {
+        "run": "a7fac215-aaed-4ed7-ab03-5b13ffeb2f6f",
+        "session": "ses_01MACY2QJ8KQ0V7FQZ78ZZDHSA",
+        "task": "run_01MACY2VRND0T90B5NRRTZ35KZ",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 1,
+      "result": {
+        "exit": 0,
+        "deps": false,
+        "tests": 12,
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pending": 0,
+        "other": 0,
+        "score": 1,
+        "label": "pass"
+      },
+      "usage": {
+        "calls": 6,
+        "errors": 0,
+        "durationMs": 21363,
+        "maxDurationMs": 7834,
+        "firstByteMs": 1953,
+        "inputTokens": 17499,
+        "outputTokens": 2928
+      },
+      "timing": {
+        "queuedMs": 297,
+        "runMs": 61178
+      },
+      "trace": {
+        "requests": 6,
+        "responses": 6,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 6,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0,
+        "calls": 5,
+        "python_calls": 0,
+        "tool_errors": 0,
+        "last_tool_error": 0
+      },
+      "k3": {
+        "full_tokens": 5002,
+        "supervision_tokens": 2790,
+        "assistant_turns": 6,
+        "missing_thinking_turns": 0,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": true,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-lego-1",
+      "decision_sha256": "f559c89ac9d27958875ba1973975dd77476374543cbc695b8fd71890ad23a0ee"
+    }
+  ]
+}

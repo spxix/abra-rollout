@@ -39,6 +39,8 @@ def evaluate():
         "/tests/test_outputs.py",
         "-rA",
     ]
+    if obj.get("prelude"):
+        cmd = ["/bin/bash", "-c", obj["prelude"] + '\nexec "$@"\n', "verify", *cmd]
     proc = subprocess.run(
         cmd,
         cwd=obj["cwd"],

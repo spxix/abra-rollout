@@ -216,16 +216,16 @@ def execute(name):
 
 
 def label_validation():
-    """Classify only the pinned Task-28 runs, including both OpenThoughts starts."""
-    from expand import ORDER
+    """Reconcile all pinned Task-28 validation starts, including the three recoveries."""
+    from qualify import ORDER
     from publish import private as check_private
 
     pilots = HERE / "pilots"
     roots = {pilots / ("t28-" + n.replace("_", "-")): n for n in ORDER}
-    roots[pilots / "t28-openthoughts-recovery"] = "openthoughts"
+    for name in ("openthoughts", "multi_if", "sequor"):
+        roots[pilots / ("t28-" + name.replace("_", "-") + "-recovery")] = name
     keys = set()
     counts = {}
-    markers = {}
     with campaign.reservation_lock():
         for root, name in roots.items():
             dest = campaign.private(root)
@@ -255,8 +255,7 @@ def label_validation():
             )
             keys.update((name, r["id"]) for r in rows)
             data = campaign.purpose_record(dest, "validation", pilot["index_sha256"])
-            require(not marker.exists() or read(marker) == data)
-            markers[marker] = data
+            require(marker.is_file() and read(marker) == data)
             counts[root.name] = dict(
                 rows=len(rows),
                 index_sha256=pilot["index_sha256"],
@@ -269,8 +268,6 @@ def label_validation():
                 for name in ORDER
             )
         )
-        for marker, data in markers.items():
-            freeze(marker, data)
     record = dict(
         campaigns=counts, rows=sum(x["rows"] for x in counts.values()), unique=len(keys)
     )

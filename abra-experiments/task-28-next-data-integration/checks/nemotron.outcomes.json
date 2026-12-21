@@ -1,0 +1,92 @@
+{
+  "pool": 178092,
+  "planned": 1,
+  "scored": 1,
+  "unresolved": 0,
+  "positive": 0,
+  "labels": {
+    "tests_failed": 1
+  },
+  "eligible": 0,
+  "rows": 0,
+  "full_tokens": 0,
+  "supervision_tokens": 0,
+  "run_ms": 639806,
+  "queue_ms": 98,
+  "input_tokens": 2374849,
+  "output_tokens": 115736,
+  "tool_calls": 53,
+  "billed_amount": null,
+  "training_sha256": "1a1808bf35913caaef8630c500ec9bf7a5016d04d0c8bf099318c4ce695d43db",
+  "runtime_sha256": "af2d274170ac4bb45d97dc13bc2bd10fe62e406e0f78e9671ffcbc252be18390",
+  "samples": [
+    {
+      "sample_sha256": "b493e88e8b5eab46c8a314040d2cd37b74126881afc7512620816d2683bd3dd6",
+      "case_sha256": "540e206de01177d515b02114b3710786c0453f3a7dc305b0e087ef8ada498828",
+      "sample": 1,
+      "identity": {
+        "run": "75fa9a47-431b-4c43-98c2-2a8536450e5b",
+        "session": "ses_01MACY2VNFDKCSK2Z429841KZH",
+        "task": "run_01MACY3008Q66ETC85V4X8H6SA",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 0,
+      "result": {
+        "exit": 1,
+        "deps": false,
+        "tests": 7,
+        "passed": 2,
+        "failed": 5,
+        "skipped": 0,
+        "pending": 0,
+        "other": 0,
+        "score": 0,
+        "label": "tests_failed"
+      },
+      "usage": {
+        "calls": 36,
+        "errors": 0,
+        "durationMs": 555686,
+        "maxDurationMs": 66739,
+        "firstByteMs": 17391,
+        "inputTokens": 2374849,
+        "outputTokens": 115736
+      },
+      "timing": {
+        "queuedMs": 98,
+        "runMs": 639806
+      },
+      "trace": {
+        "requests": 36,
+        "responses": 36,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 36,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0,
+        "calls": 53,
+        "python_calls": 0,
+        "tool_errors": 0,
+        "last_tool_error": 0
+      },
+      "k3": {
+        "full_tokens": 133320,
+        "supervision_tokens": 107974,
+        "assistant_turns": 36,
+        "missing_thinking_turns": 0,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": false,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-nemotron-1",
+      "decision_sha256": "86c40c8f43b38d7f72f472d8474eea3441227e8ebc0edc4af84aec94f46e52a1"
+    }
+  ]
+}

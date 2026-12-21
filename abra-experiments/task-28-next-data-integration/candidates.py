@@ -77,9 +77,13 @@ def gym():
         yield x
 
 
-def software(name):
+def software(name, *, supplemental=False):
     repos = set(read(guard.OUT / "repos.json"))
     for r in gym() if name == "swe_gym" else records(name):
+        if supplemental:
+            require(name == "swe_gym")
+            if r is None or r["PASS_TO_PASS"]:
+                continue
         if (
             r is None
             or name == "smith"
@@ -95,7 +99,7 @@ def software(name):
             not (r["problem_statement"] or "").strip()
             or not r["patch"]
             or not r["FAIL_TO_PASS"]
-            or not r["PASS_TO_PASS"]
+            or (not supplemental and not r["PASS_TO_PASS"])
         ):
             yield "missing_prompt_patch_or_suite"
             continue
