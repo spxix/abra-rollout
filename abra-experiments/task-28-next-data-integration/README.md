@@ -1,6 +1,6 @@
 # Task-28 接入验证入口
 
-可用范围、固定分母及最终剩余题索引见[验证报告](../../abra-tasks/task-28-next-data-integration/report.md)。[执行方案](../../abra-tasks/task-28-next-data-integration/plan.md)固定发布版本、运行提交、三种模型调用和验收条件。这里只提供复用入口。所有命令从 abra-rollout 工作区根目录执行。
+可用范围、固定分母及正式可用索引见[验证报告](../../abra-tasks/task-28-next-data-integration/report.md)。[执行方案](../../abra-tasks/task-28-next-data-integration/plan.md)固定发布版本、运行提交、三种模型调用和验收条件。这里只提供复用入口。所有命令从 abra-rollout 工作区根目录执行。
 
 ## 只读核验与后续选题
 
@@ -18,24 +18,24 @@ export PYTHONPATH="$PWD/.local/omni/main-extra:$PWD/general-rollout:$HOME/.cache
 ```
 
 - [results.py](results.py) 按已交付的批次读取每题决策，要求原件验证、复判及训练计数一致。[trace_audit.py](trace_audit.py) 复核实际模型、会话隔离、思考回传、工具配对和图像。[operations.py](operations.py) 复核核销、提交、最终分片配置及调度计时。加 `close` 会查询所有自有 UUID 并冻结新的带时点快照。
-- [available.py](available.py) 接受有训练回读证据的分项名，按参数顺序生成有序私有索引。它会剔除工作区内全部已初始化训练批次的预留题，包括零分题。只有生成索引的步骤，没有提交操作。按发布顺序取未预留题，写分项名取全部，写 `分项名=数量` 只取指定数量。例子从两个检索来源各取部分题。
+- [available.py](available.py) 在[通过来源验收的 12 项](checks/full/catalog.json)中按指定顺序生成题单，只排除先前正式批次预留的题。接入验证的题单、作答结果和筛选结果均不影响正式选题。仅生成索引不会占用题额，也不会提交作答。以下示例分别选取 FinQA 与 HotpotQA 的全部可用母题，以及 AppWorld 的全部可用初态。
 
 ```bash
 "$PY" -B "$E/available.py" finqa hotpot
 "$PY" -B "$E/available.py" --variants appworld
 ```
 
-[available/](available/) 中与输出摘要同名的文件给出各分项余量和受限文件位置。新批次要覆盖所选索引全部行，配置里的 `order` 和 `training` 使用题单里实际有题的分项及顺序。先初始化再生成下一批，避免两张尚未预留的索引相互重叠。正式批次另建配置，使用[统一入口](../../general-rollout/README.md#跨批采集入口)和新的批次名。不要复用验证题单或将本次验证模型默认设为正式教师。
+[独立题回执](available/9672014effa9c370dd61162b3d52c3eda16d2e2bc54165c0d6b2d73cf4e46368.json)覆盖 79,326 道题，每个母题组取一个代表。[含变体回执](available/a817b8b1d70c710ff4e3e77b581cfeb0e03d9ee7cc38986d531c6a10753c080f.json)覆盖 85,396 道题，包括所有合格初态、证据组合和换参实例。两份题单重叠。按所选回执的 `relative_path` 读取受限题单，`index_sha256` 填入实验配置。配置的 `order` 和 `training` 与题单中的实际分项及顺序一致。
 
-默认每个未使用母题保留一个代表。显式加 `--variants` 时保留所有通过独立验证且未派发的初态、证据组合和参数变体，仍按题号扣除已保留的样本。两个索引存在重合，切换前应从当前账本重新生成。只有调用者指定 `分项=数量` 才对新索引限量，题池始终完整。
+正式采集使用[统一入口](../../general-rollout/README.md#跨批采集入口)，另设批次名和正式教师。初始化后再选下一批，按当时的正式账本重新生成。默认排除已正式采集或预留过的母题组，`--variants` 只排除正式账本内的具体题号。只有调用者指定 `分项名=数量` 才限量。正式初始化会再次检查题号冲突。
 
 ## 全量建池与证据
 
 - [recheck.py](recheck.py) 重读冻结来源，目录级停止证据见 [recheck/](checks/full/recheck/)。[full_pool.py](full_pool.py) 对可适配记录逐条过滤，重复执行须匹配已有摘要。题面、原解、页面与初态保留在受限目录。
 - [expand.py](expand.py) 按 `ORDER` 合并历史前缀和通过定标的新增记录。[release.py](release.py) 写目录和来源绑定，只在发布新版本时运行。每项的建池、定标、索引与准备回读证据在 [checks/full/](checks/full/)。
-- [qualify.py](qualify.py) 在新目录验证完毕后复核跨来源并题、首轮索引、两个余量视图及分片覆盖，只写入索引和脱敏统计。历史目录及原始回执用于重放，首轮脚本以计划中的首轮提交为准。
+- [qualify.py](qualify.py) 复核[25 项覆盖范围](checks/full/coverage.json)及[题池对账](checks/full/inventory.json)，以首次正式采集前的零预留状态为基准。它在临时账本中分别调用正式初始化入口，比对全部题号和材料摘要，并确认第二个正式批次无法重复占用。复验结果见[选题检查](checks/full/selection.json)。后续有正式预留时，直接用 `available.py` 查询当前可用题。
 - [independent/](checks/full/independent/) 保存补入同题变体前的建池与回读摘要。对含历史前缀的来源，重放时使用原提交的材料文件和不可变前缀索引。已有池可在保留这些索引的情况下校验前缀，无须重跑教师。ScienceWorld 的原材料文件保留一条复验不稳定的旧记录。新索引已跳过该位置，按索引可见记录复核题池摘要，另用 `storage_sha256` 核对完整文件。
-- [selection.json](checks/full/selection.json) 的 `primary` 和 `variants` 指向两份完整索引的摘要。拿对应的 [available/](available/) 回执中的 `relative_path` 作为题单路径，勿将摘要回执本身当成题单。回执的 `catalog` 保留首次生成时的全局目录摘要。后续加入暂存来源后，[最终核验](checks/full/catalog.json)与 `qualify.py` 在当前目录复验原有来源和材料绑定，两份题单摘要均保持不变。
+- [验证账本](checks/full/validation.json)绑定全部 15 份历史实验索引，原始回执与[分账前摘要](checks/full/before-separation/)保留。验证用途已经登记。仅当从旧备份恢复并缺少用途标记时，运行 `pilot.py --label-validation`，按冻结配置、归属及题单摘要核实后补齐标记。该命令不会提交作答。
 
 ## 数据和定标
 

@@ -529,3 +529,93 @@ class InventoryGuard(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError):
                 check(**options)
+
+
+class CollectionReservations(unittest.TestCase):
+    def setUp(self):
+        from unittest.mock import patch
+        from core import campaign
+
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name)
+        self.enterContext(patch.object(campaign, "PRIVATE", self.base / "private"))
+
+    def reserve(self, name, purpose="collection", case="fixture"):
+        from core import campaign
+        from core.files import sha
+
+        doc = dict(rows=[dict(dataset="example", item="example", id=case)])
+        raw = encoded(doc)
+        cfg = dict(training=["example"], index_sha256=sha(raw))
+        if purpose != "collection":
+            cfg["purpose"] = purpose
+        campaign.reserve_index(self.base / name, cfg, doc, raw)
+
+    def test_validation_and_recovery_are_not_formal_reservations(self):
+        from core import campaign
+
+        self.reserve("trial", "validation")
+        self.reserve("restart", "validation")
+        self.assertEqual(campaign.reserved_ids(["example"]), {"example": set()})
+        self.assertEqual(
+            campaign.reserved_ids(["example"], purpose="validation"),
+            {"example": {"fixture"}},
+        )
+        self.reserve("t28-formal")
+        self.reserve("t28-formal")
+        with self.assertRaisesRegex(ValueError, "prior collection"):
+            self.reserve("other")
+        self.assertFalse(
+            (campaign.private(self.base / "other") / "index.json").exists()
+        )
+        self.reserve("another", "collection", "other-case")
+        self.assertEqual(
+            campaign.reserved_ids(["example"]), {"example": {"fixture", "other-case"}}
+        )
+
+    def test_purpose_and_owner_are_immutable(self):
+        from core import campaign
+
+        self.reserve("formal")
+        with self.assertRaises(ValueError):
+            self.reserve("formal", "validation")
+        with self.assertRaises(ValueError):
+            self.reserve("somewhere/formal")
+        self.reserve("probe", "validation", "other")
+        with self.assertRaises(ValueError):
+            self.reserve("probe")
+        (campaign.private(self.base / "probe") / "index.json").write_bytes(
+            encoded(dict(rows=[]))
+        )
+        self.assertEqual(campaign.reserved_ids(["example"]), {"example": {"fixture"}})
+        with self.assertRaises(ValueError):
+            campaign.reserved_ids(["example"], purpose="validation")
+
+    def test_unlabelled_history_is_never_inferred_from_name(self):
+        from core import campaign
+        from core.files import freeze
+
+        legacy = campaign.private(self.base / "t28-pilot")
+        freeze(
+            legacy / "index.json", dict(rows=[dict(dataset="example", id="fixture")])
+        )
+        with self.assertRaisesRegex(ValueError, "prior collection"):
+            self.reserve("production")
+        with self.assertRaises(ValueError):
+            self.reserve("test", "unsupported")
+
+    def test_concurrent_initializers_cannot_double_book(self):
+        from core import campaign
+
+        def reserve(name):
+            try:
+                self.reserve(name)
+                return True
+            except ValueError as exc:
+                self.assertIn("prior collection", str(exc))
+                return False
+
+        with ThreadPoolExecutor(2) as pool:
+            self.assertEqual(sum(pool.map(reserve, ["one", "two"])), 1)
+        self.assertEqual(len(list(campaign.indexes())), 1)

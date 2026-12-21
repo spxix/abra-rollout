@@ -140,7 +140,8 @@ def check(name):
     p = read(CHECK / (name + ".json"))
     size = p["accepted"]
     reservations = {}
-    for f in sorted((campaign.PRIVATE / "campaigns").glob("*/index.json")):
+    # The release must preserve material in both historical views. This is not a draw.
+    for f in (*campaign.indexes("validation"), *campaign.indexes()):
         for entry in read(f)["rows"]:
             if entry["dataset"] == name:
                 reservations[entry["id"]] = entry["material_sha256"]

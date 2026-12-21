@@ -116,6 +116,7 @@ def verify_catalog():
     """Check the final published view and the material frozen in every pilot."""
     from core.files import encoded
     from admit import digest
+    from results import results
 
     cat = read(assets.CATALOG)
     base = "2c4be89be3e790b529c7d041856083fb575e583a"
@@ -131,6 +132,8 @@ def verify_catalog():
     leftovers = 0
     families = 0
     unique_available = 0
+    eligible = {}
+    validation = {f.parent for f in campaign.indexes("validation")}
     for name in sorted(added):
         view = cat["pools"][name]
         _, lock, _ = adapter(name, assets.binding(name))
@@ -159,9 +162,13 @@ def verify_catalog():
         stat = read(HERE / "checks" / (name + ".outcomes.json"))
         require(
             stat["unresolved"] == 0
-            and read(root / "training.json")["rows"] == stat["rows"]
+            and results(root) == stat
+            and (root / "resources.json").is_file()
         )
-        bound = read(campaign.private(root) / "index.json")
+        require(campaign.private(root) in validation)
+        idx = campaign.private(root) / "index.json"
+        require(digest(idx) == read(root / "pilot.json")["index_sha256"])
+        bound = read(idx)
         require(len(bound["rows"]) == stat["planned"])
         exp = {x["id"]: x["material_sha256"] for x in bound["rows"]}
         mat = {
@@ -195,11 +202,10 @@ def verify_catalog():
         profile = read(check / (name + ".json"))
         families += profile.get("independent", len(mat))
         if stat["rows"]:
-            leftovers += len(mat) - len(exp)
-            used = {
-                json.loads(line)["family"] for line in pool.records(name, view, exp)
-            }
-            unique_available += profile.get("independent", len(mat)) - len(used)
+            # Source qualification does not reserve any particular validation question.
+            eligible[name] = cat["sources"][name]
+            leftovers += len(mat)
+            unique_available += profile["independent"]
     previous = historical("8419181763dd3231ce02a2ee0ef862e5f65e51fa")["pools"][
         "appworld"
     ]
@@ -225,6 +231,7 @@ def verify_catalog():
             independent=families,
             with_variants=leftovers,
             previous_appworld=2,
+            eligible=eligible,
             sha256=digest(assets.CATALOG),
         ),
     )

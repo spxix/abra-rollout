@@ -10,7 +10,7 @@ import sys
 import isolation as scan
 from admit import DATA, HERE, digest, require
 from benchmarks import adapter
-from core import assets, pool, prepare
+from core import assets, pool, prepare, campaign
 from core.files import encoded, freeze, read, sha, write
 
 BASE = prepare.BASE
@@ -30,13 +30,10 @@ def private(path):
 
 
 def earlier():
-    base = prepare.PRIVATE / "campaigns"
     previous = set()
     counts = collections.Counter()
     files = []
-    for path in sorted(base.glob("*/index.json")):
-        if path.parent.name.startswith("t28-"):
-            continue
+    for path in campaign.indexes():
         files.append(digest(path))
         for row in read(path)["rows"]:
             counts[row["dataset"]] += 1

@@ -1,4 +1,4 @@
-"""Generate an ordered, private remainder index only. No dispatch, no model choice."""
+"""Select approved material, excluding only formal reservations. No model calls."""
 
 import argparse
 import json
@@ -24,52 +24,21 @@ def ready(specs, *, variants=False):
     names = list(limits)
     require(names)
     cat = read(assets.CATALOG)
-    # Include later campaigns, too. Reservation starts at initialization, even before a run.
-    reserved = {name: set() for name in names}
-    for seen in sorted((campaign.PRIVATE / "campaigns").glob("*/index.json")):
-        for row in read(seen)["rows"]:
-            if row["dataset"] in reserved:
-                reserved[row["dataset"]].add(row["id"])
+    checks = HERE / "checks/full"
+    eligible = read(checks / "catalog.json")["eligible"]
+    reserved = campaign.reserved_ids(names)
     active = {"active": cat["audit_sha256"], "blacklist": cat["blacklist_sha256"]}
     rows = []
     counts = {}
-    batch_roots = []
     grouped = {}
     for name in names:
-        root = HERE / "pilots" / ("t28-" + name.replace("_", "-"))
-        if name == "openthoughts":
-            root = root.with_name(root.name + "-recovery")
-        cfg = read(root / "pilot.json")
-        outcomes = [
-            read(root / b["name"] / "decisions.json")[0]
-            for b in cfg["teachers"]["flash"]["batches"]
-        ]
+        proof = (checks / (name + ".json")).read_bytes()
         require(
-            all(
-                x["archive_verified"]
-                and x["replay_verified"]
-                and x["score"] is not None
-                for x in outcomes
-            )
+            name in eligible and sha(proof) == eligible[name] == cat["sources"][name]
         )
-        require(read(root / "training.json")["rows"] >= 1)
-        checks = HERE / "checks"
-        if name == "appworld" and (checks / "expanded/appworld.audit.json").exists():
-            checks = checks / "expanded"
-        expanded = HERE / "checks/full" / (name + ".json")
-        if expanded.exists() and sha(expanded.read_bytes()) == cat["sources"][name]:
-            checks = expanded.parent
-        proof = checks / (name + ".json")
-        require(sha(proof.read_bytes()) == cat["sources"][name])
-        current = read(proof)
+        current = json.loads(proof)
         ref = assets.binding(name)
         require(ref["pool_index"]["sha256"] == current["sha256"])
-        idx = campaign.private(root) / "index.json"
-        require(sha(idx.read_bytes()) == cfg["index_sha256"])
-        used = {r["id"] for r in read(idx)["rows"]}
-        require(len(used) == len(outcomes) and used <= reserved[name])
-        require((root / "resources.json").is_file())
-        batch_roots.append(root.name)
         active[name] = cat["sources"][name]
         size = len(rows)
         seen = set()
@@ -115,7 +84,8 @@ def ready(specs, *, variants=False):
         counts=counts,
         total=len(rows),
         index_sha256=h,
-        excluded_campaigns=batch_roots,
+        purpose="collection",
+        formal_reservations={n: len(reserved[n]) for n in names},
         relative_path=str(path.relative_to(HERE.parents[1])),
         catalog=sha(assets.CATALOG.read_bytes()),
     )
@@ -123,15 +93,6 @@ def ready(specs, *, variants=False):
         summary.update(grouped_variants=grouped)
     if variants:
         summary.update(includes_variants=True)
-    extra = {
-        name: len(reserved[name])
-        - len(
-            read(HERE / "pilots" / batch / "pilot.json")["teachers"]["flash"]["batches"]
-        )
-        for name, batch in zip(names, batch_roots, strict=True)
-    }
-    if any(extra.values()):
-        summary.update(other_reservations=extra)
     receipt = HERE / "available" / (h + ".json")
     if receipt.exists():
         # Catalog additions leave a previously published subset byte-identical.

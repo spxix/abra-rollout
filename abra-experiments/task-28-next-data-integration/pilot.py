@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from core import assets, pool, ledger, grade
+from core import assets, pool, ledger, grade, campaign
 from core.files import encoded, freeze, read, sha, write
 from backends import abra, platform
 from core.dispatch import TERMINAL
@@ -94,6 +94,7 @@ def prepare(name):
     for batch in batches[1:]:
         batch.update(pilot=batches[0]["name"])
     cfg = dict(
+        purpose="validation",
         name=root.name,
         commit=COMMIT,
         index_sha256=sha(encoded(index)),
@@ -177,9 +178,75 @@ def execute(name):
     print(root.name, read(root / "training.json")["rows"], "kept", flush=True)
 
 
+def label_validation():
+    """Classify only the pinned Task-28 runs, including both OpenThoughts starts."""
+    from expand import ORDER
+    from publish import private as check_private
+
+    pilots = HERE / "pilots"
+    roots = {pilots / ("t28-" + n.replace("_", "-")): n for n in ORDER}
+    roots[pilots / "t28-openthoughts-recovery"] = "openthoughts"
+    keys = set()
+    counts = {}
+    markers = {}
+    with campaign.reservation_lock():
+        for root, name in roots.items():
+            dest = campaign.private(root)
+            pilot = read(root / "pilot.json")
+            protocol = read(root / "experiment.json")
+            idx = dest / "index.json"
+            marker = dest / "purpose.json"
+            for path in (idx, dest / "owner.json", marker):
+                check_private(path)
+            require(
+                read(dest / "owner.json") == dict(path=str(root))
+                and protocol["config"] == pilot
+                and sha(encoded(protocol)) == read(root / "experiment.sha256")
+                and pilot["name"] == root.name
+                and pilot["order"] == pilot["training"] == [name]
+                and pilot["index_sha256"] == sha(idx.read_bytes())
+            )
+            if name == "openthoughts":
+                require(
+                    pilot["index_sha256"]
+                    == read(HERE / "checks/openthoughts.startup.json")["index_sha256"]
+                )
+            run = read(HERE / "checks" / (name + ".outcomes.json"))
+            rows = read(idx)["rows"]
+            require(
+                len(rows) == run["planned"] and all(r["dataset"] == name for r in rows)
+            )
+            keys.update((name, r["id"]) for r in rows)
+            data = campaign.purpose_record(dest, "validation", pilot["index_sha256"])
+            require(not marker.exists() or read(marker) == data)
+            markers[marker] = data
+            counts[root.name] = dict(
+                rows=len(rows),
+                index_sha256=pilot["index_sha256"],
+                purpose_sha256=sha(encoded(data)),
+            )
+        require(
+            len(keys)
+            == sum(
+                read(HERE / "checks" / (name + ".outcomes.json"))["planned"]
+                for name in ORDER
+            )
+        )
+        for marker, data in markers.items():
+            freeze(marker, data)
+    record = dict(
+        campaigns=counts, rows=sum(x["rows"] for x in counts.values()), unique=len(keys)
+    )
+    freeze(HERE / "checks/full/validation.json", record)
+    print("validation", len(counts), record["rows"], len(keys))
+
+
 if __name__ == "__main__":
     os.umask(0o077)
     require(len(sys.argv) > 1)
     with ledger.locked(HERE / "pilots"):
-        for name in sys.argv[1:]:
-            execute(name)
+        if sys.argv[1:] == ["--label-validation"]:
+            label_validation()
+        else:
+            for name in sys.argv[1:]:
+                execute(name)

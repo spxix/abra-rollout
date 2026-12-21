@@ -1,8 +1,10 @@
 """One pinned question index and experiment configuration, shared across batches."""
 
 from collections import defaultdict
+from contextlib import contextmanager
 from types import SimpleNamespace
 import json, os, re, subprocess
+import fcntl
 
 from backends import abra
 from backends.abra import require
@@ -29,6 +31,90 @@ def name_ok(name):
 
 def private(root):
     return PRIVATE / "campaigns" / name_ok(root.name)
+
+
+def purpose_record(dest, purpose, index_sha256):
+    require(purpose in ("collection", "validation"))
+    return dict(
+        purpose=purpose,
+        index_sha256=index_sha256,
+        owner_sha256=sha((dest / "owner.json").read_bytes()),
+    )
+
+
+def indexes(purpose="collection", *, exclude=None):
+    """Yield only matching ledgers. Unlabelled history keeps its original reservation."""
+    require(purpose in ("collection", "validation"))
+    for path in sorted((PRIVATE / "campaigns").glob("*/index.json")):
+        if path.parent == exclude:
+            continue
+        marker = path.with_name("purpose.json")
+        role = "collection"
+        if marker.exists():
+            record = read(marker)
+            role = record["purpose"]
+            require(role in ("collection", "validation"))
+            if role != purpose:
+                continue
+            require(record == purpose_record(path.parent, role, sha(path.read_bytes())))
+        if role == purpose:
+            yield path
+
+
+def reserved_ids(names, *, purpose="collection", exclude=None):
+    reserved = {name: set() for name in names}
+    if reserved:
+        for path in indexes(purpose, exclude=exclude):
+            for row in read(path)["rows"]:
+                if row["dataset"] in reserved:
+                    reserved[row["dataset"]].add(row["id"])
+    return reserved
+
+
+@contextmanager
+def reservation_lock():
+    directory = PRIVATE / "campaigns"
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (directory / ".reservations.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def reserve_index(root, cfg, index, raw):
+    """Check again under a shared lock so a previously generated index cannot double-book."""
+    dest = private(root)
+    purpose = cfg.get("purpose", "collection")
+    require(purpose in ("collection", "validation"))
+    with reservation_lock():
+        path = dest / "index.json"
+        marker = dest / "purpose.json"
+        if path.exists():
+            # Restarting a frozen campaign must not change its purpose or contents.
+            require(
+                path.read_bytes() == raw
+                and read(dest / "owner.json") == dict(path=str(root))
+            )
+            if marker.exists():
+                require(
+                    read(marker) == purpose_record(dest, purpose, cfg["index_sha256"])
+                )
+            else:
+                require(purpose == "collection")
+            return
+        if purpose == "collection" and cfg["training"]:
+            training = set(cfg["training"])
+            requested = defaultdict(set)
+            for r in index["rows"]:
+                if r["item"] in training:
+                    requested[r["dataset"]].add(r["id"])
+            previous = reserved_ids(requested, exclude=dest)
+            if any(
+                not ids.isdisjoint(previous[name]) for name, ids in requested.items()
+            ):
+                raise ValueError("training index overlaps a prior collection")
+        freeze(dest / "owner.json", dict(path=str(root)))
+        freeze(marker, purpose_record(dest, purpose, cfg["index_sha256"]))
+        write(path, raw)
 
 
 def pilot_names(shard):
@@ -113,14 +199,11 @@ def initialize(root, index_path, config):
     groups = assets.check_index(index)
     shards = plan(cfg, index)
     dest = private(root)
-    freeze(dest / "owner.json", dict(path=str(root)))
-    write(dest / "index.json", raw)
     jobs = [
         j
         for n, ids in groups.items()
         for j in assets.jobs_for(n, ids, cfg["index_sha256"])
     ]
-    freeze(dest / "images.json", jobs)
     protocol = dict(
         config=cfg,
         shards=shards,
@@ -131,6 +214,8 @@ def initialize(root, index_path, config):
         from training import post_rollout
 
         protocol["post_rollout"] = post_rollout.policy(cfg["judge"])
+    reserve_index(root, cfg, index, raw)
+    freeze(dest / "images.json", jobs)
     freeze(root / "experiment.json", protocol)
     freeze(root / "experiment.sha256", sha(encoded(protocol)))
     allocation.init(root, shards, cfg["limits"])
