@@ -203,6 +203,14 @@ def publish(name, kind=None, image=None, expanded=False):
             == read(HERE / f"checks/images/{name}.bound.json")["job"]["case_sha256"]
         )
         lock.update(verifier_files=checker["files"])
+        if name == "feature":
+            compact = read(HERE / "checks/images/feature.cpu.json")
+            base = read(HERE / "checks/images/feature.bound.json")["image"]
+            require(
+                compact["image"] == checker["image"]
+                and compact["receipt"]["base"] == base["digest"]
+            )
+            lock["compact"] = {checker["case"]: dict(base=base, image=compact["image"])}
     if name in ("sheetcopilot", "lego", "nemotron"):
         checker = read(controls)
         lock.update(image=checker["image"], verifier_files=checker["files"])

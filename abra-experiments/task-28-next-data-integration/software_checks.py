@@ -15,7 +15,11 @@ def material(name):
         for r in map(json.loads, (DATA / f"prepared/{name}/rows.bin").open("rb"))
         if sha(r["id"].encode()) == bind["job"]["case_sha256"]
     )
-    s = bind["image"]
+    s = (
+        read(HERE / "checks/images/feature.cpu.json")["image"]
+        if name == "feature"
+        else bind["image"]
+    )
     env = deepcoder.verification_env(None, "control", {})
     env.update(image=api.REGISTRY + "/" + s["repo"] + "@" + s["digest"], cwd="/testbed")
     return row, s, env
@@ -47,7 +51,10 @@ result["testbed"]=call("bash -c 'source /opt/miniconda3/bin/activate testbed && 
         "test.patch": (ref.get("test_patch") or "").encode(),
     }
     result = verify(
-        "software-" + name.replace("_", "-") + "-" + sha(code)[:10],
+        "software-"
+        + name.replace("_", "-")
+        + "-"
+        + sha(code + (encoded(s) if name == "feature" else b""))[:10],
         data,
         env=env,
         lane=4 + ["smith", "swe_gym", "feature"].index(name),
@@ -91,13 +98,20 @@ def replay(name):
     ref = row["reference"].copy()
     if name == "swe_gym":
         require(not ref["mounts"])
+    from benchmarks._repair import driver
+
     files = {
-        "runner.py": runner.read_bytes(),
+        "runner.py": driver(name),
         "official.py": official(name),
         "fixture.json": encoded(dict(ref, kind=name, control=True)),
     }
     hashes = {k: sha(v) for k, v in files.items()}
-    key = "repair-" + name.replace("_", "-") + "-" + sha(encoded(hashes))[:10]
+    key = (
+        "repair-"
+        + name.replace("_", "-")
+        + "-"
+        + sha(encoded([hashes, image] if name == "feature" else hashes))[:10]
+    )
     result = verify(
         key,
         files,
@@ -129,3 +143,65 @@ if __name__ == "__main__":
     os.umask(0o077)
     with ThreadPoolExecutor() as ex:
         list(ex.map({"runtime": check, "controls": replay}[sys.argv[1]], sys.argv[2:]))
+
+
+def baseline():
+    """Replay the actual pre-solve script before exposing the masked checkout to a model."""
+    from gateway import HARNESS
+    from benchmarks.feature.environment import hidden, mask
+    import shlex
+
+    row, image, env = material("feature")
+    ref = row["reference"]
+    script = (HARNESS / "packages/pi/abra-core/general/reseed.sh").read_bytes()
+    files = hidden(ref)
+    setup = (
+        "set -eu\ngit reset --hard HEAD\ngit add -u -- .\ngit rm -f -- "
+        + shlex.join(files)
+        + "\ngit -c user.name=Evaluator -c user.email=evaluator@localhost commit -qm hidden\n"
+    )
+    checker = b"""import os,json,subprocess
+from pathlib import Path
+os.chdir("/testbed")
+def run(cmd,raw=None):
+ return subprocess.run(cmd,input=raw,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+paths=json.loads(Path('/tests/files.json').read_bytes())
+baseline=run(['git','reset','--hard','HEAD'])
+dirty=run(['git','diff','--raw','HEAD']).stdout.splitlines()
+details=[(r[:14].decode(),r[15:22]==r[23:30]) for r in dirty if r.startswith(b':') and all(c in b'01234567 ' for c in r[1:14])]
+setup=run(['bash','/tests/setup.sh'])
+reseed=run(['bash','/tests/reseed.sh'],Path('/tests/initial.patch').read_bytes())
+result=dict(dirty=len(dirty),details=details,setup=setup.returncode,reseed=reseed.returncode,
+ counts=[len(run(['git',*args]).stdout.splitlines()) for args in (['diff','--name-only'],['diff','--cached','--name-only'],['ls-files','--others','--exclude-standard'])],
+ errors={text:(setup.stdout+reseed.stdout).count(text.encode()) for text in ['fatal:', 'error:', 'patch failed', 'patch does not apply', 'does not match index','does not exist in index', 'unable to write', 'exists in working directory', 'invalid path','permission denied','already exists', 'cannot add', 'pathspec', 'not match any', 'unable to stat','submodule','index file', 'overlaps', 'ignored by one', 'unsupported', 'detected dubious', 'adding files failed','filter','lfs','failed to','unlink','symlink','unable to','encoding','UTF-','cannot','permission','missing','external','filename','not found','clean','smudge','CRLF','already','convert'] if text.encode() in setup.stdout+reseed.stdout},
+ single=run(['git','rev-list','--count','--all']).stdout.strip()==b'1',
+ clean=run(['git','diff','--quiet','HEAD']).returncode==0,
+ hidden=all(not Path(f).exists() for f in paths),
+ backup=Path('/root/my_repo').exists(), flags=[x for x in ('error:', 'No such','not found','failed','Permission denied','not a git') if x.encode() in setup.stdout+reseed.stdout])
+p=Path("/logs/verifier");p.mkdir(parents=True,exist_ok=True)
+(p/'result.json').write_text(json.dumps(result))
+"""
+    data = {
+        "reseed.sh": script,
+        "setup.sh": setup.encode(),
+        "initial.patch": mask(ref).encode(),
+        "files.json": encoded(files),
+        "runner.py": checker,
+    }
+    hashes = {k: sha(v) for k, v in data.items()}
+    tag = "feature-baseline-" + sha(encoded(hashes))[:10]
+    result = verify(tag, data, env=env, lane=17)
+    print(result, flush=True)
+    freeze(HERE / f"verification/t28-{tag}/diagnostic.json", result)
+    require(
+        not result["setup"]
+        and not result["reseed"]
+        and result["single"]
+        and result["clean"]
+        and result["hidden"]
+        and not result["backup"]
+    )
+    freeze(
+        HERE / "checks/feature.baseline.json",
+        dict(probe=tag, observed=result, files=hashes, case=sha(row["id"].encode())),
+    )

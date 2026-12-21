@@ -1,7 +1,7 @@
 from .._repair import (
     allow_internet,
     backend,
-    dependencies,
+    dependencies as shared,
     image,
     prepare,
     verification,
@@ -9,3 +9,5 @@ from .._repair import (
     verified,
     verify_input,
 )
+
+dependencies = (*shared, "feature/environment.py", "feature/runner.py")

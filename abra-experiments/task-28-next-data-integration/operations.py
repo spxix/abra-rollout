@@ -11,6 +11,24 @@ from core.files import encoded, freeze, read, sha
 from gateway import COMMIT, HERE, TEACHER, JUDGE, require
 
 
+def registry():
+    """Recheck the task's published immutable tags, including the large original."""
+    from backends.fc import api
+    from concurrent.futures import ThreadPoolExecutor
+
+    def check(p):
+        image = read(p)["image"]
+        acr = api.ACR()
+        rid = acr.repository(image["repo"])
+        require(api.tags(acr, rid).get(image["tag"]) == image["digest"])
+        return p.stem, dict(image=image, proof=sha(p.read_bytes()), at=abra.now())
+
+    root = HERE / "checks/images"
+    paths = sorted(root.glob("*.bound.json")) + [root / "feature.cpu.json"]
+    with ThreadPoolExecutor() as ex:
+        return dict(ex.map(check, paths))
+
+
 def pilot(p):
     runtime = read(p / "runtime.json")
     pin = read(p / "pilot.json")["commit"]
@@ -145,7 +163,20 @@ def audit(done):
             )
             continue
         if area == "verification":
-            require(read(p.parents[2] / "verified.json")["model_calls"] == 0)
+            root = p.parents[2]
+            if (root / "failure.json").exists():
+                incident = read(root / "failure.json")
+                require(
+                    incident["proof"] == sha(p.read_bytes())
+                    and incident["run"] == rid
+                    and incident["kill"]
+                    and incident["stage"] == "create"
+                    and not incident["pull"]
+                    and incident["model_calls"] == 0
+                    and incident["command_exit"] is None
+                )
+            else:
+                require(read(root / "verified.json")["model_calls"] == 0)
         owned[rid] = dict(
             area=area,
             phase=rec["kind"],
@@ -172,6 +203,7 @@ def audit(done):
     current = mirror.snapshot([])
     evidence = dict(
         pilots=pools,
+        registry=registry(),
         slot_seconds=dict(total),
         runs=owned,
         not_accepted=absent,

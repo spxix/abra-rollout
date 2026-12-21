@@ -238,3 +238,18 @@ class TaskMaterials(unittest.TestCase):
             sheetcopilot.verified(
                 {"result.json": encoded([dict(status="error", score=0)])}, {}, []
             )
+
+    def test_compact_feature_image_is_bound_to_original_digest(self):
+        from benchmarks import feature
+        from core.files import sha
+
+        case = sha(b"synthetic")
+        original = dict(digest="sha256:" + "a" * 64)
+        slim = dict(digest="sha256:" + "b" * 64)
+        lock = {"cases": {case: dict(image=original)}}
+        self.assertEqual(feature.image(lock, "synthetic"), original)
+        lock["compact"] = {case: dict(base=original, image=slim)}
+        self.assertEqual(feature.image(lock, "synthetic"), slim)
+        lock["cases"][case]["image"] = dict(digest="sha256:" + "c" * 64)
+        with self.assertRaises(ValueError):
+            feature.image(lock, "synthetic")

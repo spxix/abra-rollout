@@ -248,6 +248,11 @@ def publish():
                 ],
                 "oci",
             )
+        # OCI tools can force mode 0644 even under a restrictive umask.
+        for item in layout.rglob("*"):
+            require(not item.is_symlink() and item.resolve() == item)
+            if item.is_file():
+                item.chmod(0o600)
         (desc,) = read(layout / "index.json")["manifests"]
         h = desc["digest"]
 

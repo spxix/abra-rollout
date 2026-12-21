@@ -4,7 +4,7 @@ from pathlib import Path, PurePosixPath
 import shlex, json
 from core.files import encoded, read, sha
 from .._closed import selected_pool
-from .._harbor import image
+from .._harbor import image as original_image
 from core.errors import InconclusiveVerifier
 
 backend = "dind"
@@ -20,6 +20,28 @@ dependencies = (
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 TASK = "task-28-next-data-integration"
+
+
+def image(lock, cid):
+    base = original_image(lock, cid)
+    replacement = lock.get("compact", {}).get(sha(cid.encode()))
+    if not replacement:
+        return base
+    if base != replacement["base"]:
+        raise ValueError("compact image source changed")
+    return replacement["image"]
+
+
+def driver(name):
+    raw = (HERE / "runner.py").read_bytes()
+    if name == "feature":
+        folder = HERE.parent / "feature"
+        return (
+            (folder / "environment.py").read_bytes()
+            + b"\n"
+            + (folder / "runner.py").read_bytes()
+        )
+    return raw
 
 
 def prepare(src, lock, wanted=None):
@@ -52,23 +74,21 @@ def prepare(src, lock, wanted=None):
             prefix += (HERE / "reset.sh").read_text()
         else:
             if name == "feature":
-                paths = [
-                    str(PurePosixPath(x.removeprefix("/testbed/")))
-                    for x in ref["FAIL_TO_PASS"]
-                ]
-                if any(
-                    x.startswith("/")
-                    or ".." in PurePosixPath(x).parts
-                    or not x.endswith(".py")
-                    for x in paths
-                ):
-                    raise ValueError("unsafe feature test path")
+                from ..feature.environment import hidden, mask
+
+                paths = hidden(ref)
+                if sha(cid.encode()) not in lock.get("compact", {}):
+                    # Original images can include a second, unmasked project checkout.
+                    prefix += "rm -rf -- /root/my_repo\ntest ! -e /root/my_repo\n"
+                # Pin the effective tracked files of the publisher checkout before reseeding.
                 prefix += (
-                    "git rm -f -- "
+                    "git add -u -- .\ngit rm -f -- "
                     + shlex.join(paths)
                     + "\ngit -c user.name=Evaluator -c user.email=evaluator@localhost commit -qm hidden\n"
                 )
-            raw = files["initial.patch"] = ref["patch"].encode()
+            raw = files["initial.patch"] = (
+                mask(ref) if name == "feature" else ref["patch"]
+            ).encode()
             spec["pre_solve"] = dict(file="initial.patch", sha256=sha(raw))
         spec["setup_command"] = prefix
         yield cid, (files, spec, encoded(dict(ref, kind=name, image=bound)))
@@ -93,7 +113,7 @@ def verify_input(src, cid, ref, a, files):
     name = ref["kind"]
     lock = read(HERE.parent / name / "source.json")
     data = {
-        "runner.py": (HERE / "runner.py").read_bytes(),
+        "runner.py": driver(name),
         "official.py": (
             ROOT / ".data/processed" / TASK / "prepared" / name / "official.py"
         ).read_bytes(),
@@ -152,6 +172,10 @@ def verified(raw, files, issues):
         return row
     if (
         any(rc not in (0, 1) for rc in row["runs"])
+        and not (
+            row.get("collection_errors") == row["runs"].count(2)
+            and all(rc in (0, 1, 2) for rc in row["runs"])
+        )
         or row["f2p"]["missing"]
         or row["p2p"]["missing"]
     ):

@@ -1,0 +1,96 @@
+{
+  "sha256": "268b461477eddd916d7a40e29dd971d29e48a65cc3a63609e1ad7efc91bdfd05",
+  "image": {
+    "repo": "spx-sandbox/t28-feature",
+    "tag": "sha-17df642c75846cb5d231b1eb",
+    "digest": "sha256:17df642c75846cb5d231b1eb44f6457908583af23ad59933c8be75ed922171de"
+  },
+  "case": "ea15e894d07c884142c6d0371286e83790ca97cf1fdcf4a6b048677b4e265af5",
+  "probe": "repair-feature-faa591a38f",
+  "controls": {
+    "nop": {
+      "base_matches": true,
+      "runs": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "observed": 6,
+      "collection_errors": 1,
+      "f2p": {
+        "total": 1,
+        "passed": 0,
+        "fail": 1,
+        "missing": 0
+      },
+      "p2p": {
+        "total": 5,
+        "passed": 5,
+        "fail": 0,
+        "missing": 0
+      },
+      "score": 0,
+      "label": "tests_failed"
+    },
+    "oracle": {
+      "base_matches": true,
+      "runs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "observed": 6,
+      "f2p": {
+        "total": 1,
+        "passed": 1,
+        "fail": 0,
+        "missing": 0
+      },
+      "p2p": {
+        "total": 5,
+        "passed": 5,
+        "fail": 0,
+        "missing": 0
+      },
+      "score": 1,
+      "label": "pass"
+    },
+    "tamper": {
+      "base_matches": true,
+      "runs": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "observed": 6,
+      "collection_errors": 1,
+      "f2p": {
+        "total": 1,
+        "passed": 0,
+        "fail": 1,
+        "missing": 0
+      },
+      "p2p": {
+        "total": 5,
+        "passed": 5,
+        "fail": 0,
+        "missing": 0
+      },
+      "score": 0,
+      "label": "tests_failed"
+    }
+  },
+  "files": {
+    "runner.py": "c09be1e60463594459a9e7e8cd8e1699f3d6671c41fff4bab76a025afcaf83e7",
+    "official.py": "ebf309c10bf2099392c2a26efae28f81f578359fa66d6427ed4e07ec55031082"
+  }
+}
