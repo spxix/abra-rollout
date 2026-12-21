@@ -40,6 +40,14 @@ def one(name, extra=None):
     )
     require(sha(identity.encode()) == expected["reserve"])
     dirpath = ROOT / ".data/processed" / HERE.name
+    software = name in ("smith", "swe_gym", "feature")
+    if software:
+        ref = assets.attached(
+            name,
+            [identity],
+            ref["pool_index"]["sha256"],
+            dirpath / "software-runtime/bindings",
+        )
     with tempfile.TemporaryDirectory(dir=dirpath) as work:
         material = prepare.prepare_one(
             name, Path(work), [identity], backend, solve_timeout_sec=10800, binding=ref
@@ -85,7 +93,7 @@ try {await readInput(process.argv[1])} catch {process.exitCode=3}"""
         if checks.name == "full":
             require(reserved == (expected["count"] == len(read(index)["rows"])))
         else:
-            require(reserved == (expected["count"] <= 3))
+            require(reserved == (software or expected["count"] <= 3))
         freeze(
             checks
             / (
@@ -129,7 +137,7 @@ def verify_catalog():
         else:
             require(old[k] == cat[k])
     added = set(cat["pools"]) - set(old["pools"])
-    require(len(added) >= 14)
+    require(len(added) == 22)
     tot = 0
     leftovers = 0
     families = 0
@@ -208,7 +216,10 @@ def verify_catalog():
             and rb["inputs_match"]
             and rb["commit"] == read(root / "pilot.json")["commit"]
         )
-        require(rb["also_in_pilot"] == (len(mat) == len(exp)))
+        require(
+            rb["also_in_pilot"]
+            == (name in ("smith", "swe_gym", "feature") or len(mat) == len(exp))
+        )
         profile = read(check / (name + ".json"))
         families += profile.get("independent", len(mat))
         if stat["planned"] == stat["scored"] and 1 <= stat["planned"] <= 3:
@@ -231,7 +242,7 @@ def verify_catalog():
         leftovers,
     )
     freeze(
-        HERE / "checks" / ("full" if check.name == "full" else "") / "catalog.json",
+        HERE / "checks/full/catalog.json",
         dict(
             base=base,
             old_unchanged=len(old["pools"]),
@@ -257,7 +268,7 @@ if __name__ == "__main__":
         subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=HARNESS, text=True
         ).strip()
-        == COMMIT
+        == read(HERE / "gateway/history.json")["local"]
     )
     require(
         not subprocess.check_output(

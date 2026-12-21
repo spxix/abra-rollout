@@ -1,0 +1,79 @@
+{
+  "sha256": "e994e500a13827f9bb1d7e118b2c0e6450951131176f8ab504e457b44773ab13",
+  "image": {
+    "repo": "spx-sandbox/t28-swe-gym",
+    "digest": "sha256:2709d41f4a1779820a22e28ad6f2abe80e164a0066164c6d294cff57857efba2",
+    "tag": "sha-2709d41f4a1779820a22e28a"
+  },
+  "case": "d5ef7cd97dc79ab741b75031e4d79b1eb15d4f0cb46638df85341b2d392ca5e5",
+  "probe": "repair-swe-gym-7646672520",
+  "controls": {
+    "nop": {
+      "observed": 323,
+      "runs": [
+        1
+      ],
+      "base_matches": true,
+      "f2p": {
+        "total": 3,
+        "passed": 1,
+        "missing": 0,
+        "fail": 2
+      },
+      "p2p": {
+        "total": 315,
+        "passed": 315,
+        "missing": 0,
+        "fail": 0
+      },
+      "score": 0,
+      "label": "tests_failed"
+    },
+    "oracle": {
+      "observed": 323,
+      "runs": [
+        0
+      ],
+      "base_matches": true,
+      "f2p": {
+        "total": 3,
+        "passed": 3,
+        "missing": 0,
+        "fail": 0
+      },
+      "p2p": {
+        "total": 315,
+        "passed": 315,
+        "missing": 0,
+        "fail": 0
+      },
+      "score": 1,
+      "label": "pass"
+    },
+    "tamper": {
+      "observed": 323,
+      "runs": [
+        1
+      ],
+      "base_matches": true,
+      "f2p": {
+        "total": 3,
+        "passed": 1,
+        "missing": 0,
+        "fail": 2
+      },
+      "p2p": {
+        "total": 315,
+        "passed": 315,
+        "missing": 0,
+        "fail": 0
+      },
+      "score": 0,
+      "label": "tests_failed"
+    }
+  },
+  "files": {
+    "runner.py": "48a48e49c3cc844d745603a3d0ff03208aa61eda457b3b6bece85d2cd25ba808",
+    "official.py": "cdecc2c7cef71d2a8e2d4b80de040dd717b292c36dda0b4c4547b8494d67432e"
+  }
+}

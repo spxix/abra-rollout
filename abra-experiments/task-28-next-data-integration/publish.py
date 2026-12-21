@@ -189,6 +189,13 @@ def publish(name, kind=None, image=None, expanded=False):
         lock.update(image=read(BASE / "benchmarks" / image / "source.json")["image"])
     if name in ("multi_if", "sequor"):
         lock.update(read(controls)["binding"])
+    if name in ("swe_gym", "smith", "feature"):
+        checker = read(controls)
+        require(
+            checker["case"]
+            == read(HERE / f"checks/images/{name}.bound.json")["job"]["case_sha256"]
+        )
+        lock.update(verifier_files=checker["files"])
     if name == "contests":
         checker = read(controls)
         lock.update(
@@ -261,6 +268,16 @@ def publish(name, kind=None, image=None, expanded=False):
         for line in pool.records(name, ref["pool_index"])
         if not expanded or sha(line) not in {r["material_sha256"] for r in used}
     )
+    if name in ("smith", "swe_gym", "feature"):
+        h = read(controls)["case"]
+        reserve = next(
+            x["id"]
+            for x in map(json.loads, pool.records(name, ref["pool_index"]))
+            if sha(x["id"].encode()) == h
+        )
+        ref = assets.attached(
+            name, [reserve], meta["sha256"], DATA / "software-runtime/bindings"
+        )
     cases = prepare.prepare_one(
         name, None, [reserve], backend, solve_timeout_sec=10800, binding=ref
     )

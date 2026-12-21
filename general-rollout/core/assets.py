@@ -10,7 +10,13 @@ from backends.abra import require
 from benchmarks import adapter
 
 CATALOG = BASE / "configs/pools.json"
-REPOS = {"tmax": "tmax-v11", "swe_rebench": "swe-rebench-v21"}
+REPOS = {
+    "tmax": "tmax-v11",
+    "swe_rebench": "swe-rebench-v21",
+    "smith": "t28-smith",
+    "feature": "t28-feature",
+    "swe_gym": "t28-swe-gym",
+}
 
 
 def binding(name):

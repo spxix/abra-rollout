@@ -24,7 +24,11 @@ def sample(name):
     by_stratum = {}
     for line in pool.records(name, view):
         row = json.loads(line)
-        if sha(row["id"].encode()) == tested["reserve"] and view["count"] > 3:
+        if (
+            name not in ("smith", "swe_gym", "feature")
+            and sha(row["id"].encode()) == tested["reserve"]
+            and view["count"] > 3
+        ):
             continue
         # Admission order is seeded using the source identity and 20261221.
         by_stratum.setdefault(row["stratum"], []).append(
