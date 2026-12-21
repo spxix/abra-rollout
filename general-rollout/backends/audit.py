@@ -24,16 +24,18 @@ def legacy_limits(cap):
     return {fingerprint(n) for n in range(1, cap + 1)}
 
 
-def check_params(params, entry, output_limit=None):
+def check_params(params, entry, output_limit=None, context_tokens=None):
     """Check the wire audit against Pi's native options without building requests."""
     compat = entry.get("compat", {})
     sampling = dict(entry.get("samplingParams", {}))
     extra = sampling.pop("extra_body", {})
     field = compat.get("maxTokensField", "max_completion_tokens")
     cap = entry["maxTokens"]
-    # The extended single-turn budget is an exact experiment condition.
-    if cap == 262144:
-        require(output_limit == cap)
+    # Pi simple-options.js reserves 4096 tokens after estimating the used
+    # context. Only accept a smaller request when the journal explains it.
+    if cap == 262144 and output_limit != cap:
+        require(type(context_tokens) is int and context_tokens > 0)
+        require(output_limit == min(cap, max(1, entry["contextWindow"] - context_tokens - 4096)))
     if output_limit is None:
         digest = params.get(field)
         require(digest == fingerprint(cap) or digest in legacy_limits(cap))
@@ -262,10 +264,10 @@ def audit(a, spec, inputs, profile, entry, url, clear, allowed, resources=VM):
             attempts and len({x.get("digest_session_sha256") for x in attempts}) == 1
         )
         require(bool(attempts[0].get("digest_session_sha256")))
-    audit_wire(a["wire"], entry, allowed, skipped)
+    audit_wire(a["wire"], entry, allowed, skipped, a.get("context_estimates"))
 
 
-def audit_wire(wire, entry, allowed, skipped=()):
+def audit_wire(wire, entry, allowed, skipped=(), estimates=None):
     history = []
     previous = []
     requests = 0
@@ -275,7 +277,8 @@ def audit_wire(wire, entry, allowed, skipped=()):
         if kind == "abra.request":
             requests += 1
             require(bool(data["tools"]) == bool(allowed))
-            route = check_params(data["params"], entry, data.get("output_limit"))
+            route = check_params(data["params"], entry, data.get("output_limit"),
+                                 estimates[requests - 1] if estimates else None)
             if entry.get("id") == "google/gemini-4-carbon" or entry.get(
                 "compat", {}
             ).get("requiresReasoningContentOnAssistantMessages"):

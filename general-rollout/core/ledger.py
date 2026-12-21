@@ -126,6 +126,18 @@ def manifest(root, base, *, historical=False, archived=False):
     )
     if any(frozen[k] != v for k, v in protocol(root).items()):
         raise RolloutError("protocol_drift", "manifest", field="schedule")
+    audit_resume = root / "audit-replay.json"
+    if audit_resume.exists() and not (historical or archived):
+        from . import campaign
+        binding = read(audit_resume)
+        if binding["source_commit"] != campaign.source_version() or binding["manifest"] != read(root/"manifest.sha256"):
+            raise ValueError("audit replay drift")
+        changed = {p for p,h in m["versions"].items() if sha((base/p).read_bytes()) != h}
+        if not changed <= {"core/ledger.py","core/archive.py","core/decisions.py","backends/collect.py","backends/audit.py"}:
+            raise ValueError("unexpected replay change")
+        historical = True
+    else:
+        audit_resume = None
     repairs = list((root / "repairs").glob("*.json"))
     if repairs:
         from . import campaign, reconcile
@@ -184,6 +196,14 @@ def manifest(root, base, *, historical=False, archived=False):
                 rows[sample] = group["inputs"]
     if not rows:
         raise ValueError("invalid manifest")
+    if audit_resume:
+        from .grade import original
+        for sample in rows:
+            record = root / sample.path / "answer.json"
+            answer = read(record)
+            if sha(record.read_bytes()) != binding["answers"][str(sample.path)] or answer["sample"] != vars(sample):
+                raise ValueError("audit requires frozen answers")
+            original(root, sample, answer["artifacts"], "answer")
     for p in repairs:
         reconcile.apply_repair(root, rows, p)
     return rows

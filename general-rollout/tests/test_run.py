@@ -670,6 +670,10 @@ class Protocol(unittest.TestCase):
             ).items()
         }
         check_params(params, model, 262144)
+        clipped = dict(params, max_completion_tokens=fingerprint(260448))
+        check_params(clipped, dict(model, contextWindow=320000), 260448, 55456)
+        with self.assertRaises(ValueError):
+            check_params(clipped, dict(model, contextWindow=320000), 260448, 55455)
         for n in (None, 131072, 262143, 262145):
             with self.assertRaises(ValueError):
                 check_params(

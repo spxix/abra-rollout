@@ -159,11 +159,13 @@ def resolve(root, s, meta, measurement, unit, c, schedule):
         and a["receipt"]["stop_reason"] == proof["stop"]
     )
     entry = abra.entry(c, schedule, s.dataset, tools=abra.agentic(spec))
+    archive.supplement(root, s, proof, a)
     audit_wire(
         a["wire"],
         entry,
         tools,
         [i for i, m in enumerate(a["assistants"]) if m.get("empty_transport")],
+        a.get("context_estimates"),
     )
     links = evidence(root, s)
     http = {}

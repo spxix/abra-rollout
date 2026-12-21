@@ -76,6 +76,31 @@ def assistant_summary(m):
     return row
 
 
+def context_estimates(rows):
+    """Pi estimate.js counts UTF-16 code units for each trailing message."""
+    estimates = []
+    tokens = None
+    for row in rows:
+        if row.get("type") == "compaction":
+            tokens = None
+        if row.get("customType") == "abra.request":
+            estimates.append(tokens)
+        msg = row.get("message") or {}
+        if msg.get("role") == "assistant":
+            usage = msg.get("usage") or {}
+            tokens = usage.get("totalTokens") or None
+            if msg.get("stopReason") in ("error", "aborted"):
+                tokens = None
+        elif tokens is not None and msg.get("role") in ("toolResult", "user"):
+            content = msg.get("content", [])
+            if isinstance(content, str):
+                content = [dict(type="text", text=content)]
+            chars = sum(len(b["text"].encode("utf-16-le", "surrogatepass")) // 2
+                        if b["type"] == "text" else 4800 for b in content)
+            tokens += (chars + 3) // 4
+    return estimates
+
+
 def wire_events(rows):
     # Pi retains the suffix starting at firstKeptEntryId and omits failed
     # assistant turns from the next provider request.
@@ -525,6 +550,7 @@ def collect_attempt(c, signals):
                 if m.get("role") == "toolResult"
             ],
             wire=wire_events(rows),
+            context_estimates=context_estimates(rows),
             http_attempts=http_attempts(rows),
         )
         last_answer = result["answer"]

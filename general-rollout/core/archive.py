@@ -283,6 +283,16 @@ def profile_for(rid):
     )
 
 
+def supplement(root, sample, proof, a):
+    path = root / sample.path / "window.json"
+    if path.exists():
+        evidence = read(path)
+        abra.require("context_estimates" not in a and evidence["archive"] == proof["archive_sha256"]
+                     and evidence["wire"] == sha(encoded(a["wire"]))
+                     and evidence["source"] == sha(encoded(a["source"])))
+        a["context_estimates"] = evidence["estimates"]
+
+
 def validate(root, rec, item, proof):
     meta = rec["inputs"][item["id"]]
     s = Sample(**meta["sample"])
@@ -294,6 +304,8 @@ def validate(root, rec, item, proof):
         sha((src / rid / "archive.json").read_bytes()) == proof["archive_sha256"]
     )
     a = read(src / rid / "archive.json")
+    if kind == "answer":
+        supplement(root, s, proof, a)
     c = read(root / "config.json")
     schedule = read(root / "schedule.json")
     if kind == "answer" and "solve_timeout_sec" in c:
