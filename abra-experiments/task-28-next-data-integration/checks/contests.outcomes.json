@@ -1,0 +1,82 @@
+{
+  "pool": 3887,
+  "planned": 1,
+  "scored": 1,
+  "unresolved": 0,
+  "positive": 1,
+  "labels": {
+    "pass": 1
+  },
+  "eligible": 1,
+  "rows": 1,
+  "full_tokens": 1245,
+  "supervision_tokens": 788,
+  "run_ms": 7405,
+  "queue_ms": 131,
+  "input_tokens": 394,
+  "output_tokens": 787,
+  "tool_calls": 0,
+  "billed_amount": null,
+  "training_sha256": "9997414f557011d67893760d929b48a7a254619b461c1cf43230b11abf352db3",
+  "runtime_sha256": "cd5fadbaed4a4cbf49a78d82f171150bb8abdc3ae72b29b271bb0d754f78aabb",
+  "samples": [
+    {
+      "sample_sha256": "fba731ef7124839a398d5fbeebb00ddf3629da3bd077cd2b6f9acd40821c6913",
+      "case_sha256": "bf79fb725d8a37243123c942c56e1bbf5559a70ebbff11f19a9c951b6fe3d613",
+      "sample": 1,
+      "identity": {
+        "run": "397cee82-420d-4544-9d71-0136443a3dee",
+        "session": "ses_01MACW426QVQV4DER120AGV782",
+        "task": "run_01MACW46GXDY9MY30BCN396WKE",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 1,
+      "result": {
+        "label": "pass",
+        "score": 1,
+        "passed": 37,
+        "total": 37
+      },
+      "usage": {
+        "calls": 1,
+        "errors": 0,
+        "durationMs": 6861,
+        "maxDurationMs": 6861,
+        "firstByteMs": 285,
+        "inputTokens": 394,
+        "outputTokens": 787
+      },
+      "timing": {
+        "queuedMs": 131,
+        "runMs": 7405
+      },
+      "trace": {
+        "requests": 1,
+        "responses": 1,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 1,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0
+      },
+      "k3": {
+        "full_tokens": 1245,
+        "supervision_tokens": 788,
+        "assistant_turns": 1,
+        "missing_thinking_turns": 0,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": true,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-contests-1",
+      "decision_sha256": "d4705392c8b02130050082446fe108a0731113fedb2961dd58035ef3b416ae08"
+    }
+  ]
+}

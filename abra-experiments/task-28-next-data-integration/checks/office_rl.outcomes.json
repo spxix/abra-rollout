@@ -1,0 +1,87 @@
+{
+  "pool": 312,
+  "planned": 1,
+  "scored": 1,
+  "unresolved": 0,
+  "positive": 1,
+  "labels": {
+    "pass": 1
+  },
+  "eligible": 1,
+  "rows": 0,
+  "full_tokens": 0,
+  "supervision_tokens": 0,
+  "run_ms": 405170,
+  "queue_ms": 119,
+  "input_tokens": 1686082,
+  "output_tokens": 43174,
+  "tool_calls": 46,
+  "billed_amount": null,
+  "training_sha256": "2cb9d63bab7e53a822bd53a41b77a8724ad5309e78c42a56837bcdcf0643c769",
+  "runtime_sha256": "bf9bcbcfa7a5357ce6ca81b2c6c988346044dfb4b5cd78877848cf9f50d37847",
+  "samples": [
+    {
+      "sample_sha256": "fba79c4002ec7920c8f4eb6653e7404da6b4cd346e459b1d1d0eb400874b64b0",
+      "case_sha256": "100fcfc7a05f5b02ca0cf4d35744fc62b8435c8d5184eeb130204730d2c0a0dd",
+      "sample": 1,
+      "identity": {
+        "run": "3de9c447-236f-43c5-b37e-b77742bff210",
+        "session": "ses_01MACW46CEZ3MD3EZA712JMH21",
+        "task": "run_01MACW4AKSZBDK6RF1AN9CDK4A",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 1,
+      "result": {
+        "score": 1,
+        "label": "pass",
+        "groups": 1,
+        "passed": 1,
+        "faults": 0
+      },
+      "usage": {
+        "calls": 47,
+        "errors": 0,
+        "durationMs": 289108,
+        "maxDurationMs": 25917,
+        "firstByteMs": 19797,
+        "inputTokens": 1686082,
+        "outputTokens": 43174
+      },
+      "timing": {
+        "queuedMs": 119,
+        "runMs": 405170
+      },
+      "trace": {
+        "requests": 47,
+        "responses": 47,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 47,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0,
+        "calls": 46,
+        "python_calls": 0,
+        "tool_errors": 0,
+        "last_tool_error": 0
+      },
+      "k3": {
+        "full_tokens": 70150,
+        "supervision_tokens": 42048,
+        "assistant_turns": 47,
+        "missing_thinking_turns": 0,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": true,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-office-rl-1",
+      "decision_sha256": "f322a83529cdb27733d90d65df2cb3c4ba33744bf4cea2eb4d8c22d6c65b0f35"
+    }
+  ]
+}

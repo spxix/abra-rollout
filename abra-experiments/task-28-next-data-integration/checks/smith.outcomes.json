@@ -1,0 +1,101 @@
+{
+  "pool": 4928,
+  "planned": 1,
+  "scored": 1,
+  "unresolved": 0,
+  "positive": 1,
+  "labels": {
+    "pass": 1
+  },
+  "eligible": 1,
+  "rows": 0,
+  "full_tokens": 0,
+  "supervision_tokens": 0,
+  "run_ms": 133745,
+  "queue_ms": 134,
+  "input_tokens": 515292,
+  "output_tokens": 6985,
+  "tool_calls": 30,
+  "billed_amount": null,
+  "training_sha256": "55ebfd123ca24f403eb6aa061c38d8cbae734c6e409142be774e2ff8cf943378",
+  "runtime_sha256": "9be001458822f7b366f328eb92ad3506125d3cd7ed9c304da75d3fcb238cf687",
+  "samples": [
+    {
+      "sample_sha256": "c7a94d3e155bcf266d7a94550943bb1246c0ab7df986d7e6dc70c60275866079",
+      "case_sha256": "f16123d499e2b9ed05aec8e2bbc9fa785c674027d4a29808bab91b54f6fd6300",
+      "sample": 1,
+      "identity": {
+        "run": "b5d847ea-7c71-46b0-ba85-b6c0d5badde0",
+        "session": "ses_01MACX3S35315VFAC1SDXPR3F6",
+        "task": "run_01MACX3XDTCKS2Z40QG9KH45CT",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 1,
+      "result": {
+        "observed": 959,
+        "runs": [
+          0
+        ],
+        "base_matches": false,
+        "f2p": {
+          "total": 1,
+          "passed": 1,
+          "missing": 0,
+          "fail": 0
+        },
+        "p2p": {
+          "total": 918,
+          "passed": 918,
+          "missing": 0,
+          "fail": 0
+        },
+        "score": 1,
+        "label": "pass"
+      },
+      "usage": {
+        "calls": 18,
+        "errors": 0,
+        "durationMs": 54165,
+        "maxDurationMs": 6972,
+        "firstByteMs": 8627,
+        "inputTokens": 515292,
+        "outputTokens": 6985
+      },
+      "timing": {
+        "queuedMs": 134,
+        "runMs": 133745
+      },
+      "trace": {
+        "requests": 18,
+        "responses": 18,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 18,
+        "redacted": 0,
+        "missing": 1,
+        "normal_missing": 1,
+        "thinking_mismatch": 0,
+        "calls": 30,
+        "python_calls": 0,
+        "tool_errors": 2,
+        "last_tool_error": 0
+      },
+      "k3": {
+        "full_tokens": 43522,
+        "supervision_tokens": 6939,
+        "assistant_turns": 18,
+        "missing_thinking_turns": 1,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": true,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-smith-1",
+      "decision_sha256": "a53783c27409c7039b9b07294add46529ce95b9394095343d5b289b66a7d5649"
+    }
+  ]
+}

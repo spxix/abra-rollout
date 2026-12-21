@@ -1,0 +1,95 @@
+{
+  "pool": 450,
+  "planned": 1,
+  "scored": 1,
+  "unresolved": 0,
+  "positive": 1,
+  "labels": {
+    "pass": 1
+  },
+  "eligible": 1,
+  "rows": 1,
+  "full_tokens": 1846,
+  "supervision_tokens": 1396,
+  "run_ms": 14615,
+  "queue_ms": 280,
+  "input_tokens": 1390,
+  "output_tokens": 1437,
+  "tool_calls": 0,
+  "billed_amount": null,
+  "training_sha256": "835cae84d92e4e6c4e49dfb37bff5024dc54da5dbcbd28fdf535cdcc115f0151",
+  "runtime_sha256": "f21d02c66c15f7f9d7282b7fc73ce6e362493d176ee8718c94621a5e8c034f1f",
+  "samples": [
+    {
+      "sample_sha256": "369c452d613b7f213d454c4ff3a186790c67a7ba61e5e49cda935111b09651f5",
+      "case_sha256": "7daffc207cd83a4a9792bb13eb97339504deb3291b2eda9c298d70ec07183728",
+      "sample": 1,
+      "identity": {
+        "run": "b2991e71-de20-4668-bda5-aa3dd2643649",
+        "session": "ses_01MACW3XT3GF9VK4CJNWCF5TY3",
+        "task": "run_01MACW420KQKMZFF4HG0BS5GAK",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 1,
+      "result": {
+        "score": 1,
+        "label": "pass",
+        "turn_pass": [
+          true,
+          true,
+          true
+        ],
+        "satisfied": [
+          1,
+          2,
+          3
+        ],
+        "required": [
+          1,
+          2,
+          3
+        ]
+      },
+      "usage": {
+        "calls": 3,
+        "errors": 0,
+        "durationMs": 13733,
+        "maxDurationMs": 6565,
+        "firstByteMs": 836,
+        "inputTokens": 1390,
+        "outputTokens": 1437
+      },
+      "timing": {
+        "queuedMs": 280,
+        "runMs": 14615
+      },
+      "trace": {
+        "requests": 3,
+        "responses": 3,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 3,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0
+      },
+      "k3": {
+        "full_tokens": 1846,
+        "supervision_tokens": 1396,
+        "assistant_turns": 3,
+        "missing_thinking_turns": 0,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": true,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-multi-if-recovery-1",
+      "decision_sha256": "1d083d6ca6151415010e474d66ea1200a05164086947c9dd565dfdbd761af631"
+    }
+  ]
+}

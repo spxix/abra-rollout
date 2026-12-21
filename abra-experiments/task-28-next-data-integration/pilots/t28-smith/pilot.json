@@ -1,0 +1,51 @@
+{
+  "purpose": "validation",
+  "name": "t28-smith",
+  "commit": "dfed971a449e83620d13d2982086f9894b70b789",
+  "index_sha256": "44bb2ce675175de82e1727b4c9488fdcde10e3b813b21b064edd9d803e24c1e8",
+  "order": [
+    "smith"
+  ],
+  "training": [
+    "smith"
+  ],
+  "teachers": {
+    "flash": {
+      "provider": {
+        "service": "ds_flash_1214_gateway",
+        "model": "deepseek-v4.1-flash-1214",
+        "quota": "ds_flash_1214_gateway",
+        "thinking_level": "max",
+        "single_turn_max_tokens": 262144
+      },
+      "batches": [
+        {
+          "name": "t28-smith-1",
+          "units": [
+            "smith"
+          ],
+          "take": 1
+        }
+      ]
+    }
+  },
+  "control": "flash",
+  "judge": {
+    "service": "ds_flash_1214_gateway",
+    "model": "deepseek-v4.1-flash-1214",
+    "quota": "ds_flash_1214_gateway",
+    "shared_workers": 1,
+    "endpoint_sha256": "b7e839ffffb4f7bfb239335ccf0add199eef9318f791f9406d005972bb46fb0a"
+  },
+  "limits": {
+    "slots": 1,
+    "service_slots": 2,
+    "verification_slots": 1,
+    "judge_workers": 1,
+    "sandbox_slots": 2
+  },
+  "scoring": {
+    "require_complete": true
+  },
+  "solve_timeout_sec": 10800
+}

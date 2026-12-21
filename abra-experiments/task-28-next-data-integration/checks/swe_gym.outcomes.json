@@ -1,0 +1,101 @@
+{
+  "pool": 347,
+  "planned": 1,
+  "scored": 1,
+  "unresolved": 0,
+  "positive": 1,
+  "labels": {
+    "pass": 1
+  },
+  "eligible": 1,
+  "rows": 1,
+  "full_tokens": 26592,
+  "supervision_tokens": 5974,
+  "run_ms": 144266,
+  "queue_ms": 168,
+  "input_tokens": 227625,
+  "output_tokens": 6066,
+  "tool_calls": 23,
+  "billed_amount": null,
+  "training_sha256": "bc64aa6297235ea4e505ee8a3f50d941411076f64bd51d856ac6bfd9575772c1",
+  "runtime_sha256": "bf0d7ae44ce896d20eefb1a3f2324dad294f9f11df8188ed5db53787d3c2287a",
+  "samples": [
+    {
+      "sample_sha256": "15c8ed4247f586f54d30e45100e5abbd4a9dc2126df068680c570f072e113b1b",
+      "case_sha256": "d5ef7cd97dc79ab741b75031e4d79b1eb15d4f0cb46638df85341b2d392ca5e5",
+      "sample": 1,
+      "identity": {
+        "run": "0a2280df-7c53-467a-a6ad-e590cdc87eb6",
+        "session": "ses_01MACX3S2JQY23XTPA4S5PKX80",
+        "task": "run_01MACX3X6TWSHPXTG8S006AGNR",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 1,
+      "result": {
+        "observed": 323,
+        "runs": [
+          0
+        ],
+        "base_matches": true,
+        "f2p": {
+          "total": 3,
+          "passed": 3,
+          "missing": 0,
+          "fail": 0
+        },
+        "p2p": {
+          "total": 315,
+          "passed": 315,
+          "missing": 0,
+          "fail": 0
+        },
+        "score": 1,
+        "label": "pass"
+      },
+      "usage": {
+        "calls": 14,
+        "errors": 0,
+        "durationMs": 46769,
+        "maxDurationMs": 12103,
+        "firstByteMs": 9328,
+        "inputTokens": 227625,
+        "outputTokens": 6066
+      },
+      "timing": {
+        "queuedMs": 168,
+        "runMs": 144266
+      },
+      "trace": {
+        "requests": 14,
+        "responses": 14,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 14,
+        "redacted": 0,
+        "missing": 1,
+        "normal_missing": 1,
+        "thinking_mismatch": 0,
+        "calls": 23,
+        "python_calls": 0,
+        "tool_errors": 2,
+        "last_tool_error": 0
+      },
+      "k3": {
+        "full_tokens": 26592,
+        "supervision_tokens": 5974,
+        "assistant_turns": 14,
+        "missing_thinking_turns": 1,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": true,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-swe-gym-1",
+      "decision_sha256": "2dc7c63db5d8d54d55040f68c4efe2b7355c67bd7e273524421df7492a290d28"
+    }
+  ]
+}

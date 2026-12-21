@@ -11,6 +11,7 @@ umask 077
 E=abra-experiments/task-28-next-data-integration
 PY="$HOME/.cache/abra-leaderboard-official/venv/bin/python"
 export PYTHONPATH="$PWD/.local/omni/main-extra:$PWD/general-rollout:$HOME/.cache/abra-coding-eval/venv/lib/python3.12/site-packages:$PWD/$E:$PWD/.local/omni/runtime/env/lib/python3.12/site-packages"
+export PYTHONPATH="$PYTHONPATH:$HOME/.cache/abra-easy-bench-official/venv/lib/python3.12/site-packages:$PWD/.local/general-rollout/dialogue"
 "$PY" -B "$E/results.py"
 "$PY" -B "$E/trace_audit.py"
 "$PY" -B "$E/readback.py" --catalog
@@ -18,24 +19,24 @@ export PYTHONPATH="$PWD/.local/omni/main-extra:$PWD/general-rollout:$HOME/.cache
 ```
 
 - [results.py](results.py) 按已交付的批次读取每题决策，要求原件验证、复判及训练计数一致。[trace_audit.py](trace_audit.py) 复核实际模型、会话隔离、思考回传、工具配对和图像。[operations.py](operations.py) 复核核销、提交、最终分片配置及调度计时。加 `close` 会查询所有自有 UUID 并冻结新的带时点快照。
-- [available.py](available.py) 在[通过来源验收的 12 项](checks/full/catalog.json)中按指定顺序生成题单，只排除先前正式批次预留的题。接入验证的题单、作答结果和筛选结果均不影响正式选题。仅生成索引不会占用题额，也不会提交作答。以下示例分别选取 FinQA 与 HotpotQA 的全部可用母题，以及 AppWorld 的全部可用初态。
+- [available.py](available.py) 在[通过来源验收的 25 项](checks/full/catalog.json)中按指定顺序生成题单，只排除先前正式批次预留的题。接入验证的题单、作答结果和筛选结果均不影响正式选题。仅生成索引不会占用题额，也不会提交作答。以下示例分别选取 FinQA 与 HotpotQA 的全部可用母题，以及 AppWorld 的全部可用初态。
 
 ```bash
 "$PY" -B "$E/available.py" finqa hotpot
 "$PY" -B "$E/available.py" --variants appworld
 ```
 
-[独立题回执](available/9672014effa9c370dd61162b3d52c3eda16d2e2bc54165c0d6b2d73cf4e46368.json)覆盖 79,326 道题，每个母题组取一个代表。[含变体回执](available/a817b8b1d70c710ff4e3e77b581cfeb0e03d9ee7cc38986d531c6a10753c080f.json)覆盖 85,396 道题，包括所有合格初态、证据组合和换参实例。两份题单重叠。按所选回执的 `relative_path` 读取受限题单，`index_sha256` 填入实验配置。配置的 `order` 和 `training` 与题单中的实际分项及顺序一致。
+全量索引的两个摘要与数量见[选题回执](checks/full/selection.json)，对应的 [available 目录](available/)中以摘要为文件名。使用回执内的 `relative_path` 读取同机受限索引。默认每个母题组取一道，`--variants` 包含所有保留变体。两份索引有重叠。Terminal-Lego 优先编译、Git 和 SQLite，Nemotron 优先混合工程与分析任务，再排两个 medium 分片和 easy，均不限制数量。
 
 正式采集使用[统一入口](../../general-rollout/README.md#跨批采集入口)，另设批次名和正式教师。初始化后再选下一批，按当时的正式账本重新生成。默认排除已正式采集或预留过的母题组，`--variants` 只排除正式账本内的具体题号。只有调用者指定 `分项名=数量` 才限量。正式初始化会再次检查题号冲突。
 
 ## 全量建池与证据
 
-- [recheck.py](recheck.py) 重读冻结来源，目录级停止证据见 [recheck/](checks/full/recheck/)。[full_pool.py](full_pool.py) 对可适配记录逐条过滤，重复执行须匹配已有摘要。题面、原解、页面与初态保留在受限目录。
+- [full_pool.py](full_pool.py) 逐条筛选，输入、输出与评测母表均核对摘要。[初次排查](checks/full/recheck/)只对应当时的实现，当前结论以[逐源对账](checks/full/coverage.json)为准。
 - [expand.py](expand.py) 按 `ORDER` 合并历史前缀和通过定标的新增记录。[release.py](release.py) 写目录和来源绑定，只在发布新版本时运行。每项的建池、定标、索引与准备回读证据在 [checks/full/](checks/full/)。
 - [qualify.py](qualify.py) 复核[25 项覆盖范围](checks/full/coverage.json)及[题池对账](checks/full/inventory.json)，以首次正式采集前的零预留状态为基准。它在临时账本中分别调用正式初始化入口，比对全部题号和材料摘要，并确认第二个正式批次无法重复占用。复验结果见[选题检查](checks/full/selection.json)。后续有正式预留时，直接用 `available.py` 查询当前可用题。
 - [independent/](checks/full/independent/) 保存补入同题变体前的建池与回读摘要。对含历史前缀的来源，重放时使用原提交的材料文件和不可变前缀索引。已有池可在保留这些索引的情况下校验前缀，无须重跑教师。ScienceWorld 的原材料文件保留一条复验不稳定的旧记录。新索引已跳过该位置，按索引可见记录复核题池摘要，另用 `storage_sha256` 核对完整文件。
-- [验证账本](checks/full/validation.json)绑定全部 15 份历史实验索引，原始回执与[分账前摘要](checks/full/before-separation/)保留。验证用途已经登记。仅当从旧备份恢复并缺少用途标记时，运行 `pilot.py --label-validation`，按冻结配置、归属及题单摘要核实后补齐标记。该命令不会提交作答。
+- [验证账本](checks/full/validation.json)包含 25 个来源的 28 次初始化。OpenThoughts、Multi-IF、SEQUOR 各有一次同题恢复。`pilot.py --label-validation` 核对已存在的用途、归属与索引标记，不改变预留。
 
 ## 数据和定标
 
@@ -58,6 +59,14 @@ export PYTHONPATH="$PWD/.local/omni/main-extra:$PWD/general-rollout:$HOME/.cache
 | openthoughts | `commands.py full`、`check_capture.py` |
 | orbit、phys | `evidence.py web physics`、`visual_controls.py`、`judged.py` 按来源执行，`physics_extra.py` 补齐无图与多图，`judge_close.py` 核对判决。扩大定标样本时按摘要重用 [首轮记录](checks/panel/) |
 
+## 追加来源与运行环境
+
+- [candidates.py](candidates.py) 和 [retrieval.py](retrieval.py) 读取指定划分。[extend.py](extend.py) 对新增来源两次有序建池，写入材料和索引。FinQA 新视图由 [expand.py](expand.py) 按问题处理。SWE-Gym 的补充流只处理发布方回归列表为空的任务，`--publish-gym` 保留原材料前缀。
+- [dialogue.py](dialogue.py) 验证多轮检查器。[gateway/history.json](gateway/history.json) 锁定支持连续用户轮和预置提交基线的外层，后续采集使用其 `commit`。中断归档及同题恢复记录分目录保留。
+- [images.py](images.py) 绑定通用编译、文档及代表项目环境。[software_checks.py](software_checks.py) 在发布方镜像执行环境和正反补丁对照。[mounts.py](mounts.py) 校验外置测试材料。[office_checks.py](office_checks.py) 和 [contest_runtime.py](contest_runtime.py) 分别检查原生交付与特判。[compact.py](compact.py) 按原镜像摘要重组 Sphinx 环境。正式批次按选题同步项目镜像，竞赛完整分片按需在分析机验哈希。
+- [replacements.py](replacements.py) 绑定三项替代数据集。[terminals.py](terminals.py) 流式核查全部归档，`parallel()` 合并 Nemotron 九包，`wrappers()` 生成受限的原始判分脚本索引。[terminal_checks.py](terminal_checks.py) 运行终端对照，`publish_setup()` 更新离线准备步骤的绑定。[sheets.py](sheets.py) 核对工作簿和多参考，`controls()` 固定评分器。三项共用 [Ubuntu 镜像](checks/images/ubuntu.bound.json)，[构建入口](ubuntu.py) 与 [配方](Ubuntu.Dockerfile) 只含通用软件依赖。
+- 按来源核对 [checks](checks/) 与 [checks/full](checks/full/) 中的同名凭证。存在完整发布版时优先使用后者。构建阶段的固定 SHA 和运行中的目录不能更换，验证结束后再发布新增绑定。
+
 ## 冻结与复验
 
 首轮的 [publish.py](publish.py) 在无在途批次时按分项核验材料、控制结果、交叉去重和准备入口。需要客体的分项使用对应 [适配器](../../general-rollout/benchmarks/) 的 `source.json` 所绑定的镜像。登记会更新全局目录并写入受限记录，只在建池时执行。目录、源码和输入都要在派发前冻结。
@@ -68,6 +77,6 @@ export PYTHONPATH="$PWD/.local/omni/main-extra:$PWD/general-rollout:$HOME/.cache
 
 [readback.py](readback.py) 用真实适配器再生成各源一题，在私有临时目录调用锁定版 AbraNext 的输入解析器，检查材料和隔离摘要。余题充足时采用未派发题。AppWorld 与 ORBIT 初次冻结时没有余题，保留首次记录。AppWorld 后续用 `business.py persist` 和 `business.py recover` 按真实执行器的保存路径重校验已取场景，[追加视图](checks/expanded/)保留原记录前缀、旧索引和小批分母。追加仅在核销后执行一次，入口为 `publish.py appworld '{"image":"science_python","expanded":true}'`。
 
-`readback.py --catalog` 核对本次交付版本的旧池绑定、14 个新增池的定标与复扫摘要、各批冻结题及 AppWorld 原两题的旧视图。换用后续版本时切回对应提交和索引核查。
+`readback.py --catalog` 核对本次交付版本的旧池绑定、25 个新增池的定标与复扫摘要、各批冻结题及 AppWorld 原两题的旧视图。换用后续版本时切回对应提交和索引核查。
 
 [网关故障复核](outage.py) 专用于已有失败归档、平台全为 503、无任何模型输出或工具动作且有恢复实测的首题。[客体初始化复核](guest_recovery.py) 保留零请求的首次启动证据及清理快照。OpenThoughts 的恢复批次沿用首次保留的三个样本及顺序，输入变化仅限创建工作目录的运行身份。两项均保留首次 Run，补跑结果计入原分母。恢复脚本涉及派发或账本变更，查结果时只读[事件证据](checks/)和[各批汇总](pilots/)。

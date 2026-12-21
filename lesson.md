@@ -2,6 +2,8 @@
 
 ## 模型配置与多轮思考回传
 
+**多轮评测要区分一轮回答结束和整段对话结束。** 若首轮后就释放沙盒，平台可显示完成，实际只交付了首轮。按冻结题单逐次发送用户消息，在最后一轮后再关闭，归档时核对每次请求的前缀、当前用户轮和前轮助手消息。[Task-28 的首轮中断](abra-experiments/task-28-next-data-integration/checks/sequor.startup.json)与[修复后回读](abra-experiments/task-28-next-data-integration/checks/sequor.trace.json)记录了同题恢复。
+
 **网关会话亲和要从实际请求头验证。** eval-pre 在 provider 配置阶段拒绝直接指定自定义请求头。通过运行时扩展给同一 Pi 会话的请求绑定同一个 `X-Digest-Session-ID`，在网关发送处核对其摘要，并检查后续请求中的历史思考逐条匹配。模型判分和整轨筛选每次另建会话。[工具往返](abra-experiments/task-28-next-data-integration/gateway/t28-affinity-tool/verified.json)及[三路对照](abra-experiments/task-28-next-data-integration/gateway/controls.json)覆盖流式返回和会话分离。
 
 **单独调整 Pi 自动压缩阈值时，要同时核对请求上限和溢出判断。** Pi 1.0.0 的默认阈值等于窗口减去预留量。直接改窗口还会改变逐轮输出申请，单独抬高阈值则可能在旧窗口边缘把申请压到 1。先用合成输入确认服务长度，再检查共享区间的原裁剪规则、延长区间的实际申请和运行时压缩计数。Task-22 的 380K 组有 2,955 次输入超过 320K，均保留 65,536 申请，124 次压缩均超过 380,000。[延长窗口验证](abra-tasks/task-22-genv1-compact/report.md#上下文分布与触发时机)
@@ -70,6 +72,8 @@
 
 ## 基准提示构造与评分器
 
+**离线终端的 Git 测试应使用工作树属主执行。** 非特权作答后改用其他身份判分会触发 Git 的目录归属检查。准备好只读测试后，切回作答身份执行原版测试，用参考交付和空操作核对结果。见 [Task-28 的判分入口](general-rollout/benchmarks/_terminal/runner.py)与[三类对照](abra-experiments/task-28-next-data-integration/checks/full/lego.controls.json)。
+
 **AppWorld 离线回放标准解后需要保存状态。** 0.2.0 引擎的正式 Python 工具会在 execute 后保存数据库，直接调用标准解函数会跳过这一步。判分前通过 execute 执行空语句触发同一保存路径，其他条件保持固定。7 个场景中标准解全通过数从 [2](abra-experiments/task-28-next-data-integration/checks/appworld.sealed.json) 恢复至 [7](abra-experiments/task-28-next-data-integration/checks/appworld.persist.json)，空操作仍全部失败。
 
 **离线验证启动时也可能写入静态传输配置。** Task-14 的 DeepCoder 验证有两条因 `abra.transport` 事件被隔离。仅在离线路由下接受唯一一条字段、类型和值均匹配的启动配置，仍须核对零请求、零 HTTP 尝试、无助手或工具活动且测试导出成功。[按原件复验](abra-experiments/task-14-general-rollout/checks/verification.json)覆盖 72 个 Run 的 90 份归档，未重提模型请求。[边界用例](general-rollout/tests/test_run.py)覆盖额外事件、参数变更和实际通信。
@@ -91,6 +95,8 @@
 **整轨筛选修正要回查历史淘汰项。** 凭据规则命中公开样例时，只在源端核对完整字节摘要，避免把局部相似的真实凭据一并放行。保留旧规则和决定，核对所有受影响批次的新旧差集，再更新生效索引。复用裁判判断时还要核实完整请求摘要。[Task-15 复核](abra-tasks/task-15-general-rollout/report.md#独立质检与整轨筛选)对 3,161 条候选回溯，仅恢复 1 条。
 
 ## 阿里云上海云沙盒与跨机镜像同步
+
+**项目镜像的判分对照通过后，还要复验实际作答的初始化脚本。** FeatureBench 代表镜像在重置后仍有两个受跟踪文件出现编码差异，独立判分能运行，重建单提交基线却会中断。核对镜像和基准提交后，按实际签出内容固定受跟踪文件，再用作答时的脚本检查干净状态、单一提交、隐藏测试和备份目录。见 [Task-28 初始化对照](abra-experiments/task-28-next-data-integration/checks/feature.baseline.json)。
 
 **密钥重置成功后要复查旧值失效。** 上海 FC 曾短暂同时接受新旧值。先核对原请求、团队与当前值，受限落盘新值后有界等待旧值 401、新值 200。中断后按原回执接续，避免再次重置，也避免用已经失效的旧值做前置盘点。[轮换验收](abra-experiments/task-5-frontier-bench/g3/rotation/verified.json)
 

@@ -1,0 +1,189 @@
+{
+  "contests": {
+    "check": "24e6c927123fc09200fe29bc1dad36b29f5d9f20b41b5f0ac2a32945dfe41e0e",
+    "retained": 0,
+    "reason": "pre_rollout_gate"
+  },
+  "endless": {
+    "check": "894d61a89b81b2e2d614498e1123bc05133e7e70d2993f53ae0f2fe9eadc345a",
+    "retained": 0,
+    "reason": "pre_rollout_gate"
+  },
+  "feature": {
+    "check": "a94dd1c22f070472af4c5c068cdbb9342095ee3be403f338501b5c2d1237e6e8",
+    "retained": 0,
+    "reason": "pre_rollout_gate"
+  },
+  "multi_if": {
+    "check": "4d69c279eeac28925a111af68a767f27e595d8470ff9aa064a4b8beac920dc2f",
+    "retained": 0,
+    "reason": "pre_rollout_gate"
+  },
+  "office_rl": {
+    "check": "d7cdca8fce97c2f5ba737101c21708eb79bc5cb1284d85ed271625ecb98141ad",
+    "retained": 0,
+    "reason": "pre_rollout_gate"
+  },
+  "sequor": {
+    "check": "7161d31755ed35146cb4dc12b73140ea713b8eed5dd30e27b32599e6056c25eb",
+    "retained": 0,
+    "reason": "pre_rollout_gate"
+  },
+  "smith": {
+    "check": "7960dde2350b06476a5c2487a5055bf4d78bc8ee4bd2a4d6f1982d811b0374a4",
+    "retained": 0,
+    "reason": "pre_rollout_gate"
+  },
+  "spreadsheet": {
+    "check": "f243e373d4f58d92fab088e19011c75d75cd4fa15e001eefa67a01f5ac6e40ef",
+    "retained": 0,
+    "reason": "pre_rollout_gate"
+  },
+  "swe_gym": {
+    "check": "0b6dcfea5a9f0120b21a910bebdeaafd163fa4e8a1a4953a651ab2a0c51fcea2",
+    "retained": 0,
+    "reason": "pre_rollout_gate"
+  },
+  "tatqa": {
+    "check": "7dbc4d03e538d25d9d5b412fd5eaa0adcb42512126ba6ca375346306b502e848",
+    "retained": 0,
+    "reason": "pre_rollout_gate"
+  },
+  "termigen": {
+    "check": "26757eb9d5086213c2548f14561bb6b230e28149e16bbe924da8711b5fcf97b7",
+    "retained": 0,
+    "reason": "pre_rollout_gate"
+  },
+  "sand_math": {
+    "check": "4fc0ae70da594b7d618e1f66a277bd9e76fc5066e29a4f05a53e93eab20770c8",
+    "tested": 409,
+    "passed": 362,
+    "excluded": {
+      "failed_control": 47,
+      "same_family_or_prompt": 13
+    },
+    "retained": 349,
+    "reason": "eligible"
+  },
+  "collie": {
+    "check": "a1f21419cf579b24887e4f4a815245128bf213d09c81cb205ca353b905fbc66b",
+    "tested": 1203,
+    "passed": 1203,
+    "excluded": {
+      "same_family_or_prompt": 291
+    },
+    "retained": 912,
+    "reason": "eligible"
+  },
+  "openthoughts": {
+    "check": "67c08bd1164d9da25a6ccefe9f1b30f71c84529af3367ebff608c6dadffd998e",
+    "tested": 52,
+    "passed": 52,
+    "excluded": {},
+    "retained": 52,
+    "reason": "eligible"
+  },
+  "mathconstruct": {
+    "check": "58bf4314fcb9f425fd7741cfa36c45e2d54be90816f03c012bf635adab42a40d",
+    "tested": 1002,
+    "passed": 1002,
+    "excluded": {},
+    "retained": 1002,
+    "reason": "eligible"
+  },
+  "geometry": {
+    "check": "c7df1619d00d1588a865d59fc80588a988a194baa4394ab29d95646bb23de439",
+    "tested": 57,
+    "passed": 57,
+    "excluded": {},
+    "retained": 57,
+    "reason": "eligible"
+  },
+  "finqa": {
+    "check": "8e90ccfcce15e13a269eaff6d172b462acfdb43c915d7d783fe417e88b3b67fb",
+    "tested": 5508,
+    "passed": 5508,
+    "excluded": {
+      "same_family_or_prompt": 696
+    },
+    "retained": 4812,
+    "reason": "eligible"
+  },
+  "hotpot": {
+    "check": "c19ff7a7fae4ff266847c3ad85d69f8e2e7161371e65c1c97331eee796d3cc27",
+    "tested": 65325,
+    "passed": 65325,
+    "excluded": {
+      "same_family_or_prompt": 2122
+    },
+    "retained": 63203,
+    "reason": "eligible"
+  },
+  "mechanics": {
+    "check": "b5800dc49172ced59e06006eb7c8430440f28c10432a8ef73741f8387fb72594",
+    "tested": 1043,
+    "passed": 1043,
+    "excluded": {},
+    "retained": 1043,
+    "reason": "eligible"
+  },
+  "appworld": {
+    "check": "6cfb77dd9a11da4172adab71f48552f74692bcb579e2742b47f4a1e2219f0618",
+    "tested": 90,
+    "passed": 90,
+    "excluded": {},
+    "retained": 90,
+    "reason": "eligible"
+  },
+  "bigcode": {
+    "check": "24d55e9228db0f02fda6f5a83ea68165d87d6359e66b6e1ce57d969ede8fab80",
+    "tested": 646,
+    "passed": 409,
+    "excluded": {
+      "failed_control": 237
+    },
+    "retained": 409,
+    "reason": "eligible"
+  },
+  "orbit": {
+    "check": "69c8b415d559125f70fce1b00a4f73273a0bc471724c292ee8c034b1e61ebddd",
+    "tested": 1593,
+    "passed": 36,
+    "excluded": {
+      "failed_control": 1557,
+      "shared_seed_or_page": 1
+    },
+    "retained": 35,
+    "reason": "eligible"
+  },
+  "phys": {
+    "check": "f0001cb51419bc286f8c09b50edd66e90e04de442d660a9220bb5c6bbc60dd6e",
+    "tested": 554,
+    "passed": 277,
+    "excluded": {
+      "failed_control": 277
+    },
+    "retained": 277,
+    "reason": "eligible"
+  },
+  "kodcode": {
+    "check": "1f2cefd3e7e86fec28133bb28c5be0b50e98a9608078cd6369845e8bd6922635",
+    "tested": 34685,
+    "passed": 31034,
+    "excluded": {
+      "source_family_quarantine": 375,
+      "failed_control": 3651,
+      "same_family_or_prompt": 13372
+    },
+    "retained": 17287,
+    "reason": "eligible"
+  },
+  "scienceworld": {
+    "check": "a63c7a17e1a8c7a31bd2ba8d95dfbe5a51e083ac5afc2205d1e355725cec5bf2",
+    "tested": 1145,
+    "passed": 1145,
+    "excluded": {},
+    "retained": 1145,
+    "reason": "eligible"
+  }
+}

@@ -15,13 +15,13 @@
 | 分类 | 候选数据集 | 重点核实的示范 |
 |---|---|---|
 | SWE | SWE-Gym-Verified、FeatureBench、SWE-smith | 根据失败反馈修改实现、独立复测并提交可验证的补丁 |
-| 终端操作 | Endless Terminals、TermiGen、OpenThoughts-Agent-v1-RL | 诊断报错、调整操作并检查文件或环境终态 |
+| 终端操作 | Terminal-Lego-15k、Nemotron-Terminal-Synthetic-Tasks、OpenThoughts-Agent-v1-RL | 诊断报错、调整操作并检查文件或环境终态 |
 | 科学 | PhysReason、ClassicalMechanicsV1、ScienceWorld | 从图示或实验观测建立模型，复核计算、量纲及结论 |
 | 检索 | FinQA、ORBIT-20K、HotpotQA、TAT-QA | 从多处证据定位事实或操作数，完成推断、计算与作答 |
 | 数学 | SAND-Math、MathConstruct、Geometry3K | 识别无效路径后换法，验证构造或图形关系并及时收束 |
 | 指令与对话 | SEQUOR、COLLIE-v1、Multi-IF | 在编辑和多轮交互中满足仍然生效的约束 |
 | 算法编程 | CodeContests⁺ HQ、BigCodeBench、KodCode-V1 | 处理极端输入、接口约束和多库协作，交付经测试的程序 |
-| 办公 | AppWorld train、Spreadsheet-RL、OfficeRL-500 | 准确变更目标对象，保留无关内容，交付可重算或可打开的原生文件 |
+| 办公 | AppWorld train、SheetCopilot、OfficeRL-500 | 准确变更目标对象，保留无关内容，交付可重算或可打开的原生文件 |
 
 含图题限于图中关系对推理或交付不可替代、过程可核验的任务。排除纯读图、识字和极短答视觉问答。
 
@@ -29,7 +29,9 @@
 
 **题源可追溯，评测与训练隔离。** 实际取得并锁定题目、初态、必要材料和判分依据，核实题目条件是否完整、标注与材料是否一致。保留项目既有防污染范围，逐源按 [Task-27 的十一项评测隔离边界](../task-27-next-data-datasets/survey.md#十一项评测的来源隔离)核查题目与材料。检索库、附件和运行环境同样排除评测原题、同源改写及答案衍生内容。无法分离的部分整组排除。各来源内部、来源之间以及与[现有 16 个分项](../task-14-general-rollout/datasets.md)按母题去重，区分独立题、任务变体和轨迹条数。
 
-**本轮目标为 22 个可用来源。** 保留已通过的 12 项，恢复 ORBIT-20K 与 ScienceWorld，补接三项 SWE、OfficeRL-500、Multi-IF、SEQUOR、CodeContests⁺ HQ 与 TAT-QA。允许修改框架和 AbraNext、制作通用镜像及接入官方判分。多轮任务必须逐次发出真实用户消息。FinQA 和 TAT-QA 取消财报专项隔离和同报告归组，保留通用质量、污染及重复题检查。
+**本轮目标为 25 个可用来源。** 保留已通过的 12 项，恢复 ORBIT-20K 与 ScienceWorld，补接三项 SWE、OfficeRL-500、Multi-IF、SEQUOR、CodeContests⁺ HQ 与 TAT-QA。允许修改框架和 AbraNext、制作通用镜像及接入官方判分。多轮任务必须逐次发出真实用户消息。FinQA 和 TAT-QA 取消财报专项隔离和同报告归组，保留通用质量、污染及重复题检查。
+
+**三项替换沿用[题量更正](../task-27-next-data-datasets/survey.md#三项替代来源的题量与验证口径更正)和[官方判分口径](../task-27-next-data-datasets/survey.md#sheetcopilot-官方判分口径)。** Terminal-Lego-15k 替代 Endless Terminals，Nemotron-Terminal-Synthetic-Tasks 替代 TermiGen，SheetCopilot 替代 Spreadsheet-RL。两个终端来源覆盖完整发布范围内的复杂操作，优先复用少量通用镜像。SheetCopilot 覆盖 221 题及全部 v2 参考稿。三个来源直接使用官方判分，不增加判据。历史子集大小、标准解有无、历史轨迹重放结果和测试数量均不作为入池门槛。
 
 **作答环境真实，判分有区分力。** 模型只能接触作答所需材料，原解、隐藏测试和证据标签留在判分侧，来源自带的回答或轨迹不作为新示范。按来源协议用已知正确解和错解、空操作或误改等对照定标，验证评分依据与实际交付一致。与公开协议有差异时说明影响并重新验证。
 
