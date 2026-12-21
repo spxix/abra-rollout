@@ -23,3 +23,17 @@ class Pages(unittest.TestCase):
                 {"answer": 0.125}, {"answer": raw}, {}, src=None, lock=None
             )
             self.assertEqual(result["score"], expected)
+
+
+class JointMetrics(unittest.TestCase):
+    def test_disagreement(self):
+        from benchmarks import hotpot
+
+        r = hotpot.score(
+            dict(answer="red", supporting_facts=[["A", 0]]),
+            dict(answer="blue", support=[["A", 0]]),
+        )
+        self.assertTrue(hotpot.valid_metric("joint_f1", r))
+        self.assertFalse(hotpot.valid_metric("joint_f1", dict(r, joint_f1=1)))
+        self.assertEqual((r["score"], r["em"], r["sp_em"]), (0, 0, 1))
+        self.assertFalse(hotpot.valid_metric("f1", dict(r, f1=float("nan"))))

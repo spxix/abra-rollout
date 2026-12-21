@@ -78,3 +78,21 @@ def grade(ref, a, files, *, src, lock):
     except (ValueError, KeyError, TypeError, RecursionError):
         return dict.fromkeys(metrics, 0) | {"label": "format"}
     return score(pred, ref)
+
+
+def valid_metric(key, result):
+    if key not in ("f1", "sp_f1", "joint_f1"):
+        return False
+    if not all(
+        type(result.get(k)) in (float, int) and 0 <= result[k] <= 1
+        for k in ("f1", "sp_f1", "joint_f1")
+    ):
+        return False
+    if (
+        result["score"] != result["joint_em"]
+        or result["joint_em"] != result["em"] * result["sp_em"]
+    ):
+        return False
+    if result["sp_em"] and result["sp_f1"] != 1:
+        return False
+    return result["joint_f1"] <= min(result["f1"], result["sp_f1"]) + 1e-12
