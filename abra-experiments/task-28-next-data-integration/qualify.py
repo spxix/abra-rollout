@@ -3,7 +3,7 @@
 import os, json, collections
 from admit import HERE, read, freeze, sha, require, digest
 from core import assets, campaign, pool
-from expand import OLD, ORDER, CHECK, keys
+from expand import EXTENDED, OLD, ORDER, CHECK, keys
 from available import ready
 from gateway import TEACHER
 
@@ -27,10 +27,33 @@ def inventory():
             n += 1
             groups.add(row["family"])
         require(n == meta["accepted"] and len(groups) == meta["independent"])
+        pilot = OLD["pools"][name]
+        require(sum(1 for _ in pool.records(name, pilot)) == pilot["count"])
+        if name in EXTENDED:
+            snapshot = read(CHECK / "independent" / (name + ".json"))
+            prefix = dict(snapshot, count=snapshot["accepted"])
+        else:
+            prefix = pilot
         require(
-            sum(1 for _ in pool.records(name, OLD["pools"][name]))
+            sum(1 for _ in pool.records(name, prefix))
             == meta["prefix_count"]
+            == prefix["count"]
         )
+        if name == "scienceworld":
+            from full_pool import screened
+
+            expected = {r["id"] for r in screened(name)}
+            actual = {
+                json.loads(line)["id"]
+                for line in pool.records(name, catalog["pools"][name])
+            }
+            require(actual == expected and len(actual) == n)
+            retired = {
+                sha(line)
+                for line in pool.records(name, pilot)
+                if json.loads(line)["id"] not in actual
+            }
+            require(retired == set(meta.get("retired_records", [])))
         run = read(HERE / "checks" / (name + ".outcomes.json"))
         by_name[name] = dict(
             retained=n,

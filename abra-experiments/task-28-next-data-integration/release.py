@@ -1,6 +1,6 @@
 """Publish expanded views only after rechecking source, index, controls and pilot reservations."""
 
-import json, os, shutil, sys, tempfile
+import hashlib, json, os, shutil, sys, tempfile
 from pathlib import Path
 from admit import HERE, read, require, write, freeze, digest, encoded, sha
 from expand import EXTENDED, OLD, ORDER, STAGE, CHECK, prior
@@ -22,7 +22,11 @@ def install(name, catalog):
         read(audit)["build"] == digest(path)
         and read(audit)["controls"] == digest(control)
     )
-    require(read(control)["sha256"] == m["sha256"] == digest(directory / "rows.bin"))
+    storage = m.get("storage_sha256", m["sha256"])
+    require(
+        read(control)["sha256"] == m["sha256"]
+        and storage == digest(directory / "rows.bin")
+    )
     require(
         m["rescan_hits"] == 0
         and m["rebuild_equal"]
@@ -36,7 +40,30 @@ def install(name, catalog):
     private(index)
     raw = (directory / "index.idx").read_bytes()
     require(sha(raw) == m["index_sha256"])
-    require(sha(raw[: old["count"] * pool.ENTRY.size]) == old["index_sha256"])
+    retired = set(m.get("retired_records", []))
+    if retired:
+        require(name == "scienceworld")
+        prior_index = index.with_name(old["sha256"] + ".idx").read_bytes()
+        require(sha(prior_index) == old["index_sha256"])
+        prefix = b"".join(
+            pool.ENTRY.pack(*entry)
+            for entry in pool.ENTRY.iter_unpack(prior_index)
+            if entry[2].hex() not in retired
+        )
+        require(
+            len(prefix) == (old["count"] - len(retired)) * pool.ENTRY.size
+            and raw.startswith(prefix)
+        )
+        active = hashlib.sha256()
+        with (directory / "rows.bin").open("rb") as f:
+            for pos, size, h, _ in pool.ENTRY.iter_unpack(raw):
+                f.seek(pos)
+                line = f.read(size)
+                require(sha(line) == h.hex() and h.hex() not in retired)
+                active.update(line)
+        require(active.hexdigest() == m["sha256"])
+    else:
+        require(sha(raw[: old["count"] * pool.ENTRY.size]) == old["index_sha256"])
     with (directory / "rows.bin").open("rb") as f:
         for line in pool.records(name, old):
             require(f.readline() == line)
@@ -81,7 +108,7 @@ def install(name, catalog):
             digest(source.with_name("bridge.py"))
             == read(CHECK / (name + ".publisher.json"))["bridge"]
         )
-    if digest(target) != m["sha256"]:
+    if digest(target) != storage:
         require(digest(target) == current["sha256"])
         with (
             tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as dest,
@@ -90,7 +117,7 @@ def install(name, catalog):
             shutil.copyfileobj(src, dest)
             dest.flush()
             os.fsync(dest.fileno())
-        require(digest(Path(dest.name)) == m["sha256"])
+        require(digest(Path(dest.name)) == storage)
         os.replace(dest.name, target)
     write(index, raw)
     private(target)

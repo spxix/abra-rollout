@@ -1,6 +1,7 @@
 """Append screened, calibrated material to immutable pilot views. No rollout or dispatch."""
 
 from collections import Counter
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -246,6 +247,9 @@ def seen_before(name):
     titles = set()
     urls = set()
     for other in ORDER:
+        # Live records in this source are indexed by emit. Retired records do not own a family.
+        if other == name and name == "scienceworld":
+            continue
         for line in pool.records(other, OLD["pools"][other]):
             row = json.loads(line)
             groups.update(keys(row))
@@ -294,6 +298,11 @@ def stage(name):
     private(data)
     private(index)
 
+    # The original index must still resolve even when a repeated control retires an initial state.
+    surviving = {x["id"] for x in screened(name)} if name == "scienceworld" else None
+    retired = set()
+    live_digest = hashlib.sha256()
+
     def emit(r, line):
         key = r["id"]
         h = sha(key.encode())
@@ -306,6 +315,7 @@ def stage(name):
             )
         )
         out.write(line)
+        live_digest.update(line)
         ids[key] = sha(line)
         strata[r["stratum"]] += 1
         families.add(r["family"])
@@ -339,8 +349,15 @@ def stage(name):
         tempfile.NamedTemporaryFile(dir=dest, delete=False) as ix,
     ):
         for line in pool.records(name, before):
-            emit(json.loads(line), line)
-        require(len(ids) == before["count"] and out.tell() == before["bytes"])
+            previous_row = json.loads(line)
+            if surviving is not None and previous_row["id"] not in surviving:
+                retired.add(sha(line))
+                out.write(line)
+                continue
+            emit(previous_row, line)
+        require(
+            len(ids) + len(retired) == before["count"] and out.tell() == before["bytes"]
+        )
         prefix = set(ids)
         if name == "kodcode":
             meta = CHECK / "kodcode.origins.json"
@@ -447,9 +464,14 @@ def stage(name):
         prefix=digest(metadata),
         prefix_count=before["count"],
         bytes=data.stat().st_size,
-        sha256=digest(data),
+        sha256=live_digest.hexdigest(),
         index_sha256=digest(index),
     )
+    if retired:
+        require(name == "scienceworld")
+        meta.update(retired_records=sorted(retired), storage_sha256=digest(data))
+    else:
+        require(meta["sha256"] == digest(data))
     require(meta["raw"] == meta["accepted"] + sum(meta["excluded"].values()))
     path = CHECK / (name + ".json")
     freeze(path, meta)

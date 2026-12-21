@@ -34,8 +34,8 @@ export PYTHONPATH="$PWD/.local/omni/main-extra:$PWD/general-rollout:$HOME/.cache
 - [recheck.py](recheck.py) 重读冻结来源，目录级停止证据见 [recheck/](checks/full/recheck/)。[full_pool.py](full_pool.py) 对可适配记录逐条过滤，重复执行须匹配已有摘要。题面、原解、页面与初态保留在受限目录。
 - [expand.py](expand.py) 按 `ORDER` 合并历史前缀和通过定标的新增记录。[release.py](release.py) 写目录和来源绑定，只在发布新版本时运行。每项的建池、定标、索引与准备回读证据在 [checks/full/](checks/full/)。
 - [qualify.py](qualify.py) 在新目录验证完毕后复核跨来源并题、首轮索引、两个余量视图及分片覆盖，只写入索引和脱敏统计。历史目录及原始回执用于重放，首轮脚本以计划中的首轮提交为准。
-- [independent/](checks/full/independent/) 保存补入同题变体前的建池与回读摘要。对含历史前缀的来源，重放时使用原提交的材料文件和不可变前缀索引。已有池可在保留这些索引的情况下校验前缀，无须重跑教师。
-- [selection.json](checks/full/selection.json) 的 `primary` 和 `variants` 指向两份完整索引的摘要。拿对应的 [available/](available/) 回执中的 `relative_path` 作为题单路径，勿将摘要回执本身当成题单。
+- [independent/](checks/full/independent/) 保存补入同题变体前的建池与回读摘要。对含历史前缀的来源，重放时使用原提交的材料文件和不可变前缀索引。已有池可在保留这些索引的情况下校验前缀，无须重跑教师。ScienceWorld 的原材料文件保留一条复验不稳定的旧记录。新索引已跳过该位置，按索引可见记录复核题池摘要，另用 `storage_sha256` 核对完整文件。
+- [selection.json](checks/full/selection.json) 的 `primary` 和 `variants` 指向两份完整索引的摘要。拿对应的 [available/](available/) 回执中的 `relative_path` 作为题单路径，勿将摘要回执本身当成题单。回执的 `catalog` 保留首次生成时的全局目录摘要。后续加入暂存来源后，[最终核验](checks/full/catalog.json)与 `qualify.py` 在当前目录复验原有来源和材料绑定，两份题单摘要均保持不变。
 
 ## 数据和定标
 
