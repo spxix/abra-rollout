@@ -1,38 +1,42 @@
 # Task-28 下一版蒸馏数据集接入实测
 
-**25 个来源已逐项复核。12 个来源可用于后续 rollout，扣除已预留题后有 [79,293 道独立题](../../abra-experiments/task-28-next-data-integration/available/e3db43c50c666451f1acd859375f927358bad287ba92856717f86bcbb753caf5.json)或[含变体的 85,363 道题](../../abra-experiments/task-28-next-data-integration/available/ea7325a5ce2766f217412853056261d6904fafbcda2de884ff60ea66a757da4e.json)。** 两个视图重叠。正式采集时任选一种，按回执中的 `relative_path` 读取受限题单。分批组合或已有其他批次预留时，按[选题说明](../../abra-experiments/task-28-next-data-integration/README.md)从当前账本重建。两份题单均通过框架完整性校验和各 24 个分片的覆盖检查，[未新增预留或派发](../../abra-experiments/task-28-next-data-integration/checks/full/selection.json)。
+**25 个来源已逐项复核，12 个来源可供正式采集。验证占用正式题额为 0。** 全量索引覆盖 [79,326 道独立题](../../abra-experiments/task-28-next-data-integration/available/9672014effa9c370dd61162b3d52c3eda16d2e2bc54165c0d6b2d73cf4e46368.json)或[含变体的 85,396 道题](../../abra-experiments/task-28-next-data-integration/available/a817b8b1d70c710ff4e3e77b581cfeb0e03d9ee7cc38986d531c6a10753c080f.json)。两份题单重叠，按所选回执中的 `relative_path` 读取受限题单。后续分批时按[选题说明](../../abra-experiments/task-28-next-data-integration/README.md)从正式账本重建。
 
 另有 ORBIT-20K、ScienceWorld 两项跑通作答和判分，小批未产生合格训练轨迹，题池单独保留。其余 [11 项](#暂不派发的-11-个来源)在环境、隔离或判分环节遇到无法通过局部修改补齐的缺口。本阶段仅验证接入可行性。正式教师尚未选定，本次结果不用来评价其示范质量。
 
 ## 题池规模与小批验证
 
-[全量对账](../../abra-experiments/task-28-next-data-integration/checks/full/inventory.json)覆盖 86,576 个通过材料、评测隔离和判分门禁的实例，按母题及材料关系归并为 79,372 组。按实例计，扣除 37 道已派发题、ORBIT 的 34 道与 ScienceWorld 的 1,142 道暂存题，余 85,363 道。**独立可用**每个未使用组只取一题。**含变体可用**保留本组内其他通过验证的任务，扣除已派发的具体题号。两列都排除没有训练回读证据的来源。表中实取量按数据行、任务包或题目配置计，MathConstruct 的换参由发布方生成，单列实例。
+[全量对账](../../abra-experiments/task-28-next-data-integration/checks/full/inventory.json)覆盖 86,576 个通过材料、评测隔离和判分门禁的实例，按母题及材料关系归并为 79,372 组。ORBIT 的 35 道和 ScienceWorld 的 1,145 个初态共 46 组，全部暂存。其余 12 源每组取一个代表得到独立题索引，保留全部合格变体多出 6,070 道。[逐源复核](../../abra-experiments/task-28-next-data-integration/checks/full/coverage.json)核对了 14 项建池数量、定标与排除记录，以及 11 项作答前停止的依据。表中实取量按数据行、任务包或题目配置计，MathConstruct 的换参由发布方生成，单列实例。
+
+**验证与正式采集分账。** [15 份验证索引](../../abra-experiments/task-28-next-data-integration/checks/full/validation.json)共 40 条记录，OpenThoughts 首次启动失败后沿用原 3 题，合计 37 道不同题。12 个可用来源的 33 道验证题全部恢复，含 29 道入选题和 4 道失分题。另 4 道失分题随两个暂存来源保留。正式选题只扣正式预留，验证得分及整轨筛选结果均不影响题额。
+
+**正式选题复验。** [两份索引](../../abra-experiments/task-28-next-data-integration/checks/full/selection.json)与[分账前题单](../../abra-experiments/task-28-next-data-integration/checks/full/before-separation/selection.json)逐题比对，原有题目和材料摘要全部保留，新增题目恰为上述 33 道。使用临时账本分别执行框架初始化，各 24 个分片完整覆盖所选题单，再用重叠题单初始化第二个正式批次均被拒绝。未新增正式预留、模型请求或派发。
 
 14 项在 eval-pre 冻结 37 道题，均已判分。协议满分 29 道，整轨筛选剔除 0 条，29 条经独立回读入选。8 道失分包括目标未完成 3 道、答案不符 3 道、约束违反和测试未通过各 1 道。全部保留首次有效结果。扩池只做原解、反例和材料校验，没有逐题调用教师。
 
 | 来源及逐题证据 | 实取 | 合格实例 | 母题组 | 独立可用 | 含变体可用 | 满分 / 已判 / 固定分母 | 入选 | K3 整轨 / 监督 tokens | 作答秒 / 排队毫秒 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| [FinQA](../../abra-experiments/task-28-next-data-integration/checks/finqa.outcomes.json) | 6,251 | 715 | 715 | 712 | 712 | 3 / 3 / 3 | 3 | 5,357 / 2,078 | 58.5 / 406 |
-| [HotpotQA](../../abra-experiments/task-28-next-data-integration/checks/hotpot.outcomes.json) | 90,447 | 63,203 | 58,941 | 58,938 | 63,200 | 1 / 3 / 3 | 1 | 4,081 / 3,037 | 103.0 / 469 |
+| [FinQA](../../abra-experiments/task-28-next-data-integration/checks/finqa.outcomes.json) | 6,251 | 715 | 715 | 715 | 715 | 3 / 3 / 3 | 3 | 5,357 / 2,078 | 58.5 / 406 |
+| [HotpotQA](../../abra-experiments/task-28-next-data-integration/checks/hotpot.outcomes.json) | 90,447 | 63,203 | 58,941 | 58,941 | 63,203 | 1 / 3 / 3 | 1 | 4,081 / 3,037 | 103.0 / 469 |
 | [ORBIT-20K](../../abra-experiments/task-28-next-data-integration/checks/orbit.outcomes.json) | 20,147 | 35 | 35 | 0 | 0 | 0 / 1 / 1 | 0 | 0 / 0 | 62.0 / 189 |
-| [ClassicalMechanicsV1](../../abra-experiments/task-28-next-data-integration/checks/mechanics.outcomes.json) | 1,335 | 1,043 | 466 | 463 | 1,040 | 3 / 3 / 3 | 3 | 8,601 / 7,575 | 107.4 / 355 |
-| [PhysReason](../../abra-experiments/task-28-next-data-integration/checks/phys.outcomes.json) | 1,200 | 277 | 277 | 274 | 274 | 3 / 3 / 3 | 3 | 34,465 / 32,381 | 345.4 / 449 |
+| [ClassicalMechanicsV1](../../abra-experiments/task-28-next-data-integration/checks/mechanics.outcomes.json) | 1,335 | 1,043 | 466 | 466 | 1,043 | 3 / 3 / 3 | 3 | 8,601 / 7,575 | 107.4 / 355 |
+| [PhysReason](../../abra-experiments/task-28-next-data-integration/checks/phys.outcomes.json) | 1,200 | 277 | 277 | 277 | 277 | 3 / 3 / 3 | 3 | 34,465 / 32,381 | 345.4 / 449 |
 | [ScienceWorld](../../abra-experiments/task-28-next-data-integration/checks/scienceworld.outcomes.json) | 1,464 | 1,145 | 11 | 0 | 0 | 0 / 3 / 3 | 0 | 0 / 0 | 508.3 / 343 |
-| [SAND-Math](../../abra-experiments/task-28-next-data-integration/checks/sand_math.outcomes.json) | 500 | 349 | 349 | 346 | 346 | 3 / 3 / 3 | 3 | 6,236 / 5,736 | 40.3 / 583 |
-| [MathConstruct](../../abra-experiments/task-28-next-data-integration/checks/mathconstruct.outcomes.json) | 121 | 1,002 | 66 | 63 | 999 | 3 / 3 / 3 | 3 | 29,481 / 28,960 | 196.7 / 350 |
-| [Geometry3K](../../abra-experiments/task-28-next-data-integration/checks/geometry.outcomes.json) | 2,101 | 57 | 4 | 3 | 56 | 1 / 1 / 1 | 1 | 1,196 / 633 | 6.5 / 258 |
-| [COLLIE-v1](../../abra-experiments/task-28-next-data-integration/checks/collie.outcomes.json) | 2,080 | 912 | 739 | 736 | 909 | 2 / 3 / 3 | 2 | 1,080 / 849 | 11.2 / 466 |
-| [BigCodeBench](../../abra-experiments/task-28-next-data-integration/checks/bigcode.outcomes.json) | 1,140 | 409 | 409 | 406 | 406 | 2 / 3 / 3 | 2 | 2,175 / 1,296 | 34.2 / 565 |
-| [KodCode-V1](../../abra-experiments/task-28-next-data-integration/checks/kodcode.outcomes.json) | 484,097 | 17,287 | 17,287 | 17,284 | 17,284 | 3 / 3 / 3 | 3 | 6,275 / 4,941 | 55.0 / 609 |
-| [OpenThoughts-Agent-v1-RL](../../abra-experiments/task-28-next-data-integration/checks/openthoughts.outcomes.json) | 728 | 52 | 43 | 40 | 49 | 3 / 3 / 3 | 3 | 10,407 / 7,997 | 119.3 / 443 |
-| [AppWorld](../../abra-experiments/task-28-next-data-integration/checks/appworld.outcomes.json) | 90 | 90 | 30 | 28 | 88 | 2 / 2 / 2 | 2 | 24,134 / 9,061 | 140.6 / 253 |
-| **合计** | — | **86,576** | **79,372** | **79,293** | **85,363** | **29 / 37 / 37** | **29** | **133,488 / 104,544** | **1,788.3 / 5,738** |
+| [SAND-Math](../../abra-experiments/task-28-next-data-integration/checks/sand_math.outcomes.json) | 500 | 349 | 349 | 349 | 349 | 3 / 3 / 3 | 3 | 6,236 / 5,736 | 40.3 / 583 |
+| [MathConstruct](../../abra-experiments/task-28-next-data-integration/checks/mathconstruct.outcomes.json) | 121 | 1,002 | 66 | 66 | 1,002 | 3 / 3 / 3 | 3 | 29,481 / 28,960 | 196.7 / 350 |
+| [Geometry3K](../../abra-experiments/task-28-next-data-integration/checks/geometry.outcomes.json) | 2,101 | 57 | 4 | 4 | 57 | 1 / 1 / 1 | 1 | 1,196 / 633 | 6.5 / 258 |
+| [COLLIE-v1](../../abra-experiments/task-28-next-data-integration/checks/collie.outcomes.json) | 2,080 | 912 | 739 | 739 | 912 | 2 / 3 / 3 | 2 | 1,080 / 849 | 11.2 / 466 |
+| [BigCodeBench](../../abra-experiments/task-28-next-data-integration/checks/bigcode.outcomes.json) | 1,140 | 409 | 409 | 409 | 409 | 2 / 3 / 3 | 2 | 2,175 / 1,296 | 34.2 / 565 |
+| [KodCode-V1](../../abra-experiments/task-28-next-data-integration/checks/kodcode.outcomes.json) | 484,097 | 17,287 | 17,287 | 17,287 | 17,287 | 3 / 3 / 3 | 3 | 6,275 / 4,941 | 55.0 / 609 |
+| [OpenThoughts-Agent-v1-RL](../../abra-experiments/task-28-next-data-integration/checks/openthoughts.outcomes.json) | 728 | 52 | 43 | 43 | 52 | 3 / 3 / 3 | 3 | 10,407 / 7,997 | 119.3 / 443 |
+| [AppWorld](../../abra-experiments/task-28-next-data-integration/checks/appworld.outcomes.json) | 90 | 90 | 30 | 30 | 90 | 2 / 2 / 2 | 2 | 24,134 / 9,061 | 140.6 / 253 |
+| **合计** | — | **86,576** | **79,372** | **79,326** | **85,396** | **29 / 37 / 37** | **29** | **133,488 / 104,544** | **1,788.3 / 5,738** |
 
 ## 保留范围与主要损失
 
 ### 数学
 
-- **MathConstruct** 的论文有 126 个母题，锁定版本有 [121 个非备份配置](../../abra-experiments/task-28-next-data-integration/checks/full/mathconstruct.scope.json)，119 个符合赛事文件名年份和出处要求。全量核对原题及发布方主实验、消融和长度实验的参数集合。每个可接入实例都要通过原解、另一可行构造、单处修改造成的性质违反、错误格式四项对照。[91 个母题](../../abra-experiments/task-28-next-data-integration/checks/full/mathconstruct_parameters.publisher.json)至少有一组参数通过，排除要求证明、穷举或最优性判断的构造后有 70 组。数值参考与评测窗口重合的 103 个实例均已排除，另有干净实例的组保留。最终 [66 组共 1,002 题](../../abra-experiments/task-28-next-data-integration/checks/full/mathconstruct.families.json)，含 61 道原始参数题、941 道换参题。早期的 39 道只是部分列表格式通过的原题。新增分数、实数和嵌套对象支持，[三套判分包](../../abra-experiments/task-28-next-data-integration/checks/full/mathconstruct.bound.json)均经框架独立回放。31 个换参对照超时、两道原解公式解析失败，均未据此放行。
+- **MathConstruct** 的论文有 126 个母题，锁定版本有 [121 个非备份配置](../../abra-experiments/task-28-next-data-integration/checks/full/mathconstruct.scope.json)，119 个符合赛事文件名年份和出处要求。全量核对原题及发布方主实验、消融和长度实验的参数集合。每个可接入实例都要通过原解、另一可行构造、单处修改造成的性质违反、错误格式四项对照。[91 个母题](../../abra-experiments/task-28-next-data-integration/checks/full/mathconstruct_parameters.publisher.json)至少有一组参数通过，排除要求证明、穷举或最优性判断的构造后有 70 组。数值参考与评测窗口重合的 103 个实例均已排除，另有干净实例的组保留。最终 [66 组共 1,002 题](../../abra-experiments/task-28-next-data-integration/checks/full/mathconstruct.families.json)，含 61 道原始参数题、941 道换参题。新增分数、实数和嵌套对象支持，[三套判分包](../../abra-experiments/task-28-next-data-integration/checks/full/mathconstruct.bound.json)均经框架独立回放。31 个换参对照超时、两道原解公式解析失败，均未据此放行。
 - **Geometry3K** 用 InterGPS train 的 2,101 题，去掉选项，复核通过图像比对的 1,361 幅原图。按[图形谓词](../../abra-experiments/task-28-next-data-integration/checks/full/geometry.scope.json)找到求斜边 18、直角边 13、内角 1、三角函数比例 25 题。按四种推导结构保守合并，全部 57 个图题保存在含变体视图。逐题校验点位、数值和等式，[57 个等价解通过、449 个错误对照被拒](../../abra-experiments/task-28-next-data-integration/checks/full/geometry.certificates.json)。未验证任意几何证明。
 - **SAND-Math** 的 500 题经可解析性与隔离检查留 409 题，整数和非整数末答均参与 [Math-Verify 0.9.0 对照](../../abra-experiments/task-28-next-data-integration/checks/full/sand_math.publisher.json)，362 题通过，去重后 349 题。只检验末答，不能据此推断作答过程发生了换法。
 
@@ -40,13 +44,13 @@
 
 - **HotpotQA** 把 v1 distractor 每题的 10 篇材料改成题内只读检索。90,447 题经[首次筛查](../../abra-experiments/task-28-next-data-integration/checks/full/hotpot.screen.json)留 65,279 题，另按原文桥接关系和答案唯一性[补回 46 题](../../abra-experiments/task-28-next-data-integration/checks/full/hotpot_literal.screen.json)。共 65,325 题通过官方联合评分和本地对照。以支持文章对分组，问题及支持句组合均不同的 4,262 道作为变体，剩余 2,122 条重复或组间冲突记录排除。小批共搜索 16 次、翻页 16 次，1 题同时通过答案和证据精确匹配，另两题答案不符。
 - **FinQA** 从 6,251 题中排除 124 个非数值结果、381 个不可追溯或不支持的程序，其余隔离排除 238 题。5,508 个[原程序](../../abra-experiments/task-28-next-data-integration/checks/full/finqa.publisher.json)与[可见页证据](../../abra-experiments/task-28-next-data-integration/checks/full/finqa.pages.json)通过。按 Task-27 的同披露文件排除要求，同报告归组，合并重复问题后剩 715 题。三题均搜索、翻页且末答正确。
-- **ORBIT-20K** 使用冻结网页，未验证开放互联网。20,147 条中，13,071 条缺所引用页面，另有核验或种子重合、清单不全、页面及问题风险等[排除项](../../abra-experiments/task-28-next-data-integration/checks/full/orbit.screen.json)。1,593 份原解参加[逐事实复核](../../abra-experiments/task-28-next-data-integration/checks/full/orbit.verdicts.json)，36 份全过，去掉 1 份共用种子或页面的记录。裁判三次未给出有效判决的 2 份已含在排除数中。实跑 1 题，7 次搜索、4 次翻页，末答和两个核查点均未通过。34 题未派发，暂存。
+- **ORBIT-20K** 使用冻结网页，未验证开放互联网。20,147 条中，13,071 条缺所引用页面，另有核验或种子重合、清单不全、页面及问题风险等[排除项](../../abra-experiments/task-28-next-data-integration/checks/full/orbit.screen.json)。1,593 份原解参加[逐事实复核](../../abra-experiments/task-28-next-data-integration/checks/full/orbit.verdicts.json)，36 份全过，去掉 1 份共用种子或页面的记录。裁判三次未给出有效判决的 2 份已含在排除数中。实跑 1 题，7 次搜索、4 次翻页，末答和两个核查点均未通过。35 题全部暂存。
 
 ### 科学
 
 - **ClassicalMechanicsV1** 的 1,335 题中，双公式或三公式层 1,075 题。排除程序、内容、单位与量级问题后，[1,043 道参考程序](../../abra-experiments/task-28-next-data-integration/checks/full/mechanics.units.json)可重复复算。逐题检查等价单位、错量纲、1% 偏差、空答和非有限值。按公式组合归并为 466 组。小批 3 题通过，仅 1 题调用 Python。
 - **PhysReason** 的 1,200 道中取中等和困难 600 道，单图 501 道、无图或多图 99 道。[单图](../../abra-experiments/task-28-next-data-integration/checks/full/phys.scope.json)保留 467 道，[其余](../../abra-experiments/task-28-next-data-integration/checks/full/phys.extra.json)保留 87 道进入原解判分。图题要求图片不可替代，纯文本题要求条件自足。[554 题判分](../../abra-experiments/task-28-next-data-integration/checks/full/phys.verdicts.json)通过 277 题，其中无图 47、单图 222、两图 5、三图 2、四图 1，已逐种验证输入。排除数含 1 个裁判三次无有效判决的实例。实跑 3 道单图题共 7 个分问通过，均未检出推导错误。
-- **ScienceWorld** 1.2.3 实取目标 11 类 [1,464 个 train 初态](../../abra-experiments/task-28-next-data-integration/checks/full/scienceworld.publisher.json)。全部分片按初态重置并两次重放同版标准路径。319 个未满足一致回放及终态满分条件，另有 1,145 个通过[满分、空操作与跨任务错配对照](../../abra-experiments/task-28-next-data-integration/checks/full/scienceworld.replay.json)。隔离后保留 11 类全部 1,145 个合格初态，1,142 个未派发。原 9 个初态有 1 个未派发实例未能复现，保留原始字节供旧索引回放，新索引已排除该例。小批[调用工具 45 次](../../abra-experiments/task-28-next-data-integration/checks/scienceworld.trace.json)共 167 次状态转移，终态分为 −100、33、−100，均未达到 100。保留交互和终态判分能力，暂不派发。
+- **ScienceWorld** 1.2.3 实取目标 11 类 [1,464 个 train 初态](../../abra-experiments/task-28-next-data-integration/checks/full/scienceworld.publisher.json)。全部分片按初态重置并两次重放同版标准路径。319 个未满足一致回放及终态满分条件，另有 1,145 个通过[满分、空操作与跨任务错配对照](../../abra-experiments/task-28-next-data-integration/checks/full/scienceworld.replay.json)。隔离后保留 11 类全部 1,145 个合格初态。原 9 个初态有 1 个未派发实例未能复现，保留原始字节供旧索引回放，新索引已排除该例。小批[调用工具 45 次](../../abra-experiments/task-28-next-data-integration/checks/scienceworld.trace.json)共 167 次状态转移，终态分为 −100、33、−100，均未达到 100。保留交互和终态判分能力，暂不派发。
 
 ### 指令与对话
 
@@ -60,12 +64,12 @@
 ### 终端、办公与 SWE
 
 - **OpenThoughts-Agent-v1-RL** 的 728 个发布包按字节比较输出文件，未附 pytest。82 个命令在现有只读工具范围内，55 个有可追溯的种子和输出。[独立对照](../../abra-experiments/task-28-next-data-integration/checks/full/openthoughts.publisher.json)通过 53 个，隔离后保留 43 组、52 个环境。小批分别调用 2、2、3 次命令，交付均精确通过。适用范围限命令与文件交付。
-- **AppWorld** 使用完整 train，30 个场景各 3 个任务。[88 个初态](../../abra-experiments/task-28-next-data-integration/checks/full/appworld.publisher.json)和[另 2 个初态](../../abra-experiments/task-28-next-data-integration/checks/full/appworld.payments.publisher.json)均通过官方应用引擎、标准解和空操作对照。后两项的敏感词仅出现在模拟支付元数据中，题面和测试复核通过，全部原始字节仍参与隔离。小批 2 题通过，余 [28 个未用场景](../../abra-experiments/task-28-next-data-integration/available/06eadb059805079ccb6ef909cd6c238e88000037f440dc8747707bf8272c0c85.json)或 [88 个未派发初态](../../abra-experiments/task-28-next-data-integration/available/86ea99de2749dbffcb54e4ac3c959e8a29aa50c53af2429ff143f34dfc22e9ec.json)。原生办公文件重算、编辑和渲染另受环境限制。
+- **AppWorld** 使用完整 train，30 个场景各 3 个任务。[88 个初态](../../abra-experiments/task-28-next-data-integration/checks/full/appworld.publisher.json)和[另 2 个初态](../../abra-experiments/task-28-next-data-integration/checks/full/appworld.payments.publisher.json)均通过官方应用引擎、标准解和空操作对照。后两项的敏感词仅出现在模拟支付元数据中，题面和测试复核通过，全部原始字节仍参与隔离。小批 2 题通过。正式可选 [30 个场景](../../abra-experiments/task-28-next-data-integration/available/e269721d998bb715fc8b53e7fc7f0d015ad6e4dbe15b2554aef3bf703f765ded.json)或 [90 个初态](../../abra-experiments/task-28-next-data-integration/available/a2748d650263989082ce1be6f5ee2909ec47623c35a5bb45a3b00ebee2d239e4.json)。原生办公文件重算、编辑和渲染另受环境限制。
 - **SWE** 三项均未跑通干净基线及提交后独立验证。当前不能按仓库修改任务派发。
 
 ## 验收与证据范围
 
-**题源隔离。** [评测母表](../../abra-experiments/task-28-next-data-integration/checks/evaluation.json)含 6,351 条记录、91 个受保护仓库和 30 组长文材料，提取 826,207 个题文窗口和 6,439,218 个长文窗口。[旧池比对](../../abra-experiments/task-28-next-data-integration/checks/historical.json)覆盖 12 池、16 分项、588,766 条记录。规范化后按连续 13 词或中日韩 13 字及长文窗口筛查题面、参考、原图关联材料和环境，另查图像、仓库、改写、披露文件、原始代码及初态关系。分块复扫及历史预留对账后按材料摘要发布，逐源证据见[全量检查目录](../../abra-experiments/task-28-next-data-integration/checks/full/)。[目录回读](../../abra-experiments/task-28-next-data-integration/checks/full/catalog.json)核对原 12 池绑定、14 个新增池及全部已派发材料，旧索引前缀仍可读。框架回归 141 项通过。
+**题源隔离。** [评测母表](../../abra-experiments/task-28-next-data-integration/checks/evaluation.json)含 6,351 条记录、91 个受保护仓库和 30 组长文材料，提取 826,207 个题文窗口和 6,439,218 个长文窗口。[旧池比对](../../abra-experiments/task-28-next-data-integration/checks/historical.json)覆盖 12 池、16 分项、588,766 条记录。规范化后按连续 13 词或中日韩 13 字及长文窗口筛查题面、参考、原图关联材料和环境，另查图像、仓库、改写、披露文件、原始代码及初态关系。分块复扫及历史预留对账后按材料摘要发布，逐源证据见[全量检查目录](../../abra-experiments/task-28-next-data-integration/checks/full/)。[目录回读](../../abra-experiments/task-28-next-data-integration/checks/full/catalog.json)核对原 12 池绑定、14 个新增池及全部已派发材料，旧索引前缀仍可读。框架回归 145 项通过。
 
 **模型与交付。** [原基线及修订](plan.md)按 eval-pre 实测固定。作答、模型判分、整轨筛选均为 `ds_flash_1214_gateway` 上的 `deepseek-v4.1-flash-1214`，用途参数分开冻结。[真实工具对照](../../abra-experiments/task-28-next-data-integration/gateway/t28-affinity-tool/verified.json)覆盖流式返回、两次 Python 调用及 0、1、2 条历史思考的逐轮回传。[已知标签对照](../../abra-experiments/task-28-next-data-integration/gateway/controls.json)在实际框架触发裁判、整轨筛选三个视角及离线回放。合成作答及其复判、两份裁判对照和六次整轨视角请求共核实 12 个独立会话。三路同模可能有共同偏差，判分分歧未用于扩充题池。模型判分仅用于 ORBIT 与 PhysReason 的语义内容，其他题按计算、程序、约束或模拟环境断言复判。
 

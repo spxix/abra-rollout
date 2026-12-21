@@ -23,7 +23,7 @@
 
 1. **分离作答与判分材料。** 由脚本按发布方标识关联题目、原图、初态、工具和目标。核对缺件、重复映射、不可解析标注及初态已达标等问题。沿用[建池筛选](../task-13-omni/datasets.md#filters)，排除纯选择题、合成拒答和依赖实时交互裁判的算法题。图文题须有不可替代的图示条件和可检验的推导。模型只见本题允许的输入和工具。原解、来源回答、隐藏测试、证据标签、目标文件和其他题目的状态不得通过镜像历史、缓存、检索库或挂载暴露。逐题重置工作区，以隔离样例验证跨题不可见。
 2. **复扫评测污染。** 复用 [Task-13 母表和比对程序](../../abra-experiments/task-13-omni/data/dedup.py)，保留停用项及内部补充范围。先验母表完整性，再扫规范化连续 13 词或中日韩 13 字及长文档窗口。按[十一项来源边界](../task-27-next-data-datasets/survey.md#十一项评测的来源隔离)逐源记录覆盖、命中、排除和复扫结果，覆盖完整冻结来源及衍生材料。补查 DeepSWE 91 仓及别名、派生仓和补丁，公报与长文档原件及摘录，网页问答链、业务初态与断言，赛事或论文母题、事实关系、原图与重绘、跨语种底问及约束。对照中植入改写、答案反推和材料复用样例，验证能检出。来源不完整或无法分离的组不入池。
-3. **计算独立增量。** [现有 12 池](../../general-rollout/configs/pools.json)的索引哈希均匹配，覆盖 16 个分项、588,766 条记录。按母题、原始任务和材料关系在源内、候选间、与旧池及历史派发间归并。保留同题多版、换参、翻译、不同初态和加强测试的映射。优先保留来源明确、可验证性强的版本，跨源重合只计一次。已派发题含零分、未决和筛除题，均不得重抽。发布量、实取量、逐项排除、合格任务和净增母题分别对账，未覆盖分片单列。
+3. **计算独立增量。** [现有 12 池](../../general-rollout/configs/pools.json)的索引哈希均匹配，覆盖 16 个分项、588,766 条记录。按母题、原始任务和材料关系在源内、候选间、与旧池及历史正式派发间归并。保留同题多版、换参、翻译、不同初态和加强测试的映射。优先保留来源明确、可验证性强的版本，跨源重合只计一次。正式批次之间按预留题号去重，含零分、未决和筛除题。接入验证单独记账，验证结果只用于接入验收，所有合格题和变体均保留正式采集资格。发布量、实取量、逐项排除、合格任务和净增母题分别对账，未覆盖分片单列。
 4. **登记可复用题池。** 沿用[有序索引与材料存储](../../general-rollout/core/pool.py)，把清洗凭证、版本、稳定匿名题号、材料与环境摘要绑定到适配器。受限原件、转换结果和索引分别进 `.data/raw`、`.data/processed`、`.data/pools`，凭据留在 `.private`。写入前核验 Git 忽略和目录 0700、文件 0600。数据仅由程序处理，公开记录限脱敏标识、计数和摘要。入池复扫零命中，两次独立生成的题序和摘要一致，换版、缺件或错配必须在提交前拦截。
 
 ## 各来源的适配与判分
@@ -118,7 +118,7 @@
 
 **接入调整。** 模型执行和独立验证都使用当前已固定的外层构建。需客体的保留来源复用已有 deepcoder-rllm 摘要，按题离线挂载所需内容。OpenThoughts 采用原始输出字节协议，ScienceWorld 保留能重复达到满分的初态，AppWorld 采用同一应用会话、答后注入断言的方案。ORBIT 仅取冻结网页能支持全部核查点的题，PhysReason 的图文题要求图示必要，纯文本题要求可独立求解，均逐问检查原解，Geometry3K 去掉选项后查点名、方程和数值。对照与范围损失见[验证报告](report.md)。
 
-**排程和重放。** 把已就绪的来源放入同一串行验证队列。MathConstruct 等待独立判分时，先将验证额度归零，确认分配生效后用于 AppWorld 断网对照，结束后归还。AppWorld 的首次构建预检遇到共享沙盒存量，未提交作答，先执行无需客体的 PhysReason。按原账本复查容量与归属。对随后的可用题索引，排除所有已初始化训练批次的保留题。无入选及无余题项目单列。具体复现入口见[实验说明](../../abra-experiments/task-28-next-data-integration/README.md)。
+**排程和重放。** 把已就绪的来源放入同一串行验证队列。MathConstruct 等待独立判分时，先将验证额度归零，确认分配生效后用于 AppWorld 断网对照，结束后归还。AppWorld 的首次构建预检遇到共享沙盒存量，未提交作答，先执行无需客体的 PhysReason。按原账本复查容量与归属。后续选题只排除已初始化的正式采集预留。无入选项目单列。具体复现入口见[实验说明](../../abra-experiments/task-28-next-data-integration/README.md)。
 
 **恢复边界。** [AppWorld 的失败包](../../abra-experiments/task-28-next-data-integration/checks/7b7dc150-2d46-4553-a888-95d5d01389b7.incident.json)含 503 错误记录，原有基础设施释放命令要求没有归档。保留原包，按 [专用复核](../../abra-experiments/task-28-next-data-integration/outage.py) 逐项验证平台身份、终态、空回答、零工具动作、重试次数及恢复对照，写回同一批次的释放凭据。OpenThoughts 初始镜像用户不能创建工作目录，记录[首题零请求及清理回读](../../abra-experiments/task-28-next-data-integration/checks/openthoughts.startup.json)。修订后按原三题索引启动恢复批次，保留初始回执，逐字段校验仅环境初始化身份变化。命令进程仍在断网客体内降权执行。
 
@@ -138,6 +138,10 @@
 
 **复核与去重。** [全量流式核验](../../abra-experiments/task-28-next-data-integration/full_pool.py)用与分析机逐字节校验一致的旧池、黑名单和长文窗口索引，分块比对题目和判分材料。先验证再并题，保留每一项的逐级数量与摘要。FinQA 同份报告归组，HotpotQA 按证据页对并题，问题和支持句组合均不同的可作为同组变体，ORBIT 另排共用实体和证据网址。AppWorld 使用全部 90 个训练初态，任务指令、种子、隐藏测试与标准解逐一绑定。模拟支付流水中的币种词按记录类型复核，原始字节仍参与隔离。ScienceWorld 的 11 个任务类逐初态复验两次。未得到合格裁决的题单列，不能进入合格池。
 
-**发布。** [建池](../../abra-experiments/task-28-next-data-integration/expand.py)和[目录发布](../../abra-experiments/task-28-next-data-integration/release.py)保留首轮记录的字节、顺序和偏移。ScienceWorld 有一个未派发初态未通过重放，新索引跳过该条，原视图仍可回读。核对新索引与全量重放合格初态的标识集合完全一致。重新核对材料、裁判与旧索引，实际调用框架准备入口和固定外层的输入解析器。可用题排除所有已保留题和未验证训练交付的来源。默认按母题选取，可显式选择独立验证过的其他初态或参数变体。两种视图各自计算题量，不能累加。用框架分片入口验证完整覆盖，不创建正式批次。
+**发布。** [建池](../../abra-experiments/task-28-next-data-integration/expand.py)和[目录发布](../../abra-experiments/task-28-next-data-integration/release.py)保留首轮记录的字节、顺序和偏移。ScienceWorld 有一个未派发初态未通过重放，新索引跳过该条，原视图仍可回读。核对新索引与全量重放合格初态的标识集合完全一致。重新核对材料、裁判与旧索引，实际调用框架准备入口和固定外层的输入解析器。通过训练交付验收的来源发布全量合格题，不按验证题号或成绩扣减。默认按母题选取，可显式选择独立验证过的其他初态或参数变体。两种视图各自计算题量，不能累加。在隔离账本中用框架初始化入口验证完整覆盖，真实采集账本不写入预留。
 
-**全量验证结果。** 本地 main 在 `a608adf1af4e5648f6ae89d9dc13df76bde24ce4` 完成 12 项可用来源的适配、原解定标、变体并题和索引检查，`640d5a008b47628962cf55e23c958e257b51c0a7` 固定全量 ScienceWorld 与最终目录。AbraNext 维持已推送的 `592ad606f5e99c6179feff5ccfc39051836c6135`。14 源保留 86,576 个实例、79,372 个母题组。[可用索引](../../abra-experiments/task-28-next-data-integration/checks/full/selection.json)覆盖 12 源，分别有 79,293 个未使用母题和 85,363 个未派发实例，均复验 24 个分片。ORBIT 与 ScienceWorld 保留已定标题，等待合格训练交付证据。141 项回归通过。[最终核销](../../abra-experiments/task-28-next-data-integration/checks/operations-a988f2f7e591.json)核验 134 个已受理 Run 全部终止及另 3 个未受理 UUID。详细数量和排除原因见[报告](report.md)。
+**全量验证结果。** 本地 main 在 `a608adf1af4e5648f6ae89d9dc13df76bde24ce4` 完成 12 项可用来源的适配、原解定标、变体并题和索引检查，`640d5a008b47628962cf55e23c958e257b51c0a7` 固定全量 ScienceWorld 与最终目录。AbraNext 维持已推送的 `592ad606f5e99c6179feff5ccfc39051836c6135`。14 源保留 86,576 个实例、79,372 个母题组。ORBIT 与 ScienceWorld 保留已定标题，等待合格训练交付证据。[最终核销](../../abra-experiments/task-28-next-data-integration/checks/operations-a988f2f7e591.json)核验 134 个已受理 Run 全部终止及另 3 个未受理 UUID。详细数量和排除原因见[报告](report.md)。
+
+**验证与正式采集分账。** `/SPXvePFS/users/wndai/abra-rollout` 本地 main 从 `780a2df39a29b300e6a0b8cd99d660221d3f37c2` 更新至 `625c01b841dc532f84eb280b9a49efcb8e314731`。按冻结配置、归属和题单摘要核验[15 份历史验证索引](../../abra-experiments/task-28-next-data-integration/checks/full/validation.json)，只补充用途标记，不改动原始记录。新验证实验显式设 `purpose=validation`，正式采集默认 `collection`。正式选题仅查正式占用，初始化时加锁复查，拒绝其他正式批次的重复预留。
+
+**分账复验。** [25 项逐源复核](../../abra-experiments/task-28-next-data-integration/checks/full/coverage.json)后，[可用索引](../../abra-experiments/task-28-next-data-integration/checks/full/selection.json)覆盖 12 源，共 79,326 道独立题，含变体 85,396 道。两份索引分别恢复 33 道题，在临时账本中各自完整初始化 24 个分片，并拒绝重复正式预留。另用同一道 AppWorld 验证题对照，验证预留后仍为 30 个场景、90 个初态，临时正式预留后为 29 个场景、89 个初态。框架回归 145 项通过。真实正式预留为 0，未启动正式 rollout。
