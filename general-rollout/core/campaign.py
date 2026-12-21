@@ -180,6 +180,19 @@ def exclusive_account(root, cfg):
     return exclusive
 
 
+def check_inventory(before, jobs, protocol, base, *, exclusive, reuse):
+    if not before["sandboxes"]:
+        return
+    # A local-only campaign reusing a built image has no FC or image mutations.
+    # Keep the entire inventory for readback, including unrelated active tenants.
+    from benchmarks import adapter
+
+    require(not jobs and reuse and not exclusive and not base.get("backends"))
+    for shard in protocol["shards"].values():
+        for unit in shard["units"].values():
+            require(adapter(unit["dataset"])[2] == "local")
+
+
 def control(root, worktree, upstream):
     from backends import mirror
     from .grade import quota
@@ -215,7 +228,14 @@ def control(root, worktree, upstream):
     folder = private(root) / "images"
     if not (folder / "before.json").exists():
         before = mirror.snapshot(sorted({j["repo"] for j in jobs}))
-        require(not before["sandboxes"])
+        check_inventory(
+            before,
+            jobs,
+            protocol,
+            base,
+            exclusive=exclusive,
+            reuse=(root / "build.json").is_file(),
+        )
         freeze(
             folder / "before.json", dict(**before, jobs_sha256=protocol["jobs_sha256"])
         )

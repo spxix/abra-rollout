@@ -502,3 +502,30 @@ class CampaignAccountScope(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     campaign.control(root, None, None)
                 submit.assert_not_called()
+
+
+class InventoryGuard(unittest.TestCase):
+    def test_only_shared_local_without_mutation(self):
+        from core.campaign import check_inventory
+
+        def check(name="collie", jobs=(), exclusive=False, reuse=True, **base):
+            shard = dict(units=dict(unit=dict(dataset=name)))
+            check_inventory(
+                dict(sandboxes={"other": "existing"}),
+                jobs,
+                dict(shards=dict(one=shard)),
+                base,
+                exclusive=exclusive,
+                reuse=reuse,
+            )
+
+        check()
+        for options in [
+            dict(jobs=[1]),
+            dict(exclusive=True),
+            dict(reuse=False),
+            dict(name="finqa"),
+            dict(backends={"collie": "fc"}),
+        ]:
+            with self.assertRaises(ValueError):
+                check(**options)
