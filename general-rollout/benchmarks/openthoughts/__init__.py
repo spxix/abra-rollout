@@ -53,6 +53,8 @@ def material(row):
         files,
         dict(
             artifact_mode="final_message",
+            # The bridge creates protected seeds. Each command drops to uid/gid 65534.
+            solve_user="root",
             tools=[],
             timeout_sec=10800,
             guest=guest,
