@@ -21,6 +21,8 @@ PRIVATE = ROOT / ".data/processed" / HERE.name / "pilots"
 def sample(name):
     view = assets.binding(name)["pool_index"]
     tested = read(HERE / "checks" / (name + ".prepared.json"))
+    # Exercise an actual compilation or debugging task and a workbook edit.
+    targets = {"lego": "compile", "nemotron": "debugging", "sheetcopilot": "cells"}
     by_stratum = {}
     for line in pool.records(name, view):
         row = json.loads(line)
@@ -30,6 +32,14 @@ def sample(name):
             and view["count"] > 3
         ):
             continue
+        if name in targets:
+            if row["stratum"] != targets[name]:
+                continue
+            if name == "lego" and not row["source_id"].startswith("0cd9dfc0f985"):
+                continue
+            return [
+                dict(item=name, dataset=name, id=row["id"], material_sha256=sha(line))
+            ]
         # Admission order is seeded using the source identity and 20261221.
         by_stratum.setdefault(row["stratum"], []).append(
             dict(item=name, dataset=name, id=row["id"], material_sha256=sha(line))

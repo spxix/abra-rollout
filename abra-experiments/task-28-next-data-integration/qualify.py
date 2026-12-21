@@ -6,10 +6,26 @@ from unittest.mock import patch
 from admit import HERE, read, freeze, sha, require, digest
 from core import assets, campaign, pool, allocation
 from core.files import encoded, write
-from expand import EXTENDED, OLD, ORDER, CHECK, STORE, keys, calibrated
+from expand import EXTENDED, OLD, ORDER as PRIOR, CHECK, STORE, keys, calibrated
 from available import ready
-from gateway import COMMIT, TEACHER, JUDGE
+from gateway import TEACHER, JUDGE
 from pilot import LIMITS
+
+
+EXTRA = (
+    "tatqa",
+    "multi_if",
+    "sequor",
+    "office_rl",
+    "contests",
+    "swe_gym",
+    "smith",
+    "feature",
+    "lego",
+    "nemotron",
+    "sheetcopilot",
+)
+ORDER = PRIOR + EXTRA
 
 
 def inventory():
@@ -19,24 +35,24 @@ def inventory():
     require(digest(assets.CATALOG) == report["sha256"])
     formal = campaign.reserved_ids(ORDER)
     validation = campaign.reserved_ids(ORDER, purpose="validation")
-    blocked = "contests endless feature multi_if office_rl sequor smith spreadsheet swe_gym tatqa termigen".split()
-    coverage = {
-        n: dict(
-            check=digest(CHECK / "recheck" / (n + ".json")),
-            retained=0,
-            reason="pre_rollout_gate",
-        )
-        for n in blocked
-    }
-    require(len(set(blocked) | set(ORDER)) == 25)
+    coverage = {}
+    require(len(set(ORDER)) == 25)
     by_name = {}
     counts = collections.Counter()
     for name in ORDER:
-        meta = read(CHECK / (name + ".json"))
+        proof_dir = CHECK if name in PRIOR else HERE / "checks"
+        meta = read(proof_dir / (name + ".json"))
+        if name in EXTRA:
+            require(meta["screen"] == digest(CHECK / (name + ".screen.json")))
+            require(
+                read(proof_dir / (name + ".controls.json"))["sha256"] == meta["sha256"]
+            )
         proofs = {}
         passed = set()
         attempted = 0
-        for x in calibrated(name, proofs):
+        from full_pool import screened
+
+        for x in calibrated(name, proofs) if name in PRIOR else screened(name):
             attempted += 1
             if x is not None:
                 require(x["id"] not in passed)
@@ -64,21 +80,22 @@ def inventory():
             n += 1
             groups.add(row["family"])
         require(n == meta["accepted"] and len(groups) == meta["independent"])
-        pilot = OLD["pools"][name]
-        require(sum(1 for _ in pool.records(name, pilot)) == pilot["count"])
-        if name in EXTENDED:
-            snapshot = read(CHECK / "independent" / (name + ".json"))
-            prefix = dict(snapshot, count=snapshot["accepted"])
-        else:
-            prefix = pilot
-        if name == "finqa":
-            snapshot = read(CHECK / "prior-release/finqa.json")
-            prefix = dict(snapshot, count=snapshot["accepted"])
-        require(
-            sum(1 for _ in pool.records(name, prefix))
-            == meta["prefix_count"]
-            == prefix["count"]
-        )
+        if name in PRIOR:
+            pilot = OLD["pools"][name]
+            require(sum(1 for _ in pool.records(name, pilot)) == pilot["count"])
+            if name in EXTENDED:
+                snapshot = read(CHECK / "independent" / (name + ".json"))
+                prefix = dict(snapshot, count=snapshot["accepted"])
+            else:
+                prefix = pilot
+            if name == "finqa":
+                snapshot = read(CHECK / "prior-release/finqa.json")
+                prefix = dict(snapshot, count=snapshot["accepted"])
+            require(
+                sum(1 for _ in pool.records(name, prefix))
+                == meta["prefix_count"]
+                == prefix["count"]
+            )
         if name == "scienceworld":
             from full_pool import screened
 
@@ -106,9 +123,10 @@ def inventory():
             and run["scored"] == run["planned"]
         )
         coverage[name] = dict(
-            check=digest(CHECK / (name + ".json")),
-            tested=attempted,
-            passed=len(passed),
+            check=digest(proof_dir / (name + ".json")),
+            screened=attempted,
+            control_scope="representative" if name in EXTRA else "prior_release",
+            passed_screen_or_control=len(passed),
             excluded=meta["excluded"],
             retained=n,
             reason="eligible" if name in report["eligible"] else "no_training_delivery",
@@ -156,7 +174,7 @@ def initialize(index_path, names, batches, expected):
         root = base / "collection-test"
         cfg = dict(
             name=root.name,
-            commit=COMMIT,
+            commit=read(HERE / "gateway/history.json")["commit"],
             index_sha256=digest(index_path),
             order=names,
             training=names,

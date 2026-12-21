@@ -23,7 +23,15 @@ STORE = DATA / "full"
 
 
 def items(name):
-    if name.removesuffix("_extra") in ("bigcode", "kodcode"):
+    if name in ("lego", "nemotron"):
+        import terminals
+
+        yield from terminals.candidates(name)
+    elif name == "sheetcopilot":
+        import sheets
+
+        yield from sheets.candidates()
+    elif name.removesuffix("_extra") in ("bigcode", "kodcode"):
         from functions import candidates
 
         for row in candidates(name):
@@ -105,7 +113,9 @@ def screening(name):
         with gzip.GzipFile(
             fileobj=tmp, filename="", mode="wb", mtime=0, compresslevel=2
         ) as stream:
-            for group in batched(items(name), 8 if name == "orbit" else 128):
+            for group in batched(
+                items(name), 8 if name in ("orbit", "nemotron", "sheetcopilot") else 128
+            ):
                 rows, stat = filter_rows(
                     name.removesuffix("_extra")
                     .removesuffix("_literal")

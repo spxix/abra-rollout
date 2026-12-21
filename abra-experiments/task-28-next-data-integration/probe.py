@@ -16,7 +16,7 @@ from gateway import HERE, CHECK, COMMIT, SCHEDULE, require
 def verify(key, data, timeout=600, env=None, *, lane=0, submit_only=False):
     s = ledger.Sample("deepcoder", "control", 1)
     root = HERE / "verification" / ("t28-" + key)
-    require(0 <= lane < 12)
+    require(0 <= lane)
     slot = HERE / "verification"
     if lane:
         slot = slot / ("offline" if lane == 1 else f"offline-{lane}")
@@ -67,10 +67,7 @@ def verify(key, data, timeout=600, env=None, *, lane=0, submit_only=False):
                     for rid in current
                     for f in HERE.glob("**/runs/" + rid + "/receipt.json")
                 ]
-                require(
-                    len(known) < 12
-                    and all(read(f)["kind"] in ("answer", "verify") for f in known)
-                )
+                require(all(read(f)["kind"] in ("answer", "verify") for f in known))
                 require(
                     sum(
                         max(

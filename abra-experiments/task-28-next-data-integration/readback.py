@@ -137,7 +137,7 @@ def verify_catalog():
         else:
             require(old[k] == cat[k])
     added = set(cat["pools"]) - set(old["pools"])
-    require(len(added) == 22)
+    require(len(added) == 25)
     tot = 0
     leftovers = 0
     families = 0

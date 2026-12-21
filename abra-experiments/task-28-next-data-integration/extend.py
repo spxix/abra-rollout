@@ -1,7 +1,7 @@
 """Build new source views from complete streams. Keep release evidence separate from eligibility."""
 
 from collections import Counter
-import json, os, sys
+import hashlib, json, os, sys, tempfile
 from admit import (
     DATA,
     HERE,
@@ -23,26 +23,32 @@ from expand import keys, ORDER
 from core import assets
 
 
-def merge(name, previous):
+def merge(name, previous, target=None):
     ids = set()
     groups = set(previous)
+    owners = {}
     stats = Counter()
     strata = Counter()
-    rows = []
+    size = total = 0
+    data = hashlib.sha256()
+    index = hashlib.sha256()
     families = set()
     histories = set()
     for row in screened(name):
         require(row["id"] not in ids)
         ids.add(row["id"])
         terms = keys(row)
-        if name == "multi_if":
-            state = sha(encoded([row["prompt"], row["turns"]]))
+        if name in ("multi_if", "sheetcopilot", "nemotron", "lego"):
+            state = sha(
+                encoded([row["prompt"], row.get("turns", row.get("input_sha"))])
+            )
             if state in histories:
                 stats["duplicate_history"] += 1
                 continue
             histories.add(state)
         if not terms.isdisjoint(groups) and not (
-            name == "multi_if" and row["family"] in families
+            name in ("multi_if", "sheetcopilot", "nemotron", "lego")
+            and all(owners.get(k) == row["family"] for k in terms & groups)
         ):
             stats[
                 "cross_source"
@@ -51,19 +57,33 @@ def merge(name, previous):
             ] += 1
             continue
         groups.update(terms)
+        owners.update(dict.fromkeys(terms, row["family"]))
         families.add(row["family"])
         strata[row["stratum"]] += 1
-        rows.append(row)
-    data, index = pack(rows)
+        raw = pack([row])[0]
+        entry = pool.ENTRY.pack(
+            size,
+            len(raw),
+            hashlib.sha256(raw).digest(),
+            hashlib.sha256(row["id"].encode()).digest(),
+        )
+        if target:
+            target[0].write(raw)
+            target[1].write(entry)
+        data.update(raw)
+        index.update(entry)
+        total += 1
+        size += len(raw)
     return (
-        data,
-        index,
+        data.hexdigest(),
+        index.hexdigest(),
         dict(
             independent=len(families),
-            variants=len(rows) - len(families),
+            bytes=size,
+            variants=total - len(families),
             raw=len(ids),
             excluded=dict(stats),
-            accepted=len(rows),
+            accepted=total,
             strata=dict(strata),
         ),
     )
@@ -76,8 +96,27 @@ def stage(name):
         if other not in guard.OLD and other != name:
             for line in pool.records(other, binding):
                 previous.update(keys(json.loads(line)))
-    data, index, meta = merge(name, previous)
-    require((data, index, meta) == merge(name, previous))
+    if name == "nemotron":
+        for other in ("feature", "lego", "sheetcopilot"):
+            if other not in cat["pools"]:
+                with (DATA / "prepared" / other / "rows.bin").open("rb") as f:
+                    for line in f:
+                        previous.update(keys(json.loads(line)))
+    folder = DATA / "prepared" / name
+    private(folder / "rows.bin")
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=folder) as d:
+        with open(d + "/rows.bin", "wb") as a, open(d + "/index.idx", "wb") as b:
+            data, index, meta = merge(name, previous, (a, b))
+        require((data, index, meta) == merge(name, previous))
+        for path, h in [("rows.bin", data), ("index.idx", index)]:
+            dest = folder / path
+            private(dest)
+            if not dest.exists():
+                os.link(d + "/" + path, dest)
+            private(dest)
+            with dest.open("rb") as stream:
+                require(hashlib.file_digest(stream, "sha256").hexdigest() == h)
     scan = CHECK / (name + ".screen.json")
     require(meta["raw"] == read(scan)["passed"] and meta["accepted"] > 0)
     source = SOURCE / name / "data.json"
@@ -90,15 +129,9 @@ def stage(name):
         blacklist=cat["blacklist_sha256"],
         rescan_hits=0,
         rebuild_equal=True,
-        bytes=len(data),
-        sha256=sha(data),
-        index_sha256=sha(index),
+        sha256=data,
+        index_sha256=index,
     )
-    for path, raw in [("rows.bin", data), ("index.idx", index)]:
-        dest = DATA / "prepared" / name / path
-        private(dest)
-        write(dest, raw)
-        private(dest)
     freeze(HERE / "checks" / (name + ".json"), meta)
     print(name, meta["accepted"], meta["excluded"], flush=True)
     return meta

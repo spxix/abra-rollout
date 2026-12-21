@@ -143,8 +143,10 @@ def publish(name, kind=None, image=None, expanded=False):
                 sha(row["id"].encode()) not in previous and sha(line) not in previous
             )
             keys = {row["family"], *scan.keys(row["prompt"])}
-            if name == "multi_if":
-                state = sha(encoded([row["prompt"], row["turns"]]))
+            if name in ("multi_if", "sheetcopilot", "lego", "nemotron"):
+                state = sha(
+                    encoded([row["prompt"], row.get("turns", row.get("input_sha"))])
+                )
                 require(
                     state not in histories
                     and all(owned.get(k) == row["family"] for k in keys & groups)
@@ -178,6 +180,11 @@ def publish(name, kind=None, image=None, expanded=False):
             raw = target.read_bytes()
             require(data.read_bytes().startswith(raw))
             write(target, data.read_bytes(), replace=True)
+        elif name == "nemotron":
+            target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            if not target.exists():
+                os.link(source, target)
+            require(digest(source) == digest(target))
         else:
             write(target, source.read_bytes())
         private(target)
@@ -196,6 +203,18 @@ def publish(name, kind=None, image=None, expanded=False):
             == read(HERE / f"checks/images/{name}.bound.json")["job"]["case_sha256"]
         )
         lock.update(verifier_files=checker["files"])
+    if name in ("sheetcopilot", "lego", "nemotron"):
+        checker = read(controls)
+        lock.update(image=checker["image"], verifier_files=checker["files"])
+        if name == "sheetcopilot":
+            lock["archive"] = read(HERE / "sources/sheetcopilot/data.json")["files"][
+                meta["release"] + ".zip"
+            ]["sha256"]
+        else:
+            lock["fixtures_sha256"] = read(checks / (name + ".inventory.json"))[
+                "sha256"
+            ]
+            require(digest(stage / "fixtures.bin") == lock["fixtures_sha256"])
     if name == "contests":
         checker = read(controls)
         lock.update(

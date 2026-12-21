@@ -32,7 +32,10 @@ def ready(specs, *, variants=False):
     counts = {}
     grouped = {}
     for name in names:
-        proof = (checks / (name + ".json")).read_bytes()
+        path = checks / (name + ".json")
+        if not path.is_file():
+            path = checks.parent / (name + ".json")
+        proof = path.read_bytes()
         require(
             name in eligible and sha(proof) == eligible[name] == cat["sources"][name]
         )
