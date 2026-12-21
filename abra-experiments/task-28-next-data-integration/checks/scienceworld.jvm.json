@@ -1,0 +1,33 @@
+{
+  "probe": {
+    "java": false,
+    "classes": 0,
+    "train": 0,
+    "replayed": 0,
+    "full": 0,
+    "initial_full": 0,
+    "errors": {
+      "Py4JError": 1
+    },
+    "failure_lines": [
+      [
+        "runner.py",
+        17
+      ],
+      [
+        "scienceworld.py",
+        46
+      ],
+      [
+        "java_gateway.py",
+        297
+      ]
+    ]
+  },
+  "image": {
+    "repo": "spx-sandbox/dr-tulu2-search",
+    "digest": "sha256:c29afa28cd5da85fd3bf146c0a922bcd16d10277eaceac2cae3780939e46c06b",
+    "tag": "original-bdb6031a4f50266d"
+  },
+  "py4j": "c7c26e4158defb37b0bb124933163641a2ff6e3a3913f7811b0ddbe07ed61533"
+}

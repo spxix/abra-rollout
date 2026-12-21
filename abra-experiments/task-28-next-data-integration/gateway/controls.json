@@ -1,0 +1,105 @@
+{
+  "judge": {
+    "service": "ds_flash_1214_gateway",
+    "model": "deepseek-v4.1-flash-1214",
+    "quota": "ds_flash_1214_gateway",
+    "shared_workers": 1,
+    "endpoint_sha256": "b7e839ffffb4f7bfb239335ccf0add199eef9318f791f9406d005972bb46fb0a"
+  },
+  "policy": {
+    "version": "whole-v1.1",
+    "judge": {
+      "service": "ds_flash_1214_gateway",
+      "model": "deepseek-v4.1-flash-1214",
+      "quota": "ds_flash_1214_gateway"
+    },
+    "reader": {
+      "projection": "pi-k3-xtml-1",
+      "tokenizer": "8fcbd2d2a5ddd3e91f7798325f0ef99dd73f96ee79fe00c4dc05302a93e3b09b",
+      "reader": "97cb04533d44bef30af090cce8b87f75968d0161b2e905e97f35ac83ea0b0de1"
+    },
+    "code": "b9b09b40074c73df6dd934a1db09a3c7703edcf9f3bccc42c19cd04155306c4d",
+    "scan": "b6d07a97c43db92c69ddc945a0f4f527ccd2a75a1f41d5007acd9108b0425fb6"
+  },
+  "scores": [
+    {
+      "score": 1,
+      "events": 12,
+      "http": 200,
+      "request": "a60a466e72af403f0293a206e96f342cfe5a3ffb74374ecc486c94999e9e6d2c",
+      "wire": "2f1c229df17c1ba597b67f1c340a7b43682f696805570206547e52eaa741d056"
+    },
+    {
+      "score": -1,
+      "events": 12,
+      "http": 200,
+      "request": "0f9c800b5831d6de14991ee68914047452c1311b18cad23b1b1f5185905000c9",
+      "wire": "09555d7c42bfbfb8dc3c45fffed452c2ef61a449728cb5e3659a06fc8e9e5abc"
+    }
+  ],
+  "screening": [
+    {
+      "modes": {
+        "a": {
+          "events": 4,
+          "http": 200,
+          "request": "13b3b2405eec71d7e877ff67c470839c1b05b67cf3f65f543f4c82fb4bb5496f",
+          "wire": "01e0abee1c1b36eb6e8fd31ea73378c3836d47116c99b1252215ce741094d90c"
+        },
+        "b": {
+          "events": 4,
+          "http": 200,
+          "request": "cfcadf0f282916e04d503ffab9d849c66a6b16ae3207000508d0eb575d8a8665",
+          "wire": "e8709308b2f870ac875f39c0c53e856a3409df8108abeb3ec9a4e96d34cee0b7"
+        },
+        "focus": {
+          "events": 4,
+          "http": 200,
+          "request": "83eb69fe3472ffd10e0bc5b9cecbdfce1f137568b035c8fa9cdfb37dbaa98840",
+          "wire": "d15b564cd85701299f1597107581c2b56c04c5e41a89d5e8cb587e133426e47b"
+        }
+      },
+      "reasons": [],
+      "confirmed": 0
+    },
+    {
+      "modes": {
+        "a": {
+          "events": 13,
+          "http": 200,
+          "request": "38fcac1bf523b5e0c486baa04877104778d678af0a2fd8f48b22dd844e3a342f",
+          "wire": "cc9469f883848f19d20552a29d167ff7e8c54bef5a20555b37a78cb3bbc2ef9d"
+        },
+        "b": {
+          "events": 13,
+          "http": 200,
+          "request": "6c31725fb22aa0cb764e21edb5e377ced31ff05687910d70b84c1b74ebfe402a",
+          "wire": "57cb22446e3b9fd9d5789003108fcf2596a70199a0cd17621a7fa9ee985fd08c"
+        },
+        "focus": {
+          "events": 16,
+          "http": 200,
+          "request": "fafcdfd068cf00252f031954db06c406bd51d53b495b62435a99bba3db904da0",
+          "wire": "9a04274e3953b72041acda17ea5bc8100f3787f19454ebcc6112f60fd9f761af"
+        }
+      },
+      "reasons": [
+        "GAME"
+      ],
+      "confirmed": 12
+    }
+  ],
+  "replay": true,
+  "distinct_sessions": 8,
+  "across_roles": 12,
+  "session_hashes": [
+    "155e88dc1351094badcff3d6b2e3294f2dd3078ddd9973060c57cc61862b1665",
+    "4007e297f15de507065b14ec97a2d0c4cbccc424b7fbf06c9e8633d715961ce1",
+    "43c52152bcde99fa99a53220573e9b936d7a81e1bc72c982cde2bdff80cff5e4",
+    "5bf5758d4a2647bba654f5f793f4db0f34436459847bf2cc564715b50b4a8649",
+    "5c94bb29d5efb47216cbd52f6f943b24bdb2af7b6a62e8ca93543154171af1f5",
+    "7bf3c2a7087b567cbfc31a5da3c08e1133bc2a4764986efaed93d14872480a3a",
+    "a0e902c5bdd6350675beb5408c729f8ced21329664ea7262a4666a06b0f4795d",
+    "fa021a0766ac103eb86a42df9185c29bb7e090e8b243303ea8c8095c97de4b12"
+  ]
+}

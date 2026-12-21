@@ -1,0 +1,80 @@
+{
+  "pool": 1,
+  "planned": 1,
+  "scored": 1,
+  "unresolved": 0,
+  "positive": 1,
+  "labels": {
+    "pass": 1
+  },
+  "eligible": 1,
+  "rows": 1,
+  "full_tokens": 1196,
+  "supervision_tokens": 633,
+  "run_ms": 6487,
+  "queue_ms": 258,
+  "input_tokens": 337,
+  "output_tokens": 617,
+  "tool_calls": 0,
+  "billed_amount": null,
+  "training_sha256": "9168744fbef5fe995f7f9718f2222f818c7ad42774ac98745c89eee04eb4694a",
+  "runtime_sha256": "4d7e908ccd69238be3c3a3cf684287806067918597b5ed6dcf67c76dc33f6dac",
+  "samples": [
+    {
+      "sample_sha256": "7de3ad146e0df63d3681d107e14604f1a814f7094fb7b58d0eb03fce22e9b16b",
+      "case_sha256": "d5c4a0cc020369e77aeaa211525cd3d16c008357150736c0739bcd34570e6f7c",
+      "sample": 1,
+      "identity": {
+        "run": "8a6417b8-8dcb-47e5-bea4-cb1fe1367a8e",
+        "session": "ses_01MACDJ97QJNEKMW613RWD03KX",
+        "task": "run_01MACDJDH42KAMM9DDXPDEYRFR",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 1,
+      "result": {
+        "score": 1,
+        "label": "pass"
+      },
+      "usage": {
+        "calls": 1,
+        "errors": 0,
+        "durationMs": 5881,
+        "maxDurationMs": 5881,
+        "firstByteMs": 515,
+        "inputTokens": 337,
+        "outputTokens": 617
+      },
+      "timing": {
+        "queuedMs": 258,
+        "runMs": 6487
+      },
+      "trace": {
+        "requests": 1,
+        "responses": 1,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 1,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0
+      },
+      "k3": {
+        "full_tokens": 1196,
+        "supervision_tokens": 633,
+        "assistant_turns": 1,
+        "missing_thinking_turns": 0,
+        "image_tokens": 360,
+        "images": 1,
+        "redacted": 0
+      },
+      "selected": true,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-geometry-1",
+      "decision_sha256": "6a742177b8df2e1622669eb16ef55790f7e5e44c78491eeab88a58a6cb7cb110"
+    }
+  ]
+}

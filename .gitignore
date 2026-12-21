@@ -330,3 +330,26 @@ env.json
 !/abra-experiments/task-22-genv1-compact/t22-*/t22-*-main/retirement.json
 !/abra-experiments/task-22-genv1-compact/t22-*/checks/operations.json
 !/abra-experiments/task-22-genv1-compact/distribution.png
+
+# Task-28 keeps source digests, sanitized checks and batch summaries only.
+!/abra-experiments/task-28-next-data-integration/checks/
+!/abra-experiments/task-28-next-data-integration/checks/**/
+!/abra-experiments/task-28-next-data-integration/checks/**/*.json
+!/abra-experiments/task-28-next-data-integration/sources/
+!/abra-experiments/task-28-next-data-integration/sources/*/
+!/abra-experiments/task-28-next-data-integration/sources/*/*.json
+!/abra-experiments/task-28-next-data-integration/available/
+!/abra-experiments/task-28-next-data-integration/available/*.json
+!/abra-experiments/task-28-next-data-integration/pilots/
+!/abra-experiments/task-28-next-data-integration/pilots/t28-*/
+!/abra-experiments/task-28-next-data-integration/pilots/t28-*/pilot.json
+!/abra-experiments/task-28-next-data-integration/pilots/t28-*/training.json
+!/abra-experiments/task-28-next-data-integration/pilots/t28-*/resources.json
+!/abra-experiments/task-28-next-data-integration/gateway/
+!/abra-experiments/task-28-next-data-integration/gateway/controls.json
+!/abra-experiments/task-28-next-data-integration/gateway/build.json
+!/abra-experiments/task-28-next-data-integration/gateway/t28-affinity-*/
+!/abra-experiments/task-28-next-data-integration/gateway/t28-affinity-*/verified.json
+!/abra-experiments/task-28-next-data-integration/verification/
+!/abra-experiments/task-28-next-data-integration/verification/t28-*/
+!/abra-experiments/task-28-next-data-integration/verification/t28-*/verified.json

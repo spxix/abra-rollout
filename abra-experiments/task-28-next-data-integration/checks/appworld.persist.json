@@ -1,0 +1,119 @@
+{
+  "valid": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "controls": [
+    {
+      "interactive": true,
+      "isolated": true,
+      "nop": {
+        "passed": 1,
+        "tests": 2,
+        "success": false
+      },
+      "gold": {
+        "passed": 2,
+        "tests": 2,
+        "success": true
+      }
+    },
+    {
+      "interactive": true,
+      "isolated": true,
+      "nop": {
+        "passed": 1,
+        "tests": 7,
+        "success": false
+      },
+      "gold": {
+        "passed": 7,
+        "tests": 7,
+        "success": true
+      }
+    },
+    {
+      "interactive": true,
+      "isolated": true,
+      "nop": {
+        "passed": 1,
+        "tests": 6,
+        "success": false
+      },
+      "gold": {
+        "passed": 6,
+        "tests": 6,
+        "success": true
+      }
+    },
+    {
+      "interactive": true,
+      "isolated": true,
+      "nop": {
+        "passed": 0,
+        "tests": 10,
+        "success": false
+      },
+      "gold": {
+        "passed": 10,
+        "tests": 10,
+        "success": true
+      }
+    },
+    {
+      "interactive": true,
+      "isolated": true,
+      "nop": {
+        "passed": 1,
+        "tests": 8,
+        "success": false
+      },
+      "gold": {
+        "passed": 8,
+        "tests": 8,
+        "success": true
+      }
+    },
+    {
+      "interactive": true,
+      "isolated": true,
+      "nop": {
+        "passed": 3,
+        "tests": 9,
+        "success": false
+      },
+      "gold": {
+        "passed": 9,
+        "tests": 9,
+        "success": true
+      }
+    },
+    {
+      "interactive": true,
+      "isolated": true,
+      "nop": {
+        "passed": 1,
+        "tests": 2,
+        "success": false
+      },
+      "gold": {
+        "passed": 2,
+        "tests": 2,
+        "success": true
+      }
+    }
+  ],
+  "bridge": "77309542daad47f7a918be8bbcc6792334773ada9965450520f66d05e21caa5f",
+  "files": {
+    "engine.zip": "76f78c2781e3214390f4b78d854e8cca312d36c3938e29271a6c780470174a8c",
+    "base.zip": "0dcd1e8dc50f6c43aa5ccff7a562e9fd2b6c580ab23e27fea7c011866af432ef",
+    "runner.py": "76420f98b9bcbed3d1f743f4c93fd8e0444f35bd6439a2ceaf888ffd92e2fc4b",
+    "bridge.py": "77309542daad47f7a918be8bbcc6792334773ada9965450520f66d05e21caa5f",
+    "cases.json": "cfe57ba6caf19be20de7cfab5d7d71c1d08e7f81afa4f15964edcb54e8529017"
+  }
+}

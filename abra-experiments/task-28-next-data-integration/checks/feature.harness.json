@@ -1,0 +1,36 @@
+{
+  "checks": {
+    "selected": 200,
+    "remaining": 182,
+    "both_suites": 153,
+    "patch": 153,
+    "too_large_even_before_setup": 81,
+    "instance_image_build": 0,
+    "test_cmd": 182,
+    "excluded_repo": 2,
+    "quarantine": 16
+  },
+  "config": {
+    "code": 0,
+    "digest": "498ada3879b0e2d1d293621015470a5a90a409ea76abd818979f2f5bd39d67ef",
+    "history": 27,
+    "mentions_git": false,
+    "mentions_cleanup": false,
+    "architecture": "amd64",
+    "image_bytes": 10178975763
+  },
+  "official_source_file_counts": {
+    "docker": 33,
+    "git apply --reverse": 1,
+    "git reset": 2,
+    "git checkout": 0,
+    "git apply": 3,
+    "test_patch": 1,
+    "get_test_cmd": 0,
+    "test_data_mounts": 0,
+    "swebench": 0,
+    "FAIL_TO_PASS": 8
+  },
+  "job_registered": false,
+  "contract": "97706a115fc983bddfe9ac0be49c93ecd974a5ccc777044bca83568c5829cff2"
+}

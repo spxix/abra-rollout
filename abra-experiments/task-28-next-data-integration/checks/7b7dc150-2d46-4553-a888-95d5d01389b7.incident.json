@@ -1,0 +1,36 @@
+{
+  "run": "7b7dc150-2d46-4553-a888-95d5d01389b7",
+  "session": "ses_01MACCYY7V9WFKRTA31C27XPM4",
+  "task": "run_01MACCZ312X5SRNC0QXDS9ZZMA",
+  "failure": "no_healthy_upstream",
+  "http_503": 12,
+  "valid_responses": 0,
+  "tools": 0,
+  "answer_bytes": 0,
+  "stats": {
+    "queuedMs": 328,
+    "runMs": 51069,
+    "model": {
+      "calls": 12,
+      "errors": 12,
+      "durationMs": 1133,
+      "maxDurationMs": 460,
+      "firstByteMs": 1127
+    },
+    "tools": {
+      "calls": 0,
+      "errors": 0,
+      "durationMs": 0
+    }
+  },
+  "recovery": {
+    "http": 200,
+    "model": "deepseek-v4.1-flash-1214",
+    "stream": true,
+    "at": "2026-12-21T13:37:34.861133+00:00",
+    "session": "faf1eca7580ff454e81f6f8c5795ed67761ed90aa81cf80ec3f41144edfc06e2",
+    "score": 1
+  },
+  "archive": "49f779308a6b37a5e5f59c92ea2129dd9d05d23c2b214e185c4aa192cf3d2589",
+  "sample_sha256": "6cf61a0b66ee5e1d6a48a28f901a379064197e1fc3b78ef833681226969bbe10"
+}

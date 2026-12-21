@@ -1,0 +1,223 @@
+{
+  "pool": 5410,
+  "planned": 3,
+  "scored": 3,
+  "unresolved": 0,
+  "positive": 1,
+  "labels": {
+    "answer": 2,
+    "pass": 1
+  },
+  "eligible": 1,
+  "rows": 1,
+  "full_tokens": 4081,
+  "supervision_tokens": 3037,
+  "run_ms": 102989,
+  "queue_ms": 469,
+  "input_tokens": 30098,
+  "output_tokens": 7694,
+  "tool_calls": 32,
+  "billed_amount": null,
+  "training_sha256": "dfec5d3cfc777ab377a0eac6b827e1590bda0ce00e6c7731b90daad90a47d4e2",
+  "runtime_sha256": "c9bff9138363d685960e1469caaaf4681b5545fecceead607487343f828dafe5",
+  "samples": [
+    {
+      "sample_sha256": "13925e0410f90bfdbc845dc9095fe1d6cd441c7150d92b03b1d0eee72923daa1",
+      "case_sha256": "c828a6187506a0fe4ae4b73005a81263548798633bf3dbe9b567c62d9414a463",
+      "sample": 1,
+      "identity": {
+        "run": "b6da97b5-23aa-420f-9463-a074332fcd27",
+        "session": "ses_01MAC85B056JDBE0MGZEY0YR1Y",
+        "task": "run_01MAC85F5WBEAS2EJC8VF29156",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 0,
+      "result": {
+        "score": 0,
+        "em": 0,
+        "sp_em": 1,
+        "f1": 0.4,
+        "sp_f1": 1.0,
+        "joint_em": 0,
+        "joint_f1": 0.4,
+        "label": "answer"
+      },
+      "usage": {
+        "calls": 8,
+        "errors": 0,
+        "durationMs": 33882,
+        "maxDurationMs": 13625,
+        "firstByteMs": 4402,
+        "inputTokens": 24424,
+        "outputTokens": 3805
+      },
+      "timing": {
+        "queuedMs": 112,
+        "runMs": 53085
+      },
+      "trace": {
+        "requests": 8,
+        "responses": 8,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 8,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0,
+        "calls": 22,
+        "python_calls": 0,
+        "tool_errors": 0,
+        "last_tool_error": 0
+      },
+      "k3": {
+        "full_tokens": 7858,
+        "supervision_tokens": 3896,
+        "assistant_turns": 8,
+        "missing_thinking_turns": 0,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": false,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-hotpot-1",
+      "decision_sha256": "d3eca3483c95b13273784688297c2f08e54265cce1f00fea30fa24c13db52fcf"
+    },
+    {
+      "sample_sha256": "41b2c46e7c34d2f37b9596a2805fedd2c4dc1cfcb43783cdd7d6fd617946a294",
+      "case_sha256": "fc94d639432d7711ae12a3d60a1c80222cbcf85ef12069bf6bc9191a94d94276",
+      "sample": 1,
+      "identity": {
+        "run": "22232c75-477a-455c-8740-c84ddac0b1e8",
+        "session": "ses_01MAC8A0P2WG9E1FD44GACBM67",
+        "task": "run_01MAC8A53GH7ZH1BVNZRA2WW20",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 1,
+      "result": {
+        "score": 1,
+        "em": 1,
+        "sp_em": 1,
+        "f1": 1.0,
+        "sp_f1": 1.0,
+        "joint_em": 1,
+        "joint_f1": 1.0,
+        "label": "pass"
+      },
+      "usage": {
+        "calls": 3,
+        "errors": 0,
+        "durationMs": 14431,
+        "maxDurationMs": 12847,
+        "firstByteMs": 793,
+        "inputTokens": 2937,
+        "outputTokens": 3036
+      },
+      "timing": {
+        "queuedMs": 257,
+        "runMs": 27913
+      },
+      "trace": {
+        "requests": 3,
+        "responses": 3,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 3,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0,
+        "calls": 5,
+        "python_calls": 0,
+        "tool_errors": 0,
+        "last_tool_error": 0
+      },
+      "k3": {
+        "full_tokens": 4081,
+        "supervision_tokens": 3037,
+        "assistant_turns": 3,
+        "missing_thinking_turns": 0,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": true,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-hotpot-2",
+      "decision_sha256": "65a1037a95cd7b51368b699282bf07fa9b732a56977308d83a7334edab2db6fe"
+    },
+    {
+      "sample_sha256": "1368eb57b0bc1b38c219a0812b25b8c3e05bc9a827360a3f4a2a98a9666c896b",
+      "case_sha256": "43195e96692f17a1e34068dc901455a3cd69d3e32049a69c7aee16ea637978ab",
+      "sample": 1,
+      "identity": {
+        "run": "3d60e149-c47f-4afc-893b-78bad6f7e3fe",
+        "session": "ses_01MAC8CQDPPG5G2RBS0JPDJMG8",
+        "task": "run_01MAC8CVRMYQMQE2YG1JKWRCH7",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 0,
+      "result": {
+        "score": 0,
+        "em": 0,
+        "sp_em": 0,
+        "f1": 0.5,
+        "sp_f1": 0.6666666666666666,
+        "joint_em": 0,
+        "joint_f1": 0.2857142857142857,
+        "label": "answer"
+      },
+      "usage": {
+        "calls": 3,
+        "errors": 0,
+        "durationMs": 5978,
+        "maxDurationMs": 3903,
+        "firstByteMs": 794,
+        "inputTokens": 2737,
+        "outputTokens": 853
+      },
+      "timing": {
+        "queuedMs": 100,
+        "runMs": 21991
+      },
+      "trace": {
+        "requests": 3,
+        "responses": 3,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 3,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0,
+        "calls": 5,
+        "python_calls": 0,
+        "tool_errors": 0,
+        "last_tool_error": 0
+      },
+      "k3": {
+        "full_tokens": 1893,
+        "supervision_tokens": 880,
+        "assistant_turns": 3,
+        "missing_thinking_turns": 0,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": false,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-hotpot-3",
+      "decision_sha256": "9b5ae2fbc918af0be60f700e19144a7294b7ed4df5aa34e525ff3b63e70d74c8"
+    }
+  ]
+}

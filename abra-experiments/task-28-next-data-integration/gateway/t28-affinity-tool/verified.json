@@ -1,0 +1,55 @@
+{
+  "identity": {
+    "run": "bac6ad5d-7c4c-40b0-8c5a-b47cf1fa31da",
+    "session": "ses_01MAC702Z71QVZAR36B0XVEZNW",
+    "task": "run_01MAC707APD7R63677TREWQGP9",
+    "execution": null,
+    "layout": "session"
+  },
+  "service": "ds_flash_1214_gateway",
+  "model": "deepseek-v4.1-flash-1214",
+  "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+  "image": "acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com/spx-sandbox/abranext@sha256:e73e69f22316238f21a37ad356cf016a5439926ee849002f906f75d0c3b122d0",
+  "mode": "tool",
+  "requests": 3,
+  "generated_thinking": [
+    true,
+    true,
+    false
+  ],
+  "tools": 2,
+  "http": [
+    200,
+    200,
+    200
+  ],
+  "stream": true,
+  "limits": [
+    262144,
+    262144,
+    262144
+  ],
+  "historical_thinking": [
+    0,
+    1,
+    2
+  ],
+  "finish": [
+    "tool_calls",
+    "tool_calls",
+    "stop"
+  ],
+  "session_sha256": "631d26f7aa5850bc2e161fe9a2006cc2ba22725ad35d42ff2a342bcd8ee6543d",
+  "judge_session_sha256": "f0360322a119e0cf4cd9411282d3462b8c1296c98fb1fdd837ee3010e6f17621",
+  "grade": 1,
+  "replay": true,
+  "k3": {
+    "full_tokens": 556,
+    "supervision_tokens": 253,
+    "assistant_turns": 3,
+    "missing_thinking_turns": 1,
+    "image_tokens": 0,
+    "images": 0,
+    "redacted": 0
+  }
+}

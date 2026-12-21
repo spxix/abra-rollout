@@ -1,0 +1,192 @@
+{
+  "pool": 12,
+  "planned": 3,
+  "scored": 3,
+  "unresolved": 0,
+  "positive": 3,
+  "labels": {
+    "pass": 3
+  },
+  "eligible": 3,
+  "rows": 3,
+  "full_tokens": 29481,
+  "supervision_tokens": 28960,
+  "run_ms": 196720,
+  "queue_ms": 350,
+  "input_tokens": 348,
+  "output_tokens": 28787,
+  "tool_calls": 0,
+  "billed_amount": null,
+  "training_sha256": "d8a5779a93a1ae1e56c4f1727c2fdb6fbdb8e19df357d2e2dbe14860bc4e918f",
+  "runtime_sha256": "183dfa634fd1c75a1416b3622e5faf41cb7e58b7fd56d07565692337f689dc91",
+  "samples": [
+    {
+      "sample_sha256": "2561d7435691ad23c1cded0572b5c672e7d3ce85e0c9853b73f06559e43a7b5d",
+      "case_sha256": "f87c6b5c9af2227fe29c33eadbd6d58a2130f85cc4727280e54505e5909c45c7",
+      "sample": 1,
+      "identity": {
+        "run": "735948f9-35fe-4310-8b10-cf2682ac7588",
+        "session": "ses_01MACB7DY9MPCJTK4RWTQ3SD9B",
+        "task": "run_01MACB7J7V9073S3E3N2NF7V81",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 1,
+      "result": {
+        "score": 1,
+        "label": "pass"
+      },
+      "usage": {
+        "calls": 1,
+        "errors": 0,
+        "durationMs": 118486,
+        "maxDurationMs": 118486,
+        "firstByteMs": 288,
+        "inputTokens": 102,
+        "outputTokens": 20031
+      },
+      "timing": {
+        "queuedMs": 101,
+        "runMs": 119096
+      },
+      "trace": {
+        "requests": 1,
+        "responses": 1,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 1,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0
+      },
+      "k3": {
+        "full_tokens": 20388,
+        "supervision_tokens": 20227,
+        "assistant_turns": 1,
+        "missing_thinking_turns": 0,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": true,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-mathconstruct-1",
+      "decision_sha256": "e89f56e70db81a06e878afd14671c7796e098205b6b35522dfbf769ae29083f7"
+    },
+    {
+      "sample_sha256": "a9d834f312ceba7dfd98efa8d195664cd6f762fbef9dd389a304e3ae124bcf8c",
+      "case_sha256": "007f3a10f5c24af6baed1b885a2158a3befee22bea451691b40f8c93e4662b8c",
+      "sample": 1,
+      "identity": {
+        "run": "24beec20-95b7-47b2-9397-3366ff0b5dd4",
+        "session": "ses_01MACBM8NDCA8BJB35441MRENC",
+        "task": "run_01MACBMD02N4B4DP4W8PP1ADY3",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 1,
+      "result": {
+        "score": 1,
+        "label": "pass"
+      },
+      "usage": {
+        "calls": 1,
+        "errors": 0,
+        "durationMs": 57045,
+        "maxDurationMs": 57045,
+        "firstByteMs": 277,
+        "inputTokens": 136,
+        "outputTokens": 6580
+      },
+      "timing": {
+        "queuedMs": 135,
+        "runMs": 57663
+      },
+      "trace": {
+        "requests": 1,
+        "responses": 1,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 1,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0
+      },
+      "k3": {
+        "full_tokens": 6751,
+        "supervision_tokens": 6558,
+        "assistant_turns": 1,
+        "missing_thinking_turns": 0,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": true,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-mathconstruct-2",
+      "decision_sha256": "a116ead90b75d0f0513dc52bea16ce3c4f8ae58cb44862e86acc7a8acf5a8bfd"
+    },
+    {
+      "sample_sha256": "62730668572a607054c13480c2c77643e713dd339970266901205ecc10e84ef3",
+      "case_sha256": "243769e495b8ec5441fcd27ca8362dbbdf48ebd600c274d1beaf7064fe35847e",
+      "sample": 1,
+      "identity": {
+        "run": "21e7b408-da4c-4b48-84b8-0c72a0efa62a",
+        "session": "ses_01MACBSYAWEA7T9Q8SJ7SSQ9E7",
+        "task": "run_01MACBT2FYN04Q23SW6ZZRY02J",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 1,
+      "result": {
+        "score": 1,
+        "label": "pass"
+      },
+      "usage": {
+        "calls": 1,
+        "errors": 0,
+        "durationMs": 19335,
+        "maxDurationMs": 19335,
+        "firstByteMs": 299,
+        "inputTokens": 110,
+        "outputTokens": 2176
+      },
+      "timing": {
+        "queuedMs": 114,
+        "runMs": 19961
+      },
+      "trace": {
+        "requests": 1,
+        "responses": 1,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 1,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0
+      },
+      "k3": {
+        "full_tokens": 2342,
+        "supervision_tokens": 2175,
+        "assistant_turns": 1,
+        "missing_thinking_turns": 0,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": true,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-mathconstruct-3",
+      "decision_sha256": "d53e79dab912ffce7121f286e7c76ceb10da2f5d59b6c8f1afdb02b85bc7a5f6"
+    }
+  ]
+}

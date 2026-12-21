@@ -1,0 +1,118 @@
+{
+  "panel": {
+    "raw": 12,
+    "excluded": {
+      "source_or_safety": 4,
+      "documents": 1
+    },
+    "accepted": 7,
+    "rescan_hits": 0
+  },
+  "results": [
+    {
+      "identity": "c80845d8055ddbcbf240e95c3adecf3d1b758b72159772fd6340cee7d58d21d4",
+      "gold": {
+        "score": 0,
+        "label": "evidence",
+        "answer_correct": true,
+        "citations": false,
+        "supported": [
+          true,
+          true,
+          true
+        ]
+      },
+      "passed": false
+    },
+    {
+      "identity": "913255cbd186a3f325977c8a2f9c5d1f42d0c4897ed121585b4a8802087e94a7",
+      "gold": {
+        "score": 0,
+        "label": "evidence",
+        "answer_correct": true,
+        "citations": false,
+        "supported": [
+          true,
+          true,
+          false
+        ]
+      },
+      "passed": false
+    },
+    {
+      "identity": "b2acddcc0c6332c3146afefb100d9014e091ad9abe36714032b4e9398ad50ce3",
+      "gold": {
+        "score": 0,
+        "label": "evidence",
+        "answer_correct": true,
+        "citations": false,
+        "supported": [
+          true,
+          true,
+          true
+        ]
+      },
+      "passed": false
+    },
+    {
+      "identity": "7f3f9a08ff3839bdb9778851950daaaa922e7920bdf8e7a48fc2dab72c954a6d",
+      "gold": {
+        "score": 0,
+        "label": "evidence",
+        "answer_correct": true,
+        "citations": false,
+        "supported": [
+          true,
+          true,
+          true
+        ]
+      },
+      "passed": false
+    },
+    {
+      "identity": "009ff644386c59a16045e43cd7d19e1d584cfef6de886c33bdf20828a2123e1a",
+      "gold": {
+        "score": 1,
+        "label": "pass",
+        "answer_correct": true,
+        "citations": true,
+        "supported": [
+          true,
+          true
+        ]
+      },
+      "passed": true
+    },
+    {
+      "identity": "26e459637b7c7aec3962b73c8a6e1a1e7524fc920d5f7deeb7211187d41a1758",
+      "gold": {
+        "score": 0,
+        "label": "evidence",
+        "answer_correct": true,
+        "citations": false,
+        "supported": [
+          false,
+          true,
+          true
+        ]
+      },
+      "passed": false
+    },
+    {
+      "identity": "20e70204c0dbe40f4b8b7bf37d8af1f9f3341b40304550fedf7ed878a5347d36",
+      "gold": {
+        "score": 0,
+        "label": "evidence",
+        "answer_correct": true,
+        "citations": false,
+        "supported": [
+          true,
+          false,
+          true
+        ]
+      },
+      "passed": false
+    }
+  ],
+  "adapter": "a5e43b35fc50b6a6e53f8730c107fc86a7d840a815d106a9b6ccde0cb2a6c207"
+}

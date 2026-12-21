@@ -1,0 +1,90 @@
+{
+  "pool": 1,
+  "planned": 1,
+  "scored": 1,
+  "unresolved": 0,
+  "positive": 0,
+  "labels": {
+    "answer": 1
+  },
+  "eligible": 0,
+  "rows": 0,
+  "full_tokens": 0,
+  "supervision_tokens": 0,
+  "run_ms": 61996,
+  "queue_ms": 189,
+  "input_tokens": 32042,
+  "output_tokens": 6098,
+  "tool_calls": 11,
+  "billed_amount": null,
+  "training_sha256": "3174536a0f090b14be0e4250c5b81237caabc0bdc11bf8ba3820274f65d6391c",
+  "runtime_sha256": "d0d0dcdb0929bd5fb7e15267d7b66fa83e21c51bf82c4f769fa0312658b1dca7",
+  "samples": [
+    {
+      "sample_sha256": "d3102ae1ab07d0a2fef5f8ddc7d667293b5c3b6601ff366e24289f726b4aa664",
+      "case_sha256": "009ff644386c59a16045e43cd7d19e1d584cfef6de886c33bdf20828a2123e1a",
+      "sample": 1,
+      "identity": {
+        "run": "02c77848-6a9e-4df3-9dbb-39c5c9758366",
+        "session": "ses_01MACC2HC2B65TC4M1C9HS7D2S",
+        "task": "run_01MACC2KTBZWCKEVTQFXHMY6RC",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 0,
+      "result": {
+        "score": 0,
+        "label": "answer",
+        "answer_correct": false,
+        "citations": false,
+        "supported": [
+          false,
+          false
+        ]
+      },
+      "usage": {
+        "calls": 6,
+        "errors": 0,
+        "durationMs": 44881,
+        "maxDurationMs": 33916,
+        "firstByteMs": 2080,
+        "inputTokens": 32042,
+        "outputTokens": 6098
+      },
+      "timing": {
+        "queuedMs": 189,
+        "runMs": 61996
+      },
+      "trace": {
+        "requests": 6,
+        "responses": 6,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 6,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0,
+        "calls": 11,
+        "python_calls": 0,
+        "tool_errors": 0,
+        "last_tool_error": 0
+      },
+      "k3": {
+        "full_tokens": 14630,
+        "supervision_tokens": 6089,
+        "assistant_turns": 6,
+        "missing_thinking_turns": 0,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": false,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-orbit-1",
+      "decision_sha256": "ab8c9752f1dd449390d08c0e27111c56704a426309103b12ae72cb14fb1f5ba7"
+    }
+  ]
+}

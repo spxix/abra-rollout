@@ -1,0 +1,31 @@
+{
+  "shards": 39,
+  "single_group": 39,
+  "offset_index": 0,
+  "rows": 11690,
+  "both_ten": 10405,
+  "hq": 5933,
+  "smallest": "c9ee05dcfa1c27eea131c3904ad7fa152953022822488e7f5cdb673df0438aba",
+  "test_columns": {
+    "input": {
+      "start": 144252592,
+      "prefix": "514ddf32a0ab5038c1eb1396d225d755ca7ad3989c9eb16540612fbe28081290",
+      "page_index": false,
+      "bytes": 2251778659,
+      "values": 16491,
+      "codec": "SNAPPY"
+    },
+    "output": {
+      "start": 2396031251,
+      "prefix": "b6ae76085fbd5bd049ce635b40d73e6636ae7a9ebedc719b537f89e15c8a1cf6",
+      "page_index": false,
+      "bytes": 519163892,
+      "values": 16491,
+      "codec": "SNAPPY"
+    }
+  },
+  "maximum_requested": 2251778659,
+  "maximum_allowed": 67108864,
+  "batch_size": 1,
+  "outcome": "OSError"
+}

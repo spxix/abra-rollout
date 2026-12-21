@@ -2,6 +2,8 @@
 
 ## 模型配置与多轮思考回传
 
+**网关会话亲和要从实际请求头验证。** eval-pre 在 provider 配置阶段拒绝直接指定自定义请求头。通过运行时扩展给同一 Pi 会话的请求绑定同一个 `X-Digest-Session-ID`，在网关发送处核对其摘要，并检查后续请求中的历史思考逐条匹配。模型判分和整轨筛选每次另建会话。[工具往返](abra-experiments/task-28-next-data-integration/gateway/t28-affinity-tool/verified.json)及[三路对照](abra-experiments/task-28-next-data-integration/gateway/controls.json)覆盖流式返回和会话分离。
+
 **单独调整 Pi 自动压缩阈值时，要同时核对请求上限和溢出判断。** Pi 1.0.0 的默认阈值等于窗口减去预留量。直接改窗口还会改变逐轮输出申请，单独抬高阈值则可能在旧窗口边缘把申请压到 1。先用合成输入确认服务长度，再检查共享区间的原裁剪规则、延长区间的实际申请和运行时压缩计数。Task-22 的 380K 组有 2,955 次输入超过 320K，均保留 65,536 申请，124 次压缩均超过 380,000。[延长窗口验证](abra-tasks/task-22-genv1-compact/report.md#上下文分布与触发时机)
 
 **复现历史预算要核对实际请求。** 当前默认日程可能已覆盖服务模型表中的输出上限。逐基准对照历史和新首请求的参数摘要，单列缺失记录，再解释长度截断和分差。若已有目标上限下的逐题离线模拟，按其重建得分与翻转，并区分模拟截断和实际按限额作答。[Task-11 请求对账](abra-experiments/task-11-general-eval-refactor/comparison/protocol.json)
@@ -67,6 +69,8 @@
 **派发和记账要使用同一个服务共享判断。** 作答与裁判的服务名和额度标识都不同时，作答占作答槽和物理槽，裁判占裁判槽。若账本仍把两者计入共享槽，首个回执写出后就可能确认失败。用共享槽为零的[双模式对照](abra-tasks/task-13-omni/traj-audit.md#独立额度专项复验)验证共用模式零新增、独立模式可派发且共享占用为零，再核对缩容和重启时旧占用未被提前转让。
 
 ## 基准提示构造与评分器
+
+**AppWorld 离线回放标准解后需要保存状态。** 0.2.0 引擎的正式 Python 工具会在 execute 后保存数据库，直接调用标准解函数会跳过这一步。判分前通过 execute 执行空语句触发同一保存路径，其他条件保持固定。7 个场景中标准解全通过数从 [2](abra-experiments/task-28-next-data-integration/checks/appworld.sealed.json) 恢复至 [7](abra-experiments/task-28-next-data-integration/checks/appworld.persist.json)，空操作仍全部失败。
 
 **离线验证启动时也可能写入静态传输配置。** Task-14 的 DeepCoder 验证有两条因 `abra.transport` 事件被隔离。仅在离线路由下接受唯一一条字段、类型和值均匹配的启动配置，仍须核对零请求、零 HTTP 尝试、无助手或工具活动且测试导出成功。[按原件复验](abra-experiments/task-14-general-rollout/checks/verification.json)覆盖 72 个 Run 的 90 份归档，未重提模型请求。[边界用例](general-rollout/tests/test_run.py)覆盖额外事件、参数变更和实际通信。
 

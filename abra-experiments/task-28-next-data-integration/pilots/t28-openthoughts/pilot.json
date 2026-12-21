@@ -1,0 +1,66 @@
+{
+  "name": "t28-openthoughts",
+  "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+  "index_sha256": "6691858ff295a31705991d0f1304e902ace529e042817ea5d69c6abb0ed35a9a",
+  "order": [
+    "openthoughts"
+  ],
+  "training": [
+    "openthoughts"
+  ],
+  "teachers": {
+    "flash": {
+      "provider": {
+        "service": "ds_flash_1214_gateway",
+        "model": "deepseek-v4.1-flash-1214",
+        "quota": "ds_flash_1214_gateway",
+        "thinking_level": "max",
+        "single_turn_max_tokens": 262144
+      },
+      "batches": [
+        {
+          "name": "t28-openthoughts-1",
+          "units": [
+            "openthoughts"
+          ],
+          "take": 1
+        },
+        {
+          "name": "t28-openthoughts-2",
+          "units": [
+            "openthoughts"
+          ],
+          "take": 1,
+          "pilot": "t28-openthoughts-1"
+        },
+        {
+          "name": "t28-openthoughts-3",
+          "units": [
+            "openthoughts"
+          ],
+          "take": 1,
+          "pilot": "t28-openthoughts-1"
+        }
+      ]
+    }
+  },
+  "control": "flash",
+  "judge": {
+    "service": "ds_flash_1214_gateway",
+    "model": "deepseek-v4.1-flash-1214",
+    "quota": "ds_flash_1214_gateway",
+    "shared_workers": 1,
+    "endpoint_sha256": "b7e839ffffb4f7bfb239335ccf0add199eef9318f791f9406d005972bb46fb0a"
+  },
+  "limits": {
+    "slots": 1,
+    "service_slots": 2,
+    "verification_slots": 1,
+    "judge_workers": 1,
+    "sandbox_slots": 2
+  },
+  "scoring": {
+    "require_complete": true
+  },
+  "solve_timeout_sec": 10800
+}

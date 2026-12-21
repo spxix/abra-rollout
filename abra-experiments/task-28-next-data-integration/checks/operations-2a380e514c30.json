@@ -1,0 +1,1180 @@
+{
+  "pilots": {
+    "appworld": {
+      "post_requests": 0,
+      "commit": "8419181763dd3231ce02a2ee0ef862e5f65e51fa",
+      "revision": "71d359eb6460681a",
+      "at": "2026-12-21T13:44:13.351955+00:00",
+      "slots": {
+        "observed_seconds": 87.41757917404175,
+        "answer_open": 87.41757917404175,
+        "answer_reserved": 46.444024324417114,
+        "verify_open": 87.41757917404175,
+        "verify_reserved": 0.0,
+        "all_open": 174.8351583480835,
+        "all_reserved": 46.444024324417114,
+        "shared_limit_idle": 0.0,
+        "ready_idle": 0.0,
+        "tail_idle": 40.973554849624634,
+        "queue_missing_seconds": 20.896158933639526,
+        "pending_response": 0.0,
+        "visible": 30.694509744644165,
+        "trace_missing_slots": 0.0,
+        "missing_seconds": 445.5724356174469,
+        "queued": 25.547865390777588
+      },
+      "issued": [
+        {
+          "run": "6d3ef141-af85-49e8-b69d-187c4d93b879",
+          "prepared": "2026-12-21T13:38:21.186881+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "7b7dc150-2d46-4553-a888-95d5d01389b7",
+          "prepared": "2026-12-21T13:33:48.977596+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "ec4766a8-f2da-43cc-bf45-b82bf29c5bb5",
+          "prepared": "2026-12-21T13:40:43.887708+00:00",
+          "phase": "answer"
+        }
+      ],
+      "templates_unchanged": true,
+      "snapshot_before": 0,
+      "snapshot_after": 1
+    },
+    "bigcode": {
+      "post_requests": 0,
+      "commit": "773324b2d4f83eb1d9c234a1a7ad9f9ac33b8da1",
+      "revision": "71d359eb6460681a",
+      "at": "2026-12-21T12:40:45.488203+00:00",
+      "slots": {
+        "observed_seconds": 184.04179668426514,
+        "answer_open": 184.04179668426514,
+        "answer_reserved": 15.6079580783844,
+        "verify_open": 138.6384711265564,
+        "verify_reserved": 46.17040467262268,
+        "all_open": 322.68026781082153,
+        "all_reserved": 61.77836275100708,
+        "shared_limit_idle": 0.0,
+        "ready_idle": 0.0,
+        "tail_idle": 168.43383860588074,
+        "queue_missing_seconds": 31.12598991394043,
+        "pending_response": 0.0,
+        "visible": 15.311781167984009,
+        "trace_missing_slots": 10.308667182922363,
+        "missing_seconds": 365.2766270637512,
+        "queued": 30.65237283706665
+      },
+      "issued": [
+        {
+          "run": "1d1b3425-accd-43c1-89ab-178f4f4e2075",
+          "prepared": "2026-12-21T12:31:18.041148+00:00",
+          "phase": "verify"
+        },
+        {
+          "run": "ddd1cfb9-f306-4a58-94ee-22a426d1fa14",
+          "prepared": "2026-12-21T12:30:06.328666+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "413dabbc-0721-4427-b81f-13ce6fa85412",
+          "prepared": "2026-12-21T12:33:23.592045+00:00",
+          "phase": "verify"
+        },
+        {
+          "run": "8145f27c-52c3-45ba-9270-18040d5d5a18",
+          "prepared": "2026-12-21T12:32:32.388576+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "360fed7e-54ee-4583-a598-d929aeb6165a",
+          "prepared": "2026-12-21T12:34:48.631153+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "bab1b69b-9709-4751-a9d4-37f811db8564",
+          "prepared": "2026-12-21T12:38:10.173045+00:00",
+          "phase": "verify"
+        }
+      ],
+      "templates_unchanged": true,
+      "snapshot_before": 1,
+      "snapshot_after": 0
+    },
+    "collie": {
+      "post_requests": 0,
+      "commit": "773324b2d4f83eb1d9c234a1a7ad9f9ac33b8da1",
+      "revision": "71d359eb6460681a",
+      "at": "2026-12-21T12:30:02.523852+00:00",
+      "slots": {
+        "observed_seconds": 66.96582961082458,
+        "answer_open": 66.96582961082458,
+        "answer_reserved": 15.606636762619019,
+        "verify_open": 66.96582961082458,
+        "verify_reserved": 0.0,
+        "all_open": 133.93165922164917,
+        "all_reserved": 15.606636762619019,
+        "shared_limit_idle": 0.0,
+        "ready_idle": 0.0,
+        "tail_idle": 51.359192848205566,
+        "queue_missing_seconds": 15.606636762619019,
+        "pending_response": 0.0,
+        "visible": 0.0,
+        "trace_missing_slots": 0.0,
+        "missing_seconds": 102.34331011772156,
+        "queued": 0.0
+      },
+      "issued": [
+        {
+          "run": "dcd80073-2bf3-43df-855e-ba5c8f163942",
+          "prepared": "2026-12-21T12:25:42.646539+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "11e1d504-9463-42f6-8dcb-3a0acf50a3fb",
+          "prepared": "2026-12-21T12:26:42.435378+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "ba1c12af-a026-4c93-b0bd-2e3aafb99514",
+          "prepared": "2026-12-21T12:27:47.438692+00:00",
+          "phase": "answer"
+        }
+      ],
+      "templates_unchanged": true,
+      "snapshot_before": 0,
+      "snapshot_after": 1
+    },
+    "finqa": {
+      "post_requests": 0,
+      "commit": "2c6d92c0798b25130e992ac97af8c4d2f7974dab",
+      "revision": "71d359eb6460681a",
+      "at": "2026-12-21T12:09:32.127163+00:00",
+      "slots": {
+        "observed_seconds": 71.89918541908264,
+        "answer_open": 71.89918541908264,
+        "answer_reserved": 25.868343353271484,
+        "verify_open": 71.89918541908264,
+        "verify_reserved": 0.0,
+        "all_open": 143.79837083816528,
+        "all_reserved": 25.868343353271484,
+        "shared_limit_idle": 0.0,
+        "ready_idle": 0.0,
+        "tail_idle": 46.03084206581116,
+        "queue_missing_seconds": 15.640735387802124,
+        "pending_response": 20.511680841445923,
+        "visible": 20.511680841445923,
+        "trace_missing_slots": 0.0,
+        "missing_seconds": 168.38309288024902,
+        "queued": 10.22760796546936
+      },
+      "issued": [
+        {
+          "run": "63ab0e9d-1e7b-40de-94cd-afcb24881fc3",
+          "prepared": "2026-12-21T12:03:57.191020+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "05711f8f-79ef-492b-9e8e-67c437835c07",
+          "prepared": "2026-12-21T12:05:21.862999+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "af3ab612-98c2-4a8d-a1c0-3a0afe87e4ef",
+          "prepared": "2026-12-21T12:06:51.910202+00:00",
+          "phase": "answer"
+        }
+      ],
+      "templates_unchanged": true,
+      "snapshot_before": 0,
+      "snapshot_after": 0
+    },
+    "geometry": {
+      "post_requests": 0,
+      "commit": "9b75334e9b46d8b5da4900b970788fdc519b7318",
+      "revision": "71d359eb6460681a",
+      "at": "2026-12-21T13:46:45.967770+00:00",
+      "slots": {
+        "observed_seconds": 25.70946216583252,
+        "answer_open": 25.70946216583252,
+        "answer_reserved": 5.208942174911499,
+        "verify_open": 25.70946216583252,
+        "verify_reserved": 0.0,
+        "all_open": 51.41892433166504,
+        "all_reserved": 5.208942174911499,
+        "shared_limit_idle": 0.0,
+        "ready_idle": 0.0,
+        "tail_idle": 20.50051999092102,
+        "queue_missing_seconds": 5.208942174911499,
+        "pending_response": 0.0,
+        "visible": 0.0,
+        "trace_missing_slots": 0.0,
+        "missing_seconds": 35.749584913253784,
+        "queued": 0.0
+      },
+      "issued": [
+        {
+          "run": "8a6417b8-8dcb-47e5-bea4-cb1fe1367a8e",
+          "prepared": "2026-12-21T13:44:30.871043+00:00",
+          "phase": "answer"
+        }
+      ],
+      "templates_unchanged": true,
+      "snapshot_before": 1,
+      "snapshot_after": 0
+    },
+    "hotpot": {
+      "post_requests": 0,
+      "commit": "8a3b9f9f097bff05cad63f8ace3c722dbf5b3dd8",
+      "revision": "71d359eb6460681a",
+      "at": "2026-12-21T12:16:44.431671+00:00",
+      "slots": {
+        "observed_seconds": 87.32506990432739,
+        "answer_open": 87.32506990432739,
+        "answer_reserved": 31.037372827529907,
+        "verify_open": 87.32506990432739,
+        "verify_reserved": 0.0,
+        "all_open": 174.65013980865479,
+        "all_reserved": 31.037372827529907,
+        "shared_limit_idle": 0.0,
+        "ready_idle": 0.0,
+        "tail_idle": 56.287697076797485,
+        "queue_missing_seconds": 15.701653003692627,
+        "pending_response": 40.96454405784607,
+        "visible": 56.287697076797485,
+        "trace_missing_slots": 0.0,
+        "missing_seconds": 199.12128329277039,
+        "queued": 15.33571982383728
+      },
+      "issued": [
+        {
+          "run": "b6da97b5-23aa-420f-9463-a074332fcd27",
+          "prepared": "2026-12-21T12:09:51.748605+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "22232c75-477a-455c-8740-c84ddac0b1e8",
+          "prepared": "2026-12-21T12:12:32.267116+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "3d60e149-c47f-4afc-893b-78bad6f7e3fe",
+          "prepared": "2026-12-21T12:13:57.121743+00:00",
+          "phase": "answer"
+        }
+      ],
+      "templates_unchanged": true,
+      "snapshot_before": 0,
+      "snapshot_after": 0
+    },
+    "kodcode": {
+      "post_requests": 0,
+      "commit": "773324b2d4f83eb1d9c234a1a7ad9f9ac33b8da1",
+      "revision": "71d359eb6460681a",
+      "at": "2026-12-21T12:50:20.950517+00:00",
+      "slots": {
+        "observed_seconds": 158.56864142417908,
+        "answer_open": 158.56864142417908,
+        "answer_reserved": 25.771360874176025,
+        "verify_open": 107.62801957130432,
+        "verify_reserved": 30.90815281867981,
+        "all_open": 266.1966609954834,
+        "all_reserved": 56.679513692855835,
+        "shared_limit_idle": 0.0,
+        "ready_idle": 0.0,
+        "tail_idle": 132.79728055000305,
+        "queue_missing_seconds": 31.13905096054077,
+        "pending_response": 30.668829917907715,
+        "visible": 30.668829917907715,
+        "trace_missing_slots": 45.82811689376831,
+        "missing_seconds": 305.3351707458496,
+        "queued": 25.540462732315063
+      },
+      "issued": [
+        {
+          "run": "2ae18c12-6770-417f-baba-8687308097cf",
+          "prepared": "2026-12-21T12:40:49.126386+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "67fd2f85-b2e9-4639-9593-f6dd2f4d31ae",
+          "prepared": "2026-12-21T12:42:15.551991+00:00",
+          "phase": "verify"
+        },
+        {
+          "run": "0fb0cfb0-ea9d-4a8a-ba5c-1e813ca2c4df",
+          "prepared": "2026-12-21T12:45:12.070367+00:00",
+          "phase": "verify"
+        },
+        {
+          "run": "68a3e20d-53ae-4cb3-8ec3-fc5ae1386b91",
+          "prepared": "2026-12-21T12:43:45.389043+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "a84cd12a-0f79-43ce-8513-fdac9b87abd1",
+          "prepared": "2026-12-21T12:47:37.759142+00:00",
+          "phase": "verify"
+        },
+        {
+          "run": "b715d1ad-efdb-4747-bf08-b591b406c0ee",
+          "prepared": "2026-12-21T12:46:41.640607+00:00",
+          "phase": "answer"
+        }
+      ],
+      "templates_unchanged": true,
+      "snapshot_before": 0,
+      "snapshot_after": 0
+    },
+    "mathconstruct": {
+      "post_requests": 0,
+      "commit": "1922a48298e0c49ddeda0fdd5ff78278796373d0",
+      "revision": "71d359eb6460681a",
+      "at": "2026-12-21T13:17:32.040981+00:00",
+      "slots": {
+        "observed_seconds": 224.95939564704895,
+        "answer_open": 224.95939564704895,
+        "answer_reserved": 51.39929008483887,
+        "verify_open": 184.19737362861633,
+        "verify_reserved": 61.20334982872009,
+        "all_open": 409.1567692756653,
+        "all_reserved": 112.60263991355896,
+        "shared_limit_idle": 0.0,
+        "ready_idle": 0.0,
+        "tail_idle": 173.56010556221008,
+        "queue_missing_seconds": 30.965213775634766,
+        "pending_response": 87.00194334983826,
+        "visible": 102.3353054523468,
+        "trace_missing_slots": 35.81465005874634,
+        "missing_seconds": 516.8031315803528,
+        "queued": 81.6374261379242
+      },
+      "issued": [
+        {
+          "run": "1abaf8b0-2959-4b1b-8deb-89bfe2ce0229",
+          "prepared": "2026-12-21T13:09:26.543311+00:00",
+          "phase": "verify"
+        },
+        {
+          "run": "735948f9-35fe-4310-8b10-cf2682ac7588",
+          "prepared": "2026-12-21T13:03:42.618205+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "24beec20-95b7-47b2-9397-3366ff0b5dd4",
+          "prepared": "2026-12-21T13:10:40.930992+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "848b6c3a-1f0e-4784-9fdf-31f03e91745e",
+          "prepared": "2026-12-21T13:12:23.094668+00:00",
+          "phase": "verify"
+        },
+        {
+          "run": "21e7b408-da4c-4b48-84b8-0c72a0efa62a",
+          "prepared": "2026-12-21T13:13:47.790213+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "7b4b6fd7-ebe6-454d-bbed-6403ac0fb23c",
+          "prepared": "2026-12-21T13:14:54.127501+00:00",
+          "phase": "verify"
+        }
+      ],
+      "templates_unchanged": true,
+      "snapshot_before": 0,
+      "snapshot_after": 0
+    },
+    "mechanics": {
+      "post_requests": 0,
+      "commit": "62c0d1b56c85dd150218d3ec9cb0cd066c5cc5cc",
+      "revision": "71d359eb6460681a",
+      "at": "2026-12-21T12:23:11.594793+00:00",
+      "slots": {
+        "observed_seconds": 71.9620189666748,
+        "answer_open": 71.9620189666748,
+        "answer_reserved": 25.776620864868164,
+        "verify_open": 71.9620189666748,
+        "verify_reserved": 0.0,
+        "all_open": 143.9240379333496,
+        "all_reserved": 25.776620864868164,
+        "shared_limit_idle": 0.0,
+        "ready_idle": 0.0,
+        "tail_idle": 46.18539810180664,
+        "queue_missing_seconds": 15.604183912277222,
+        "pending_response": 10.343699932098389,
+        "visible": 25.62060308456421,
+        "trace_missing_slots": 0.0,
+        "missing_seconds": 211.0367352962494,
+        "queued": 10.172436952590942
+      },
+      "issued": [
+        {
+          "run": "039e06f8-7a79-4b99-85ef-6cd773fda51e",
+          "prepared": "2026-12-21T12:16:52.538558+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "95630e06-2ffd-4c5e-9fb9-7f4ab3e86b14",
+          "prepared": "2026-12-21T12:19:10.168216+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "0070811e-2d27-47f9-a46c-c0ee869d3232",
+          "prepared": "2026-12-21T12:20:20.054940+00:00",
+          "phase": "answer"
+        }
+      ],
+      "templates_unchanged": true,
+      "snapshot_before": 0,
+      "snapshot_after": 0
+    },
+    "openthoughts": {
+      "post_requests": 0,
+      "commit": "9b75334e9b46d8b5da4900b970788fdc519b7318",
+      "revision": "71d359eb6460681a",
+      "at": "2026-12-21T13:53:35.498129+00:00",
+      "slots": {
+        "observed_seconds": 107.90616202354431,
+        "answer_open": 107.90616202354431,
+        "answer_reserved": 56.583341121673584,
+        "verify_open": 107.90616202354431,
+        "verify_reserved": 0.0,
+        "all_open": 215.81232404708862,
+        "all_reserved": 56.583341121673584,
+        "shared_limit_idle": 0.0,
+        "ready_idle": 0.0,
+        "tail_idle": 51.32282090187073,
+        "queue_missing_seconds": 15.650322914123535,
+        "pending_response": 76.89532113075256,
+        "visible": 76.89532113075256,
+        "trace_missing_slots": 0.0,
+        "missing_seconds": 204.09379386901855,
+        "queued": 40.93301820755005
+      },
+      "issued": [
+        {
+          "run": "3687ead7-85fc-4ed2-beca-84b85e4ac426",
+          "prepared": "2026-12-21T13:46:50.387630+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "c8abaddb-09df-40d6-9dc7-abfedb1d88be",
+          "prepared": "2026-12-21T13:48:35.365614+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "d88a1072-5025-47b7-ba1e-ff4cba955849",
+          "prepared": "2026-12-21T13:50:40.942993+00:00",
+          "phase": "answer"
+        }
+      ],
+      "templates_unchanged": true,
+      "snapshot_before": 0,
+      "snapshot_after": 1
+    },
+    "orbit": {
+      "post_requests": 0,
+      "commit": "8419181763dd3231ce02a2ee0ef862e5f65e51fa",
+      "revision": "71d359eb6460681a",
+      "at": "2026-12-21T13:21:36.262624+00:00",
+      "slots": {
+        "observed_seconds": 25.69323229789734,
+        "answer_open": 25.69323229789734,
+        "answer_reserved": 10.300613164901733,
+        "verify_open": 25.69323229789734,
+        "verify_reserved": 0.0,
+        "all_open": 51.38646459579468,
+        "all_reserved": 10.300613164901733,
+        "shared_limit_idle": 0.0,
+        "ready_idle": 0.0,
+        "tail_idle": 15.392619132995605,
+        "queue_missing_seconds": 5.204668998718262,
+        "pending_response": 15.392619132995605,
+        "visible": 15.392619132995605,
+        "trace_missing_slots": 0.0,
+        "missing_seconds": 102.1923336982727,
+        "queued": 5.095944166183472
+      },
+      "issued": [
+        {
+          "run": "02c77848-6a9e-4df3-9dbb-39c5c9758366",
+          "prepared": "2026-12-21T13:18:09.472068+00:00",
+          "phase": "answer"
+        }
+      ],
+      "templates_unchanged": true,
+      "snapshot_before": 0,
+      "snapshot_after": 1
+    },
+    "phys": {
+      "post_requests": 0,
+      "commit": "8419181763dd3231ce02a2ee0ef862e5f65e51fa",
+      "revision": "71d359eb6460681a",
+      "at": "2026-12-21T13:32:44.249804+00:00",
+      "slots": {
+        "observed_seconds": 102.58776092529297,
+        "answer_open": 102.58776092529297,
+        "answer_reserved": 46.366575956344604,
+        "verify_open": 82.00114393234253,
+        "verify_reserved": 0.0,
+        "all_open": 184.5889048576355,
+        "all_reserved": 46.366575956344604,
+        "shared_limit_idle": 0.0,
+        "ready_idle": 0.0,
+        "tail_idle": 56.221184968948364,
+        "queue_missing_seconds": 15.616077661514282,
+        "pending_response": 56.18702816963196,
+        "visible": 56.18702816963196,
+        "trace_missing_slots": 0.0,
+        "missing_seconds": 418.9188549518585,
+        "queued": 30.750498294830322
+      },
+      "issued": [
+        {
+          "run": "43d3db2c-2028-4660-b238-c11c6bc44b30",
+          "prepared": "2026-12-21T13:22:24.689024+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "d88ce82e-84cd-4384-a90d-4e9660569c3a",
+          "prepared": "2026-12-21T13:25:00.505272+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "8f421b5c-902f-482f-917c-7375f644d979",
+          "prepared": "2026-12-21T13:29:55.440595+00:00",
+          "phase": "answer"
+        }
+      ],
+      "templates_unchanged": true,
+      "snapshot_before": 2,
+      "snapshot_after": 0
+    },
+    "sand_math": {
+      "post_requests": 0,
+      "commit": "5474334e395471605bdeefb8e9b705e1503d7323",
+      "revision": "71d359eb6460681a",
+      "at": "2026-12-21T12:01:50.473450+00:00",
+      "slots": {
+        "observed_seconds": 71.89649868011475,
+        "answer_open": 71.89649868011475,
+        "answer_reserved": 15.592243909835815,
+        "verify_open": 71.89649868011475,
+        "verify_reserved": 0.0,
+        "all_open": 143.7929973602295,
+        "all_reserved": 15.592243909835815,
+        "shared_limit_idle": 0.0,
+        "ready_idle": 0.0,
+        "tail_idle": 56.30425477027893,
+        "queue_missing_seconds": 15.592243909835815,
+        "pending_response": 0.0,
+        "visible": 0.0,
+        "trace_missing_slots": 0.0,
+        "missing_seconds": 132.62805724143982,
+        "queued": 0.0
+      },
+      "issued": [
+        {
+          "run": "3e4ba82f-e7d3-4db4-9271-a76e0a350687",
+          "prepared": "2026-12-21T11:56:52.044695+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "fad368fc-8f08-471b-821f-9a58195d9b28",
+          "prepared": "2026-12-21T11:57:56.940783+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "0becf3bd-0f39-4d7e-a7c9-cc7033878e09",
+          "prepared": "2026-12-21T11:59:21.930504+00:00",
+          "phase": "answer"
+        }
+      ],
+      "templates_unchanged": true,
+      "snapshot_before": 0,
+      "snapshot_after": 0
+    },
+    "scienceworld": {
+      "post_requests": 0,
+      "commit": "1922a48298e0c49ddeda0fdd5ff78278796373d0",
+      "revision": "71d359eb6460681a",
+      "at": "2026-12-21T13:03:39.147954+00:00",
+      "slots": {
+        "observed_seconds": 149.02389526367188,
+        "answer_open": 149.02389526367188,
+        "answer_reserved": 102.93212747573853,
+        "verify_open": 149.02389526367188,
+        "verify_reserved": 0.0,
+        "all_open": 298.04779052734375,
+        "all_reserved": 102.93212747573853,
+        "shared_limit_idle": 0.0,
+        "ready_idle": 0.0,
+        "tail_idle": 46.09176778793335,
+        "queue_missing_seconds": 15.953301906585693,
+        "pending_response": 97.26281714439392,
+        "visible": 102.3874192237854,
+        "trace_missing_slots": 0.0,
+        "queued": 86.97882556915283,
+        "missing_seconds": 547.2837505340576
+      },
+      "issued": [
+        {
+          "run": "3d9c39e3-c34b-4247-864f-366f714f0c7e",
+          "prepared": "2026-12-21T12:50:27.036821+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "84151c4d-a0a1-4f96-8859-38fa55b06db3",
+          "prepared": "2026-12-21T12:54:10.214678+00:00",
+          "phase": "answer"
+        },
+        {
+          "run": "9fecbdc7-d22d-45e7-8756-5d5c579cdef2",
+          "prepared": "2026-12-21T12:59:36.316307+00:00",
+          "phase": "answer"
+        }
+      ],
+      "templates_unchanged": true,
+      "snapshot_before": 0,
+      "snapshot_after": 0
+    }
+  },
+  "slot_seconds": {
+    "observed_seconds": 1435.956528186798,
+    "answer_open": 1435.956528186798,
+    "answer_reserved": 474.49545097351074,
+    "verify_open": 1278.2639417648315,
+    "verify_reserved": 138.28190732002258,
+    "all_open": 2714.2204699516296,
+    "all_reserved": 612.7773582935333,
+    "shared_limit_idle": 0.0,
+    "ready_idle": 0.0,
+    "tail_idle": 961.4610772132874,
+    "queue_missing_seconds": 249.90518021583557,
+    "pending_response": 435.2284836769104,
+    "visible": 532.2927949428558,
+    "trace_missing_slots": 91.95143413543701,
+    "missing_seconds": 3754.738161802292,
+    "queued": 362.87217807769775
+  },
+  "runs": {
+    "c10b8920-d3d0-40e3-94e2-6be7744ca234": {
+      "area": "gateway",
+      "phase": "answer",
+      "receipt": "99f60ddd0fc636b9ef6772e494df7f04375f7acd186dc24471cecf836866fc4f",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "003cfd0f-d4e4-49a6-af12-ec95a6e1215f": {
+      "area": "gateway",
+      "phase": "answer",
+      "receipt": "2856066124499db131f159ca93c31f21c41cec7498e4dbc7f6760f0c9cada628",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "bac6ad5d-7c4c-40b0-8c5a-b47cf1fa31da": {
+      "area": "gateway",
+      "phase": "answer",
+      "receipt": "187c5347e195bf8dec0910856b7de0c95ab7730f6259a9d34328e5540cf7e60f",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "167ae14b-7f0b-4705-9a8c-860a55b5b3bd": {
+      "area": "gateway",
+      "phase": "answer",
+      "receipt": "83c2758b3e307ac835f4fd8107ec851bf04a906f0deeac44c2c0f17a9bc1dce6",
+      "commit": "257a67623ee1cbf0bb98f15806075146bbacda28",
+      "status": "FAILED"
+    },
+    "6d3ef141-af85-49e8-b69d-187c4d93b879": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "dae0b10c1d391304ba0740b7c134e278325e5a33d21df42905282315581cdfa0",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "7b7dc150-2d46-4553-a888-95d5d01389b7": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "8d5304c195ae8364610f092820c2fc0264c549939b3b728d256c1fd471e1de6e",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "ec4766a8-f2da-43cc-bf45-b82bf29c5bb5": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "bf62bb6a48e81590278abb085efda44592ef41609573e2ef1f119b8a6592305f",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "1d1b3425-accd-43c1-89ab-178f4f4e2075": {
+      "area": "pilots",
+      "phase": "verify",
+      "receipt": "71d0be3971fa6b3d89c938dcdb21c7d3ee7bf220e5556327aed00354dfb84a76",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "ddd1cfb9-f306-4a58-94ee-22a426d1fa14": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "6148478c79f8c5a3a89bebda59e8cd6fda997b1437076e9c9f8fa995c0017956",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "413dabbc-0721-4427-b81f-13ce6fa85412": {
+      "area": "pilots",
+      "phase": "verify",
+      "receipt": "0a6d0dc5e9afb05aced2bb5bd9be32c48b6c0db7be92e655bccc3394c2e7b878",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "8145f27c-52c3-45ba-9270-18040d5d5a18": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "a622069a7e613485d17c7531099aa419ee0edb7cfc0d1eae5d0473afc3c194d9",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "360fed7e-54ee-4583-a598-d929aeb6165a": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "6ce362654ffbe0f364a268ba7b0a572420e04de71956ca79e7c7016af160844b",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "bab1b69b-9709-4751-a9d4-37f811db8564": {
+      "area": "pilots",
+      "phase": "verify",
+      "receipt": "149407a8c4f5a69c2200abb939e7fafadfaed500de94da9a3d13fc26997b9130",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "dcd80073-2bf3-43df-855e-ba5c8f163942": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "482ae8f0897d3daf57edacfc9ed73f033ef40881ab2e53344473ccaf30dcb8be",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "11e1d504-9463-42f6-8dcb-3a0acf50a3fb": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "9a3b161752f0a2d672f04cdf66c572e57d757ead693b11339f85c30721de880a",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "ba1c12af-a026-4c93-b0bd-2e3aafb99514": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "71f3560dfe7128f8c253145385bc3b181f20343fe96e81e201aa8a1cfc1be59c",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "63ab0e9d-1e7b-40de-94cd-afcb24881fc3": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "c50dfe908febbdf72725452ad2f92fdfc7c82fee3b156b790aba4aea2bd251c9",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "05711f8f-79ef-492b-9e8e-67c437835c07": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "a632c17630c3c6349bd05f788f14712fb7684ec82ca618d673b2c6a3be33e2ad",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "af3ab612-98c2-4a8d-a1c0-3a0afe87e4ef": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "0b6657b1141c6d35d18c6ba69411d8bd00d96cca84c5305d2309575b72ccf688",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "8a6417b8-8dcb-47e5-bea4-cb1fe1367a8e": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "2c9905ccba611c7855c4c267fa05a8d42a606c51d0e2489aa52f1bcb39e0f82d",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "b6da97b5-23aa-420f-9463-a074332fcd27": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "8e110fb0c76b86d3e852b3ff1c04c96260d681689fca02f76b37256afc034e34",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "22232c75-477a-455c-8740-c84ddac0b1e8": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "f81e9dc31a873627062f5638f74550b42c278b471aadc5bdf4308010911bdf35",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "3d60e149-c47f-4afc-893b-78bad6f7e3fe": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "16858c501b09e77338c2d7b05172a888ae776f242bb4c08545e1b5b7d67f16c8",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "2ae18c12-6770-417f-baba-8687308097cf": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "484b0e29f2d0445f84e693b046688f6988c3f8c4386cc0135d9790c83438c167",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "67fd2f85-b2e9-4639-9593-f6dd2f4d31ae": {
+      "area": "pilots",
+      "phase": "verify",
+      "receipt": "0cbc88be122da86b3ad595f50c706a79a0201526bfcbf3a30dee9d528169d2f5",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "0fb0cfb0-ea9d-4a8a-ba5c-1e813ca2c4df": {
+      "area": "pilots",
+      "phase": "verify",
+      "receipt": "f895c52b89ddb9535c22c0a053142473ac4abab9e87cf890a83ca98f4cc5c09b",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "68a3e20d-53ae-4cb3-8ec3-fc5ae1386b91": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "2ac1fe9107eb07ce210453ff8a43ac7a64d8dcd2258a61316f9fe44d3991573a",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "a84cd12a-0f79-43ce-8513-fdac9b87abd1": {
+      "area": "pilots",
+      "phase": "verify",
+      "receipt": "3eaf30d01b05558c680cf61fceea137eb6eeaf183b9e585e51d59d57c83c4f3f",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "b715d1ad-efdb-4747-bf08-b591b406c0ee": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "c74d6389459f9d111a6981f66404a55df67b7c254ce49ac11e4ff6d392cdd765",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "1abaf8b0-2959-4b1b-8deb-89bfe2ce0229": {
+      "area": "pilots",
+      "phase": "verify",
+      "receipt": "2cd417608f34bcf7d02d0e479fafae059f4aa740a24f1d36270ee21af3da2b42",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "735948f9-35fe-4310-8b10-cf2682ac7588": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "323ee742f13fcbc8775dfbdac06b9ed7ce1f6c507adc9bb007c17b37ec1cdc6a",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "24beec20-95b7-47b2-9397-3366ff0b5dd4": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "abde88819047deb1f235db3dff77f38a3784d22a5f662001e50f27935b87b5e3",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "848b6c3a-1f0e-4784-9fdf-31f03e91745e": {
+      "area": "pilots",
+      "phase": "verify",
+      "receipt": "99a3455856b79c7fee250d9e97cbfc8552f64b49b06214d6f813fd7d9970dea3",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "21e7b408-da4c-4b48-84b8-0c72a0efa62a": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "79f23aad6e7ef842666d6f2461c2a2ed30a19bf5f4d96eb97f811fb2335892f2",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "7b4b6fd7-ebe6-454d-bbed-6403ac0fb23c": {
+      "area": "pilots",
+      "phase": "verify",
+      "receipt": "35d901808fe237b30f7a80b93f61d419f3c93a58d647663f9fe3eb732f4dfb40",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "039e06f8-7a79-4b99-85ef-6cd773fda51e": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "b12b6cb7898f84084983c8e0be38df20b62124f8766b9fbd2e4189cb72b72998",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "95630e06-2ffd-4c5e-9fb9-7f4ab3e86b14": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "55f81f1ee4a947580f75d708c15aaac77b2e03fd0b7383a8858cd5cab2bdc878",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "0070811e-2d27-47f9-a46c-c0ee869d3232": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "c93fbef99d6927e3ee6065fc2234a7e345f4df81cc05de5b84dd4dbb0f6c1124",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "57bbcbc6-e528-42aa-83c5-2b5657d6a114": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "fc61e318b7319eaf54d2a8ae21893074062301439c76fa88d667ed723766f8cc",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "3687ead7-85fc-4ed2-beca-84b85e4ac426": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "a622837e573334df6a3506a4c7f96a96135a4a3f7b31edde3597858ac85a8902",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "c8abaddb-09df-40d6-9dc7-abfedb1d88be": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "047407854462d89aa4d43666f0452c91ecbdb1361a31d0448e63421b27d26a12",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "d88a1072-5025-47b7-ba1e-ff4cba955849": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "4419a2bd1d161aece8db2099c7747113234fb803364a9ddc58574a060d1885b3",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "02c77848-6a9e-4df3-9dbb-39c5c9758366": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "23f471285aa7dfd97728b0fa6d8aba11d4f4e8f0ff53525abe6b3aaccc9c41b0",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "43d3db2c-2028-4660-b238-c11c6bc44b30": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "f7802b07315caa3695cfedb969aa78e7f1fc6708abe2668baf55b0db3b737610",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "d88ce82e-84cd-4384-a90d-4e9660569c3a": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "07932c7be35da8b0b503a11e720e1b75f9e1080c4daa82c7d947c60cfd3d1cd3",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "8f421b5c-902f-482f-917c-7375f644d979": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "6d1cc71323aba5c476c3362456ba34acccb843e38faf180bb341630f162db92f",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "3e4ba82f-e7d3-4db4-9271-a76e0a350687": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "331e7143468e53ff8e79d4142f267a330f5494f109546d12e7df8071eccd2648",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "fad368fc-8f08-471b-821f-9a58195d9b28": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "16b44973266d17d6cadd43f1743a0f8463f9467cdc6adfcfa3a980cd9d86b6bc",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "0becf3bd-0f39-4d7e-a7c9-cc7033878e09": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "d9f375c7d42da3bd8d6faea2950eb398f8c22daa036d87dc7b36d9c04c816c83",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "3d9c39e3-c34b-4247-864f-366f714f0c7e": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "1a9149cfabfb332e6505e23341dc7338b4270d5c1d6faecfa15fcc75021c1cdf",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "84151c4d-a0a1-4f96-8859-38fa55b06db3": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "0e8c3c2b9e340fa3e157845754551de29b0585aecd0487aadec56815feefa4c2",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "9fecbdc7-d22d-45e7-8756-5d5c579cdef2": {
+      "area": "pilots",
+      "phase": "answer",
+      "receipt": "5b754af88cb2eb2de5c37dec893d80160c3d849163c8eafc00226884cc44df82",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "faf4e4f3-166b-4f12-b81d-0d826a97871e": {
+      "area": "verification",
+      "phase": "verify",
+      "receipt": "89031c84ea65612d5edbff5370a2f0f1207eaef44caa53d739e02e60945a4ed6",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "59b0c9ce-8c57-496a-a3b5-77b45bff3a8c": {
+      "area": "verification",
+      "phase": "verify",
+      "receipt": "e410adb1d23ec8b78ece969fe03696b01d655bca57f82b6be74b1a37c1813d77",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "f3ad7ee8-c804-461c-a6c5-342fa4448fb4": {
+      "area": "verification",
+      "phase": "verify",
+      "receipt": "040090d857325f2d76246f21735fc5f6d9355b110a4604342613bd3341277411",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "7cc5cbf1-d8a0-4d73-8f38-fd3da3aa13a1": {
+      "area": "verification",
+      "phase": "verify",
+      "receipt": "af81ea567b802125aeac8d79880ec7f113a1804d78458715da8c2306ed63c087",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "a346504e-2400-49b7-a3f2-8cc33a98890e": {
+      "area": "verification",
+      "phase": "verify",
+      "receipt": "9e6d2f6bc9684073bb01c42e99420e455425614bb019eaf97257bff86ddf7ad7",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "e32d8d05-a145-45dc-a76e-0e73abfb73ed": {
+      "area": "verification",
+      "phase": "verify",
+      "receipt": "a22910d6a86433a270a07ff96f97c90fe723870fe23291014b3f9195781f8bb4",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "9f911946-6d6e-4963-b124-35eac9b1d3ff": {
+      "area": "verification",
+      "phase": "verify",
+      "receipt": "192e5fc646c161b79f117950bbd17420c97383c3b6dfb5b51e6793a2259d2f31",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "9a58bf5a-aa67-4e1e-9520-7a235d4f22ba": {
+      "area": "verification",
+      "phase": "verify",
+      "receipt": "d44be2f15e3bad6aed53f3e03dd989493ac24f6a3c386c40ae5e5dc669db7910",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "6592bbf1-50fa-43ad-82ae-7621aaae137b": {
+      "area": "verification",
+      "phase": "verify",
+      "receipt": "24e4e44b847aee48379d886eb16859d928ea896c57ba9366d50c8cc719aa65f4",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "cf0e401d-be73-4082-8e2a-b63607f09ba0": {
+      "area": "verification",
+      "phase": "verify",
+      "receipt": "60594b7290793ee1b26b19026cf3dcaaa9e5d5d2b3146b9ef38071b51e55cb66",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "d41baf81-854f-49da-992c-0280d7235ce7": {
+      "area": "verification",
+      "phase": "verify",
+      "receipt": "9467433fa1251ca5b6fae5e8bfc8df427cd97da06436c2304f0c5a67bde8e254",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "f082a522-ae15-45ca-9a24-6157da91c529": {
+      "area": "verification",
+      "phase": "verify",
+      "receipt": "c15165b0feadcd0f1c9c0a6da7acf1306597fb45689d186594a51d0025a2ccc2",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "466c1d86-16a8-40e9-a655-ab382c80b4af": {
+      "area": "verification",
+      "phase": "verify",
+      "receipt": "e94f624dbb66b57c6f6953efaea63ebd1562788ca9f537d61378b510a0fccdcb",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "3e7be733-e0df-4bbd-bc8e-260aca5f4021": {
+      "area": "verification",
+      "phase": "verify",
+      "receipt": "5d5dc8fa861b63fd9dfece203a96dde94a1e563fd55368300afbae1acc2ca66b",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "2803f9de-ceb3-4484-91a8-053862a43f91": {
+      "area": "verification",
+      "phase": "verify",
+      "receipt": "8c950bc75858f12a682fd228b7c0530e8f9b9062143cd36455a279b2a4268459",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "d1644b89-be92-4bd2-af2e-68e618b86836": {
+      "area": "verification",
+      "phase": "verify",
+      "receipt": "ba0a806965cb58f541caf7558d9d714e4e99658c3144ae769b61126363cad737",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "d5360646-a1c4-4610-b72f-a2f22c5cb9e8": {
+      "area": "verification",
+      "phase": "verify",
+      "receipt": "9f51275d5ce915462b397ff093680f1046ee2e23561b8c5615d47156f2dac0d4",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "58d6d9e5-7326-41f8-bef8-13ac23e2c7e6": {
+      "area": "verification",
+      "phase": "verify",
+      "receipt": "68152e7fc8a6749d9c705604215c607f8d9256a32837c50892993fd889f1a58d",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "7b96981f-3716-4069-bf66-ae89f7c22994": {
+      "area": "verification",
+      "phase": "verify",
+      "receipt": "6b9cc7b1056e7a38299996dee7531e9192f7c10d167c150010b5f2eea683f609",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    },
+    "ac2c0cfe-314a-4daf-9915-02b055c8cf16": {
+      "area": "verification",
+      "phase": "verify",
+      "receipt": "1b5822b7a2f0e206345a5e3529148cc864890baf760b9e04f697dcd5a477c767",
+      "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+      "status": "COMPLETED"
+    }
+  },
+  "statuses": {
+    "COMPLETED": 71,
+    "FAILED": 1
+  },
+  "observed": "2026-12-21T13:54:11.774399+00:00",
+  "shared": {
+    "at": "2026-12-21T13:54:11.774680+00:00",
+    "live": 1,
+    "inventory_sha256": "bc76f53d1d37452cde8f044ee5c2bb2a77255f1878782f43f1a3f7b1cf5c93ec",
+    "deletions": 0
+  }
+}

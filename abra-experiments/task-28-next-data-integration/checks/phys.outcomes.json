@@ -1,0 +1,224 @@
+{
+  "pool": 8,
+  "planned": 3,
+  "scored": 3,
+  "unresolved": 0,
+  "positive": 3,
+  "labels": {
+    "pass": 3
+  },
+  "eligible": 3,
+  "rows": 3,
+  "full_tokens": 34465,
+  "supervision_tokens": 32381,
+  "run_ms": 345351,
+  "queue_ms": 449,
+  "input_tokens": 1625,
+  "output_tokens": 32309,
+  "tool_calls": 0,
+  "billed_amount": null,
+  "training_sha256": "cb8bed89f61d15c1244024d66e7700de2e622ee45d560b31e5de2030f941b243",
+  "runtime_sha256": "176aa4192a21ddfb0e5f3f71f407e520ba2664855082dd68dc8cb2a2cba8d1e6",
+  "samples": [
+    {
+      "sample_sha256": "d78459d538f7098857331fb13e1e5d5c9ee3c2afe6793569341c8e1db0fe73cb",
+      "case_sha256": "8aacdf6e6c8c5f92cffc559f34930d21c2d9d41dfbe2916b2db9ed89dac6d50f",
+      "sample": 1,
+      "identity": {
+        "run": "43d3db2c-2028-4660-b238-c11c6bc44b30",
+        "session": "ses_01MACC9Q9C3RD60GK8443XQVJZ",
+        "task": "run_01MACC9VG2Q2Y3P8QDTG6Y36PS",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 1,
+      "result": {
+        "score": 1,
+        "label": "pass",
+        "weighted": 1.0,
+        "correct": [
+          true,
+          true
+        ],
+        "first_error": [
+          0,
+          0
+        ],
+        "diagram_needed": true
+      },
+      "usage": {
+        "calls": 1,
+        "errors": 0,
+        "durationMs": 97827,
+        "maxDurationMs": 97827,
+        "firstByteMs": 350,
+        "inputTokens": 449,
+        "outputTokens": 7955
+      },
+      "timing": {
+        "queuedMs": 211,
+        "runMs": 98404
+      },
+      "trace": {
+        "requests": 1,
+        "responses": 1,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 1,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0
+      },
+      "k3": {
+        "full_tokens": 8405,
+        "supervision_tokens": 7992,
+        "assistant_turns": 1,
+        "missing_thinking_turns": 0,
+        "image_tokens": 90,
+        "images": 1,
+        "redacted": 0
+      },
+      "selected": true,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-phys-1",
+      "decision_sha256": "b50fcf8c6bc861524680a66269c2eddd2286e0e74499dc8da970b74e802da89f"
+    },
+    {
+      "sample_sha256": "f4ce3ab2a3107ab9dc27e3ac8bccb7bf4cab5e97f13809857c089f5850b54397",
+      "case_sha256": "27169b9e5478a36cd890dfc9ac31c86b198e3e55f28c9a0974de16c23ebc0c68",
+      "sample": 1,
+      "identity": {
+        "run": "d88ce82e-84cd-4384-a90d-4e9660569c3a",
+        "session": "ses_01MACCEFN18CNXFGETA0WE8TC5",
+        "task": "run_01MACCEKVDQCHPBF29H7FTVHAR",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 1,
+      "result": {
+        "score": 1,
+        "label": "pass",
+        "weighted": 1.0,
+        "correct": [
+          true,
+          true,
+          true
+        ],
+        "first_error": [
+          0,
+          0,
+          0
+        ],
+        "diagram_needed": true
+      },
+      "usage": {
+        "calls": 1,
+        "errors": 0,
+        "durationMs": 219531,
+        "maxDurationMs": 219531,
+        "firstByteMs": 330,
+        "inputTokens": 675,
+        "outputTokens": 21093
+      },
+      "timing": {
+        "queuedMs": 120,
+        "runMs": 220200
+      },
+      "trace": {
+        "requests": 1,
+        "responses": 1,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 1,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0
+      },
+      "k3": {
+        "full_tokens": 21975,
+        "supervision_tokens": 21119,
+        "assistant_turns": 1,
+        "missing_thinking_turns": 0,
+        "image_tokens": 310,
+        "images": 1,
+        "redacted": 0
+      },
+      "selected": true,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-phys-2",
+      "decision_sha256": "b71863d3ff796e63fef590b3e02bb70177046219da3ca8aa79464f26bc08868a"
+    },
+    {
+      "sample_sha256": "f9be2d61a979943cdbdd33375ebdbfdff7c8d02de67c86e9d41dafc6f930c9d5",
+      "case_sha256": "845d192644b5f6e594a504053d75f282112eb83baa6f9fd174f4871d22f42d4a",
+      "sample": 1,
+      "identity": {
+        "run": "8f421b5c-902f-482f-917c-7375f644d979",
+        "session": "ses_01MACCQFEHQ74J4VJCYWB3GNWP",
+        "task": "run_01MACCQKMW4J2RE30MF4SDZBJC",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 1,
+      "result": {
+        "score": 1,
+        "label": "pass",
+        "weighted": 1.0,
+        "correct": [
+          true,
+          true
+        ],
+        "first_error": [
+          0,
+          0
+        ],
+        "diagram_needed": true
+      },
+      "usage": {
+        "calls": 1,
+        "errors": 0,
+        "durationMs": 26073,
+        "maxDurationMs": 26073,
+        "firstByteMs": 1242,
+        "inputTokens": 501,
+        "outputTokens": 3261
+      },
+      "timing": {
+        "queuedMs": 118,
+        "runMs": 26747
+      },
+      "trace": {
+        "requests": 1,
+        "responses": 1,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 1,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0
+      },
+      "k3": {
+        "full_tokens": 4085,
+        "supervision_tokens": 3270,
+        "assistant_turns": 1,
+        "missing_thinking_turns": 0,
+        "image_tokens": 465,
+        "images": 1,
+        "redacted": 0
+      },
+      "selected": true,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-phys-3",
+      "decision_sha256": "4aea0f2a12b21a5e5dec8b3c8e3d76767eca7fefce24d0dd220059247d579399"
+    }
+  ]
+}

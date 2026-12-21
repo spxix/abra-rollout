@@ -1,0 +1,210 @@
+{
+  "pool": 9,
+  "planned": 3,
+  "scored": 3,
+  "unresolved": 0,
+  "positive": 0,
+  "labels": {
+    "goal_incomplete": 3
+  },
+  "eligible": 0,
+  "rows": 0,
+  "full_tokens": 0,
+  "supervision_tokens": 0,
+  "run_ms": 508317,
+  "queue_ms": 343,
+  "input_tokens": 368008,
+  "output_tokens": 50382,
+  "tool_calls": 45,
+  "billed_amount": null,
+  "training_sha256": "1e9559fcb45860fae595cf49221230d273efe6aefe6ad70db2077750294e1c3c",
+  "runtime_sha256": "9f65531db23726db3318edbf2fff466b0c7eae2d64cefaae3bc4226904fcc42e",
+  "samples": [
+    {
+      "sample_sha256": "c84f8511b0a4d132034144f11bd11824cd2be8e2929b669d7bb4e3fdd8a10944",
+      "case_sha256": "d3e6d809bf5fa549d486d33c8a146a11105c2807130e9c1c24a14ada6e44d04d",
+      "sample": 1,
+      "identity": {
+        "run": "3d9c39e3-c34b-4247-864f-366f714f0c7e",
+        "session": "ses_01MACAFGW6353WQXYXXPGFTCYS",
+        "task": "run_01MACAFNKMTJJGEP5Y2K5G5E5A",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 0,
+      "result": {
+        "score": 0,
+        "terminal_score": -100,
+        "label": "goal_incomplete",
+        "steps": 37
+      },
+      "usage": {
+        "calls": 14,
+        "errors": 0,
+        "durationMs": 127636,
+        "maxDurationMs": 52893,
+        "firstByteMs": 6585,
+        "inputTokens": 60758,
+        "outputTokens": 8952
+      },
+      "timing": {
+        "queuedMs": 100,
+        "runMs": 160766
+      },
+      "trace": {
+        "requests": 14,
+        "responses": 14,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 14,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0,
+        "calls": 13,
+        "python_calls": 0,
+        "tool_errors": 0,
+        "last_tool_error": 0
+      },
+      "k3": {
+        "full_tokens": 12000,
+        "supervision_tokens": 8992,
+        "assistant_turns": 14,
+        "missing_thinking_turns": 0,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": false,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-scienceworld-1",
+      "decision_sha256": "deb4204432e58eb68aa3f001b045b291027f1eedf7f05141d62474ae9c84be4e"
+    },
+    {
+      "sample_sha256": "5c7458120aef579962a8ff673224f9b6edb2aefe7ec7ba7f16e42ee39343bacb",
+      "case_sha256": "28ef5d8bcc0fd2b641ba2bdae4c5993278f3acc545d0a9dd31abdd1b2b091fa4",
+      "sample": 1,
+      "identity": {
+        "run": "84151c4d-a0a1-4f96-8859-38fa55b06db3",
+        "session": "ses_01MACAPAXH2P0GGR2ABDTD93BJ",
+        "task": "run_01MACAPFKYA7R00A4EEM79PEFD",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 0,
+      "result": {
+        "score": 0,
+        "terminal_score": 33,
+        "label": "goal_incomplete",
+        "steps": 96
+      },
+      "usage": {
+        "calls": 22,
+        "errors": 0,
+        "durationMs": 226007,
+        "maxDurationMs": 56337,
+        "firstByteMs": 7501,
+        "inputTokens": 257992,
+        "outputTokens": 35669
+      },
+      "timing": {
+        "queuedMs": 108,
+        "runMs": 258130
+      },
+      "trace": {
+        "requests": 22,
+        "responses": 22,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 22,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0,
+        "calls": 21,
+        "python_calls": 0,
+        "tool_errors": 0,
+        "last_tool_error": 0
+      },
+      "k3": {
+        "full_tokens": 42450,
+        "supervision_tokens": 35692,
+        "assistant_turns": 22,
+        "missing_thinking_turns": 0,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": false,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-scienceworld-2",
+      "decision_sha256": "91ef83646b4b89c3491b46d2f7f54ae173476975813cefa24268c491bfb787a1"
+    },
+    {
+      "sample_sha256": "e43fd9edc3769595268502eaa2ad137354e7437a7bfefa34f9e0f7b55fd7f8bf",
+      "case_sha256": "7ca4572bdf391aac836236e1771e06b649a384f474f302f1145976df088cd086",
+      "sample": 1,
+      "identity": {
+        "run": "9fecbdc7-d22d-45e7-8756-5d5c579cdef2",
+        "session": "ses_01MACB0MYAXNKQ1PYK70YEWGTN",
+        "task": "run_01MACB0QTC74JX5TS3R3GP767X",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 0,
+      "result": {
+        "score": 0,
+        "terminal_score": -100,
+        "label": "goal_incomplete",
+        "steps": 34
+      },
+      "usage": {
+        "calls": 12,
+        "errors": 0,
+        "durationMs": 57990,
+        "maxDurationMs": 13235,
+        "firstByteMs": 3731,
+        "inputTokens": 49258,
+        "outputTokens": 5761
+      },
+      "timing": {
+        "queuedMs": 135,
+        "runMs": 89421
+      },
+      "trace": {
+        "requests": 12,
+        "responses": 12,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 12,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0,
+        "calls": 11,
+        "python_calls": 0,
+        "tool_errors": 0,
+        "last_tool_error": 0
+      },
+      "k3": {
+        "full_tokens": 9871,
+        "supervision_tokens": 5802,
+        "assistant_turns": 12,
+        "missing_thinking_turns": 0,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": false,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-scienceworld-3",
+      "decision_sha256": "a865618c4983b012e0acbe00475a5fe2e5f4fc0166c6fd5edc33e6b57ae82bd0"
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "pool": 330,
+  "planned": 3,
+  "scored": 3,
+  "unresolved": 0,
+  "positive": 3,
+  "labels": {
+    "pass": 3
+  },
+  "eligible": 3,
+  "rows": 3,
+  "full_tokens": 8601,
+  "supervision_tokens": 7575,
+  "run_ms": 107378,
+  "queue_ms": 355,
+  "input_tokens": 7807,
+  "output_tokens": 7519,
+  "tool_calls": 1,
+  "billed_amount": null,
+  "training_sha256": "215edfe02aa1a908c740386d70bf9cd9f82230b820d3327c15cc7a73d8b09003",
+  "runtime_sha256": "0fafd40860b4a9826b8907adb8aab5ff74c378938d53e9768e2cfc495dd80e96",
+  "samples": [
+    {
+      "sample_sha256": "8845fdc0e2d23719b5bdac5b898a55e8c09bcc709d3c4f79ad6c0d965912f7fe",
+      "case_sha256": "f6bd93d4d4ede850cf67ed4c6ea89202e030c202d78c9400a2b5b98694e6564b",
+      "sample": 1,
+      "identity": {
+        "run": "039e06f8-7a79-4b99-85ef-6cd773fda51e",
+        "session": "ses_01MAC8J48X2Y7AZGCA2DTAD7EV",
+        "task": "run_01MAC8J8KQPHJDE0VT0NMDNYWM",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 1,
+      "result": {
+        "score": 1,
+        "label": "pass"
+      },
+      "usage": {
+        "calls": 2,
+        "errors": 0,
+        "durationMs": 59444,
+        "maxDurationMs": 52425,
+        "firstByteMs": 780,
+        "inputTokens": 6943,
+        "outputTokens": 6820
+      },
+      "timing": {
+        "queuedMs": 107,
+        "runMs": 75079
+      },
+      "trace": {
+        "requests": 2,
+        "responses": 2,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 2,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0,
+        "calls": 1,
+        "python_calls": 1,
+        "tool_errors": 0,
+        "last_tool_error": 0
+      },
+      "k3": {
+        "full_tokens": 7259,
+        "supervision_tokens": 6852,
+        "assistant_turns": 2,
+        "missing_thinking_turns": 0,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": true,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-mechanics-1",
+      "decision_sha256": "b145a0008ea1fb4a38b0d51a179c31809c67904504e23cc8a23690ae10c0f7ed"
+    },
+    {
+      "sample_sha256": "d764cd82b7fbc5a46017e50a888f740be0bcfcf49de5e6e208e1aafe16d559df",
+      "case_sha256": "12daf20bc9aa33b0fe03396c2099cdc758b7130763d4fc1fdbea37e9323f8544",
+      "sample": 1,
+      "identity": {
+        "run": "95630e06-2ffd-4c5e-9fb9-7f4ab3e86b14",
+        "session": "ses_01MAC8P4WR7Q6EA6XZ1EGGGNQM",
+        "task": "run_01MAC8PA0RQ3YGS9ZYBV17N8C6",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 1,
+      "result": {
+        "score": 1,
+        "label": "pass"
+      },
+      "usage": {
+        "calls": 1,
+        "errors": 0,
+        "durationMs": 1315,
+        "maxDurationMs": 1315,
+        "firstByteMs": 570,
+        "inputTokens": 386,
+        "outputTokens": 121
+      },
+      "timing": {
+        "queuedMs": 119,
+        "runMs": 14312
+      },
+      "trace": {
+        "requests": 1,
+        "responses": 1,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 1,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0
+      },
+      "k3": {
+        "full_tokens": 395,
+        "supervision_tokens": 132,
+        "assistant_turns": 1,
+        "missing_thinking_turns": 0,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": true,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-mechanics-2",
+      "decision_sha256": "f521e8bcc145f88dcd05ad8f5bdc087d4d145efb219cddb739156cc59bb40e9e"
+    },
+    {
+      "sample_sha256": "35e63514ab333ce44f81fd8b88105cd8db58cc0ef185b2961e5c643e582d28ad",
+      "case_sha256": "388ccba68da26cdb6e071e6c44e910e9fbcc9e709494e0f8d9b87d92207ab94c",
+      "sample": 1,
+      "identity": {
+        "run": "0070811e-2d27-47f9-a46c-c0ee869d3232",
+        "session": "ses_01MAC8RJ4E52DTDB3EYN07RCY9",
+        "task": "run_01MAC8RPBQPBYPFPCE714X5JTG",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 1,
+      "result": {
+        "score": 1,
+        "label": "pass"
+      },
+      "usage": {
+        "calls": 1,
+        "errors": 0,
+        "durationMs": 3817,
+        "maxDurationMs": 3817,
+        "firstByteMs": 294,
+        "inputTokens": 478,
+        "outputTokens": 578
+      },
+      "timing": {
+        "queuedMs": 129,
+        "runMs": 17987
+      },
+      "trace": {
+        "requests": 1,
+        "responses": 1,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 1,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0
+      },
+      "k3": {
+        "full_tokens": 947,
+        "supervision_tokens": 591,
+        "assistant_turns": 1,
+        "missing_thinking_turns": 0,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": true,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-mechanics-3",
+      "decision_sha256": "1fe9a3d27eaa30a2ce3fd7e6125565478d6af21aa53dd5346c85d818d2a3c240"
+    }
+  ]
+}

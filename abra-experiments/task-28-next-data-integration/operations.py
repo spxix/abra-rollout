@@ -1,0 +1,142 @@
+"""Check task-owned UUIDs against eval-pre. Do not claim or delete shared resources."""
+
+from collections import Counter
+import os
+import sys
+
+from backends import abra, mirror
+from core import campaign, allocation
+from core.dispatch import TERMINAL
+from core.files import encoded, freeze, read, sha
+from gateway import COMMIT, HERE, TEACHER, JUDGE, require
+
+
+def pilot(p):
+    runtime = read(p / "runtime.json")
+    require(runtime["commit"] == COMMIT)
+    require(read(p / "pilot.json")["judge"] == JUDGE)
+    rr = read(p / "resources.json")
+    require(not rr["cloud_delete_calls"] and not rr["repos"])
+    root = campaign.private(p) / "images"
+    before = read(root / "before.json")
+    after = read(root / ("after-" + rr["after"] + ".json"))
+    require(sha(encoded(before)) == rr["before"] and sha(encoded(after)) == rr["after"])
+    totals = Counter()
+    issued = []
+    for sh in sorted(p.glob("t28-*")):
+        # The campaign base is overridden per teacher. Verify the actual shard.
+        cfg = read(sh / "config.json")
+        require(all(cfg[k] == v for k, v in TEACHER.items()))
+        require(read(sh / "schedule.json")["judge"] == JUDGE)
+        ret = read(sh / "retirement.json")
+        require(ret["readback"] and not ret["cloud_delete_calls"])
+        status = read(sh / "status.json")
+        require(
+            status["scored"] == 1
+            and status["planned"] == 1
+            and not status["quarantined"]
+            and not status["holds"]
+            and not status["reserved_runs"]
+        )
+        vals = read(sh / "report.json")["timing"]
+        require(vals["unit"] == "slot_seconds")
+        totals.update(vals["totals"])
+        for f in sorted(sh.glob("runs/*/receipt.json")):
+            r = read(f)
+            require(r["commit"] == COMMIT and (f.parent / "settled.json").is_file())
+            issued.append(
+                dict(run=r["run_id"], prepared=r["prepared"], phase=r["kind"])
+            )
+    require(allocation.totals(read(p / "allocation.json")) == allocation.ZERO)
+    train = read(p / "training.json")
+    post = train["post_rollout"]
+    report = read(p / "post-rollout" / post["version"] / "report.json")
+    require(
+        sha(encoded(report)) == post["report_sha256"]
+        and report["kept"] == train["rows"]
+        and report["eligible"] == post["eligible"]
+    )
+    return dict(
+        post_requests=report["requests"],
+        commit=runtime["source_commit"],
+        revision=runtime["revision"],
+        at=rr["at"],
+        slots=dict(totals),
+        issued=issued,
+        templates_unchanged=rr["templates_unchanged"],
+        snapshot_before=len(before["sandboxes"]),
+        snapshot_after=len(after["sandboxes"]),
+    )
+
+
+def audit(done):
+    pools = {}
+    total = Counter()
+    for p in sorted((HERE / "pilots").glob("t28-*")):
+        if p.name == "t28-openthoughts":
+            proof = read(HERE / "checks/openthoughts.startup.json")
+            require(
+                proof["cleanup"] == "completed"
+                and proof["model_calls"] == 0
+                and proof["tools"] == 0
+                and (
+                    p / "t28-openthoughts-1/runs" / proof["run"] / "settled.json"
+                ).is_file()
+            )
+            continue
+        if not (p / "resources.json").is_file():
+            require(not done)
+            continue
+        summary = pilot(p)
+        pools[read(p / "pilot.json")["order"][0]] = summary
+        total.update(summary["slots"])
+    print(len(pools), {k: round(v, 1) for k, v in total.items()}, flush=True)
+    if not done:
+        return
+    owned = {}
+    for p in sorted(HERE.glob("**/runs/*/receipt.json")):
+        rec = read(p)
+        rid = rec["run_id"]
+        require(rid == p.parent.name and rid not in owned)
+        area = p.relative_to(HERE).parts[0]
+        require(area in ("verification", "gateway", "pilots"))
+        if area == "verification":
+            require(read(p.parents[2] / "verified.json")["model_calls"] == 0)
+        owned[rid] = dict(
+            area=area,
+            phase=rec["kind"],
+            receipt=sha(p.read_bytes()),
+            commit=rec["commit"],
+        )
+    # Each read is scoped to a submitted UUID. No reprovisioning or retirement here.
+    states = Counter()
+    for rid, entry in owned.items():
+        r = abra.cli("status", rid, "--json")
+        require(r["runId"] == rid and r["status"] in TERMINAL)
+        entry["status"] = r["status"]
+        states[entry["status"]] += 1
+    t = abra.now()
+    current = mirror.snapshot([])
+    evidence = dict(
+        pilots=pools,
+        slot_seconds=dict(total),
+        runs=owned,
+        statuses=dict(states),
+        observed=t,
+        shared=dict(
+            at=current["at"],
+            live=len(current["sandboxes"]),
+            inventory_sha256=sha(encoded(current)),
+            deletions=0,
+        ),
+    )
+    freeze(
+        HERE / "checks" / ("operations-" + sha(encoded(evidence))[:12] + ".json"),
+        evidence,
+    )
+    print(len(pools), len(owned), states, t, evidence["shared"], flush=True)
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    audit(sys.argv[1:] == ["close"])
