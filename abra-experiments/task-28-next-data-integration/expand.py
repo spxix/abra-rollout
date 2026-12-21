@@ -292,7 +292,12 @@ def stage(name):
     texts = set()
     groups, titles, urls = seen_before(name)
     earlier_ids, past = earlier()
-    dest = STAGE / name
+    if name == "finqa":
+        before = historical("75cd0dbaf3df094c625094b65b4e380ef7c6b924")["pools"][name]
+        for other in ORDER[ORDER.index(name) + 1 :]:
+            for line in pool.records(other, guard.CATALOG["pools"][other]):
+                groups.update(keys(json.loads(line)))
+    dest = STAGE / ("finqa-by-question" if name == "finqa" else name)
     dest.mkdir(exist_ok=True, parents=True, mode=0o700)
     data, index = dest / "rows.bin", dest / "index.idx"
     private(data)
@@ -381,6 +386,8 @@ def stage(name):
                 prefix.remove(r["id"])
                 stats["confirmed"] += 1
                 continue
+            if name == "finqa":
+                r["family"] = sha(guard.normal(r["prompt"]).encode())
             if name == "hotpot" and any(
                 sha(norm(t).encode()) in titles for t, i in r["reference"]["support"]
             ):

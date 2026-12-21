@@ -204,3 +204,55 @@ if __name__ == "__main__":
     from full_pool import screening
 
     screening(key)
+
+
+def tatqa():
+    """Original train tables and paragraphs. Neither report identifiers nor inferred issuers."""
+    for group in release("tatqa", "dataset_raw/tatqa_dataset_train.json"):
+        table = group["table"]["table"]
+        paragraphs = sorted(group["paragraphs"], key=lambda x: x["order"])
+        pages = {
+            "Table": [" | ".join(row) for row in table],
+            "Paragraphs": [str(x["order"]) + ". " + x["text"] for x in paragraphs],
+        }
+        evidence = "\n".join(pages["Table"] + pages["Paragraphs"])
+        unsafe = sensitive(evidence)
+        for q in group["questions"]:
+            if unsafe:
+                yield "sensitive_page"
+                continue
+            if (
+                not table
+                or not q["question"].strip()
+                or not str(q["answer"]).strip()
+                or (
+                    isinstance(q["answer"], list)
+                    and not all(str(v).strip() for v in q["answer"])
+                )
+                or q["answer"] in (None, [])
+                or q["scale"] not in ("", "thousand", "million", "billion", "percent")
+            ):
+                yield "incomplete"
+                continue
+            if not set(q["rel_paragraphs"] or []) <= {
+                str(p["order"]) for p in paragraphs
+            }:
+                yield "invalid_paragraph"
+                continue
+            if isinstance(q["answer"], list) and any(
+                guard.normal(x) not in guard.normal(evidence) for x in q["answer"]
+            ):
+                yield "unmatched_span"
+                continue
+            ref = {k: q[k] for k in ("answer", "answer_type", "scale")}
+            yield (
+                dict(
+                    prompt=q["question"],
+                    origin=q["uid"],
+                    family=guard.normal(q["question"]),
+                    pages=pages,
+                    reference=ref,
+                    stratum=q["answer_type"],
+                ),
+                [evidence, json.dumps(q, ensure_ascii=False)],
+            )

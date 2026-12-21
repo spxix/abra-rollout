@@ -100,13 +100,13 @@
     "reason": "eligible"
   },
   "finqa": {
-    "check": "d80098cec34d71b47a5d213946b8f6b18c172a8c2b99cbd653291adbb531e231",
+    "check": "8e90ccfcce15e13a269eaff6d172b462acfdb43c915d7d783fe417e88b3b67fb",
     "tested": 5508,
     "passed": 5508,
     "excluded": {
-      "same_family_or_prompt": 4793
+      "same_family_or_prompt": 696
     },
-    "retained": 715,
+    "retained": 4812,
     "reason": "eligible"
   },
   "hotpot": {
@@ -154,7 +154,7 @@
       "shared_seed_or_page": 1
     },
     "retained": 35,
-    "reason": "no_training_delivery"
+    "reason": "eligible"
   },
   "phys": {
     "check": "f0001cb51419bc286f8c09b50edd66e90e04de442d660a9220bb5c6bbc60dd6e",
@@ -184,6 +184,6 @@
     "passed": 1145,
     "excluded": {},
     "retained": 1145,
-    "reason": "no_training_delivery"
+    "reason": "eligible"
   }
 }

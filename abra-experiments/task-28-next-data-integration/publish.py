@@ -176,6 +176,10 @@ def publish(name, kind=None, image=None, expanded=False):
         lock.update(kind=kind)
     if image:
         lock.update(image=read(BASE / "benchmarks" / image / "source.json")["image"])
+    if name == "tatqa":
+        checker = read(controls)
+        require(checker["adapter"] == digest(source.with_name("__init__.py")))
+        lock["archive_sha256"] = checker["archive_sha256"]
     if name in ("phys", "orbit"):
         require(
             digest(source.with_name("__init__.py"))

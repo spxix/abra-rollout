@@ -40,7 +40,7 @@ def items(name):
         from retrieval import hotpot
 
         yield from hotpot(literal=True)
-    elif name in ("finqa", "hotpot"):
+    elif name in ("finqa", "hotpot", "tatqa"):
         import retrieval
 
         yield from getattr(retrieval, name)()

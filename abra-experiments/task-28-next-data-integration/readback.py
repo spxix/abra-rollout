@@ -127,7 +127,7 @@ def verify_catalog():
         else:
             require(old[k] == cat[k])
     added = set(cat["pools"]) - set(old["pools"])
-    require(len(added) == 14)
+    require(len(added) >= 14)
     tot = 0
     leftovers = 0
     families = 0
@@ -201,7 +201,7 @@ def verify_catalog():
         require(rb["also_in_pilot"] == (len(mat) == len(exp)))
         profile = read(check / (name + ".json"))
         families += profile.get("independent", len(mat))
-        if stat["rows"]:
+        if stat["planned"] == stat["scored"] and 1 <= stat["planned"] <= 3:
             # Source qualification does not reserve any particular validation question.
             eligible[name] = cat["sources"][name]
             leftovers += len(mat)

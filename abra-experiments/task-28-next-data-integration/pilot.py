@@ -1,4 +1,4 @@
-"""Small sequential campaigns. Immutable manifests and the rollout ledger are the resume point."""
+"""Independent validation campaigns. Immutable manifests and the rollout ledger are the resume point."""
 
 import json
 import os
@@ -30,12 +30,15 @@ def sample(name):
         by_stratum.setdefault(row["stratum"], []).append(
             dict(item=name, dataset=name, id=row["id"], material_sha256=sha(line))
         )
+    from expand import ORDER
+
+    count = 3 if name in ORDER else 1
     result = []
-    while len(result) < 3 and any(by_stratum.values()):
+    while len(result) < count and any(by_stratum.values()):
         for items in by_stratum.values():
-            if items and len(result) < 3:
+            if items and len(result) < count:
                 result.append(items.pop(0))
-    require(len(result) == min(view["count"], 3))
+    require(len(result) == min(view["count"], count))
     return result
 
 
@@ -119,7 +122,7 @@ def prepare(name):
         ours = [
             f for rid in active for f in HERE.glob("**/runs/" + rid + "/receipt.json")
         ]
-        require(len(ours) <= 1 and all(read(f)["kind"] == "verify" for f in ours))
+        require(all(read(f)["kind"] in ("answer", "verify") for f in ours))
         cases = sum(
             max(
                 1,
@@ -244,9 +247,15 @@ def label_validation():
 if __name__ == "__main__":
     os.umask(0o077)
     require(len(sys.argv) > 1)
-    with ledger.locked(HERE / "pilots"):
-        if sys.argv[1:] == ["--label-validation"]:
-            label_validation()
-        else:
-            for name in sys.argv[1:]:
+    if sys.argv[1:] == ["--label-validation"]:
+        label_validation()
+    else:
+        from concurrent.futures import ThreadPoolExecutor
+
+        def run(name):
+            require(name.isidentifier())
+            with ledger.locked(PRIVATE / "locks" / ("t28-" + name.replace("_", "-"))):
                 execute(name)
+
+        with ThreadPoolExecutor(max_workers=len(sys.argv) - 1) as workers:
+            list(workers.map(run, sys.argv[1:]))

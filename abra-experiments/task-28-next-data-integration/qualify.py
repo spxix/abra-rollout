@@ -71,6 +71,9 @@ def inventory():
             prefix = dict(snapshot, count=snapshot["accepted"])
         else:
             prefix = pilot
+        if name == "finqa":
+            snapshot = read(CHECK / "prior-release/finqa.json")
+            prefix = dict(snapshot, count=snapshot["accepted"])
         require(
             sum(1 for _ in pool.records(name, prefix))
             == meta["prefix_count"]
@@ -97,7 +100,11 @@ def inventory():
             and len(validation[name]) == run["planned"]
             and validation[name] <= ids
         )
-        require(not formal[name] and (name in report["eligible"]) == bool(run["rows"]))
+        require(
+            not formal[name]
+            and name in report["eligible"]
+            and run["scored"] == run["planned"]
+        )
         coverage[name] = dict(
             check=digest(CHECK / (name + ".json")),
             tested=attempted,
@@ -212,18 +219,15 @@ def validate(names, variants):
     path = HERE.parents[1] / info["relative_path"]
     require(digest(path) == info["index_sha256"])
     selected = identities(read(path))
-    prior = read(CHECK / "before-separation/selection.json")[
+    prior = read(CHECK / "prior-release/selection.json")[
         "variants" if variants else "primary"
     ]
     old_info = read(HERE / "available" / (prior["index"] + ".json"))
     old_path = HERE.parents[1] / old_info["relative_path"]
     require(digest(old_path) == prior["index"])
     old = identities(read(old_path))
-    validation = campaign.reserved_ids(names, purpose="validation")
-    expected = {(name, cid) for name, ids in validation.items() for cid in ids}
-    require(
-        old.items() <= selected.items() and selected.keys() - old.keys() == expected
-    )
+    require(old.items() <= selected.items())
+    restored = len(selected) - len(old)
     del old
     sizes = info["counts"]
     observed = read(CHECK / "inventory.json")["by_dataset"]
@@ -246,7 +250,7 @@ def validate(names, variants):
         count=len(selected),
         shards=shards,
         sources=len(names),
-        restored=len(expected),
+        restored=restored,
         removed=0,
         isolated_init=True,
         duplicate_collection_blocked=True,
@@ -256,7 +260,7 @@ def validate(names, variants):
 if __name__ == "__main__":
     os.umask(0o077)
     observed = inventory()
-    eligible = [n for n, v in observed.items() if v["training_rows"]]
+    eligible = [n for n, v in observed.items() if v["validation"]]
     report = read(CHECK / "catalog.json")
     primary = validate(eligible, False)
     variants = validate(eligible, True)

@@ -11,7 +11,7 @@ import readback
 
 
 def install(name, catalog):
-    directory = STAGE / name
+    directory = STAGE / ("finqa-by-question" if name == "finqa" else name)
     path = CHECK / (name + ".json")
     control = CHECK / (name + ".controls.json")
     audit = CHECK / (name + ".audit.json")
@@ -73,6 +73,15 @@ def install(name, catalog):
     require(lock["pool"] == name and lock["revision"] == m["release"])
     current = catalog["pools"][name]
     allowed = {m["prefix"], digest(path)}
+    if name == "finqa":
+        prior_release = CHECK / "prior-release/finqa.json"
+        allowed.add(digest(prior_release))
+        prefix = read(prior_release)
+        require(
+            sha(raw[: prefix["accepted"] * pool.ENTRY.size]) == prefix["index_sha256"]
+        )
+        with (directory / "rows.bin").open("rb") as stream:
+            require(sha(stream.read(prefix["bytes"])) == prefix["sha256"])
     if name == "mathconstruct":
         allowed.add(digest(CHECK / "sequences/mathconstruct.json"))
         lock["parameters_files"] = read(
