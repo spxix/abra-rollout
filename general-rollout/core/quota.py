@@ -61,24 +61,37 @@ class Quota:
                 ],
                 max_tokens=256,
             )
+            from configs.service import gateway_headers
+
+            headers = gateway_headers(provider)
+            if headers:
+                body.update(stream=True, thinking={"type": "disabled"})
             req = urllib.request.Request(
                 provider["baseUrl"].rstrip("/") + "/chat/completions",
                 json.dumps(body).encode(),
                 {
                     "Authorization": "Bearer " + provider["apiKey"],
                     "Content-Type": "application/json",
+                    **headers,
                 },
             )
             with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(
                 req, timeout=120
             ) as response:
-                data = json.load(response)
-            choice = data["choices"][0]
-            if (
-                data.get("model") != model["id"]
-                or choice["finish_reason"] != "stop"
-                or choice["message"]["content"].strip() != "5"
-            ):
+                if headers:
+                    from benchmarks._llm_judge import stream_result
+
+                    result = stream_result(response, time.monotonic(), {})
+                    actual = result["model"], result["finish"], result["content"]
+                else:
+                    data = json.load(response)
+                    choice = data["choices"][0]
+                    actual = (
+                        data.get("model"),
+                        choice["finish_reason"],
+                        choice["message"]["content"].strip(),
+                    )
+            if actual != (model["id"], "stop", "5"):
                 raise ValueError("quota probe failed")
             for marker in (self.path, self.legacy, self.path.with_suffix(".auth")):
                 if marker.exists():

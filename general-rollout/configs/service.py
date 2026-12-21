@@ -5,6 +5,7 @@ import json
 import os
 import re
 import stat
+import uuid
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
@@ -12,6 +13,15 @@ HERE = Path(__file__).resolve().parent
 PRIVATE = HERE.parents[1] / ".private"
 PUBLIC_SERVICE = "deepseek-v41-flash-1017-public"
 MODEL = "deepseek-v4.1-flash-1017"
+GATEWAY = "ds_flash_1214_gateway"
+GATEWAY_URL = "https://llm-gw-pre.simplexfoundry.com/v1"
+DIGEST_HEADER = "X-Digest-Session-ID"
+
+
+def gateway_headers(provider):
+    if provider.get("baseUrl") != GATEWAY_URL:
+        return {}
+    return {DIGEST_HEADER: str(uuid.uuid4())}
 
 
 def private_text(path):
@@ -120,4 +130,6 @@ def model_config(
         "models": [transport_model(entry)],
         "apiKey": settings["token"],
     }
+    if service == GATEWAY and config["baseUrl"] != GATEWAY_URL:
+        raise ValueError("Gateway endpoint mismatch")
     return {"providers": {service: config}}

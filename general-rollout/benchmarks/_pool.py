@@ -55,7 +55,7 @@ def prepare_pool(src, lock, wanted=None):
             ref["image_url"] = (
                 "data:" + pic[0] + ";base64," + base64.b64encode(pic[1]).decode()
             )
-        if name == "deepmath":
+        if lock.get("kind") == "deepmath":
             prompt += "\n\nPut your final answer in \\boxed{}."
         if name == "deepcoder":
             fn = ref.get("fn_name")

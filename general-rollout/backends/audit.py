@@ -1,6 +1,7 @@
 import hashlib, json, warnings
 from functools import lru_cache
 from .abra import require, VM, OFFLINE
+from configs.service import GATEWAY_URL
 
 
 def fingerprint(value):
@@ -229,6 +230,10 @@ def audit(a, spec, inputs, profile, entry, url, clear, allowed, resources=VM):
         and rejected == [(t["id"], t["name"]) for t in errors]
     )
     require(not rejected or not a["tool_events"])
+    if url.rstrip("/") == GATEWAY_URL:
+        attempts = a["http_attempts"]
+        require(attempts and len({x.get("digest_session_sha256") for x in attempts}) == 1)
+        require(bool(attempts[0].get("digest_session_sha256")))
     audit_wire(a["wire"], entry, allowed, skipped)
 
 

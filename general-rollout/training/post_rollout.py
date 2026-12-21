@@ -11,6 +11,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from backends import abra
+from benchmarks._llm_judge import stream_body, stream_result
+from configs.service import DIGEST_HEADER, GATEWAY, gateway_headers
 from core import grade
 from core.files import encoded, freeze, read, sha
 from core.quota import QuotaPaused, exhausted
@@ -108,12 +110,15 @@ def fetch(folder, judge, body, mode):
     provider = abra.provider(judge)
     check(provider["baseUrl"].startswith("https://"))
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    headers = gateway_headers(provider)
+    wire = stream_body(body) if headers else body
     req = urllib.request.Request(
         provider["baseUrl"].rstrip("/") + "/chat/completions",
-        body,
+        wire,
         {
             "Authorization": "Bearer " + provider["apiKey"],
             "Content-Type": "application/json",
+            **headers,
         },
     )
     digest = sha(body)
@@ -122,23 +127,33 @@ def fetch(folder, judge, body, mode):
             raise QuotaPaused()
         identity = str(uuid.uuid4())
         prefix = folder / "attempts" / identity
-        freeze(
-            prefix.with_suffix(".start"),
-            {"time": time.time(), "mode": mode, "request": digest},
-        )
+        start = {"time": time.time(), "mode": mode, "request": digest}
+        if headers:
+            start.update(stream=True, wire_sha256=sha(wire), digest_session_id=headers[DIGEST_HEADER])
+        freeze(prefix.with_suffix(".start"), start)
         state = {"status": "invalid"}
         try:
+            timing = {}
+            started = time.monotonic()
             with opener.open(req, timeout=180) as response:
-                obj = json.load(response)
-            if obj.get("error") and exhausted(json.dumps(obj["error"])):
-                quota.stop(digest, "post-rollout")
-                raise QuotaPaused()
-            choice = obj["choices"][0]
-            check(obj["model"] == judge["model"] and choice["finish_reason"] == "stop")
-            result = labels(mode, choice["message"]["content"])
+                if headers:
+                    obj = stream_result(response, started, timing)
+                    timing["http_status"] = response.status
+                    check(obj["finish"] == "stop")
+                    content = obj["content"]
+                else:
+                    obj = json.load(response)
+                    if obj.get("error") and exhausted(json.dumps(obj["error"])):
+                        raise ArithmeticError("quota")
+                    choice = obj["choices"][0]
+                    check(choice["finish_reason"] == "stop")
+                    content = choice["message"]["content"]
+            check(obj["model"] == judge["model"])
+            result = labels(mode, content)
             usage = obj.get("usage") or {}
             state = dict(
                 status="ok",
+                **({"timing": timing} if headers else {}),
                 **{
                     k: usage[k]
                     for k in ("prompt_tokens", "completion_tokens")
@@ -146,6 +161,9 @@ def fetch(folder, judge, body, mode):
                 },
             )
             return dict(labels=result, receipt=identity, **state)
+        except ArithmeticError:
+            quota.stop(digest, "post-rollout")
+            raise QuotaPaused() from None
         except urllib.error.HTTPError as exc:
             state = {"status": exc.code}
             if exhausted(exc.read().decode(errors="replace")):
@@ -311,7 +329,8 @@ def screen(folder, version, ordered, *, offline=False):
             **result,
         )
 
-    with ThreadPoolExecutor(4) as pool:
+    workers = 1 if version["judge"].get("service") == GATEWAY else 4
+    with ThreadPoolExecutor(workers) as pool:
         for start in range(0, len(candidates), 40):
             chunk = candidates[start : start + 40]
             jobs = []

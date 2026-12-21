@@ -27,7 +27,10 @@ def binding(name):
         return dict(
             source_sha256=view.pop("source_sha256"),
             pool_index=dict(
-                view, pool=name, rescan_hits=0, audit_sha256=catalog["audit_sha256"]
+                view,
+                pool=name,
+                rescan_hits=0,
+                audit_sha256=view.get("audit_sha256", catalog["audit_sha256"]),
             ),
         )
     return None

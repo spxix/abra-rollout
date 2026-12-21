@@ -2,6 +2,7 @@ import json, uuid, re, time
 from itertools import count
 from core.files import encoded, write, sha
 from core.quota import QuotaPaused, exhausted
+from configs.service import DIGEST_HEADER, gateway_headers
 
 
 from benchmarks import adapter
@@ -110,6 +111,12 @@ class TransportExhausted(RuntimeError):
     pass
 
 
+def stream_body(body):
+    return encoded(
+        dict(json.loads(body), stream=True, stream_options={"include_usage": True})
+    )
+
+
 def http_event(folder, i, meta, response=None):
     if response is not None:
         value = (getattr(response, "headers", None) or {}).get("X-Request-ID")
@@ -158,11 +165,24 @@ def _judge(folder, b, ref, answer, model, provider, paused, stop):
                 raise QuotaPaused("quota paused")
             write(folder / f"{i}.{SESSION}.started", encoded(dict(session=SESSION)))
             write(key, sha(body).encode())
-            streaming = bool(failures and provider.get("stream_recovery"))
-            wire = encoded(dict(json.loads(body), stream=True)) if streaming else body
+            headers = gateway_headers(provider)
+            if headers:
+                # A transport retry resumes the same judgment, including after restart.
+                affinity = folder / "gateway.session"
+                if not affinity.exists():
+                    write(affinity, headers[DIGEST_HEADER].encode())
+                headers[DIGEST_HEADER] = str(uuid.UUID(affinity.read_text()))
+            streaming = bool(headers or (failures and provider.get("stream_recovery")))
+            wire = body
+            if headers:
+                wire = stream_body(body)
+            elif streaming:
+                wire = encoded(dict(json.loads(body), stream=True))
             timing = dict(
                 stream=streaming, logical_sha256=sha(body), wire_sha256=sha(wire)
             )
+            if headers:
+                timing["digest_session_id"] = headers[DIGEST_HEADER]
             write(folder / f"{i}.{SESSION}.wire", encoded(timing))
             request = urllib.request.Request(
                 provider["baseUrl"].rstrip("/") + "/chat/completions",
@@ -170,6 +190,7 @@ def _judge(folder, b, ref, answer, model, provider, paused, stop):
                 {
                     "Authorization": "Bearer " + provider["apiKey"],
                     "Content-Type": "application/json",
+                    **headers,
                 },
             )
             meta = http_event(

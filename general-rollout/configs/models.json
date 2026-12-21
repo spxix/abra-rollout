@@ -261,6 +261,33 @@
         }
       ]
     },
+    "ds_flash_1214_gateway": {
+      "api": "openai-completions",
+      "authHeader": true,
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": true
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash-1214",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "max": "max"
+          },
+          "compat": {
+            "requiresReasoningContentOnAssistantMessages": true,
+            "maxTokensField": "max_tokens"
+          },
+          "samplingParams": {
+            "temperature": 1.0,
+            "top_p": 1.0
+          },
+          "maxTokens": 262144,
+          "contextWindow": 400000
+        }
+      ]
+    },
     "ds_flash_1214_kd": {
       "api": "openai-completions",
       "authHeader": true,

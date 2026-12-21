@@ -126,6 +126,10 @@ def http_attempts(rows):
             type(base["started_ms"]) is int
             and base["route"] in ("local_proxy", "endpoint")
         )
+        if "digest_session_sha256" in data:
+            digest = data["digest_session_sha256"]
+            require(re.fullmatch("[a-f0-9]{64}", digest))
+            base["digest_session_sha256"] = digest
         if kind == "abra.http.start":
             require(key not in attempts)
             attempts[key] = dict(base, status=None, request_id=None)
