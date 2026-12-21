@@ -188,3 +188,53 @@ class TaskMaterials(unittest.TestCase):
             {"value": 5},
         ):
             self.assertNotEqual(check(ref, invalid), "pass")
+
+    def test_terminal_uses_publisher_exit_status(self):
+        from benchmarks import lego, nemotron
+        from core.errors import InconclusiveVerifier
+
+        def grade(adapter, **record):
+            return adapter.grade(
+                {},
+                dict(receipt=dict(command_exit=0)),
+                {"result.json": encoded(record)},
+                src=None,
+                lock={},
+            )
+
+        for adapter in [lego, nemotron]:
+            self.assertEqual(
+                grade(adapter, exit=0, tests=1, passed=1, score=1)["score"], 1
+            )
+            self.assertEqual(
+                grade(adapter, exit=1, tests=2, passed=1, score=0)["score"], 0
+            )
+            with self.assertRaises(InconclusiveVerifier):
+                grade(adapter, exit=4, issue="collection")
+            with self.assertRaises(InconclusiveVerifier):
+                grade(adapter, exit=1, score=1)
+
+    def test_terminal_offline_prelude(self):
+        from benchmarks._terminal.prelude import prepare
+
+        pre = prepare(
+            "apt-get update\ncurl https://invalid.example/\nmkdir -p /app/dir\ncd /app/dir\nuvx pytest /tests/test_outputs.py\n"
+        )
+        self.assertEqual(pre, "mkdir -p /app/dir\ncd /app/dir\n")
+
+    def test_sheetcopilot_preserves_official_score(self):
+        from benchmarks import sheetcopilot
+        from core.errors import InconclusiveVerifier
+
+        for score in (0, 1):
+            result = dict(status="ok", score=score, references=2, error=False)
+            self.assertEqual(
+                sheetcopilot.verified({"result.json": encoded([result])}, {}, [])[
+                    "score"
+                ],
+                score,
+            )
+        with self.assertRaises(InconclusiveVerifier):
+            sheetcopilot.verified(
+                {"result.json": encoded([dict(status="error", score=0)])}, {}, []
+            )
