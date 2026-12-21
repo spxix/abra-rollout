@@ -12,7 +12,7 @@ from core import assets, campaign, pool, prepare
 from gateway import ROOT, HERE, HARNESS, COMMIT, read, freeze, sha, require
 
 
-def one(name):
+def one(name, extra=None):
     checks = HERE / "checks"
     if name == "appworld" and (checks / "expanded/appworld.prepared.json").exists():
         checks = checks / "expanded"
@@ -21,9 +21,18 @@ def one(name):
         and (checks / "recovered/openthoughts.prepared.json").exists()
     ):
         checks = checks / "recovered"
+    if (HERE / "checks/full" / (name + ".prepared.json")).exists():
+        checks = HERE / "checks/full"
     expected = read(checks / (name + ".prepared.json"))
     ref = assets.binding(name)
     _, _, backend = adapter(name, ref)
+    if extra is not None:
+        n, chosen = extra
+        require(name == "phys")
+        cases = prepare.prepare_one(
+            name, None, [chosen], backend, solve_timeout_sec=10800, binding=ref
+        )
+        expected = dict(expected, reserve=sha(chosen.encode()), case=cases[chosen])
     identity = next(
         row["id"]
         for row in map(json.loads, pool.records(name, ref["pool_index"]))
@@ -71,9 +80,16 @@ try {await readInput(process.argv[1])} catch {process.exitCode=3}"""
         identity in {x["id"] for x in read(index)["rows"]} if index.exists() else None
     )
     if reserved is not None:
-        require(reserved == (expected["count"] <= 3))
+        if checks.name == "full":
+            require(reserved == (expected["count"] == len(read(index)["rows"])))
+        else:
+            require(reserved == (expected["count"] <= 3))
         freeze(
-            checks / (name + ".readback.json"),
+            checks
+            / (
+                (name if extra is None else name + "-images-" + str(n))
+                + ".readback.json"
+            ),
             dict(
                 commit=COMMIT,
                 case=expected["reserve"],
@@ -113,12 +129,16 @@ def verify_catalog():
     require(len(added) == 14)
     tot = 0
     leftovers = 0
+    families = 0
+    unique_available = 0
     for name in sorted(added):
         view = cat["pools"][name]
         _, lock, _ = adapter(name, assets.binding(name))
         check = HERE / "checks"
         if name == "appworld":
             check = check / "expanded"
+        if (HERE / "checks/full" / (name + ".audit.json")).exists():
+            check = HERE / "checks/full"
         audit = check / (name + ".audit.json")
         require(digest(audit) == lock["audit_sha256"] == view["audit_sha256"])
         require(
@@ -166,14 +186,20 @@ def verify_catalog():
         )
         check_readback = check / (
             (name + ".readback.json")
-            if name != "openthoughts"
+            if name != "openthoughts" or check.name == "full"
             else "recovered/openthoughts.readback.json"
         )
         rb = read(check_readback)
         require(rb["accepted"] and rb["inputs_match"] and rb["commit"] == COMMIT)
         require(rb["also_in_pilot"] == (len(mat) == len(exp)))
+        profile = read(check / (name + ".json"))
+        families += profile.get("independent", len(mat))
         if stat["rows"]:
             leftovers += len(mat) - len(exp)
+            used = {
+                json.loads(line)["family"] for line in pool.records(name, view, exp)
+            }
+            unique_available += profile.get("independent", len(mat)) - len(used)
     previous = historical("8419181763dd3231ce02a2ee0ef862e5f65e51fa")["pools"][
         "appworld"
     ]
@@ -189,13 +215,15 @@ def verify_catalog():
         leftovers,
     )
     freeze(
-        HERE / "checks/catalog.json",
+        HERE / "checks" / ("full" if check.name == "full" else "") / "catalog.json",
         dict(
             base=base,
             old_unchanged=len(old["pools"]),
             new=len(added),
             total=tot,
-            available=leftovers,
+            available=unique_available,
+            independent=families,
+            with_variants=leftovers,
             previous_appworld=2,
             sha256=digest(assets.CATALOG),
         ),

@@ -1,6 +1,6 @@
 """Real gateway checks before allowing any answer sampling on semantic tasks."""
 
-import base64, os, sys, json, traceback
+import base64, os, sys, json
 from admit import (
     DATA,
     HERE,
@@ -11,7 +11,6 @@ from admit import (
     read,
     freeze,
     digest,
-    build,
     filter_rows,
 )
 from gateway import PRIVATE, CHECK, JUDGE, grade, ledger, replay
@@ -20,18 +19,21 @@ from benchmarks._closed import image
 from visual_controls import picture
 
 
-def score(name, ref, response, kind):
-    root = PRIVATE / ("panel-" + name)
-    freeze(root / "schedule.json", dict(judge=JUDGE))
+def score(name, ref, response, kind, *, shared=False):
+    route = dict(JUDGE, shared_workers=8) if shared else JUDGE
+    slots = CHECK / ("calibration-slots" if shared else "judge-slots")
+    if shared and name == "orbit":
+        route = dict(JUDGE, shared_workers=24)
+        slots = CHECK / "web-calibration-slots"
+    root = PRIVATE / (("full-" if shared else "panel-") + name)
+    freeze(root / "schedule.json", dict(judge=route))
     dest = root / kind
     key = sha(encoded([ref, response]))[:20]
     s = ledger.Sample(name, "control-" + key, 1)
     proof = dict(identity=dict.fromkeys(["run", "session", "task"], "control-" + key))
     for trial in range(3):
         try:
-            result = grade.routed_judge(
-                dest, s, ref, response, JUDGE, proof, CHECK / "judge-slots"
-            )
+            result = grade.routed_judge(dest, s, ref, response, route, proof, slots)
             break
         except RuntimeError:
             if trial == 2:
@@ -104,91 +106,117 @@ def controls(name):
     require(ok)
 
 
-def run(name):
-    guard.init()
-    path = DATA / (name + "-panel.json")
-    require(digest(path) == read(HERE / "checks" / (name + ".scope.json"))["sha256"])
-    rows, proof = filter_rows(name, read(path))
-    print(name, len(rows), proof["excluded"], flush=True)
-    controls(name)
-    earlier = read(HERE / "checks/panel" / (name + ".publisher.json"))["results"]
-    positions = {x["identity"]: str(i) for i, x in enumerate(earlier)}
-    tested = []
-    for i, row in enumerate(rows):
-        ref = row["reference"]
-        if name == "phys":
+def submit(name, row):
+    ref = row["reference"]
+    if name == "phys":
+        if row.get("image"):
             ref = dict(ref, image_url=link(base64.b64decode(row["image"])))
-            submitted = json.dumps(
-                [dict(steps=s, answer=a) for s, a in zip(ref["steps"], ref["answers"])],
-                ensure_ascii=False,
-            )
-        else:
-            submitted = json.dumps(
-                dict(
-                    answer=ref["answer"],
-                    evidence=[
-                        dict(page=p, claim=f)
-                        for f, group in zip(ref["facts"], ref["sources"])
-                        for p in group
-                    ],
-                )
-            )
-        identity = sha(row["id"].encode())
-        result = score(
-            name, ref, submitted, "publisher-" + positions.get(identity, identity[:16])
+        submitted = json.dumps(
+            [
+                dict(steps=s, answer=a)
+                for s, a in zip(ref["steps"], ref["answers"], strict=True)
+            ],
+            ensure_ascii=False,
         )
-        if identity in positions:
-            require(result == earlier[int(positions[identity])]["gold"])
+    else:
+        submitted = json.dumps(
+            dict(
+                answer=ref["answer"],
+                evidence=[
+                    dict(page=p, claim=f)
+                    for f, group in zip(ref["facts"], ref["sources"], strict=True)
+                    for p in group
+                ],
+            )
+        )
+    return ref, submitted
+
+
+def run(name):
+    from concurrent.futures import ThreadPoolExecutor
+    from core.quota import QuotaPaused
+    import collections
+
+    guard.init()
+    check = HERE / "checks"
+    out = check / "full"
+    if name == "orbit":
+        from full_pool import path as source_path, screened
+
+        path = source_path(name)
+        proof = read(out / (name + ".screen.json"))
+        rows = screened(name)
+    else:
+        path = DATA / "full" / (name + "-panel.json")
+        require(digest(path) == read(out / (name + ".scope.json"))["sha256"])
+        rows, proof = filter_rows(name, read(path))
+        print(name, len(rows), proof["excluded"], flush=True)
+    require(read(check / (name + ".synthetic.json"))["passed"])
+    earlier = read(check / (name + ".publisher.json"))
+    mod = digest(__import__("pathlib").Path(adapter(name)[0].__file__))
+    require(mod == earlier["adapter"])
+    old = {x["identity"]: x for x in earlier["results"]}
+    old_inputs = {
+        sha((name + "-" + sha(encoded([name, r["origin"]]))[:24]).encode()): r
+        for r, extra in read(DATA / (name + "-panel.json"))
+    }
+
+    def validate(row):
+        uid = sha(row["id"].encode())
+        ref, submitted = submit(name, row)
+        if uid in old and submit(name, old_inputs[uid]) == (ref, submitted):
+            return dict(**old[uid], reused=True)
+        try:
+            result = score(name, ref, submitted, "publisher-" + uid, shared=True)
+        except QuotaPaused:
+            raise
+        except Exception as exc:
+            return dict(identity=uid, passed=False, error=type(exc).__name__)
         ok = result["score"] == 1 and (
             name != "phys"
             or (result["diagram_needed"] and not any(result["first_error"]))
         )
-        tested.append(dict(identity=sha(row["id"].encode()), gold=result, passed=ok))
-        print(name, i, ok, flush=True)
-    freeze(
-        HERE / "checks" / (name + ".publisher.json"),
-        dict(
-            panel=proof,
-            results=tested,
-            adapter=digest(__import__("pathlib").Path(adapter(name)[0].__file__)),
-        ),
-    )
-    valid = {x["identity"] for x in tested if x["passed"]}
-    require(valid)
+        return dict(identity=uid, gold=result, passed=ok)
 
-    def loader():
-        for row, extra in read(path):
-            key = name + "-" + sha(encoded([name, row["origin"]]))[:24]
-            if sha(key.encode()) in valid:
-                yield row, extra
-            else:
-                yield "panel_gate"
+    counts = collections.Counter()
+    tested = []
+    from collections import deque
 
-    build(name, loader, name)
-    freeze(
-        HERE / "checks" / (name + ".controls.json"),
-        dict(
-            sha256=read(HERE / "checks" / (name + ".json"))["sha256"],
-            positive=len(valid),
-            publisher=digest(HERE / "checks" / (name + ".publisher.json")),
-            synthetic=digest(HERE / "checks" / (name + ".synthetic.json")),
-        ),
+    def stream(workers, rows, width):
+        pending = deque()
+        for row in rows:
+            pending.append(workers.submit(validate, row))
+            if len(pending) >= 3 * width:
+                yield pending.popleft().result()
+        while pending:
+            yield pending.popleft().result()
+
+    width = 24 if name == "orbit" else 8
+    with ThreadPoolExecutor(max_workers=width) as workers:
+        for x in stream(workers, rows, width):
+            tested.append(x)
+            counts[x.get("error", "pass" if x["passed"] else "reject")] += 1
+            if len(tested) % 20 == 0:
+                print(name, len(tested), counts, flush=True)
+    print(name, len(tested), counts, flush=True)
+    evidence = dict(
+        panel=proof,
+        results=tested,
+        adapter=mod,
+        scope=digest(path),
+        prior=digest(check / (name + ".publisher.json")),
+        synthetic=digest(check / (name + ".synthetic.json")),
     )
+    if any("error" in x for x in tested):
+        freeze(
+            out / (name + ".partial-" + sha(encoded(evidence))[:12] + ".json"), evidence
+        )
+    else:
+        freeze(out / (name + ".publisher.json"), evidence)
 
 
 if __name__ == "__main__":
     os.umask(0o077)
-    with ledger.locked(CHECK):
-        for name in sys.argv[1:]:
-            try:
-                run(name)
-            except Exception as exc:
-                print(
-                    name,
-                    type(exc).__name__,
-                    [
-                        (os.path.basename(f.filename), f.lineno)
-                        for f in traceback.extract_tb(exc.__traceback__)[-4:]
-                    ],
-                    flush=True,
-                )
+    for name in sys.argv[1:]:
+        with ledger.locked(PRIVATE / ("full-" + name)):
+            run(name)

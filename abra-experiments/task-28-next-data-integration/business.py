@@ -15,12 +15,10 @@ from admit import (
     encoded,
     archive,
     require,
-    build,
-    filter_rows,
-    pack,
 )
 from filters import reject, sensitive
 from probe import verify
+import re
 
 DIR = DATA / "apps"
 
@@ -34,7 +32,32 @@ def zip_bytes(files):
     return out.getvalue()
 
 
-def setup():
+def financial_metadata(seed):
+    # Disambiguate only bare currency terms in the publisher's simulated Venmo payments.
+    accepted = []
+    for k, v in seed.items():
+        if not k.endswith("/dbs/venmo.jsonl"):
+            continue
+        text = v.decode()
+        matched = [line for line in text.splitlines() if guard.CODE.search(line)]
+        if matched and all(
+            isinstance(json.loads(line), list)
+            and all(
+                m.group(0).casefold() == "crypto" for m in guard.CODE.finditer(line)
+            )
+            and re.search(r"(?i)transaction|payment|dollar|amount|currency", line)
+            and re.search(
+                r"(?i)buy|sell|bitcoin|invest|NFT|coin|ethereum|trading|purchase|trade|market|rent|profit|stock|loss|wallet|money",
+                line,
+            )
+            for line in matched
+        ):
+            accepted.append(text)
+    return accepted
+
+
+def setup(supplement=False):
+    label = "appworld.payments" if supplement else "appworld"
     DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
     engine = assemble()["env.zip"]
     require(sha(engine) == read(HERE / "sources/appworld/compatible.json")["sha256"])
@@ -83,19 +106,23 @@ def setup():
                 if n.startswith(prefix + "ground_truth/")
             }
             require(len(seed) > 1 and hidden)
-            if family in families or reject(question) or guard.CODE.search(question):
+            if reject(question) or guard.CODE.search(question):
                 continue
             text = [
                 v.decode()
                 for k, v in (seed | hidden).items()
                 if not k.endswith("api_calls.json")
             ]
+            if supplement:
+                additions = financial_metadata(seed)
+                if not additions:
+                    continue
+                for addition in additions:
+                    text.remove(addition)
             if sensitive(question) or guard.CODE.search("\n".join(text)):
                 continue
             families.add(family)
-            c["eligible_families"] += 1
-            if len(candidates) >= 7:
-                continue
+            c["eligible_families"] = len(families)
             base = zip_bytes(seed)
             tests = zip_bytes(hidden)
             prompt = (
@@ -114,13 +141,15 @@ def setup():
                     extra=text,
                 )
             )
-    freeze(DIR / "panel.json", candidates)
+            if supplement:
+                candidates[-1]["db_matches"] = additions
+    freeze(DATA / "full" / (label + ".json"), candidates)
     freeze(
-        HERE / "checks/appworld.scope.json",
+        HERE / "checks/full" / (label + ".scope.json"),
         dict(
             counts=c,
             panel=len(candidates),
-            panel_sha256=digest(DIR / "panel.json"),
+            panel_sha256=digest(DATA / "full" / (label + ".json")),
             assets={k: digest(DIR / k) for k in ("engine.zip", "base.zip")},
         ),
     )
@@ -164,32 +193,29 @@ else:
 """
 
 
-def loader(source="publisher"):
-    result = read(HERE / f"checks/appworld.{source}.json")
-    for row, ok, case in zip(
-        read(DIR / "panel.json"), result["valid"], result["controls"], strict=True
-    ):
-        if not ok:
-            yield "oracle_or_reset"
-            continue
-        extra = row.pop("extra")
-        row["reference"] = dict(tests=case["gold"]["tests"])
-        yield row, extra
-
-
 def calibration(key):
-    panel = read(DIR / "panel.json")
+    label = "appworld.payments" if key == "payments" else "appworld"
+    path = DATA / "full" / (label + ".json")
+    require(
+        digest(path)
+        == read(HERE / "checks/full" / (label + ".scope.json"))["panel_sha256"]
+    )
+    panel = read(path)
     module = HERE.parents[1] / "general-rollout/benchmarks/appworld/bridge.py"
     if not module.exists():
         module = DATA / "staging/appworld/bridge.py"
     data = {k: (DIR / k).read_bytes() for k in ("engine.zip", "base.zip")}
     runner = RUNNER
-    if key == "persist":
+    if key in ("train", "payments"):
         # The evaluator reads the on-disk checkpoint. Match the save performed by each tool call.
         runner = RUNNER.replace(
             b'ret["gold"]=bridge.assess(world)',
             b'world.execute("pass")\n            ret["gold"]=bridge.assess(world)',
         )
+    runner = runner.replace(
+        b"        target=Path",
+        b'        import shutil\n        shutil.rmtree("/tmp/world-"+str(i),ignore_errors=True)\n        target=Path',
+    )
     data.update(
         {
             "runner.py": runner,
@@ -197,7 +223,9 @@ def calibration(key):
             "cases.json": encoded([{k: x[k] for k in ("seed", "gold")} for x in panel]),
         }
     )
-    result = verify("business-" + key, data, timeout=1600)
+    result = verify(
+        "business-" + key, data, timeout=3600, lane=11 if key == "payments" else 0
+    )
     flags = [
         bool(
             not x.get("error")
@@ -216,89 +244,17 @@ def calibration(key):
         bridge=digest(module),
         files={k: sha(b) for k, b in data.items()},
     )
-    freeze(HERE / ("checks/appworld." + key + ".json"), proof)
+    freeze(HERE / "checks/full" / (label + ".publisher.json"), proof)
     print(
         len(flags),
         sum(flags),
         collections.Counter(x.get("error") for x in result),
         flush=True,
     )
-    if key == "persist":
-        return
-    if any(flags):
-        freeze(HERE / "checks/appworld.publisher.json", proof)
-        build("appworld", loader, "appworld")
-        freeze(
-            HERE / "checks/appworld.controls.json",
-            dict(
-                sha256=read(HERE / "checks/appworld.json")["sha256"],
-                publisher=digest(HERE / "checks/appworld.publisher.json"),
-            ),
-        )
-
-
-def recover():
-    # Keep all previously published bytes and offsets so old campaigns can replay.
-    guard.init()
-    prior = HERE / "checks/appworld.json"
-    tested = HERE / "checks/appworld.persist.json"
-    meta = read(prior)
-    old = read(HERE / "checks/appworld.publisher.json")
-    new = read(tested)
-    require(new["bridge"] == old["bridge"] and all(new["valid"]))
-    for k, v in new["files"].items():
-        if k != "runner.py":
-            require(old["files"][k] == v)
-    original = DATA / "prepared/appworld/rows.bin"
-    require(digest(original) == meta["sha256"])
-    prefix = [json.loads(line) for line in original.read_bytes().splitlines()]
-
-    def ordered():
-        rows, checks = filter_rows("appworld", loader("persist"))
-        for row in prefix:
-            rows.remove(row)
-        return prefix + rows, checks
-
-    rows, checks = ordered()
-    data, index = pack(rows)
-    again, proof = ordered()
-    require(
-        proof == checks and pack(again) == (data, index) and len(rows) > len(prefix)
-    )
-    require(
-        data.startswith(original.read_bytes())
-        and index.startswith(original.with_name("index.idx").read_bytes())
-    )
-    out = HERE / "checks/expanded"
-    store = DATA / "prepared/expanded/appworld"
-    write(store / "rows.bin", data)
-    write(store / "index.idx", index)
-    meta.update(checks)
-    meta.update(
-        prefix=digest(prior),
-        bytes=len(data),
-        sha256=sha(data),
-        index_sha256=sha(index),
-        strata=dict(application=len(rows)),
-    )
-    freeze(out / "appworld.json", meta)
-    freeze(
-        out / "appworld.controls.json",
-        dict(
-            sha256=sha(data),
-            publisher=digest(tested),
-            previous=len(prefix),
-            recovered=len(rows) - len(prefix),
-        ),
-    )
-    print(len(prefix), len(rows), checks)
 
 
 if __name__ == "__main__":
     os.umask(0o077)
-    if sys.argv[1] == "recover":
-        recover()
-    elif sys.argv[1] == "prepare":
-        setup()
-    else:
-        calibration(sys.argv[1])
+    require(sys.argv[1:] in (["train"], ["payments"]))
+    setup(sys.argv[1] == "payments")
+    calibration(sys.argv[1])

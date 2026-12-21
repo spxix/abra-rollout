@@ -33,6 +33,8 @@ def recalculate(program, evidence):
         for arg in (a, b):
             if re.fullmatch("#[0-9]+", arg) and int(arg[1:]) < i:
                 vals.append(result[int(arg[1:])])
+            elif re.fullmatch(r"const_(?:m1|[0-9]+(?:\.[0-9]+)?)", arg):
+                vals.append(-1.0 if arg == "const_m1" else float(arg[6:]))
             elif NUM.fullmatch(arg) and re.search(
                 r"(?<![\d.])" + re.escape(arg) + r"(?![\d%]|\.\d)", evidence
             ):
@@ -57,12 +59,8 @@ def finqa():
         program = qa["program"]
         evidence = qa["gold_inds"]
         kinds = {k.split("_")[0] for k in evidence}
-        if (
-            len(program.split("), ")) < 2
-            or "#" not in program
-            or not isinstance(qa["exe_ans"], float)
-        ):
-            yield "outside_multistep_numeric"
+        if not isinstance(qa["exe_ans"], float):
+            yield "non_numeric"
             continue
         text = row["pre_text"] + row["post_text"]
         table = row["table"]
@@ -82,7 +80,7 @@ def finqa():
                     raise ValueError()
                 proof.append(text[idx] if kind == "text" else " | ".join(table[idx]))
             value, nums = recalculate(program, " ".join(proof).replace(",", ""))
-            if not math.isfinite(value) or value != qa["exe_ans"]:
+            if not nums or not math.isfinite(value) or value != qa["exe_ans"]:
                 raise ValueError()
         except (ValueError, IndexError, ArithmeticError):
             yield "unsupported_or_untraced_operands"
@@ -112,8 +110,9 @@ def finqa():
         )
 
 
-def hotpot():
-    seen = set()
+def hotpot(literal=False):
+    from benchmarks.hotpot import normalize
+
     for path in hf("hotpot"):
         for batch in pq.ParquetFile(path).iter_batches(batch_size=100):
             for row in batch.to_pylist():
@@ -125,41 +124,61 @@ def hotpot():
                 pairs = list(zip(facts["title"], facts["sent_id"], strict=True))
                 if (
                     len(pages) != 10
-                    or len(pairs) != 2
+                    or len(pairs) < 2
+                    or len(set(pairs)) != len(pairs)
                     or len(set(facts["title"])) != 2
                     or any(
                         not (t in pages and 0 <= i < len(pages[t])) for t, i in pairs
                     )
                 ):
-                    yield "not_two_unambiguous_supports"
+                    yield "invalid_support_set"
                     continue
-                if (
-                    answer.casefold() in ("yes", "no", "noanswer")
-                    or len(answer.split()) < 2
-                ):
-                    yield "outside_named_answers"
+                gold = normalize(answer)
+                if not gold or gold == "noanswer":
+                    yield "empty_answer"
                     continue
-                t0, t1 = facts["title"]
+                titles = list(dict.fromkeys(facts["title"]))
                 sentences = [pages[t][i] for t, i in pairs]
-                if sum(answer in s for s in sentences) != 1:
-                    yield "unsupported_or_nonunique_text"
+                if not all(x.strip() for x in sentences):
+                    yield "empty_support"
                     continue
-                if row["type"] == "bridge":
-                    if not any(
-                        ta in q
-                        and tb not in q
-                        and tb in sentences[i]
-                        and answer in sentences[1 - i]
-                        for i, (ta, tb) in enumerate([(t0, t1), (t1, t0)])
+                if literal:
+                    if gold in {"yes", "no"} or any(
+                        (" " + gold + " ") in (" " + normalize(x) + " ")
+                        for x in sentences + titles
                     ):
-                        yield "implicit_link"
+                        yield "already_checked"
                         continue
-                elif not (t0 in q and t1 in q and answer in (t0, t1)):
-                    yield "implicit_comparison"
+                    if sum(answer in s for s in sentences) != 1 or len(pairs) != 2:
+                        yield "not_unique_literal"
+                        continue
+                    t0, t1 = titles
+                    if row["type"] == "bridge":
+                        if not any(
+                            ta in q
+                            and tb not in q
+                            and tb in sentences[i]
+                            and answer in sentences[1 - i]
+                            for i, (ta, tb) in enumerate([(t0, t1), (t1, t0)])
+                        ):
+                            yield "implicit_link"
+                            continue
+                    elif not (t0 in q and t1 in q and answer in (t0, t1)):
+                        yield "implicit_comparison"
+                        continue
+                elif gold in {"yes", "no"}:
+                    if row["type"] != "comparison":
+                        yield "unsupported_boolean"
+                        continue
+                elif not any(
+                    (" " + gold + " ") in (" " + normalize(x) + " ")
+                    for x in sentences + titles
+                ):
+                    yield "not_in_evidence"
                     continue
-                links = {guard.normal(x) for x in facts["title"]}
-                if not links.isdisjoint(seen):
-                    yield "reused_subject"
+                links = {guard.normal(x) for x in titles}
+                if len(links) != 2:
+                    yield "ambiguous_identity"
                     continue
                 docs = [t + "\n" + " ".join(p) for t, p in pages.items()]
                 if sensitive(" ".join(docs)) or any(
@@ -167,7 +186,6 @@ def hotpot():
                 ):
                     yield "page_quarantine"
                     continue
-                seen.update(links)
                 yield (
                     dict(
                         prompt=q,
@@ -183,4 +201,6 @@ def hotpot():
 
 if __name__ == "__main__":
     key = sys.argv[1]
-    build(key, dict(finqa=finqa, hotpot=hotpot)[key], key)
+    from full_pool import screening
+
+    screening(key)

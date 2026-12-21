@@ -15,6 +15,49 @@ def check(ok):
 
 def main():
     here = Path(__file__).resolve().parent
+    if sys.argv[1:] == ["full"]:
+        import gzip
+
+        proof = read(here / "checks/full/sand_math.screen.json")
+        source = (
+            here.parents[1] / ".data/processed" / here.name / "full/sand_math.screen.gz"
+        )
+        check(sha(source.read_bytes()) == proof["sha256"])
+        verify.setup("deepmath")
+        flags = []
+        with gzip.open(source, "rb") as f:
+            for line in f:
+                ref = json.loads(line)["reference"]
+                gold = ref["answer"]
+                try:
+                    (value,) = verify.math_reference(ref)
+                    valid = (
+                        value.is_number is True
+                        and value.is_real is True
+                        and value.is_finite is True
+                        and verify.math(ref, r"\boxed{" + gold + "}")["score"] == 1
+                        and verify.math(ref, r"\boxed{(" + gold + ")+1}")["score"] == 0
+                        and verify.math(ref, "")["score"] == 0
+                        and verify.math(
+                            ref, r"\boxed{" + ("1" if value == 0 else "0") + "}"
+                        )["score"]
+                        == 0
+                    )
+                except Exception:
+                    valid = False
+                flags.append(bool(valid))
+        check(len(flags) == proof["passed"])
+        freeze(
+            here / "checks/full/sand_math.publisher.json",
+            dict(
+                screen=proof["sha256"],
+                valid=flags,
+                passed=sum(flags),
+                validator=sha(Path(verify.__file__).read_bytes()),
+            ),
+        )
+        print("sand_math", len(flags), sum(flags))
+        return
     staged = (
         here.parents[1] / ".data/processed" / here.name / "prepared/sand_math/rows.bin"
     )

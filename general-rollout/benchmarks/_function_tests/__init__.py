@@ -14,6 +14,7 @@ verification = True
 dependencies = (
     "_function_tests/__init__.py",
     "_function_tests/runner.py",
+    "_function_tests/scientific.py",
     "_closed.py",
     "deepcoder/__init__.py",
     "deepcoder/source.json",
@@ -54,12 +55,32 @@ def verify_input(src, cid, ref, a, files):
         "input.gz": gzip.compress(encoded([test]), mtime=0),
         "runner.py": Path(__file__).with_name("runner.py").read_bytes(),
     }
-    for name, digest in src["verifier_files"].items():
+    scientific = ref.get("scientific", False)
+    if scientific:
+        data["verifier.py"] = data["runner.py"]
+        data["runner.py"] = Path(__file__).with_name("scientific.py").read_bytes()
+    manifest = src["scientific_verifier_files" if scientific else "verifier_files"]
+    for name, digest in manifest.items():
         if name == "runner.py":
             raw = data[name]
+        elif scientific and name == "verifier.py":
+            raw = data[name]
+        elif scientific and name in ("libraries-a.bin", "libraries-b.bin"):
+            raw = (
+                ROOT
+                / ".data/processed/task-28-next-data-integration/full/bigcode-libraries.tar.xz"
+            ).read_bytes()
+            raw = (
+                raw[: len(raw) // 2]
+                if name == "libraries-a.bin"
+                else raw[len(raw) // 2 :]
+            )
         elif name.endswith(".whl") and Path(name).name == name:
             raw = (
-                ROOT / ".data/raw/task-28-next-data-integration/pytest" / name
+                ROOT
+                / ".data/raw/task-28-next-data-integration"
+                / ("bigcode/wheels" if ref["kind"] == "bigcode" else "pytest")
+                / name
             ).read_bytes()
         else:
             raise ValueError("invalid verifier dependency")

@@ -46,6 +46,16 @@ def parsed(code):
 
 
 def collect(name):
+    label = name
+    extra = name.endswith("_extra")
+    name = name.removesuffix("_extra")
+    additional = (
+        set(
+            "matplotlib sklearn scipy seaborn faker pytz dateutil statsmodels regex nltk joblib".split()
+        )
+        if extra and name == "bigcode"
+        else set()
+    )
     kod = name == "kodcode"
     columns = (
         [
@@ -89,7 +99,39 @@ def collect(name):
             suite, requirements = parsed(test)
         except (SyntaxError, ValueError):
             continue
-        if not (lib | requirements) <= STDLIB:
+        if extra and not kod and not (lib | requirements) & additional:
+            continue
+        if not (lib | requirements) <= (
+            additional
+            | STDLIB
+            | (
+                set(sys.stdlib_module_names)
+                - {
+                    "ctypes",
+                    "importlib",
+                    "subprocess",
+                    "socket",
+                    "multiprocessing",
+                    "shutil",
+                    "os",
+                    "pickle",
+                    "signal",
+                    "resource",
+                    "marshal",
+                    "runpy",
+                    "pty",
+                    "http",
+                    "urllib",
+                    "concurrent",
+                    "ssl",
+                    "secrets",
+                    "smtplib",
+                    "ftplib",
+                    "telnetlib",
+                    "webbrowser",
+                }
+            )
+        ):
             continue
         counts["modules"] += 1
         if kod:
@@ -99,9 +141,24 @@ def collect(name):
             ):
                 continue
             entry = [n for n in stub.body if isinstance(n, ast.FunctionDef)]
-            if len(entry) != 1:
-                continue
-            fn = entry[0].name
+            if extra:
+                if len(entry) <= 1:
+                    continue
+                imports = {
+                    a.name
+                    for n in suite.body
+                    if isinstance(n, ast.ImportFrom) and n.module == "solution"
+                    for a in n.names
+                }
+                if len(imports) != 1:
+                    continue
+                fn = next(iter(imports))
+                if sum(x.name == fn for x in entry) != 1:
+                    continue
+            else:
+                if len(entry) != 1:
+                    continue
+                fn = entry[0].name
             if not any(
                 isinstance(n, ast.ImportFrom)
                 and n.module == "solution"
@@ -130,11 +187,9 @@ def collect(name):
                 "numpy" if "numpy" in lib else "pandas" if "pandas" in lib else "stdlib"
             )
         counts["structured"] += 1
-        if len(tests) < (14 if kod else 6) or len(set(n.name for n in tests)) != len(
-            tests
-        ):
+        if not tests or len(set(n.name for n in tests)) != len(tests):
             continue
-        if not all(
+        if not any(
             any(
                 isinstance(n, ast.Call)
                 and isinstance(n.func, ast.Name)
@@ -144,7 +199,7 @@ def collect(name):
             for t in tests
         ):
             continue
-        if kod and not all(
+        if kod and not any(
             any(isinstance(n, ast.Assert) for n in ast.walk(t)) for t in tests
         ):
             continue
@@ -156,28 +211,46 @@ def collect(name):
         pool[key] = dict(
             prompt=q,
             reference=dict(test=test, count=len(tests), entry=fn),
-            family=guard.normal(q) if not kod else fn,
+            family=guard.normal(q)
+            if not kod
+            else sha(encoded([fn, guard.normal(test)])),
             stratum=stratum,
             origin=origin,
             oracle=sol,
         )
+    name = label
     counts["unique"] = len(pool)
-    # One complete, bounded calibration panel per environment. Do not publish unexecuted tests.
     topics = collections.Counter()
-    use = []
-    for k, v in sorted(pool.items(), key=lambda p: sha(encoded([20261221, p[0]]))):
-        if topics[v["stratum"]] >= 24:
-            continue
-        use.append(v)
-        topics[v["stratum"]] += 1
-    path = DATA / (name + ".controls.gz")
-    raw = gzip.compress(encoded(use), mtime=0)
+    path = DATA / "full" / (name + ".controls.gz")
+    # Stream the candidates, preserving reproducible order and a single gzip member.
+    import tempfile
+
+    with tempfile.TemporaryFile(dir=path.parent) as tmp:
+        with gzip.GzipFile(fileobj=tmp, mode="wb", mtime=0, compresslevel=3) as out:
+            for key in sorted(pool, key=lambda k: sha(encoded([20261221, k]))):
+                v = pool.pop(key)
+                topics[v["stratum"]] += 1
+                out.write(json.dumps(v, ensure_ascii=False).encode() + b"\n")
+        tmp.seek(0)
+        raw = tmp.read()
     write(path, raw)
     print(name, counts, topics, flush=True)
     freeze(
-        HERE / "checks" / (name + ".scope.json"),
+        HERE / "checks/full" / (name + ".scope.json"),
         dict(counts=counts, panel=topics, sha256=sha(raw)),
     )
+
+
+def candidates(name):
+    from admit import digest
+
+    path = DATA / "full" / (name + ".controls.gz")
+    require(
+        digest(path) == read(HERE / "checks/full" / (name + ".scope.json"))["sha256"]
+    )
+    with gzip.open(path, "rb") as rows:
+        for raw in rows:
+            yield json.loads(raw)
 
 
 def cases(name):

@@ -1,4 +1,4 @@
-"""Geometry3K. Require an explicit, point-labelled sum-of-squares certificate."""
+"""Geometry3K. Require an explicit, point-labelled triangle certificate."""
 
 import base64
 import json
@@ -10,6 +10,12 @@ from ..material import local
 dependencies = ("_closed.py",)
 FORMAT = """
 Use the original diagram. Give only a JSON certificate. Specify "vertex" (the right-angle point), "legs" (an object mapping each two-letter leg to its numeric length), "target" (the two-letter requested segment), "squares" (the three numeric terms in the equation leg1² + leg2² = target² in that order), and "value" (the target length). Use exact numbers or decimals accurate to 0.00001. Do not give a choice letter."""
+
+
+EXTRA = {
+    "leg": """Use the diagram. Give only a JSON certificate. Include vertex (right-angle point), target (requested two-letter segment), known (map each given two-letter side to its numeric length), terms (numeric squares in order hypotenuse², given leg², target leg² in the equation hypotenuse² − given leg² = target leg²) and value (requested length). Use decimals accurate to 0.00001.""",
+    "angles": """Use the diagram. Give only a JSON certificate. Include target (requested three-letter interior angle, vertex in the middle), known (map each other three-letter angle in the triangle to its numeric degrees), terms (numeric degrees of the two given angles then the requested angle, adding to 180), and value (requested degrees). Use decimals accurate to 0.00001.""",
+}
 
 
 def prepare(src, lock, wanted=None):
@@ -25,7 +31,11 @@ def prepare(src, lock, wanted=None):
             cid,
             local(
                 cid,
-                (row["prompt"] + "\n" + FORMAT).encode(),
+                (
+                    row["prompt"]
+                    + "\n"
+                    + EXTRA.get(row["reference"].get("operation"), FORMAT)
+                ).encode(),
                 row["reference"],
                 image=image(raw),
             ),
@@ -36,7 +46,49 @@ def close(x, y):
     return type(x) in (float, int) and math.isclose(x, y, rel_tol=0, abs_tol=1e-5)
 
 
+def certificate(ref, obj):
+    leg = ref["operation"] == "leg"
+    expected = {"target", "known", "terms", "value"}
+    if leg:
+        expected.add("vertex")
+    if not isinstance(obj, dict) or set(obj) != expected:
+        return "schema"
+    if obj["target"] not in (ref["target"], ref["target"][::-1]) or (
+        leg and obj["vertex"] != ref["vertex"]
+    ):
+        return "binding"
+    if not isinstance(obj["known"], dict) or len(obj["known"]) != 2:
+        return "binding"
+
+    def canonical(k):
+        return min(k, k[::-1])
+
+    values = {canonical(k): v for k, v in obj["known"].items()}
+    if not all(close(values.get(canonical(k)), v) for k, v in ref["known"].items()):
+        return "binding"
+    terms = obj["terms"]
+    if (
+        not isinstance(terms, list)
+        or len(terms) != 3
+        or not all(
+            type(t) in (float, int) and math.isfinite(t) and t > 0 for t in terms
+        )
+    ):
+        return "equation"
+    x, y = sorted(ref["known"].values())
+    if leg:
+        expected = [y * y, x * x, y * y - x * x]
+    else:
+        terms = [*sorted(terms[:2]), terms[2]]
+        expected = [x, y, 180 - x - y]
+    if not all(close(a, b) for a, b in zip(terms, expected, strict=True)):
+        return "equation"
+    return "pass" if close(obj["value"], ref["value"]) else "value"
+
+
 def check(ref, obj):
+    if ref.get("operation") in EXTRA:
+        return certificate(ref, obj)
     if not isinstance(obj, dict) or set(obj) != {
         "target",
         "legs",

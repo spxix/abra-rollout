@@ -257,3 +257,52 @@ while head:=f.read(4):
 
 if __name__ == "__main__":
     {"old": historical, "eval": evaluation, "upload": upload}[sys.argv[1]]()
+
+
+def cache_sorted():
+    """Mirror only the previously audited sorted hashes, with exact digest and permission checks."""
+    from core.files import write
+
+    init()
+    for name, proof in read(HERE / "checks/matching.json").items():
+        path = OUT / (name + ".sorted")
+        if not path.exists():
+            raw = remote(
+                f"sys.stdout.buffer.write(pathlib.Path('{name}.sorted').read_bytes())"
+            )
+            require(sha(raw) == proof["sha256"])
+            write(path, raw)
+        require(
+            path.stat().st_mode & 0o777 == 0o600 and digest(path) == proof["sha256"]
+        )
+
+
+def mapped():
+    """Same three searches as matches(), over read-only, digest-checked memory maps."""
+    import numpy as np
+
+    cache_sorted()
+    old, blacklist, docs = (
+        np.memmap(OUT / (k + ".sorted"), dtype="V16", mode="r")
+        for k in ("old", "prompts", "documents")
+    )
+
+    def has(index, raw):
+        b = np.frombuffer(raw, dtype="V16")
+        if not len(b):
+            return 0
+        x = np.searchsorted(index, b)
+        ok = x < len(index)
+        return int((index[x[ok]] == b[ok]).any())
+
+    def match(rows):
+        flags = []
+        for prompt, materials in rows:
+            ks = b"".join(keys(prompt))
+            groups = b"".join(
+                CompactWindows.key(g) for t in (prompt, *materials) for g in windows(t)
+            )
+            flags.append((has(old, ks), has(blacklist, groups), has(docs, groups)))
+        return flags
+
+    return match

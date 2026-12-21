@@ -11,20 +11,37 @@ from core.files import read, freeze, sha, encoded
 from reference_checks import source
 
 
-def controls(key):
-    path = DATA / "prepared" / key / "rows.bin"
-    meta = read(HERE / "checks" / (key + ".json"))
-    require(meta["sha256"] == digest(path))
-    if key == "finqa":
-        proof = read(HERE / "checks/finqa.publisher.json")
-        require(
-            proof["sha256"] == meta["sha256"] and proof["verified"] == meta["accepted"]
+def controls(key, full=False):
+    if full:
+        from full_pool import screened, CHECK, path as location
+
+        path = location(key)
+        stream = screened(key)
+        meta = read(CHECK / (key + ".screen.json"))
+        meta["accepted"] = meta["passed"]
+        proof = (
+            dict(code=sha(source("finqa", "code/evaluate/evaluate.py").encode()))
+            if key == "finqa"
+            else {}
         )
+        dest = CHECK / (key + ".pages.json")
+    else:
+        path = DATA / "prepared" / key / "rows.bin"
+        meta = read(HERE / "checks" / (key + ".json"))
+        require(meta["sha256"] == digest(path))
+        if key == "finqa":
+            proof = read(HERE / "checks/finqa.publisher.json")
+            require(
+                proof["sha256"] == meta["sha256"]
+                and proof["verified"] == meta["accepted"]
+            )
+        stream = map(json.loads, path.open("rb"))
+        dest = HERE / "checks" / (key + ".controls.json")
+    key = key.removesuffix("_literal")
     count = 0
     previous = {}
     report = {}
-    for raw in path.open("rb"):
-        row = json.loads(raw)
+    for row in stream:
         docs = row["pages"]
         ref = row["reference"]
         files, spec, gold = material(row, "")
@@ -82,7 +99,7 @@ def controls(key):
         report["publisher"] = sha(source("hotpot", "hotpot_evaluate_v1.py").encode())
         report["missing_support_rejected"] = count
     freeze(
-        HERE / "checks" / (key + ".controls.json"),
+        dest,
         dict(
             sha256=meta["sha256"],
             gold=count,
@@ -97,4 +114,4 @@ def controls(key):
 
 
 if __name__ == "__main__":
-    controls(sys.argv[1])
+    controls(sys.argv[1], sys.argv[2:] == ["full"])

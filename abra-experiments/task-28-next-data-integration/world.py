@@ -1,4 +1,4 @@
-"""Freeze one reproducible train variation per allowed task type. Gold stays in the control."""
+"""Replay every train variation of each allowed task type twice. Gold stays in the control."""
 
 import os, sys, json
 from admit import (
@@ -12,7 +12,6 @@ from admit import (
     sha,
     freeze,
     encoded,
-    build,
 )
 from probe import verify
 
@@ -21,8 +20,9 @@ import bridge
 source=pathlib.Path("/tests")
 out=pathlib.Path("/logs/verifier/result.json")
 out.parent.mkdir(parents=True,exist_ok=True)
-ret=dict(candidates=[],errors=[],total=0,train=0)
+ret=dict(candidates=[],errors=[],attempted=0,total=0,train=0)
 try:
+    part,parts=json.loads((source/"split.json").read_bytes())
     env=bridge.start(source)
     from scienceworld.constants import TASKS
     for item in TASKS:
@@ -34,22 +34,26 @@ try:
             env.load(name,0)
             options=env.get_variations_train()
             ret["train"]+=len(options)
-            var=options[0]
-            env.load(name,var,generateGoldPath=True)
-            env.reset()
-            actions=env.get_gold_action_sequence()
-            records=[]
-            for repeat in range(2):
-                state,desc,obs=bridge.reset(env,name,var)
-                empty=json.loads(json.dumps(state))
-                for i in range(0,len(actions),4):
-                    bridge.step(env,state,actions[i:i+4])
-                    if state["done"]:break
-                records.append(state)
-            if records[0]!=records[1] or not state["done"] or state["score"]!=100 or not state["steps"] or empty["score"]>=100:
-                ret["errors"].append("replay")
-                continue
-            ret["candidates"].append(dict(name=name,variant=var,topic=topic,description=desc,obs=obs,gold=state,nop=empty))
+            for j,var in enumerate(options):
+                if j%parts!=part:continue
+                ret["attempted"]+=1
+                try:
+                    env.load(name,var,generateGoldPath=True)
+                    env.reset()
+                    actions=env.get_gold_action_sequence()
+                    records=[]
+                    for repeat in range(2):
+                        state,desc,obs=bridge.reset(env,name,var)
+                        empty=json.loads(json.dumps(state))
+                        for i in range(0,len(actions),4):
+                            bridge.step(env,state,actions[i:i+4])
+                            if state["done"]:break
+                        records.append(state)
+                    if records[0]!=records[1] or not state["done"] or state["score"]!=100 or not state["steps"] or empty["score"]>=100:
+                        ret["errors"].append("replay")
+                        continue
+                    ret["candidates"].append(dict(name=name,variant=var,topic=topic,description=desc,obs=obs,gold=state,nop=empty))
+                except Exception as exc:ret["errors"].append(type(exc).__name__)
         except Exception as exc:ret["errors"].append(type(exc).__name__)
     env.close()
 except Exception as exc:
@@ -58,7 +62,7 @@ out.write_text(json.dumps(ret))
 """
 
 
-def controls():
+def controls(worker=0, ahead=None):
     paths = {
         k + ".zip": next((RAW / "scienceworld").glob(p + "*.whl"))
         for k, p in (
@@ -80,22 +84,64 @@ def controls():
         "runner.py": RUNNER,
         "bridge.py": module.read_bytes(),
     }
-    ret = verify("world-controls", data)
-    freeze(DATA / "world.json", ret)
+    parts = 8
+    ret = dict(candidates=[], errors=[], attempted=0)
+    for part in range(parts):
+        path = DATA / "full" / ("scienceworld-" + str(part) + ".json")
+        files = dict(data, **{"split.json": encoded([part, parts])})
+        key = "science-all-" + str(part)
+        if ahead is not None:
+            if part == ahead:
+                verify(key, files, timeout=5400, lane=7, submit_only=True)
+                return
+            continue
+        if worker and part % 4 != worker:
+            continue
+        if not path.exists():
+            result = verify(key, files, timeout=5400, lane=(2, 4, 10, 11)[worker])
+            freeze(path, result)
+        result = read(path)
+        receipt = read(HERE / "verification" / ("t28-" + key) / "verified.json")
+        require(all(receipt["inputs"][k] == sha(v) for k, v in files.items()))
+        require(
+            result["total"] == 11
+            and result["train"] == 1464
+            and len(result["candidates"]) + len(result["errors"]) == result["attempted"]
+        )
+        ret["attempted"] += result["attempted"]
+        for k in ["candidates", "errors"]:
+            ret[k].extend(result[k])
+        print(
+            "scienceworld",
+            part,
+            result["attempted"],
+            len(result["candidates"]),
+            flush=True,
+        )
+    if worker:
+        return
+    require(
+        ret["attempted"] == 1464
+        and len({(x["name"], x["variant"]) for x in ret["candidates"]})
+        == len(ret["candidates"])
+    )
+    freeze(DATA / "full/world.json", ret)
     summary = dict(
         bridge=digest(module),
         packages=packages,
         **{k: v for k, v in ret.items() if k != "candidates"},
         accepted=len(ret["candidates"]),
-        raw=digest(DATA / "world.json"),
+        raw=digest(DATA / "full/world.json"),
     )
-    print(summary["accepted"], summary["errors"], flush=True)
-    freeze(HERE / "checks/scienceworld.publisher.json", summary)
+    print(summary["accepted"], len(summary["errors"]), flush=True)
+    freeze(HERE / "checks/full/scienceworld.publisher.json", summary)
 
 
 def loader():
-    path = DATA / "world.json"
-    require(digest(path) == read(HERE / "checks/scienceworld.publisher.json")["raw"])
+    path = DATA / "full/world.json"
+    require(
+        digest(path) == read(HERE / "checks/full/scienceworld.publisher.json")["raw"]
+    )
     for r in read(path)["candidates"]:
         key = r["name"]
         prompt = r["description"] + "\n" + r["obs"]
@@ -117,7 +163,7 @@ def loader():
 def check():
     from benchmarks.scienceworld import grade
 
-    samples = read(DATA / "world.json")["candidates"]
+    samples = read(DATA / "full/world.json")["candidates"]
     results = []
     for row in samples:
         ref = dict(initial=row["nop"]["initial"], start=row["nop"]["score"])
@@ -140,9 +186,9 @@ def check():
         else:
             raise AssertionError("cross task")
     freeze(
-        HERE / "checks/scienceworld.controls.json",
+        HERE / "checks/full/scienceworld.replay.json",
         dict(
-            sha256=read(HERE / "checks/scienceworld.json")["sha256"],
+            sha256=read(HERE / "checks/full/scienceworld.screen.json")["sha256"],
             double_replay=len(samples),
             cross_task_blocked=len(samples),
             controls=results,
@@ -152,8 +198,12 @@ def check():
 
 if __name__ == "__main__":
     os.umask(0o077)
-    if sys.argv[1] == "prepare":
+    if sys.argv[1] == "shard":
+        controls(int(sys.argv[2]))
+    elif sys.argv[1] == "prepare":
         controls()
-        build("scienceworld", loader, "scienceworld")
+        from full_pool import screening
+
+        screening("scienceworld")
     else:
         check()

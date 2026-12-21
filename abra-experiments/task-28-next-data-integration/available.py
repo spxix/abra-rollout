@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 DATA = HERE.parents[1] / ".data/processed" / HERE.name
 
 
-def ready(specs):
+def ready(specs, *, variants=False):
     # campaign.plan requires complete coverage of the supplied index.
     limits = {}
     for spec in specs:
@@ -34,6 +34,7 @@ def ready(specs):
     rows = []
     counts = {}
     batch_roots = []
+    grouped = {}
     for name in names:
         root = HERE / "pilots" / ("t28-" + name.replace("_", "-"))
         if name == "openthoughts":
@@ -55,6 +56,9 @@ def ready(specs):
         checks = HERE / "checks"
         if name == "appworld" and (checks / "expanded/appworld.audit.json").exists():
             checks = checks / "expanded"
+        expanded = HERE / "checks/full" / (name + ".json")
+        if expanded.exists() and sha(expanded.read_bytes()) == cat["sources"][name]:
+            checks = expanded.parent
         proof = checks / (name + ".json")
         require(sha(proof.read_bytes()) == cat["sources"][name])
         current = read(proof)
@@ -68,14 +72,28 @@ def ready(specs):
         batch_roots.append(root.name)
         active[name] = cat["sources"][name]
         size = len(rows)
+        seen = set()
+        if not variants and current.get("variants"):
+            seen.update(
+                json.loads(v)["family"]
+                for v in pool.records(name, ref["pool_index"], reserved[name])
+            )
+        folded = 0
         for line in pool.records(name, ref["pool_index"]):
             x = json.loads(line)
             if x["id"] not in reserved[name]:
+                if not variants and current.get("variants"):
+                    if x["family"] in seen:
+                        folded += 1
+                        continue
+                    seen.add(x["family"])
                 rows.append(
                     dict(dataset=name, id=x["id"], item=name, material_sha256=sha(line))
                 )
         remaining = len(rows) - size
-        require(remaining + len(reserved[name]) == current["accepted"])
+        require(remaining + folded + len(reserved[name]) == current["accepted"])
+        if folded:
+            grouped[name] = folded
         if limits[name] is not None:
             require(limits[name] <= remaining)
             del rows[size + limits[name] :]
@@ -101,6 +119,10 @@ def ready(specs):
         relative_path=str(path.relative_to(HERE.parents[1])),
         catalog=sha(assets.CATALOG.read_bytes()),
     )
+    if grouped:
+        summary.update(grouped_variants=grouped)
+    if variants:
+        summary.update(includes_variants=True)
     extra = {
         name: len(reserved[name])
         - len(
@@ -123,10 +145,17 @@ def ready(specs):
     else:
         freeze(receipt, summary)
     print(counts, h)
+    return summary
 
 
 if __name__ == "__main__":
     os.umask(0o077)
     cli = argparse.ArgumentParser()
     cli.add_argument("names", nargs="+", help="dataset or dataset=positive_count")
-    ready(cli.parse_args().names)
+    cli.add_argument(
+        "--variants",
+        action="store_true",
+        help="Include all separately verified initial states and task variants",
+    )
+    args = cli.parse_args()
+    ready(args.names, variants=args.variants)

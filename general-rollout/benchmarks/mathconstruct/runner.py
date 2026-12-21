@@ -8,12 +8,22 @@ def timeout(*_):
     raise TimeoutError()
 
 
-def check(problem, answer):
-    if (
-        not isinstance(answer, list)
-        or not all(type(x) is int and x.bit_length() <= 128 for x in answer)
-        or not 2 <= len(answer) <= 300
+def structure(answer):
+    if not isinstance(answer, list) or not answer:
+        return None
+    if all(type(x) is int for x in answer):
+        return "integers"
+    if all(
+        isinstance(x, list) and x and all(type(n) is int for n in x) for x in answer
     ):
+        return "nested"
+    if all(isinstance(x, str) and x for x in answer):
+        return "strings"
+    return None
+
+
+def check(problem, answer, form="integers"):
+    if structure(answer) != form:
         return "format"
     result = problem.check(answer)
     if isinstance(result, tuple):
@@ -34,34 +44,80 @@ def original(entry):
     return getattr(importlib.import_module(name), klass).get_original()
 
 
+def mutations(gold):
+    for i, row in enumerate(gold):
+        if type(row) is int:
+            for delta in (1, -1):
+                yield gold[:i] + [row + delta] + gold[i + 1 :]
+        elif isinstance(row, list):
+            for changed in mutations(row):
+                yield gold[:i] + [changed] + gold[i + 1 :]
+        else:
+            alphabet = sorted(set("".join(gold)))
+            for j, char in enumerate(row):
+                for other in alphabet:
+                    if other != char:
+                        yield (
+                            gold[:i] + [row[:j] + other + row[j + 1 :]] + gold[i + 1 :]
+                        )
+
+
+def permutations(gold):
+    yield gold[::-1]
+    if isinstance(gold[0], (list, str)):
+        yield [x[::-1] for x in gold]
+    for i in range(1, len(gold)):
+        yield gold[i:] + gold[:i]
+
+
 def panel(entries):
     c = collections.Counter()
     retained = []
     for entry in entries:
         c["loaded"] += 1
-        signal.alarm(6)
+        signal.alarm(20)
         try:
             problem = original(entry)
-            gold = problem.get_solution()
-            if check(problem, gold) != "pass":
+            gold = json.loads(json.dumps(problem.get_solution()))
+            form = structure(gold)
+            if form is None:
+                c["other_type"] += 1
+                continue
+            c[form] += 1
+
+            def verdict(candidate):
+                try:
+                    return check(problem, json.loads(json.dumps(candidate)), form)
+                except (
+                    ValueError,
+                    TypeError,
+                    IndexError,
+                    ZeroDivisionError,
+                    OverflowError,
+                ):
+                    return "invalid_input"
+
+            if verdict(gold) != "pass" or verdict([]) != "format":
                 continue
             c["gold"] += 1
-            if check(problem, []) != "format":
-                continue
-            alt = gold[::-1]
-            if alt == gold or check(problem, alt) != "pass":
-                continue
-            c["alternative"] += 1
-            for i in range(min(3, len(gold))):
-                if any(
-                    check(problem, gold[:i] + [gold[i] + delta] + gold[i + 1 :])
-                    == "violation"
-                    for delta in (1, -1)
-                ):
-                    retained.append(dict(entry=entry, prompt=str(problem), gold=gold))
-                    c["specific_negative"] += 1
+            alternate = any(
+                a != gold and verdict(a) == "pass" for a in permutations(gold)
+            )
+            negative = False
+            for change in mutations(gold):
+                code = verdict(change)
+                alternate |= code == "pass"
+                negative |= code == "violation"
+                if alternate and negative:
                     break
-        except BaseException as exc:
+            c["alternative"] += int(alternate)
+            if not (alternate and negative):
+                continue
+            retained.append(
+                dict(entry=entry, prompt=str(problem), gold=gold, form=form)
+            )
+            c["specific_negative"] += 1
+        except Exception as exc:
             c[type(exc).__name__] += 1
         finally:
             signal.alarm(0)
@@ -76,7 +132,7 @@ def verify(request):
     except (ValueError, RecursionError):
         return dict(result="format")
     try:
-        return dict(result=check(problem, answer))
+        return dict(result=check(problem, answer, request.get("form", "integers")))
     except (ValueError, TypeError, IndexError, ZeroDivisionError, OverflowError):
         return dict(result="invalid_input")
 

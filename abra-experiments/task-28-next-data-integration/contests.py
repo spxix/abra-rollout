@@ -3,7 +3,6 @@
 import concurrent.futures as cf
 import io
 import json
-import sys
 from pathlib import Path
 from urllib.parse import quote
 import pyarrow.parquet as pq
@@ -41,7 +40,12 @@ class Remote(io.RawIOBase):
         end = self.size if n < 0 else min(start + n, self.size)
         if start == end:
             return b""
-        check(end - start <= 64 * 1024**2)
+        chunk = 64 * 1024**2
+        if end - start > chunk:
+            parts = bytearray()
+            while self.pos < end:
+                parts.extend(self.read(min(chunk, end - self.pos)))
+            return bytes(parts)
         path = self.folder / f"{start}-{end}"
         if not path.exists():
             headers = omni.auth() | {
@@ -167,7 +171,7 @@ def main():
             return {}
 
     with cf.ThreadPoolExecutor(4) as p:
-        rows = list(p.map(one, slices[: int(sys.argv[1])]))
+        rows = list(p.map(one, slices))
     print(
         len([x for x in rows if x]),
         {k: sum(r.get(k, 0) for r in rows) for k in ("rows", "enough", "hq")},

@@ -46,7 +46,7 @@ def source(name):
             yield fs
 
 
-def audit(name):
+def audit(name, out=None):
     c = collections.Counter()
     images = set()
     checks = set()
@@ -133,7 +133,7 @@ def audit(name):
         finish(name, c)
     else:
         freeze(
-            HERE / ("checks/" + name + ".harbor.json"),
+            (out or HERE / "checks") / (name + ".harbor.json"),
             dict(counts=c, input=digest(SOURCE / name / "data.json")),
         )
         print(name, c, flush=True)

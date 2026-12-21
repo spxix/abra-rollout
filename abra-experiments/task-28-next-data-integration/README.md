@@ -10,7 +10,7 @@
 umask 077
 E=abra-experiments/task-28-next-data-integration
 PY="$HOME/.cache/abra-leaderboard-official/venv/bin/python"
-export PYTHONPATH="$PWD/.local/omni/main-extra:$PWD/general-rollout:$HOME/.cache/abra-coding-eval/venv/lib/python3.12/site-packages"
+export PYTHONPATH="$PWD/.local/omni/main-extra:$PWD/general-rollout:$HOME/.cache/abra-coding-eval/venv/lib/python3.12/site-packages:$PWD/$E:$PWD/.local/omni/runtime/env/lib/python3.12/site-packages"
 "$PY" -B "$E/results.py"
 "$PY" -B "$E/trace_audit.py"
 "$PY" -B "$E/readback.py" --catalog
@@ -21,10 +21,19 @@ export PYTHONPATH="$PWD/.local/omni/main-extra:$PWD/general-rollout:$HOME/.cache
 - [available.py](available.py) 接受有训练回读证据的分项名，按参数顺序生成有序私有索引。它会剔除工作区内全部已初始化训练批次的预留题，包括零分题。只有生成索引的步骤，没有提交操作。按发布顺序取未预留题，写分项名取全部，写 `分项名=数量` 只取指定数量。例子从两个检索来源各取部分题。
 
 ```bash
-"$PY" -B "$E/available.py" finqa=2 hotpot=1
+"$PY" -B "$E/available.py" finqa hotpot
+"$PY" -B "$E/available.py" --variants appworld
 ```
 
 [available/](available/) 中与输出摘要同名的文件给出各分项余量和受限文件位置。新批次要覆盖所选索引全部行，配置里的 `order` 和 `training` 使用题单里实际有题的分项及顺序。先初始化再生成下一批，避免两张尚未预留的索引相互重叠。正式批次另建配置，使用[统一入口](../../general-rollout/README.md#跨批采集入口)和新的批次名。不要复用验证题单或将本次验证模型默认设为正式教师。
+
+默认每个未使用母题保留一个代表。显式加 `--variants` 时保留所有通过独立验证且未派发的初态和参数变体，仍按题号扣除已保留的样本。两个索引存在重合，切换前应从当前账本重新生成。只有调用者指定 `分项=数量` 才对新索引限量，题池始终完整。
+
+## 全量建池与证据
+
+- [recheck.py](recheck.py) 重读冻结来源，目录级停止证据见 [recheck/](checks/full/recheck/)。[full_pool.py](full_pool.py) 对可适配记录逐条过滤，重复执行须匹配已有摘要。题面、原解、页面与初态保留在受限目录。
+- [expand.py](expand.py) 按 `ORDER` 合并历史前缀和通过定标的新增记录。[release.py](release.py) 写目录和来源绑定，只在发布新版本时运行。每项的建池、定标、索引与准备回读证据在 [checks/full/](checks/full/)。
+- [qualify.py](qualify.py) 在新目录验证完毕后复核跨来源并题、首轮索引、两个余量视图及分片覆盖，只写入索引和脱敏统计。历史目录及原始回执用于重放，首轮脚本以计划中的首轮提交为准。
 
 ## 数据和定标
 
@@ -36,19 +45,19 @@ export PYTHONPATH="$PWD/.local/omni/main-extra:$PWD/general-rollout:$HOME/.cache
 | 分项 | 取材、对照和冻结入口 |
 |---|---|
 | sand_math | `admit.py`、`math_checks.py`，后者使用现有 Math-Verify 0.9.0 环境 |
-| finqa、hotpot | `retrieval.py`、`reference_checks.py`、`page_checks.py`，分别带分项名。历史 HotpotQA 的连续指标回读另见 [hotpot_summary.py](hotpot_summary.py) |
+| finqa、hotpot | `retrieval.py`、`reference_checks.py`、`page_checks.py`，分别使用分项名，页面检查附加 `full`。另对 `hotpot_literal` 验证原文证据。历史 HotpotQA 的连续指标回读另见 [hotpot_summary.py](hotpot_summary.py) |
 | mechanics | `mechanics.py`、`mechanics_checks.py` |
 | collie | `collie.py`、`validator_checks.py collie` |
-| bigcode、kodcode | `functions.py scope`、`function_checks.py`、`functions.py build`、`validator_checks.py`，分别附两项名称 |
+| bigcode、kodcode | `functions.py scope` 和 `full_pool.py` 处理分项与对应的 `_extra`。用 `test_all.py`、`function_checks.py`、`scientific.py` 执行隔离对照。`kod_origins.py` 复核原始指令、实现及接口 |
 | scienceworld | `simulator.py`、`world.py prepare`、`world.py check` |
 | mathconstruct、geometry | `construction.py` 与 `geometry.py` 分别封装标准判题程序和点线等式检查 |
-| appworld | `app_engine.py`、`apps.py`、`business.py prepare`、`business.py sealed`。引擎、每题初态、答后注入的测试包分别封存 |
-| openthoughts | `commands.py text`、`check_capture.py` |
-| orbit、phys | `evidence.py web physics`、`visual_controls.py`、`judged.py orbit phys`。扩大定标样本时按摘要重用 [首轮记录](checks/panel/) |
+| appworld | `app_engine.py`、`apps.py`、`business.py train`、`business.py payments`。引擎、每题初态、答后注入的测试包分别封存 |
+| openthoughts | `commands.py full`、`check_capture.py` |
+| orbit、phys | `evidence.py web physics`、`visual_controls.py`、`judged.py` 按来源执行，`physics_extra.py` 补齐无图与多图，`judge_close.py` 核对判决。扩大定标样本时按摘要重用 [首轮记录](checks/panel/) |
 
 ## 冻结与复验
 
-[publish.py](publish.py) 在无在途批次时按分项核验材料、控制结果、交叉去重和准备入口。需要客体的分项使用对应 [适配器](../../general-rollout/benchmarks/) 的 `source.json` 所绑定的镜像。登记会更新全局目录并写入受限记录，只在建池时执行。目录、源码和输入都要在派发前冻结。
+首轮的 [publish.py](publish.py) 在无在途批次时按分项核验材料、控制结果、交叉去重和准备入口。需要客体的分项使用对应 [适配器](../../general-rollout/benchmarks/) 的 `source.json` 所绑定的镜像。登记会更新全局目录并写入受限记录，只在建池时执行。目录、源码和输入都要在派发前冻结。
 
 [gateway.py](gateway.py) 的 `build`、`plain`、`tool`、`controls` 分别负责外层构建、无工具作答、有工具作答及裁判和整轨筛选对照。[pilot.py](pilot.py) 仅用于验证。每个分项最多 3 题，按已冻结的题号、分片和回执接续，每题单独提交及复判。历史重放须使用对应编排提交及该提交的题池目录。仅判分失败时保留同一份作答，禁止因失分重采。每个分项的 `checks/<分项>.json` 记录建池，`.controls.json` 记录定标，`.audit.json` 记录去重，`.prepared.json` 记录换题与漂移测试，`.outcomes.json` 和 `.trace.json` 记录逐题身份、结果和轨迹核验。
 

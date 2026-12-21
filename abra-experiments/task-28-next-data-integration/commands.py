@@ -1,15 +1,13 @@
 """Replay deterministic, read-only text transforms and the original cmp verifier."""
 
-import json, os, base64, re, shlex, collections, sys
+import json, os, base64, re, collections, sys
 from terminal_audit import source
 from admit import (
     DATA,
     HERE,
-    RAW,
     require,
     read,
     digest,
-    build,
     freeze,
     sha,
     encoded,
@@ -17,6 +15,7 @@ from admit import (
 )
 from filters import reject, sensitive
 from probe import verify
+from full_pool import CHECK, STORE, screening
 
 
 def sample():
@@ -30,7 +29,7 @@ def sample():
         cmd = m["mutated_bash"].strip()
         if (
             not re.fullmatch(
-                r"(?:grep|cat|sort|wc|head|tail|cut|uniq|tr)\b[^\n;$<>\x60&]{1,260}",
+                r"(?:grep|cat|sort|wc|head|tail|cut|uniq|tr|paste|comm|tac|rev|nl|fold|expand|unexpand|cmp|diff|join|du|basename|dirname|seq)\b[^\n;$<>\x60&]+",
                 cmd,
             )
             or cmd.encode() not in files["solution/solve.sh"]
@@ -45,7 +44,8 @@ def sample():
         expected = files["tests/expected_output.txt"]
         q = files["instruction.md"].decode()
         if not (
-            18 <= len(expected.strip()) <= 32768
+            expected.strip()
+            and len(expected) <= 65536
             and expected.strip() not in q.encode()
             and m["target_output_file"] == "command_capture.txt"
             and not reject(q)
@@ -59,7 +59,6 @@ def sample():
         }
         if (
             not seeds
-            or sum(map(len, seeds.values())) > 48000
             or not any(k in cmd for k in seeds)
             or any(not re.fullmatch(r"[\w.-]+", k) or ".." in k for k in seeds)
         ):
@@ -76,7 +75,10 @@ def sample():
         if sensitive("\n".join(extra)) or guard.CODE.search("\n".join(extra)):
             continue
         if not all(
-            re.match(r"^(grep|cat|sort|wc|head|tail|cut|uniq|tr)\b", x.strip())
+            re.match(
+                r"^(grep|cat|sort|wc|head|tail|cut|uniq|tr|paste|comm|tac|rev|nl|fold|expand|unexpand|cmp|diff|join|du|basename|dirname|seq)\b",
+                x.strip(),
+            )
             for x in cmd.split("|")
         ):
             continue
@@ -95,10 +97,10 @@ def sample():
         )
         test = files["tests/test.sh"]
     require(panel and b"cmp -s" in test)
-    freeze(DATA / "commands.json", panel)
+    freeze(STORE / "commands.json", panel)
     freeze(
-        HERE / "checks/openthoughts.scope.json",
-        dict(counts=c, sha256=digest(DATA / "commands.json"), test=sha(test)),
+        CHECK / "openthoughts.scope.json",
+        dict(counts=c, sha256=digest(STORE / "commands.json"), test=sha(test)),
     )
     print(c, flush=True)
     return panel, test
@@ -140,8 +142,8 @@ out.write_text(json.dumps(result))
 
 
 def loader():
-    panel = read(DATA / "commands.json")
-    valid = read(HERE / "checks/openthoughts.publisher.json")["valid"]
+    panel = read(STORE / "commands.json")
+    valid = read(CHECK / "openthoughts.publisher.json")["valid"]
     for row, ok in zip(panel, valid, strict=True):
         if not ok:
             yield "control_failure"
@@ -164,7 +166,7 @@ if __name__ == "__main__":
             "input.json": encoded(panel),
             "wrapper.sh": test,
         }
-        result = verify("short-" + sys.argv[1], data)
+        result = verify("short-full", data, lane=4)
         flags = [
             r["equal"]
             and not r["exit"]
@@ -174,20 +176,13 @@ if __name__ == "__main__":
             for r in result["controls"]
         ]
         freeze(
-            HERE / ("checks/openthoughts." + sys.argv[1] + ".json"),
+            CHECK / ("openthoughts." + sys.argv[1] + ".json"),
             dict(valid=flags, result=result, bridge=digest(bridge)),
         )
         print(len(flags), sum(flags), result.get("error"), flush=True)
         if any(flags) and len(flags) == len(panel):
             freeze(
-                HERE / "checks/openthoughts.publisher.json",
+                CHECK / "openthoughts.publisher.json",
                 dict(valid=flags, result=result, bridge=digest(bridge)),
             )
-            build("openthoughts", loader, "openthoughts")
-            freeze(
-                HERE / "checks/openthoughts.controls.json",
-                dict(
-                    sha256=read(HERE / "checks/openthoughts.json")["sha256"],
-                    publisher=digest(HERE / "checks/openthoughts.publisher.json"),
-                ),
-            )
+            screening("openthoughts")

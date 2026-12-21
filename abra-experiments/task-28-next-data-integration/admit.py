@@ -52,10 +52,20 @@ def sand():
     for item in records:
         text = item["problem"]
         solution = item["solution"]
-        # Keep only consistent, explicit, single-valued integers. Never use the rationale as input.
-        boxed = re.findall(r"\\boxed\s*\{\s*(-?\d{1,15})\s*\}", solution)
+        boxed = []
+        for match in re.finditer(r"\\boxed\s*\{", solution):
+            depth = 1
+            for i in range(match.end(), len(solution)):
+                if solution[i] == "{":
+                    depth += 1
+                if solution[i] == "}":
+                    depth -= 1
+                if not depth:
+                    boxed.append(solution[match.end() : i].strip())
+                    break
         if (
             not boxed
+            or not all(boxed)
             or len(boxed) != solution.count(r"\boxed")
             or len(set(boxed)) != 1
             or re.search(
@@ -63,7 +73,7 @@ def sand():
                 text,
             )
         ):
-            yield "non_unique_or_non_integer"
+            yield "missing_ambiguous_or_open"
             continue
         yield (
             dict(
@@ -77,7 +87,8 @@ def sand():
         )
 
 
-def filter_rows(name, stream):
+def filter_rows(name, stream, *, matcher=None, defer_dedup=False, allow_empty=False):
+    match = matcher or guard.matches
     excluded = collections.Counter()
     candidates = []
     seen = set()
@@ -107,11 +118,14 @@ def filter_rows(name, stream):
         row["family"] = sha(row["family"].encode())
         require(identity not in seen)
         seen.add(identity)
+        # Original payment metadata is checked separately for topic and always included in matching.
+        if name == "appworld" and "db_matches" in row:
+            extra = [*extra, *row.pop("db_matches")]
         candidates.append((row, extra))
     pending = []
     for pos in range(0, len(candidates), 64):
         part = candidates[pos : pos + 64]
-        flags = guard.matches([(x["prompt"], texts) for x, texts in part])
+        flags = match([(x["prompt"], texts) for x, texts in part])
         for (row, extra), bits in zip(part, flags, strict=True):
             if any(bits):
                 excluded[("old", "blacklist", "documents")[bits.index(1)]] += 1
@@ -121,15 +135,17 @@ def filter_rows(name, stream):
     retained = []
     for row, extra in sorted(pending, key=lambda x: sha(encoded([SEED, x[0]["id"]]))):
         identities = {row["family"], *guard.keys(row["prompt"])}
-        if not groups.isdisjoint(identities):
+        if not defer_dedup and not groups.isdisjoint(identities):
             excluded["same_family"] += 1
             continue
         groups.update(identities)
         retained.append((row, extra))
-    require(len(retained) + sum(excluded.values()) == total and retained)
+    require(
+        len(retained) + sum(excluded.values()) == total and (allow_empty or retained)
+    )
     # Full second pass also binds the exact question material used at solve time.
     for pos in range(0, len(retained), 64):
-        checks = guard.matches(
+        checks = match(
             [(row["prompt"], extra) for row, extra in retained[pos : pos + 64]]
         )
         require(not any(any(flags) for flags in checks))

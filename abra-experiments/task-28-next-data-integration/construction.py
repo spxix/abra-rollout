@@ -7,16 +7,15 @@ from admit import (
     archive,
     guard,
     read,
-    build,
     require,
     freeze,
-    write,
     sha,
     digest,
     encoded,
 )
 from probe import verify
-import ast, sys, os, json, re, io, zipfile
+from full_pool import CHECK, STORE, screening
+import ast, os, json, re, io, zipfile
 
 
 def package():
@@ -85,7 +84,7 @@ def package():
     with zipfile.ZipFile(stream, "w") as z:
         for key, data in sorted(files.items()):
             z.writestr(zipfile.ZipInfo(key), data, compress_type=zipfile.ZIP_DEFLATED)
-    write(DATA / "checks.zip", stream.getvalue())
+    require(sha(stream.getvalue()) == digest(DATA / "checks.zip"))
     return entries
 
 
@@ -94,21 +93,23 @@ def panel():
     runner = HERE.parents[1] / "general-rollout/benchmarks/mathconstruct/runner.py"
     if not runner.exists():
         runner = DATA / "staging/mathconstruct/runner.py"
+    code = runner.read_text()
     files = {
         "input.json": encoded(dict(entries=entries)),
         "checks.zip": (DATA / "checks.zip").read_bytes(),
-        "runner.py": runner.read_bytes(),
+        "runner.py": code.encode(),
     }
-    result = verify("construct-templates", files, timeout=1000)
+    result = verify("construct-objects", files, timeout=3000, lane=8)
     print(len(entries), result.get("counts"), result.get("error"), flush=True)
-    freeze(DATA / "construction.json", result)
+    freeze(STORE / "construction-objects.json", result)
     freeze(
-        HERE / "checks/mathconstruct.publisher.json",
+        CHECK / "mathconstruct_objects.publisher.json",
         dict(
+            verifier=digest(runner),
             count=len(entries),
             counts=result.get("counts"),
             error=result.get("error"),
-            sha256=digest(DATA / "construction.json"),
+            sha256=digest(STORE / "construction-objects.json"),
             files={k: sha(v) for k, v in files.items()},
             wheels={
                 w.name: digest(w)
@@ -119,7 +120,7 @@ def panel():
 
 
 def loader():
-    for x in read(DATA / "construction.json")["examples"]:
+    for x in read(STORE / "construction-objects.json")["examples"]:
         prompt = x["prompt"]
         if not prompt or re.search(
             r"(?i)\b(?:prove|proof|show that|why|justify|find all|smallest|largest|minimum|maximum)\b",
@@ -132,8 +133,10 @@ def loader():
                 origin=x["entry"],
                 family=guard.normal(prompt),
                 prompt=prompt,
-                stratum="integer_list",
-                reference=dict(entry=x["entry"]),
+                stratum="integer_list" if x["form"] == "integers" else x["form"],
+                reference=dict(entry=x["entry"])
+                if x["form"] == "integers"
+                else dict(entry=x["entry"], form=x["form"]),
             ),
             [json.dumps(x["gold"])],
         )
@@ -142,12 +145,5 @@ def loader():
 if __name__ == "__main__":
     os.umask(0o077)
     panel()
-    if read(DATA / "construction.json").get("examples"):
-        build("mathconstruct", loader, "mathconstruct")
-        freeze(
-            HERE / "checks/mathconstruct.controls.json",
-            dict(
-                sha256=read(HERE / "checks/mathconstruct.json")["sha256"],
-                evidence=digest(HERE / "checks/mathconstruct.publisher.json"),
-            ),
-        )
+    if read(STORE / "construction-objects.json").get("examples"):
+        screening("mathconstruct_objects")

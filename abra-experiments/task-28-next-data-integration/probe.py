@@ -1,6 +1,7 @@
 """Run model-free diagnostics and frozen controls through eval-pre verification mode."""
 
 import json
+import fcntl
 import os
 from pathlib import Path
 
@@ -12,10 +13,14 @@ from core.files import encoded, read, freeze, sha, write
 from gateway import HERE, CHECK, COMMIT, SCHEDULE, require
 
 
-def verify(key, data, timeout=600, env=None):
+def verify(key, data, timeout=600, env=None, *, lane=0, submit_only=False):
     s = ledger.Sample("deepcoder", "control", 1)
     root = HERE / "verification" / ("t28-" + key)
-    with ledger.locked(HERE / "verification"):
+    require(0 <= lane < 12)
+    slot = HERE / "verification"
+    if lane:
+        slot = slot / ("offline" if lane == 1 else f"offline-{lane}")
+    with ledger.locked(slot):
         c = read(CHECK / "t28-affinity-tool/config.json")
         require(build.verified(CHECK, COMMIT) == c["image"])
         analysis_host.configure(c)
@@ -48,45 +53,56 @@ def verify(key, data, timeout=600, env=None):
         freeze(
             root / s.path / "verify-ready.json", {k: sha(b) for k, b in files.items()}
         )
-        if not controller.receipts(root):
-            require(not grade.quota(c).paused())
-            current = [
-                x["runId"]
-                for x in platform.get("runs")["runs"]
-                if x["status"] not in TERMINAL
-            ]
-            known = [
-                f
-                for rid in current
-                for f in HERE.glob("**/runs/" + rid + "/receipt.json")
-            ]
-            require(len(known) <= 1 and all(read(f)["kind"] == "answer" for f in known))
-            require(
-                sum(
-                    max(
-                        1,
-                        len(
-                            abra.cli("status", rid, "--json")
-                            .get("progress", {})
-                            .get("cases", [])
-                        ),
-                    )
+        with (HERE / "verification" / ".submit.lock").open("a") as guard:
+            fcntl.flock(guard.fileno(), fcntl.LOCK_EX)
+            if not controller.receipts(root):
+                require(not grade.quota(c).paused())
+                current = [
+                    x["runId"]
+                    for x in platform.get("runs")["runs"]
+                    if x["status"] not in TERMINAL
+                ]
+                known = [
+                    f
                     for rid in current
+                    for f in HERE.glob("**/runs/" + rid + "/receipt.json")
+                ]
+                require(
+                    len(known) < 12
+                    and all(read(f)["kind"] in ("answer", "verify") for f in known)
                 )
-                < 60
+                require(
+                    sum(
+                        max(
+                            1,
+                            len(
+                                abra.cli("status", rid, "--json")
+                                .get("progress", {})
+                                .get("cases", [])
+                            ),
+                        )
+                        for rid in current
+                    )
+                    < 60
+                )
+                freeze(
+                    root / "preflight.json",
+                    dict(
+                        at=abra.now(),
+                        active=len(current),
+                        cleared={k: len(v) for k, v in clear.items()},
+                        image=spec["image"],
+                    ),
+                )
+            meta, payload = controller.request(
+                root, {s: {"backend": "dind"}}, [s], "verify", c, SCHEDULE, clear
             )
-            freeze(
-                root / "preflight.json",
-                dict(
-                    at=abra.now(),
-                    active=len(current),
-                    cleared={k: len(v) for k, v in clear.items()},
-                    image=spec["image"],
-                ),
-            )
-        meta, payload = controller.request(
-            root, {s: {"backend": "dind"}}, [s], "verify", c, SCHEDULE, clear
-        )
+            if not controller.receipts(root):
+                rec = abra.reserve(root, c, "verify", meta, payload)
+                print(root.name, rec["run_id"], flush=True)
+                require(abra.send(root, rec, payload, grade.quota(c)))
+        if submit_only:
+            return
         rec, item, profile = build.run(root, c, "verify", meta, payload)
         proof = archive.capture(root, rec, item)
         archive.validate(root, rec, item, proof)

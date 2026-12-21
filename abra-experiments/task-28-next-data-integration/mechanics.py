@@ -5,8 +5,6 @@ import gzip
 import json
 import math
 import os
-import re
-import sys
 from admit import (
     DATA,
     HERE,
@@ -16,26 +14,13 @@ from admit import (
     encoded,
     freeze,
     read,
-    build,
     guard,
     reject,
 )
 from probe import verify
 
-UNITS = {
-    "m",
-    "m/s",
-    "N",
-    "m/s^2",
-    "kg",
-    "J",
-    "rad/s",
-    "degrees",
-    "s",
-    "W",
-    "rad/s^2",
-    "N/m",
-}
+from benchmarks.mechanics import UNITS
+
 RUNNER = b"""import json,gzip,contextlib,io,math,pathlib,builtins
 rows=json.loads(gzip.decompress(pathlib.Path("/tests/refs.gz").read_bytes()))
 output=[]
@@ -68,10 +53,14 @@ def allowed(code):
             return False
         if isinstance(n, ast.Name) and n.id.startswith("__"):
             return False
-        if isinstance(n, ast.Attribute) and (
-            n.attr.startswith("_")
-            or not isinstance(n.value, ast.Name)
-            or n.value.id != "math"
+        if (
+            isinstance(n, ast.Attribute)
+            and n.attr != "append"
+            and (
+                n.attr.startswith("_")
+                or not isinstance(n.value, ast.Name)
+                or n.value.id != "math"
+            )
         ):
             return False
         if isinstance(n, ast.Call):
@@ -84,6 +73,8 @@ def allowed(code):
                 "ValueError",
                 "sum",
                 "len",
+                "zip",
+                "ZeroDivisionError",
                 "round",
                 "min",
                 "max",
@@ -112,7 +103,9 @@ def raw():
             yield "unsupported_reference_or_content"
             continue
         n = float(row["execution_result"])
-        if not (1e-7 < abs(n) < 1e10):
+        if not math.isfinite(n) or math.isclose(
+            n, n * 1.01, rel_tol=1e-4, abs_tol=1e-12
+        ):
             yield "unstable_scale"
             continue
         yield i, row, n, unit
@@ -121,23 +114,24 @@ def raw():
 def verify_reference():
     items = [[r[1]["code"], r[2]] for r in raw() if not isinstance(r, str)]
     data = gzip.compress(encoded(items), mtime=0)
-    flags = verify("mechanics-solve", {"runner.py": RUNNER, "refs.gz": data})
+    flags = verify("mechanics-full", {"runner.py": RUNNER, "refs.gz": data})
     require(len(flags) == len(items) and all(type(x) is bool for x in flags))
-    freeze(DATA / "mechanics.flags", flags)
+    freeze(DATA / "full/mechanics.flags", flags)
     summary = dict(
         programs=len(flags),
         both_pass=sum(flags),
         sha256=sha(data),
         flags=sha(encoded(flags)),
     )
-    freeze(HERE / "checks/mechanics.publisher.json", summary)
+    freeze(HERE / "checks/full/mechanics.publisher.json", summary)
     print(summary)
 
 
 def loader():
-    flags = read(DATA / "mechanics.flags")
+    flags = read(DATA / "full/mechanics.flags")
     require(
-        sha(encoded(flags)) == read(HERE / "checks/mechanics.publisher.json")["flags"]
+        sha(encoded(flags))
+        == read(HERE / "checks/full/mechanics.publisher.json")["flags"]
     )
     it = iter(flags)
     for r in raw():
@@ -164,6 +158,4 @@ def loader():
 
 if __name__ == "__main__":
     os.umask(0o077)
-    if not (HERE / "checks/mechanics.publisher.json").exists():
-        verify_reference()
-    build("mechanics", loader, "mechanics")
+    verify_reference()

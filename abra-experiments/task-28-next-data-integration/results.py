@@ -114,4 +114,8 @@ if __name__ == "__main__":
             - all_results["appworld"]["pool"]
             + read(expanded)["checked"]
         )
+    from core import assets
+
+    views = read(assets.CATALOG)["pools"]
+    totals["published_pool"] = sum(views[name]["count"] for name in all_results)
     print(totals)

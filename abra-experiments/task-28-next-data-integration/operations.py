@@ -94,12 +94,36 @@ def audit(done):
     if not done:
         return
     owned = {}
+    absent = {}
     for p in sorted(HERE.glob("**/runs/*/receipt.json")):
         rec = read(p)
         rid = rec["run_id"]
         require(rid == p.parent.name and rid not in owned)
         area = p.relative_to(HERE).parts[0]
         require(area in ("verification", "gateway", "pilots"))
+        if area == "verification" and (p.parents[2] / "absent.json").exists():
+            import subprocess
+
+            record = read(p.parents[2] / "absent.json")
+            require(
+                record["run_id"] == rid
+                and not record["accepted"]
+                and record["status"] == 404
+            )
+            require(
+                all(not read(f)["accepted"] for f in p.parent.glob("submit-*.json"))
+            )
+            result = subprocess.run(
+                ["abra", "status", rid, "--json"], capture_output=True, timeout=90
+            )
+            require(
+                result.returncode
+                and f"GET api/lab/runs/{rid}: 404 not_found".encode() in result.stderr
+            )
+            absent[rid] = dict(
+                confirmed=404, at=abra.now(), receipt=sha(p.read_bytes())
+            )
+            continue
         if area == "verification":
             require(read(p.parents[2] / "verified.json")["model_calls"] == 0)
         owned[rid] = dict(
@@ -121,6 +145,7 @@ def audit(done):
         pilots=pools,
         slot_seconds=dict(total),
         runs=owned,
+        not_accepted=absent,
         statuses=dict(states),
         observed=t,
         shared=dict(

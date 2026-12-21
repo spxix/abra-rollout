@@ -1,4 +1,4 @@
-"""Bounded frozen web and diagram panels. Judges only see isolated, filtered candidates."""
+"""Frozen web and diagram sources. Judges only see isolated, filtered candidates."""
 
 import collections, os, base64, json, re, sys
 from admit import (
@@ -9,10 +9,7 @@ from admit import (
     read,
     sha,
     freeze,
-    encoded,
     digest,
-    filter_rows,
-    build,
 )
 from compatibility import records
 from filters import sensitive, reject
@@ -25,7 +22,6 @@ def web():
     for line in (DATA / "prepared/hotpot/rows.bin").open("rb"):
         hot.update(norm(t) for t, i in json.loads(line)["reference"]["support"])
     counts = collections.Counter()
-    chosen = []
     for x in records(
         "orbit",
         [
@@ -45,55 +41,44 @@ def web():
             or x["external_judge"].casefold() == "human"
             or norm(x["seed"]) in hot
         ):
+            yield "not_model_or_seed_overlap"
             continue
         facts = x["verification_checklist"]
         if (
-            not 2 <= len(facts) <= 6
-            or len(x["answer"]) > 90
+            not facts
+            or not norm(x["answer"])
+            or not norm(x["seed"])
             or any(not f["citations"] or not f["text"] for f in facts)
         ):
+            yield "incomplete_checklist"
             continue
         urls = [
             [x["citation_urls"].get(cid.strip("[]")) for cid in f["citations"]]
             for f in facts
         ]
         used = set(sum(urls, []))
-        if not 2 <= len(used) <= 5:
-            continue
         docs = {d["url"]: d["text"] for d in x["scraped_documents"] if d["text"]}
         if not used.issubset(docs):
+            # Keep the legacy reason code only for incomplete records. Never truncate citations.
+            yield (
+                "original_citations_exceed_reader_contract"
+                if sum(map(len, urls)) > 30
+                else "missing_cited_page"
+            )
             continue
-        counts["compact_links"] += 1
-        if (
-            max(len(docs[u]) for u in used) > 24000
-            or sum(len(docs[u]) for u in used) > 55000
-        ):
-            continue
-        counts["compact_pages"] += 1
-        if norm(x["answer"]) == "" or not any(
-            norm(x["answer"]) in norm(docs[u]) for u in used
-        ):
-            continue
+        counts["sources_intact"] += 1
         combined = "\n".join(
             [
                 x["question"],
                 x["answer"],
                 x["seed"],
                 *(f["text"] for f in facts),
-                *(u + " " + docs[u] for u in used),
+                *(u + " " + docs[u] for u in sorted(used)),
             ]
         )
         if sensitive(combined) or guard.CODE.search(combined) or reject(x["question"]):
+            yield "unsafe_or_invalid_question"
             continue
-        ratios = []
-        for fact, group in zip(facts, urls):
-            tokens = set(norm(fact["text"]).split())
-            ratios.append(
-                max(
-                    len(tokens & set(norm(docs[u]).split())) / max(len(tokens), 1)
-                    for u in group
-                )
-            )
         counts["precheck"] += 1
         titles = {u: f"Page {i}" for i, u in enumerate(sorted(used), 1)}
         pages = {
@@ -107,39 +92,18 @@ def web():
             facts=[f["text"] for f in facts],
             sources=[[titles[u] for u in group] for group in urls],
         )
-        chosen.append(
-            (
-                min(ratios),
-                dict(
-                    origin=x["_id"],
-                    family=norm(x["seed"]),
-                    stratum=str(len(used)),
-                    prompt=x["question"],
-                    reference=ref,
-                    pages=pages,
-                ),
-                [combined],
-            )
+        yield (
+            dict(
+                origin=x["_id"],
+                family=norm(x["seed"]),
+                stratum=str(len(used)),
+                prompt=x["question"],
+                reference=ref,
+                pages=pages,
+            ),
+            [combined],
         )
-    chosen.sort(key=lambda x: (-x[0], sha(encoded(x[1]["origin"]))))
-    seen = set()
-    data = []
-    for ratio, row, extra in chosen:
-        urls = {doc[0] for doc in row["pages"].values()}
-        if not urls.isdisjoint(seen) or ratio < 0.45:
-            continue
-        seen.update(urls)
-        data.append([row, extra])
-        if len(data) == 24:
-            break
-    print(counts, len(data), flush=True)
-    freeze(DATA / "orbit-panel.json", data)
-    freeze(
-        HERE / "checks/orbit.scope.json",
-        dict(
-            counts=counts, selected=len(data), sha256=digest(DATA / "orbit-panel.json")
-        ),
-    )
+    freeze(HERE / "checks/full/orbit.scope.json", dict(counts=counts))
 
 
 def physics():
@@ -155,7 +119,7 @@ def physics():
         q = r["question_structure"]
         keys = ["sub_question_" + str(i + 1) for i in range(len(r["answer"]))]
         if (
-            not 2 <= len(keys) <= 3
+            not keys
             or set(q) != {"context", *keys}
             or set(r["explanation_steps"]) != set(keys)
         ):
@@ -172,8 +136,9 @@ def physics():
         ):
             continue
         if not re.search(r"(?i)fig(?:ure)?\b|diagram|graph|shown|如图", prompt):
-            continue
-        c["explicit"] += 1
+            c["implicit"] += 1
+        else:
+            c["explicit"] += 1
         weights = [len(r["explanation_steps"][k]) for k in keys]
         if not all(weights) or not raw.startswith((b"\x89PNG", b"\xff\xd8")):
             continue
@@ -199,11 +164,13 @@ def physics():
             )
         )
     panel.sort(key=lambda x: x[0])
-    data = [(row, extra) for _, row, extra in panel[:18]]
-    freeze(DATA / "phys-panel.json", data)
+    data = [(row, extra) for _, row, extra in panel]
+    freeze(DATA / "full/phys-panel.json", data)
     freeze(
-        HERE / "checks/phys.scope.json",
-        dict(counts=c, selected=len(data), sha256=digest(DATA / "phys-panel.json")),
+        HERE / "checks/full/phys.scope.json",
+        dict(
+            counts=c, selected=len(data), sha256=digest(DATA / "full/phys-panel.json")
+        ),
     )
     print(c, len(data), flush=True)
 
@@ -211,4 +178,9 @@ def physics():
 if __name__ == "__main__":
     os.umask(0o077)
     for proc in sys.argv[1:]:
-        globals()[proc]()
+        if proc == "web":
+            from full_pool import screening
+
+            screening("orbit")
+        else:
+            globals()[proc]()

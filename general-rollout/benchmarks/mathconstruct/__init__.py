@@ -28,9 +28,14 @@ def prepare(src, lock, wanted=None):
         row = json.loads(raw)
         if wanted is not None and row["id"] not in wanted:
             continue
+        kind = {
+            "integers": "integers",
+            "nested": "arrays of integers",
+            "strings": "strings",
+        }[row["reference"].get("form", "integers")]
         prompt = (
             row["prompt"]
-            + "\n\nReturn just the requested construction as a JSON array of integers (2 to 300 entries, each at most 128 bits). No prose or markdown."
+            + f"\n\nReturn just the requested construction as a JSON array of {kind}. No prose or markdown."
         )
         yield row["id"], local(row["id"], prompt.encode(), row["reference"])
 
@@ -43,7 +48,9 @@ def verify_input(src, cid, ref, a, files):
     }
     if {k: sha(v) for k, v in blobs.items()} != lock["verifier_files"]:
         raise ValueError("checker assets changed")
-    blobs["input.json"] = encoded(dict(entry=ref["entry"], answer=a["answer"]))
+    blobs["input.json"] = encoded(
+        dict(entry=ref["entry"], answer=a["answer"], form=ref.get("form", "integers"))
+    )
     return (
         blobs,
         dict(
