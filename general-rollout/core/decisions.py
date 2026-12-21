@@ -4,7 +4,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 
 from backends import abra, analysis_host
-from backends.audit import audit_wire
+from backends.audit import audit_wire, check_users
 from benchmarks._gym import AmbiguousGymVerdict
 from benchmarks._llm_judge import JudgeExhausted, TransportExhausted
 from . import archive, grade, ledger, replay
@@ -146,7 +146,7 @@ def resolve(root, s, meta, measurement, unit, c, schedule):
         == meta["reference"]
     )
     abra.require(
-        a["users"] == [spec["prompt_sha256"]]
+        check_users(a, spec)
         and a["images"] == [x["sha256"] for x in spec.get("images", [])]
     )
     tools = spec["tools"]
@@ -226,8 +226,10 @@ def resolve(root, s, meta, measurement, unit, c, schedule):
         )
     except AmbiguousGymVerdict as exc:
         abra.require(
-            s.dataset == "nemotron_if" and original == exc.first
-            and original["score"] == 1 and "score.json" in links
+            s.dataset == "nemotron_if"
+            and original == exc.first
+            and original["score"] == 1
+            and "score.json" in links
         )
         result = original
         detail = dict(ambiguous_paragraph=exc.evidence)

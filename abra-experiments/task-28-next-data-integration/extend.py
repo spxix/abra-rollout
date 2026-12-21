@@ -29,11 +29,21 @@ def merge(name, previous):
     stats = Counter()
     strata = Counter()
     rows = []
+    families = set()
+    histories = set()
     for row in screened(name):
         require(row["id"] not in ids)
         ids.add(row["id"])
         terms = keys(row)
-        if not terms.isdisjoint(groups):
+        if name == "multi_if":
+            state = sha(encoded([row["prompt"], row["turns"]]))
+            if state in histories:
+                stats["duplicate_history"] += 1
+                continue
+            histories.add(state)
+        if not terms.isdisjoint(groups) and not (
+            name == "multi_if" and row["family"] in families
+        ):
             stats[
                 "cross_source"
                 if not terms.isdisjoint(previous)
@@ -41,6 +51,7 @@ def merge(name, previous):
             ] += 1
             continue
         groups.update(terms)
+        families.add(row["family"])
         strata[row["stratum"]] += 1
         rows.append(row)
     data, index = pack(rows)
@@ -48,7 +59,12 @@ def merge(name, previous):
         data,
         index,
         dict(
-            raw=len(ids), excluded=dict(stats), accepted=len(rows), strata=dict(strata)
+            independent=len(families),
+            variants=len(rows) - len(families),
+            raw=len(ids),
+            excluded=dict(stats),
+            accepted=len(rows),
+            strata=dict(strata),
         ),
     )
 
@@ -66,10 +82,8 @@ def stage(name):
     require(meta["raw"] == read(scan)["passed"] and meta["accepted"] > 0)
     source = SOURCE / name / "data.json"
     if not source.exists():
-        source = SOURCE / name / "git.json"
+        source = SOURCE / name / ("hub.json" if name == "contests" else "git.json")
     meta.update(
-        independent=meta["accepted"],
-        variants=0,
         screen=digest(scan),
         release=read(source)["revision"],
         source=digest(source),

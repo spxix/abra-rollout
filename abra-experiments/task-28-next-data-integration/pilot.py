@@ -33,6 +33,16 @@ def sample(name):
     from expand import ORDER
 
     count = 3 if name in ORDER else 1
+    if name in ("smith", "feature", "swe_gym"):
+        proof = read(HERE / f"checks/images/{name}.bound.json")
+        return [
+            next(
+                r
+                for rows in by_stratum.values()
+                for r in rows
+                if sha(r["id"].encode()) == proof["job"]["case_sha256"]
+            )
+        ]
     result = []
     while len(result) < count and any(by_stratum.values()):
         for items in by_stratum.values():
@@ -96,10 +106,16 @@ def prepare(name):
     ]
     for batch in batches[1:]:
         batch.update(pilot=batches[0]["name"])
+    from expand import ORDER
+
+    pin = BUILD / "harness.json"
+    updated = name not in ORDER and name != "tatqa"
+    commit = read(pin)["commit"] if updated else COMMIT
+    source = BUILD / "dialogue" if updated else BUILD
     cfg = dict(
         purpose="validation",
         name=root.name,
-        commit=COMMIT,
+        commit=commit,
         index_sha256=sha(encoded(index)),
         order=[name],
         training=[name],
@@ -112,7 +128,7 @@ def prepare(name):
     )
     freeze(root / "pilot.json", cfg)
     launch("init", root, "--index", path, "--config", root / "pilot.json")
-    write(root / "build.json", (BUILD / "build.json").read_bytes())
+    write(root / "build.json", (source / "build.json").read_bytes())
     if not (root / "runtime.json").exists():
         active = [
             x["runId"]
@@ -145,7 +161,9 @@ def prepare(name):
             "--harness",
             HARNESS,
             "--upstream",
-            "origin/codex/task-28-next-data-integration",
+            "github-tree:" + str(pin)
+            if updated
+            else "origin/codex/task-28-next-data-integration",
         )
     return root, batches
 

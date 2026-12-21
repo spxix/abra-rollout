@@ -189,6 +189,14 @@ def project(rows):
             trace["compactions"] += 1
         msg = row.get("message") or {}
         role = msg.get("role")
+        if role == "user" and trace["turns"]:
+            check(not waiting and not pending and messages[-1]["role"] == "assistant")
+            content = msg["content"]
+            if isinstance(content, list):
+                check(all(b["type"] == "text" for b in content))
+                content = "".join(b["text"] for b in content)
+            check(isinstance(content, str) and content.strip())
+            messages.append(dict(role="user", content=content))
         if role not in ("assistant", "toolResult"):
             continue
         check(messages)

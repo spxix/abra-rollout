@@ -1,0 +1,69 @@
+{
+  "sha256": "b13ff94e97d16064f7c5cea49a9f307ea47781595cdcffa6ffb617377684254f",
+  "binding": {
+    "rounds": 50
+  },
+  "adapter": "9e9fd38b0734509535b035ce7580aa8085ad71df68326452c36e5e1663ef56ec",
+  "rounds": 50,
+  "users": 50,
+  "assistants": 50,
+  "outcomes": [
+    {
+      "score": 1,
+      "label": "pass",
+      "turn_pass": [
+        true,
+        true,
+        true
+      ],
+      "satisfied": [
+        1,
+        1,
+        1
+      ],
+      "required": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "score": 0,
+      "label": "constraint",
+      "turn_pass": [
+        true,
+        false,
+        true
+      ],
+      "satisfied": [
+        1,
+        0,
+        1
+      ],
+      "required": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "score": 0,
+      "label": "constraint",
+      "turn_pass": [
+        true,
+        true,
+        false
+      ],
+      "satisfied": [
+        1,
+        1,
+        0
+      ],
+      "required": [
+        1,
+        1,
+        1
+      ]
+    }
+  ]
+}

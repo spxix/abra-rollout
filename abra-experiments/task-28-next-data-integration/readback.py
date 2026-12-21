@@ -91,7 +91,7 @@ try {await readInput(process.argv[1])} catch {process.exitCode=3}"""
                 + ".readback.json"
             ),
             dict(
-                commit=COMMIT,
+                commit=read(root / "pilot.json")["commit"],
                 case=expected["reserve"],
                 attachments=len(expected["case"]["files"]),
                 bytes=size,
@@ -197,7 +197,11 @@ def verify_catalog():
             else "recovered/openthoughts.readback.json"
         )
         rb = read(check_readback)
-        require(rb["accepted"] and rb["inputs_match"] and rb["commit"] == COMMIT)
+        require(
+            rb["accepted"]
+            and rb["inputs_match"]
+            and rb["commit"] == read(root / "pilot.json")["commit"]
+        )
         require(rb["also_in_pilot"] == (len(mat) == len(exp)))
         profile = read(check / (name + ".json"))
         families += profile.get("independent", len(mat))

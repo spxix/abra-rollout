@@ -1,0 +1,51 @@
+{
+  "purpose": "validation",
+  "name": "t28-tatqa",
+  "commit": "592ad606f5e99c6179feff5ccfc39051836c6135",
+  "index_sha256": "5d93e2e60690ae423e956a5dbd9be6c87d17d348187b8fa9b6abcbeb644384cc",
+  "order": [
+    "tatqa"
+  ],
+  "training": [
+    "tatqa"
+  ],
+  "teachers": {
+    "flash": {
+      "provider": {
+        "service": "ds_flash_1214_gateway",
+        "model": "deepseek-v4.1-flash-1214",
+        "quota": "ds_flash_1214_gateway",
+        "thinking_level": "max",
+        "single_turn_max_tokens": 262144
+      },
+      "batches": [
+        {
+          "name": "t28-tatqa-1",
+          "units": [
+            "tatqa"
+          ],
+          "take": 1
+        }
+      ]
+    }
+  },
+  "control": "flash",
+  "judge": {
+    "service": "ds_flash_1214_gateway",
+    "model": "deepseek-v4.1-flash-1214",
+    "quota": "ds_flash_1214_gateway",
+    "shared_workers": 1,
+    "endpoint_sha256": "b7e839ffffb4f7bfb239335ccf0add199eef9318f791f9406d005972bb46fb0a"
+  },
+  "limits": {
+    "slots": 1,
+    "service_slots": 2,
+    "verification_slots": 1,
+    "judge_workers": 1,
+    "sandbox_slots": 2
+  },
+  "scoring": {
+    "require_complete": true
+  },
+  "solve_timeout_sec": 10800
+}

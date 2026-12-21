@@ -1,0 +1,86 @@
+{
+  "pool": 11776,
+  "planned": 1,
+  "scored": 1,
+  "unresolved": 0,
+  "positive": 1,
+  "labels": {
+    "pass": 1
+  },
+  "eligible": 1,
+  "rows": 1,
+  "full_tokens": 2993,
+  "supervision_tokens": 766,
+  "run_ms": 17603,
+  "queue_ms": 118,
+  "input_tokens": 3602,
+  "output_tokens": 726,
+  "tool_calls": 4,
+  "billed_amount": null,
+  "training_sha256": "61ea660c99b2a91bdc7516da7df43bfacf76a33a2fd4f951349a746b10d7ce82",
+  "runtime_sha256": "1d5ae81d757863e827f3a9107746bb73b798aa8d1214b1ed3b01732fcfd95202",
+  "samples": [
+    {
+      "sample_sha256": "2a033938ac953fe7d0f800b022e13484be0595e08c509e0c2617649f8523b6f2",
+      "case_sha256": "b891566a9fe84f61959692f4d52b22d1774d9a4d1ebfa984a53be55bf95937bb",
+      "sample": 1,
+      "identity": {
+        "run": "c671ab76-9e2e-4355-8a56-e0fa384a49ee",
+        "session": "ses_01MACT8P41CPNT4F9AVQY287HC",
+        "task": "run_01MACT8TGTATQYA9JVFBQYW886",
+        "execution": null,
+        "layout": "session"
+      },
+      "termination": "stop",
+      "score": 1,
+      "result": {
+        "score": 1,
+        "f1": 1.0,
+        "scale_em": 1,
+        "label": "pass"
+      },
+      "usage": {
+        "calls": 3,
+        "errors": 0,
+        "durationMs": 4210,
+        "maxDurationMs": 2526,
+        "firstByteMs": 1288,
+        "inputTokens": 3602,
+        "outputTokens": 726
+      },
+      "timing": {
+        "queuedMs": 118,
+        "runMs": 17603
+      },
+      "trace": {
+        "requests": 3,
+        "responses": 3,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 3,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0,
+        "calls": 4,
+        "python_calls": 0,
+        "tool_errors": 0,
+        "last_tool_error": 0
+      },
+      "k3": {
+        "full_tokens": 2993,
+        "supervision_tokens": 766,
+        "assistant_turns": 3,
+        "missing_thinking_turns": 0,
+        "image_tokens": 0,
+        "images": 0,
+        "redacted": 0
+      },
+      "selected": true,
+      "archive_verified": true,
+      "replay_verified": true,
+      "batch": "t28-tatqa-1",
+      "decision_sha256": "e21d2d3deedde25eb989c22718cbe882be3626058d1abc45ef9568f40594b5ec"
+    }
+  ]
+}

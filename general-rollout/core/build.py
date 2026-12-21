@@ -1,6 +1,7 @@
 """Build and validate an immutable outer image, using the configured control service."""
 
 import json, re, shlex, time, subprocess
+from pathlib import Path
 from backends import abra
 from configs.service import DIGEST_HEADER, GATEWAY
 from backends.abra import require
@@ -16,6 +17,21 @@ def version(worktree, upstream, commit):
             ["git", *args], cwd=worktree, text=True, stderr=subprocess.DEVNULL
         ).strip()
 
+    if upstream and upstream.startswith("github-tree:"):
+        # GitHub creates the commit using its own author metadata. Bind the
+        # verified remote SHA to the exact tree and parent used by create_tree.
+        proof = read(Path(upstream.removeprefix("github-tree:")))
+        require(
+            re.fullmatch("[a-f0-9]{40}", commit)
+            and proof["commit"] == commit
+            and proof["repository"] == "spxix/AbraNext"
+            and proof["branch"] == git("branch", "--show-current")
+            and proof["local"] == git("rev-parse", "HEAD")
+            and proof["parent"] == git("rev-parse", "HEAD^")
+            and proof["tree"] == git("rev-parse", "HEAD^{tree}")
+            and not git("status", "--porcelain")
+        )
+        return commit
     require(
         re.fullmatch("[a-f0-9]{40}", commit)
         and git("rev-parse", "HEAD") == commit == git("rev-parse", upstream)

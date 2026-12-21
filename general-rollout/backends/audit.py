@@ -93,6 +93,29 @@ def fixed_transport(settings):
     )
 
 
+def check_users(a, spec):
+    expected = [spec["prompt_sha256"]]
+    if "followups" in spec:
+        require(spec["execution_env"] == "local" and not spec["tools"])
+        expected.extend(spec["followups"]["turns"])
+        actual = len(a["users"])
+        stops = [
+            m["stopReason"] for m in a["assistants"] if not m.get("empty_transport")
+        ]
+        require(
+            len(stops) == actual
+            and 0 < actual <= len(expected)
+            and all(x == "stop" for x in stops[:-1])
+        )
+        if actual < len(expected):
+            require(
+                stops[-1] in ("length", "max_tokens", "aborted", "cancelled", "error")
+                or a["receipt"].get("step_limit_reached")
+            )
+            expected = expected[:actual]
+    return a["users"] == expected
+
+
 def audit(a, spec, inputs, profile, entry, url, clear, allowed, resources=VM):
     r = a["receipt"]
     backend = spec["execution_env"]
@@ -178,7 +201,7 @@ def audit(a, spec, inputs, profile, entry, url, clear, allowed, resources=VM):
         return
     require(
         a["journals"] >= 1
-        and a["users"] == [spec["prompt_sha256"]]
+        and check_users(a, spec)
         and a["images"] == [x["sha256"] for x in spec.get("images", [])]
     )
     require(
@@ -215,7 +238,10 @@ def audit(a, spec, inputs, profile, entry, url, clear, allowed, resources=VM):
             a["tool_events"]
             or a["tools"]
             or a.get("calls")
-            or any(i not in skipped for i in range(len(a["assistants"]) - 1))
+            or (
+                "followups" not in spec
+                and any(i not in skipped for i in range(len(a["assistants"]) - 1))
+            )
         )
     )
     # Only the installed tools can execute. A rejected unknown call must have a
@@ -232,7 +258,9 @@ def audit(a, spec, inputs, profile, entry, url, clear, allowed, resources=VM):
     require(not rejected or not a["tool_events"])
     if url.rstrip("/") == GATEWAY_URL:
         attempts = a["http_attempts"]
-        require(attempts and len({x.get("digest_session_sha256") for x in attempts}) == 1)
+        require(
+            attempts and len({x.get("digest_session_sha256") for x in attempts}) == 1
+        )
         require(bool(attempts[0].get("digest_session_sha256")))
     audit_wire(a["wire"], entry, allowed, skipped)
 

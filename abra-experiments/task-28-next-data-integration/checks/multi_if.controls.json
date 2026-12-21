@@ -1,0 +1,71 @@
+{
+  "sha256": "7125dc81a3d9612d61795d65869e20d1070090f602648091cf2de048399dda2b",
+  "binding": {
+    "rounds": 3,
+    "checker_revision": "1cdb53ed18499ad729e0766e5d3099dd5344406f",
+    "archive_sha256": "5f40ea92b3edc92f0c5cd293ccfc145b731d4f2388c8f4c746da15899ddae1d8"
+  },
+  "adapter": "c21d2f23ab6278545a5246283f65dac4589d508ec1d443404109ad6cecaa6aea",
+  "rounds": 3,
+  "users": 3,
+  "assistants": 3,
+  "outcomes": [
+    {
+      "score": 1,
+      "label": "pass",
+      "turn_pass": [
+        true,
+        true,
+        true
+      ],
+      "satisfied": [
+        1,
+        1,
+        1
+      ],
+      "required": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "score": 0,
+      "label": "constraint",
+      "turn_pass": [
+        true,
+        false,
+        true
+      ],
+      "satisfied": [
+        1,
+        0,
+        1
+      ],
+      "required": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "score": 0,
+      "label": "constraint",
+      "turn_pass": [
+        true,
+        true,
+        false
+      ],
+      "satisfied": [
+        1,
+        1,
+        0
+      ],
+      "required": [
+        1,
+        1,
+        1
+      ]
+    }
+  ]
+}

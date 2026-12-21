@@ -527,6 +527,21 @@ def collect_attempt(c, signals):
             wire=wire_events(rows),
             http_attempts=http_attempts(rows),
         )
+        last_answer = result["answer"]
+        if c["spec"].get("followups"):
+            dialogue = [
+                m
+                for m in msgs
+                if m.get("role") in ("user", "assistant")
+                and not (
+                    m["role"] == "assistant"
+                    and assistant_summary(m).get("empty_transport")
+                )
+            ]
+            require([m["role"] for m in dialogue] == ["user", "assistant"] * len(users))
+            result["answer"] = json.dumps(
+                [visible(m) for m in dialogue[1::2]], ensure_ascii=False
+            )
         events = [
             x["event"]
             for p in (session / ".puck/journal").glob("*.jsonl")
@@ -555,12 +570,12 @@ def collect_attempt(c, signals):
         result["ready_conflict"] = bool(
             answers
             and answers[-1].get("status") == "ready"
-            and answers[-1].get("text", "").strip() != result["answer"].strip()
+            and answers[-1].get("text", "").strip() != last_answer.strip()
         )
         result["ready_matches"] = bool(
             answers
             and answers[-1].get("status") == "ready"
-            and answers[-1].get("text", "").strip() == result["answer"].strip()
+            and answers[-1].get("text", "").strip() == last_answer.strip()
         )
         result["stops"] = [
             e["data"].get("stopReason") for e in events if e["type"] == "run.completed"

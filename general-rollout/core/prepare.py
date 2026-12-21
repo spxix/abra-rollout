@@ -58,6 +58,16 @@ def validate_material(files, spec, backend):
         raise ValueError("system prompt digest")
     if sha(files["instruction.md"]) != spec["prompt_sha256"]:
         raise ValueError("prompt digest")
+    if "followups" in spec:
+        turns = spec["followups"]
+        raw = files["followups.json"]
+        if (
+            backend != "local"
+            or sha(raw) != turns["sha256"]
+            or not turns["turns"]
+            or [sha(x.encode()) for x in json.loads(raw)] != turns["turns"]
+        ):
+            raise ValueError("dialogue drift")
     if backend == "local" and (
         spec.get("tools") or spec.get("guest") or spec.get("enable_subagent")
     ):

@@ -134,6 +134,8 @@ def publish(name, kind=None, image=None, expanded=False):
                 row = json.loads(line)
                 groups.update([row["family"], *scan.keys(row["prompt"])])
     total = 0
+    owned = {}
+    histories = set()
     with data.open("rb") as f:
         for line in f:
             row = json.loads(line)
@@ -141,7 +143,16 @@ def publish(name, kind=None, image=None, expanded=False):
                 sha(row["id"].encode()) not in previous and sha(line) not in previous
             )
             keys = {row["family"], *scan.keys(row["prompt"])}
-            require(groups.isdisjoint(keys))
+            if name == "multi_if":
+                state = sha(encoded([row["prompt"], row["turns"]]))
+                require(
+                    state not in histories
+                    and all(owned.get(k) == row["family"] for k in keys & groups)
+                )
+                histories.add(state)
+                owned.update(dict.fromkeys(keys, row["family"]))
+            else:
+                require(groups.isdisjoint(keys))
             groups.update(keys)
             total += 1
     require(total == meta["accepted"])
@@ -176,6 +187,8 @@ def publish(name, kind=None, image=None, expanded=False):
         lock.update(kind=kind)
     if image:
         lock.update(image=read(BASE / "benchmarks" / image / "source.json")["image"])
+    if name in ("multi_if", "sequor"):
+        lock.update(read(controls)["binding"])
     if name == "tatqa":
         checker = read(controls)
         require(checker["adapter"] == digest(source.with_name("__init__.py")))
@@ -201,6 +214,12 @@ def publish(name, kind=None, image=None, expanded=False):
             for k, v in checker["files"].items()
             if k not in ("input.gz", "input.json")
         }
+    if (
+        name == "sequor"
+        and source.exists()
+        and read(source) == dict(pool=name, revision=meta["release"])
+    ):
+        write(source, encoded(lock), replace=True)
     if expanded:
         require(read(source) == dict(lock, audit_sha256=read(source)["audit_sha256"]))
         write(source, encoded(lock), replace=True)
