@@ -1,0 +1,42 @@
+{
+  "job": {
+    "group": "contests",
+    "repo": "t28-gcc",
+    "image": "docker.io/library/gcc@sha256:8a3332cd18b3eb6f4e36f092e99b9e6f2f4b9cae7571a6538c7c6c4958d8c10b",
+    "case_sha256": "8a3332cd18b3eb6f4e36f092e99b9e6f2f4b9cae7571a6538c7c6c4958d8c10b",
+    "manifest_sha256": "1ea8a52fb37cc0ee98f2a6b53130896949211df63e3ca950053752450bf3b2bd"
+  },
+  "before": "4583316c387b5c643a52dc24527bdfdbcd7cdce3bc5947aa8673c09e53a3c7f1",
+  "after": "df4199f72e7fdaa847d41f9da70308cc84585b7f11830449816778284f536bd2",
+  "ownership": {
+    "publishing": {
+      "uuid": "cac133d8-592c-40c3-99a1-2f4cf88302b8",
+      "repo_id": "crr-ca0rwledew8is6wr",
+      "time": "2026-12-21T17:27:24.220103+00:00"
+    },
+    "published": {
+      "digest": "sha256:8a3332cd18b3eb6f4e36f092e99b9e6f2f4b9cae7571a6538c7c6c4958d8c10b",
+      "repo_id": "crr-ca0rwledew8is6wr",
+      "time": "2026-12-21T17:28:29.314050+00:00"
+    },
+    "receipt": {
+      "uuid": "cac133d8-592c-40c3-99a1-2f4cf88302b8",
+      "time": "2026-12-21T17:24:49.251428+00:00",
+      "batch": "1ea8a52fb37cc0ee98f2a6b53130896949211df63e3ca950053752450bf3b2bd",
+      "source": "9125410ef465e4ab2e68394e96cdcb99a7253836ba2d395e1208924c07ea0465",
+      "group": "contests",
+      "manifest": "sha256:8a3332cd18b3eb6f4e36f092e99b9e6f2f4b9cae7571a6538c7c6c4958d8c10b",
+      "repo": "spx-sandbox/t28-gcc",
+      "tag": "sha-8a3332cd18b3eb6f4e36f092",
+      "before": "REPO_NOT_EXIST",
+      "existing_repo": null,
+      "tags_before": {},
+      "tags_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    }
+  },
+  "image": {
+    "repo": "spx-sandbox/t28-gcc",
+    "digest": "sha256:8a3332cd18b3eb6f4e36f092e99b9e6f2f4b9cae7571a6538c7c6c4958d8c10b",
+    "tag": "sha-8a3332cd18b3eb6f4e36f092"
+  }
+}

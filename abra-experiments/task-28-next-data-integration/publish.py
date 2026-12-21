@@ -189,6 +189,22 @@ def publish(name, kind=None, image=None, expanded=False):
         lock.update(image=read(BASE / "benchmarks" / image / "source.json")["image"])
     if name in ("multi_if", "sequor"):
         lock.update(read(controls)["binding"])
+    if name == "contests":
+        checker = read(controls)
+        lock.update(
+            verifier_files=checker["files"],
+            image=checker["image"],
+            extractor=digest(HERE / "contests.py"),
+        )
+    if name == "office_rl":
+        checker = read(controls)
+        lock.update(
+            image=checker["image"],
+            verifier_files=checker["files"],
+            data_sha256=read(HERE / "sources/office_rl/data.json")["files"][
+                "officerl_500.parquet"
+            ]["sha256"],
+        )
     if name == "tatqa":
         checker = read(controls)
         require(checker["adapter"] == digest(source.with_name("__init__.py")))

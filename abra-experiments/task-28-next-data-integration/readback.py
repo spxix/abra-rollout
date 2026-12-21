@@ -75,6 +75,8 @@ try {await readInput(process.argv[1])} catch {process.exitCode=3}"""
             raise RuntimeError(name + " input rejected")
         size = sum(p.stat().st_size for p in files.iterdir())
     root = HERE / "pilots" / ("t28-" + name.replace("_", "-"))
+    if name in ("multi_if", "sequor"):
+        root = root.with_name(root.name + "-recovery")
     index = campaign.private(root) / "index.json"
     reserved = (
         identity in {x["id"] for x in read(index)["rows"]} if index.exists() else None
@@ -156,7 +158,11 @@ def verify_catalog():
             / (
                 "t28-"
                 + name.replace("_", "-")
-                + ("-recovery" if name == "openthoughts" else "")
+                + (
+                    "-recovery"
+                    if name in ("openthoughts", "multi_if", "sequor")
+                    else ""
+                )
             )
         )
         stat = read(HERE / "checks" / (name + ".outcomes.json"))

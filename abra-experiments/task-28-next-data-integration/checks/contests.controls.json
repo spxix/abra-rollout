@@ -1,0 +1,47 @@
+{
+  "sha256": "1a358c5f2ccab1b4f86a295489e7b0aeb7cad586d9d8b73ef9790f8002930847",
+  "image": {
+    "repo": "spx-sandbox/t28-gcc",
+    "digest": "sha256:8a3332cd18b3eb6f4e36f092e99b9e6f2f4b9cae7571a6538c7c6c4958d8c10b",
+    "tag": "sha-8a3332cd18b3eb6f4e36f092"
+  },
+  "files": {
+    "runner.py": "11c682c6d7bd8b8ac3dc532dbd4af0d02bd29990670d9bd900e31e4993c1cb4d",
+    "testlib.h": "70f74c570f2b45d63086ae6e4c41bbb5c5ffd4428cba9914bbc0396d29be10d8"
+  },
+  "controls": [
+    {
+      "label": "pass",
+      "score": 1,
+      "passed": 37,
+      "total": 37
+    },
+    {
+      "label": "timeout",
+      "score": 0,
+      "passed": 0,
+      "total": 37
+    },
+    {
+      "label": "wrong",
+      "score": 0,
+      "passed": 0,
+      "total": 37
+    },
+    {
+      "label": "empty",
+      "score": 0,
+      "passed": 0,
+      "total": 37
+    },
+    {
+      "label": "compile",
+      "score": 0,
+      "passed": 0,
+      "total": 37
+    }
+  ],
+  "probe": "checker-1b610a61837c",
+  "case": "bf79fb725d8a37243123c942c56e1bbf5559a70ebbff11f19a9c951b6fe3d613",
+  "fixture": "c3a2ee3a72006cad1c879dadabd003df4534271bb44fe756839c41c030577d23"
+}

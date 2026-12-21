@@ -1,0 +1,42 @@
+{
+  "job": {
+    "group": "office",
+    "repo": "t28-office",
+    "image": "docker.io/linuxserver/libreoffice@sha256:8c1f4bf9410439f74766824791603a8690460d1ad1504e1c5f9a06736ee74979",
+    "case_sha256": "8c1f4bf9410439f74766824791603a8690460d1ad1504e1c5f9a06736ee74979",
+    "manifest_sha256": "8381d7d80ee7afb8bf7cf1e9c7d8da7f33c5429f5be0a4c8973b06d326357cf2"
+  },
+  "before": "4583316c387b5c643a52dc24527bdfdbcd7cdce3bc5947aa8673c09e53a3c7f1",
+  "after": "c4263898c8b291a236e7c4529afc7fe0811e93c49fb0fc527be3e16f9e07e4ae",
+  "ownership": {
+    "publishing": {
+      "uuid": "7c91e464-76c5-4f1b-8f25-fade008ee4f7",
+      "repo_id": "crr-9g3koc3tsft97bxk",
+      "time": "2026-12-21T17:28:15.479287+00:00"
+    },
+    "published": {
+      "digest": "sha256:8c1f4bf9410439f74766824791603a8690460d1ad1504e1c5f9a06736ee74979",
+      "repo_id": "crr-9g3koc3tsft97bxk",
+      "time": "2026-12-21T17:29:59.997816+00:00"
+    },
+    "receipt": {
+      "uuid": "7c91e464-76c5-4f1b-8f25-fade008ee4f7",
+      "time": "2026-12-21T17:24:47.901689+00:00",
+      "batch": "8381d7d80ee7afb8bf7cf1e9c7d8da7f33c5429f5be0a4c8973b06d326357cf2",
+      "source": "54d0a175caa265939f761f19fc011ca7a73a32530f0eada8d28db086e433039f",
+      "group": "office",
+      "manifest": "sha256:8c1f4bf9410439f74766824791603a8690460d1ad1504e1c5f9a06736ee74979",
+      "repo": "spx-sandbox/t28-office",
+      "tag": "sha-8c1f4bf9410439f747668247",
+      "before": "REPO_NOT_EXIST",
+      "existing_repo": null,
+      "tags_before": {},
+      "tags_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    }
+  },
+  "image": {
+    "repo": "spx-sandbox/t28-office",
+    "digest": "sha256:8c1f4bf9410439f74766824791603a8690460d1ad1504e1c5f9a06736ee74979",
+    "tag": "sha-8c1f4bf9410439f747668247"
+  }
+}

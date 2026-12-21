@@ -28,6 +28,20 @@ def items(name):
 
         for row in candidates(name):
             yield row, [row["oracle"], row["reference"]["test"]]
+    elif name in ("smith", "swe_gym", "feature"):
+        from candidates import software
+
+        yield from software(name)
+    elif name in ("multi_if", "sequor"):
+        from candidates import dialogs
+
+        yield from dialogs(name)
+    elif name in ("office_rl", "contests"):
+        import candidates
+
+        yield from (
+            candidates.office() if name == "office_rl" else candidates.contests()
+        )
     elif name == "mathconstruct_parameters":
         from construct_parameters import loader
 

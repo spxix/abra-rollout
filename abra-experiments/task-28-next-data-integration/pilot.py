@@ -82,7 +82,7 @@ def prepare(name):
     require(not grade.quota(TEACHER).paused())
     cat = read(assets.CATALOG)
     root = HERE / "pilots" / ("t28-" + name.replace("_", "-"))
-    if name == "openthoughts":
+    if name in ("openthoughts", "multi_if", "sequor"):
         root = root.with_name(root.name + "-recovery")
     rows = sample(name)
     index = dict(
@@ -93,10 +93,10 @@ def prepare(name):
         },
         rows=rows,
     )
-    if name == "openthoughts":
+    if name in ("openthoughts", "multi_if", "sequor"):
         require(
             sha(encoded(index))
-            == read(HERE / "checks/openthoughts.startup.json")["index_sha256"]
+            == read(HERE / f"checks/{name}.startup.json")["index_sha256"]
         )
     path = PRIVATE / root.name / "frozen.json"
     freeze(path, index)
@@ -108,10 +108,10 @@ def prepare(name):
         batch.update(pilot=batches[0]["name"])
     from expand import ORDER
 
-    pin = BUILD / "harness.json"
+    pin = BUILD / "history.json"
     updated = name not in ORDER and name != "tatqa"
     commit = read(pin)["commit"] if updated else COMMIT
-    source = BUILD / "dialogue" if updated else BUILD
+    source = BUILD / "history" if updated else BUILD
     cfg = dict(
         purpose="validation",
         name=root.name,
@@ -170,6 +170,8 @@ def prepare(name):
 
 def execute(name):
     root, batches = prepare(name)
+    if name in assets.REPOS:
+        launch("sync-images", root)
     for i, spec in enumerate(batches):
         folder = root / spec["name"]
         if i:
@@ -227,10 +229,10 @@ def label_validation():
                 and pilot["order"] == pilot["training"] == [name]
                 and pilot["index_sha256"] == sha(idx.read_bytes())
             )
-            if name == "openthoughts":
+            if name in ("openthoughts", "multi_if", "sequor"):
                 require(
                     pilot["index_sha256"]
-                    == read(HERE / "checks/openthoughts.startup.json")["index_sha256"]
+                    == read(HERE / f"checks/{name}.startup.json")["index_sha256"]
                 )
             run = read(HERE / "checks" / (name + ".outcomes.json"))
             rows = read(idx)["rows"]

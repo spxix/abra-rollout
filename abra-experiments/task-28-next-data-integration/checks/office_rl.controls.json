@@ -1,0 +1,63 @@
+{
+  "sha256": "2a6996ac73bf33b3d1782bfa9c24b8a19143483ffba893354525a5e25915026d",
+  "image": {
+    "repo": "spx-sandbox/t28-office",
+    "digest": "sha256:8c1f4bf9410439f74766824791603a8690460d1ad1504e1c5f9a06736ee74979",
+    "tag": "sha-8c1f4bf9410439f747668247"
+  },
+  "files": {
+    "lxml.zip": "63876be28efefa04a1df615b46770e82042cce445cfdce55160522f57b231ccb",
+    "pillow.zip": "23aceaa007d6172b02c277f0cd359c79492bbb14f7072b4ede9fbcaf20648130",
+    "rules.zip": "c82cc3c0f37e1b05ded619878342a3833b9e946c6f2a7c27975338898ea8152f",
+    "runner.py": "c36c48269297282ee8f5222280184c1bb213ad259e3c9a615828148e339d7856"
+  },
+  "controls": [
+    {
+      "gold": {
+        "groups": 1,
+        "passed": 1,
+        "faults": 0
+      },
+      "negative": {
+        "groups": 1,
+        "passed": 0,
+        "faults": 0
+      },
+      "resaved": {
+        "groups": 1,
+        "passed": 1,
+        "faults": 0
+      },
+      "seed": {
+        "groups": 1,
+        "passed": 0,
+        "faults": 0
+      },
+      "rendered": true
+    },
+    {
+      "gold": {
+        "groups": 1,
+        "passed": 1,
+        "faults": 0
+      },
+      "negative": {
+        "groups": 1,
+        "passed": 0,
+        "faults": 0
+      },
+      "resaved": {
+        "groups": 1,
+        "passed": 1,
+        "faults": 0
+      },
+      "seed": {
+        "groups": 6,
+        "passed": 0,
+        "faults": 0
+      },
+      "rendered": true
+    }
+  ],
+  "probe": "native-office-ce71da6943"
+}

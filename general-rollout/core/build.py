@@ -27,7 +27,14 @@ def version(worktree, upstream, commit):
             and proof["repository"] == "spxix/AbraNext"
             and proof["branch"] == git("branch", "--show-current")
             and proof["local"] == git("rev-parse", "HEAD")
-            and proof["parent"] == git("rev-parse", "HEAD^")
+            and proof.get("local_parent", proof["parent"]) == git("rev-parse", "HEAD^")
+            and (
+                "local_parent" not in proof
+                or (
+                    proof["parent_tree"] == git("rev-parse", "HEAD^^{tree}")
+                    and re.fullmatch("[a-f0-9]{40}", proof["parent"])
+                )
+            )
             and proof["tree"] == git("rev-parse", "HEAD^{tree}")
             and not git("status", "--porcelain")
         )
