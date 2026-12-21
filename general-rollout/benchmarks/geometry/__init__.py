@@ -13,6 +13,7 @@ Use the original diagram. Give only a JSON certificate. Specify "vertex" (the ri
 
 
 EXTRA = {
+    "ratio": """Use the original diagram. Return only a JSON object. Include vertex (right-angle point), target (two-letter requested side), known (a map from the two-letter given side to its length and the three-letter given acute angle to its measure in degrees, vertex in the middle), factors ([target length / hypotenuse, given length / hypotenuse] using the angle), and value (target length). Use decimals accurate to 0.00001.""",
     "leg": """Use the diagram. Give only a JSON certificate. Include vertex (right-angle point), target (requested two-letter segment), known (map each given two-letter side to its numeric length), terms (numeric squares in order hypotenuse², given leg², target leg² in the equation hypotenuse² − given leg² = target leg²) and value (requested length). Use decimals accurate to 0.00001.""",
     "angles": """Use the diagram. Give only a JSON certificate. Include target (requested three-letter interior angle, vertex in the middle), known (map each other three-letter angle in the triangle to its numeric degrees), terms (numeric degrees of the two given angles then the requested angle, adding to 180), and value (requested degrees). Use decimals accurate to 0.00001.""",
 }
@@ -87,6 +88,38 @@ def certificate(ref, obj):
 
 
 def check(ref, obj):
+    if ref.get("operation") == "ratio":
+        if not isinstance(obj, dict) or set(obj) != {
+            "vertex",
+            "target",
+            "known",
+            "factors",
+            "value",
+        }:
+            return "schema"
+        if obj["vertex"] != ref["vertex"] or obj["target"] not in (
+            ref["target"],
+            ref["target"][::-1],
+        ):
+            return "binding"
+        given = obj["known"]
+        if not isinstance(given, dict) or len(given) != 2:
+            return "binding"
+        values = {min(k, k[::-1]): v for k, v in given.items()}
+        if not all(
+            close(values.get(min(k, k[::-1])), v) for k, v in ref["known"].items()
+        ):
+            return "binding"
+        factors = obj["factors"]
+        if (
+            not isinstance(factors, list)
+            or len(factors) != 2
+            or not all(
+                close(a, b) for a, b in zip(factors, ref["factors"], strict=True)
+            )
+        ):
+            return "equation"
+        return "pass" if close(obj["value"], ref["value"]) else "value"
     if ref.get("operation") in EXTRA:
         return certificate(ref, obj)
     if not isinstance(obj, dict) or set(obj) != {

@@ -1,0 +1,45 @@
+{
+  "counts": {
+    "generate_multiple": 547,
+    "generate_multiple_explicit": 1885,
+    "original_seen": 118,
+    "original_no_positive": 18,
+    "variant_seen": 1787,
+    "variant_no_positive": 310,
+    "original_pass": 86,
+    "variant_pass": 1282,
+    "variant_TimeoutError": 31,
+    "original_PackageNotFoundError": 3,
+    "classes": 119,
+    "original_no_violation": 11,
+    "variant_no_violation": 164,
+    "load_PackageNotFoundError": 1
+  },
+  "recovered": {
+    "generate_multiple": 8,
+    "generate_multiple_explicit": 11,
+    "original_seen": 4,
+    "original_pass": 2,
+    "variant_seen": 7,
+    "variant_pass": 7,
+    "original_LaTeXParsingError": 2
+  },
+  "control_families": 91,
+  "files": {
+    "runner.py": "7dcc16eece485691e037ebac1b658ace29aecd86d0f2bce5ab3d2b212121978b",
+    "checks.zip": "6556732d07f7e1b98d44b0f87a93115ab3e247c780776db11db725f4f6105c15",
+    "extra.zip": "c1ff5b25d4b3a94c0e01a15a5aeaaadffa4f087ca13ec5ff6551d2f2da2ad6a8",
+    "scipy.tar.xz": "e0e45d7f0a6c0c6be9ff66e31fd76e26ccb592976aa374a6c6166bea3806ab72",
+    "parser.zip": "2f815cc135eab86a5eed88367a1258493a09775473e4bfee560b949264462a65"
+  },
+  "inputs": {
+    "checks/full/parameters/0.json": "a59a2b7d963bb35db7ff5a449930f713606e0016909de7c95bbefbb29f9206c8",
+    "checks/full/parameters/1.json": "6687c7a0fb6c358486788f19f5c0b900333725f4a96b1b8390e2702f35e39624",
+    "checks/full/parameters/2.json": "a98fc81b17f298501f91127c5c69973e2da2b55be11958adcae7b1470600071d",
+    "checks/full/parameters/3.json": "e8244e5fe5514168350f499262045cc803f5f79e937273f3a5b38c7dfc84f195",
+    "checks/full/parameters/4.json": "412d7fa6f81a9187f3e32da80b1f9672ea53414cf689b94fd731de49a71aa9fd",
+    "checks/full/parameters/5.json": "96c5a4ec3c7685e3ec5e23c57f95bc52f9be30943ada5a41ec71acd8418ade7e",
+    "checks/full/parameters/6.json": "6c4d9449db8147480e880ab7fe1ad0856e57cfcd2e3729efb6efad3153f1ca0c",
+    "checks/full/parameters/parser.json": "caa3498dfa0f365426d70c3b9fefbddd6dc9efe15d475bc4bc79b70feb98f684"
+  }
+}

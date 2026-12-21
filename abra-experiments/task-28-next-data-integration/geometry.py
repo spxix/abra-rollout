@@ -220,6 +220,10 @@ def loader():
             continue
         c["image"] += 1
         certificate = parse(row, c) or triangle(row, c)
+        if not certificate:
+            certificate = trigonometry(row)
+            if certificate:
+                c["ratio"] += 1
         if certificate:
             yield (
                 dict(
@@ -243,11 +247,30 @@ def loader():
 
 def controls():
     count = 0
+    failures = 0
     from full_pool import screened, CHECK
 
     for row in screened("geometry"):
         ref = row["reference"]
-        if "known" in ref:
+        if ref.get("operation") == "ratio":
+            ans = {k: v for k, v in ref.items() if k != "operation"}
+            equiv = dict(
+                ans,
+                target=ans["target"][::-1],
+                known={k[::-1]: v for k, v in ans["known"].items()},
+            )
+            wrong = [
+                {},
+                ref,
+                dict(ans, target="?"),
+                dict(ans, vertex="?"),
+                dict(ans, factors=[ans["factors"][0] + 0.01, ans["factors"][1]]),
+                dict(ans, value=ans["value"] + 1),
+                dict(ans, known={}),
+                dict(ans, known={k: v + 1 for k, v in ans["known"].items()}),
+                "A",
+            ]
+        elif "known" in ref:
             a, b = sorted(ref["known"].values())
             terms = (
                 [a, b, 180 - a - b]
@@ -294,16 +317,105 @@ def controls():
                 == expected
             )
         count += 1
+        failures += len(wrong)
     freeze(
         CHECK / "geometry.certificates.json",
         dict(
             sha256=read(CHECK / "geometry.screen.json")["sha256"],
             gold=count,
             equivalent=count,
-            wrong=count * len(wrong),
+            wrong=failures,
             adapter=digest(Path(geometry.__file__)),
         ),
     )
+
+
+def trigonometry(row):
+    log = row["logic"]
+    diagram = {re.sub(r"\s", "", v) for v in log["diagram_logic_form"]}
+    text = {re.sub(r"\s", "", v) for v in log["text_logic_form"]}
+    query = parts(r"Find\((.*)\)", text)
+    if len(query) != 1:
+        return
+    goal = query[0][0]
+    if re.fullmatch("[a-z]", goal):
+        matches = parts(
+            r"Equals\(((?:LengthOf|MeasureOf)\(.*\))," + goal + r"\)", diagram | text
+        )
+        if len(matches) != 1 or goal not in row["problem_text"]:
+            return
+        goal = matches[0][0]
+    opts = row["precise_value"]
+    ref = opts[ord(row["answer"]) - 65]
+    if (
+        type(ref) not in (float, int)
+        or not math.isfinite(ref)
+        or ref <= 0
+        or sum(geometry.close(v, ref) for v in opts) != 1
+    ):
+        return
+    m = re.fullmatch(r"LengthOf\(Line\(([A-Z]),([A-Z])\)\)", goal)
+    if not m:
+        return
+    target = "".join(sorted(m.groups()))
+    measures = collections.defaultdict(set)
+    for a, b, v in parts(VAL, diagram | text):
+        measures["".join(sorted(a + b))].add(float(v))
+    if target in measures:
+        return
+    right = {(x + z, y) for x, y, z, v in parts(ANG, diagram) if float(v) == 90}
+    for a, b, c, d in parts(PERP, diagram):
+        middle = {a, b} & {c, d}
+        if len(middle) == 1:
+            h = middle.pop()
+            right.add(("".join(sorted({a, b, c, d} - {h})), h))
+    found = {}
+    for ends, h in sorted(right):
+        vertices = set(ends + h)
+        if (
+            len(vertices) != 3
+            or not set(target) <= vertices
+            or not vertices <= log["point_positions"].keys()
+        ):
+            continue
+        for x, y, z, v in parts(ANG, diagram | text):
+            if {x, y, z} != vertices or y == h or not 0 < float(v) < 90:
+                continue
+            exclusive = any(
+                {a, b, c, d} == vertices and {a, b} & {c, d} == {h}
+                for a, b, c, d in parts(PERP, diagram - text)
+            )
+            in_text = re.search(r"(?i)right|perpendicular|90", row["problem_text"])
+            if not (exclusive and not in_text) and not (
+                (x, y, z, v) in parts(ANG, diagram - text)
+                and not any(
+                    float(t) == float(v)
+                    for t in re.findall(r"\d+(?:\.\d+)?", row["problem_text"])
+                )
+            ):
+                continue
+            w = next(iter(vertices - {h, y}))
+            sides = {
+                "".join(sorted(ends)): 1.0,
+                "".join(sorted(h + w)): math.sin(math.radians(float(v))),
+                "".join(sorted(h + y)): math.cos(math.radians(float(v))),
+            }
+            for given in sides.keys() - {target}:
+                if len(measures[given]) != 1:
+                    continue
+                length = next(iter(measures[given]))
+                answer = length * sides[target] / sides[given]
+                if geometry.close(answer, ref) and length > 0:
+                    found[h, y, given] = dict(
+                        operation="ratio",
+                        target=target,
+                        vertex=h,
+                        known={given: length, x + y + z: float(v)},
+                        value=ref,
+                        factors=[sides[target], sides[given]],
+                    )
+    if len(found) == 1:
+        return next(iter(found.values()))
 
 
 if __name__ == "__main__":

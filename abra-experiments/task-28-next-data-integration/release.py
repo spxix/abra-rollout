@@ -3,7 +3,7 @@
 import json, os, shutil, sys, tempfile
 from pathlib import Path
 from admit import HERE, read, require, write, freeze, digest, encoded, sha
-from expand import OLD, ORDER, STAGE, CHECK, prior
+from expand import EXTENDED, OLD, ORDER, STAGE, CHECK, prior
 from publish import private, BASE
 from benchmarks import adapter
 from core import assets, campaign, prepare, pool
@@ -47,7 +47,12 @@ def install(name, catalog):
     current = catalog["pools"][name]
     allowed = {m["prefix"], digest(path)}
     if name == "mathconstruct":
-        earlier = CHECK / "sequences/mathconstruct.json"
+        allowed.add(digest(CHECK / "sequences/mathconstruct.json"))
+        lock["parameters_files"] = read(
+            CHECK / "mathconstruct_parameters.publisher.json"
+        )["files"]
+    if name in EXTENDED:
+        earlier = CHECK / "independent" / (name + ".json")
         allowed.add(digest(earlier))
         previous = read(earlier)
         require(
@@ -56,6 +61,7 @@ def install(name, catalog):
         )
         with (directory / "rows.bin").open("rb") as f:
             require(sha(f.read(previous["bytes"])) == previous["sha256"])
+    if name == "mathconstruct":
         lock["verifier_files"]["runner.py"] = read(
             CHECK / "mathconstruct_objects.publisher.json"
         )["verifier"]
@@ -183,6 +189,14 @@ def check(name):
         if name != "mathconstruct":
             reference = dict(reference, kind=name)
         data, spec, _ = mod.verify_input(None, reserve, reference, dict(answer=""), {})
+        expected = lock["verifier_files"]
+        if name == "mathconstruct" and "parameters" in reference:
+            expected = dict(lock["parameters_files"])
+            parser = expected.pop("parser.zip")
+            if reference.get("parser"):
+                expected["extra.zip"] = parser
+            if not reference["scipy"]:
+                del expected["scipy.tar.xz"]
         require(
             len(data) + 2 <= 10
             and {
@@ -190,11 +204,11 @@ def check(name):
                 for k, v in data.items()
                 if k not in ("input.gz", "input.json")
             }
-            == lock["verifier_files"]
+            == expected
         )
         freeze(
             CHECK / (name + ".verifier.json"),
-            dict(attachments=len(data) + 2, assets=lock["verifier_files"]),
+            dict(attachments=len(data) + 2, assets=expected),
         )
 
 

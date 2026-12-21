@@ -28,6 +28,10 @@ def items(name):
 
         for row in candidates(name):
             yield row, [row["oracle"], row["reference"]["test"]]
+    elif name == "mathconstruct_parameters":
+        from construct_parameters import loader
+
+        yield from loader()
     elif name == "mathconstruct_objects":
         from construction import loader
 
@@ -91,7 +95,8 @@ def screening(name):
                 rows, stat = filter_rows(
                     name.removesuffix("_extra")
                     .removesuffix("_literal")
-                    .removesuffix("_objects"),
+                    .removesuffix("_objects")
+                    .removesuffix("_parameters"),
                     group,
                     matcher=match,
                     defer_dedup=True,

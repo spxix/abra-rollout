@@ -43,7 +43,8 @@ ORDER = (
     "kodcode",
     "scienceworld",
 )
-VARIANTS = {"appworld", "scienceworld", "geometry", "mechanics"}
+EXTENDED = {"geometry", "mathconstruct", "collie", "openthoughts", "hotpot"}
+VARIANTS = EXTENDED | {"appworld", "scienceworld", "geometry", "mechanics"}
 STAGE = STORE / "pools"
 
 
@@ -106,11 +107,35 @@ def calibrated(name, proofs):
             require(rows.pop(row["id"]) == row)
             yield row
         yield from rows.values()
+        evidence("scope")
+        evidence("scipy")
+        proof = evidence("publisher", "mathconstruct_parameters")
+        require(
+            digest(Path(adapter(name)[0].__file__).with_name("parameters.py"))
+            == proof["files"]["runner.py"]
+        )
+        for k, h in proof["inputs"].items():
+            require(digest(HERE / k) == h)
+            proofs[k] = h
+        extra = evidence("screen", "mathconstruct_parameters")
+        require(digest(STORE / "mathconstruct_parameters.screen.gz") == extra["sha256"])
+        # A verified original is preferred to a generated parameterization.
+        candidates = list(screened("mathconstruct_parameters"))
+        require(len(candidates) == extra["passed"])
+        yield from sorted(
+            candidates,
+            key=lambda x: sha(guard.normal(x["prompt"]).encode()) != x["family"],
+        )
         return
     scan = evidence("screen")
     stream = screened(name)
     if name == "geometry":
-        require(evidence("certificates")["gold"] == scan["passed"])
+        tests = evidence("certificates")
+        require(
+            tests["gold"] == tests["equivalent"] == scan["passed"]
+            and tests["sha256"] == scan["sha256"]
+            and tests["adapter"] == digest(Path(adapter(name)[0].__file__))
+        )
         yield from stream
         return
     pub = evidence("publisher")
@@ -248,12 +273,19 @@ def stage(name):
     require(digest(metadata) == OLD["sources"][name])
     before = OLD["pools"][name]
     proofs = {}
+    if name in EXTENDED:
+        snapshot = CHECK / "independent" / (name + ".json")
+        first = read(snapshot)
+        require(first["prefix"] == digest(metadata))
+        proofs[str(snapshot.relative_to(HERE))] = digest(snapshot)
+        before = dict(first, count=first["accepted"])
     stats = Counter()
     strata = Counter()
     families = set()
     ids = {}
     aliases = {}
     state = set()
+    texts = set()
     groups, titles, urls = seen_before(name)
     earlier_ids, past = earlier()
     dest = STAGE / name
@@ -278,17 +310,28 @@ def stage(name):
         strata[r["stratum"]] += 1
         families.add(r["family"])
         for k in keys(r):
+            groups.add(k)
             aliases[k] = r["family"]
         if name in VARIANTS:
             state.add(state_id(r))
+            if name in ("hotpot", "collie"):
+                texts.add(sha(guard.normal(r["prompt"]).encode()))
 
     def state_id(r):
+        if name == "hotpot":
+            return sha(encoded(sorted(r["reference"]["support"])))
+        if name == "openthoughts":
+            return sha(encoded(r["seeds"]))
+        if name == "collie":
+            return sha(encoded(r["reference"]))
         if name == "appworld":
             return sha(r["seed"].encode())
         if name == "scienceworld":
             return sha(encoded(r["case"]))
         if name == "geometry":
             return r["image_sha256"]
+        if name == "mathconstruct":
+            return sha(guard.normal(r["prompt"]).encode())
         return sha(encoded([r["prompt"], r["reference"]]))
 
     with (
@@ -334,10 +377,17 @@ def stage(name):
                 urls.update(linkset)
             row_keys = keys(r)
             if not groups.isdisjoint(row_keys):
+                if name == "collie":
+                    # Numeric constraints may change while the normalized template is identical.
+                    owners = {aliases.get(k) for k in row_keys & groups}
+                    if len(owners) == 1 and None not in owners:
+                        r["family"] = next(iter(owners))
+                        row_keys = keys(r)
                 if (
                     name not in VARIANTS
                     or r["family"] not in families
                     or state_id(r) in state
+                    or (texts and sha(guard.normal(r["prompt"]).encode()) in texts)
                     or any(aliases.get(k) != r["family"] for k in row_keys & groups)
                 ):
                     stats["same_family_or_prompt"] += 1

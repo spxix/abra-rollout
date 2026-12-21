@@ -133,3 +133,58 @@ class TaskMaterials(unittest.TestCase):
             self.assertEqual(check(Accept(), valid, form), "pass")
             self.assertEqual(check(Accept(), wrong, form), "format")
             self.assertEqual(check(Accept(), [], form), "format")
+
+    def test_mathconstruct_json_scalars(self):
+        from benchmarks.mathconstruct.parameters import parse
+        from fractions import Fraction
+
+        self.assertEqual(parse([["1/3", 2]], "rational"), [[Fraction(1, 3), 2]])
+        for obj, kind in [
+            (True, "integer"),
+            ([], "integer"),
+            ("1/0", "rational"),
+            (["1.25"], "rational"),
+            (float("nan"), "real"),
+            (float("inf"), "real"),
+            ({"key": 3}, "integer"),
+        ]:
+            with self.assertRaises(ValueError):
+                parse(obj, kind)
+
+    def test_mathconstruct_binds_publisher_parameters(self):
+        from benchmarks.mathconstruct.parameters import rebuild
+        from core.files import sha
+
+        class Problem:
+            def __init__(self, n):
+                self.n = n
+
+            def __str__(self):
+                return f"synthetic {self.n}"
+
+        digest = sha(b"synthetic 2")
+        self.assertEqual(rebuild(Problem, {"n": 2}, digest).n, 2)
+        with self.assertRaises(ValueError):
+            rebuild(Problem, {"n": 3}, digest)
+
+    def test_geometry_requires_bound_side_ratios(self):
+        from benchmarks.geometry import check
+
+        proposal = dict(
+            target="AB",
+            vertex="A",
+            known={"BC": 10, "ACB": 30},
+            factors=[0.5, 1],
+            value=5,
+        )
+        ref = dict(proposal, operation="ratio")
+        self.assertEqual(check(ref, dict(proposal, target="BA")), "pass")
+        for invalid in (
+            dict(proposal, vertex="B"),
+            dict(proposal, known={"CB": 10, "ABC": 30}),
+            dict(proposal, factors=[1, 0.5]),
+            dict(proposal, factors=[0.5, True]),
+            dict(proposal, value=4.9),
+            {"value": 5},
+        ):
+            self.assertNotEqual(check(ref, invalid), "pass")

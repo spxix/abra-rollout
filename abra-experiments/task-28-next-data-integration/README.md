@@ -27,13 +27,15 @@ export PYTHONPATH="$PWD/.local/omni/main-extra:$PWD/general-rollout:$HOME/.cache
 
 [available/](available/) 中与输出摘要同名的文件给出各分项余量和受限文件位置。新批次要覆盖所选索引全部行，配置里的 `order` 和 `training` 使用题单里实际有题的分项及顺序。先初始化再生成下一批，避免两张尚未预留的索引相互重叠。正式批次另建配置，使用[统一入口](../../general-rollout/README.md#跨批采集入口)和新的批次名。不要复用验证题单或将本次验证模型默认设为正式教师。
 
-默认每个未使用母题保留一个代表。显式加 `--variants` 时保留所有通过独立验证且未派发的初态和参数变体，仍按题号扣除已保留的样本。两个索引存在重合，切换前应从当前账本重新生成。只有调用者指定 `分项=数量` 才对新索引限量，题池始终完整。
+默认每个未使用母题保留一个代表。显式加 `--variants` 时保留所有通过独立验证且未派发的初态、证据组合和参数变体，仍按题号扣除已保留的样本。两个索引存在重合，切换前应从当前账本重新生成。只有调用者指定 `分项=数量` 才对新索引限量，题池始终完整。
 
 ## 全量建池与证据
 
 - [recheck.py](recheck.py) 重读冻结来源，目录级停止证据见 [recheck/](checks/full/recheck/)。[full_pool.py](full_pool.py) 对可适配记录逐条过滤，重复执行须匹配已有摘要。题面、原解、页面与初态保留在受限目录。
 - [expand.py](expand.py) 按 `ORDER` 合并历史前缀和通过定标的新增记录。[release.py](release.py) 写目录和来源绑定，只在发布新版本时运行。每项的建池、定标、索引与准备回读证据在 [checks/full/](checks/full/)。
 - [qualify.py](qualify.py) 在新目录验证完毕后复核跨来源并题、首轮索引、两个余量视图及分片覆盖，只写入索引和脱敏统计。历史目录及原始回执用于重放，首轮脚本以计划中的首轮提交为准。
+- [independent/](checks/full/independent/) 保存补入同题变体前的建池与回读摘要。对含历史前缀的来源，重放时使用原提交的材料文件和不可变前缀索引。已有池可在保留这些索引的情况下校验前缀，无须重跑教师。
+- [selection.json](checks/full/selection.json) 的 `primary` 和 `variants` 指向两份完整索引的摘要。拿对应的 [available/](available/) 回执中的 `relative_path` 作为题单路径，勿将摘要回执本身当成题单。
 
 ## 数据和定标
 
@@ -50,7 +52,8 @@ export PYTHONPATH="$PWD/.local/omni/main-extra:$PWD/general-rollout:$HOME/.cache
 | collie | `collie.py`、`validator_checks.py collie` |
 | bigcode、kodcode | `functions.py scope` 和 `full_pool.py` 处理分项与对应的 `_extra`。用 `test_all.py`、`function_checks.py`、`scientific.py` 执行隔离对照。`kod_origins.py` 复核原始指令、实现及接口 |
 | scienceworld | `simulator.py`、`world.py prepare`、`world.py check` |
-| mathconstruct、geometry | `construction.py` 与 `geometry.py` 分别封装标准判题程序和点线等式检查 |
+| mathconstruct | `construction.py` 重放原始对象。用 `construct_scope.py` 核对适用的发布方配置，`construct_parameters.py` 的 0 至 6 分片和 `parser` 对照检查生成实例，再执行 `full_pool.py mathconstruct_parameters`。发布后 `construct_parameters.py audit` 和 `replay` 分别复核分组及三种依赖包的实测判决。读取封存的官方大整数对照时，仅为该条命令设置 `PYTHONINTMAXSTRDIGITS=0`，模型作答解析保持原有边界 |
+| geometry | `geometry.py` 按原图谓词复算直角三角形边长、角度和三角函数比例，检查点名、等式与数值 |
 | appworld | `app_engine.py`、`apps.py`、`business.py train`、`business.py payments`。引擎、每题初态、答后注入的测试包分别封存 |
 | openthoughts | `commands.py full`、`check_capture.py` |
 | orbit、phys | `evidence.py web physics`、`visual_controls.py`、`judged.py` 按来源执行，`physics_extra.py` 补齐无图与多图，`judge_close.py` 核对判决。扩大定标样本时按摘要重用 [首轮记录](checks/panel/) |
