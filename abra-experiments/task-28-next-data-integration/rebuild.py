@@ -429,7 +429,6 @@ def stage(name, old):
     from core import pool
     from core.files import write
     from admit import pack
-    from available import parent
     import hashlib
 
     path = pool.DATA / "processed/records" / (name + ".bin")
@@ -439,13 +438,11 @@ def stage(name, old):
     h = hashlib.sha256()
     ids = set()
     tasks = set()
-    parents = set()
     meta = dict(prefix=old["sha256"], prefix_count=old["count"])
     for line in pool.records(name, old):
         x = json.loads(line)
         ids.add(x["id"])
         tasks.add(identity(name, x))
-        parents.add(parent(name, x))
         h.update(line)
     require(len(ids) == len(tasks) == old["count"] and h.hexdigest() == old["sha256"])
     size = old["bytes"]
@@ -460,7 +457,6 @@ def stage(name, old):
                 continue
             ids.add(x["id"])
             tasks.add(key)
-            parents.add(parent(name, x))
             line = pack([x])[0]
             index.extend(
                 pool.ENTRY.pack(
@@ -504,13 +500,11 @@ def stage(name, old):
     meta.update(
         duplicate_inputs=duplicates,
         accepted=len(ids),
-        independent=len(parents),
-        variants=len(ids) - len(parents),
         sha256=view["sha256"],
         index_sha256=view["index_sha256"],
         bytes=size,
     )
-    print(name, len(parents), len(ids), duplicates, flush=True)
+    print(name, len(ids), duplicates, flush=True)
     return meta
 
 
@@ -533,19 +527,22 @@ def publish():
     baseline = historical(BASE)
     cat = deepcopy(baseline)
     coverage = {}
-    previous = previous_check("inventory")["by_dataset"]
+    previous = read(CHECK / "coverage.json")
     require(set(ORDER) == set(previous) and len(ORDER) == 25)
     sources = {}
     for name in ORDER:
         old = baseline["pools"][name]
         meta = stage(name, old)
+        # Preserve digest-bound source receipts when replaying exactly the same material.
+        prior = previous[name]
+        if meta == {
+            k: v for k, v in prior.items() if k not in ("independent", "variants")
+        }:
+            meta = prior
         coverage[name] = meta
         path = guard.BASE / "benchmarks" / name / "source.json"
         source = read(path)
-        if (
-            meta["accepted"] == old["count"]
-            and meta["independent"] == previous[name]["independent"]
-        ):
+        if meta["accepted"] == old["count"]:
             require(digest(path) == old["source_sha256"])
             continue
         source["audit_sha256"] = cat["sources"][name] = sha(encoded(meta))
@@ -567,17 +564,14 @@ def publish():
     write(assets.CATALOG, encoded(cat), replace=True)
     report = read(CHECK / "catalog.json")
     total = sum(m["accepted"] for m in coverage.values())
-    independent = sum(m["independent"] for m in coverage.values())
     report.update(
         total=total,
-        available=independent,
-        independent=independent,
-        with_variants=total,
+        available=total,
         eligible={n: cat["sources"][n] for n in sorted(ORDER)},
         sha256=digest(assets.CATALOG),
     )
     write(CHECK / "catalog.json", encoded(report), replace=True)
-    print("published", independent, total, flush=True)
+    print("published", total, flush=True)
 
 
 def kod_origins():

@@ -7,7 +7,7 @@ from admit import HERE, read, freeze, sha, require, digest
 from core import assets, campaign, pool, allocation
 from core.files import encoded, write
 from expand import ORDER as PRIOR, CHECK, STORE
-from available import ready, parent
+from available import ready
 from gateway import TEACHER, JUDGE
 from pilot import LIMITS
 
@@ -63,21 +63,17 @@ def inventory():
                 digest(CACHE / (name + ".fixtures.bin")) == meta["scan"]["fixtures"]
             )
         old = iter(pool.records(name, prefix))
-        groups, ids, inputs = set(), set(), set()
+        ids, inputs = set(), set()
         for i, line in enumerate(pool.records(name, view)):
             if i < prefix["count"]:
                 require(next(old) == line)
             row = json.loads(line)
             ids.add(row["id"])
-            groups.add(parent(name, row))
             inputs.add(identity(name, row))
         require(next(old, None) is None and all_inputs.isdisjoint(inputs))
         all_inputs.update(inputs)
         n = view["count"]
-        require(
-            n == len(ids) == len(inputs) == meta["accepted"]
-            and len(groups) == meta["independent"]
-        )
+        require(n == len(ids) == len(inputs) == meta["accepted"])
         run = read(HERE / "checks" / (name + ".outcomes.json"))
         require(
             len(ids) == n
@@ -91,8 +87,6 @@ def inventory():
         )
         by_name[name] = dict(
             retained=n,
-            independent=len(groups),
-            variants=n - len(groups),
             validation=run["planned"],
             reserved=len(formal[name]),
             training_rows=run["rows"],
@@ -192,10 +186,10 @@ def initialize(index_path, names, batches, expected):
     return len(actual)
 
 
-def compare_previous(selected, variants):
+def compare_previous(selected):
     from rebuild import previous_check
 
-    prior = previous_check("selection")["variants" if variants else "primary"]
+    prior = previous_check("selection")["variants"]
     old_info = read(HERE / "available" / (prior["index"] + ".json"))
     old_path = HERE.parents[1] / old_info["relative_path"]
     require(digest(old_path) == prior["index"])
@@ -204,21 +198,15 @@ def compare_previous(selected, variants):
     return len(selected) - len(old)
 
 
-def validate(names, variants):
-    info = ready(names, variants=variants)
+def validate(names):
+    info = ready(names)
     path = HERE.parents[1] / info["relative_path"]
     require(digest(path) == info["index_sha256"])
     selected = identities(read(path))
-    restored = compare_previous(selected, variants)
+    restored = compare_previous(selected)
     sizes = info["counts"]
     observed = read(CHECK / "inventory.json")["by_dataset"]
-    require(
-        sizes
-        == {
-            name: observed[name]["retained" if variants else "independent"]
-            for name in names
-        }
-    )
+    require(sizes == {name: observed[name]["retained"] for name in names})
     batches = []
     for name in names:
         base = "verify-" + name.replace("_", "-")
@@ -243,17 +231,11 @@ if __name__ == "__main__":
     observed = inventory()
     eligible = [n for n, v in observed.items() if v["validation"]]
     report = read(CHECK / "catalog.json")
-    primary = validate(eligible, False)
-    variants = validate(eligible, True)
-    require(
-        primary["count"] == report["available"]
-        and variants["count"] == report["with_variants"]
-    )
+    primary = validate(eligible)
+    require(primary["count"] == report["available"])
     write(
         CHECK / "selection.json",
-        encoded(
-            dict(primary=primary, variants=variants, new_reservations=0, model_calls=0)
-        ),
+        encoded(dict(primary=primary, new_reservations=0, model_calls=0)),
         replace=True,
     )
-    print(primary, variants)
+    print(primary)

@@ -13,15 +13,7 @@ HERE = Path(__file__).resolve().parent
 DATA = HERE.parents[1] / ".data/processed" / HERE.name
 
 
-def parent(name, row):
-    if name == "mathconstruct":
-        return tuple(row["reference"]["entry"])
-    if name == "appworld":
-        return row["family"]
-    return row["id"]
-
-
-def ready(specs, *, variants=False):
+def ready(specs):
     # campaign.plan requires complete coverage of the supplied index.
     limits = {}
     for spec in specs:
@@ -39,7 +31,6 @@ def ready(specs, *, variants=False):
     active = {"active": cat["audit_sha256"], "blacklist": cat["blacklist_sha256"]}
     rows = []
     counts = {}
-    grouped = {}
     for name in names:
         path = checks / (name + ".json")
         if not path.is_file():
@@ -55,13 +46,6 @@ def ready(specs, *, variants=False):
         require(ref["pool_index"]["sha256"] == current["sha256"])
         active[name] = cat["sources"][name]
         size = len(rows)
-        seen = set()
-        if not variants and current.get("variants"):
-            seen.update(
-                parent(name, json.loads(v))
-                for v in pool.records(name, ref["pool_index"], reserved[name])
-            )
-        folded = 0
         # Prioritize multi-step tasks without imposing a quota on any stratum.
         ranks = (
             {"engineering": 1}
@@ -74,20 +58,13 @@ def ready(specs, *, variants=False):
         for line in pool.records(name, ref["pool_index"]):
             x = json.loads(line)
             if x["id"] not in reserved[name]:
-                if not variants and current.get("variants"):
-                    if parent(name, x) in seen:
-                        folded += 1
-                        continue
-                    seen.add(parent(name, x))
                 buckets[ranks.get(x.get("stratum"), 0)].append(
                     dict(dataset=name, id=x["id"], item=name, material_sha256=sha(line))
                 )
         for bucket in buckets:
             rows.extend(bucket)
         remaining = len(rows) - size
-        require(remaining + folded + len(reserved[name]) == current["accepted"])
-        if folded:
-            grouped[name] = folded
+        require(remaining + len(reserved[name]) == current["accepted"])
         if limits[name] is not None:
             require(limits[name] <= remaining)
             del rows[size + limits[name] :]
@@ -114,10 +91,6 @@ def ready(specs, *, variants=False):
         relative_path=str(path.relative_to(HERE.parents[1])),
         catalog=sha(assets.CATALOG.read_bytes()),
     )
-    if grouped:
-        summary.update(grouped_variants=grouped)
-    if variants:
-        summary.update(includes_variants=True)
     receipt = HERE / "available" / (h + ".json")
     if receipt.exists():
         # Catalog additions leave a previously published subset byte-identical.
@@ -138,10 +111,5 @@ if __name__ == "__main__":
     os.umask(0o077)
     cli = argparse.ArgumentParser()
     cli.add_argument("names", nargs="+", help="dataset or dataset=positive_count")
-    cli.add_argument(
-        "--variants",
-        action="store_true",
-        help="Include all separately verified initial states and task variants",
-    )
-    args = cli.parse_args()
-    ready(args.names, variants=args.variants)
+    cli.add_argument("--variants", action="store_true", help=argparse.SUPPRESS)
+    ready(cli.parse_args().names)

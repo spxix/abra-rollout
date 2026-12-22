@@ -140,8 +140,6 @@ def verify_catalog():
     require(len(added) == 25)
     tot = 0
     leftovers = 0
-    families = 0
-    unique_available = 0
     eligible = {}
     validation = {f.parent for f in campaign.indexes("validation")}
     for name in sorted(added):
@@ -229,12 +227,10 @@ def verify_catalog():
             == (name in ("smith", "swe_gym", "feature") or len(mat) == len(exp))
         )
         require(profile["accepted"] == len(mat) and profile["sha256"] == view["sha256"])
-        families += profile.get("independent", len(mat))
         if stat["planned"] == stat["scored"] and 1 <= stat["planned"] <= 3:
             # Source qualification does not reserve any particular validation question.
             eligible[name] = cat["sources"][name]
             leftovers += len(mat)
-            unique_available += profile["independent"]
     previous = historical("8419181763dd3231ce02a2ee0ef862e5f65e51fa")["pools"][
         "appworld"
     ]
@@ -256,9 +252,7 @@ def verify_catalog():
             old_unchanged=len(old["pools"]),
             new=len(added),
             total=tot,
-            available=unique_available,
-            independent=families,
-            with_variants=leftovers,
+            available=leftovers,
             previous_appworld=2,
             eligible=eligible,
             sha256=digest(assets.CATALOG),

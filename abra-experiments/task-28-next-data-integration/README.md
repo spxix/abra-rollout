@@ -19,22 +19,22 @@ export PYTHONPATH="$PYTHONPATH:$HOME/.cache/abra-easy-bench-official/venv/lib/py
 ```
 
 - [results.py](results.py) 按已交付的批次读取每题决策，要求原件验证、复判及训练计数一致。[trace_audit.py](trace_audit.py) 复核实际模型、会话隔离、思考回传、工具配对和图像。[operations.py](operations.py) 复核核销、提交、最终分片配置及调度计时。加 `close` 会查询所有自有 UUID 并冻结新的带时点快照。
-- [available.py](available.py) 在[通过来源验收的 25 项](checks/full/catalog.json)中按指定顺序生成题单，只排除先前正式批次预留的题。接入验证的题单、作答结果和筛选结果均不影响正式选题。仅生成索引不会占用题额，也不会提交作答。以下示例分别选取 FinQA 与 HotpotQA 的全部可用母题，以及 AppWorld 的全部可用初态。
+- [available.py](available.py) 在[通过来源验收的 25 项](checks/full/catalog.json)中按指定顺序生成题单，只排除先前正式批次预留的题。接入验证的题单、作答结果和筛选结果均不影响正式选题。仅生成索引不会占用题额，也不会提交作答。以下示例分别选取 FinQA 与 HotpotQA 的全部可用题目，以及 AppWorld 的全部可用初态。
 
 ```bash
 "$PY" -B "$E/available.py" finqa hotpot
-"$PY" -B "$E/available.py" --variants appworld
+"$PY" -B "$E/available.py" appworld
 ```
 
-全量索引的两个摘要与数量见[选题回执](checks/full/selection.json)，对应的 [available 目录](available/)中以摘要为文件名。使用回执内的 `relative_path` 读取同机受限索引。默认每个母题组取一道，`--variants` 包含所有保留变体。两份索引有重叠。Terminal-Lego 优先编译、Git 和 SQLite，Nemotron 优先混合工程与分析任务，再排两个 medium 分片和 easy，均不限制数量。
+全量索引的摘要与数量见[选题回执](checks/full/selection.json)，对应的 [available 目录](available/)中以摘要为文件名。使用回执内的 `relative_path` 读取同机受限索引。Terminal-Lego 优先编译、Git 和 SQLite，Nemotron 优先混合工程与分析任务，再排两个 medium 分片和 easy，均不限制数量。
 
-正式采集使用[统一入口](../../general-rollout/README.md#跨批采集入口)，另设批次名和正式教师。初始化后再选下一批，按当时的正式账本重新生成。默认排除已正式采集或预留过的母题组，`--variants` 只排除正式账本内的具体题号。只有调用者指定 `分项名=数量` 才限量。正式初始化会再次检查题号冲突。
+正式采集使用[统一入口](../../general-rollout/README.md#跨批采集入口)，另设批次名和正式教师。初始化后再选下一批，按当时的正式账本重新生成。只排除正式账本内已预留的具体题号。只有调用者指定 `分项名=数量` 才限量。正式初始化会再次检查题号冲突。
 
 ## 全量建池与证据
 
 - [full_pool.py](full_pool.py) 逐条筛选，输入、输出与评测母表均核对摘要。[初次排查](checks/full/recheck/)只对应当时的实现，当前结论以[逐源对账](checks/full/coverage.json)为准。
-- [rebuild.py](rebuild.py) 使用锁定的发布版本及原有通用门禁，按完整题目和输入材料去重。无参数时提取候选，`publish` 写入全量索引和来源绑定。仅 AppWorld 的同场景任务与 MathConstruct 的同题换参区分独立题和变体。
-- [qualify.py](qualify.py) 复核[25 项覆盖范围](checks/full/coverage.json)及[题池对账](checks/full/inventory.json)，以首次正式采集前的零预留状态为基准。它在临时账本中分别调用正式初始化入口，比对全部题号和材料摘要，并确认第二个正式批次无法重复占用。复验结果见[选题检查](checks/full/selection.json)。后续有正式预留时，直接用 `available.py` 查询当前可用题。
+- [rebuild.py](rebuild.py) 使用锁定的发布版本及原有通用门禁，按完整题目和输入材料去重。无参数时提取候选，`publish` 写入全量索引和来源绑定。
+- [qualify.py](qualify.py) 复核[25 项覆盖范围](checks/full/coverage.json)及[题池对账](checks/full/inventory.json)，以首次正式采集前的零预留状态为基准。它在临时账本中调用正式初始化入口，比对全部题号和材料摘要，并确认第二个正式批次无法重复占用。复验结果见[选题检查](checks/full/selection.json)。后续有正式预留时，直接用 `available.py` 查询当前可用题。
 - [independent/](checks/full/independent/) 保存补入同题变体前的建池与回读摘要。对含历史前缀的来源，重放时使用原提交的材料文件和不可变前缀索引。已有池可在保留这些索引的情况下校验前缀，无须重跑教师。ScienceWorld 的原材料文件保留一条复验不稳定的旧记录。新索引已跳过该位置，按索引可见记录复核题池摘要，另用 `storage_sha256` 核对完整文件。
 - [验证账本](checks/full/validation.json)包含 25 个来源的 28 次初始化。OpenThoughts、Multi-IF、SEQUOR 各有一次同题恢复。`pilot.py --label-validation` 核对已存在的用途、归属与索引标记，不改变预留。
 
