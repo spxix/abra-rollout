@@ -379,6 +379,12 @@ def collect_attempt(c, signals):
                 m = row.get("message") or {}
                 if (
                     c.get("quota_pattern")
+                    and row.get("customType") in ("abra.http.headers", "abra.http")
+                    and (row.get("data") or {}).get("status") == 402
+                ):
+                    signals["payment_required"] = True
+                if (
+                    c.get("quota_pattern")
                     and m.get("role") == "assistant"
                     and re.search(
                         c["quota_pattern"], str(m.get("errorMessage", "")), re.I

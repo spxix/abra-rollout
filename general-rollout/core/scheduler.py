@@ -237,6 +237,14 @@ def calibrate(root, inspect):
                 if not (batch / "manifest.sha256").exists():
                     call(batch, "prepare")
                 if not (batch / "evaluation.json").exists():
+                    # Calibration precedes scale.json. A paused account may still
+                    # have an existing Run whose archive or grade needs collecting.
+                    if not any(batch.glob("runs/*/receipt.json")):
+                        from .grade import quota
+                        from .quota import QuotaPaused
+
+                        if quota(read(batch / "config.json")).paused():
+                            raise QuotaPaused()
                     with allocation.transaction(root) as (state, _):
                         require(
                             all(

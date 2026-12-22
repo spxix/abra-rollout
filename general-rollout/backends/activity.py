@@ -52,6 +52,11 @@ def scan(root, sid, state, pattern):
                 kind = x.get("customType")
                 data = x.get("data") or {}
                 msg = x.get("message") or {}
+                if (
+                    kind in ("abra.http.headers", "abra.http")
+                    and data.get("status") == 402
+                ):
+                    state["payment_required"] = True
                 if kind == "abra.request":
                     state["requests"] = state.get("requests", 0) + 1
                     state["pending"] = True

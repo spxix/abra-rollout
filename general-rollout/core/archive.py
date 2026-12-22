@@ -46,10 +46,10 @@ def fetch(requests):
     return [json.loads(raw) for raw in rows]
 
 
-def stop_session(root, rid, sid, q):
+def stop_session(root, rid, sid, q, *, payment=False):
     marker = root / "runs" / rid / (sid + ".quota")
     if not marker.exists():
-        q.stop(rid, "trajectory")
+        q.stop(rid, "http_402_check" if payment else "trajectory")
         # Activity and terminal collection may observe the same session together.
         freeze(marker, dict(run=rid, session=sid))
 
@@ -85,12 +85,14 @@ def capture(root, rec, item, q=None):
             **{k: item.get(k) for k in ("sessionId", "taskId", "executionId")},
         )
         a = _archives.call(request, fetch)
-        if kind == "answer" and a.get("quota_exhausted"):
+        if kind == "answer" and (a.get("quota_exhausted") or a.get("payment_required")):
             if q is None:
                 from .grade import quota
 
                 q = quota(read(root / "config.json"))
-            stop_session(root, rid, identity["session"], q)
+            stop_session(
+                root, rid, identity["session"], q, payment=not a.get("quota_exhausted")
+            )
         if "collection_error" in a:
             raise RuntimeError("remote collection failed")
         if indexed:

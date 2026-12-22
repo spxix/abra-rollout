@@ -329,10 +329,14 @@ def screen(folder, version, ordered, *, offline=False):
             **result,
         )
 
-    workers = 1 if version["judge"].get("service") == GATEWAY else 4
-    with ThreadPoolExecutor(workers) as pool:
-        for start in range(0, len(candidates), 40):
-            chunk = candidates[start : start + 40]
+    from . import review
+
+    dynamic = not offline and (folder / "review-workers.json").is_file()
+    size = review.settings(folder)["view_batch"] if dynamic else 40
+
+    def groups():
+        for start in range(0, len(candidates), size):
+            chunk = candidates[start : start + size]
             jobs = []
             for batch, s, row in chunk:
                 check(all(select(row).values()) and row["version"] == version["reader"])
@@ -351,11 +355,36 @@ def screen(folder, version, ordered, *, offline=False):
             check(
                 len(features) == len(chunk) and all("error" not in f for f in features)
             )
-            results = list(pool.map(evaluate, chunk, features))
-            for entry, result in zip(chunk, results, strict=True):
-                audit.append(result)
-                if result["action"] == "KEEP":
-                    kept.append(entry)
+            yield list(zip(chunk, features, strict=True))
+
+    if dynamic:
+
+        def snapshot():
+            return [
+                (
+                    read(p.with_suffix(".start"))["time"],
+                    p.stat().st_mtime,
+                    str(read(p)["status"]),
+                )
+                for p in (folder / "attempts").glob("*.end")
+            ]
+
+        audit = review.dispatch(
+            folder,
+            "screen",
+            groups(),
+            lambda pair: evaluate(*pair),
+            grade.quota(version["judge"]).paused,
+            snapshot=snapshot,
+        )
+    else:
+        workers = 1 if version["judge"].get("service") == GATEWAY else 4
+        with ThreadPoolExecutor(workers) as pool:
+            for group in groups():
+                audit.extend(pool.map(lambda pair: evaluate(*pair), group))
+    for entry, result in zip(candidates, audit, strict=True):
+        if result["action"] == "KEEP":
+            kept.append(entry)
     freeze(folder / "decisions.json", audit)
     freeze(folder / "decisions.sha256", sha(encoded(audit)))
     by_item = defaultdict(Counter)

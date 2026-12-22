@@ -75,13 +75,13 @@ def exclusive():
         yield
 
 
-def inputs():
+def inputs(version=None):
     manifest = json.loads(checked(MANIFEST, PIN))
     roster = checked(HERE / "checks/frozen.jsonl", manifest["roster_sha256"])
     frozen = list(map(json.loads, roster.splitlines()))
     need(len({r[2] for r in frozen}) == len(frozen) == 10000)
     expected = [r for r in frozen if r[-1] is not None]
-    version = training.version()
+    version = version or training.version()
     parts, actual = {}, []
     for n, b in enumerate(manifest["batches"]):
         root = (batches.HISTORY + [HERE / k for k in batches.NAMES])[n]

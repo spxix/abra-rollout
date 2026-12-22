@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 DATA = HERE.parents[1] / ".data/processed" / HERE.name
 
 
-def ready(specs):
+def ready(specs, *, output=None):
     # campaign.plan requires complete coverage of the supplied index.
     limits = {}
     for spec in specs:
@@ -75,7 +75,7 @@ def ready(specs):
     index = dict(sources=active, rows=rows)
     assets.check_index(index)
     h = sha(encoded(index))
-    path = DATA / "available" / (h + ".json")
+    path = (DATA / "available" / (h + ".json") if output is None else output[0])
     require(path.resolve() == path)
     freeze(path, index)
     require(
@@ -91,7 +91,7 @@ def ready(specs):
         relative_path=str(path.relative_to(HERE.parents[1])),
         catalog=sha(assets.CATALOG.read_bytes()),
     )
-    receipt = HERE / "available" / (h + ".json")
+    receipt = (HERE / "available" / (h + ".json") if output is None else output[1])
     if receipt.exists():
         # Catalog additions leave a previously published subset byte-identical.
         # Keep the original catalog provenance after checking all current bindings.

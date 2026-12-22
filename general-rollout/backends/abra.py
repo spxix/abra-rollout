@@ -4,7 +4,7 @@ import datetime, json, os, re, subprocess, tempfile, urllib.request, uuid
 from pathlib import Path
 from configs.service import DIGEST_HEADER, GATEWAY, model_config, private_text
 from core.files import encoded, freeze, read, sha
-from core.quota import exhausted
+from core.quota import exhausted, payment_required
 from core.dispatch import external_runs
 from .analysis_host import PRIVATE
 from . import platform
@@ -263,8 +263,12 @@ def send(root, receipt, data, quota):
             capture_output=True,
             timeout=900,
         )
-    if receipt["kind"] == "answer" and exhausted(p.stderr.decode(errors="replace")):
-        quota.stop(rid, "answer")
+    if receipt["kind"] == "answer":
+        error = p.stderr.decode(errors="replace")
+        if exhausted(error):
+            quota.stop(rid, "answer")
+        elif payment_required(error):
+            quota.stop(rid, "http_402_check")
     accepted = p.returncode == 0 and p.stdout.strip() == rid.encode()
     diagnostic = {}
     if not accepted:

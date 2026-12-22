@@ -1,0 +1,512 @@
+{
+  "purpose": "collection",
+  "name": "t29-b01",
+  "commit": "dfed971a449e83620d13d2982086f9894b70b789",
+  "index_sha256": "9c0e2a59be4a847b8aa645793fcc3ea475d1206bfd5d96f611101e56e270338f",
+  "order": [
+    "sand_math",
+    "mathconstruct",
+    "geometry",
+    "mechanics",
+    "phys",
+    "scienceworld",
+    "finqa",
+    "tatqa",
+    "hotpot",
+    "orbit",
+    "contests",
+    "bigcode",
+    "kodcode",
+    "collie",
+    "multi_if",
+    "sequor",
+    "swe_gym",
+    "smith",
+    "feature",
+    "lego",
+    "nemotron",
+    "openthoughts",
+    "appworld",
+    "office_rl",
+    "sheetcopilot"
+  ],
+  "training": [
+    "sand_math",
+    "mathconstruct",
+    "geometry",
+    "mechanics",
+    "phys",
+    "scienceworld",
+    "finqa",
+    "tatqa",
+    "hotpot",
+    "orbit",
+    "contests",
+    "bigcode",
+    "kodcode",
+    "collie",
+    "multi_if",
+    "sequor",
+    "swe_gym",
+    "smith",
+    "feature",
+    "lego",
+    "nemotron",
+    "openthoughts",
+    "appworld",
+    "office_rl",
+    "sheetcopilot"
+  ],
+  "teachers": {
+    "gemini": {
+      "provider": {
+        "service": "gemini-4-carbon-infron",
+        "model": "google/gemini-4-carbon",
+        "quota": "gemini-4-carbon-infron",
+        "thinking_level": "high"
+      },
+      "batches": [
+        {
+          "name": "t29-b01-text-1",
+          "units": [
+            "collie"
+          ],
+          "take": 1,
+          "require_tool": false,
+          "require_thinking": true
+        },
+        {
+          "name": "t29-b01-text-2",
+          "units": [
+            "collie"
+          ],
+          "take": 1,
+          "require_tool": false,
+          "require_thinking": true
+        },
+        {
+          "name": "t29-b01-text-3",
+          "units": [
+            "collie"
+          ],
+          "take": 1,
+          "require_tool": false,
+          "require_thinking": true
+        },
+        {
+          "name": "t29-b01-vision-1",
+          "units": [
+            "geometry"
+          ],
+          "take": 1,
+          "require_tool": false,
+          "require_thinking": true
+        },
+        {
+          "name": "t29-b01-vision-2",
+          "units": [
+            "geometry"
+          ],
+          "take": 1,
+          "require_tool": false,
+          "require_thinking": true
+        },
+        {
+          "name": "t29-b01-vision-3",
+          "units": [
+            "geometry"
+          ],
+          "take": 1,
+          "require_tool": false,
+          "require_thinking": true
+        },
+        {
+          "name": "t29-b01-tool-1",
+          "units": [
+            "finqa"
+          ],
+          "take": 1,
+          "require_tool": true,
+          "require_thinking": true
+        },
+        {
+          "name": "t29-b01-tool-2",
+          "units": [
+            "finqa"
+          ],
+          "take": 1,
+          "require_tool": true,
+          "require_thinking": true
+        },
+        {
+          "name": "t29-b01-tool-3",
+          "units": [
+            "finqa"
+          ],
+          "take": 1,
+          "require_tool": true,
+          "require_thinking": true
+        },
+        {
+          "name": "t29-b01-dialogue-1",
+          "units": [
+            "multi_if"
+          ],
+          "take": 1,
+          "require_tool": false,
+          "require_thinking": true
+        },
+        {
+          "name": "t29-b01-dialogue-2",
+          "units": [
+            "multi_if"
+          ],
+          "take": 1,
+          "require_tool": false,
+          "require_thinking": true
+        },
+        {
+          "name": "t29-b01-dialogue-3",
+          "units": [
+            "multi_if"
+          ],
+          "take": 1,
+          "require_tool": false,
+          "require_thinking": true
+        },
+        {
+          "name": "t29-b01-plain",
+          "units": [
+            "sand_math",
+            "collie"
+          ],
+          "pilot": [
+            "t29-b01-text-1",
+            "t29-b01-text-2",
+            "t29-b01-text-3"
+          ]
+        },
+        {
+          "name": "t29-b01-construct",
+          "units": [
+            "mathconstruct"
+          ],
+          "pilot": [
+            "t29-b01-text-1",
+            "t29-b01-text-2",
+            "t29-b01-text-3"
+          ]
+        },
+        {
+          "name": "t29-b01-code",
+          "units": [
+            "bigcode",
+            "kodcode"
+          ],
+          "pilot": [
+            "t29-b01-text-1",
+            "t29-b01-text-2",
+            "t29-b01-text-3"
+          ]
+        },
+        {
+          "name": "t29-b01-contests",
+          "units": [
+            "contests"
+          ],
+          "pilot": [
+            "t29-b01-text-1",
+            "t29-b01-text-2",
+            "t29-b01-text-3"
+          ]
+        },
+        {
+          "name": "t29-b01-vision",
+          "units": [
+            "geometry",
+            "phys"
+          ],
+          "pilot": [
+            "t29-b01-vision-1",
+            "t29-b01-vision-2",
+            "t29-b01-vision-3"
+          ]
+        },
+        {
+          "name": "t29-b01-dialogue",
+          "units": [
+            "multi_if",
+            "sequor"
+          ],
+          "pilot": [
+            "t29-b01-dialogue-1",
+            "t29-b01-dialogue-2",
+            "t29-b01-dialogue-3"
+          ]
+        },
+        {
+          "name": "t29-b01-retrieval",
+          "units": [
+            "finqa",
+            "tatqa",
+            "hotpot",
+            "orbit"
+          ],
+          "pilot": [
+            "t29-b01-tool-1",
+            "t29-b01-tool-2",
+            "t29-b01-tool-3"
+          ]
+        },
+        {
+          "name": "t29-b01-science",
+          "units": [
+            "mechanics",
+            "scienceworld"
+          ],
+          "pilot": [
+            "t29-b01-tool-1",
+            "t29-b01-tool-2",
+            "t29-b01-tool-3"
+          ]
+        },
+        {
+          "name": "t29-b01-terminal",
+          "units": [
+            "lego",
+            "nemotron",
+            "openthoughts"
+          ],
+          "pilot": [
+            "t29-b01-tool-1",
+            "t29-b01-tool-2",
+            "t29-b01-tool-3"
+          ]
+        },
+        {
+          "name": "t29-b01-office",
+          "units": [
+            "appworld",
+            "office_rl",
+            "sheetcopilot"
+          ],
+          "pilot": [
+            "t29-b01-tool-1",
+            "t29-b01-tool-2",
+            "t29-b01-tool-3"
+          ]
+        },
+        {
+          "name": "t29-b01-gym",
+          "units": [
+            "swe_gym"
+          ],
+          "pilot": [
+            "t29-b01-tool-1",
+            "t29-b01-tool-2",
+            "t29-b01-tool-3"
+          ]
+        },
+        {
+          "name": "t29-b01-smith",
+          "units": [
+            "smith"
+          ],
+          "pilot": [
+            "t29-b01-tool-1",
+            "t29-b01-tool-2",
+            "t29-b01-tool-3"
+          ]
+        },
+        {
+          "name": "t29-b01-feature",
+          "units": [
+            "feature"
+          ],
+          "pilot": [
+            "t29-b01-tool-1",
+            "t29-b01-tool-2",
+            "t29-b01-tool-3"
+          ]
+        }
+      ]
+    }
+  },
+  "control": "gemini",
+  "judge": {
+    "service": "ds_flash_1214_gateway",
+    "model": "deepseek-v4.1-flash-1214",
+    "quota": "ds_flash_1214_gateway",
+    "shared_workers": 16,
+    "endpoint_sha256": "b7e839ffffb4f7bfb239335ccf0add199eef9318f791f9406d005972bb46fb0a"
+  },
+  "limits": {
+    "slots": 128,
+    "service_slots": 0,
+    "verification_slots": 16,
+    "judge_workers": 16,
+    "sandbox_slots": 144
+  },
+  "scoring": {
+    "require_complete": true
+  },
+  "solve_timeout_sec": 10800,
+  "scheduler": {
+    "calibration": {
+      "text": [
+        "t29-b01-text-1",
+        "t29-b01-text-2",
+        "t29-b01-text-3"
+      ],
+      "vision": [
+        "t29-b01-vision-1",
+        "t29-b01-vision-2",
+        "t29-b01-vision-3"
+      ],
+      "tool": [
+        "t29-b01-tool-1",
+        "t29-b01-tool-2",
+        "t29-b01-tool-3"
+      ],
+      "dialogue": [
+        "t29-b01-dialogue-1",
+        "t29-b01-dialogue-2",
+        "t29-b01-dialogue-3"
+      ]
+    },
+    "grants": {
+      "t29-b01-text-1": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t29-b01-text-2": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t29-b01-text-3": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t29-b01-vision-1": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t29-b01-vision-2": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t29-b01-vision-3": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t29-b01-tool-1": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t29-b01-tool-2": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t29-b01-tool-3": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t29-b01-dialogue-1": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t29-b01-dialogue-2": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t29-b01-dialogue-3": {
+        "weight": 1,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t29-b01-plain": {
+        "weight": 3,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t29-b01-construct": {
+        "weight": 5,
+        "verification_slots": 5,
+        "judge_workers": 0
+      },
+      "t29-b01-code": {
+        "weight": 3,
+        "verification_slots": 2,
+        "judge_workers": 0
+      },
+      "t29-b01-contests": {
+        "weight": 2,
+        "verification_slots": 1,
+        "judge_workers": 0
+      },
+      "t29-b01-vision": {
+        "weight": 5,
+        "verification_slots": 0,
+        "judge_workers": 8
+      },
+      "t29-b01-dialogue": {
+        "weight": 2,
+        "verification_slots": 0,
+        "judge_workers": 3
+      },
+      "t29-b01-retrieval": {
+        "weight": 6,
+        "verification_slots": 0,
+        "judge_workers": 5
+      },
+      "t29-b01-science": {
+        "weight": 6,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t29-b01-terminal": {
+        "weight": 7,
+        "verification_slots": 0,
+        "judge_workers": 0
+      },
+      "t29-b01-office": {
+        "weight": 4,
+        "verification_slots": 2,
+        "judge_workers": 0
+      },
+      "t29-b01-gym": {
+        "weight": 3,
+        "verification_slots": 2,
+        "judge_workers": 0
+      },
+      "t29-b01-smith": {
+        "weight": 3,
+        "verification_slots": 2,
+        "judge_workers": 0
+      },
+      "t29-b01-feature": {
+        "weight": 3,
+        "verification_slots": 2,
+        "judge_workers": 0
+      }
+    },
+    "steps": [
+      16,
+      32,
+      64,
+      96,
+      128
+    ]
+  }
+}

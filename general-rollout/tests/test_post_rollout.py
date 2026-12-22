@@ -254,3 +254,29 @@ class Screening(unittest.TestCase):
         row["projection_sha256"] = "e" * 64
         with self.assertRaises(ValueError):
             post.confirmed(self.folder, [(None, None, row)])
+
+
+class ReviewDispatch(unittest.TestCase):
+    def test_independent_pool_and_offline_replay(self):
+        from training import review
+
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            policy = post.policy(dict(service="test", model="judge", quota="judge"))
+            cfg = dict(
+                initial=16,
+                probe=32,
+                window=64,
+                view_batch=120,
+                baseline_rps={"screen": 0, "a": 0, "b": 0},
+            )
+            freeze(folder / "review-workers.json", dict(config=cfg))
+            with (
+                patch.object(review, "dispatch", wraps=review.dispatch) as dispatch,
+                patch.object(post.grade, "quota") as quota,
+            ):
+                quota.return_value.paused.return_value = False
+                online = post.screen(folder, policy, [])
+                self.assertEqual(online, post.screen(folder, policy, [], offline=True))
+                dispatch.assert_called_once()
+                self.assertEqual(review.settings(folder), cfg)

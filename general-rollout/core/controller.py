@@ -16,7 +16,7 @@ from .progress import Progress, Merge
 from .files import encoded, freeze, read, sha, write
 from .grade import grade, quota
 from .prepare import BASE
-from .quota import EXHAUSTED, QuotaPaused, exhausted
+from .quota import EXHAUSTED, QuotaPaused, exhausted, payment_required
 from .workers import pools
 
 
@@ -164,8 +164,8 @@ def activity(root, c, sessions, q, unidentified=0):
             previous.get(sid, {}).get("auth_failures", 0), r.get("auth_failures", 0)
         ):
             q.auth_failure(sid + str(i))
-        if r.get("quota"):
-            stop_session(root, sessions[sid], sid, q)
+        if r.get("quota") or r.get("payment_required"):
+            stop_session(root, sessions[sid], sid, q, payment=not r.get("quota"))
     observed = time.time()
     elapsed = observed - prior.get("observed_epoch", observed)
     paired = [
@@ -454,20 +454,19 @@ def run(root, pilot=None, limit=None):
                         len(by_id) == len(items) and by_id.keys() <= r["inputs"].keys()
                     )
                     terminal = status["status"] in TERMINAL
-                    if (
-                        kind == "answer"
-                        and exhausted(
-                            json.dumps(
-                                [
-                                    status.get("failure"),
-                                    [(x.get("failure"), x.get("error")) for x in items],
-                                ]
-                            )
+                    if kind == "answer" and not (folder / "quota.json").exists():
+                        errors = json.dumps(
+                            [
+                                status.get("failure"),
+                                [(x.get("failure"), x.get("error")) for x in items],
+                            ],
+                            ensure_ascii=False,
                         )
-                        and not (folder / "quota.json").exists()
-                    ):
-                        q.stop(rid, "answer")
-                        freeze(folder / "quota.json", dict(at=abra.now()))
+                        if exhausted(errors) or payment_required(errors):
+                            q.stop(
+                                rid, "answer" if exhausted(errors) else "http_402_check"
+                            )
+                            freeze(folder / "quota.json", dict(at=abra.now()))
                     save(
                         folder / "observed.json",
                         dict(
@@ -544,7 +543,7 @@ def run(root, pilot=None, limit=None):
                         continue
                     settled = False
                     if not done:
-                        if item.get("sessionId"):
+                        if kind == "answer" and item.get("sessionId"):
                             sessions[item["sessionId"]] = rid
                         continue
                     if (

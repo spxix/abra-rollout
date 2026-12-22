@@ -14,6 +14,17 @@ def exhausted(message):
     return bool(re.search(EXHAUSTED, message, re.I))
 
 
+def payment_required(message):
+    # Only an HTTP status, never an arbitrary 402 in a task or token count.
+    return bool(
+        re.search(
+            r'(?:\bHTTP(?:/\d(?:\.\d)?)?\s*[:=]?|\bstatus(?:_?code)?["\s]*[:=]|POST api/lab/runs:)\s*402\b|\b402 payment required\b',
+            message,
+            re.I,
+        )
+    )
+
+
 class Quota:
     def __init__(self, root, account, provider):
         self.provider = provider
