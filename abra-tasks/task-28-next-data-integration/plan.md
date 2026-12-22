@@ -97,7 +97,7 @@ Terminal-Lego 与 Nemotron 复用[同一离线 Shell](../../general-rollout/benc
 1. 用离线边界样例和代表性正反对照验证公式、状态、测试与多轮约束。缺少逐题标准解不影响入池。共用镜像的来源保留各自的对照与实跑。
 2. 每个来源取 1～3 题，每题一个独立分片。就绪项按账号实时容量并发，不设跨来源串行门槛。每个 Run 提交前加锁并落盘 UUID，状态不明按该 UUID 查证。保留首次有效作答。若只有验证失败，重放同一份已核验产物。
 3. 完成作答、归档、判分和复核即可取得接入资格。逐轮核查助手与工具配对、思考回传和历史。按[训练规则](../task-13-omni/brief.md#rollout-前后固定筛选规则)和 [whole-v1.1](../../general-rollout/training/post_rollout.py)另计入选量。检查 K3 监督边界和训练索引，模型失分与整轨筛除不减题额。
-4. 冻结全量材料和有序索引，复扫母题与历史正式派发。将每份验证账本与当前索引按题号和材料摘要核对，分别测试独立题、全变体两种选题。正式初始化与重复预留拦截只在临时账本演练，不写正式预留，不派发。
+4. 冻结全量材料和有序索引，复扫母题与历史正式派发。将每份验证账本与当前索引按题号和材料摘要核对，按题号逐项核对完整可用索引。正式初始化与重复预留拦截只在临时账本演练，不写正式预留，不派发。
 5. 原始会话和产物保留在所属环境，仅在[实验目录](../../abra-experiments/task-28-next-data-integration/)保存脱敏回执与证据。校验终态、有效作答、判分回放、分片退役、分配归零和实例归属，保留后续采集所需的镜像和既有资源。
 
 ## 实施记录
@@ -108,4 +108,6 @@ Terminal-Lego 与 Nemotron 复用[同一离线 Shell](../../general-rollout/benc
 
 OfficeRL 的长工具链实际触发了 Pi 的上下文剩余量限制。对归档请求用固定运行时、上一轮实际用量与工具响应长度逐条重算上限，核对全部 47 次请求。只重放原交付的判分。两项多轮初次启动都在首个用户轮后提前关闭，按[多轮中断回执](../../abra-experiments/task-28-next-data-integration/checks/multi_if.startup.json)及 [SEQUOR 回执](../../abra-experiments/task-28-next-data-integration/checks/sequor.startup.json)确认没有完整交付，再用相同题单恢复。
 
-最终[逐源复核](../../abra-experiments/task-28-next-data-integration/checks/full/coverage.json)通过 25 项，48 道验证题全部完成复判。[两套索引](../../abra-experiments/task-28-next-data-integration/checks/full/selection.json)各按 50 个分片在隔离账本初始化，均阻断重复正式预留。批次身份、并发观测与资源终态见[回查记录](../../abra-experiments/task-28-next-data-integration/checks/operations-470eb6cf4aa5.json)，各来源净增、失败分类与限制见[报告](report.md)。
+最终[逐源复核](../../abra-experiments/task-28-next-data-integration/checks/full/coverage.json)通过 25 项，48 道验证题全部完成复判。[全量索引](../../abra-experiments/task-28-next-data-integration/checks/full/selection.json)共 383,062 题，在隔离账本中按 50 个分片初始化，完整覆盖全部题号并阻断重复正式预留。批次身份、并发观测与资源终态见[回查记录](../../abra-experiments/task-28-next-data-integration/checks/operations-470eb6cf4aa5.json)，各来源净增、失败分类与限制见[报告](report.md)。
+
+**验证记录清理。** `/SPXvePFS/users/wndai/abra-rollout` 的 `main` 从 `8f00c2ec2d1faf33f36fe85d8f6d0649da8fff8b` 更新至 `aa14b8a0320ccbbb106886e07afe3c0ea427c9c6`。复用[验证回执](../../abra-experiments/task-28-next-data-integration/verification/)和原始归档，31 个编程题分片回放结果与原汇总一致。历史定标明细按[实验说明](../../abra-experiments/task-28-next-data-integration/README.md#全量建池与证据)留在原机。禁止读取这些明细时，全量对账和选题复验仍得到相同题单摘要，正式预留为 0。
