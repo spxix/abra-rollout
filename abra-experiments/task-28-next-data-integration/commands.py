@@ -175,10 +175,6 @@ if __name__ == "__main__":
             and r["wrong"][1] == 0
             for r in result["controls"]
         ]
-        freeze(
-            CHECK / ("openthoughts." + sys.argv[1] + ".json"),
-            dict(valid=flags, result=result, bridge=digest(bridge)),
-        )
         print(len(flags), sum(flags), result.get("error"), flush=True)
         if any(flags) and len(flags) == len(panel):
             freeze(

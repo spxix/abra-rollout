@@ -74,7 +74,7 @@
 
 **离线终端的 Git 测试应使用工作树属主执行。** 非特权作答后改用其他身份判分会触发 Git 的目录归属检查。准备好只读测试后，切回作答身份执行原版测试，用参考交付和空操作核对结果。见 [Task-28 的判分入口](general-rollout/benchmarks/_terminal/runner.py)与[三类对照](abra-experiments/task-28-next-data-integration/checks/full/lego.controls.json)。
 
-**AppWorld 离线回放标准解后需要保存状态。** 0.2.0 引擎的正式 Python 工具会在 execute 后保存数据库，直接调用标准解函数会跳过这一步。判分前通过 execute 执行空语句触发同一保存路径，其他条件保持固定。7 个场景中标准解全通过数从 [2](abra-experiments/task-28-next-data-integration/checks/appworld.sealed.json) 恢复至 [7](abra-experiments/task-28-next-data-integration/checks/appworld.persist.json)，空操作仍全部失败。
+**AppWorld 离线回放标准解后需要保存状态。** 0.2.0 引擎的正式 Python 工具会在 execute 后保存数据库，直接调用标准解函数会跳过这一步。判分前通过 execute 执行空语句触发同一保存路径，其他条件保持固定。7 个场景中标准解全通过数从 [2](abra-experiments/task-28-next-data-integration/checks/appworld.publisher.json) 恢复至 [7](abra-experiments/task-28-next-data-integration/checks/appworld.persist.json)，空操作仍全部失败。
 
 **离线验证启动时也可能写入静态传输配置。** Task-14 的 DeepCoder 验证有两条因 `abra.transport` 事件被隔离。仅在离线路由下接受唯一一条字段、类型和值均匹配的启动配置，仍须核对零请求、零 HTTP 尝试、无助手或工具活动且测试导出成功。[按原件复验](abra-experiments/task-14-general-rollout/checks/verification.json)覆盖 72 个 Run 的 90 份归档，未重提模型请求。[边界用例](general-rollout/tests/test_run.py)覆盖额外事件、参数变更和实际通信。
 

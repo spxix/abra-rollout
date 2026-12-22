@@ -105,7 +105,7 @@
 
 - **MathConstruct** 的论文有 126 个母题，锁定版本有 [121 个非备份配置](../../abra-experiments/task-28-next-data-integration/checks/full/mathconstruct.scope.json)，119 个符合赛事文件名年份和出处要求。全量核对原题及发布方主实验、消融和长度实验的参数集合。沿用首轮已完成的原解、另一可行构造、单处修改造成的性质违反、错误格式四项对照。[91 个母题](../../abra-experiments/task-28-next-data-integration/checks/full/mathconstruct_parameters.publisher.json)至少有一组参数通过，排除要求证明、穷举或最优性判断的构造后有 70 组。数值参考与评测窗口重合的 103 个实例均已排除，另有干净实例的组保留。最终 [66 组共 1,002 题](../../abra-experiments/task-28-next-data-integration/checks/full/mathconstruct.families.json)，含 61 道原始参数题、941 道换参题。新增分数、实数和嵌套对象支持，[三套判分包](../../abra-experiments/task-28-next-data-integration/checks/full/mathconstruct.bound.json)均经框架独立回放。31 个换参对照超时、两道原解公式解析失败，均未据此放行。
 - **Geometry3K** 用 InterGPS train 的 2,101 题，去掉选项，复核通过图像比对的 1,361 幅原图。按[图形谓词](../../abra-experiments/task-28-next-data-integration/checks/full/geometry.scope.json)找到求斜边 18、直角边 13、内角 1、三角函数比例 25 题。按四种推导结构保守合并，全部 57 个图题保存在含变体视图。逐题校验点位、数值和等式，[57 个等价解通过、449 个错误对照被拒](../../abra-experiments/task-28-next-data-integration/checks/full/geometry.certificates.json)。未验证任意几何证明。
-- **SAND-Math** 的 500 题经可解析性与隔离检查留 409 题，整数和非整数末答均参与 [Math-Verify 0.9.0 对照](../../abra-experiments/task-28-next-data-integration/checks/full/sand_math.publisher.json)，362 题通过，去重后 349 题。只检验末答，不能据此推断作答过程发生了换法。
+- **SAND-Math** 的 500 题经可解析性与隔离检查留 409 题，整数和非整数末答均参与 [Math-Verify 0.9.0 对照](../../abra-experiments/task-28-next-data-integration/checks/full/sand_math.json)，362 题通过，去重后 349 题。只检验末答，不能据此推断作答过程发生了换法。
 
 ### 检索
 
@@ -117,8 +117,8 @@
 ### 科学
 
 - **ClassicalMechanicsV1** 的 1,335 题中，双公式或三公式层 1,075 题。排除程序、内容、单位与量级问题后，[1,043 道参考程序](../../abra-experiments/task-28-next-data-integration/checks/full/mechanics.units.json)可重复复算。逐题检查等价单位、错量纲、1% 偏差、空答和非有限值。按公式组合归并为 466 组。小批 3 题通过，仅 1 题调用 Python。
-- **PhysReason** 的 1,200 道中取中等和困难 600 道，单图 501 道、无图或多图 99 道。[单图](../../abra-experiments/task-28-next-data-integration/checks/full/phys.scope.json)保留 467 道，[其余](../../abra-experiments/task-28-next-data-integration/checks/full/phys.extra.json)保留 87 道进入原解判分。图题要求图片不可替代，纯文本题要求条件自足。[554 题判分](../../abra-experiments/task-28-next-data-integration/checks/full/phys.verdicts.json)通过 277 题，其中无图 47、单图 222、两图 5、三图 2、四图 1，已逐种验证输入。排除数含 1 个裁判三次无有效判决的实例。实跑 3 道单图题共 7 个分问通过，均未检出推导错误。
-- **ScienceWorld** 1.2.3 实取目标 11 类 [1,464 个 train 初态](../../abra-experiments/task-28-next-data-integration/checks/full/scienceworld.publisher.json)。全部分片按初态重置并两次重放同版标准路径。319 个未满足一致回放及终态满分条件，另有 1,145 个通过[满分、空操作与跨任务错配对照](../../abra-experiments/task-28-next-data-integration/checks/full/scienceworld.replay.json)。隔离后保留 11 类全部 1,145 个合格初态。原 9 个初态有 1 个未派发实例未能复现，保留原始字节供旧索引回放，新索引已排除该例。小批[调用工具 45 次](../../abra-experiments/task-28-next-data-integration/checks/scienceworld.trace.json)共 167 次状态转移，终态分为 −100、33、−100，均未达到 100。全部合格初态可选。
+- **PhysReason** 的 1,200 道中取中等和困难 600 道，单图 501 道、无图或多图 99 道。[单图](../../abra-experiments/task-28-next-data-integration/checks/full/phys.scope.json)保留 467 道，[其余](../../abra-experiments/task-28-next-data-integration/checks/full/phys.controls.json)保留 87 道进入原解判分。图题要求图片不可替代，纯文本题要求条件自足。[554 题判分](../../abra-experiments/task-28-next-data-integration/checks/full/phys.verdicts.json)通过 277 题，其中无图 47、单图 222、两图 5、三图 2、四图 1，已逐种验证输入。排除数含 1 个裁判三次无有效判决的实例。实跑 3 道单图题共 7 个分问通过，均未检出推导错误。
+- **ScienceWorld** 1.2.3 实取目标 11 类 [1,464 个 train 初态](../../abra-experiments/task-28-next-data-integration/checks/full/scienceworld.controls.json)。全部分片按初态重置并两次重放同版标准路径。319 个未满足一致回放及终态满分条件，另有 1,145 个通过[满分、空操作与跨任务错配对照](../../abra-experiments/task-28-next-data-integration/checks/full/scienceworld.json)。隔离后保留 11 类全部 1,145 个合格初态。原 9 个初态有 1 个未派发实例未能复现，保留原始字节供旧索引回放，新索引已排除该例。小批[调用工具 45 次](../../abra-experiments/task-28-next-data-integration/checks/scienceworld.trace.json)共 167 次状态转移，终态分为 −100、33、−100，均未达到 100。全部合格初态可选。
 
 ### 指令与对话
 
@@ -128,13 +128,13 @@
 
 ### 算法编程
 
-- **BigCodeBench** 1,140 条 Complete 题经内容及依赖检查，支持标准库及 NumPy、Pandas 等常用库 221 条，额外科学库 436 条。隔离后分别测试 217、429 条，[常用依赖](../../abra-experiments/task-28-next-data-integration/checks/full/bigcode.offline.json)通过 208 条，[科学依赖](../../abra-experiments/task-28-next-data-integration/checks/full/bigcode_extra.publisher.json)通过 201 条。保留官方函数测试、空实现和错误实现对照。小批 2 题通过，1 题函数测试失败。
+- **BigCodeBench** 1,140 条 Complete 题经内容及依赖检查，支持标准库及 NumPy、Pandas 等常用库 221 条，额外科学库 436 条。隔离后分别测试 217、429 条，[常用依赖](../../abra-experiments/task-28-next-data-integration/checks/full/bigcode.controls.json)通过 208 条，[科学依赖](../../abra-experiments/task-28-next-data-integration/checks/full/bigcode_extra.screen.json)通过 201 条。保留官方函数测试、空实现和错误实现对照。小批 2 题通过，1 题函数测试失败。
 - **KodCode-V1** 从 484,097 条取 Algorithm 和 Data_Structure 的 64,249 条。检查明确单入口函数 33,028 条、含辅助函数 2,383 条，隔离后 34,685 条用独立 pytest 回放标准解、空实现和错误实现，31,034 条通过。[回查原始指令](../../abra-experiments/task-28-next-data-integration/checks/full/kodcode.origins.json)排除 375 条，合并 13,372 条同源、相同接口测试或等价实现后剩 17,287 条。3 题实跑通过。两项编程题的测试均发生在归档后，未观察到作答阶段自主复测。
 - **CodeContests⁺ HQ** 全量扫描 5× 的 11,690 道，5,933 道符合 HQ 定义，4,094 道通过通用检查，合并 207 道后留 3,887 道。GNU++17 编译并调用题目自带的 testlib 检查器，实跑通过全部 37 个测试。[正反程序与特判对照](../../abra-experiments/task-28-next-data-integration/checks/contests.controls.json)覆盖代表项。完整大分片按选题获取，未逐题下载执行。
 
 ### 终端操作
 
-- **OpenThoughts-Agent-v1-RL** 的 728 个发布包按字节比较输出文件，未附 pytest。82 个命令在现有只读工具范围内，55 个有可追溯的种子和输出。[独立对照](../../abra-experiments/task-28-next-data-integration/checks/full/openthoughts.publisher.json)通过 53 个，隔离后保留 43 组、52 个环境。小批分别调用 2、2、3 次命令，交付均精确通过。适用范围限命令与文件交付。
+- **OpenThoughts-Agent-v1-RL** 的 728 个发布包按字节比较输出文件，未附 pytest。82 个命令在现有只读工具范围内，55 个有可追溯的种子和输出。[独立对照](../../abra-experiments/task-28-next-data-integration/checks/full/openthoughts.controls.json)通过 53 个，隔离后保留 43 组、52 个环境。小批分别调用 2、2、3 次命令，交付均精确通过。适用范围限命令与文件交付。
 - **Terminal-Lego-15k** 的[转换包](../../abra-experiments/task-28-next-data-integration/sources/lego/data.json)共 15,048 个目录，全部进入核查。按[来源排除表、环境与通用筛查](../../abra-experiments/task-28-next-data-integration/checks/full/lego.screen.json)保留 9,705 题，其中编译 721、Git 538、SQLite 368。未按测试数或标准解筛选。Git 判分改用作答文件属主，三个[正例](../../abra-experiments/task-28-next-data-integration/checks/full/lego.controls.json)分别通过 12、12、7 项测试，空操作均未通过。模型用 5 次工具完成编译样本，通过 12/12。
 - **Nemotron-Terminal-Synthetic-Tasks** 的 [9 个包](../../abra-experiments/task-28-next-data-integration/checks/nemotron.inventory.json)共 254,702 题。包括 easy 44,969、两个 medium 分片 159,004 和 44,745、混合类 5,984。保留 178,092 道，覆盖调试、文件操作、数据处理、数据科学和科学计算。安全类包、材料风险、不可用测试依赖等按[逐项记录](../../abra-experiments/task-28-next-data-integration/checks/full/nemotron.screen.json)扣除。调试样本对照为 6/6 和 0/6。历史命令只用于对照。实跑使用 53 次工具，官方测试通过 2/7。
 
@@ -142,7 +142,7 @@
 
 ### 办公
 
-- **AppWorld** 使用完整 train，30 个场景各 3 个任务。[88 个初态](../../abra-experiments/task-28-next-data-integration/checks/full/appworld.publisher.json)和[另 2 个初态](../../abra-experiments/task-28-next-data-integration/checks/full/appworld.payments.publisher.json)均通过官方应用引擎、标准解和空操作对照。后两项的敏感词仅出现在模拟支付元数据中，题面和测试复核通过，全部原始字节仍参与隔离。小批 2 题通过。
+- **AppWorld** 使用完整 train，30 个场景各 3 个任务。[88 个初态](../../abra-experiments/task-28-next-data-integration/checks/full/appworld.scope.json)和[另 2 个初态](../../abra-experiments/task-28-next-data-integration/checks/full/appworld.payments.scope.json)均通过官方应用引擎、标准解和空操作对照。后两项的敏感词仅出现在模拟支付元数据中，题面和测试复核通过，全部原始字节仍参与隔离。小批 2 题通过。
 - **OfficeRL-500** 实取 525 道，Word 与 PowerPoint 的 350 道候选通过隔离 312 道。按[原生文件与规则组](../../abra-experiments/task-28-next-data-integration/checks/office_rl.controls.json)判分，LibreOffice 验证渲染。实跑调用 46 次工具，交付通过 1/1 组。按冻结的上下文预算复核请求后复判同一交付，无模型重采。整轨筛选标记 `GAME`，未入选。
 - **SheetCopilot** 核对 [221 题、28 本初始工作簿、390 份 v2 参考稿](../../abra-experiments/task-28-next-data-integration/checks/sheetcopilot.inventory.json)。仅 1 题命中通用选择或歧义门禁，保留 220 题，包括单元格 149、透视表 41、图表 30。[三类对照](../../abra-experiments/task-28-next-data-integration/checks/sheetcopilot.controls.json)均能区分参考稿、原件和空交付。实跑使用 10 次工具，原生 XLSX 经两个参考稿判为 0，判分无错误。直接使用官方 Linux 评分器，保留其对原件、公式缓存和重算差异的判决，不增加公式或旁项检查。
 

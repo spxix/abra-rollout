@@ -61,6 +61,10 @@ def summarize(name):
             summary=counts, finishes=finishes, publisher=digest(path), total=len(seen)
         ),
     )
+    if partial:
+        # Only retire the staging copy after both final records have been frozen.
+        require(read(path) == data and digest(source) == data["quarantined_from"])
+        source.unlink()
     print(name, len(seen), counts, finishes, flush=True)
 
 

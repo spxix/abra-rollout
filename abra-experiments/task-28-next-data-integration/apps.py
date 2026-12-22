@@ -119,8 +119,8 @@ if __name__ == "__main__":
                     next(x for x in obj if x.name.split("/", 1)[-1] == "pyproject.toml")
                 ).read()
         result = verify("business-" + sys.argv[1], data, timeout=900)
-        print(result, flush=True)
+        label = "publisher" if sys.argv[1] == "sealed" else sys.argv[1]
         freeze(
-            HERE / ("checks/appworld." + sys.argv[1] + ".json"),
+            HERE / ("checks/appworld." + label + ".json"),
             dict(outcome=result, files={k: sha(v) for k, v in data.items()}),
         )

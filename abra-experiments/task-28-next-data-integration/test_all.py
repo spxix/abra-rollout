@@ -6,6 +6,7 @@ from admit import HERE, RAW, digest, require, freeze, read, sha, encoded
 from full_pool import CHECK, screened
 from probe import verify
 from benchmarks import deepcoder
+from core import archive, ledger
 
 BASE = HERE.parents[1] / "general-rollout/benchmarks/_function_tests"
 RUNNER = BASE / "runner.py"
@@ -23,24 +24,39 @@ def controls(name, rows):
     return gzip.compress(encoded(programs), mtime=0)
 
 
-def suite(name, rows, key, lane=1):
+def suite(name, rows, key, lane=1, *, baseline=None):
     env = deepcoder.verification_env(None, "control", {})
     env["limits"] = dict(cpu=4, memory_mib=6144)
     files = {"runner.py": RUNNER.read_bytes(), "input.gz": controls(name, rows)}
     if name == "kodcode":
         for path in sorted((RAW / "pytest").glob("*.whl")):
             files[path.name] = path.read_bytes()
-    src = read(BASE.parent / name / "source.json")["verifier_files"]
-    require({k: sha(v) for k, v in files.items() if k != "input.gz"} == src)
+    verifier = {k: sha(v) for k, v in files.items() if k != "input.gz"}
     if name == "kodcode":
         files["verifier.py"] = files.pop("runner.py")
         files["runner.py"] = (HERE / "pytest_batch.py").read_bytes()
-    sub = CHECK / "tests" / (key + ".json")
-    if sub.exists():
-        receipt = read(sub)
-        require(receipt["inputs"] == {k: sha(v) for k, v in files.items()})
-        return receipt["valid"]
-    result = verify("all-" + key, files, timeout=3600, env=env, lane=lane)
+    # The verified archive already holds the per-test counts for this shard.
+    root = HERE / "verification" / ("t28-all-" + key)
+    if (root / "verified.json").exists():
+        proof = read(root / "verified.json")
+        inputs = {
+            k: h
+            for k, h in proof["inputs"].items()
+            if k not in ("instruction.md", "task_spec.json")
+        }
+        require(proof["model_calls"] == 0)
+        require(inputs == {k: sha(v) for k, v in files.items()})
+        packet = archive.packet(root, ledger.Sample("deepcoder", "control", 1), "verify")
+        raw = (packet / proof["identity"]["run"] / "files/result.json").read_bytes()
+        require(sha(raw) == proof["result"])
+        result = json.loads(raw)
+    else:
+        # Live verification uses the current release. The initial BigCodeBench
+        # archive predates the additional wheels in that release.
+        require(verifier == read(BASE.parent / name / "source.json")["verifier_files"])
+        result = verify("all-" + key, files, timeout=3600, env=env, lane=lane)
+    if baseline is not None:
+        require(result == baseline["actual"])
     flags = []
     for row, resp in zip(rows, result, strict=True):
         gold, nop, wrong = resp
@@ -48,10 +64,6 @@ def suite(name, rows, key, lane=1):
         flags.append(
             gold == [count, 0] and nop[1] > 0 and wrong[1] > 0 and wrong[0] == count
         )
-    freeze(
-        sub,
-        dict(inputs={k: sha(v) for k, v in files.items()}, valid=flags, actual=result),
-    )
     print(key, len(flags), sum(flags), flush=True)
     return flags
 
@@ -61,9 +73,9 @@ def sweep(name, worker=None, parts=1):
         from functions import cases
 
         baseline = read(HERE / "checks/kodcode.publisher.json")
-        require(suite(name, cases(name), "kod-reference") == baseline["valid"])
         require(
-            read(CHECK / "tests/kod-reference.json")["actual"] == baseline["actual"]
+            suite(name, cases(name), "kod-reference", baseline=baseline)
+            == baseline["valid"]
         )
     valid = []
     for i, rows in enumerate(

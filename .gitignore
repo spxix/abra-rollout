@@ -335,6 +335,18 @@ env.json
 !/abra-experiments/task-28-next-data-integration/checks/
 !/abra-experiments/task-28-next-data-integration/checks/**/
 !/abra-experiments/task-28-next-data-integration/checks/**/*.json
+# Detailed Task-28 control outputs are covered by verification receipts and control hashes.
+/abra-experiments/task-28-next-data-integration/checks/full/tests/
+/abra-experiments/task-28-next-data-integration/checks/full/*.partial-*.json
+/abra-experiments/task-28-next-data-integration/checks/full/*.offline.json
+/abra-experiments/task-28-next-data-integration/checks/full/*.replay.json
+/abra-experiments/task-28-next-data-integration/checks/full/*.publisher.json
+!/abra-experiments/task-28-next-data-integration/checks/full/mathconstruct*.publisher.json
+!/abra-experiments/task-28-next-data-integration/checks/full/mechanics.publisher.json
+/abra-experiments/task-28-next-data-integration/checks/full/phys.extra.json
+/abra-experiments/task-28-next-data-integration/checks/full/openthoughts.full.json
+/abra-experiments/task-28-next-data-integration/checks/openthoughts.text.json
+/abra-experiments/task-28-next-data-integration/checks/appworld.sealed.json
 !/abra-experiments/task-28-next-data-integration/sources/
 !/abra-experiments/task-28-next-data-integration/sources/*/
 !/abra-experiments/task-28-next-data-integration/sources/*/*.json

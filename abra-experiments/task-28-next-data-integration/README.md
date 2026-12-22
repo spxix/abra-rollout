@@ -32,6 +32,8 @@ export PYTHONPATH="$PYTHONPATH:$HOME/.cache/abra-easy-bench-official/venv/lib/py
 
 ## 全量建池与证据
 
+Git 保留[逐源汇总](checks/full/coverage.json)、[验证回执](verification/)和各来源的定标摘要。旧版定标的逐题判决留在原机，文件位置和哈希见 `checks/full/*.controls.json` 的 `proofs`。当前选题和索引复核不依赖这些明细。[编程题分片复验](test_all.py)从原验证归档读取结果，核对回执中的输入与输出摘要，遇到缺失或不一致时停止复用。
+
 - [full_pool.py](full_pool.py) 逐条筛选，输入、输出与评测母表均核对摘要。[初次排查](checks/full/recheck/)只对应当时的实现，当前结论以[逐源对账](checks/full/coverage.json)为准。
 - [rebuild.py](rebuild.py) 使用锁定的发布版本及原有通用门禁，按完整题目和输入材料去重。无参数时提取候选，`publish` 写入全量索引和来源绑定。
 - [qualify.py](qualify.py) 复核[25 项覆盖范围](checks/full/coverage.json)及[题池对账](checks/full/inventory.json)，以首次正式采集前的零预留状态为基准。它在临时账本中调用正式初始化入口，比对全部题号和材料摘要，并确认第二个正式批次无法重复占用。复验结果见[选题检查](checks/full/selection.json)。后续有正式预留时，直接用 `available.py` 查询当前可用题。
