@@ -1,5 +1,52 @@
 # Task-28 下一版蒸馏数据集接入实测
 
+## 八大类题量汇总
+
+| 类别 | 数据集数 | 独立题量 | 含变体题量 |
+|---|---:|---:|---:|
+| 终端操作 | 3 | 187,840 | 187,849 |
+| 检索 | 4 | 75,564 | 79,826 |
+| 算法编程 | 3 | 21,583 | 21,583 |
+| SWE 软件工程 | 3 | 5,457 | 5,457 |
+| 指令与对话 | 3 | 1,214 | 1,421 |
+| 科学 | 3 | 754 | 2,465 |
+| 办公 | 3 | 446 | 622 |
+| 数学 | 3 | 419 | 1,408 |
+| **合计** | **25** | **293,277** | **300,631** |
+
+## 25 个数据集明细
+
+| 类别 | 数据集名称 | 数据集描述 | 独立题量 | 含变体题量 |
+|---|---|---|---:|---:|
+| 终端操作 | OpenThoughts-Agent-v1-RL | 执行 Shell 命令，处理文件并交付指定输出 | 43 | 52 |
+| 终端操作 | Terminal-Lego-15k | 排查编译和链接错误，操作 Git 仓库、SQLite 数据库及工程环境 | 9,705 | 9,705 |
+| 终端操作 | Nemotron-Terminal-Synthetic-Tasks | 在多文件环境中调试程序、处理和分析数据、完成科学计算 | 178,092 | 178,092 |
+| 检索 | FinQA | 检索财报页面，从表格和正文中提取数据并计算财务指标 | 4,812 | 4,812 |
+| 检索 | HotpotQA | 跨文档查找证据，串联多条事实回答问题 | 58,941 | 63,203 |
+| 检索 | ORBIT-20K | 搜索和浏览网页快照，交叉核查事实 | 35 | 35 |
+| 检索 | TAT-QA | 结合财务表格和相关段落推理，计算数值并确定单位和数量级 | 11,776 | 11,776 |
+| 算法编程 | BigCodeBench | 按接口要求编写 Python 函数，组合使用多个软件库 | 409 | 409 |
+| 算法编程 | KodCode-V1 | 编写算法与数据结构函数，处理边界输入 | 17,287 | 17,287 |
+| 算法编程 | CodeContests⁺ HQ | 用 C++ 解决竞赛算法题，处理复杂输入输出和多种合法答案 | 3,887 | 3,887 |
+| SWE 软件工程 | SWE-Gym-Verified | 根据真实项目的问题描述定位缺陷，提交修复补丁并检查回归 | 382 | 382 |
+| SWE 软件工程 | SWE-smith | 在代码仓库中定位并修复人为引入的缺陷 | 4,928 | 4,928 |
+| SWE 软件工程 | FeatureBench | 根据功能需求跨文件修改代码，恢复缺失功能并保持原有行为 | 147 | 147 |
+| 指令与对话 | COLLIE-v1 | 按单轮指令编辑文本，同时满足内容与格式约束 | 739 | 912 |
+| 指令与对话 | Multi-IF | 在中文多轮对话中遵循新增指令，保留仍然有效的约束 | 416 | 450 |
+| 指令与对话 | SEQUOR | 在长对话中追踪多轮指令的新增、变更和撤销 | 59 | 59 |
+| 科学 | ClassicalMechanicsV1 | 组合多条经典力学公式求解，换算单位并核对量纲 | 466 | 1,043 |
+| 科学 | PhysReason | 结合物理图示和文字条件建立模型，完成多步推导与计算 | 277 | 277 |
+| 科学 | ScienceWorld | 在交互式实验环境中操作器材、观察状态并完成实验目标 | 11 | 1,145 |
+| 办公 | AppWorld | 调用多个应用的接口，查询、修改业务记录并完成跨应用任务 | 30 | 90 |
+| 办公 | OfficeRL-500 | 编辑 Word 文档和 PowerPoint 演示文稿，交付原生文件 | 312 | 312 |
+| 办公 | SheetCopilot | 编辑 Excel 工作簿中的单元格、透视表和图表 | 104 | 220 |
+| 数学 | SAND-Math | 通过数学推理求出精确数值或等价表达式 | 349 | 349 |
+| 数学 | MathConstruct | 构造满足多项数学条件的对象，验证构造是否符合要求 | 66 | 1,002 |
+| 数学 | Geometry3K | 根据几何图中的已知关系推导边长、角度和三角函数值 | 4 | 57 |
+
+<details>
+<summary>接入记录</summary>
+
 **25 个来源均已通过链路验收，正式预留为 0，未开始正式采集。** 可选[独立题 293,277 道](../../abra-experiments/task-28-next-data-integration/available/4586e6318b8c769187615d6d3d9830bab92d4ddf70def27d045fc3c94ef6ee87.json)或[含变体 300,631 道](../../abra-experiments/task-28-next-data-integration/available/6bdf99394d09bf9b013fdded038922d7f36300161fecc8c5f58d2af5b393080d.json)。两份题单重叠，按回执内的 `relative_path` 定位。后续分批按[选题说明](../../abra-experiments/task-28-next-data-integration/README.md)重新扣除正式预留。
 
 原 22 项保留 105,376 道独立题、112,614 个实例。最初 12 项的独立题和全部变体材料摘要均保留。FinQA 恢复 4,097 题，ORBIT、ScienceWorld 沿用已有零分实跑。新增的三个替代来源贡献 187,901 道独立题、188,017 个实例。相对原 12 源，独立题增加 213,951 道，含变体增加 215,235 道。
@@ -135,3 +182,5 @@
 | [Nemotron](../../abra-experiments/task-28-next-data-integration/checks/nemotron.outcomes.json) | `540e206de011` / 1 | `ses_01MACY2VNFDKCSK2Z429841KZH` | `run_01MACY3008Q66ETC85V4X8H6SA` | 0 |
 | [SheetCopilot](../../abra-experiments/task-28-next-data-integration/checks/sheetcopilot.outcomes.json) | `b8e433f8de99` / 1 | `ses_01MACXM27HGDWG92KEFEJPF7A9` | `run_01MACXM6J22VZ5ANRJW01EKSQQ` | 0 |
 | [FeatureBench](../../abra-experiments/task-28-next-data-integration/checks/feature.outcomes.json) | `ea15e894d07c` / 1 | `ses_01MAD08K2GH3KWNR27SKSQVTYM` | `run_01MAD08QC43DTM7GAS2Q1GGV1S` | 0 |
+
+</details>
