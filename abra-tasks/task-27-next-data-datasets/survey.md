@@ -155,3 +155,153 @@
 | 算法三源 | [DeepCoder](../../general-rollout/benchmarks/deepcoder/__init__.py) 的单轮代码、先归档后断网执行与全测通过协议 | 当前校验只接受三个旧来源。按新来源分别接专用输出检查器、BigCodeBench 依赖与单测、KodCode 函数测试，不能改名冒用原 runner。 |
 | 办公业务 | [Workplace](../../general-rollout/benchmarks/workplace/bridge.py) 逐题业务会话、工具白名单、动作记录及[终态断言](../../general-rollout/benchmarks/automation/__init__.py)模式 | AppWorld 需独立模拟器、数据库还原和本源目标及禁止性断言。 |
 | 办公文件 | 复用沙盒文件操作、产物归档与独立重放 | Spreadsheet-RL 需 Excel 与重算奖励。OfficeRL 需 LibreOffice 与文档包规则。正确文件、未修改原件及目标对但误改旁项的文件分开验证。 |
+
+## 三项替代来源的实测与建议
+
+**2026-12-21 追加。优先采用 Terminal-Lego 的编译、Git 和数据库任务，第二个终端来源选 NVIDIA Nemotron 的调试与数据分析任务，办公选 SheetCopilot 的 Linux 可判分子集。** 第二个终端来源须逐题筛选，抽查的 8 条公开轨迹只有 2 条能复现全通过。本节只更新下表三个位置。原表其余 22 项、版本及范围不变，包括 OpenThoughts-Agent-v1-RL、AppWorld train 和 OfficeRL-500。未改变 [Task-28](../task-28-next-data-integration/brief.md) 的实施清单。
+
+| 原位置 | 替代来源与建议范围 | 轻量核查结果 | 训练增量 |
+|---|---|---|---|
+| Endless Terminals | [Terminal-Lego-15k](https://huggingface.co/datasets/Lego-X/Terminal-Lego-15k/tree/9c197f1c2e87b64cc316b1a5bfcef57b584929f0)，2026，英文，**221 题静态候选** | 一套 Ubuntu 22.04 环境。6 题原解全过，6 题空操作均未全过 | 从编译和链接错误定位到重建、检查 Git 状态、验证 SQLite 变更 |
+| TermiGen | [Nemotron-Terminal-Synthetic-Tasks](https://huggingface.co/datasets/nvidia/Nemotron-Terminal-Synthetic-Tasks/tree/7e53648e183cee7bcb0aed623cc91a121d37fa38/skill_based/mixed)，2026，英文，**211 题待定标** | 一套 Ubuntu 24.04 环境。8 题空操作均失败，调试和分析各复现 1 个正例，两例破坏产物后均失败 | 在多文件初态下定位运行错误、检查依赖、重跑计算并核对结构化交付物 |
+| Spreadsheet-RL | [SheetCopilot](https://github.com/BraveGroup/SheetCopilot/tree/09d38708a17e6a8a2aac25084849b929de3f04f2)，2023 题库、2026 Linux 评分版，英文，**129 题通过指定兼容性筛选** | Ubuntu 22.04、Calc 和 UNO 在本地及干净容器中运行。需补公式与旁项检查 | 修改原生 XLSX、重算并复核图表、透视表和工作表，保留无关数据 |
+
+以上数量是选源依据，尚未扣除跨源母题和项目评测重合。三项都无需逐题制作镜像。两套终端环境和一套办公环境只在本地 Linux amd64 做了离线验证，未发布镜像、接入框架或运行模型。终端样本在隔离容器内分别还原初态，测试答后注入。下文用任务标识的 SHA-256 前 12 位定位样本，无平台 Session 或 Task ID。
+
+### Terminal-Lego 的工程操作
+
+**只取能把环境安装和题目初态分开的任务。** [转换包](https://huggingface.co/datasets/TMaxxx/agent-task-terminal-lego-15k-v1.1/tree/d0821c2e67f4a735b04c9f308ec7c80605bc9007)锁定原始发布版，实取任务归档和清单，15,048 个目录均有指令、Dockerfile、参考脚本、测试和运行配置。托管 SIF 已退役，清单中仅 47 个镜像标为已发布。[Docker Hub](https://hub.docker.com/r/hamishi740/agent-task-terminal-lego-15k/tags)实查也是 47 个标签，抽一份 amd64 清单与发布摘要相符。入选的 221 题全部标为待构建。
+
+| 筛选阶段 | 剩余 | 核查依据 |
+|---|---:|---|
+| Ubuntu 22.04 且标注 medium 或 hard | 2,298 | 从任务配置读取，排除 easy |
+| 可共用系统依赖且测试涉及目标工具 | 326 | 只含设工作目录、装已核实的系统包、复制输入或建输出目录等动作。测试调用子进程并涉及编译工具、Git、SQLite 或 Nginx |
+| 可离线运行同一组测试依赖 | 287 | 至少 5 个测试函数和 5 处断言，导入限标准库和 pytest，检查脚本除安装和提示外执行相同的 pytest 命令 |
+| 与独立复核记录交叉 | 263 | 按原路径匹配 [PrimeIntellect 的镜像记录和排除表](https://huggingface.co/datasets/PrimeIntellect/Terminal-Lego-15k/tree/9a87ff66321fa9f986453711e2106c7e891eb398)。其排除表含 234 个空操作通过项；这里仅扣匹配项 |
+| 限定本次实测路径 | **221** | 过滤外部取材、动态装包及敏感操作信号，保留三类做过正反对照的路径。对应 221 个不同 Stack Overflow 问题，216 个 medium、5 个 hard |
+
+| 方向 | 候选 | 含非空初始文件 | 有初始文件样本、无非空文件样本 | 参考解通过测试数 | 空操作通过测试数 |
+|---|---:|---:|---|---|---|
+| 构建与编译 | 168 | 32 | `0cd9dfc0f985`、`035b6619e758` | 12/12、14/14 | 0/12、0/14 |
+| Git | 36 | 13 | `16d521d756f4`、`02f6b6ceec24` | 12/12、26/26 | 1/12、0/26 |
+| SQLite | 17 | 7 | `15aab0164bfd`、`0d98451e13cc` | 7/7、27/27 | 0/7、1/27 |
+
+优先取有非空初态的 **52 题**。另外 169 题多从空目录创建工程，其中 148 题由转换方恢复缺失的空目录。保留各题原始目录结构和输出目录约定。按任务全测通过判分，空操作通过个别断言仍为零分。测试数只反映检查粒度，采集时还要看是否出现真实构建、修复后复测、仓库或数据库状态读回。
+
+[原论文附录 A.5](https://arxiv.org/html/2606.03461v1#A1.SS5)报告 36,846 个生成候选中 15,389 个通过 Docker 往返验证。[原团队](https://arxiv.org/html/2606.03461v1)用约 1.53 万条轨迹监督微调 Qwen3-32B，Terminal-Bench 2.0 得 24.3%。论文构建量、公开包题数和训练轨迹数分开计，未单测这 221 题的训练收益。
+
+### Nemotron 的调试与数据分析
+
+**用公开轨迹找可复验的正例。** [发布方论文 §4–5](https://arxiv.org/html/2602.21193v1#S4)明确合成分支没有标准解，训练实验包含失败轨迹。实取 `skill_based/mixed` 下两个压缩包，各 1,000 题，各域只有一种 Dockerfile 和一种测试入口。配置指向 NVIDIA 内部仓库，Dockerfile 还要安装依赖并复制逐题文件。公开基础镜像 `ghcr.io/laude-institute/t-bench/ubuntu-24-04` 可读 amd64 清单（摘要前缀 `9ae5033b4f62`），本机启动超时，验证改用官方 Ubuntu 24.04 与预装 Python 环境。
+
+| 分支 | 能按 ID 和指令匹配[原始训练轨迹](https://huggingface.co/datasets/nvidia/Nemotron-Terminal-Corpus/tree/67a3e039a1b07079c04dcf9d0d03fc5798e24fd9/synthetic_tasks/skill_based/mixed) | 初筛 | 依赖及范围检查后 | 可提取离线命令的候选 | 初始非空文件、交互轮次、命令段中位数 |
+|---|---:|---:|---:|---:|---|
+| debugging | 950 | 418 | 369 | **66** | 8、5、16 |
+| data_science | 944 | 302 | 295 | **145** | 5、5、20 |
+
+初筛要求有实际文件、测试可解析、至少 4 个测试函数和 4 处断言，限定测试导入和依赖范围。再核对安装版本、命令可完整提取、至少 4 个非空输入和 6 段非空操作，排除需联网或交互式终端的回放信号及外部论文材料。调试集 42 题的测试涉及子进程，分析集 145 题的测试都涉及 CSV、JSON、NumPy 和 pandas。命令段来自原轨迹，含查看文件等动作，不能直接计作独立推理步骤。
+
+按分支取任务标识哈希最小的 4 题，将原轨迹命令按顺序送入同一 Bash 会话。原生交互终端的键入时序没有复现。**8 题空操作均未全过，8 条来源轨迹仅 2 条全过。** 两条正例另起容器重放仍全过。再独立重放并将新产出的 JSON 或 CSV 换成缺字段内容，两题各有 3 个测试失败。
+
+| 分支 | 样本摘要，按回放顺序 | 对应通过测试数 |
+|---|---|---|
+| debugging | `01c62b969fbd`、`054b21ae0c86`、`0784fbc7d4c9`、`07b4a57c2339` | 5/6、5/7、2/7、**6/6** |
+| data_science | `000642fbac7a`、`023ae4ef899f`、`02b8c2efbc4c`、`06717c73fce5` | 5/6、**4/4**、3/5、3/8 |
+
+六条未全过的记录保留未决，其中 `0784fbc7d4c9` 出现模块缺失。不能仅凭这些结果区分原轨迹错误、环境差异和回放偏差。只建议接收能复现正例全过、空操作失败且错误交付被拒的题。原轨迹仅做对照，不能交给答题模型或直接混入新示范。[论文表 7](https://arxiv.org/html/2602.21193v1#S5.SS4)显示，原团队用合成数据监督微调 Qwen3-8B 时，保留未成功轨迹也有训练价值。该结论覆盖更大的合成池，不改变本项目的入选要求。
+
+### SheetCopilot 的 Linux 工作簿交付
+
+**建议取 129 题，覆盖 27 本初始工作簿，其中 59 题含多个子步骤。** [任务表和原始文件](https://github.com/BraveGroup/SheetCopilot/tree/09d38708a17e6a8a2aac25084849b929de3f04f2/dataset)实配 221 题、28 本工作簿、390 对 v2 参考稿和检查表。按题取所有参考稿，任一合格即可。所选 129 题有 52 个可识别种子编号，另 12 题缺种子标记。按检查表并集统计，91 题查单元格、39 题查图表、31 题查透视表、24 题查条件格式、17 题查筛选，类别可重叠。
+
+[官方 Linux 评分器](https://github.com/BraveGroup/SheetCopilot/blob/09d38708a17e6a8a2aac25084849b929de3f04f2/agent/ubuntu_eval/dispatcher.py)通过 openpyxl 读取单元格缓存、格式和筛选，通过 UNO 调用无界面的 LibreOffice Calc 读取图表与透视表。UNO 是 LibreOffice 的程序接口。实测保持这两条路径开启，未使用 Windows、Excel COM 或跳过图表检查的调试模式。
+
+| 对照 | 实测结果 | 选源影响 |
+|---|---|---|
+| [官方正反对照](https://github.com/BraveGroup/SheetCopilot/blob/09d38708a17e6a8a2aac25084849b929de3f04f2/agent/ubuntu_eval/reliability_test.py) | 参考稿自比 390/390 通过，原件 4/390 通过，与[发布方记录](https://github.com/BraveGroup/SheetCopilot/blob/09d38708a17e6a8a2aac25084849b929de3f04f2/agent/README_ubuntu_eval.md)一致 | 剔除允许原件通过的 4 个完整任务，余 217 题、379 份参考稿 |
+| Linux 重算并另存 XLSX | 每题按路径排序取首份参考稿，Calc 强制重算并另存，再与该题各份原参考稿比较，130/217 题通过 | 另 87 题本轮不取。每题只试一份重存输入，不能据此判定全部替代解都失败 |
+| 公式与原值保留 | 130 题的首份参考稿重存前后公式坐标均一致。129 题有可核对的原始数值且全部保留 | 取这 129 题。保护范围限原件与所有参考稿在同名表、同坐标数值一致的常量格 |
+| 故意交付错误文件 | 对这 129 题各自的首份原参考稿分别做两项改动。66 份含公式，删除公式并保留缓存后 65 份仍获通过。改动首个可用数值常量，129 份中 52 份仍获通过 | 只用原评分器会漏判。后一项测检查表覆盖范围，该数值格未必属于任务目标 |
+
+**后续采集必须加两项检查。** 对提交件重新计算，按能够通过的同一份参考稿核对公式位置，拒绝静态值替代；另比对上表的受保护常量格。公式位置相同仍需检查计算结果。对要求不同但等价的布局，这个范围会偏保守。本轮验证了规则的可观测性，尚未把两项检查接入正式评分器。
+
+另在干净的 Ubuntu 容器各抽一题，图表 `00c8d5fdebc2`、透视表 `0586ecb97ca3`、单元格 `075238000b83` 均接受参考稿、拒绝原件、接受重算另存稿。该结果覆盖三条路径，不能直接用于判断 [Task-28 的默认沙盒](../task-28-next-data-integration/report.md)是否已具备所需动态库。
+
+[原论文](https://arxiv.org/abs/2305.19308)以这批任务评测电子表格控制，未查到对所选 129 题的独立训练收益。相对 AppWorld 和 OfficeRL-500 既定范围，它补工作簿对象编辑、公式和旁项保护。采集时查模型是否重新打开文件、复核数值和对象，答后评分器的重算不计作自主复测。**规模小于原候选的 5,925 题，不能等量补回办公容量。** 若用作训练，须从后续独立评测中隔离 SheetCopilot 同种子改写及同源工作簿。
+
+### 环境、判分与来源隔离
+
+| 共用环境 | 实际核查的 Linux amd64 基线与依赖 | 与公开运行方式的差异 |
+|---|---|---|
+| Terminal-Lego | [Ubuntu 22.04](https://hub.docker.com/_/ubuntu)，GCC/G++ 11.4、Make、Git 2.34.1、SQLite 3.37.2、Python 3.13.18 | 将系统包和测试依赖前置，初态按原目录送入 `/app/task_file`。6 题均运行原 `solve.sh` 和原测试 |
+| Nemotron | [Ubuntu 24.04](https://hub.docker.com/_/ubuntu)，Python 3.12.13、NumPy 2.2.6、pandas 2.3.3、SciPy 1.15.3、PyYAML、packaging、pytest-asyncio、psutil、toml 等 | 只将 `environment/files` 内容送入 `/app`，未挂载外部轨迹和评分材料。测试依赖按版本约束与本地安装集核对，未复刻原调试器全集 |
+| SheetCopilot | 同一 Ubuntu 22.04 基线，Calc 7.3.7.2、python3-uno、Python 3.10.12、openpyxl 3.1.5、NumPy 2.2.6、PyYAML 6.0.5 | 按[官方安装依赖](https://github.com/BraveGroup/SheetCopilot/blob/09d38708a17e6a8a2aac25084849b929de3f04f2/agent/setup_ubuntu_eval.sh)补齐运行库，使用独立用户配置启动 Calc。只用 Linux 比较器，不调用原 Windows 作答程序 |
+
+终端核查直接运行原 `test_outputs.py`，两套环境均用 pytest 8.4.1 和 pytest-json-ctrf 0.3.5，核对退出码和逐测试结果。原 `test.sh` 会在线安装依赖，本轮未运行其装包与奖励文件包装层。Terminal-Lego 将测试失败写成零奖励，Nemotron 写零后还会返回 pytest 非零退出码。[现有 TMax 判分](../../general-rollout/benchmarks/tmax/__init__.py)会将非零命令退出码判作异常。后续可复用[保留现场、答后注入测试](../../general-rollout/benchmarks/_harbor.py)的方式，另接入共用镜像绑定、初态传输和离线判分。需区分断言失败与依赖缺失、收集失败、空报告和未运行测试，避免把环境错误记为模型失分。
+
+**隔离沿用[原十一项依据](#十一项评测的来源隔离)。** 三项版本都未见以这十一项评测原题、改写或答案为生成输入。下表按原代号列出核查范围。已按脚本检查所选终端指令与初始文件的来源标记，剔除一份带 arXiv 标记的分析任务。未读取项目受限题库，未做题文、图像和答案级去重。
+
+| 评测范围 | 本轮来源核对与保留边界 |
+|---|---|
+| S、Z | Terminal-Lego 从 Stack Overflow 问题生成局部工程，Git 题限沙盒内仓库。Nemotron 限技能合成，排除其 SWE 等适配分支。工作簿直接编辑文件，三者均不使用 Zapier 世界或断言 |
+| O、L、B、K | 所选来源不依赖财政公报、AA-LCR 材料包、BrowseComp 检索库或事实问答集。工作簿按初稿和附件追溯，外部摘录、同材料同事实关系须另排 |
+| A、R、H、M、I | 不取数学、考试、读图、WildChat 指令改写或上述评测的回答轨迹。分析限文件计算，图表限工作簿原生对象，排除论文与原题衍生附件 |
+
+Terminal-Lego 的 Dockerfile 含 Terminal-Bench 模板标记，不能据此免除同源检查。入池前仍按原 13 词或 13 字规则和 Terminal-Bench 黑名单复扫。与 TMax、OpenThoughts、现版其他分项及新增来源分别按问题链接、初始文件与目标状态、工作簿及种子归并。来源轨迹、原解和隐藏断言只作判分侧材料。
+
+<details>
+<summary>冻结版本与复核摘要</summary>
+
+上文链接固定数据及程序版本。以下为本轮实际读取的文件和镜像摘要。镜像摘要指基础镜像的 amd64 manifest，临时依赖环境未发布。
+
+| 对象 | SHA-256 |
+|---|---|
+| Ubuntu 22.04 | `9040fa528ca1bf83869d9572c53fa2047335e980ac5606774b369d3363d97591` |
+| Ubuntu 24.04 | `2cdbdced2e493da98397988c0b9d4da21e8d4e4294a9bda51ee17d2df95e246a` |
+| Terminal-Lego 转换包 `task-data.tar.gz` | `17d1a53df1db86dcabd1e17234a1750d147429558457cbb3ecd02abcbe8a3b30` |
+| Terminal-Lego `task-manifest.json` | `497daf2828d641dcd76153b892051e14b37ca5b63897b5b65718fff39e343be1` |
+| PrimeIntellect `prime-data-excluded-tasks.jsonl` | `c8bc7e64d77f23f242f8c754574b00fac65299d5585bc20e562feba2b6e4e64d` |
+| Nemotron `debugging.tar.gz` | `5d230bc87b2300f7abac0965beef9edc57e3de2e834779dd8a70369e99ce43e9` |
+| Nemotron `data_science.tar.gz` | `632bd4fd0898f46df0a3fc24ae2beab777bdf280e37fd2577e9d59d9b698ceb7` |
+| SheetCopilot 提交归档 ZIP | `63c2702ecdf9dee7b6ab6824551263ee72273ad87285b243b06077d9ec9143be` |
+
+样本定位键依次为转换清单的 `task_id`、Nemotron 轨迹的 `task`、从 `dataset/task_sheet_answers_v2/` 起的相对任务目录（不带尾斜杠）。集合摘要按键升序、每键末尾一个 LF、UTF-8 计算。
+
+| 候选集合 | SHA-256 |
+|---|---|
+| Terminal-Lego 221 | `61fc4a5d45ab891712f930ad62a77b1d0ce1cd0902d47e7b82b3eb7e3e7ad833` |
+| Nemotron 调试 66 | `fb2621c1a1a8dbc41510b4d7100f44f7808525e465c3791a071467640957c554` |
+| Nemotron 分析 145 | `cd51e5bcbe8363896851e4e9cedd175bbc37a3b0d54ddbce2a060bdc15372ba9` |
+| SheetCopilot 129 | `af74b841c06a53360a62cb45c50dd90486236e4611f64d6435324fac948590d2` |
+
+</details>
+
+## 三项替代来源的题量与验证口径更正
+
+**撤回上节将 221、211、129 作为三个来源建议取用范围的结论。** 这些数字仅描述当时为离线验证挑选的子集。筛选条件和集合摘要只供复核历史结果，不用于限制建池或正式采集。
+
+| 来源 | 已核实的发布规模 | 验证结果的适用范围 |
+|---|---|---|
+| Terminal-Lego | 转换包共 15,048 个任务目录 | 221 题是按特定工具、依赖和测试数量等条件缩出的子集。6 题对照验证了三类操作的共用环境。其余复杂任务及变体仍在考察范围 |
+| Nemotron-Terminal-Synthetic-Tasks | [发布目录](https://huggingface.co/datasets/nvidia/Nemotron-Terminal-Synthetic-Tasks/tree/7e53648e183cee7bcb0aed623cc91a121d37fa38/skill_based)共 9 个压缩包。仅 mixed 下的调试与数据分析两包就有 2,000 个任务目录，全集精确题数未核实 | 211 题是为重放旧轨迹挑选的子集。8 条轨迹中 2 条全过反映这次重放的结果，不能推算题目可用率。无需逐题寻找标准解 |
+| SheetCopilot | 221 题、28 本初始工作簿、390 份 v2 参考稿 | 129 题符合一次特定重存和原值比对实验的条件。缺少可对照的数值格、首份参考稿重存失败都不直接淘汰整题。原件可过、静态填值漏判等实测问题按具体检查项处理 |
+
+沿用 [Task-28 的验证口径](../task-28-next-data-integration/brief.md#接入与质量要求)。环境和判分器按代表性样本验证。保留符合原有质量、评测隔离和去重要求的全部题目及变体，终端仍以复杂操作为目标。测试函数数、断言数、文件数、命令数、旧轨迹是否存在或能否复现均不设为入池门槛。验证模型答错不影响接入资格，验证不占正式题额。本轮未建正式题池，三项合格净题量均未统计。
+
+## 三项替代来源的最终建议
+
+**建议三项均进入接入验证，其余 22 项保持不变。** 本轮已在 Linux 上用代表样本验证可行性，尚未在 Abra 上跑通端到端流程。下表与[题量更正](#三项替代来源的题量与验证口径更正)为本轮选源结论。
+
+| 原来源 | 替代来源 | 已验证的能力 | 接入时还需验证 |
+|---|---|---|---|
+| Endless Terminals | [Terminal-Lego](#terminal-lego-的工程操作) | 编译、Git、SQLite 共用一套环境，6 题参考解全过，空操作均未全过 | 扩展通用镜像的依赖覆盖，核对不同任务的初始文件和工作目录 |
+| TermiGen | [Nemotron-Terminal-Synthetic-Tasks](#nemotron-的调试与数据分析) | 调试、数据分析共用一套环境，两类都复现了成功交付，破坏产物后测试能检出错误 | 核查其余复杂任务类别的依赖，区分测试失败和环境故障。旧轨迹回放失败不影响题目资格 |
+| Spreadsheet-RL | [SheetCopilot](#sheetcopilot-的-linux-工作簿交付) | Linux 下图表、透视表和单元格三条路径均跑通，无需 Excel COM | 补充公式与非目标区域检查，复核原件误过和重算另存后的判分差异 |
+
+建池保留符合既有要求的全部题目和变体。代表性对照用于验证环境和评分器，无需逐题寻找标准解。终端优先覆盖复杂操作，避免简单 Bash 文本处理任务。
+
+## SheetCopilot 官方判分口径
+
+**直接使用[官方 Linux 判分器](https://github.com/BraveGroup/SheetCopilot/blob/09d38708a17e6a8a2aac25084849b929de3f04f2/agent/evaluation_ubuntu.py)，按官方结果计分。** 本节取代前文所有关于补充公式、非目标区域检查及据此筛题的建议。以发布的 221 题为接入范围，不添加自定义判分规则。
+
+[离线对照](#sheetcopilot-的-linux-工作簿交付)中观察到的原件通过、删除公式后缓存值仍获通过、部分数值改动未检出及重算另存后的判分差异，仅作为官方判分器的已知现象记录。这些现象不影响来源接入，不据此排除任何题目或变体，也不改判官方得分。
