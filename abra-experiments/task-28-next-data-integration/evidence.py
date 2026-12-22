@@ -17,9 +17,9 @@ from overlap import norm
 from figures import originals
 
 
-def web():
+def web(*, full=False):
     hot = set()
-    for line in (DATA / "prepared/hotpot/rows.bin").open("rb"):
+    for line in () if full else (DATA / "prepared/hotpot/rows.bin").open("rb"):
         hot.update(norm(t) for t, i in json.loads(line)["reference"]["support"])
     counts = collections.Counter()
     for x in records(
@@ -103,7 +103,8 @@ def web():
             ),
             [combined],
         )
-    freeze(HERE / "checks/full/orbit.scope.json", dict(counts=counts))
+    if not full:
+        freeze(HERE / "checks/full/orbit.scope.json", dict(counts=counts))
 
 
 def physics():

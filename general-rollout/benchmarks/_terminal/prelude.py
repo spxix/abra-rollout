@@ -4,7 +4,7 @@ import re
 
 
 def prepare(script):
-    start = re.search(r"(?m)^[ \t]*uvx\s", script)
+    start = re.search(r"(?m)^[ \t]*(?:uvx|pytest)\s", script)
     if not start:
         if "cd " in script or "mkdir " in script or "pytest" not in script:
             raise ValueError("unrecognized terminal test launcher")

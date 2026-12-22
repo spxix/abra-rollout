@@ -142,7 +142,11 @@ def loader():
     require(
         digest(path) == read(HERE / "checks/full/scienceworld.publisher.json")["raw"]
     )
-    for r in read(path)["candidates"]:
+    yield from initial_rows(read(path)["candidates"])
+
+
+def initial_rows(rows):
+    for r in rows:
         key = r["name"]
         prompt = r["description"] + "\n" + r["obs"]
         initial = r["nop"]["initial"]
@@ -151,12 +155,12 @@ def loader():
             dict(
                 origin=[key, r["variant"]],
                 family=key,
-                stratum=r["topic"],
                 prompt=prompt,
+                stratum=r["topic"],
                 case=dict(name=key, variant=r["variant"], initial=initial),
                 reference=dict(initial=initial, start=r["nop"]["score"]),
             ),
-            [json.dumps(r["gold"])],
+            [json.dumps(r["gold"])] if "gold" in r else [],
         )
 
 
@@ -194,6 +198,80 @@ def check():
             controls=results,
         ),
     )
+
+
+def missing_initial_states(target):
+    """Read train starts absent from the original snapshot. Never ask for or play a gold path."""
+    from benchmarks.scienceworld import bridge, packages
+    from full_pool import screened, CHECK
+    from publish import private
+    from pathlib import Path
+    import io, tempfile, zipfile, contextlib
+
+    private(target)
+    if target.exists():
+        return read(target)
+    existing = {
+        (r["case"]["name"], r["case"]["variant"]) for r in screened("scienceworld")
+    }
+    blobs = packages(read(CHECK / "scienceworld.publisher.json")["packages"])
+    out = []
+    runtime = HERE.parents[1] / ".local/general-rollout"
+    with (
+        tempfile.TemporaryDirectory(dir=runtime) as d,
+        open(os.devnull, "w") as sink,
+        contextlib.redirect_stdout(sink),
+        contextlib.redirect_stderr(sink),
+    ):
+        path = Path(d)
+        for b in blobs.values():
+            with zipfile.ZipFile(io.BytesIO(b)) as z:
+                z.extractall(path)
+        sys.path.insert(0, d)
+        java = path / "jdk4py/java-runtime"
+        for p in (java / "bin").iterdir():
+            p.chmod(0o700)
+        os.environ.update(
+            JAVA_HOME=str(java),
+            PATH=str(java / "bin") + ":" + os.environ["PATH"],
+            JAVA_TOOL_OPTIONS="-Xmx512m -XX:ActiveProcessorCount=2",
+        )
+        import py4j.java_gateway
+
+        jar = next(path.rglob("py4j*.jar"))
+        py4j.java_gateway.find_jar_path = lambda: str(jar)
+        from scienceworld import ScienceWorldEnv
+        from scienceworld.constants import TASKS
+
+        env = ScienceWorldEnv(envStepLimit=100)
+        try:
+            for task in TASKS:
+                if task["topic"] not in {"Matter", "Measurement", "Electricity"}:
+                    continue
+                key = task["task_name"]
+                env.load(key, 0, generateGoldPath=False)
+                for v in env.get_variations_train():
+                    if (key, v) in existing:
+                        continue
+                    state, desc, obs = bridge.reset(env, key, v)
+                    out.append(
+                        dict(
+                            name=key,
+                            variant=v,
+                            topic=task["topic"],
+                            description=desc,
+                            obs=obs,
+                            nop=state,
+                        )
+                    )
+        finally:
+            env.close()
+    require(
+        len(out) + len(existing)
+        == read(CHECK / "scienceworld.publisher.json")["attempted"]
+    )
+    freeze(target, out)
+    return out
 
 
 if __name__ == "__main__":

@@ -6,8 +6,8 @@ from unittest.mock import patch
 from admit import HERE, read, freeze, sha, require, digest
 from core import assets, campaign, pool, allocation
 from core.files import encoded, write
-from expand import EXTENDED, OLD, ORDER as PRIOR, CHECK, STORE, keys, calibrated
-from available import ready
+from expand import ORDER as PRIOR, CHECK, STORE
+from available import ready, parent
 from gateway import TEACHER, JUDGE
 from pilot import LIMITS
 
@@ -30,89 +30,54 @@ ORDER = PRIOR + EXTRA
 
 def inventory():
     catalog = read(assets.CATALOG)
-    previous = {}
+    from readback import historical
+    from rebuild import BASE, identity
+
+    prior = historical(BASE)
     report = read(CHECK / "catalog.json")
     require(digest(assets.CATALOG) == report["sha256"])
     formal = campaign.reserved_ids(ORDER)
     validation = campaign.reserved_ids(ORDER, purpose="validation")
-    coverage = {}
-    require(len(set(ORDER)) == 25)
+    coverage = read(CHECK / "coverage.json")
+    require(len(set(ORDER)) == 25 and set(ORDER) == set(coverage))
     by_name = {}
     counts = collections.Counter()
+    all_inputs = set()
     for name in ORDER:
-        added = name == "swe_gym" and (CHECK / "swe_gym.json").exists()
-        proof_dir = CHECK if (CHECK / (name + ".json")).is_file() else HERE / "checks"
-        meta = read(proof_dir / (name + ".json"))
-        if name in EXTRA:
-            screen = name + "_extra" if added else name
-            require(meta["screen"] == digest(CHECK / (screen + ".screen.json")))
-            require(
-                read(proof_dir / (name + ".controls.json"))["sha256"] == meta["sha256"]
-            )
-        proofs = {}
-        passed = set()
-        attempted = 0
-        from extend import stream as screened
-
-        for x in calibrated(name, proofs) if name in PRIOR else screened(screen):
-            attempted += 1
-            if x is not None:
-                require(x["id"] not in passed)
-                passed.add(x["id"])
-        for path, h in proofs.items():
-            require(digest(HERE / path) == h)
+        meta = coverage[name]
+        view = catalog["pools"][name]
+        prefix = prior["pools"][name]
         require(
-            attempted
-            == meta["raw"]
-            == meta["accepted"] + sum(meta["excluded"].values())
+            meta["prefix_count"] == prefix["count"]
+            and meta["prefix"] == prefix["sha256"]
         )
-        require(attempted - len(passed) == meta["excluded"].get("failed_control", 0))
-        groups = set()
-        ids = set()
-        n = 0
-        for line in pool.records(name, catalog["pools"][name]):
-            row = json.loads(line)
-            require(row["id"] in passed)
-            ids.add(row["id"])
-            for key in keys(row):
-                require(
-                    previous.setdefault(key, (name, row["family"]))
-                    == (name, row["family"])
-                )
-            n += 1
-            groups.add(row["family"])
-        require(n == meta["accepted"] and len(groups) == meta["independent"])
-        if name in PRIOR:
-            pilot = OLD["pools"][name]
-            require(sum(1 for _ in pool.records(name, pilot)) == pilot["count"])
-            if name in EXTENDED:
-                snapshot = read(CHECK / "independent" / (name + ".json"))
-                prefix = dict(snapshot, count=snapshot["accepted"])
-            else:
-                prefix = pilot
-            if name == "finqa":
-                snapshot = read(CHECK / "prior-release/finqa.json")
-                prefix = dict(snapshot, count=snapshot["accepted"])
+        require(all(view[k] == meta[k] for k in ("sha256", "index_sha256", "bytes")))
+        if meta["accepted"] != prefix["count"]:
             require(
-                sum(1 for _ in pool.records(name, prefix))
-                == meta["prefix_count"]
-                == prefix["count"]
+                sha(encoded(meta)) == catalog["sources"][name] == view["audit_sha256"]
             )
-        if name == "scienceworld":
-            from full_pool import screened
+        if "fixtures" in meta.get("scan", {}):
+            from rebuild import CACHE
 
-            expected = {r["id"] for r in screened(name)}
-            actual = {
-                json.loads(line)["id"]
-                for line in pool.records(name, catalog["pools"][name])
-            }
-            require(actual == expected and len(actual) == n)
-            retired = {
-                sha(line)
-                for line in pool.records(name, pilot)
-                if json.loads(line)["id"] not in actual
-            }
-            require(retired == set(meta.get("retired_records", [])))
+            require(
+                digest(CACHE / (name + ".fixtures.bin")) == meta["scan"]["fixtures"]
+            )
+        old = iter(pool.records(name, prefix))
+        groups, ids, inputs = set(), set(), set()
+        for i, line in enumerate(pool.records(name, view)):
+            if i < prefix["count"]:
+                require(next(old) == line)
+            row = json.loads(line)
+            ids.add(row["id"])
+            groups.add(parent(name, row))
+            inputs.add(identity(name, row))
+        require(next(old, None) is None and all_inputs.isdisjoint(inputs))
+        all_inputs.update(inputs)
+        n = view["count"]
+        require(
+            n == len(ids) == len(inputs) == meta["accepted"]
+            and len(groups) == meta["independent"]
+        )
         run = read(HERE / "checks" / (name + ".outcomes.json"))
         require(
             len(ids) == n
@@ -124,15 +89,6 @@ def inventory():
             and name in report["eligible"]
             and run["scored"] == run["planned"]
         )
-        coverage[name] = dict(
-            check=digest(proof_dir / (name + ".json")),
-            screened=attempted,
-            control_scope="representative" if name in EXTRA else "prior_release",
-            passed_screen_or_control=len(passed),
-            excluded=meta["excluded"],
-            retained=n,
-            reason="eligible" if name in report["eligible"] else "no_training_delivery",
-        )
         by_name[name] = dict(
             retained=n,
             independent=len(groups),
@@ -143,10 +99,12 @@ def inventory():
             supervised_tokens=run["supervision_tokens"],
         )
         counts.update(by_name[name])
-    freeze(CHECK / "coverage.json", coverage)
-    freeze(
+    write(
         CHECK / "inventory.json",
-        dict(by_dataset=by_name, totals=counts, catalog=digest(assets.CATALOG)),
+        encoded(
+            dict(by_dataset=by_name, totals=counts, catalog=digest(assets.CATALOG))
+        ),
+        replace=True,
     )
     print("inventory", dict(counts), flush=True)
     return by_name
@@ -234,21 +192,24 @@ def initialize(index_path, names, batches, expected):
     return len(actual)
 
 
-def validate(names, variants):
-    info = ready(names, variants=variants)
-    path = HERE.parents[1] / info["relative_path"]
-    require(digest(path) == info["index_sha256"])
-    selected = identities(read(path))
-    prior = read(CHECK / "prior-release/selection.json")[
-        "variants" if variants else "primary"
-    ]
+def compare_previous(selected, variants):
+    from rebuild import previous_check
+
+    prior = previous_check("selection")["variants" if variants else "primary"]
     old_info = read(HERE / "available" / (prior["index"] + ".json"))
     old_path = HERE.parents[1] / old_info["relative_path"]
     require(digest(old_path) == prior["index"])
     old = identities(read(old_path))
     require(old.items() <= selected.items())
-    restored = len(selected) - len(old)
-    del old
+    return len(selected) - len(old)
+
+
+def validate(names, variants):
+    info = ready(names, variants=variants)
+    path = HERE.parents[1] / info["relative_path"]
+    require(digest(path) == info["index_sha256"])
+    selected = identities(read(path))
+    restored = compare_previous(selected, variants)
     sizes = info["counts"]
     observed = read(CHECK / "inventory.json")["by_dataset"]
     require(
@@ -288,8 +249,11 @@ if __name__ == "__main__":
         primary["count"] == report["available"]
         and variants["count"] == report["with_variants"]
     )
-    freeze(
+    write(
         CHECK / "selection.json",
-        dict(primary=primary, variants=variants, new_reservations=0, model_calls=0),
+        encoded(
+            dict(primary=primary, variants=variants, new_reservations=0, model_calls=0)
+        ),
+        replace=True,
     )
     print(primary, variants)

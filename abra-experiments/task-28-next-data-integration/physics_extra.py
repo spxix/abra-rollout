@@ -21,11 +21,11 @@ from judged import score, submit, link, picture
 from benchmarks import phys
 
 
-def additional():
+def additional(*, full=False):
     block = base()
     hashes = {h for group in block.values() for h, _ in group}
     bits = [b for group in block.values() for _, b in group if b is not None]
-    for name in ("phys", "geometry"):
+    for name in () if full else ("phys", "geometry"):
         keep = read(DATA / (name + "-figures.json"))
         for n, _, raw in originals(name):
             if sha(n.encode()) not in keep:
@@ -40,7 +40,11 @@ def additional():
                 continue
             r = json.loads(z.read(n))
             imgs = r["question_image_list"]
-            if r["difficulty"] not in ("medium", "difficult") or len(imgs) == 1:
+            if (
+                r["difficulty"] not in ("medium", "difficult")
+                or not full
+                and len(imgs) == 1
+            ):
                 continue
             blobs = [z.read(str(PurePosixPath(n).parent / p)) for p in imgs]
             signatures = [fingerprint(raw) for raw in blobs]
@@ -73,7 +77,7 @@ def additional():
             ):
                 yield "quality"
                 continue
-            for h, b in signatures:
+            for h, b in () if full else signatures:
                 hashes.add(h)
                 bits.append(b)
             ref = dict(

@@ -1,6 +1,6 @@
 """Stream both complete Harbor distributions. Keep workload files private."""
 
-import base64, collections, hashlib, io, json, os, re, sys, tarfile, tomllib, ast, gzip
+import base64, collections, io, json, os, re, sys, tarfile, tomllib, ast, gzip
 from pathlib import Path, PurePosixPath
 from replacements import HUB
 from admit import (
@@ -228,17 +228,19 @@ if __name__ == "__main__":
 # Map publisher installation to the shared offline packages. No command from
 # the recipe is evaluated on the controller.
 from filters import sensitive
-import shlex
 
 RISK = re.compile(
     r"(?i)\b(?:exploit(?:ation|s)?|pentest|malware|phishing|backdoors?|cryptanalysis|cryptoanalytic|ransomware|payload injection|sql injection|privilege escalation|cve-\d+|key recovery|password crack\w*|port scan\w*|vulnerability|vulnerabilities|brute.force|discrete logarithm|RSA|ECDLP|cipher attack|biosecurity|pathogen|viral vector|cloning plasmids?)\b"
 )
-ACTION = re.compile(
-    r"(?i)\b(?:build|compil\w*|debug\w*|repair\w*|fix\w*|reconstruct\w*|implement\w*|migrat\w*|refactor\w*|diagnos\w*|deploy\w*|database|git|sqlite\w*|install\w*|test\w*|analy[zs]\w*|regression|simulat\w*|optimi[sz]\w*|algorithm|integrat\w*|automate|pipeline|container|configure|configur\w*|program|script|parse|transform\w*|validate|compute|correlat\w*|engineer\w*|extract\w*|implement\w*|model\w*)\b"
-)
-LIBS = set(
-    "pytest numpy pandas scipy math yaml packaging psutil toml matplotlib sklearn PIL lxml jsonschema requests networkx bs4 openpyxl sympy dateutil dotenv tqdm pytz tabulate joblib pyparsing".split()
-)
+
+
+def invalid_lego():
+    # Only a broken task or an already satisfied target invalidates the task itself.
+    return {
+        r["task_id"]
+        for r in map(json.loads, next(files("prime")).open("rb"))
+        if r["reason"] in {"malformed_harbor_task", "no_op_pass"}
+    }
 
 
 def candidates(name):
@@ -251,7 +253,7 @@ def candidates(name):
         manifest = {
             x["task_id"]: x for x in read(next(p for p in paths if p.suffix == ".json"))
         }
-        excludes = {json.loads(v)["task_id"] for v in next(files("prime")).open("rb")}
+        excludes = invalid_lego()
     dest = DATA / "prepared" / name / "fixtures.bin"
     private(dest)
     dest.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
@@ -327,28 +329,11 @@ def _batch(name, p, rows, manifest, excludes, buf, count, seen):
         if RISK.search(q) or sensitive(q):
             yield "safety_quarantine"
             continue
-        if not ACTION.search(q) and re.search(
-            r"(?i)\b(?:echo|cat|grep|sed|awk|single command|one-liner|sort|print|word count)\b",
-            q,
-        ):
-            yield "simple_text_operation"
-            continue
         try:
-            tree = ast.parse(check)
+            ast.parse(check)
         except (SyntaxError, ValueError, RecursionError):
             yield "invalid_publisher_test"
             continue
-        lib = {
-            v
-            for n in ast.walk(tree)
-            for v in (
-                [n.module.split(".")[0]]
-                if isinstance(n, ast.ImportFrom) and n.module
-                else [k.name.split(".")[0] for k in n.names]
-                if isinstance(n, ast.Import)
-                else []
-            )
-        }
         seed = "environment/task_file/" if name == "lego" else "environment/files/"
         initial = {k[len(seed) :]: v for k, v in d.items() if k.startswith(seed)}
         tests = {
@@ -375,21 +360,6 @@ def _batch(name, p, rows, manifest, excludes, buf, count, seen):
             ):
                 yield "custom_workdir"
                 continue
-            if re.search(
-                r"(?im)^\s*(?:USER|ADD|ENTRYPOINT)\b|^\s*RUN\s+.*\b(?:git clone|curl |wget |useradd |systemctl |service |docker run|chmod |chown |echo |touch |sed |ln -|groupadd |tar -|unzip |python3? -c)\b",
-                docker,
-            ):
-                yield "custom_initialization"
-                continue
-            if re.search(r"(?im)^\s*FROM\s+(?!ubuntu:|python:|debian:|node:)", docker):
-                yield "specialized_runtime"
-                continue
-            if re.search(
-                r"(?i)\b(?:apache2|postgresql|redis-server|mysql-server|nginx|docker.io|jdk|openjdk|php[0-9.-]*|gfortran|ruby|golang|rustc|cargo|dotnet|npm|texlive|ffmpeg|chromium|xvfb)\b",
-                docker,
-            ):
-                yield "external_runtime"
-                continue
             cwd = cwd[-1].rstrip("/")
             base = "/app/task_file"
             meta = cfg.get("metadata", {})
@@ -415,12 +385,6 @@ def _batch(name, p, rows, manifest, excludes, buf, count, seen):
             cwd = base = "/app"
             family = guard.normal(q)
             category = p.name.split(".")[0]
-        other = lib - LIBS - sys.stdlib_module_names
-        if other & set(
-            "torch tensorflow cv2 Bio pyarrow pyspark h5py statsmodels seaborn redis flask sqlalchemy click django pydantic bs4 requests_mock transformers pywt chardet Crypto cryptography plotly nltk xgboost cvxpy shapely rasterio geopandas osgeo skimage soundfile numba polars pyproj netCDF4".split()
-        ):
-            yield "missing_verifier_dependency"
-            continue
         extras = [check, script, docker] + [
             v.decode("utf-8", errors="ignore")
             for k, v in d.items()
@@ -591,3 +555,124 @@ def wrappers():
     data = gzip.compress(encoded(by_hash), mtime=0)
     write(dest, data)
     print("wrappers", len(by_hash), sha(data))
+
+
+def supplement(name, dest):
+    """Restore excluded rows without changing a byte or offset of previous fixtures."""
+    from concurrent.futures import ProcessPoolExecutor
+    from itertools import batched
+    import multiprocessing, tempfile
+    from full_pool import screened
+    from publish import private
+    from admit import filter_rows
+
+    global MATCH
+    MATCH = guard.mapped()
+    kept = {r["source_id"] for r in screened(name)}
+    counts = collections.Counter()
+    exclude = collections.Counter()
+    paths = list(files(name))
+    manifest, invalid = {}, set()
+    if name == "lego":
+        manifest = {
+            r["task_id"]: r for r in read(next(p for p in paths if p.suffix == ".json"))
+        }
+        invalid = invalid_lego()
+    dest.mkdir(mode=0o700, parents=True, exist_ok=True)
+    target = dest / (name + ".fixtures.bin")
+    table = dest / (name + ".rows.gz")
+    private(target)
+    private(table)
+    scripts = {}
+
+    def remaining(p):
+        for k, d in tasks(p):
+            counts["raw"] += 1
+            if sha(k.encode()) in kept:
+                counts["prior"] += 1
+                continue
+            if name == "lego" and "tests/test.sh" in d:
+                b = d["tests/test.sh"]
+                scripts[sha(b)] = b
+            yield k, d
+
+    with (
+        tempfile.NamedTemporaryFile(dir=dest, delete=False) as buf,
+        tempfile.NamedTemporaryFile(dir=dest, delete=False) as rows,
+        gzip.GzipFile(
+            filename="", fileobj=rows, mtime=0, mode="wb", compresslevel=2
+        ) as f,
+        ProcessPoolExecutor(
+            max_workers=12, mp_context=multiprocessing.get_context("fork")
+        ) as workers,
+    ):
+
+        def append(result):
+            block, batch, _, report = result
+            exclude.update(report["excluded"])
+            for row in batch:
+                ref = row["reference"]
+                pos = ref["offset"]
+                value = block[pos : pos + ref["size"]]
+                require(sha(value) == ref["sha256"])
+                ref["offset"] = buf.tell()
+                ref["supplement"] = True
+                if name == "lego":
+                    prep = json.loads(gzip.decompress(value))
+                    prep["script"] = scripts[ref["script"]].decode()
+                    value = gzip.compress(encoded(prep), mtime=0, compresslevel=2)
+                    ref.update(size=len(value), sha256=sha(value))
+                buf.write(value)
+                f.write(
+                    json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode()
+                    + b"\n"
+                )
+                counts["added"] += 1
+
+        for p in paths:
+            if p.suffix != ".gz":
+                continue
+            queue = collections.deque()
+            for part in batched(remaining(p), 16):
+                if name == "lego":
+                    block = io.BytesIO()
+                    batch, report = filter_rows(
+                        name,
+                        _batch(
+                            name,
+                            p,
+                            part,
+                            manifest,
+                            invalid,
+                            block,
+                            collections.Counter(),
+                            set(),
+                        ),
+                        matcher=MATCH,
+                        defer_dedup=True,
+                        allow_empty=True,
+                    )
+                    append((block.getvalue(), batch, {}, report))
+                else:
+                    queue.append(workers.submit(_filter_job, (p, part)))
+                    if len(queue) >= 24:
+                        append(queue.popleft().result())
+            while queue:
+                append(queue.popleft().result())
+            print(name, dict(counts), flush=True)
+    require(
+        counts["prior"] == len(kept)
+        and counts["raw"] == counts["prior"] + counts["added"] + sum(exclude.values())
+    )
+    for src, path in [(buf.name, target), (rows.name, table)]:
+        if path.exists():
+            require(digest(Path(src)) == digest(path))
+            Path(src).unlink()
+        else:
+            os.replace(src, path)
+    freeze(
+        dest / (name + ".summary.json"),
+        dict(
+            counts=counts, excluded=exclude, fixtures=digest(target), rows=digest(table)
+        ),
+    )

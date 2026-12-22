@@ -48,18 +48,18 @@ def recalculate(program, evidence):
     return round(result[-1], 5), nums
 
 
-def finqa():
+def finqa(*, full=False):
     rows = release("finqa", "dataset/train.json")
     for row in rows:
         qa = row["qa"]
         loc = row["filename"]
-        if not re.fullmatch(r"\w+/\d{4}/page_\d+\.pdf", loc):
+        if not full and not re.fullmatch(r"\w+/\d{4}/page_\d+\.pdf", loc):
             yield "unmapped_report"
             continue
         program = qa["program"]
         evidence = qa["gold_inds"]
         kinds = {k.split("_")[0] for k in evidence}
-        if not isinstance(qa["exe_ans"], float):
+        if not full and not isinstance(qa["exe_ans"], float):
             yield "non_numeric"
             continue
         text = row["pre_text"] + row["post_text"]
@@ -69,22 +69,38 @@ def finqa():
             + [" | ".join(r) for r in table]
             + row["post_text"]
         )
-        try:
-            if not evidence or not set(kinds) <= {"text", "table"}:
-                raise ValueError()
-            proof = []
-            for key in evidence:
-                kind, idx = key.split("_")
-                idx = int(idx)
-                if idx < 0:
+        if full:
+            value, nums = qa["exe_ans"], []
+            if (
+                not loc
+                or not page
+                or not (
+                    value in ("yes", "no")
+                    or isinstance(value, (int, float))
+                    and math.isfinite(value)
+                )
+            ):
+                yield "incomplete"
+                continue
+        else:
+            try:
+                if not evidence or not set(kinds) <= {"text", "table"}:
                     raise ValueError()
-                proof.append(text[idx] if kind == "text" else " | ".join(table[idx]))
-            value, nums = recalculate(program, " ".join(proof).replace(",", ""))
-            if not nums or not math.isfinite(value) or value != qa["exe_ans"]:
-                raise ValueError()
-        except (ValueError, IndexError, ArithmeticError):
-            yield "unsupported_or_untraced_operands"
-            continue
+                proof = []
+                for key in evidence:
+                    kind, idx = key.split("_")
+                    idx = int(idx)
+                    if idx < 0:
+                        raise ValueError()
+                    proof.append(
+                        text[idx] if kind == "text" else " | ".join(table[idx])
+                    )
+                value, nums = recalculate(program, " ".join(proof).replace(",", ""))
+                if not nums or not math.isfinite(value) or value != qa["exe_ans"]:
+                    raise ValueError()
+            except (ValueError, IndexError, ArithmeticError):
+                yield "unsupported_or_untraced_operands"
+                continue
         # Keep the issuer, year, page and original rows, never annotations or generated summaries.
         prompt = qa["question"]
         extra = [*page, json.dumps(qa, ensure_ascii=False), loc]
@@ -110,7 +126,7 @@ def finqa():
         )
 
 
-def hotpot(literal=False):
+def hotpot(literal=False, *, full=False):
     from benchmarks.hotpot import normalize
 
     for path in hf("hotpot"):
@@ -123,10 +139,11 @@ def hotpot(literal=False):
                 facts = row["supporting_facts"]
                 pairs = list(zip(facts["title"], facts["sent_id"], strict=True))
                 if (
-                    len(pages) != 10
-                    or len(pairs) < 2
+                    (not full and len(pages) != 10)
+                    or not pairs
+                    or (not full and len(pairs) < 2)
                     or len(set(pairs)) != len(pairs)
-                    or len(set(facts["title"])) != 2
+                    or (not full and len(set(facts["title"])) != 2)
                     or any(
                         not (t in pages and 0 <= i < len(pages[t])) for t, i in pairs
                     )
@@ -142,7 +159,9 @@ def hotpot(literal=False):
                 if not all(x.strip() for x in sentences):
                     yield "empty_support"
                     continue
-                if literal:
+                if full:
+                    pass
+                elif literal:
                     if gold in {"yes", "no"} or any(
                         (" " + gold + " ") in (" " + normalize(x) + " ")
                         for x in sentences + titles
@@ -177,12 +196,14 @@ def hotpot(literal=False):
                     yield "not_in_evidence"
                     continue
                 links = {guard.normal(x) for x in titles}
-                if len(links) != 2:
+                if not full and len(links) != 2:
                     yield "ambiguous_identity"
                     continue
                 docs = [t + "\n" + " ".join(p) for t, p in pages.items()]
-                if sensitive(" ".join(docs)) or any(
-                    re.search(r"<[^>]*>|https?://", x) for x in docs
+                if (
+                    sensitive(" ".join(docs))
+                    or not full
+                    and any(re.search(r"<[^>]*>|https?://", x) for x in docs)
                 ):
                     yield "page_quarantine"
                     continue

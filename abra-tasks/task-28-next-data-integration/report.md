@@ -4,91 +4,89 @@
 
 | 类别 | 数据集数 | 独立题量 | 含变体题量 |
 |---|---:|---:|---:|
-| 终端操作 | 3 | 187,840 | 187,849 |
-| 检索 | 4 | 75,564 | 79,826 |
-| 算法编程 | 3 | 21,583 | 21,583 |
+| 终端操作 | 3 | 214,278 | 214,278 |
+| 检索 | 4 | 88,525 | 88,525 |
+| 算法编程 | 3 | 65,047 | 65,047 |
 | SWE 软件工程 | 3 | 5,457 | 5,457 |
-| 指令与对话 | 3 | 1,214 | 1,421 |
-| 科学 | 3 | 754 | 2,465 |
-| 办公 | 3 | 446 | 622 |
-| 数学 | 3 | 419 | 1,408 |
-| **合计** | **25** | **293,277** | **300,631** |
+| 指令与对话 | 3 | 1,818 | 1,818 |
+| 科学 | 3 | 3,070 | 3,070 |
+| 办公 | 3 | 563 | 623 |
+| 数学 | 3 | 2,606 | 4,244 |
+| **合计** | **25** | **381,364** | **383,062** |
 
 ## 25 个数据集明细
 
 | 类别 | 数据集名称 | 数据集描述 | 独立题量 | 含变体题量 |
 |---|---|---|---:|---:|
-| 终端操作 | OpenThoughts-Agent-v1-RL | 执行 Shell 命令，处理文件并交付指定输出 | 43 | 52 |
-| 终端操作 | Terminal-Lego-15k | 排查编译和链接错误，操作 Git 仓库、SQLite 数据库及工程环境 | 9,705 | 9,705 |
-| 终端操作 | Nemotron-Terminal-Synthetic-Tasks | 在多文件环境中调试程序、处理和分析数据、完成科学计算 | 178,092 | 178,092 |
-| 检索 | FinQA | 检索财报页面，从表格和正文中提取数据并计算财务指标 | 4,812 | 4,812 |
-| 检索 | HotpotQA | 跨文档查找证据，串联多条事实回答问题 | 58,941 | 63,203 |
-| 检索 | ORBIT-20K | 搜索和浏览网页快照，交叉核查事实 | 35 | 35 |
-| 检索 | TAT-QA | 结合财务表格和相关段落推理，计算数值并确定单位和数量级 | 11,776 | 11,776 |
-| 算法编程 | BigCodeBench | 按接口要求编写 Python 函数，组合使用多个软件库 | 409 | 409 |
-| 算法编程 | KodCode-V1 | 编写算法与数据结构函数，处理边界输入 | 17,287 | 17,287 |
-| 算法编程 | CodeContests⁺ HQ | 用 C++ 解决竞赛算法题，处理复杂输入输出和多种合法答案 | 3,887 | 3,887 |
+| 终端操作 | OpenThoughts-Agent-v1-RL | 执行 Shell 命令，处理文件并交付指定输出 | 711 | 711 |
+| 终端操作 | Terminal-Lego-15k | 排查编译和链接错误，操作 Git 仓库、SQLite 数据库及工程环境 | 13,498 | 13,498 |
+| 终端操作 | Nemotron-Terminal-Synthetic-Tasks | 在多文件环境中调试程序、处理和分析数据、完成科学计算 | 200,069 | 200,069 |
+| 检索 | FinQA | 检索财报页面，从表格和正文中提取数据并计算财务指标 | 5,920 | 5,920 |
+| 检索 | HotpotQA | 跨文档查找证据，串联多条事实回答问题 | 68,136 | 68,136 |
+| 检索 | ORBIT-20K | 搜索和浏览网页快照，交叉核查事实 | 1,594 | 1,594 |
+| 检索 | TAT-QA | 结合财务表格和相关段落推理，计算数值并确定单位和数量级 | 12,875 | 12,875 |
+| 算法编程 | BigCodeBench | 按接口要求编写 Python 函数，组合使用多个软件库 | 1,084 | 1,084 |
+| 算法编程 | KodCode-V1 | 编写算法与数据结构函数，处理边界输入 | 59,997 | 59,997 |
+| 算法编程 | CodeContests⁺ HQ | 用 C++ 解决竞赛算法题，处理复杂输入输出和多种合法答案 | 3,966 | 3,966 |
 | SWE 软件工程 | SWE-Gym-Verified | 根据真实项目的问题描述定位缺陷，提交修复补丁并检查回归 | 382 | 382 |
 | SWE 软件工程 | SWE-smith | 在代码仓库中定位并修复人为引入的缺陷 | 4,928 | 4,928 |
 | SWE 软件工程 | FeatureBench | 根据功能需求跨文件修改代码，恢复缺失功能并保持原有行为 | 147 | 147 |
-| 指令与对话 | COLLIE-v1 | 按单轮指令编辑文本，同时满足内容与格式约束 | 739 | 912 |
-| 指令与对话 | Multi-IF | 在中文多轮对话中遵循新增指令，保留仍然有效的约束 | 416 | 450 |
+| 指令与对话 | COLLIE-v1 | 按单轮指令编辑文本，同时满足内容与格式约束 | 1,307 | 1,307 |
+| 指令与对话 | Multi-IF | 在中文多轮对话中遵循新增指令，保留仍然有效的约束 | 452 | 452 |
 | 指令与对话 | SEQUOR | 在长对话中追踪多轮指令的新增、变更和撤销 | 59 | 59 |
-| 科学 | ClassicalMechanicsV1 | 组合多条经典力学公式求解，换算单位并核对量纲 | 466 | 1,043 |
-| 科学 | PhysReason | 结合物理图示和文字条件建立模型，完成多步推导与计算 | 277 | 277 |
-| 科学 | ScienceWorld | 在交互式实验环境中操作器材、观察状态并完成实验目标 | 11 | 1,145 |
+| 科学 | ClassicalMechanicsV1 | 组合多条经典力学公式求解，换算单位并核对量纲 | 1,048 | 1,048 |
+| 科学 | PhysReason | 结合物理图示和文字条件建立模型，完成多步推导与计算 | 558 | 558 |
+| 科学 | ScienceWorld | 在交互式实验环境中操作器材、观察状态并完成实验目标 | 1,464 | 1,464 |
 | 办公 | AppWorld | 调用多个应用的接口，查询、修改业务记录并完成跨应用任务 | 30 | 90 |
 | 办公 | OfficeRL-500 | 编辑 Word 文档和 PowerPoint 演示文稿，交付原生文件 | 312 | 312 |
-| 办公 | SheetCopilot | 编辑 Excel 工作簿中的单元格、透视表和图表 | 104 | 220 |
-| 数学 | SAND-Math | 通过数学推理求出精确数值或等价表达式 | 349 | 349 |
-| 数学 | MathConstruct | 构造满足多项数学条件的对象，验证构造是否符合要求 | 66 | 1,002 |
-| 数学 | Geometry3K | 根据几何图中的已知关系推导边长、角度和三角函数值 | 4 | 57 |
+| 办公 | SheetCopilot | 编辑 Excel 工作簿中的单元格、透视表和图表 | 221 | 221 |
+| 数学 | SAND-Math | 通过数学推理求出精确数值或等价表达式 | 402 | 402 |
+| 数学 | MathConstruct | 构造满足多项数学条件的对象，验证构造是否符合要求 | 112 | 1,750 |
+| 数学 | Geometry3K | 根据几何图中的已知关系推导边长、角度和三角函数值 | 2,092 | 2,092 |
 
 <details>
 <summary>接入记录</summary>
 
-**25 个来源均已通过链路验收，正式预留为 0，未开始正式采集。** 可选[独立题 293,277 道](../../abra-experiments/task-28-next-data-integration/available/4586e6318b8c769187615d6d3d9830bab92d4ddf70def27d045fc3c94ef6ee87.json)或[含变体 300,631 道](../../abra-experiments/task-28-next-data-integration/available/6bdf99394d09bf9b013fdded038922d7f36300161fecc8c5f58d2af5b393080d.json)。两份题单重叠，按回执内的 `relative_path` 定位。后续分批按[选题说明](../../abra-experiments/task-28-next-data-integration/README.md)重新扣除正式预留。
-
-原 22 项保留 105,376 道独立题、112,614 个实例。最初 12 项的独立题和全部变体材料摘要均保留。FinQA 恢复 4,097 题，ORBIT、ScienceWorld 沿用已有零分实跑。新增的三个替代来源贡献 187,901 道独立题、188,017 个实例。相对原 12 源，独立题增加 213,951 道，含变体增加 215,235 道。
+**25 个来源均已通过链路验收，正式预留为 0，未开始正式采集。** 可选[独立题 381,364 道](../../abra-experiments/task-28-next-data-integration/available/5d4c1a22647d945981d88a87432a1bd9a7bd360e04a101d2c0af8e0365f05033.json)或[含变体 383,062 道](../../abra-experiments/task-28-next-data-integration/available/94e2682ec7e8ad67b59b425b0ba518f0e1772ab821da0a5e5fa47ec185bdf5ea.json)。两份题单重叠，按回执内的 `relative_path` 定位。后续分批按[选题说明](../../abra-experiments/task-28-next-data-integration/README.md)重新扣除正式预留。
 
 ## 逐源题量与验证结果
 
 以每个来源的冻结题单为分母，按首份有效产物判分。已判 48/48 题，其中 36 题满分，整轨筛选后保留 34 条。作答、模型判分和整轨筛选均用 DeepSeek V4.1 Flash 1214。模型失分和整轨筛除不影响来源资格，也不扣正式题额。
 
-表中实取按发布记录、任务目录或配置计。母题每组取一题，实例含保留的变体与换参。满分、已判和分母以整道任务计，多轮按整段计。K3 两列仅统计通过训练回读的轨迹。来源链接中的 `samples` 含每题的 case 摘要、sample 序号、Run、Session、Task、终止原因及得分。
+表中实取按发布记录、任务目录或配置计。仅 AppWorld 的同场景任务和 MathConstruct 的同题换参区分独立题与变体。满分、已判和分母以整道任务计，多轮按整段计。K3 两列仅统计通过训练回读的轨迹。来源链接中的 `samples` 含每题的 case 摘要、sample 序号、Run、Session、Task、终止原因及得分。
 
 | 分类 | 来源与逐题证据 | 实取 | 母题 | 实例 | 满分 / 已判 / 分母 | 入选 | K3 整轨 / 监督 tokens |
 |---|---|---:|---:|---:|---:|---:|---:|
-| 检索 | [FinQA](../../abra-experiments/task-28-next-data-integration/checks/finqa.outcomes.json) | 6,251 | 4,812 | 4,812 | 3 / 3 / 3 | 3 | 5,357 / 2,078 |
-| 检索 | [HotpotQA](../../abra-experiments/task-28-next-data-integration/checks/hotpot.outcomes.json) | 90,447 | 58,941 | 63,203 | 1 / 3 / 3 | 1 | 4,081 / 3,037 |
-| 检索 | [ORBIT-20K](../../abra-experiments/task-28-next-data-integration/checks/orbit.outcomes.json) | 20,147 | 35 | 35 | 0 / 1 / 1 | 0 | 0 / 0 |
-| 检索 | [TAT-QA](../../abra-experiments/task-28-next-data-integration/checks/tatqa.outcomes.json) | 13,215 | 11,776 | 11,776 | 1 / 1 / 1 | 1 | 2,993 / 766 |
-| 科学 | [ClassicalMechanicsV1](../../abra-experiments/task-28-next-data-integration/checks/mechanics.outcomes.json) | 1,335 | 466 | 1,043 | 3 / 3 / 3 | 3 | 8,601 / 7,575 |
-| 科学 | [PhysReason](../../abra-experiments/task-28-next-data-integration/checks/phys.outcomes.json) | 1,200 | 277 | 277 | 3 / 3 / 3 | 3 | 34,465 / 32,381 |
-| 科学 | [ScienceWorld](../../abra-experiments/task-28-next-data-integration/checks/scienceworld.outcomes.json) | 1,464 | 11 | 1,145 | 0 / 3 / 3 | 0 | 0 / 0 |
-| 数学 | [SAND-Math](../../abra-experiments/task-28-next-data-integration/checks/sand_math.outcomes.json) | 500 | 349 | 349 | 3 / 3 / 3 | 3 | 6,236 / 5,736 |
-| 数学 | [MathConstruct](../../abra-experiments/task-28-next-data-integration/checks/mathconstruct.outcomes.json) | 121 | 66 | 1,002 | 3 / 3 / 3 | 3 | 29,481 / 28,960 |
-| 数学 | [Geometry3K](../../abra-experiments/task-28-next-data-integration/checks/geometry.outcomes.json) | 2,101 | 4 | 57 | 1 / 1 / 1 | 1 | 1,196 / 633 |
-| 指令与对话 | [COLLIE-v1](../../abra-experiments/task-28-next-data-integration/checks/collie.outcomes.json) | 2,080 | 739 | 912 | 2 / 3 / 3 | 2 | 1,080 / 849 |
-| 指令与对话 | [Multi-IF](../../abra-experiments/task-28-next-data-integration/checks/multi_if.outcomes.json) | 4,501 | 416 | 450 | 1 / 1 / 1 | 1 | 1,846 / 1,396 |
+| 检索 | [FinQA](../../abra-experiments/task-28-next-data-integration/checks/finqa.outcomes.json) | 6,251 | 5,920 | 5,920 | 3 / 3 / 3 | 3 | 5,357 / 2,078 |
+| 检索 | [HotpotQA](../../abra-experiments/task-28-next-data-integration/checks/hotpot.outcomes.json) | 90,447 | 68,136 | 68,136 | 1 / 3 / 3 | 1 | 4,081 / 3,037 |
+| 检索 | [ORBIT-20K](../../abra-experiments/task-28-next-data-integration/checks/orbit.outcomes.json) | 20,147 | 1,594 | 1,594 | 0 / 1 / 1 | 0 | 0 / 0 |
+| 检索 | [TAT-QA](../../abra-experiments/task-28-next-data-integration/checks/tatqa.outcomes.json) | 13,215 | 12,875 | 12,875 | 1 / 1 / 1 | 1 | 2,993 / 766 |
+| 科学 | [ClassicalMechanicsV1](../../abra-experiments/task-28-next-data-integration/checks/mechanics.outcomes.json) | 1,335 | 1,048 | 1,048 | 3 / 3 / 3 | 3 | 8,601 / 7,575 |
+| 科学 | [PhysReason](../../abra-experiments/task-28-next-data-integration/checks/phys.outcomes.json) | 1,200 | 558 | 558 | 3 / 3 / 3 | 3 | 34,465 / 32,381 |
+| 科学 | [ScienceWorld](../../abra-experiments/task-28-next-data-integration/checks/scienceworld.outcomes.json) | 1,464 | 1,464 | 1,464 | 0 / 3 / 3 | 0 | 0 / 0 |
+| 数学 | [SAND-Math](../../abra-experiments/task-28-next-data-integration/checks/sand_math.outcomes.json) | 500 | 402 | 402 | 3 / 3 / 3 | 3 | 6,236 / 5,736 |
+| 数学 | [MathConstruct](../../abra-experiments/task-28-next-data-integration/checks/mathconstruct.outcomes.json) | 121 | 112 | 1,750 | 3 / 3 / 3 | 3 | 29,481 / 28,960 |
+| 数学 | [Geometry3K](../../abra-experiments/task-28-next-data-integration/checks/geometry.outcomes.json) | 2,101 | 2,092 | 2,092 | 1 / 1 / 1 | 1 | 1,196 / 633 |
+| 指令与对话 | [COLLIE-v1](../../abra-experiments/task-28-next-data-integration/checks/collie.outcomes.json) | 2,080 | 1,307 | 1,307 | 2 / 3 / 3 | 2 | 1,080 / 849 |
+| 指令与对话 | [Multi-IF](../../abra-experiments/task-28-next-data-integration/checks/multi_if.outcomes.json) | 4,501 | 452 | 452 | 1 / 1 / 1 | 1 | 1,846 / 1,396 |
 | 指令与对话 | [SEQUOR](../../abra-experiments/task-28-next-data-integration/checks/sequor.outcomes.json) | 200 | 59 | 59 | 0 / 1 / 1 | 0 | 0 / 0 |
-| 算法编程 | [BigCodeBench](../../abra-experiments/task-28-next-data-integration/checks/bigcode.outcomes.json) | 1,140 | 409 | 409 | 2 / 3 / 3 | 2 | 2,175 / 1,296 |
-| 算法编程 | [KodCode-V1](../../abra-experiments/task-28-next-data-integration/checks/kodcode.outcomes.json) | 484,097 | 17,287 | 17,287 | 3 / 3 / 3 | 3 | 6,275 / 4,941 |
-| 算法编程 | [CodeContests⁺ HQ](../../abra-experiments/task-28-next-data-integration/checks/contests.outcomes.json) | 11,690 | 3,887 | 3,887 | 1 / 1 / 1 | 1 | 1,245 / 788 |
-| 终端 | [OpenThoughts-Agent-v1-RL](../../abra-experiments/task-28-next-data-integration/checks/openthoughts.outcomes.json) | 728 | 43 | 52 | 3 / 3 / 3 | 3 | 10,407 / 7,997 |
-| 终端 | [Terminal-Lego-15k](../../abra-experiments/task-28-next-data-integration/checks/lego.outcomes.json) | 15,048 | 9,705 | 9,705 | 1 / 1 / 1 | 1 | 5,002 / 2,790 |
-| 终端 | [Nemotron-Terminal-Synthetic-Tasks](../../abra-experiments/task-28-next-data-integration/checks/nemotron.outcomes.json) | 254,702 | 178,092 | 178,092 | 0 / 1 / 1 | 0 | 0 / 0 |
+| 算法编程 | [BigCodeBench](../../abra-experiments/task-28-next-data-integration/checks/bigcode.outcomes.json) | 1,140 | 1,084 | 1,084 | 2 / 3 / 3 | 2 | 2,175 / 1,296 |
+| 算法编程 | [KodCode-V1](../../abra-experiments/task-28-next-data-integration/checks/kodcode.outcomes.json) | 484,097 | 59,997 | 59,997 | 3 / 3 / 3 | 3 | 6,275 / 4,941 |
+| 算法编程 | [CodeContests⁺ HQ](../../abra-experiments/task-28-next-data-integration/checks/contests.outcomes.json) | 11,690 | 3,966 | 3,966 | 1 / 1 / 1 | 1 | 1,245 / 788 |
+| 终端 | [OpenThoughts-Agent-v1-RL](../../abra-experiments/task-28-next-data-integration/checks/openthoughts.outcomes.json) | 728 | 711 | 711 | 3 / 3 / 3 | 3 | 10,407 / 7,997 |
+| 终端 | [Terminal-Lego-15k](../../abra-experiments/task-28-next-data-integration/checks/lego.outcomes.json) | 15,048 | 13,498 | 13,498 | 1 / 1 / 1 | 1 | 5,002 / 2,790 |
+| 终端 | [Nemotron-Terminal-Synthetic-Tasks](../../abra-experiments/task-28-next-data-integration/checks/nemotron.outcomes.json) | 254,702 | 200,069 | 200,069 | 0 / 1 / 1 | 0 | 0 / 0 |
 | 办公 | [AppWorld](../../abra-experiments/task-28-next-data-integration/checks/appworld.outcomes.json) | 90 | 30 | 90 | 2 / 2 / 2 | 2 | 24,134 / 9,061 |
 | 办公 | [OfficeRL-500](../../abra-experiments/task-28-next-data-integration/checks/office_rl.outcomes.json) | 525 | 312 | 312 | 1 / 1 / 1 | 0 | 0 / 0 |
-| 办公 | [SheetCopilot](../../abra-experiments/task-28-next-data-integration/checks/sheetcopilot.outcomes.json) | 221 | 104 | 220 | 0 / 1 / 1 | 0 | 0 / 0 |
+| 办公 | [SheetCopilot](../../abra-experiments/task-28-next-data-integration/checks/sheetcopilot.outcomes.json) | 221 | 221 | 221 | 0 / 1 / 1 | 0 | 0 / 0 |
 | SWE | [SWE-Gym-Verified](../../abra-experiments/task-28-next-data-integration/checks/swe_gym.outcomes.json) | 1,087 | 382 | 382 | 1 / 1 / 1 | 1 | 26,592 / 5,974 |
 | SWE | [SWE-smith](../../abra-experiments/task-28-next-data-integration/checks/smith.outcomes.json) | 50,137 | 4,928 | 4,928 | 1 / 1 / 1 | 0 | 0 / 0 |
 | SWE | [FeatureBench](../../abra-experiments/task-28-next-data-integration/checks/feature.outcomes.json) | 200 | 147 | 147 | 0 / 1 / 1 | 0 | 0 / 0 |
-| **合计** | **25 项** | — | **293,277** | **300,631** | **36 / 48 / 48** | **34** | **171,166 / 116,258** |
+| **合计** | **25 项** | — | **381,364** | **383,062** | **36 / 48 / 48** | **34** | **171,166 / 116,258** |
 
 **12 题未获满分，另有 2 条满分轨迹被筛除。** 约束未满足 2 题，末答错误 3 题，代码或终端测试失败 3 题，环境目标未达成 3 题，工作簿未通过 1 题。全部保留首次结果，未决 0 题。OfficeRL-500、SWE-smith 各 1 条被整轨筛选排除。
 
-## 八类来源的覆盖与限制
+## 八类来源的覆盖与限制（重建前的接入记录）
 
 相对[现版采集](../task-16-general-rollout/report.md)，可优先组合已有入选轨迹的来源，补足提交补丁、编译特判、财报检索与连续对话。其余来源仍可选题。小批尚未得到的示范留待正式教师验证，不能据此推算正式入选率。
 

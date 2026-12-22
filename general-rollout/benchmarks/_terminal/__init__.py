@@ -36,8 +36,15 @@ def prepare(src, lock, wanted=None):
         for line in selected_pool(name, lock, wanted):
             r = json.loads(line)
             d = r["reference"]
-            stream.seek(d["offset"])
-            raw = stream.read(d["size"])
+            if d.get("supplement"):
+                with (ROOT.parent / "rebuild" / (name + ".fixtures.bin")).open(
+                    "rb"
+                ) as extra:
+                    extra.seek(d["offset"])
+                    raw = extra.read(d["size"])
+            else:
+                stream.seek(d["offset"])
+                raw = stream.read(d["size"])
             if sha(raw) != d["sha256"]:
                 raise ValueError("terminal fixture drift")
             bundle = json.loads(gzip.decompress(raw))
@@ -51,7 +58,9 @@ def prepare(src, lock, wanted=None):
             )
             controls = dict(cwd=r["cwd"], timeout=d["timeout"], tests=bundle["tests"])
             if name == "lego":
-                script = wrappers[d["script"]]
+                script = (
+                    bundle["script"] if d.get("supplement") else wrappers[d["script"]]
+                )
                 if sha(script.encode()) != d["script"]:
                     raise ValueError("verifier wrapper drift")
                 setup = prelude(script)

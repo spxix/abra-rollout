@@ -68,8 +68,6 @@ def prepare(src, lock, wanted=None):
         if wanted is not None and row["id"] not in wanted:
             continue
         unit = row["reference"]["unit"]
-        if unit not in UNITS:
-            raise ValueError("Unsupported reference unit")
         row["prompt"] += (
             f'\n\nPython is available for calculations. Return only JSON with a numeric "value" and "unit" equal to "{unit}". Keep at least six significant digits.'
         )
@@ -86,7 +84,7 @@ def grade(ref, a, files, *, src, lock):
             or not math.isfinite(n)
         ):
             raise ValueError()
-        scale = 1 if unit == ref["unit"] else UNITS[ref["unit"]].get(unit)
+        scale = 1 if unit == ref["unit"] else UNITS.get(ref["unit"], {}).get(unit)
         if scale is None:
             return dict(score=0, label="dimension")
         ok = math.isclose(n * scale, ref["answer"], rel_tol=1e-4, abs_tol=1e-12)

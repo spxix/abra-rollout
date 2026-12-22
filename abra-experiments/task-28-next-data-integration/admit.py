@@ -45,7 +45,7 @@ def release(key, suffix):
         return json.load(obj.extractfile(member))
 
 
-def sand():
+def sand(*, full=False):
     (path,) = hf("sand")
     records = read(path)
     require(len(records) == 500)
@@ -68,7 +68,8 @@ def sand():
             or not all(boxed)
             or len(boxed) != solution.count(r"\boxed")
             or len(set(boxed)) != 1
-            or re.search(
+            or not full
+            and re.search(
                 r"(?i)\b(?:prove|show that|give an example|all possible values|construct|proof)\b",
                 text,
             )
@@ -101,6 +102,13 @@ def filter_rows(name, stream, *, matcher=None, defer_dedup=False, allow_empty=Fa
         row, extra = record
         prompt = row["prompt"]
         reason = reject(prompt)
+        # Excel column labels can look like A/B answer options to the text-only gate.
+        if (
+            name == "sheetcopilot"
+            and reason == "choice_or_ambiguous"
+            and re.search(r"(?i)\bcolumns?\b", prompt)
+        ):
+            reason = reject(re.sub(r"\b([A-Z]):", r"column_\1:", prompt))
         aggregate = "\n".join([prompt, *extra])
         if not reason and (
             guard.CODE.search(aggregate)

@@ -13,6 +13,14 @@ HERE = Path(__file__).resolve().parent
 DATA = HERE.parents[1] / ".data/processed" / HERE.name
 
 
+def parent(name, row):
+    if name == "mathconstruct":
+        return tuple(row["reference"]["entry"])
+    if name == "appworld":
+        return row["family"]
+    return row["id"]
+
+
 def ready(specs, *, variants=False):
     # campaign.plan requires complete coverage of the supplied index.
     limits = {}
@@ -26,6 +34,7 @@ def ready(specs, *, variants=False):
     cat = read(assets.CATALOG)
     checks = HERE / "checks/full"
     eligible = read(checks / "catalog.json")["eligible"]
+    coverage = read(checks / "coverage.json")
     reserved = campaign.reserved_ids(names)
     active = {"active": cat["audit_sha256"], "blacklist": cat["blacklist_sha256"]}
     rows = []
@@ -35,7 +44,9 @@ def ready(specs, *, variants=False):
         path = checks / (name + ".json")
         if not path.is_file():
             path = checks.parent / (name + ".json")
-        proof = path.read_bytes()
+        proof = encoded(coverage[name])
+        if sha(proof) != cat["sources"][name]:
+            proof = path.read_bytes()
         require(
             name in eligible and sha(proof) == eligible[name] == cat["sources"][name]
         )
@@ -47,7 +58,7 @@ def ready(specs, *, variants=False):
         seen = set()
         if not variants and current.get("variants"):
             seen.update(
-                json.loads(v)["family"]
+                parent(name, json.loads(v))
                 for v in pool.records(name, ref["pool_index"], reserved[name])
             )
         folded = 0
@@ -64,10 +75,10 @@ def ready(specs, *, variants=False):
             x = json.loads(line)
             if x["id"] not in reserved[name]:
                 if not variants and current.get("variants"):
-                    if x["family"] in seen:
+                    if parent(name, x) in seen:
                         folded += 1
                         continue
-                    seen.add(x["family"])
+                    seen.add(parent(name, x))
                 buckets[ranks.get(x.get("stratum"), 0)].append(
                     dict(dataset=name, id=x["id"], item=name, material_sha256=sha(line))
                 )

@@ -1,4 +1,4 @@
-"""Geometry3K. Require an explicit, point-labelled triangle certificate."""
+"""Geometry3K. Publisher answers for the full split and frozen triangle certificates."""
 
 import base64
 import json
@@ -13,6 +13,8 @@ Use the original diagram. Give only a JSON certificate. Specify "vertex" (the ri
 
 
 EXTRA = {
+    "numeric": 'Use the diagram. Return only JSON with a numeric "value" accurate to 0.00001.',
+    "text": 'Use the diagram. Return only JSON with the final answer as a string in "value".',
     "ratio": """Use the original diagram. Return only a JSON object. Include vertex (right-angle point), target (two-letter requested side), known (a map from the two-letter given side to its length and the three-letter given acute angle to its measure in degrees, vertex in the middle), factors ([target length / hypotenuse, given length / hypotenuse] using the angle), and value (target length). Use decimals accurate to 0.00001.""",
     "leg": """Use the diagram. Give only a JSON certificate. Include vertex (right-angle point), target (requested two-letter segment), known (map each given two-letter side to its numeric length), terms (numeric squares in order hypotenuse², given leg², target leg² in the equation hypotenuse² − given leg² = target leg²) and value (requested length). Use decimals accurate to 0.00001.""",
     "angles": """Use the diagram. Give only a JSON certificate. Include target (requested three-letter interior angle, vertex in the middle), known (map each other three-letter angle in the triangle to its numeric degrees), terms (numeric degrees of the two given angles then the requested angle, adding to 180), and value (requested degrees). Use decimals accurate to 0.00001.""",
@@ -88,6 +90,15 @@ def certificate(ref, obj):
 
 
 def check(ref, obj):
+    if ref.get("operation") in ("numeric", "text"):
+        if not isinstance(obj, dict) or "value" not in obj:
+            return "schema"
+        x, y = obj["value"], ref["value"]
+        if ref["operation"] == "numeric":
+            ok = close(x, y)
+        else:
+            ok = isinstance(x, str) and x.strip().casefold() == y.strip().casefold()
+        return "pass" if ok else "value"
     if ref.get("operation") == "ratio":
         if not isinstance(obj, dict) or set(obj) != {
             "vertex",

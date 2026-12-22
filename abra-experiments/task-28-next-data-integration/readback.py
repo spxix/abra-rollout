@@ -153,13 +153,21 @@ def verify_catalog():
         if (HERE / "checks/full" / (name + ".audit.json")).exists():
             check = HERE / "checks/full"
         audit = check / (name + ".audit.json")
-        require(digest(audit) == lock["audit_sha256"] == view["audit_sha256"])
-        require(
-            digest(check / (name + ".json"))
-            == cat["sources"][name]
-            == read(audit)["build"]
-        )
-        require(digest(check / (name + ".controls.json")) == read(audit)["controls"])
+        profile = read(HERE / "checks/full/coverage.json")[name]
+        require(lock["audit_sha256"] == view["audit_sha256"])
+        if sha(encoded(profile)) == cat["sources"][name]:
+            require(sha(encoded(profile)) == lock["audit_sha256"])
+        else:
+            require(digest(audit) == lock["audit_sha256"])
+            require(
+                digest(check / (name + ".json"))
+                == cat["sources"][name]
+                == read(audit)["build"]
+            )
+            require(
+                digest(check / (name + ".controls.json")) == read(audit)["controls"]
+            )
+            profile = read(check / (name + ".json"))
         root = (
             HERE
             / "pilots"
@@ -220,7 +228,7 @@ def verify_catalog():
             rb["also_in_pilot"]
             == (name in ("smith", "swe_gym", "feature") or len(mat) == len(exp))
         )
-        profile = read(check / (name + ".json"))
+        require(profile["accepted"] == len(mat) and profile["sha256"] == view["sha256"])
         families += profile.get("independent", len(mat))
         if stat["planned"] == stat["scored"] and 1 <= stat["planned"] <= 3:
             # Source qualification does not reserve any particular validation question.

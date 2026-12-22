@@ -277,7 +277,7 @@ def cache_sorted():
         )
 
 
-def mapped():
+def mapped(*, exact=False):
     """Same three searches as matches(), over read-only, digest-checked memory maps."""
     import numpy as np
 
@@ -298,7 +298,7 @@ def mapped():
     def match(rows):
         flags = []
         for prompt, materials in rows:
-            ks = b"".join(keys(prompt))
+            ks = identity(normal(prompt)) if exact else b"".join(keys(prompt))
             groups = b"".join(
                 CompactWindows.key(g) for t in (prompt, *materials) for g in windows(t)
             )

@@ -33,7 +33,7 @@ export PYTHONPATH="$PYTHONPATH:$HOME/.cache/abra-easy-bench-official/venv/lib/py
 ## 全量建池与证据
 
 - [full_pool.py](full_pool.py) 逐条筛选，输入、输出与评测母表均核对摘要。[初次排查](checks/full/recheck/)只对应当时的实现，当前结论以[逐源对账](checks/full/coverage.json)为准。
-- [expand.py](expand.py) 按 `ORDER` 合并历史前缀和通过定标的新增记录。[release.py](release.py) 写目录和来源绑定，只在发布新版本时运行。每项的建池、定标、索引与准备回读证据在 [checks/full/](checks/full/)。
+- [rebuild.py](rebuild.py) 使用锁定的发布版本及原有通用门禁，按完整题目和输入材料去重。无参数时提取候选，`publish` 写入全量索引和来源绑定。仅 AppWorld 的同场景任务与 MathConstruct 的同题换参区分独立题和变体。
 - [qualify.py](qualify.py) 复核[25 项覆盖范围](checks/full/coverage.json)及[题池对账](checks/full/inventory.json)，以首次正式采集前的零预留状态为基准。它在临时账本中分别调用正式初始化入口，比对全部题号和材料摘要，并确认第二个正式批次无法重复占用。复验结果见[选题检查](checks/full/selection.json)。后续有正式预留时，直接用 `available.py` 查询当前可用题。
 - [independent/](checks/full/independent/) 保存补入同题变体前的建池与回读摘要。对含历史前缀的来源，重放时使用原提交的材料文件和不可变前缀索引。已有池可在保留这些索引的情况下校验前缀，无须重跑教师。ScienceWorld 的原材料文件保留一条复验不稳定的旧记录。新索引已跳过该位置，按索引可见记录复核题池摘要，另用 `storage_sha256` 核对完整文件。
 - [验证账本](checks/full/validation.json)包含 25 个来源的 28 次初始化。OpenThoughts、Multi-IF、SEQUOR 各有一次同题恢复。`pilot.py --label-validation` 核对已存在的用途、归属与索引标记，不改变预留。

@@ -112,7 +112,10 @@ def verified_with_reference(raw, files, issues, ref):
         and ref["count"] > 0
     ):
         raise ValueError("invalid test evidence")
-    ok = count == ref["count"] and not failed
+    # For parameterized suites pytest expands one test definition into multiple cases.
+    ok = (
+        count >= ref["count"] if ref.get("collected") else count == ref["count"]
+    ) and not failed
     return dict(
         score=int(ok),
         label="pass" if ok else "failed_tests" if count else "not_executable",

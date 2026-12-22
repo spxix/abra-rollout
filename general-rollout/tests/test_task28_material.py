@@ -95,6 +95,34 @@ class TaskMaterials(unittest.TestCase):
                 [x for x, _ in pictures],
             )
 
+    def test_publisher_answers(self):
+        from benchmarks import finqa, geometry
+
+        for op, correct, wrong in (("numeric", 2.75, 2), ("text", "parallel", "other")):
+            ref = dict(operation=op, value=correct)
+            for value, expected in ((correct, 1), (wrong, 0), (True, 0)):
+                result = geometry.score_answer(
+                    None, None, ref, encoded(dict(value=value))
+                )
+                self.assertEqual(result["score"], expected)
+        for answer, expected in (("YES", 1), ("no", 0), ("1", 0)):
+            result = finqa.grade(
+                dict(answer="yes"), dict(answer=answer), {}, src=None, lock=None
+            )
+            self.assertEqual(result["score"], expected)
+
+    def test_expanded_function_tests(self):
+        from benchmarks._function_tests import verified_with_reference
+
+        for count, failures, score in ((4, 0, 1), (4, 1, 0), (1, 0, 0)):
+            result = verified_with_reference(
+                {"result.json": encoded([[[count, failures]]])},
+                {},
+                [],
+                dict(count=2, collected=True),
+            )
+            self.assertEqual(result["score"], score)
+
     def test_mechanics_angular_units(self):
         import math
         from benchmarks.mechanics import grade
@@ -104,6 +132,7 @@ class TaskMaterials(unittest.TestCase):
             ("rpm", 60, "rad/s", 2 * math.pi),
             ("revolutions", 2, "degrees", 720),
             ("Hz", 2000, "kHz", 2),
+            ("Pa s", 3, "Pa s", 3),
         ]:
             for key, score in [(answer, 1), ("wrong", 0)]:
                 data = encoded({"unit": key, "value": actual})
@@ -221,6 +250,13 @@ class TaskMaterials(unittest.TestCase):
             "apt-get update\ncurl https://invalid.example/\nmkdir -p /app/dir\ncd /app/dir\nuvx pytest /tests/test_outputs.py\n"
         )
         self.assertEqual(pre, "mkdir -p /app/dir\ncd /app/dir\n")
+
+        self.assertEqual(
+            prepare(
+                "mkdir -p /app/data\npytest --ctrf report.json /tests/test_outputs.py\n"
+            ),
+            "mkdir -p /app/data\n",
+        )
 
     def test_sheetcopilot_preserves_official_score(self):
         from benchmarks import sheetcopilot
