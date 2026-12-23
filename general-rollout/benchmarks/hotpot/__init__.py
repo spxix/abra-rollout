@@ -1,10 +1,12 @@
 """HotpotQA v1 distractor. Answer and supporting-fact metrics follow hotpot_evaluate_v1."""
 
-import json
 import re
 import string
 from collections import Counter
+from .._answer_json import load_answer
 from .._pages import allow_internet, backend, dependencies, prepare_pages, tools
+
+dependencies = (*dependencies, "_answer_json.py")
 
 metrics = {
     "score": (0, 1),
@@ -61,7 +63,7 @@ def score(pred, ref):
 
 def grade(ref, a, files, *, src, lock):
     try:
-        pred = json.loads(a["answer"])
+        pred = load_answer(a["answer"])
         facts = pred["supporting_facts"]
         if not (
             isinstance(pred["answer"], str)

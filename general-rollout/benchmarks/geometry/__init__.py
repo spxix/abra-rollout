@@ -4,10 +4,11 @@ import base64
 import json
 import math
 from core.files import sha
+from .._answer_json import load_answer
 from .._closed import selected_pool, image, clean_answer
 from ..material import local
 
-dependencies = ("_closed.py",)
+dependencies = ("_closed.py", "_answer_json.py")
 FORMAT = """
 Use the original diagram. Give only a JSON certificate. Specify "vertex" (the right-angle point), "legs" (an object mapping each two-letter leg to its numeric length), "target" (the two-letter requested segment), "squares" (the three numeric terms in the equation leg1² + leg2² = target² in that order), and "value" (the target length). Use exact numbers or decimals accurate to 0.00001. Do not give a choice letter."""
 
@@ -169,7 +170,7 @@ def check(ref, obj):
 
 def score_answer(src, lock, ref, answer):
     try:
-        label = check(ref, json.loads(clean_answer(answer)))
+        label = check(ref, load_answer(clean_answer(answer)))
     except (ValueError, RecursionError, OverflowError):
         label = "schema"
     return dict(score=int(label == "pass"), label=label)

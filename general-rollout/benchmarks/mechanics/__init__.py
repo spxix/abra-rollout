@@ -2,10 +2,11 @@
 
 import json
 import math
+from .._answer_json import load_answer
 from ..science_python import allow_internet, backend, dependencies, material, tools
 from .._closed import selected_pool
 
-dependencies = (*dependencies, "science_python/__init__.py")
+dependencies = (*dependencies, "_answer_json.py", "science_python/__init__.py")
 UNITS = {
     "m": {"cm": 0.01, "mm": 0.001, "km": 1000},
     "m/s": {"km/h": 1 / 3.6, "cm/s": 0.01},
@@ -76,7 +77,7 @@ def prepare(src, lock, wanted=None):
 
 def grade(ref, a, files, *, src, lock):
     try:
-        obj = json.loads(a["answer"])
+        obj = load_answer(a["answer"])
         n, unit = obj["value"], obj["unit"]
         if (
             type(n) not in (float, int)

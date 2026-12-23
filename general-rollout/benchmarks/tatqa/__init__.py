@@ -1,13 +1,15 @@
 """TAT-QA train. Load the two pinned upstream metric modules, without importing training code."""
 
 import functools
-import json
 from pathlib import Path
 import tarfile
 import types
 
 from core.files import sha
+from .._answer_json import load_answer
 from .._pages import allow_internet, backend, dependencies, prepare_pages, tools
+
+dependencies = (*dependencies, "_answer_json.py")
 
 
 def prepare(src, lock, wanted=None):
@@ -57,7 +59,7 @@ def grade(ref, a, files, *, src, lock):
     kind, gold, scale = metric.extract_gold_answers(ref)
     target = metric.get_answer_str(gold, scale)
     try:
-        obj = json.loads(a["answer"])
+        obj = load_answer(a["answer"])
         spans, unit = obj["answer"], obj["scale"]
         if (
             not isinstance(spans, list)

@@ -1,9 +1,10 @@
 """Frozen ORBIT evidence. Assess against the cited pages, one fact at a time."""
 
 import json
+from .._answer_json import load_answer
 from .._pages import allow_internet, backend, dependencies, prepare_pages, tools
 
-dependencies = (*dependencies, "_llm_judge.py")
+dependencies = (*dependencies, "_answer_json.py", "_llm_judge.py")
 
 
 def prepare(src, lock, wanted=None):
@@ -16,7 +17,7 @@ def prepare(src, lock, wanted=None):
 
 def judge_payload(ref, answer, model):
     try:
-        obj = json.loads(answer)
+        obj = load_answer(answer)
         ev = obj["evidence"]
         if not (
             isinstance(obj["answer"], str)
