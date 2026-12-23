@@ -1,0 +1,207 @@
+{
+  "appworld": {
+    "name": "AppWorld 0.2.0 Train",
+    "scope": "0.2.0 数据包中的 train 应用任务，通过 Python 操作 API。",
+    "source": "https://github.com/StonyBrookNLP/appworld/tree/42b5bcf3cd334fee33f0c37c02070a9f5807add5"
+  },
+  "arena": {
+    "name": "Arena Human Preference 140K",
+    "scope": "train 的多语言纯文本首轮用户请求，未按单一语种限制。",
+    "source": "https://huggingface.co/datasets/lmarena-ai/arena-human-preference-140k/tree/6322995ab34d7c2693e3f47dd13fa5caa0789a74"
+  },
+  "bigcode": {
+    "name": "BigCodeBench v0.1.0 HF Complete Python",
+    "scope": "v0.1.0_hf 分区的 complete_prompt，离线 Python 函数题。",
+    "source": "https://huggingface.co/datasets/bigcode/bigcodebench/tree/b74c0d0bf70d2c0bc459be537895cca163007f1a"
+  },
+  "chartqa": {
+    "name": "ChartQA",
+    "scope": "原始 train 图表问答，含人工与增强题。",
+    "source": "https://huggingface.co/datasets/ahmed-masry/ChartQA/tree/af8b6f5c08c95085271561c2a3f9d15f2b5a9031"
+  },
+  "collie": {
+    "name": "COLLIE v1",
+    "scope": "英文单轮指令，覆盖句、段、篇结构约束。",
+    "source": "https://github.com/princeton-nlp/Collie/tree/efce1c882e995cca65e1244545167a95dba72df9"
+  },
+  "contests": {
+    "name": "Code Contests Plus 5x HQ CPP",
+    "scope": "CodeContests⁺ 的 ccplus_5x 高质量子集，使用 C++ 作答。",
+    "source": "https://huggingface.co/datasets/ByteDance-Seed/Code-Contests-Plus/tree/96c850540fade31d384a25766461e0da6b08f5fc"
+  },
+  "deepcoder": {
+    "name": "DeepCoder Preview Dataset Python",
+    "scope": "train 的 PrimeIntellect、TACO 与 LiveCodeBench v5，Python 函数及标准输入输出。",
+    "source": "https://huggingface.co/datasets/agentica-org/DeepCoder-Preview-Dataset/tree/177913a7bd43791646ef6a43645caa3c871ab3db"
+  },
+  "deepmath": {
+    "name": "DeepMath 103K",
+    "scope": "train 数学推理题。",
+    "source": "https://huggingface.co/datasets/zwhe99/DeepMath-103K/tree/5cf055d1fe3d7a2eb19719ac020211469736ae44"
+  },
+  "docvqa": {
+    "name": "DocVQA",
+    "scope": "DocVQA 配置的 train 文档问答。",
+    "source": "https://huggingface.co/datasets/lmms-lab/DocVQA/tree/539088ef8a8ada01ac8e2e6d4e372586748a265e"
+  },
+  "dr_tulu2_finance": {
+    "name": "DR Tulu2 Finance",
+    "scope": "finance 题集的 questions.jsonl。",
+    "source": "https://huggingface.co/datasets/allenai/dr-tulu2-finance/tree/42ea10d51164c24986ea0958342e4a5f6d5e31ac"
+  },
+  "dr_tulu2_web": {
+    "name": "DR Tulu2 Web",
+    "scope": "web 题集的 questions.jsonl。",
+    "source": "https://huggingface.co/datasets/allenai/dr-tulu2-web/tree/3107632776b7d985ca7c575223912aab5617a290"
+  },
+  "feature": {
+    "name": "FeatureBench v1.1 Full",
+    "scope": "full 分区的 Python 项目功能恢复。",
+    "source": "https://huggingface.co/datasets/LiberCoders/FeatureBench/tree/76b4a4566e04f4bcc13c35125d4f301791efa736"
+  },
+  "finqa": {
+    "name": "FinQA",
+    "scope": "dataset/train.json 财报检索与数值推理。",
+    "source": "https://github.com/czyssrs/FinQA/tree/0f16e2867befa6840783e58be38c9efb9229d742"
+  },
+  "geometry": {
+    "name": "Geometry3K",
+    "scope": "InterGPS 发布的 Geometry3K train 图文几何题。",
+    "source": "https://github.com/lupantech/InterGPS/tree/99e6b5293c7bb4a5eaf2a370e6b213c79ab33ebb"
+  },
+  "hotpot": {
+    "name": "HotpotQA v1 Distractor",
+    "scope": "distractor 配置的 train 多跳检索与支持句。",
+    "source": "https://huggingface.co/datasets/hotpotqa/hotpot_qa/tree/1908d6afbbead072334abe2965f91bd2709910ab"
+  },
+  "ifevalg": {
+    "name": "IF Multi Constraints Upto5",
+    "scope": "AllenAI 的 IF_multi_constraints_upto5，train 多约束指令。",
+    "source": "https://huggingface.co/datasets/allenai/IF_multi_constraints_upto5/tree/2e3a77407b7fce69f95b248d64a884e3ae1c2423"
+  },
+  "infographicvqa": {
+    "name": "InfographicVQA",
+    "scope": "DocVQA 发布包的 InfographicVQA 配置，train 信息图问答。",
+    "source": "https://huggingface.co/datasets/lmms-lab/DocVQA/tree/539088ef8a8ada01ac8e2e6d4e372586748a265e"
+  },
+  "kodcode": {
+    "name": "KodCode V1 Algorithm Data Structure Python",
+    "scope": "train 中的 v1.0 Algorithm 和 Data_Structure，Python 函数题。",
+    "source": "https://huggingface.co/datasets/KodCode/KodCode-V1/tree/97d81f0695ddd7c5c02bfe16436db9a17a4a21e5"
+  },
+  "lego": {
+    "name": "Terminal Lego 15K v1.1",
+    "scope": "Lego-X/Terminal-Lego-15k 任务，使用 TMaxxx 的 agent-task-terminal-lego-15k-v1.1 转换包。",
+    "source": "https://huggingface.co/datasets/TMaxxx/agent-task-terminal-lego-15k-v1.1/tree/d0821c2e67f4a735b04c9f308ec7c80605bc9007"
+  },
+  "mathconstruct": {
+    "name": "MathConstruct",
+    "scope": "官方生成器的竞赛构造题，使用冻结参数。",
+    "source": "https://github.com/eth-sri/mathconstruct/tree/17a60e015ad0ccc208880f7e918a5b54feca1083"
+  },
+  "mechanics": {
+    "name": "ClassicalMechanicsV1",
+    "scope": "final_dataset.jsonl 中的双公式和三公式层。",
+    "source": "https://huggingface.co/datasets/erads/ClassicalMechanicsV1/tree/0de881709318578d924a7142f7507fdeb00b1657"
+  },
+  "multi_if": {
+    "name": "Multi-IF Chinese",
+    "scope": "multiIF_20241018.csv 中语言为 Chinese 的三轮指令。",
+    "source": "https://huggingface.co/datasets/facebook/Multi-IF/tree/0ab97ce0b45c7f57772e8ba2ac1616f4b00bd3aa"
+  },
+  "nemotron": {
+    "name": "Nemotron Terminal Synthetic Tasks Skill Based",
+    "scope": "skill_based 子集，使用冻结的九个分包。",
+    "source": "https://huggingface.co/datasets/nvidia/Nemotron-Terminal-Synthetic-Tasks/tree/7e53648e183cee7bcb0aed623cc91a121d37fa38"
+  },
+  "nemotron_if": {
+    "name": "Nemotron RL Instruction Following",
+    "scope": "instruction_following.jsonl 指令遵从任务。",
+    "source": "https://huggingface.co/datasets/nvidia/Nemotron-RL-instruction_following/tree/bcdec57a62a1c817dfc7d1796efd6838b4a173e1"
+  },
+  "office_rl": {
+    "name": "OfficeRL 500 Synth Doc Word PowerPoint",
+    "scope": "synth-doc 中的 Word 和 PowerPoint 文档任务。",
+    "source": "https://huggingface.co/datasets/baidu-frontier-research/OfficeRL-500/tree/f6af880165628ee53ff3423dd45af20b043c3e23"
+  },
+  "openthoughts": {
+    "name": "OpenThoughts Agent v1 RL",
+    "scope": "train 分区的终端任务，使用原始指令、环境与测试。",
+    "source": "https://huggingface.co/datasets/open-thoughts/OpenThoughts-Agent-v1-RL/tree/39ab71434e90d8f87d2cd69c13b6d8a0cb2c238f"
+  },
+  "orbit": {
+    "name": "ORBIT 20K",
+    "scope": "train 中经外部核验、附页覆盖检查点的检索任务。",
+    "source": "https://huggingface.co/datasets/orbit-ai/orbit-20k/tree/de2220c6f0210a03941fe9ac0f350833ba30e73f"
+  },
+  "phys": {
+    "name": "PhysReason Full Medium Difficult",
+    "scope": "PhysReason-full 的 medium、difficult 层，含文本与图文题。",
+    "source": "https://huggingface.co/datasets/zhibei1204/PhysReason/tree/b63b7fa6e6bc99563038cafb1e136b060da2f91d"
+  },
+  "sand_math": {
+    "name": "SAND MATH Train 500",
+    "scope": "sand_math_500.json 数学推理题。",
+    "source": "https://huggingface.co/datasets/amd/SAND-MATH/tree/deb9b3de36297b3fcc7ee64a8ca7d0020854165c"
+  },
+  "science_open": {
+    "name": "Nemotron RL Science v1 SO OpenQ No Tools",
+    "scope": "so_openq.jsonl 开放题，无工具。",
+    "source": "https://huggingface.co/datasets/nvidia/Nemotron-RL-Science-v1/tree/cc485d0ec5b53d430a43c756db0a4d6f00dc4cee"
+  },
+  "science_python": {
+    "name": "Nemotron RL Science v1 SO OpenQ Python",
+    "scope": "so_openq.jsonl 开放题，可调用有状态 Python 工具。",
+    "source": "https://huggingface.co/datasets/nvidia/Nemotron-RL-Science-v1/tree/cc485d0ec5b53d430a43c756db0a4d6f00dc4cee"
+  },
+  "scienceworld": {
+    "name": "ScienceWorld 1.2.3 Train",
+    "scope": "train 的物态、测温与电路实验任务。",
+    "source": "https://pypi.org/project/scienceworld/1.2.3/"
+  },
+  "sequor": {
+    "name": "SEQUOR Everything",
+    "scope": "Everything 测试集的 50 轮约束跟踪任务。",
+    "source": "https://github.com/deep-spin/SEQUOR/tree/6574f28abcc128f2a497ef8a7bf5b628aa432903"
+  },
+  "sheetcopilot": {
+    "name": "SheetCopilot",
+    "scope": "Excel 工作簿编辑，使用发布方 v2 参考与 Linux 评测。",
+    "source": "https://github.com/BraveGroup/SheetCopilot/tree/09d38708a17e6a8a2aac25084849b929de3f04f2"
+  },
+  "smith": {
+    "name": "SWE-smith Python",
+    "scope": "2025 论文版 train，Python 仓库的 Procedural 和 LM Rewrite 注错子集。",
+    "source": "https://huggingface.co/datasets/SWE-bench/SWE-smith/tree/699b53400d3855206a0fbf3ff4beaf1a52f4f232"
+  },
+  "swe_gym": {
+    "name": "SWE-Gym Verified",
+    "scope": "Python 软件修复。使用 Verified 的 tasks 与 fp_tests，沿用冻结的独立验证协议。",
+    "source": "https://huggingface.co/datasets/Arist12/SWE-Gym-Verified/tree/faf31c3d3b9147909304983cee0392645ff90518"
+  },
+  "swe_rebench": {
+    "name": "SWE-rebench V2.1 Multilingual",
+    "scope": "train 中的 Python、Go、TypeScript、JavaScript 与 Rust，按 Harbor 清单核验。",
+    "source": "https://huggingface.co/datasets/ibragim-bad/SWE-rebench-V2.1/tree/26c0145ded93168b0d5d095420155901ad2d5a2f"
+  },
+  "tatqa": {
+    "name": "TAT-QA",
+    "scope": "dataset_raw 的 train 财务表格及段落推理。",
+    "source": "https://github.com/NExTplusplus/TAT-QA/tree/870accc41953dcde885aabeb963d94aabdc0fbc3"
+  },
+  "textvqa": {
+    "name": "TextVQA",
+    "scope": "textvqa 配置的 train 自然场景文字问答。",
+    "source": "https://huggingface.co/datasets/facebook/textvqa/tree/adeddaaa993f9f09c7ba460762c03628f37aa298"
+  },
+  "tmax": {
+    "name": "TMax 13K v1.1 Harbor Filtered",
+    "scope": "Harbor train 包，按 v1.1 metadata 选用 filtered 子集并排除已知验证缺陷。",
+    "source": "https://huggingface.co/datasets/TMaxxx/tmax-13k-v1.1-harbor/tree/5305c26042bf4c312fe24cb1b6e3191a0057040a"
+  },
+  "workplace": {
+    "name": "Nemotron RL Agent Workplace Assistant",
+    "scope": "train 与 validation 的应用工具任务。",
+    "source": "https://huggingface.co/datasets/nvidia/Nemotron-RL-agent-workplace_assistant/tree/17d18b4e0e1e3960777bd54b2691da0dd93f83ed"
+  }
+}

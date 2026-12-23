@@ -1,0 +1,8 @@
+#!/usr/bin/env python3
+"""Standard training asset commands, kept separate from frozen rollout executables."""
+
+import runpy
+import sys
+
+sys.dont_write_bytecode = True
+runpy.run_module("training.occ", run_name="__main__")

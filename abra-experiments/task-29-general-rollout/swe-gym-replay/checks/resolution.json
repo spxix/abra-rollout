@@ -1,0 +1,5063 @@
+{
+  "version": "7d96628f534ad7cce37df6a760562174168ec9babfda746a1610f21397bff5ac",
+  "counts": {
+    "original": {
+      "total": 71,
+      "previous_scored": 67,
+      "previous_full": 65,
+      "previous_kept": 64,
+      "previous_pending": 4,
+      "scored": 71,
+      "full": 69,
+      "loss": 2,
+      "kept": 67,
+      "pending": 0,
+      "changed_prior": 0,
+      "restored": 4,
+      "restored_full": 4,
+      "restored_loss": 0,
+      "added_tracks": 3,
+      "removed_tracks": 0
+    },
+    "supplement": {
+      "total": 60,
+      "previous_scored": 34,
+      "previous_full": 29,
+      "previous_kept": 28,
+      "previous_pending": 26,
+      "scored": 60,
+      "full": 47,
+      "loss": 13,
+      "kept": 46,
+      "pending": 0,
+      "changed_prior": 0,
+      "restored": 26,
+      "restored_full": 18,
+      "restored_loss": 8,
+      "added_tracks": 18,
+      "removed_tracks": 0
+    }
+  },
+  "totals": {
+    "total": 131,
+    "previous_scored": 101,
+    "previous_full": 94,
+    "previous_kept": 92,
+    "previous_pending": 30,
+    "scored": 131,
+    "full": 116,
+    "loss": 15,
+    "kept": 113,
+    "restored": 30,
+    "restored_full": 22,
+    "added_tracks": 21,
+    "restored_loss": 8
+  },
+  "controls": {
+    "covered": 21,
+    "target": 16,
+    "f2p_failures": 4,
+    "p2p_failures": 1,
+    "same_failures_and_totals": 16,
+    "prior_missing": 1657,
+    "matching_membership": 15,
+    "aliases": 1663,
+    "one_to_many": 1357,
+    "members": 5745,
+    "mixed": 4,
+    "full": 18,
+    "loss": 3,
+    "patch": 5
+  },
+  "terminal": "57e9323c79cc6527a52e2c7f1e84f1aa4a429fa27c9187163c5dc203acead28e",
+  "training": {
+    "rows": 113,
+    "sha256": "b2392fa2af8da3ba6dce270768ca8b737b04a1f8a2e84b958a4d63c7c9fa7c67",
+    "full_tokens": 17800240,
+    "supervision_tokens": 6869030,
+    "images": 0
+  },
+  "screening": "f17697e0dfc02e50bb101c3068b5870be5ec7111235fc6d0e5b0b852ea53e267",
+  "model_calls": 0,
+  "cleanup_completed": 131,
+  "items": [
+    {
+      "group": "original",
+      "batch": "t29-b01",
+      "shard": "t29-b01-gym",
+      "case_sha256": "0db902673d0c4cb4755efc3e1efa3eb51f2037a41f24675521e859955d187dbb",
+      "sample_sha256": "418809633b1b98c6cc6469c79aff6a7ddcbf7aa7c49fa892ec9b43b25c488316",
+      "answer": {
+        "run": "0f5e56c4-f113-4b9f-9352-2b48902e062a",
+        "session": "ses_01MAF3ET8WFAEFGHCE1V5Z9G66",
+        "task": "run_01MAF3G01HBYYVH8SJ296BDJ6E",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "ccfe8270-f670-4de4-805e-4a799e5d21a5",
+        "session": "ses_01MAF74S6J7PEV19ZDP2R9H47P",
+        "task": "run_01MAF74XJZ3WDK44HBMYVJW9V6",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "de9585d2-c285-4557-adf8-bd8ef7ff26a5",
+        "session": "ses_01MAGYTEKJS2TQZZHCRTKGPGX1",
+        "task": "run_01MAGYTJQRX0KY2WDKJ44ABFPT",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "prior": 0,
+      "prior_issue": null,
+      "score": 0,
+      "issue": null,
+      "prior_retained": false,
+      "retained": false,
+      "decision": "8059f4949721dd3ff7120aa9f7e4193c024d8f5bffeb07f7deeb997ad4ff1c32",
+      "settled": "3e5cd5a7f018b21304af93f7eec77f50bf639f04e98b0d69713f9b8fc73d5612",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-0db902673d0c4cb4"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b01",
+      "shard": "t29-b01-gym",
+      "case_sha256": "4f03e276d598d976c7cf55eaaf12ca7862657091096b99f0dd42dc4b9b659714",
+      "sample_sha256": "bb997afcc84194b7d981888711e18b61c9b9a92e49b2cb7b6fac2f612049f8ac",
+      "answer": {
+        "run": "950f48b7-9fca-413e-9d35-c3ad86ece263",
+        "session": "ses_01MAF4EZTYRKVJ8BVCRPK7B6C8",
+        "task": "run_01MAF4F419YHB5EJQNYAJJQD33",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "948ce1dd-bec6-4a42-b3fe-75be420d531c",
+        "session": "ses_01MAF7ANT9PB1SZN627S7XXAF2",
+        "task": "run_01MAF7AT0Q5RX0SM64MXZ16915",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "eb623099-e61c-4328-8c22-45f6b011ed75",
+        "session": "ses_01MAGZ8TVSND8EF8GKJS01DMDW",
+        "task": "run_01MAGZ8Z82AWM30VJNR6V7RWGG",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "14e74953ea978a87160079b573b5aa1e36431d2e48fb14b545627e7ddf8e3c63",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "31e8785c70c3c0a6be09a5edb3f367ab1ea29be908954fef7db542bea2675c16",
+      "settled": "20cfa70ab474c0d20c8b1bd1db89ea9b9f0bba8b1ee9da94029ea88c0e8260d8",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-4f03e276d598d976"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b01",
+      "shard": "t29-b01-gym",
+      "case_sha256": "acbde130fa56360f9bbd245f01f9c50a7d3f9c67d9397a8dbf9ec681d9f5b2c2",
+      "sample_sha256": "bb02a592bba2b724eb3441d668692e5acf464325420249a6bd2c53e8be745f88",
+      "answer": {
+        "run": "8e8d876c-77e3-4612-a7a6-6d1f853466d9",
+        "session": "ses_01MAF3ETXYZBH8P685QQZFBRHX",
+        "task": "run_01MAF3G1065FK43V7JS8J6A9RP",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "de00ecfa-49df-47a3-86ec-2d4c98ede8b1",
+        "session": "ses_01MAF7HDM0E3S6WJ5GWYV60373",
+        "task": "run_01MAF7HHXR978C3KJC37V0BV06",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "76788990-ce0e-4a67-8d86-6b99d49fa0c5",
+        "session": "ses_01MAGZAZD5SGPRMQT9C4Q1WT7T",
+        "task": "run_01MAGZB3Q3TVASW9S8DTZFE7WW",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "e76329943c07cc0f09bd07eae1d4c84a872f1500bdb09f759ad0ea40931f26ce",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "c7faa5488382a885902224151379bc49c57cd2b00920b058de7bb5afa2f36d4d",
+      "settled": "3ab76e63908d1b5b98e3f06e6478bad0e51e8be174cd2aeeb411141ce05ab300",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-acbde130fa56360f"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b01",
+      "shard": "t29-b01-gym",
+      "case_sha256": "600481a43df61e7e789b65ac9842a1be457f17ac15ef8d62894bec3053be075c",
+      "sample_sha256": "ca89c72fafa00f261ee42d8a9f0094d4cd77f46096375ff2f23fd9c1ddcf1fa6",
+      "answer": {
+        "run": "8e8d876c-77e3-4612-a7a6-6d1f853466d9",
+        "session": "ses_01MAF3ETVKJ1A2DRX09W6FGV69",
+        "task": "run_01MAF3FYVJHHCWFYGWHZM11N5S",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "771b6852-6760-4234-92b4-5bcea3afea21",
+        "session": "ses_01MAF70DPPSMS4RH23870NASAV",
+        "task": "run_01MAF70HV6YDNSFPD8JDR838A8",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "fb410687-4801-49f5-8308-2a0039224574",
+        "session": "ses_01MAGYAHR40VW1W6SXR69920X5",
+        "task": "run_01MAGYANYSD60K9XTYNMBNXENN",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "51f2de5aed3271d94d8401135030eb1cf35cb43d5561f160590384517b9d1226",
+      "prior": null,
+      "prior_issue": "test_collection_error",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": true,
+      "decision": "4cbd30dbe7ed99870485e31b5aa7369e35dc9bf9647f0566df9a0ea7fb9394cc",
+      "settled": "9e6963986b3dc4452dade94758d6575ec13d6623bb3e697e6606b21613977354",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-600481a43df61e7e"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b01",
+      "shard": "t29-b01-gym",
+      "case_sha256": "78b4e9de1d950245202b23a959d9662cd08794cc4dc6ff7c0a78a01a982c7c68",
+      "sample_sha256": "afd014ef1e711d9e4fedb529eb9aab379bf085708b38ad9a728e8263ea106fb8",
+      "answer": {
+        "run": "7e48dbe2-0a91-4401-980c-2b5e7a4a899d",
+        "session": "ses_01MAF3ET4XTCHP5NHBC48QY151",
+        "task": "run_01MAF3G1J2XZ1C4MZ1WSBP44XA",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "1c7cd9bf-fe75-4bdb-a341-ee7192234d51",
+        "session": "ses_01MAF78W3D3GERYD10VP9835EG",
+        "task": "run_01MAF790C0822ZK7W98QW7N4BW",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "0655aae1-13d3-4745-b756-d086dca73b1f",
+        "session": "ses_01MAGYMX6AR03XP2BSQ0EF96ZV",
+        "task": "run_01MAGYN1JK3VP06RPVCYRZWHCN",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "eeb9e4dd82bc96d20bef9ae2f4e379ebdb7d90045e6fe9de4f6db13a40603516",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "3fe5efdae06499a93a5cf5ec68fdb19dcb654565c7f75f53dd2b087e702c5db2",
+      "settled": "4cc489b7cefb5c571044b4700b9e38fd34e0dae97261fcce239946ee7b0a5bdb",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-78b4e9de1d950245"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b01",
+      "shard": "t29-b01-gym",
+      "case_sha256": "beebc576fab4cb68c688d691d71a6a6a4980dd13d4273cb4e76ba9b30a131086",
+      "sample_sha256": "bfacf096f46bbe646e3e921ce4dee4aa9a452567bad805d4934cce8d3a8ebcb7",
+      "answer": {
+        "run": "8e8d876c-77e3-4612-a7a6-6d1f853466d9",
+        "session": "ses_01MAF3ETVD74152ACJEPD6YYGQ",
+        "task": "run_01MAF3EZGGWRH7DWXZ3K00SBF2",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "c399819d-dfc7-4094-ab7e-5d38e40b77ad",
+        "session": "ses_01MAF5W3Z2VNVVM1NBGZ4P8RCP",
+        "task": "run_01MAF5W8BAQHB82S30D2G257BJ",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "57c691cb-8ecc-45eb-a822-5d7ee50c8de9",
+        "session": "ses_01MAGZ2SDFGDAF6764NS4M37KD",
+        "task": "run_01MAGZ2XWERMBJVZEBZ7JWZD5N",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "e8d3f754510628b615c3dae7583ed5afc9da1fe514d9dd2849aad5b6dd65e901",
+      "prior": 0,
+      "prior_issue": null,
+      "score": 0,
+      "issue": null,
+      "prior_retained": false,
+      "retained": false,
+      "decision": "49e651b3562a3b8343f2da125b040a384abbc23be91b096d60cff6054cba722f",
+      "settled": "da0584e7c64d1b72f07bf93a5c03a39949900d6ec0f718b86d03ce7f86730cc7",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-beebc576fab4cb68"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b01",
+      "shard": "t29-b01-gym",
+      "case_sha256": "ae9e3bc245bc325322a324a5f8cc721b3adc78f5a32d47165ea373fa40bf0de5",
+      "sample_sha256": "a7469ed2877fd9a9e5caec3c965fdee09b3af500837725ae2ef95162b05ade11",
+      "answer": {
+        "run": "bb110271-e527-406d-9771-72903df4f818",
+        "session": "ses_01MAF6DACQ69XAVBMWBF4D9J7E",
+        "task": "run_01MAF6DEK7EJ1N1NSG0ZJZKDV9",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "d3c1c703-069e-41b2-9392-5ec5e76f933b",
+        "session": "ses_01MAF966DHTC52XCBCF2QQK92F",
+        "task": "run_01MAF96AKHP1E7QHVY4D6NCK2J",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "3f27c1fe-473b-4804-bf43-be22f4089a39",
+        "session": "ses_01MAGZB881EN7SFZZXAHYZVAE3",
+        "task": "run_01MAGZBCEC0DTGD9MBV1YAVEGQ",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "45e09d7c65e86035efca3d31aed3b3d822f207a89cfc426cf16652589a1e2bcd",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "810d4278d0b17fefb5532fd106823b57e8fc37c8001ef56ea70f70cf27c063a2",
+      "settled": "53121bed893ffedaa9a59f78f204f2c22a143cc92476af0245682ea34edad870",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-ae9e3bc245bc3253"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b01",
+      "shard": "t29-b01-gym",
+      "case_sha256": "b38272f09ae27146abf9a6655725a1e6724bc6af67f55be336bda6ac8d210b4b",
+      "sample_sha256": "5ecb5c335ca1cd0191f587f420d3957354897648efbe67c9b90755e9067e96fb",
+      "answer": {
+        "run": "7e48dbe2-0a91-4401-980c-2b5e7a4a899d",
+        "session": "ses_01MAF3ET4MBN04XY6B9XTEBQR1",
+        "task": "run_01MAF3FZJNHVBX6Z5JYG9C7X4P",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "66ab6bd2-f6ab-4d3c-86a2-d712411d809e",
+        "session": "ses_01MAF63KNTMBFAN4GHWPAXCZDM",
+        "task": "run_01MAF63QW71E3M515SBAZ3RQ91",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "2d4ab369-1314-4e55-8ab8-b34e19cf737a",
+        "session": "ses_01MAGYPY8YBSFHW500E94WC0V0",
+        "task": "run_01MAGYQ2JM0VB21CJQZEMS3ZZ3",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "b22fa6da425dd25d40e9448dc03500485e0d0a5839b6f1a80b629238c8020a06",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "f1b846cc2deb036f9e23d36849185a2f413b1f26de0f1c805795ea9bbb85c103",
+      "settled": "49b1a7ff340c283c82bc1c2f4c31e2731ec2430ba0b2b8e02b4b1154bc896aef",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-b38272f09ae27146"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b01",
+      "shard": "t29-b01-gym",
+      "case_sha256": "bebb6484d5607bb5cff9ad49cf984c1ec6f3e274960e02d761b59a045a2146a2",
+      "sample_sha256": "1630a22fcb13a336ccb05d659d36b82602b92a0319d3d284b332a0ea70e09a56",
+      "answer": {
+        "run": "7e48dbe2-0a91-4401-980c-2b5e7a4a899d",
+        "session": "ses_01MAF3ET49KJEYR4R29KPSYGMT",
+        "task": "run_01MAF3G1FXTVMAXYR0Q2G63JS2",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "ec0c5d38-47fb-4206-8dca-99887156ae5f",
+        "session": "ses_01MAF6SS3KARBEZGDSKJ9A9MBP",
+        "task": "run_01MAF6SXETXTVR0D8SNC8V10X4",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "8bca1c63-7300-4da8-8a41-5c27ad9cd51f",
+        "session": "ses_01MAGYH7KPH37KAAA0A4C8HC69",
+        "task": "run_01MAGYHBRCWN35CYW8NQPH3A4F",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "79b1d5ebd746b35bdf8b5d91f2517eec144776df69134399b8b6292ca62e5762",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "4212775b2a10558eb1b94ee2bddb4e1ab679d003909f4dc1850e4d259085f0b2",
+      "settled": "87572deffa7a8c6faab280da2d208a0c7e10c2ba8e4a44783030f5ef0b24d71d",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-bebb6484d5607bb5"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b01",
+      "shard": "t29-b01-gym",
+      "case_sha256": "ebedd788cd7c477232f4d4878f2bb0f399aa3b91ed590b0f5ab48274ed223d84",
+      "sample_sha256": "85b727a30b33656aeeaa7e24081ee385ec3bc5ffb4975b9f7b23577657354221",
+      "answer": {
+        "run": "06ca739d-4f6a-4c56-b300-db3a001f4d0d",
+        "session": "ses_01MAF3XMNKNWW9TSCVWQG90628",
+        "task": "run_01MAF3XS276AAFT79PRWG2A7FA",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "1035bc92-008d-4e1c-8924-e5e62e0fe499",
+        "session": "ses_01MAF6DK4WG3EJN1Y1GKBJ1KS9",
+        "task": "run_01MAF6DQHBWCYSV100K43CQ7ZS",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "96c9e18d-b386-4f97-ae13-c674e857fcf9",
+        "session": "ses_01MAGYSFT3DA7THTA4DK7BM45W",
+        "task": "run_01MAGYSM53XC1RZ2DPQGQ68PMD",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "b7e1410827662d36ff31dedf7a8fdfe297dad71496258a97f11018c505930bca",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "944a81b2c05c2bf8f58eba60dd076e3ab5df1e60cabbdacff079c48fa5b515b4",
+      "settled": "5f88db867abb53f665691b9b9cdb0c08ba3abbd69862241a0ac5ad525d5e3853",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-ebedd788cd7c4772"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b01",
+      "shard": "t29-b01-gym",
+      "case_sha256": "25bffa89bdcaf1570719fa309b25dac13c01e9c7993563b5ce1a8e7f314e4308",
+      "sample_sha256": "8aa6535cf789b5185cdb7c837fea8a643229be9a8e8b517ead5752f6df4adc3c",
+      "answer": {
+        "run": "0f5e56c4-f113-4b9f-9352-2b48902e062a",
+        "session": "ses_01MAF3ET96W240K5ZDRDXH0FJN",
+        "task": "run_01MAF3EYP9JZ552F2CYQGRASBV",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "fede1170-ed21-49fc-af77-e728531a8b44",
+        "session": "ses_01MAF5TVBKP5AN9Q9SK0ZS862V",
+        "task": "run_01MAF5TZKQW5JQ5HQK5727060P",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "53b48456-9817-4b7d-a7fc-b1a0530681ff",
+        "session": "ses_01MAGZC0ZYYASGGFHFK43QMPXS",
+        "task": "run_01MAGZC59XR86M4XQWWBSYH497",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "eecb1625d3ac6f797f00114e8dd6acee7a03603c68b97e1da364958c066e4ddb",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "0906ed5527f12a0ceffbeb2c0c8c5456ce4ff2677a71d009998c12cdabca386c",
+      "settled": "f6f5b22f49292984d5afc900e2c3698fa1c93a909622c7d62cdb6168316550fc",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-25bffa89bdcaf157"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b01",
+      "shard": "t29-b01-gym",
+      "case_sha256": "d7e8ee3ab7053b5a8c351b13cb0c59915a7393c4e696f394a8434531a035d921",
+      "sample_sha256": "a09257ff068dfdda024264d8a3b89370c19eb286f7ec87d2ce3331bcb5a00d74",
+      "answer": {
+        "run": "8e8d876c-77e3-4612-a7a6-6d1f853466d9",
+        "session": "ses_01MAF3ETWD19ZQPVG2SY0JBDD7",
+        "task": "run_01MAF3FYYYZ29R47T73E6M85WG",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "89adc77f-83f5-4ad4-bb12-66fe10c7cf36",
+        "session": "ses_01MAF5HAE69RKWYCAB8CKZA8RY",
+        "task": "run_01MAF5HEN06KP1GW98D6B7HWBC",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "d7cd3d1e-9f0c-4012-acf4-dc1cf159c24a",
+        "session": "ses_01MAGZ92DXH26XCS1ZFWZNGZDH",
+        "task": "run_01MAGZ96SEEWAJ143DAZA5V1MN",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "b97dde273e2399db4a8cfae0818d0a8567e3fde18e708bd94191b7b490a02899",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "3e6dd74212fef4d224c5b2e68ea5ef61bd68530874a0d12f45be254f4d553962",
+      "settled": "fab0227c1c518eb7ffa6bc2aec9b67911bdbe145f5f6aa816fd410bc4da0f931",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-d7e8ee3ab7053b5a"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b01",
+      "shard": "t29-b01-gym",
+      "case_sha256": "9c2c0a126921bd2cf489e0d4d4ea767f9f0149e37aec97c711377d4f261f0569",
+      "sample_sha256": "747c7fe21a17b3d4c42ab9f30c57d158b5d8be7d77b206f6420e5c1156bdc1fe",
+      "answer": {
+        "run": "7e48dbe2-0a91-4401-980c-2b5e7a4a899d",
+        "session": "ses_01MAF3ET4C8PNDGRPRZZC8JBNW",
+        "task": "run_01MAF3EWARM66WYS7BQ46TEB97",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "2872f20d-aadb-4654-963d-e48cf2f65778",
+        "session": "ses_01MAF69GM26Q7SXA1X826QEDPE",
+        "task": "run_01MAF69K1SBWXE02TH2YS739G2",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "b7c76ca0-3d16-48ea-93ce-28639f15b89e",
+        "session": "ses_01MAGZ2RSRH2GPVG3MNNF461F2",
+        "task": "run_01MAGZ2X690RQ9BG1AN16GYVBR",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "7ca87b45cd5e879c488ba25f27d0a5286be259665c4ea606fabddf8ccf3b40da",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "84aa293277077fbc91062aa738675f18264cc54637df97f18de0151477848632",
+      "settled": "d7bc575017f79b0187520e1a2bd9c37f0cfea402e562b941b2065799c64db8fa",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-9c2c0a126921bd2c"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b01",
+      "shard": "t29-b01-gym",
+      "case_sha256": "0de65a387145fdfe27530f764d46f033b2b7758b4c8bc02b8f33173f00c9320b",
+      "sample_sha256": "8eaa0a07400cd6e41c219c0fa2449f97800b826e9d7810fae0e62a0e6c2a1c36",
+      "answer": {
+        "run": "d91b6985-db38-424c-877a-420e7602203e",
+        "session": "ses_01MAF3GNRQQ73Y7Z9PHRXQXAFW",
+        "task": "run_01MAF3GSX8V1VJKSTNDBHJ7M5B",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "7d0c5bb8-314b-4614-958f-9aae741effa7",
+        "session": "ses_01MAF61VT0EJ63W9CQYYCBA0AA",
+        "task": "run_01MAF61Y9VZDHH585FN399ZEGZ",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "a94de87d-b5f3-4ec1-bed3-b2c757fc2237",
+        "session": "ses_01MAGZ75V0KM1BCS1CCX4TX0T6",
+        "task": "run_01MAGZ7A2G4GACTQX5QYPR7CQE",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "1788c0114be74f744b24472496868df5322400ce95f94461659e3aeb2cc547be",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "c8ad93ede6e0707ecda621896f3499b2f75a7e177c3a68f2997ef6f5a2c18a0d",
+      "settled": "3b4fee118c6431aff34a03e073a2e9d2e8cd99ebd62b650ed1d023b244d971b8",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-0de65a387145fdfe"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b02",
+      "shard": "t29-b02-gym",
+      "case_sha256": "7c3b6b699b8823e9e0c179ddf9303e99e105b2ae6d01d3af53535a9c01054090",
+      "sample_sha256": "db1adeed036ca9991081b2d4c148c5a47329ef5457484e9f1936986574c09705",
+      "answer": {
+        "run": "2f0394bc-4777-4e58-9cf9-9f2c536a496a",
+        "session": "ses_01MAF90WKMJGAJA4TMRQ338FTJ",
+        "task": "run_01MAF910R8TBZ3MW1BTQNVB06Y",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "e2f10a00-d142-47fe-8810-bcc8abd124f0",
+        "session": "ses_01MAFANRWND1NF5ZDHEFDYXNG2",
+        "task": "run_01MAFANX7YJNEYS93KVXWZZ93A",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "8f07486c-9213-4727-bb8c-b3dd37d5105b",
+        "session": "ses_01MAGZ17BHY4ZBMKKDXHWWZPTS",
+        "task": "run_01MAGZ1BJKXVM6PCR8T40JFE4H",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "542645fcbeeaeb48c413d5e7543439a8a6d9c8e53ee17478dc1f54f2f5f0e481",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "d3a048b318173feae8be6522a1bd06ca69e6dcdc23670885b0cc0c3c9c53d6a9",
+      "settled": "a5a2ea5b3b3c61d1b9d9343d65bd4ae6f4df181e5b32541d16cfa5812099a810",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-7c3b6b699b8823e9"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b02",
+      "shard": "t29-b02-gym",
+      "case_sha256": "8405a4dec364893f29b9390144da59f578e56011467e9fe704cb630357e93ed9",
+      "sample_sha256": "ba564f96fe7139d79b3d8f665a89e630ed87e426fc169254779c48f1049c31bd",
+      "answer": {
+        "run": "4f7f8c6d-80c0-4bcf-b17a-56cf77d3b148",
+        "session": "ses_01MAF90W2K1R5A4JQ1X1AW8DF5",
+        "task": "run_01MAF9106T1W2X64QB7SR10DV8",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "94506a5a-bcb9-43fd-9109-e98bab03e4b4",
+        "session": "ses_01MAFB4Z9MAJ5C6A796WSGSD0A",
+        "task": "run_01MAFB53P8MD45CAXWB7VG4N5H",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "4d1dde64-3420-4070-8ddd-924e88103e8f",
+        "session": "ses_01MAGZ2R8TH8ZV754NP06A0M70",
+        "task": "run_01MAGZ2WGEX4DYFHV3CZDDAREB",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "bb0808ebd8c10ebb96ba5502f7cf1c46bfef9ec9b10deafd959f281451b1519c",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "db290d6e4a290e40788842bf46bacb4cd069f3cd6730ee618a3e808cf6bc9f7f",
+      "settled": "7f127470bdbfb09d76c1ebd1b225f76fe9ca42c5562ae4bb26a212e72bbce162",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-8405a4dec364893f"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b02",
+      "shard": "t29-b02-gym",
+      "case_sha256": "439951de3380f763d2baabc1da9ff4b5993a3555b0bbd3dab732735e6a1a2393",
+      "sample_sha256": "61c9c293ff1702c00ee8556454b40c16ac10f70739384d7a1f015dd1baa1e3ba",
+      "answer": {
+        "run": "4f7f8c6d-80c0-4bcf-b17a-56cf77d3b148",
+        "session": "ses_01MAF90W1XKRRXHHWDS07187YD",
+        "task": "run_01MAF923GD520TT7MNQ2VJM54K",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "db255702-8f66-4050-bd7d-9f3c6f0540e9",
+        "session": "ses_01MAFASPK7H4027EW7Q3VASYW2",
+        "task": "run_01MAFASTX8XVRYG0YWR8G73DRF",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "06e75aef-0d62-4c9e-b4af-4262af5ca1dd",
+        "session": "ses_01MAGZBR9MFC7M9MKNQNG61D2F",
+        "task": "run_01MAGZBWDZNH4KH33D7RT746JP",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "5b949e1a2db4f771b594ccd8b90e0cde01772bed454725287e2c985ab9d577b9",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "8b7fc10e2e514c03690c9d1fb3d01cb6ceaf03dce6d00575dc1f7bddb74fef94",
+      "settled": "1974314fe83765744ff1cddbe641769fd4991a2649997ad89903622a9ba2a5b2",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-439951de3380f763"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b02",
+      "shard": "t29-b02-gym",
+      "case_sha256": "a2b58c3c36bc93078d159ea014106d1b241e48d5a96b074dab63280486abd73f",
+      "sample_sha256": "520ec1f4550e39668cd4ac1bc0ce8cd34d4c80cf87b32d4db4144563c66fb3ce",
+      "answer": {
+        "run": "791db8c4-fd56-4d22-8c69-fea97e1df861",
+        "session": "ses_01MAF90WF00HK0HN3WFZX75W06",
+        "task": "run_01MAF91ZYH6T71XP1RQ4M804HR",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "94506a5a-bcb9-43fd-9109-e98bab03e4b4",
+        "session": "ses_01MAFB4Z9XNQ9F5F19D025P49P",
+        "task": "run_01MAFB5V7RGQDDAN98STKQZPSQ",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "eaea06fa-5dd6-4912-b04b-58f0b54725f5",
+        "session": "ses_01MAGZ9AAYKW9WRXQ56MC6BXYM",
+        "task": "run_01MAGZ9EFYM6YCH25AAHNJ8666",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "f3fe18a17829a5178c3da5553bbc778aafccb76876411ba3df935761b9e912e5",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "a9f0a4bf112277ec9cb765f5f6e5c6eeebd21b765bbc84bb1a4157c47573f4ab",
+      "settled": "758066f03ff7f1cbf555ca3195b94359a17859e8a641c22fce84d539ba3770e4",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-a2b58c3c36bc9307"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b02",
+      "shard": "t29-b02-gym",
+      "case_sha256": "4f5b0dc2fd2571685e22c455615e7592e906602e57c23df3bcefdc4ee7c9d159",
+      "sample_sha256": "af25751f826fedcef59e7b2a90ec152775cbc61d7563ca7214761ca066df0ca8",
+      "answer": {
+        "run": "4f7f8c6d-80c0-4bcf-b17a-56cf77d3b148",
+        "session": "ses_01MAF90W26Q702E156QBF16GZF",
+        "task": "run_01MAF91ZHR1KYSXCNYBFMHP9WS",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "119d6d90-9b2b-4750-aad0-0d51dc3e9f21",
+        "session": "ses_01MAFBH7SEQ992MSZR74MRK5SP",
+        "task": "run_01MAFBHCARVYD2Y540XJ3ZEVCK",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "351842de-ade6-4914-a9bc-9880a1a6732b",
+        "session": "ses_01MAGZ0EF3R29BDY1TMWK1JAJ3",
+        "task": "run_01MAGZ0JNMBF4SVS1DBVV8H3W3",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "c663289d2c88688446a8236db28303ff37c8a8e26fcfd1a620c24bb2ff90942d",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "1f5b9cc11265b522ab9c41bccc80248160bd9c0dfee00defce925b8b6a320060",
+      "settled": "40ab3ce5b193bc816b4906fc759a3fdb58f62f41e7cc21300b1d9bff4c605db5",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-4f5b0dc2fd257168"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b02",
+      "shard": "t29-b02-gym",
+      "case_sha256": "236bae3d1ea3718108be4a19554cb6e63be454f35251c48ccc7bef06be2cad63",
+      "sample_sha256": "fe89f5c9aba34356bcd523162f80bc94d5864fa581f555cb6cb79c76a0102083",
+      "answer": {
+        "run": "791db8c4-fd56-4d22-8c69-fea97e1df861",
+        "session": "ses_01MAF90WF2K4B5J8T33ZSZE9SJ",
+        "task": "run_01MAF9202WZYD5JDQPDCZM9ZXE",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "043d8b28-5364-48c7-aaaa-9514816b6cfd",
+        "session": "ses_01MAFAX790109GFY8ASEXGXBX9",
+        "task": "run_01MAFAXBEEBRRR2NQ015B1RDCC",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "f353b5b5-4fe7-41e9-bd55-dd3f9d0d4ed6",
+        "session": "ses_01MAGYTNWM9DKYT8KZR8S2N2K0",
+        "task": "run_01MAGYTT3FKCTS10S7FD7Y6WFR",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "d61c6d927f26a420af322519eb0d039108b66342cf72770bf64bfa594a63aa48",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "330131495d7804396dd0d0cf925c6cd07aae4e16e07802affd1db84e4ce7831f",
+      "settled": "fe4b17939154b3cd236a1633b5ade8012bc43b5be1ce3827e1cf98563a6c3a3c",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-236bae3d1ea37181"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b02",
+      "shard": "t29-b02-gym",
+      "case_sha256": "ac0095d9765ccf5f27f3fff71928d7b127e4e2b562c216e6e8cc56e5a82513d6",
+      "sample_sha256": "1c0d640b227f8a58aa4403a7a7e05dbe2cb627e47b6208ff6670e319a2cd14d9",
+      "answer": {
+        "run": "791db8c4-fd56-4d22-8c69-fea97e1df861",
+        "session": "ses_01MAF90WF0C74B28EQ52JGSS35",
+        "task": "run_01MAF921Y8NS90V425HKYNYJJW",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "23e3cda5-7f76-4eab-8d51-8119dc667a2d",
+        "session": "ses_01MAFAZCHHT5288AWKT0B7DKYS",
+        "task": "run_01MAFAZESYQE2ASQ4AHW7FKGEG",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "6633bbf3-be6b-4cd8-824a-bda0c6da1fda",
+        "session": "ses_01MAGZ1F57N38YSMW2CDC92NDK",
+        "task": "run_01MAGZ1KGC14DJFRNNKKRM8K2A",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "857f0a598cc750cf89ef0c8cd38e251f0da9c2bf8565b9d35ebe1c8a33bc018e",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "82ebbae880bef01036b7a0ca136c395bd9368515b7574563aac6641287bd3f30",
+      "settled": "a9ec559f8c5fef25aa10a4ed8a6ed98ca0f02f1e8ad309595446732bfbb418bc",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-ac0095d9765ccf5f"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b02",
+      "shard": "t29-b02-gym",
+      "case_sha256": "541d27b0f10309af06e204e24d7a28e1e7a260268308b4658f9365f1f71d186a",
+      "sample_sha256": "28ac6aaede71ae2520d0f9f3d04b8b6a55312d9724d8132c3a9e66cb64c78a0f",
+      "answer": {
+        "run": "2f0394bc-4777-4e58-9cf9-9f2c536a496a",
+        "session": "ses_01MAF90WK9K809BHVJ89WE4H1P",
+        "task": "run_01MAF9203KCD6CWTWQH12G8EVE",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "218460c5-849c-4a9a-8bf3-5c703094a237",
+        "session": "ses_01MAFB1G2ZVRKJATCK73VYJGKN",
+        "task": "run_01MAFB1M7YX7A9FJFYV5FKBRDW",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "6db366c0-8feb-4a73-8f63-dd4033da7a36",
+        "session": "ses_01MAGZ303DKV60MHATVGXHTKZN",
+        "task": "run_01MAGZ34807X9G22QZCA4YF8RC",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "cafd45a397e03ea9cf9af33f1f8cc68724812d8517a3a316bb178c50e98f4bba",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "1eb017b5e134cdc18b641b30ac2be4adaf0d4e92273d5f0df3be2951a32273d8",
+      "settled": "f6101b8072c5773a777e154fbac723b229ca823f6dd72c4663a169ee62735d25",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-541d27b0f10309af"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b02",
+      "shard": "t29-b02-gym",
+      "case_sha256": "e100bde19d60920549ffe837bc2e61b99a2cafc9f19be8339347db3f33660fc0",
+      "sample_sha256": "a969c81e3e26d6702458ef3f297cbc853a73c51f253396e74beb72707cd49b08",
+      "answer": {
+        "run": "4f7f8c6d-80c0-4bcf-b17a-56cf77d3b148",
+        "session": "ses_01MAF90W1RJGHPXAKES0F3YTWN",
+        "task": "run_01MAF921J0EDKBJZ2S0W9K6HVC",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "297df7b3-9de0-4761-aca5-81b6b7858f68",
+        "session": "ses_01MAFAQMD4KXY9KE5DTRVWQ52G",
+        "task": "run_01MAFAQRT3WFY3NAT6XKC99S6D",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "d63eda73-ed7a-4f5e-a73e-57ae9ff253d9",
+        "session": "ses_01MAGYWEB47ES30Z3B0P5ZEZFP",
+        "task": "run_01MAGYWJTKKWNXK91KAQWMQY27",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "56094e783d9ac1af687ae4dee14974aa4a5a2d6c439cfb5af386de32c046ae4c",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "c495d947a4496f0e20f3d3b2fab7c69e2232818b0a484e0f9597bb08e67bcf95",
+      "settled": "2dbd1f4dea433adefd21681760c6600a9254a20f33b34199a48057358f3b59c5",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-e100bde19d609205"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b02",
+      "shard": "t29-b02-gym",
+      "case_sha256": "42f9c4ea84a64e6d471a8c8ae6f2110d4d5d470727bedb1bb4700ec6320c0778",
+      "sample_sha256": "57254868f5262ff30aea2b434ccd1ff1d758133cbed30fd4933e25b79116002b",
+      "answer": {
+        "run": "791db8c4-fd56-4d22-8c69-fea97e1df861",
+        "session": "ses_01MAF90WEZDENPTMDXFNQJX0BK",
+        "task": "run_01MAF910MVC0PR0MGVAP94RY1V",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "e86d0820-ab0e-4697-92b3-0191fdd91260",
+        "session": "ses_01MAFA0MC5010A77D6YJ883WK1",
+        "task": "run_01MAFA0RPSXGYEWRYA6GZAWXDT",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "94557e1b-b5ff-4f00-bb21-b6583f7cf20a",
+        "session": "ses_01MAGZBG3G9K7GMXK7M53FGY4J",
+        "task": "run_01MAGZBMAN78GZVA1SNH3AVFK3",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "4df5b56335553644d27a4cc97d89fc2186e3849ff98fa25a2eb76353568b0f3e",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "2c9aa594bc4f338984b1c411082e5cfb7f22eb5a77728a35ab6e49db7bd1e911",
+      "settled": "a607732c234009cded64343c40136a04921cd2142d1777bc0d13799cd0a4e1c2",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-42f9c4ea84a64e6d"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b02",
+      "shard": "t29-b02-fill-gym",
+      "case_sha256": "f3f0733dc2940cf7520369f3c13f3fed8881fba7fdc1c3d01d2def72ff52ff8f",
+      "sample_sha256": "a7f93d608d684c1dedc93da35a63a39a7db79d852d89e28ea229d88120639493",
+      "answer": {
+        "run": "2b787bb9-b8dc-44ca-aa9b-a1949bb991e3",
+        "session": "ses_01MAF9WQP4R1N10SZEM1050DHS",
+        "task": "run_01MAF9WVQV06CR49ZXZRBWF22B",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "09dd77f2-3a07-4355-9103-c1887a976c8b",
+        "session": "ses_01MAFE438RGAQKY4ZZKVDV9GJY",
+        "task": "run_01MAFE45NGGYHZDWSVFGXR1JZ0",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "e39a62cd-62b6-47d3-a6a0-cea521c9a87b",
+        "session": "ses_01MAGZAZH711CQXFSHV0M5Q7WN",
+        "task": "run_01MAGZB3RDP1F06PY4RES748ZV",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "2c8bc64fd15499356ba8127fa4bf97f93edbbbb0753447764dcbf03fb11c07a7",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "83a308b43a98d3daba048bbb3fef94bed0ce639e5714975ecc8136ba0504a152",
+      "settled": "b8476afebe994598b3043bfcc7a361b0eedfc8bc223d3a300c6316023e9af0b2",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-f3f0733dc2940cf7"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b02",
+      "shard": "t29-b02-fill-gym",
+      "case_sha256": "7ecf4b0caf65078ff3eb008cd255060067fc2bce5f970afda14e82ccf045fdc1",
+      "sample_sha256": "2df0aa10b5e12460bde539e92b7ad42295b3815b06a9ff9af20b2cda2867b7b4",
+      "answer": {
+        "run": "05f88f93-db5b-4a65-9d19-6482f9ccdadc",
+        "session": "ses_01MAF9WQ6XTA340XN6V5YS212D",
+        "task": "run_01MAF9XWWQDB52FHS531JHJG2G",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "46cbe652-fa70-4dad-944b-0b4504a2890e",
+        "session": "ses_01MAFAWZG6W42WJAEGC0PHYVHW",
+        "task": "run_01MAFAX3NWB68N22E13T6WVG0G",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "5c33d02b-5a97-428e-b8e0-ce11f13c371f",
+        "session": "ses_01MAGZ9HM8DDE6KBNJ891JC6D2",
+        "task": "run_01MAGZ9NVDDTR3G5NNZAP6T8FN",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "237ebe79438eaea2ab73aef13e323e143ac751f223eef7b3a878b9bfcd4a9764",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "bc5bbccf0d147c5a3a215ebfa471aee3f899dd38568405cb9f42025b7aa2c9ab",
+      "settled": "abdf7fdf6ed1e0c67eb97197e145ef070144bfd5efb318a57e492430cf9e9ad4",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-7ecf4b0caf65078f"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b02",
+      "shard": "t29-b02-fill-gym",
+      "case_sha256": "529387232c99c3659f839ebf1dbbf9d91f104bbf7067450c0050ab4e35810a03",
+      "sample_sha256": "c9f628a5499eb05608fbc7c87cfc3218cf55678b51ef025d081a773ee4b42f42",
+      "answer": {
+        "run": "05f88f93-db5b-4a65-9d19-6482f9ccdadc",
+        "session": "ses_01MAF9WQ6K25S56T82QTM2FB1G",
+        "task": "run_01MAF9WVHXJ46X80TVE408MXX4",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "142f10bf-e8a1-4ffd-b186-bd107deb1190",
+        "session": "ses_01MAFD9B07QREC1NXJ40XTS3QH",
+        "task": "run_01MAFD9F64P1AR35VSG3KE83HS",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "bece2b0b-c059-4246-bf78-95e5f91b2059",
+        "session": "ses_01MAGZQ2A4ZHFC7Y2EFQG4T5N2",
+        "task": "run_01MAGZQ6MG98RAR8PZMYDPP1V0",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "4f327630a21b85504ef67c3a892c03e8e04de0e791c297c167fe8b446149b9cb",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "a4bb89f94108af760288ee5a04e6c2f97125d9cc53f475a16c03eeb4c3800e39",
+      "settled": "f5406170c0812e410727729b4ea3f2dd30cc456ff3b7a4173092b5efe39413c6",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-529387232c99c365"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b03",
+      "shard": "t29-b03-gym",
+      "case_sha256": "52fd44b495599f92135587f03c179b3364edaa068808520adecb9cc331db1f99",
+      "sample_sha256": "4fe182f6d10e55017cb806acfb5ff97643539038b61f692971f45872af26295f",
+      "answer": {
+        "run": "2d4ca0e8-7f4f-4c5c-bc70-74f8393397a4",
+        "session": "ses_01MAFA0TW04BP52K768N3P6TQJ",
+        "task": "run_01MAFA1YJX4TN28H15ZHM1RMS9",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "02b7bc72-df75-4c61-99f3-161a52e4c75c",
+        "session": "ses_01MAFBFY4NGGTA9NR2BNTCNBTA",
+        "task": "run_01MAFBG2F4A0EA8DKZYSHFD0SP",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "fd079bb7-548d-420f-83df-e0097f8cb920",
+        "session": "ses_01MAGZ7DXKXJRVGCE7S012TQN1",
+        "task": "run_01MAGZ7J37DABRQCSTW00J13E6",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "ab6510b370b3716e14a65130a053de05908ef141d5c3baab7cea07ed72e042e8",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "c37ce4a5393c150409ac919ba5d5e9074ead602159991e8c613eac88655c3ac5",
+      "settled": "3d1737759dc194af7069903ff3dcd7a6278f8dc5d45916636553e5347355ff84",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-52fd44b495599f92"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b03",
+      "shard": "t29-b03-gym",
+      "case_sha256": "6ccb3abd3bebc9e71eb5ddc6c60d9ecbf461ab6df69b47194179661d9e3928db",
+      "sample_sha256": "dff1489753c434af98af35bd583474951a0802ab64dd8f1a7c2e77204e691d8f",
+      "answer": {
+        "run": "f047b3b9-b5e5-4480-877f-1d4f4d54d0c8",
+        "session": "ses_01MAFA1BACT09QSQBT57X80W5A",
+        "task": "run_01MAFA1FSSCT7FWEJ6WCKY0ZPP",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "84218c29-9e15-4dc1-8292-eb8a4dd4c779",
+        "session": "ses_01MAFDHHCD2Q6P4T0AYPSZ3AJQ",
+        "task": "run_01MAFDHKVA569KY13QNJGH79X0",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "5de70183-9cc7-4369-b140-f8053ae6afcc",
+        "session": "ses_01MAGYHRJG3SFPTWFCTZTY07Z2",
+        "task": "run_01MAGYHWTKSDGKRFXVERN95JKK",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "edbefb136ac8af56be81cad9d7734602bb9563ac264569306809abc6725e3ef0",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "15a2954c2eee0ec0acc9c850a9785a45316deec26a21ea900a98744b2688210b",
+      "settled": "ab13b762d718e175679be0a8c2215202662a99e70a58727c7674116ead5b37ad",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-6ccb3abd3bebc9e7"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b03",
+      "shard": "t29-b03-gym",
+      "case_sha256": "57807daee1ed606dcc56c09c14a4cd94f6d9ad420de9bda7a50060993d404379",
+      "sample_sha256": "0ff23abe2a22dbffd772a4b9382a6e72958ab2af924c3fad48375da2e972eec7",
+      "answer": {
+        "run": "15bc7085-f8a2-4708-8be8-7d87d6810d13",
+        "session": "ses_01MAFA12EPBFWTFA3DD92HCFYA",
+        "task": "run_01MAFA14W5M5BBKSRZS720EMH1",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "2d502fd6-1891-45eb-a752-86ccdd20815e",
+        "session": "ses_01MAFB57XC92G6SRFCB9ASFZ1S",
+        "task": "run_01MAFB5C1F0A372SPS82Q14TEF",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "7d236b32-b539-42cd-89b2-a5b7c629e545",
+        "session": "ses_01MAGZARR88QQ2Q4TEVWE9TV04",
+        "task": "run_01MAGZAWYDYJ0C1AZB9JYVQSVH",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "a7794e030790a9975bf54a6ad8dd6eefc10e57f49edb05b49a7ee0f1c8a63df6",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "4be1b48455622db047ff0e0a2aa6d2441acf21f005e5cafbb371a372773e681f",
+      "settled": "2ac1bc7a17049c197834bd31ccc174583e7c224d73cfc6b7acd4536c4f9446d8",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-57807daee1ed606d"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b03",
+      "shard": "t29-b03-gym",
+      "case_sha256": "1520dd6ab6c2c05feef650c1a9e9ba00f65c16005d4641d461c916d2bb7d22f1",
+      "sample_sha256": "13217b315a9d8d0023dc8ad8421715559528c68989102ec9aae3e4638499a905",
+      "answer": {
+        "run": "2aa93aee-0ffb-48b2-8dfd-04e10f000ac7",
+        "session": "ses_01MAFA1AMTGQT58H8N5M1FY7Z1",
+        "task": "run_01MAFA1ESE20VF2T4457W9JZWS",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "cfdf729d-337f-44da-bed1-6a6ebf56a095",
+        "session": "ses_01MAFBNH7BAN9XRQ5RZ3VGH3ES",
+        "task": "run_01MAFBNNJT3FZZ6FMKK25FYQN4",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "371b1cbe-30bb-40d7-8438-3c1c4f22c2f1",
+        "session": "ses_01MAGYQYSS6V9KQNADTDDAX5JP",
+        "task": "run_01MAGYR2ZB7C7BB4Q7HBQRC9RY",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "c0ae40f769428d08dbdd44f7eb0ef4e6db253122a199377f6650805db5a24fdb",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": false,
+      "decision": "7bd58b468df7a2416f233c651a206d65e9bfdb694c14b408a4e28630d5020028",
+      "settled": "efd1bbda04e1ea6ce579c3e9fe9a2c1b269f42359e695f38508fa243de4e549c",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-1520dd6ab6c2c05f"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b03",
+      "shard": "t29-b03-gym",
+      "case_sha256": "ce98556a7b11385d58bc32098ed2a22e796937f9c97e06307153d1ab65b46a77",
+      "sample_sha256": "4e7b0313fbca86610a0d1590fc27e361c641610d85239055d79ea156842b5925",
+      "answer": {
+        "run": "2d4ca0e8-7f4f-4c5c-bc70-74f8393397a4",
+        "session": "ses_01MAFA0TWBXV50FADAN4T6ZT8S",
+        "task": "run_01MAFA0Z7FHAX8PGXMVD9BX35F",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "9bf84727-cb93-46ba-8826-d55e0d871a65",
+        "session": "ses_01MAFC5YR7DTSP0NG43NDS0VN2",
+        "task": "run_01MAFC6324WZZR2KCXGQD9B1YE",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "e86fb38f-0fde-4d4b-a765-154b6b002a01",
+        "session": "ses_01MAGYKFX5CPDRTT95CT6FKJM9",
+        "task": "run_01MAGYKM423BNC916GE8VZWKPQ",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "6228d0ef7e9cf0ed34b0f8f10887f730ece0bbb728bf7980d7d1c5dbe48e6646",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "4cb2aa3a4090abfdef80c30ec2ea612409a2de4bc8c5a8eabd2ba98fdc3a965c",
+      "settled": "eb86031c98b45829a026131014b8c4a131e94c6a96618c2c76e8f425bae67c5b",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-ce98556a7b11385d"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b03",
+      "shard": "t29-b03-gym",
+      "case_sha256": "41fcee10d11b86bc13a20beaa107fbad6a87ea1fe62061f24d7171cd2572c7d7",
+      "sample_sha256": "6d660e3640d6ef674d68b37142d3e8527d538037370d60f8c5ee4b57e888443f",
+      "answer": {
+        "run": "2aa93aee-0ffb-48b2-8dfd-04e10f000ac7",
+        "session": "ses_01MAFA1AN2YT5FVVS9YGV1E0EK",
+        "task": "run_01MAFA2G40NJ9S4EVXDQ938S1T",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "1e8c5f98-5133-4a25-8b02-d0d78d96cd0b",
+        "session": "ses_01MAFBAZEPQ25GZXH60XRA4HVX",
+        "task": "run_01MAFBB3MMMGRNY667FMMZ3P4N",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "04991891-6fe3-406a-872c-dfa115ffbb7e",
+        "session": "ses_01MAGYZQ8DPTCV3GQQ149XR5H6",
+        "task": "run_01MAGYZVGETP994P1ZZ1XKP8Q2",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "901f98ec5e679d57f5c63caf4efc0dec8cbaa34e44cd2bf6effebe9e45ddb979",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "70716073d6ebb73bf30e615b4f4ca1fdf7863f4dc91e5eb773a0b85bcbe375e8",
+      "settled": "089e53324f922a0b2d2ada6b59d353827431f58bf22ed4872f78cf4d233f56ce",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-41fcee10d11b86bc"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b03",
+      "shard": "t29-b03-gym",
+      "case_sha256": "7f4a27ffa788d98176a4310a6b021429156beabb3e003b488ab97479ae8b5c79",
+      "sample_sha256": "d28047b7f86dc68416a0e714bfb674f296081adfd8eff1320e882f2544900232",
+      "answer": {
+        "run": "15bc7085-f8a2-4708-8be8-7d87d6810d13",
+        "session": "ses_01MAFA12E82FG70N245YJQGK4S",
+        "task": "run_01MAFA285SMG8EDSF04QV8MN1X",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "af4396b7-f25b-4bf4-ad2e-c7ad92155c46",
+        "session": "ses_01MAFBJAR93NF0N15CBKDK5MNH",
+        "task": "run_01MAFBJF0TM99G9SBGXA902GQG",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "149e278f-8929-42d9-98e1-1000909812cf",
+        "session": "ses_01MAGYYGE6V3E07NGCZK7N56BQ",
+        "task": "run_01MAGYYMTX51DXN4P6VHSKJHMN",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "77f154a91773374302a82468d74ca509e06a6cd9c18d0f7582ff1bdf9d5fb3d6",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "f97bfcebbbcedc26c13e97d2d61d57a4b821e309a248effaaa7b882d2bd2608b",
+      "settled": "8b37c3e8d1ce344e229ef8a8919e80023f6059c376b9b3f27f1f55606ccbea1a",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-7f4a27ffa788d981"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b03",
+      "shard": "t29-b03-gym",
+      "case_sha256": "acb459039a813722ae759b1874d341a7d57073235a6b63b7b36660555db66571",
+      "sample_sha256": "c7af47651f4b5431b79a11d5c52aaffbe9cfb69ffaaf3cac148d98b1937a74e8",
+      "answer": {
+        "run": "f047b3b9-b5e5-4480-877f-1d4f4d54d0c8",
+        "session": "ses_01MAFA1BAZ42DGVTJG98WP5QN1",
+        "task": "run_01MAFA2K26TAA8BC2J0SSTQGR1",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "604de872-797c-473d-ad86-9712f5fbf0fc",
+        "session": "ses_01MAFCNBXWTPM8E8PEBSFK114E",
+        "task": "run_01MAFCNG7V95FJCBVDJRACKGQD",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "06e45581-43db-421b-a34b-d2d18971596b",
+        "session": "ses_01MAGYASFKSD3F3PZ7N88XYSC6",
+        "task": "run_01MAGYAXV144D6V1YQXNN1AYCS",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "fadff0a95e4882bb40b3a52e8ed66c9994b90cec85297975a8590ef37579382a",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "1e9479c589fa36401ac6ebf5b7899c2b3230dbc4f493a6f1316af635341c754b",
+      "settled": "fe198cde23dd08718acdd7e4de1e22f81cb55d11c864c44f66f64164a351aee9",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-acb459039a813722"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b03",
+      "shard": "t29-b03-gym",
+      "case_sha256": "82e292629980ac825bfa4cadcd52ebb08272d35f2ebba7e7dd69aa818b4db463",
+      "sample_sha256": "dbebec3d3a0af5a699bb14708860d704c287542ab6660d071bd9bfdfb8981203",
+      "answer": {
+        "run": "f047b3b9-b5e5-4480-877f-1d4f4d54d0c8",
+        "session": "ses_01MAFA1BAWZKT14533DS5P3526",
+        "task": "run_01MAFA2H4WZVHP4WJ4CS4F9VGM",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "0c395c60-0948-449c-b79a-90051714cda5",
+        "session": "ses_01MAFCMSTTE0JTD5PECTACMZ8T",
+        "task": "run_01MAFCMY652T4P7YEDK7PC39C5",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "48c6ff2f-a885-47d0-b495-0dcea6e3c3df",
+        "session": "ses_01MAGYJ0VABB686AXBZ7063A8F",
+        "task": "run_01MAGYJ58370TR8RJ8FEGETJ0P",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "87b5a4a1f41dae38b6484c7bb5361293f951c09a0e24cd2db4a13ea28a56add5",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "e62f95244fc903030ac22a531bb5f46c242f599979227cba6d256755342c62bb",
+      "settled": "bc5cf60210b891f4cae1985fba4f0242fdf179bb984c8d2afbb7c8ec57c57827",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-82e292629980ac82"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b03",
+      "shard": "t29-b03-fill-gym",
+      "case_sha256": "4f7693bb7b993d6b737fb3678559db3001d02e706e8b36a14fd936e41306a9f5",
+      "sample_sha256": "4b0e3490357b041a97dbf8b4a024945b6681168e5afa078b9bc998c65f0e87fa",
+      "answer": {
+        "run": "954307c8-22ef-4b82-b647-a1409b42a320",
+        "session": "ses_01MAFMXMKSACF1QY7BJABWGG0G",
+        "task": "run_01MAFMXRQZDSK8MH5YDENRMDQZ",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "08d50f1f-1996-444a-ac79-acc785a11217",
+        "session": "ses_01MAFPYCFVC5N8TAGBZCHG36SH",
+        "task": "run_01MAFPYEPKKZ95MRRFQNM6PQ6Q",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "228e681a-a4f2-4373-addd-b20f9d7bd7d0",
+        "session": "ses_01MAGZ3R83BBZ19X69CAHQ591C",
+        "task": "run_01MAGZ3WJJ8Q4QZD42XVQBVCZV",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "e5795abf87ef83df3e361dc5211cab88ad86f9c296fd4620048795f6345409a3",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "d7c49762f90fd6c876189eafaf46cb2b2697287370ad15aeacdfdaf49fb0522f",
+      "settled": "f4bcd539816e84224feded8f8a6ea335373889a38f42a0b3616d8b398a01da0c",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-4f7693bb7b993d6b"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b03",
+      "shard": "t29-b03-fill-gym",
+      "case_sha256": "a6be15bb3e73ab7002f9a05ce9f3a563501fed58e76a9e76bc14fd6156b0a76f",
+      "sample_sha256": "72eaf03f656d3dca763c66069ea5a6746e9ac1386fa53daa6178070ec6a86d16",
+      "answer": {
+        "run": "954307c8-22ef-4b82-b647-a1409b42a320",
+        "session": "ses_01MAFMXMKCA790F713TH15Z1KS",
+        "task": "run_01MAFMYR40T78CW99J12YX3YC2",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "6a711d0c-0943-4062-96c3-ae419459435e",
+        "session": "ses_01MAFPVV8YY4VKCVTKAVYTEKKN",
+        "task": "run_01MAFPVZGERABZGKCW6KRJ28SH",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "53f4034f-ea0b-44e3-9861-b1ebc0f79d27",
+        "session": "ses_01MAGYE155CABHM1TNS54GX8AF",
+        "task": "run_01MAGYE5GXCTFWZF1QACFR52YG",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "0ec50170cac231786d3bb9f0d0920644e567f60495d8c494cba4d268b8089b59",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "0d15a835beef1b0080953600f589fdb454f5bc999044e72a40e460da693dbf81",
+      "settled": "8c8a6bc97944022edf59685266772153ba018f4489a293f806037d7c956151e6",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-a6be15bb3e73ab70"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b03",
+      "shard": "t29-b03-mid-gym",
+      "case_sha256": "23f5d8eab9a08540de3180040a262393be962c376c04a6d55ce1b1d86c14c25b",
+      "sample_sha256": "35351b77594f89775ab591c1f9187ec32c578969b145c54f94f98b063731ed27",
+      "answer": {
+        "run": "64b54e1d-a48f-4813-b985-7c184e8a5058",
+        "session": "ses_01MAFC4KEQ7XQCABED57P0P7M7",
+        "task": "run_01MAFC4QK5Q5XTZF9568M1QE60",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "fc66af59-97cf-4ad9-8ffc-a4c417406725",
+        "session": "ses_01MAFEQQQKZ6EGMA1QKAA8CF51",
+        "task": "run_01MAFEQW2EBXCSJEXQC1BKR2VV",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "d97b076c-8f30-4354-96b4-baf08e571518",
+        "session": "ses_01MAGYD1WWKW0DQS8HRZ7R6ESB",
+        "task": "run_01MAGYD485FTRYQBQYR52C4WV2",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "217d3c6553eadc767949f215256471c095fb7127c54609d68af6573dcde3b5e7",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "df69b5fad348b84056850b9a9ec7e6b141e0e2eebaf5830d332e17454e70bfca",
+      "settled": "232fc8e856d1694dbf906fa218203c9e525273f4f5ba80a376e9bd79cd210e56",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-23f5d8eab9a08540"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b04",
+      "shard": "t29-b04-gym",
+      "case_sha256": "d4db20124787cc69a3cb9d7963371902006e0a868cd11dec15ad61f5cca1ea78",
+      "sample_sha256": "481d9ea6143e3291c795c70ffbc67af022b01400833b72c6e8267e96682f92f6",
+      "answer": {
+        "run": "3bd5e89a-08b6-44ba-9599-ea99ca26973f",
+        "session": "ses_01MAFMZ1D03ZVAP527TEV3X40E",
+        "task": "run_01MAFMZ5GG6PQA5XV6KSXP8E36",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "443bb42a-657d-49c7-9056-5321e25c6dc9",
+        "session": "ses_01MAFP9Z4MTS7V9FD5H5XBCPAM",
+        "task": "run_01MAFPA37XM3NDZTPKRDZ5X9CT",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "f7e73711-5204-4564-afa7-487bdbb79878",
+        "session": "ses_01MAGYB13HCBJD61NEPRWR6F37",
+        "task": "run_01MAGYB3BBSHRWFPYV83FK8HXG",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "c4a31418e851f01b5745890feefc496c73583469578726661ff4d4d6304e738c",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "02f214b3e342c2e6fd1a8fa4337caf3fcea2338c8320816e518deb7cc8599c4c",
+      "settled": "ad3cc1dc724f0f08344826f1dabe7e9b62567c05dc5087b6a24683e1d5138f9d",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-d4db20124787cc69"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b04",
+      "shard": "t29-b04-gym",
+      "case_sha256": "a58c4a5d5a2c62f9c7280f0da408e6289179c7ead21f20bf7beb42c05c8298b9",
+      "sample_sha256": "2c294db131f295fca531b8a18d56852dabedd832204c9da4e4abf6589da222c1",
+      "answer": {
+        "run": "3bd5e89a-08b6-44ba-9599-ea99ca26973f",
+        "session": "ses_01MAFMZ1D1SBFRGS4E239Q6R2C",
+        "task": "run_01MAFN04WSKC16JZ0TNA72GCQD",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "62076c1c-7a08-4ad4-a9e4-805da7660f7a",
+        "session": "ses_01MAFP1MN57TH2JKQS4ESXWRFT",
+        "task": "run_01MAFP1RTW29WSGGA20QSG1F52",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "50d6762f-c365-4e9a-8321-05cbd500379a",
+        "session": "ses_01MAGYBGXERCM827DF5B90V9BB",
+        "task": "run_01MAGYBN48KV7VX6VN4Y5MQ8Y9",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "e58a5e434a65fadb4d1eda3cddb4d1aedcc814e83dc17ab5ebace23f1ea3db7e",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "71c50006ccdfa631af2c8301b15d174c1559698392ac306da4f8e1b837c9d604",
+      "settled": "fa55ab378ed72ce65114a04098b64e8dc60fb6774d431c804995ca6bea0c1ac8",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-a58c4a5d5a2c62f9"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b04",
+      "shard": "t29-b04-gym",
+      "case_sha256": "411c6d068eeabdee2a7b467e0b2eae658103b9c1f8159929b705306ddab339a4",
+      "sample_sha256": "1a691d2222b295565604aedbe5ea073acf58857c3e1f73c3c66d614fdfc55d46",
+      "answer": {
+        "run": "2b38e5e2-46d3-4eec-bb07-5efcc2787bd7",
+        "session": "ses_01MAFMZ7C2JJZPTDHF9MQXYJ3G",
+        "task": "run_01MAFN0CW8ZT4KQDBF3EENWSTE",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "1f9824a1-15da-4e18-86d1-0f74657db533",
+        "session": "ses_01MAFQ79HYAEX0WYX5ENADKHGZ",
+        "task": "run_01MAFQ7DRY4THH656EX926ATRC",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "66bf04b5-41d3-4378-9231-551f73ee5701",
+        "session": "ses_01MAGYRPHA2C72N5RF482387DE",
+        "task": "run_01MAGYRTP2BPF800RZ2F6H38TJ",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "5e6e003e19420d11110565e83fff1bdb5975c7be31043d9c44c4dfdc7a660314",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "087a58f09cc452332ca3b24db605ce0ce05c131954a6d76c59259c9b90d79f09",
+      "settled": "75bced66593c82a71d0433894fec6259c80e96c41e617cd29b29bc172b8ee172",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-411c6d068eeabdee"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b04",
+      "shard": "t29-b04-gym",
+      "case_sha256": "4a64f9e322c75ff9e45b97f25a56b7b0dd4eb8fe2d88cfd22257d4f250000f18",
+      "sample_sha256": "c79d23bab28db616d9c2f10bc5cefe540bf0e057a3e49d508bd9a73b4693200c",
+      "answer": {
+        "run": "3bd5e89a-08b6-44ba-9599-ea99ca26973f",
+        "session": "ses_01MAFMZ1D98EDW3Y42XZ4Q99D4",
+        "task": "run_01MAFN04W10FDXCAB3EF8WDNKA",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "dd5a750b-6c5b-4f68-bc59-cc7eb4113e09",
+        "session": "ses_01MAFPFJR895GSHX6JPT00BDA8",
+        "task": "run_01MAFPFQ0AZPKCECGFV04XEWW0",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "422a82ed-41f9-4500-b917-04f6f3967bf6",
+        "session": "ses_01MAGYK829XXK8J7EAWHN10JFB",
+        "task": "run_01MAGYKCDDN3851HZA6YZ7FZKK",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "8df262adc19baae55433a61be68f355823b9c23fb2faf20c26be99667107ef5b",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "bb33094768b60f5977dadb20f380005cd1591ac241e827dce46bba547d2c0e37",
+      "settled": "8bbe84f9a02e62cc1b4eefead4572f5e2c58c1b3fe759ddc470971f307e266fb",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-4a64f9e322c75ff9"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b04",
+      "shard": "t29-b04-gym",
+      "case_sha256": "31dfea27313ee6dc5ff711268760ce609e3ddeefcb1bcf1a4c6ee9eff54728e9",
+      "sample_sha256": "d72a443788ced22021b4693fb379e519604f1810577ba31cb504546455013f3d",
+      "answer": {
+        "run": "2b38e5e2-46d3-4eec-bb07-5efcc2787bd7",
+        "session": "ses_01MAFMZ7C3VZ9Y0YGGJMMCQ3ZF",
+        "task": "run_01MAFN0AY5ZKX2BRKSE4SPETH7",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "d4502136-00b2-4f57-9fb8-dca4845f5ada",
+        "session": "ses_01MAFPP034724JR6RQ7S9B58Z9",
+        "task": "run_01MAFPP4DHQHCE0EM1MEAK5GBK",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "0354c5d6-844c-4a33-96ee-41313e0e49a5",
+        "session": "ses_01MAGYNDXWBJE9NMBW95QXXEDT",
+        "task": "run_01MAGYNJ8ZRWXD7YHDN23PCRRQ",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "6b9f521fc5b0dc2d3b6d91fb22f928f4cafb2b7f387efdcb6ecc6926c1e2023f",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "76ca19c1ac1fc01cb9a2995e3c056edc0030fe191a9151a83187ba8183458598",
+      "settled": "d57bb5b6a3336b3b64a73e5b83be1720389d655dd733313847cfc080cf218482",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-31dfea27313ee6dc"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b04",
+      "shard": "t29-b04-gym",
+      "case_sha256": "cd35a5b22173d9de770636fe4c9c29a5594661f3093273936e9d07ad9ed9b885",
+      "sample_sha256": "c5a339a120014842ce19459fc856c8f4f77253d675a48047d8a40d3587f5ae1e",
+      "answer": {
+        "run": "2b38e5e2-46d3-4eec-bb07-5efcc2787bd7",
+        "session": "ses_01MAFMZ7BMF3BQ4HE3GK75ZSCZ",
+        "task": "run_01MAFMZBFY3XZDBFHN2FMP8HA3",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "f12f14b4-81c2-45a2-9af6-ce9cefdb23f1",
+        "session": "ses_01MAFPDQTK0XK3KWR4S4VF36H1",
+        "task": "run_01MAFPDW40ZBRAARRF5VTXEHRZ",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "c82f1887-9ffa-4608-ab36-dcc90fe2a43e",
+        "session": "ses_01MAGZ9JF9BJN1J9VMEHW0E1VP",
+        "task": "run_01MAGZ9PMZBSPC7BGK9P0F4JJS",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "be9cf006d403e5c21e72553c7f7a7fb7100698100f2c84fcdad4e29d1674faed",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "d8d19062b3e8f17c6e26604bfdef62b8616d23266a9286d9061a8fdeb24eca0d",
+      "settled": "f2ecf9a6dcde95458145ecd4aa580bd7ac7f8638747b948ad8e35f6891e6b733",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-cd35a5b22173d9de"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b04",
+      "shard": "t29-b04-gym",
+      "case_sha256": "94d8ea0fb2185a1038b1c8c67e151e75dfc32983649add26b42900a313e97eba",
+      "sample_sha256": "f98006598c824a0848504e76b1c9914f2d23f2c3882b4f9a1c13583d10e787a9",
+      "answer": {
+        "run": "3bd5e89a-08b6-44ba-9599-ea99ca26973f",
+        "session": "ses_01MAFMZ1CTNHBG6VHA6G2VR35P",
+        "task": "run_01MAFN04W0MGAH9AT2ZZJYE8KH",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "c4517316-f4ac-40f7-a097-8181366757ae",
+        "session": "ses_01MAFQHFWQ679YA1AE66N0CXNH",
+        "task": "run_01MAFQHM6Y9CCSTRN0ZSZ6XV0Q",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "f9634809-83da-4b33-a53c-1da4d5e30e40",
+        "session": "ses_01MAGZ0ZE3S5150RRX107PV6P8",
+        "task": "run_01MAGZ13W0DP47S03AES31E1QW",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "312aba184df16711dee99cabd38e3d3d9055a9d1e51b2134ef7ce4ab3f4d4031",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "e63ce6c4e53324dbc1d53fa93f2992882cd0bb2ae6d0c87718d666aae2836f76",
+      "settled": "f87e161d2669370947b140f69413af3f135e60312ab740bb0a956eb318e8915e",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-94d8ea0fb2185a10"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b04",
+      "shard": "t29-b04-gym",
+      "case_sha256": "4c7be442705cee261f5eaf7671704a5f7357db383ccb997ac98ea3859424cad5",
+      "sample_sha256": "90f2bf69819a4cfdc4fe868ff91a354e91571d8d524a6fbcdd1b3d8a1a4821d9",
+      "answer": {
+        "run": "2b38e5e2-46d3-4eec-bb07-5efcc2787bd7",
+        "session": "ses_01MAFMZ7BN93HBX775QMAM22VB",
+        "task": "run_01MAFN0AXQK4MECJG0S40W4V39",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "d08b4b88-da3f-40f8-9cc2-d1ab4eeba802",
+        "session": "ses_01MAFQHXWD6T7Q383JC7VS1279",
+        "task": "run_01MAFQJ25K4NNMFGR7DXE3KWRZ",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "a61b6ab4-4db3-4e29-bc4b-0749f5c1220f",
+        "session": "ses_01MAGYTZQ87PD47Y966PY6987X",
+        "task": "run_01MAGYV42CYJYDFTEWPRQW8CEE",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "9fb07cf86504d15a11410c73d9f12d49a7c18fb449db12ea322a09f084c37112",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "21b6e082503622aeeeb40512b6ef329cc91923220c38730d24efe98f257dfe51",
+      "settled": "b412621c330a325eb139a0891e7b46ce63edfaa981dfd07f4531a7dd932eacef",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-4c7be442705cee26"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b04",
+      "shard": "t29-b04-gym",
+      "case_sha256": "ca75f98098050f93b7d51ec8afd276a764dfcc58c6359c3e61d6320d570ad5ff",
+      "sample_sha256": "0fed5d8566431ad7bc3ebf818032946986c462f1b0d52c2de7df6baa008a0f67",
+      "answer": {
+        "run": "67d51424-63e6-4eac-9cdd-2db06d001dab",
+        "session": "ses_01MAFMZ0ZK396WVFRW6EFQM2JY",
+        "task": "run_01MAFMZ574XV34PX7Y5VE3Y3ED",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "67bca38e-2d04-4cb7-b19b-f9b68058532e",
+        "session": "ses_01MAFR7KKJQV6NSRWSDG75HMK2",
+        "task": "run_01MAFR7QQQDNZ0J4YZE9V5ZZAW",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "1e1cc672-dcd7-485b-ac50-5d71b1747182",
+        "session": "ses_01MAGYMQEKDXYWF886GJDDPK69",
+        "task": "run_01MAGYMVV2ERAC9D6C1DJCDRF4",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "fcb491a0f8b0b846235b30a6a23b5b33d18adcf84d90c32be14c7bb593957306",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "1922b522d6eb47cb587875b9b75602941036908983fec3954b7ec065b2276e7d",
+      "settled": "0241baf90ad800bb02c8f5530eae1d063ff381cf331babad6f8944df2f71b006",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-ca75f98098050f93"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b04",
+      "shard": "t29-b04-late-gym",
+      "case_sha256": "09e32e6f4fab9d18b448f477568a2b2f8479cb5521cfc979f5e6f9d0acb0e55a",
+      "sample_sha256": "5a374df2a091f45949fbd1c26154f33eae0d7ecdb5e8242da8efb01f62559962",
+      "answer": {
+        "run": "d7c980cd-7af1-4728-9b75-65709a73a69a",
+        "session": "ses_01MAFPF0DJJK9BH7JKGWR5Z6S9",
+        "task": "run_01MAFPF4PHKD1PVSCMF99QEFJX",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "7d1da122-37b5-41ac-a87c-afa549371f6f",
+        "session": "ses_01MAFQ8H5RNKK897K92XSBQ9GC",
+        "task": "run_01MAFQ8KQJHVTJJBNBG2TZPS4N",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "6913c8c8-8311-43cb-b99c-19ea5ff3f941",
+        "session": "ses_01MAGYQQRB1T0EGBK8ZZ5RTQXR",
+        "task": "run_01MAGYQVYRAX29WYZBRWS2851W",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "2ade0a56ceebcb45527aafd8585b22cfddbfc9cfa2ff8ea7fba38b77127d244a",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "3562ea20c88be042e3f181264051c4960ba17098ec7df701be4665390ff373d3",
+      "settled": "5e6b7f4f2ca44cc47ec0fc96672d6458872adf84c63a36c927a8f96983ce16b2",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-09e32e6f4fab9d18"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b05",
+      "shard": "t29-b05-gym",
+      "case_sha256": "c45b0308b4c3f0b78e0391d95c4c74237f96c20f82578bf78e3ea4cfae24c1fc",
+      "sample_sha256": "61ed863a60549f1609e67b11b632458f7de0e2d16b67d4ae30720a53e088609e",
+      "answer": {
+        "run": "15c92a2d-0aa2-46ce-9158-801f5172c50f",
+        "session": "ses_01MAFQFXPNHG3DMZM11EYP31A7",
+        "task": "run_01MAFQG20EV473FQQ1R55W0DBG",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "cb0579f6-5ade-42dc-856d-8838bbf91b61",
+        "session": "ses_01MAFT7WK8MG8TDM9SDG796TXZ",
+        "task": "run_01MAFT80S3HRS43YJGWCTETH0H",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "a478839d-aa90-404d-8d10-9b2bd8c496b2",
+        "session": "ses_01MAGYND7H5YRWJSEW76C6HMHC",
+        "task": "run_01MAGYNHN917Z1KN4V58FTV32P",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "b08e27b2d9accc9f874e9c85b68ae08ad8c882ee7c84d5458fcb9462f4bb5eb7",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "ada825591f5acb47079762e0bdd75a9953bb8d00afa34866e56fa8c87d6ceafe",
+      "settled": "f6ac1f01436a973a776082a003fccf0c51f2a65ea8b0b69a9bf3dbe95798c20b",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-c45b0308b4c3f0b7"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b05",
+      "shard": "t29-b05-gym",
+      "case_sha256": "f3fff85ecb7cef3f259a932cd33f489218c047855948648887d35b0eb959d296",
+      "sample_sha256": "c9321f918619f9c40c04409be52c409484ab5bd94ac1a12fe43d7a63323ac91e",
+      "answer": {
+        "run": "44093af9-3601-4067-b233-411b554b8e56",
+        "session": "ses_01MAFQFQEH4JBBZCHKQWX9D9XH",
+        "task": "run_01MAFQFVHJT7VTY4KW8W3WBZ7P",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "c71c264c-c4d0-426c-b083-1c440d5697f5",
+        "session": "ses_01MAFSCRH904DQG11EAHR6F1E5",
+        "task": "run_01MAFSCWP304220K4BATQZ4ERY",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "01a4dfd4-5a39-4e52-9f3b-b1b97b5be0e5",
+        "session": "ses_01MAGYB9M5GSZF8V4H9ND9JKYA",
+        "task": "run_01MAGYBDR68JBB9FPRVF0E3GEK",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "f2f57cbb7227528a6817930399b6665c3cc039ced627d315c9a8c99059951f87",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "7257f863f6e1a58fa9e4d54cdb7f3cd5fa740bf2b8d229fd501a8a947bc8b94f",
+      "settled": "955d9f4cb5be109c59fd7786934a698866a8b1088a86649bc78140ad57fffe7e",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-f3fff85ecb7cef3f"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b05",
+      "shard": "t29-b05-gym",
+      "case_sha256": "dbc33c946c103ea4b1bc2a4c45c9c88cb9fb97ac4f4a682463ba67bbb5f89af7",
+      "sample_sha256": "089a684dfd886f8079b3705d2e2bc5fae921d62362e5804b94ac4fe0b219cee0",
+      "answer": {
+        "run": "26167e74-c9b1-4a9b-8fea-8d13dbf2780b",
+        "session": "ses_01MAFQF0S40GKJ83E5F65HX9TE",
+        "task": "run_01MAFQG8H6Q83KT8SCH1ATGNF0",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "e28e6472-010a-4dba-959b-1fc6195c5691",
+        "session": "ses_01MAFSHHS8CM1XQE3PHQS1NTJJ",
+        "task": "run_01MAFSHP0BHFSRDHNMXYF2FQF4",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "240931f8-dfee-4416-b649-2a9dfdd2fec8",
+        "session": "ses_01MAGYF8MXY0AYSXE4ZZTGQMJT",
+        "task": "run_01MAGYFCV3DMQ62A36ZX0JKV1A",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "cd0d5a7d796e91d99e0324cf0777dc96e1333399fe49770ad9106c246bd94143",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "ef751dfb79b5ce0bc7bfb4ea692763c32c0fe2f7375ca6ed648b257bbe8edb5f",
+      "settled": "c25aae4540b7e25ebbf955ea818f5a6df2717bd01f4c3b86707d93ef7b4d7fd0",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-dbc33c946c103ea4"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b05",
+      "shard": "t29-b05-gym",
+      "case_sha256": "33c88815255ce28ca50e50ddbbe48c7f54f8f9d1675825247026a8961824da6d",
+      "sample_sha256": "2c82b4f89bcb65d4a2ca892b08fb01c27b40f10799ef4d296bfb57c6099beaa9",
+      "answer": {
+        "run": "b09c2030-bc81-4e43-a7bb-ba074fde3108",
+        "session": "ses_01MAFQG8TQXZ4NADYWQYEXD4RD",
+        "task": "run_01MAFQGD3E4YQ3F0T7114FW1B1",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "6a621393-4f69-48d9-b933-1f471ee4cc84",
+        "session": "ses_01MAFT5D2A327ZT422B1F17RK7",
+        "task": "run_01MAFT5HCTXMP0CAWZ8WRW4J4R",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "38040307-324d-4152-82a3-3779b7643422",
+        "session": "ses_01MAGY9765SFKFSHX9NE207N0G",
+        "task": "run_01MAGY9BKS8EC7FTKS1AVYS78B",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "4b19e0f8cbca88947304282a78ba702655036cca6815b0ba27a8d4f2bcbaf987",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": false,
+      "decision": "3bce8eadbf73e3642096ad82b23889bfebddac55b974732f61a2dbe65c990ede",
+      "settled": "be41d1e5d1d4517f58d55d9152a4747c8e626d4f74cbfa26a7e216ee19158ae9",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-33c88815255ce28c"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b05",
+      "shard": "t29-b05-gym",
+      "case_sha256": "db25125ff5a155cde65f543900debb77c9ebd984bcdd0877982d5aa525dd74f1",
+      "sample_sha256": "9f14c3e029a23542551f6da37f4beeb4a9334978d17f30758616342df1fb43cb",
+      "answer": {
+        "run": "58190d94-6905-4bd0-8a6d-8e384c0f627e",
+        "session": "ses_01MAFQFWJ98WH5STZR42X39876",
+        "task": "run_01MAFQG0W4376MMB8PZP7MFCFE",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "f24abce2-3ee7-4280-9e57-71397fcf68f2",
+        "session": "ses_01MAFSCAAGNJ97NV4C4BF4YQDT",
+        "task": "run_01MAFSCEN35BJ67HDY3YXM79Y8",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "9826b6e4-b7c7-4999-a1d4-ce9c0dd1e482",
+        "session": "ses_01MAGY4KMAENA1ZRTAZFRNGK3E",
+        "task": "run_01MAGY4QZD950WSAFDRJKNNTJJ",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "40c69afe4c7848f5889ea129fe0eb3fcf8535c86c90d01aeacb6821ef9f747f8",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": true,
+      "decision": "ce63135c388fdf25928073d0bf57f6dd4f96dcb15bacec1fe5ef56468f7e5eb4",
+      "settled": "e94c84fa49f1e1ea82505986ac7c33df72fac97631d29fa9e7488f1cf8c6f5d4",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-db25125ff5a155cd"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b05",
+      "shard": "t29-b05-gym",
+      "case_sha256": "530417b4c8e6ec33bba2f07291007be9325488287203671a8f10f9bf35dca7ee",
+      "sample_sha256": "6b0e1bdb68d58ce8b38a08bdb4ea2d374f898fdb52d5acabc9c0e1726cfcca41",
+      "answer": {
+        "run": "d8a98d78-7d0b-4f68-acb9-794519e10d44",
+        "session": "ses_01MAFQDWZJ9YKS43KJTAB4ZGQJ",
+        "task": "run_01MAFQE138RWWX02RJQZDN34S6",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "176b5027-c741-47eb-9070-458b44013900",
+        "session": "ses_01MAFRNST0W9NYT2PCVY86KKA0",
+        "task": "run_01MAFRNY13JAPYW0760J1GP3FH",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "8fed368a-67e5-46b8-bfd9-c9aca188d4cd",
+        "session": "ses_01MAGYBS33EW5D4SVZMRNV5MCG",
+        "task": "run_01MAGYBXBT1ZMRNJG6VXMS71BV",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "4e2fe350ab605e90ada569a9dfdb39524dd00b7fb3e4be4f30f199ed701bac50",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "921ccf05ffc340733196f27df4838c7fba26468cbab688daa49bf195051350e3",
+      "settled": "a886c7cb24b4347c93c956806498dddee2586758a771a54a6dd027257cfa18e1",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-530417b4c8e6ec33"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b05",
+      "shard": "t29-b05-gym",
+      "case_sha256": "10061fac628b4d2a2a827f954e9ec5152860998f20ff23ba26bd75a8d6c15129",
+      "sample_sha256": "15cf8377fd037e33211b8c0e100a38b9da255dd4a209e02ddc2625b0752e7592",
+      "answer": {
+        "run": "26167e74-c9b1-4a9b-8fea-8d13dbf2780b",
+        "session": "ses_01MAFQF0S479BTP90GW23C2NHW",
+        "task": "run_01MAFQF54S5098N805PBWPB774",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "e3a412e3-d964-40a8-ab4e-69ddcf26c465",
+        "session": "ses_01MAFSQXM037XYT4Q3BJW3RVZ2",
+        "task": "run_01MAFSR1ZR22F3961R6YWFY8H3",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "49788afb-7323-48d2-a569-e48ebeec0c0c",
+        "session": "ses_01MAGYJQ8SPDRRKTYNFR85HH3M",
+        "task": "run_01MAGYJVKBTWR2BGDSBZEVXJZX",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "fb9edc6fd7f3f8ab397be7c69d3687e4979a29db9a64561e22ada2712b33534b",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "12f447a9ea6e0014b94aa12b801dee9982da6f7d3e4254a9b8c536877c87c373",
+      "settled": "f7dd7f5913665b89710b45cd2f6df07f3b4f7f76baf714c9e2f8c507d4471ad7",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-10061fac628b4d2a"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b05",
+      "shard": "t29-b05-mid-gym",
+      "case_sha256": "aec1370127e2d8ce42d1dba0851372c65b25f0f5c04fad05001ad4f5f8883711",
+      "sample_sha256": "27f7a76f8f74934f6f2583b02920b8ada9fa178cb6cff218c71bcb5f3701d557",
+      "answer": {
+        "run": "60b15bac-ecd2-4920-8cfb-7530b9a55aa9",
+        "session": "ses_01MAFRCMQWP75ZY9DFSCSF1FNY",
+        "task": "run_01MAFRCS1KMV4NJ0BGV8SEVQGM",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "4a432d93-4233-48fd-85c7-89d5c8888173",
+        "session": "ses_01MAFSGJ4J61QMJJN3KWNCSJFV",
+        "task": "run_01MAFSGMBWD90V2GP65DA7W7SE",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "1579e23b-4d53-43a9-90ff-debb72577516",
+        "session": "ses_01MAGYTXT6KSNMBDB52VVQBJ9H",
+        "task": "run_01MAGYV223PHS4HMCEEAWC0ZQ5",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "92a980e37e1f25cd12bda5ed79393d84d2d026c1ca96879aace5a5aad4e07003",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "30fc48bdfaf63b8f7dd3f3ef22edd234e60c6543e8e6c4fb4be352dd123ccee4",
+      "settled": "45a8635a6ecce8777397cffd6be0f4ceedbed7f3c2b540164cdc027f2da7eda3",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-aec1370127e2d8ce"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b06",
+      "shard": "t29-b06-gym",
+      "case_sha256": "d08165903e4950dc72a4e5fec3976783c78e075e56ff4e51e824c0ba838021f2",
+      "sample_sha256": "5d194a11136db054654940c8cdc4e23305a9b246fe34647d0345181b54e228e5",
+      "answer": {
+        "run": "47b1d390-94b4-48de-b179-63d81666d32f",
+        "session": "ses_01MAFVYNM7MACA9WK6APCAE6KR",
+        "task": "run_01MAFVYSPVE7512V3QKKF80VSZ",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "a89bbd1d-8bb0-45e4-8cd1-43803c7d6cde",
+        "session": "ses_01MAFYMTD9QF3Y70SWCND2ZS3Q",
+        "task": "run_01MAFYMYQW49KQYRHP6BC5X4VA",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "de79618c-cb33-4d7d-a1a8-17602fa90b5f",
+        "session": "ses_01MAGYXVQSC55EFX371K6GCPT7",
+        "task": "run_01MAGYY05THE8B6K91XD74Z0VN",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "0a43d5c0113e477e11dc75794f4a4f127054918bc663b2a0fe2a7cde5c16924d",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "a0f02ee4cc7d9dc1ebe27d0e9d2bbe6c1ff67991e9a87623672ecd0966700200",
+      "settled": "75d1e54025c083d5ed9561168f37c42c29921b01f0e1f386b54832a24afe21bc",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-d08165903e4950dc"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b06",
+      "shard": "t29-b06-gym",
+      "case_sha256": "4feefa1a70ae788f3d2935d1f1131a4700e08f3fcce756e6f0a32455fde1d5ec",
+      "sample_sha256": "d6b0f9a0928ec45a94ea5864bbd844e694fe4cecc9d2d3ba261f81ab386e66bd",
+      "answer": {
+        "run": "73269471-8776-469a-86e5-65b25f08cbe3",
+        "session": "ses_01MAFVYN8YKZ8YYG9B8D1C52A2",
+        "task": "run_01MAFVZV65S0G542F0HEV78K62",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "d28d2f99-9868-42d4-a65b-3f0fe110fddb",
+        "session": "ses_01MAFYRQDBJ6V1DM84E85V0SBS",
+        "task": "run_01MAFYRVS78ES841TS6EVXWR09",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "8b0d02f4-f013-4869-91ea-5681503eed88",
+        "session": "ses_01MAGYB9MYSCKV4YXNM10DJWJM",
+        "task": "run_01MAGYBC1B12FRDWES0Y585SKB",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "9a33f5f1617a9e50759c785bcba79fc69fb102b1791b26a8a50594905f7b0a02",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "a095752e68f928285ee8616931d5878439164154b13c3ee2de6c3c0576623404",
+      "settled": "a33445dc48a47ad197b13761fbc58ca9827bfa5893ddcac91de0ec9603d9e6dc",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-4feefa1a70ae788f"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b06",
+      "shard": "t29-b06-gym",
+      "case_sha256": "dd235f93cf7131a22add78315b237b73bcba56be0775760bebbd7552dd47322f",
+      "sample_sha256": "fa70c97716b0fc3326783afe499fe08917be0d7e0a3f71d8845fe691839723af",
+      "answer": {
+        "run": "73269471-8776-469a-86e5-65b25f08cbe3",
+        "session": "ses_01MAFVYN99VXCPJSFYFPKXQ4RH",
+        "task": "run_01MAFVZSFQ5428FY53VYKH1MQR",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "7f0b4303-593c-47f9-96e3-65e6240858ae",
+        "session": "ses_01MAFYP7RJCX5QD3FRP4Z8RK5P",
+        "task": "run_01MAFYPBZWA8P7RG16JM45K9WH",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "eacf1931-38ed-430a-add0-6bf9a7c3baa1",
+        "session": "ses_01MAGYES4TYCPS52W7Q7N15AQG",
+        "task": "run_01MAGYEXB3TPGYZ9QT0Y5W2V6F",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "bfb9c4cd2c60911096756051f0bcd58ec0d6df76036512716d87b75967685e4d",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "d1de311b601139c2c156d3653dae1abac4c5431c79d6db725bbb0f907d66b678",
+      "settled": "1aba46bb533dafdf0b16bd86840d198a1c539421f0f8595dd3220693b989af66",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-dd235f93cf7131a2"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b06",
+      "shard": "t29-b06-gym",
+      "case_sha256": "2b4260c37bdc50a56708544efac90157715ddd625a033cb6c6c54a17cb5ef7e9",
+      "sample_sha256": "51a3753cf8bf4bef1efa2d34bcca70b9edce48aeb6462b1bf4bda824aa464c79",
+      "answer": {
+        "run": "73269471-8776-469a-86e5-65b25f08cbe3",
+        "session": "ses_01MAFVYNBW1QQEGBB87SF7T6Z3",
+        "task": "run_01MAFVZS8NG3SEPX788XDJ5SRC",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "3543586b-f49d-4b0b-a641-0ec28bf5b0bd",
+        "session": "ses_01MAFZGZ0F2S1YCE08TBP6Z6QF",
+        "task": "run_01MAFZH3B40HYTC9R9JWYTA9SW",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "b6318543-63d6-4720-86e6-da995cb1f371",
+        "session": "ses_01MAGZ4H61WX0X5P8SVDKQVCR5",
+        "task": "run_01MAGZ4NH4D0MFZVKAZZQSP4VJ",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "9aea2f10f525ff8e98bead6c527ba811bc636d4252c3aff2bf07a409f60f2a22",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "dd65fdd0faa891313642e824740a658522211cb459456a4ccbf771dc07358a57",
+      "settled": "3c4a439369e6944b7b56eb534629fa38ce84a8656847b8108ab574f193b3dd83",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-2b4260c37bdc50a5"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b06",
+      "shard": "t29-b06-gym",
+      "case_sha256": "abad9e942a234af49c78f513c9712d629e8f5f9933b04c12deacf4cfd38f319c",
+      "sample_sha256": "663008abfb30180551dccde8645d781aab974e6405ea0abeb3a44e883423b21c",
+      "answer": {
+        "run": "47b1d390-94b4-48de-b179-63d81666d32f",
+        "session": "ses_01MAFVYNKZBYBH335ENBCERV6F",
+        "task": "run_01MAFVZS6DXRPNA5H94AD4A5JT",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "af8d240c-80f3-4214-b896-c18d96be7643",
+        "session": "ses_01MAFZV4BVP0Y3YCJTSPZ3DK33",
+        "task": "run_01MAFZV8RSRS7V1C9T1KD29YF6",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "fc39dbe5-8e5d-400a-a495-78829ecad55e",
+        "session": "ses_01MAGYDJHW3JR89VA8C78Y086K",
+        "task": "run_01MAGYDPWGJFC8HQRZZABFEZQV",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "55854c92b46e8bd1067b9027b46ef653ab7909cfabde5bf56df143bbbf599efb",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "f73d64112af30523c0c927ca7eabc2f5c7e37fc2ed7d8cc1acef8a43075b1f75",
+      "settled": "cc91d72360ad7ea86c74c0fbee7c8317c8445e06e5e23d90900fd854219d0487",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-abad9e942a234af4"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b06",
+      "shard": "t29-b06-gym",
+      "case_sha256": "ff6b9e84c9c4f5fcc0684661cffcab7d275e71d2b65d0ab1403e76d07d71be66",
+      "sample_sha256": "90a4433b4825a16753f5128a48a0f7e1a33d7cd916595c72352af9f492c11e2e",
+      "answer": {
+        "run": "73269471-8776-469a-86e5-65b25f08cbe3",
+        "session": "ses_01MAFVYN8X4N95BBTWS82Y1BGM",
+        "task": "run_01MAFVYSTE6X8MP95ATMVXW0H8",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "cfe9550e-c5c9-4330-a00f-0fb5bc12e6d0",
+        "session": "ses_01MAFXMSVHVQ8NSY1ZDMVAHB65",
+        "task": "run_01MAFXMW8JWB6NP49VDKWBEPS1",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "aa2bd903-fee3-41f2-b4b7-e371b3f98734",
+        "session": "ses_01MAGZCG1VKDCJN6VGG0XW7B1W",
+        "task": "run_01MAGZCJDT2752GTR6TXZ23R8M",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "ca89034fb964c903424aa6861ab3df5c8e357f15953196807072774e62f97105",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "39c206cdffd4ad6cd81f3ce0c2822e19c385fa33657a853b8ce073e7b8776260",
+      "settled": "f54b82371e8d87a03f21859a181b0a3a82814f9795700fe5fbd4661f1c6bb971",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-ff6b9e84c9c4f5fc"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b06",
+      "shard": "t29-b06-fill-gym",
+      "case_sha256": "e039c489e58f6654fb918df35afcd678849bebf6c2b9c2bc610a1745b2fea122",
+      "sample_sha256": "9b0613e4b8a5d6368b5143ec66284e5de4a6231e0302d9a26efb4ab53bb69c2c",
+      "answer": {
+        "run": "3255cb31-7964-43e8-8687-7fd1598e9e6e",
+        "session": "ses_01MAG2V2HAV18QK4JZ4VVRSQSE",
+        "task": "run_01MAG2V6S25D7NVN6ET2PAMQ32",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "cbc9e657-3207-42cc-91a9-3eead60c30da",
+        "session": "ses_01MAG5N4TN83GRHSJ7J2D2PSJX",
+        "task": "run_01MAG5N91TQ3QA3NMJHYP2B6P1",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "f2807be7-d955-4f1f-bbc8-0932b957e6a8",
+        "session": "ses_01MAGY4JXWSMVN6RJ972TPR59T",
+        "task": "run_01MAGY4S0RQ2201H71S0792R3Z",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "f4b0f953facf9ed057baa0e2be864d021dc53dc2f345f0cf10dd33e166780de2",
+      "prior": null,
+      "prior_issue": "test_collection_error",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": true,
+      "decision": "26073c87553928fc3c2c29426442638456a324192b737e9e5b608470e52a9883",
+      "settled": "17af7c63e11e0f475e50ba3bf8a33ddc922c9ab782ddd2c7068ea41775572695",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-e039c489e58f6654"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b07",
+      "shard": "t29-b07-gym",
+      "case_sha256": "48711acfb1dbb296bcd71417ef86f5762dfeffd19eac8455bedbd105892c2de0",
+      "sample_sha256": "4d5071b34d514673fabeca56105b6ab7f83a2c5e74868ed910b3bae4bd34c49f",
+      "answer": {
+        "run": "b2add7cc-64aa-4061-82bf-baea31c5d3b1",
+        "session": "ses_01MAG2XP04D0YAA8TW88X88K04",
+        "task": "run_01MAG2XTAEVR6A2M18CJ5BFRNS",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "e630562b-b0b3-47cb-8798-6c257b9273a5",
+        "session": "ses_01MAG3SW1GBVGQFM14MAE6S13E",
+        "task": "run_01MAG3T07NWTY7HNGWBB67S54S",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "a61d6c7f-c86f-428b-bff2-dc55cac6093e",
+        "session": "ses_01MAGYZZH8C5DHNG6ZMMJEQ3VH",
+        "task": "run_01MAGZ023T1EZ40TTMBZHNGHZE",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "2e8db772af12ea9ea619c234c8a598fdf7b0946cb026c10b29323780795b1899",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "4b995c91adf9764568f12423fb2fc7a0e0f71fbdd319ba47a84c350f8fe7c4ec",
+      "settled": "a80f91064c9bbf758281b56e978220ea9a9fa8425cc75d3894deee67834fb3bf",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-48711acfb1dbb296"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b07",
+      "shard": "t29-b07-gym",
+      "case_sha256": "a7acc915c0d4053f4d34888343dac38d5b20cb9c2ad9eec4b951d34808bae823",
+      "sample_sha256": "e56c3aacede4de2936f4e1062a86c8768cb525a2a1dc4f5d9df0621d3b84d1f9",
+      "answer": {
+        "run": "ee288a5b-62c3-4e79-adb3-d20cb0853fcf",
+        "session": "ses_01MAG2YEXMHWDHCZJNAV1NPSKP",
+        "task": "run_01MAG2YK70TJKFBRCVRAJACJKZ",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "db387b29-29fd-40be-ad88-b99042a51b29",
+        "session": "ses_01MAG52KK3PX1J8PXWEYH2B6J9",
+        "task": "run_01MAG52QZCRZ8NNTNADMTXWGMR",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "6226ed28-4269-4b73-8008-ee9762d89ddd",
+        "session": "ses_01MAGYJRY8CF478J1PMW0KEJ37",
+        "task": "run_01MAGYJXA6N992QQE33ZK8Q242",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "fd36913dcdf158d57be4ee23e19851e6d0ade57c55ba3c15e65dbb73612b7782",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "770aefc5bd106a5e4b0912073757cc20e2b84a3a9606ce7c8269f06a22842c01",
+      "settled": "fd3a7d22846463b56dfd619b7d5511b6a7404463934ce63ac081135860dfc9e4",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-a7acc915c0d4053f"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b07",
+      "shard": "t29-b07-gym",
+      "case_sha256": "87974b162ceb22deb0dc23b6036418a3701150d79b5e5fe9f3edc712b9c57332",
+      "sample_sha256": "6e2680138a3041357f8c8a96a26426bdea0623dad7499083bedd18655e864a3d",
+      "answer": {
+        "run": "b2add7cc-64aa-4061-82bf-baea31c5d3b1",
+        "session": "ses_01MAG2XP0BQZ6HDSZ472QMQKVQ",
+        "task": "run_01MAG2YSRXRNVXNAY0NDMQQSH0",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "61129736-d743-479b-ad80-45a8c1215cc3",
+        "session": "ses_01MAG3S41168TZH370ASD10FYN",
+        "task": "run_01MAG3S86T1NQR3K7D2RVSE72D",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "9014d80c-7692-4452-bb42-6d811c67ddbd",
+        "session": "ses_01MAGZCFB2JDWGM2V4YCF4G7D5",
+        "task": "run_01MAGZCHQZ3RB9099WSQF2JZ2G",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "5c4e6ba03d5c7a827fe264172e169dab6df923df74aeebadbe70f0a96bde6037",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "50f788a082a572ba208ea61ac8ad0cac6920acc51562c6b12b2bf6886d45c5f1",
+      "settled": "a6d4dbfca657b383865e4d272cbd779291fc87e5274422e0c5876c042a328995",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-87974b162ceb22de"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b07",
+      "shard": "t29-b07-gym",
+      "case_sha256": "0b5c5c68e209a35eb1a8a8f78e502e532d435f640925ce4c3b503c76f268091d",
+      "sample_sha256": "9c5370e2ef89e37ca3bac6ba4a9ec4a8709d6d250e86dd4d59e9b427074fe7ed",
+      "answer": {
+        "run": "0c879de8-3a8b-4619-9ffc-8e657808c152",
+        "session": "ses_01MAG2Y8E5C2CNRZ0ZXBY6CRXC",
+        "task": "run_01MAG2YCTBX7QYX3SKM4GKSH24",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "35867ea3-a153-449a-800e-3a90b8e11ccb",
+        "session": "ses_01MAG45Q7815MB8VQWK131A8MF",
+        "task": "run_01MAG45SHWTWDBT3STWWA4J47N",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "98f4fe6c-8d91-4c49-acd3-3c7d4e78e051",
+        "session": "ses_01MAGYBH96MQCCTX8MCK0SC3DZ",
+        "task": "run_01MAGYBNEB0QPMKNAZ14MB3WBR",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "c40746b0224197361d660c9f26c30094371a3997e01f7e673f8c4d06421880bf",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "a4ae564e57739ca96039793c8910046be30e5597d7883354a3ae36b4a91f409e",
+      "settled": "5a3cd1d86e29cda7fdc9b7b7766c451e292974edcdf85bebbfc6329c24555469",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-0b5c5c68e209a35e"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b09",
+      "shard": "t29-b09-gym",
+      "case_sha256": "7731503c6d424061b98b50a9aa0e8f2db97416ec2463e1da49e9abf3ef6d9f08",
+      "sample_sha256": "9e839d56a3df4212c61cfed7c21a84e64902ee1062deee8c504236f940ae4d92",
+      "answer": {
+        "run": "3668577f-22c7-45ed-a543-92639d859246",
+        "session": "ses_01MAG9JY8C1HXG299AXB5Y16HX",
+        "task": "run_01MAG9KSZ2AW9AWPA0K52F2533",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "1d763526-e0c6-4f91-bda3-93fffe6e48ed",
+        "session": "ses_01MAGBVDYNYEWYDW2QTMZ37DND",
+        "task": "run_01MAGBVJ5EMRZBHE4WR93GSEMY",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "6889d39a-d46f-49cd-b89f-0ea23d042cd3",
+        "session": "ses_01MAGYY2A14DNXTM9JA4CAXQA8",
+        "task": "run_01MAGYY6MZCGQXWGXB6KDSRNWW",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "6de0b47b2eb077228f16da004b1ab3e4da461b3a24fec0819fb94eb4ddf0794a",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "860d2c47c1bdddb463cbc5d80b6b367c61a8db1f00f849f792e30c5ac978309f",
+      "settled": "e0e7276578dab7800b417d77ea4281f6d39c2817907f10357e5bee94b3ad5f00",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-7731503c6d424061"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b10",
+      "shard": "t29-b10-gym",
+      "case_sha256": "3b5704d5a69324ad43351b962ee1060985b9b81f6a8b1c7cfc5e153f92bea38e",
+      "sample_sha256": "abe9f70487750549d9521cd2c8ecc7b2f6ba6b6d329b1b4398d7512e56920eba",
+      "answer": {
+        "run": "67241265-5075-437e-8251-d3d04b584d17",
+        "session": "ses_01MAGF4676DXS32Y9CZTZJQ60V",
+        "task": "run_01MAGF4AF3R7CQBAE34ZVD988K",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "bed030ca-39e2-460d-aa82-70f646a8d195",
+        "session": "ses_01MAGH1VAGZCQ22PTJGJXC78BP",
+        "task": "run_01MAGH1ZN5SDNSMG4YTTEARYQY",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "4059d2fb-195a-4c85-bb42-6e97cd88291d",
+        "session": "ses_01MAGZFHERB35CV4TWYNAKZ55G",
+        "task": "run_01MAGZFNRMX5GWEYAHERZDAX3K",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "744e79e339ccfb2f119a0bd35d050b5dc967634e152fc0487ffedb46ece7dc36",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "217812cc1dd278d1b0fcde35d5d0ad8aa24ce0e37926426edae7b768e50fd7c9",
+      "settled": "303371464d258f4f2f28470ae99ffb693c74a76d14dd585c22666f94d5fc01b4",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-3b5704d5a69324ad"
+    },
+    {
+      "group": "original",
+      "batch": "t29-b10",
+      "shard": "t29-b10-gym",
+      "case_sha256": "9c308498d998812e8ec1bb508fc0a9010658f4c09887662f88f68f59e472eb92",
+      "sample_sha256": "97758fa1dd016293674d2468fffd93a6d05fb73b1ea967a47436407eaee1d6ae",
+      "answer": {
+        "run": "d35b0ecb-7fe3-4c9d-a855-0028dea5c49d",
+        "session": "ses_01MAGF4PFSZMEM4BT37WVCYHDP",
+        "task": "run_01MAGF4TQT1J4DNV6BAQ81FGXK",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "41be5601-a90e-40e6-8e2f-d4c5ab752b94",
+        "session": "ses_01MAGJMTESBKWFNYQRXAEKA7BD",
+        "task": "run_01MAGJMYVKQZNMQGNRK8W8E9NC",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "cbb387bc-f353-4138-93c2-a74646dbde23",
+        "session": "ses_01MAGYKZ8Y4KX28GRBD2VHX5D0",
+        "task": "run_01MAGYM3QEQQ5ADBKK4KKFDBZY",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "5558b691f7d8abb6df25bbb15a89f8337da97cf3f2c06a81e19e9675a51cbd60",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "ef5adeb0acc49ad2cee63dd3272c2e21b7edc8f9a07eecbd2cbd9ec4f78f0ffd",
+      "settled": "9aef2ee9956ee2ca8fa0f14de45f6b1aad4a5abf0f98f7c0773e2c5e3c47f62f",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-9c308498d998812e"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "3f31827428df5c91042424d14b90341e9c156b97ee4c01eef4ae8309b073e45e",
+      "sample_sha256": "1b81f0a74aa6d2e2cb97636867e7e9c62d7b4942e2914a86f4304dafe678bbf2",
+      "answer": {
+        "run": "a066812e-909b-4dde-b754-31b73d4b4ca2",
+        "session": "ses_01MAGRQPEBS5757DHFQ0KJF5YF",
+        "task": "run_01MAGRQTRNDNJVYK8ZCMNDAPS1",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "37babc40-813e-40a2-af8d-103b0768f9ba",
+        "session": "ses_01MAGWYVRAJB2YK1AMC3JW1Q38",
+        "task": "run_01MAGWYZWXAYGJNEX5SK2RNNHN",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "e955263a-a301-406e-b5be-1bfd116e53f9",
+        "session": "ses_01MAGYT6JWSBVEE40JWCB8KGSB",
+        "task": "run_01MAGYTAYRCNNHXWY5TKR8NDAB",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "405dc8c6cda25223d08a0d1e38333537abba3dba6258a4981bdd7ed5815bde58",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "8652d4c189f8517f555aa28ef440b36bf57dff4054c05bb3e08e7ae6ab819a29",
+      "settled": "f7fa1732cf316e69608bfa817188dfd20a2188936bd4b86e8769a019462f5f6a",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-3f31827428df5c91"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "0cdfce3159e5ec1d84b1bf5f7408de021ccb70f2df4e6df533332a607975ef8a",
+      "sample_sha256": "6a7be511bdfd2b1bf09a8fbfb847a7e281674dc2d82d3a2921a4a717195bf9ea",
+      "answer": {
+        "run": "0f35308c-a1ca-45cd-a2d4-5984e1e475dd",
+        "session": "ses_01MAGS2W44TKAJ62MAW534PX9F",
+        "task": "run_01MAGS30F75X391Z3KJCPMQ3FD",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "1c882101-65c5-440f-9cc9-c37b8c6a5ef6",
+        "session": "ses_01MAGTYFHED3DN8WVKM8YXS911",
+        "task": "run_01MAGTYM03SH76FZ1GQVTSGE0P",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "689be907-83ce-4546-b844-a4a247c4061f",
+        "session": "ses_01MAGY4JR0C0AGAE2GFMEWWNM8",
+        "task": "run_01MAGY4PZGAXM2YJPNPG7A06TM",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "6b12e6a98ebd6dd8d0a357d403fa80738a8a25c8fccccfa241a359b02b2de63b",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": true,
+      "decision": "d30253166f11fc935bcbfce9e107e885586f1b9568ae2ecbe96727af7afcc3df",
+      "settled": "2b02250a5be3a3a5d2b6b248aa5c5002f5167f8a9beef93f60a7bc319e1695e8",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-0cdfce3159e5ec1d"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "c11d014d91e487490cc0b132fc47ce3592d113385cd0215167b6305902952a61",
+      "sample_sha256": "9e486df56c7d95ef0e88a3424076ccf7e7f4861f6b5036984a86474d82a92e6d",
+      "answer": {
+        "run": "74785068-d3f4-465d-ba86-40f9a38d0089",
+        "session": "ses_01MAGRYMF9GCH7GXFP61C8XPW3",
+        "task": "run_01MAGRYRXQAQQ2F5XFWG5GBQYJ",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "a6f67b2c-d939-4f42-833b-af641ed75980",
+        "session": "ses_01MAGW7EG0YZ1970RSGQ4XH3QQ",
+        "task": "run_01MAGW7JV32JRBEDW2ZCWZYBVD",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "3c91a97f-65b5-4eed-a9ef-62027fbb3709",
+        "session": "ses_01MAGYFRJ0M40EHM10V0H03M0T",
+        "task": "run_01MAGYFWW777EJKH87RC3TV3G0",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "55f5055ad5090cce3435224b51c0e3b14ec43f5bdf61038210f5d234a7edada9",
+      "prior": 0,
+      "prior_issue": null,
+      "score": 0,
+      "issue": null,
+      "prior_retained": false,
+      "retained": false,
+      "decision": "be74d30c656b0f5c3fea65c7a64a2448115a4dd27712145b34b0e65f5e74b403",
+      "settled": "f6562ff7b47057c989ca87c6252bd2b001e4929b3478a578aec736c3bd325722",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-c11d014d91e48749"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "116bd5fc334c6bcc740782aa931df24d1771f888227543ac020b664096156902",
+      "sample_sha256": "1382fbad769b7bdd3407f920608fd0799566d0bd55b2c4ab1df3d5008affa428",
+      "answer": {
+        "run": "8777681c-f4c7-495f-90fc-436e91ce7c19",
+        "session": "ses_01MAGSVVACRJYP6FGDP0DJ1HB0",
+        "task": "run_01MAGSVXPGNEW366838J01SHYG",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "3153beda-064b-4497-aa12-2562ba36a03d",
+        "session": "ses_01MAGVJRKHYQRQ20RST2TJQBNT",
+        "task": "run_01MAGVJWTDDVFDSBMARB20N5NG",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "2b854bc1-392a-47b8-817a-a9db7541a688",
+        "session": "ses_01MAGY4JWWWTJBX01EN4BXDTKD",
+        "task": "run_01MAGY4Q1SJ8PY2NKE65E7YWG1",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "13aaf2b8d2a39968da548fecd31deed885243c45fb30ca07374fc54953b3fac1",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 0,
+      "issue": null,
+      "prior_retained": false,
+      "retained": false,
+      "decision": "af10119e17cd784ea6382543af4f19c1f2a68dcf35be440be9e3f3cbc15b9812",
+      "settled": "2017d95f18b77d30a0e4c005b4ab95966680b86a81c8358200264098ea97bb6f",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-116bd5fc334c6bcc"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "9d402bdb72e8f74a9c7b3f4839ee15791d49f68591ba534f9be3a6e0bcfab0e5",
+      "sample_sha256": "8d39c4db72360d04a7661e5fa040e8ecc5ff490d7317abb778cc0b35da3b3f14",
+      "answer": {
+        "run": "f8e211fe-94b5-4b85-af09-59728498e92a",
+        "session": "ses_01MAGS01RYZNKKRXGZD3B5W3QD",
+        "task": "run_01MAGS05X4K018X3886VVMDWCC",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "de0da102-1c42-45e2-98c6-a53d7e392ce4",
+        "session": "ses_01MAGTR9SR71A5E5HMHRYH2XPV",
+        "task": "run_01MAGTS7RP25NBP9D2PXY3P7GV",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "6e36bf9f-5d13-4bbe-8f2c-acfcf658341d",
+        "session": "ses_01MAGY4KPWMG3JAZBQT899HM5T",
+        "task": "run_01MAGY4R3AEY05YEK6TBPNC6ZN",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "948aa4e814c349eda767f0d30189688c9bb69625276f26bfbd1cc216be77e73d",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": true,
+      "decision": "1d6d479cf2fbb1eec6f34762f0db56b3973e0b8b8bc6d9cc4b57ae9784d71223",
+      "settled": "fe4969bca19da87b9e3f7cd06cb978c2a1a79f936ed1776b1821813a5d671f65",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-9d402bdb72e8f74a"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "923734f747107c83b00d5cf918efec5169b026151358018d72a49e05de52c8a5",
+      "sample_sha256": "e9385b31dc4c44213d78009fccd6692c7bd318bd29d65ab9e721bd59acb60ee3",
+      "answer": {
+        "run": "cc6f472b-6301-445f-994c-ddcd11b09d11",
+        "session": "ses_01MAGRK6GBNWE1VBE7K8CCKT48",
+        "task": "run_01MAGRKAK34481R63VDX9NTBTC",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "872984b4-75c4-4cc8-b4ef-f8f834ebaf5b",
+        "session": "ses_01MAGWCA2GRA7KDVHK70R638CS",
+        "task": "run_01MAGWCED006GDH08W80W6DZ9W",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "cb9697e0-6765-4f55-9838-9a689443b5a8",
+        "session": "ses_01MAGZC0EF3ECPBS7TNVV2XTCY",
+        "task": "run_01MAGZC4TZQK7NFYT9ET9FFZVB",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "f848b1621df5350eb9b5a8f6f974651ccaa15873165bfeb4fb96a2a2a90d5ebc",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "ccf874f1ddc5dd8220e64f286ab045717eabe65ce6bf3096890bf047fd080120",
+      "settled": "557a4a44a190d71e3c949028cc747402498af119a543733d91e1523eccf77f77",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-923734f747107c83"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "b0234ff5eb1cd8d5efe8546328ff1fcffb91634c3ed0cb81e728a3e403c8b474",
+      "sample_sha256": "3cca4251864b0d9e9209655c65c8bfef3113d5ead1accbb9881cd365607c10a1",
+      "answer": {
+        "run": "1d9648dc-d6fb-4860-bb5f-b4303812a916",
+        "session": "ses_01MAGRPY2WSJ29DB203XJ79KKK",
+        "task": "run_01MAGRQ2GXYS0KDQ1TG38S3GPY",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "8638b233-0c4b-4a3f-850a-78b3982aeb7e",
+        "session": "ses_01MAGV256VJDBV8PERTSP62EMN",
+        "task": "run_01MAGV29DC4CC4KGCRPRM1VSY1",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "4af48bfb-22b4-4673-9331-600c37b6b0ca",
+        "session": "ses_01MAGY4JQNVE0RF4AVR99191KS",
+        "task": "run_01MAGY4PXB6GTNH2ZXDR7EF2BW",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "8fc45bf4f721ca5ba25e923113c9ce9a767d2fe8322946e3a8e186b5002acd0e",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": true,
+      "decision": "5806ff349935cd1d60ce4846752ab4998d841277219d5cbd4736247164e2b882",
+      "settled": "0739173499f921a4826e393837c3f29f5a29f475796d193073fc3fe2a670c027",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-b0234ff5eb1cd8d5"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "1d385e87c6822d1513a3adb4671dce8b2c5ee0b06dee87c0bc40d78cd85e459e",
+      "sample_sha256": "8b187ec7c0d144752b2a1003376110ffdc8a1aaeab0a795a84c6359ca70a66d4",
+      "answer": {
+        "run": "6fe7735f-bcd3-42b9-8537-de2eba070e51",
+        "session": "ses_01MAGRCW8B589A04WAPG5Z7BZJ",
+        "task": "run_01MAGRD0BYH2WPB6JPHQ3KT6YE",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "b532b4e1-74e3-4293-ae7d-15a5123e00f9",
+        "session": "ses_01MAGTFQPXPZ5BSJYYVBN7QHZC",
+        "task": "run_01MAGTFW26YXC7RPGNS16GFGCQ",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "7092d90c-fa06-4a63-bb00-0d7659cd8ca1",
+        "session": "ses_01MAGYP6RK5W9XY2TC58141NH3",
+        "task": "run_01MAGYPB4N7953RN79G1DRRVSC",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "9c16745f72955482e3069b5992bfda5548b67c4767d8653f1725d10b7810bf70",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "f065434b9ec08eed9b848cb1c3bd87830cb6358adee71133199ff8410961b2b9",
+      "settled": "da1b9d6e045609bbcfc60f0908be928c807e790158d4434399aaf0923fec3229",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-1d385e87c6822d15"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "4bdbfd8306b99135ec11050a92bdeb6ca0d2510930e4990904f9827063ca8221",
+      "sample_sha256": "5de429688267b2d4ffe895fbe6576f41a298940a94219e00c7a69109c796908f",
+      "answer": {
+        "run": "b0f69444-cd23-4507-89b4-715a0f92f952",
+        "session": "ses_01MAGSV49CNVEAFGGDAXC2GV30",
+        "task": "run_01MAGSV8FB8DC8AFRNTHTF7V42",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "59d451f3-5115-4280-b2bb-367bcc98e450",
+        "session": "ses_01MAGVQRWAS565YYR5NKE2WCRY",
+        "task": "run_01MAGVQX34ZRFEYD4PD6J0MFWF",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "d21371c5-17d5-489c-8373-65c1cb7b72f5",
+        "session": "ses_01MAGY4KS2YAXF34DXC3JG1CB2",
+        "task": "run_01MAGY4R2TW650N4M84KAQ8HXX",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "1cd05bea1d5428c169fe1109c099c980520b8ca47e37161d85f08d9a3a237415",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 0,
+      "issue": null,
+      "prior_retained": false,
+      "retained": false,
+      "decision": "4e6cdf3d3385dfe65f611690e62cd6e9c97be8cbed70e76321074fabc459ad78",
+      "settled": "72883383a79d52c52861d4488cefbc6643575bcd717c1ff0d606b42340ab62c8",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-4bdbfd8306b99135"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "2b5552bc7291d9bae3ba98781378b084f98b8e4a84ac23ef9bfd68e6010acb10",
+      "sample_sha256": "12bd555cf82a4a82b8cf9d5f1e769515a49ad3408a9d07f7a4fde3a240d15c02",
+      "answer": {
+        "run": "d4da7f29-dccd-41dd-b1c8-d74f5a78ac5d",
+        "session": "ses_01MAGRTFSM50X5XG1PZD3VZCXD",
+        "task": "run_01MAGRVBR2W8T8KQTBKY0MXAQJ",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "cf37305f-1a16-4067-9518-3d1f5d92d3f3",
+        "session": "ses_01MAGSXQE1DPZ854VT06T9Q7EH",
+        "task": "run_01MAGSXVKN71M3MXCF5GNQHPXF",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "c002f514-bb38-4cc8-9d86-1731a554d12d",
+        "session": "ses_01MAGYVES8ZHBMFJWDD9STMP5S",
+        "task": "run_01MAGYVK3N5DBE6KTWS838KGZW",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "d75bf3c5cd0ca13e852b3818eedbfadeda257da075de882d4fc21db6017c0b6b",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "5b7d0c7ae718464cfffe5d0755b64658a0c6c77363d756a84c510ab5f8f6b009",
+      "settled": "cdea7b783cce7fdec8186bcf07eb15a089a55e4ff847a30ed5b99023e15ad6ff",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-2b5552bc7291d9ba"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "84f8669843601a2e62114b7a9c1b3593fbc8565250eeae8f3d2e94a93c1eb2c0",
+      "sample_sha256": "c05bd74f5debf7d29f3f2939a86227e274066d93f4485981039f314b1c6a1a18",
+      "answer": {
+        "run": "144c1878-1fb4-45f9-aacd-c0b8c20a84ef",
+        "session": "ses_01MAGRGWQ9QSJRM7QX4WFJGZP9",
+        "task": "run_01MAGRH10MKZ5C9GZ8109KS11Y",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "edf41fd0-71ef-4dec-bd18-b152ab59449a",
+        "session": "ses_01MAGWPJ32PZ0YZXM3VRSR1XMF",
+        "task": "run_01MAGWQE0Z88ZXXM1XDCSBTCAC",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "da4068ae-77ca-40fe-8e89-ffec416db675",
+        "session": "ses_01MAGYPEA0DSYA9QPZP6S8R2MX",
+        "task": "run_01MAGYPJHHJWA1GV8K6QTF6PNG",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "1c21b4126592e69eb8d75d3ca9b42e18f98f455271695bea9c9a4b81a49eb9cb",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": false,
+      "decision": "100cb4da295c55be9f6c532cb17ed33fb895fe382b622b5f8bc90f5c09bfd256",
+      "settled": "25167d02d2b7cce068f6bf36a61c46c0d83a531717f985a899455d931dce000a",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-84f8669843601a2e"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "4783e242fb0df7aa279b668c3f57cfef76fe0101a51feb4f224b0a91d41e49ce",
+      "sample_sha256": "8780e7fffc2bd8e89b98e9b8de616f092c1b05958b62e3426df791341223c8a3",
+      "answer": {
+        "run": "7b4d69b6-f2ac-48a2-80ff-cb1bcb83980f",
+        "session": "ses_01MAGRM0MPBA0PXBCK9XKGBEQ6",
+        "task": "run_01MAGRM4RAGY2CCSVATXE6KB7V",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "1c882101-65c5-440f-9cc9-c37b8c6a5ef6",
+        "session": "ses_01MAGTYFHF29XCT2M9ER90X6SG",
+        "task": "run_01MAGTZKC371N8KW57NGGAFAG6",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "f0d023c3-7f37-4da3-b38f-4ed687e0a923",
+        "session": "ses_01MAGY4JQABWGYACEFV21MK15W",
+        "task": "run_01MAGY4PXPPQVCC3DM3236M4NY",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "c69c4f897dcf26a26a12bf6de872327e2824e288714fa1c885c657b7e52fc8aa",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": true,
+      "decision": "77920afbcbe4e83336191b1bcca883c6212c1000308353e0eed999b54e2c257b",
+      "settled": "be9809571fd751741908f9b5425fd8c50d35103d9f7962844aba6dfbfd5876a1",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-4783e242fb0df7aa"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "d1fd913bbaf0aa01dd6eaf1b0bbd04bcf707a4428c3d156f155e76dda336d080",
+      "sample_sha256": "8dd34226a279214c4a00936c9a937d39a84f4fe2f25e92efa331472c4ef656ad",
+      "answer": {
+        "run": "11777bc5-a446-4997-97ca-92267b071378",
+        "session": "ses_01MAGSHA67116MZYX4JTDX9XSB",
+        "task": "run_01MAGSHEHAJVBSCS8K0HE18JDR",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "edf41fd0-71ef-4dec-bd18-b152ab59449a",
+        "session": "ses_01MAGWPJ35KMSJFG8YX0JEEW6H",
+        "task": "run_01MAGWPPEJVS7TWPPMHDA9X1XV",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "c649764e-f06f-48f9-aacd-26d35509052c",
+        "session": "ses_01MAGYGH729YJ07NV93NE5RCC5",
+        "task": "run_01MAGYGNKKZHMV5Q6K989ANB0Z",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "3074fe765f5a6ccf8f392649c2ca8f575461421340fc2d06393929d405c082e7",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "4b436aaa5954ee2bfc61f1f6725e5812ee5b3e5d966c362ef087f300a6adc5f1",
+      "settled": "dc48562102810b290209fca8900014a8d6ac722d77cfa7f26ef3dae2eb92dba3",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-d1fd913bbaf0aa01"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "f8e606d83771bb8929214a1cc59fcffabce18f72cb1e575b3b9cd6eed970974d",
+      "sample_sha256": "16f8033bb9344a52fe341db437cdedf438f99bc5f75f1b7a0539757314addb3f",
+      "answer": {
+        "run": "1d9648dc-d6fb-4860-bb5f-b4303812a916",
+        "session": "ses_01MAGRPY2Q41HNPPCGEARXKCAG",
+        "task": "run_01MAGRR1VS1J0GNDW1YS14W4EE",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "179b9d50-53f5-4292-9f8b-8ac0c23b624b",
+        "session": "ses_01MAGVXJ12JNNCR94DYM5WEV3P",
+        "task": "run_01MAGVXP4YRWZQ86JDWFBQDASZ",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "59b26b02-e0e4-4fee-8ce0-87f0e6e0409c",
+        "session": "ses_01MAGYKEY5N204PME07E3FPQZ7",
+        "task": "run_01MAGYKK4FV1RZA5VWEX6RV6A5",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "61fc01b01da4d162e032193f62eca3d768a18dafcd587fc737dae928bcf49c06",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "6df7194f4f76344e8182030c41e8d7cc9ae5893b2fa9afec750123b65da061a6",
+      "settled": "7808e3e826efe98609c2b734cf0155fa30338430fa037491595bc9610b52b449",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-f8e606d83771bb89"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "5c1da0f378e85eae262bf46cc0a2d1c845a0d79747ddccdb3b0cbb84195f960e",
+      "sample_sha256": "aa627248f2370c132bffc3927daf62268e774f863d0f0ab8303a4c1238c88007",
+      "answer": {
+        "run": "4fb9038d-6300-401e-9fb1-7ec8cfeae992",
+        "session": "ses_01MAGRYE140GHCGP86T2E5JXD5",
+        "task": "run_01MAGRYJ5VPQMN3CVB2S0PEHHB",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "919217b1-454b-41f3-afde-2e42a449fafb",
+        "session": "ses_01MAGV6MA1B642JP5F0Z7FSZAM",
+        "task": "run_01MAGV6REPYXKRXFPK5CG797X1",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "a47aaade-0adf-4c56-8be6-7516fb95ada3",
+        "session": "ses_01MAGYQ6J0ZCBQD4GMZJTG18TE",
+        "task": "run_01MAGYQAY0MY4FAK26ZKBEAWSP",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "2e201ea7edc2b7fc1406ad84d89393a2cdedf3f5c380e6fb5c57c6d212642ca2",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "00c3a46183dac91c96a9006aea17bebfe11e22e32041a7e318411c17f98e9390",
+      "settled": "b3c537cdcbe80116119e43e0eb383d157c1993fbf0532bd99dfee188a8c6822f",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-5c1da0f378e85eae"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "02351c6095dc37cafc3dbcc0e24e5c2ab96082851c1a6476090c4382c1220214",
+      "sample_sha256": "988930deef7e49d6f643b8cc4d45953b344fa9c24544ab53b4db1f32f2471336",
+      "answer": {
+        "run": "3fbfbf86-dc45-44ca-b1bf-120bb1f2b73e",
+        "session": "ses_01MAGS63W0ECZAH2CZTAZ5A88X",
+        "task": "run_01MAGS6671G1D5DT045GPKSADN",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "120ebe72-98c8-45c0-96ab-a36bd9d3a417",
+        "session": "ses_01MAGTZ7PN22YV533R5292TSJM",
+        "task": "run_01MAGTZA5TAYVD640YQYD5HSV6",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "56c1913e-9931-41c7-b98e-ecdd1636e011",
+        "session": "ses_01MAGYT5PT060HKCCAT58RX3X8",
+        "task": "run_01MAGYTA2JA6NXA41WYWYFW204",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "ed15ee8abe27edefab494a0c1da6269a4ca5a515ba8a3e9f665ce684ccc1cdc0",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "5706fbf9777a9e6960a474432b6c2f6eea9573526441973d677a3f307790508c",
+      "settled": "d20d553069d24600ad3b077679874fffacf673365f8aeabe02ac648050522219",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-02351c6095dc37ca"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "9b61787edd7c244bdfd30f0455b606f972929ba36b9fdd62aac0db97b1a80b75",
+      "sample_sha256": "65d22fd345b91540690ea01c1b0f6163424339edb1b79757506fb629d2aca023",
+      "answer": {
+        "run": "b5e3c7bf-732c-43fb-a7a8-50cd35c0b656",
+        "session": "ses_01MAGRFKH1CW8K04SZJADEGX5C",
+        "task": "run_01MAGRFQVA4TH0AYVP3FQB6QYG",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "dd116dbf-a8df-469c-83a6-3a6953cf7221",
+        "session": "ses_01MAGT59MRXE5T8472QAMK8YQW",
+        "task": "run_01MAGT5E0A3PFKYFM2XP6QG8N9",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "da677cb0-0188-4c5f-943a-1a4f5b2cc327",
+        "session": "ses_01MAGY4JXPYJZ6HWYVVPZVANN2",
+        "task": "run_01MAGY4V0TZ9HYHDPNXX0R9NAN",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "dfb7ccc25f13b6ea7f2269921b10e1b3f0a73b4c59bcd6e6bd2ab73626a98692",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": true,
+      "decision": "ca37e69397ddd08c427edfe91627507b4aab4922612bc89cf63d387bab036861",
+      "settled": "3d2c02401174b6c6c60abd6efc69fcb89a48998f36b4f8daca0ae03ebbed8722",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-9b61787edd7c244b"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "8a8313964e9141a8ef47489188b260d712d56f54194784cce6d27f0b9cb5856f",
+      "sample_sha256": "40063e443ec78f24f04c9cf121e7cf997a094c2a3fc81a0cc67fa3f490d38344",
+      "answer": {
+        "run": "1d9648dc-d6fb-4860-bb5f-b4303812a916",
+        "session": "ses_01MAGRPY2RXW0D3T7NWZZ3J569",
+        "task": "run_01MAGRR1XMN3VX4TW9H17TW0PD",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "1a30e410-38b2-4797-8959-a3a1154e31e2",
+        "session": "ses_01MAGTR137DPZQYNMT3YBJJSKZ",
+        "task": "run_01MAGTR59964BQ1FYN6S5TB085",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "e37fad07-0857-47b6-a30d-7fb6f372fa8e",
+        "session": "ses_01MAGYYRFBFS720RFQTERF142R",
+        "task": "run_01MAGYYWVWV5ZGTW5G3P2XKVKR",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "c77e55a665d2cc2a1c294315f7dd849f81beae80f07b8314af7dbd06c47ac9ee",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "12e2c6da230ece82f617e06e7bc223b94014a98d30d26b4c02f38dcfa4e4e148",
+      "settled": "e0f39c360a3b33e61055fbc51127689d0411af698161b9af020c932e9b2b64d5",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-8a8313964e9141a8"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "eb74c60d4b974eb7ec3d08089d7d6498e712fac7b84ac0265c26beada5a350a0",
+      "sample_sha256": "fdd9c91fb332e3f2270414fb0e842c925586b7c41c537e2959d01feb6075c781",
+      "answer": {
+        "run": "a57a90e1-f47c-4d4c-a144-35928848dc16",
+        "session": "ses_01MAGT7MFDP9284TFNF77HJE5D",
+        "task": "run_01MAGT7RNYZQDQJSYFGAQ86T58",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "28f1411f-b81c-4d63-ae6a-902e045cc08c",
+        "session": "ses_01MAGWQPXSTF0Y971TB9J8ZYEC",
+        "task": "run_01MAGWQV8ECQC62MAVAYXY5DNJ",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "19ae6be8-bf2b-4aaa-b072-5fa9b62a731b",
+        "session": "ses_01MAGY4MXPRW45NZ3CVT19F7SX",
+        "task": "run_01MAGY4TZPPNQSHQEJB7G7YVDK",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "8f25bc2d3584a39c24e0cece7ea2df0f3d73cb79f18d4f0825c80bb5e529db32",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 0,
+      "issue": null,
+      "prior_retained": false,
+      "retained": false,
+      "decision": "95589cde035bfeace3c1e4da980583caf0d506498828465e0ec5328490a06860",
+      "settled": "bde470de9866e718eb78726a45d5e69c11ef6744652513b1ea09115d161a5bdc",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-eb74c60d4b974eb7"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "e6ca4cb0a3a59977785636927235536e640406a4f2ab7d117855bdd627e65605",
+      "sample_sha256": "423ae7f30d814d92c1af41614fa94a6d5b8bfd69cc36efa471bc91f668b64f40",
+      "answer": {
+        "run": "e114c0cd-c4b0-4de6-a4f8-f887f4f453bb",
+        "session": "ses_01MAGRPRDMZ37ESRRZWZTASW0B",
+        "task": "run_01MAGRPWS8MMRK2K7AQERGT8GW",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "b5622ede-cacd-46f1-be9d-b4bdf5626017",
+        "session": "ses_01MAGW244D4FMYEKW4NHK98477",
+        "task": "run_01MAGW289NNRPAW5N2XA1EKWE5",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "b14da898-9675-4fd3-8580-17586a61d60a",
+        "session": "ses_01MAGYERQWWZMD73ZVQCTCV3CX",
+        "task": "run_01MAGYEX33HFM2H9VJBM18BSSZ",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "9bfa4453d376cc1ceaa7f6dc371af8b963edb2e13e42e11e9617a8ad93530cd1",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "f2bcc5c864596ecff80d4e7062434669ff09ecf37f585fd444e87cd7f4feb8e3",
+      "settled": "d57eed8f19fba72902a5498a43c3debb699c10eb80f8cf824886a832cc664a63",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-e6ca4cb0a3a59977"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "0cb1c41b30448e313b91d7d2e4da1b3e7e39c22bc7da481096e56deaf2b18a83",
+      "sample_sha256": "ed600b4cab5000025a69cd12a74507e97f1bce4d790a42c986404c02ee8ba5af",
+      "answer": {
+        "run": "d9c27356-3cac-4842-bb98-0fddc337b51b",
+        "session": "ses_01MAGSMSBMSPXYDZ3DE1XGV6KK",
+        "task": "run_01MAGSMXFVTVQN288THV81ARSH",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "d768583c-c8b8-470b-b949-75891ba888ba",
+        "session": "ses_01MAGTZP8V3HDWHB122VGPRAH2",
+        "task": "run_01MAGTZTG7CH2RV92GC3QA284E",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "1e8a6a0d-fbb2-4daa-b3b0-9fd3b7ae2ba2",
+        "session": "ses_01MAGYB16PK3G5G8RWCGRX6EJF",
+        "task": "run_01MAGYB5DVNESG9HH3H0DKFC8N",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "01eab2b93cc4dde735b58ecc64ca199b44448bcde8ae20873b6e0e09bf5a7649",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "c67d1bfbb0c317091cb3b7279d95556023d6cc355e333e09ac67c5d3a3943947",
+      "settled": "e99647539b40b17d1976fab0fd2175397a1eb432a549e7eaeb17a20b16655bf8",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-0cb1c41b30448e31"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "7630fa784a85db0560fbdc192bd410661c7a356689b89f69e3d157c914f65201",
+      "sample_sha256": "a0f14560349b8981a2a00853cb449cf7ac36b2fdbe242b814f24bbd54c624ed9",
+      "answer": {
+        "run": "0a751820-cacc-4771-88b7-4b28256c9e73",
+        "session": "ses_01MAGSEA94PSQMESD17Q2M7TWB",
+        "task": "run_01MAGSEEJZXP6MHE8TG5DH2FTK",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "c23200f1-3b79-4b25-8b0c-7bc489dc6ede",
+        "session": "ses_01MAGW5F2Z8HBNFDTH8Q2EQHAF",
+        "task": "run_01MAGW5KDHB7CK5GA29THD6J62",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "f58ef980-add5-4728-9b7b-bb4e83ed2a7b",
+        "session": "ses_01MAGYR7KJTM14GZD2TYD29391",
+        "task": "run_01MAGYRC08ME341AAJBEMGCG57",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "d12f5a5f82ccd4d1633cd87872d7fb23c48a95b532c9a7578854b1a4d4c31fff",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "12692fb2542b35186f408a8f353b0e833795f340e39434461498103f9bc90fef",
+      "settled": "b670b3dae3cb0a0ee13c124473c188ed993206f2209ed7313b32915500318db1",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-7630fa784a85db05"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "addf53e82b41104ef4fa816bef1028c080bb2c359469679106e70ff8e79c0222",
+      "sample_sha256": "82b8debc57b3cb1ac8f82f0d385380f1a77bdf45edc32d1eef1f73e440b5c04d",
+      "answer": {
+        "run": "9f7b1fb4-1cbb-45b1-b6a8-a0726b6c7b67",
+        "session": "ses_01MAGRFDZV63BVQ0KZNM25KZCV",
+        "task": "run_01MAGRFJ7SD19Z29KRTS6QYJV8",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "0d713b56-c5c3-40a5-aa07-12777a244952",
+        "session": "ses_01MAGVBP7ZJ1M35FD0E82WE7FY",
+        "task": "run_01MAGVBTN1XP155637A7P1035B",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "158aa145-b177-4f92-9c82-9258d9b445e1",
+        "session": "ses_01MAGY4JWHCPXE6R5VXYAPTB2B",
+        "task": "run_01MAGY4S3CGHJCNW2RE3DDJB3N",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "fce815f1989e9938244506691ae25053a79242c7301a57a9b37f19160168a19d",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": true,
+      "decision": "d27a3da224609527c4a309f65e8963b71431bda61e92afc84dfb4ca2a01db3b1",
+      "settled": "53e88c894e57d3b4967c828c6b0352c1fdfc60c7bc70004629ab27d574500075",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-addf53e82b41104e"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "5bfc66af4ecd7c0547532094ede0b7e9826916de6bef9586b3ab60566fc9612f",
+      "sample_sha256": "a54c1362629b06b51cde9aa0275581f00fbb9da91532ce4b4fa390da2c828f79",
+      "answer": {
+        "run": "6c9f21a0-305f-49e0-9e0e-5c4a0e7426a5",
+        "session": "ses_01MAGS5QE5MCP5DV70PE76Z7YQ",
+        "task": "run_01MAGS5VMT0EDYWRQ2ZXRD9S7H",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "712fbe39-2047-4b64-bd78-fa1b3f926509",
+        "session": "ses_01MAGWZ9360VW0CQK1C6SYF25R",
+        "task": "run_01MAGWZDF8RQ08HRJWMF6WQZQC",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "8b56fc41-8f9e-4822-bedd-673b735043f2",
+        "session": "ses_01MAGY4AW3B13F1WZ0M6ES3030",
+        "task": "run_01MAGY4F1G5TAP0T4RBSNYQTBY",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "027453cd5f45ce9e76e453960e449ac6153b47d8767063fa463aa5eb17368dd4",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 0,
+      "issue": null,
+      "prior_retained": false,
+      "retained": false,
+      "decision": "7e0420e11ab568e12cb7dcb0a18fde6e4846355e63aec71a95033543a2ca497c",
+      "settled": "7a1883190e65da3616d596f1c12cb8a3c9456275ca23cc659d958476918469fa",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-5bfc66af4ecd7c05"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "6507c37e4d63ef3d2ff8d78db0b9e0a7c8349afad87d778d8647589e761ffcde",
+      "sample_sha256": "09da51e5d1ed7a8f36998d18eee395a59010af99976157f1a46437935e3743e7",
+      "answer": {
+        "run": "65a6437a-aeac-409c-8562-4f069cd0b28e",
+        "session": "ses_01MAGR6XQK9WMZ557NQY4BMQTS",
+        "task": "run_01MAGR71WSP81Y7G6BCKMKC4ZH",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "a828279e-a898-44dc-a6b6-1c9cdaecac0b",
+        "session": "ses_01MAGT1W7Y58Q23M72CW31HNS6",
+        "task": "run_01MAGT20JFAJVSMC7XYK9GX2HD",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "7ef42709-6529-417c-835c-6b5a474e6db5",
+        "session": "ses_01MAGY9FSQKZ8S5EXW3GSWTN2G",
+        "task": "run_01MAGY9M0AFGP8R399FHC8TWJA",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "c9a9c0415b62a073271c951a4328b84df89d29ff37b6537c3b00e2f769841629",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": true,
+      "decision": "e895bf3077370ce482eeabe159f7106c1409a198a4e8ebcef66d49ed87864f36",
+      "settled": "d729d964aaf9de36aac9ff5efe4d0f149600ffbbe2db8fe2f2f71318994095c2",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-6507c37e4d63ef3d"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "f0672c75f35771a5e117c5200c97f900fb3e38363b1021d4f0e8c200f964cae1",
+      "sample_sha256": "f810ce43c1f946db9d694be9533e4acac2283791704822b8d1d8a8b32777d784",
+      "answer": {
+        "run": "d4da7f29-dccd-41dd-b1c8-d74f5a78ac5d",
+        "session": "ses_01MAGRTFS58V7DMD9MSC3YX586",
+        "task": "run_01MAGRTJ8TYKJHVD6PV9HW16VY",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "6fd7d804-e977-46f4-8948-861b4fc25a9b",
+        "session": "ses_01MAGV0DPKKZ9GP71PKMD96AKB",
+        "task": "run_01MAGV0G50V5J7VHA4X2TZ3QT9",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "c8bdef81-de99-4d08-b8af-392bd1f440d2",
+        "session": "ses_01MAGZ7X8GY28DR5TC1EY45HC4",
+        "task": "run_01MAGZ81GQEMR84DCYZ6Q0R6H7",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "e6ec57ba45cd2941cd12f74b58fdaf2e93829b1f9ce0ff3dec957a0a8264a032",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "a80e0b2908b20a9813ca1ef10deeca74d61e766252c7640df5118cbe544ba749",
+      "settled": "6419ea614fe8b87461e0136f7b7e84f432c25afc65f8d457be922b22fdac5ea6",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-f0672c75f35771a5"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "cd3e58743e09271819e1953b512d3bc50b3f616bf365c1cb30d0913a7877aa02",
+      "sample_sha256": "86c52791989c2ac730037be097b9fc69ba4befcb28d0729e40cd934e16d7bb6a",
+      "answer": {
+        "run": "74785068-d3f4-465d-ba86-40f9a38d0089",
+        "session": "ses_01MAGRYMFGHA7FTVWHETP946Z6",
+        "task": "run_01MAGRZGECW2WY6BJXS4BJTQP3",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "1ba1e41b-5adb-4cb8-b7eb-b7f9f08ad947",
+        "session": "ses_01MAGVZQCD5BQYR06R248K7DAA",
+        "task": "run_01MAGVZVPDYK4JEKDDSBCP688E",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "3bda489c-3f25-4b76-8d74-9be172f1fd7f",
+        "session": "ses_01MAGYD2J11R0GHMZXYQD5Y9C7",
+        "task": "run_01MAGYD6YPE8ZK0JT6VPKZMJ3F",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "f14be6ec792758ece669a81718fa35a3a9d88d3e52c0236a02b44173cdd71093",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "472861c4e4b65111b76a481f48bd1cae77ed6fcde53a3f30d65dd35b73e009e5",
+      "settled": "2ea2b9e6fd5fe9bfee476a1e4e38fd6658a6b1430fad15fb2412775ba4742908",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-cd3e58743e092718"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "2053190a359d51399eff5c93a853827f861f3bce7b7009a672dfeb911edd1c00",
+      "sample_sha256": "04a82f4d1ece2739fedb424ea84f1bbcdd6761e464683cdf333285ffb0fe8049",
+      "answer": {
+        "run": "fd58aedd-b1f4-41f3-af46-c86ac96aa510",
+        "session": "ses_01MAGRGCDHBD08AGMF27FZBGWP",
+        "task": "run_01MAGRGGGBVGD2XB152XC9MYDS",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "66f5da98-989f-45e0-aed6-65b03c73058f",
+        "session": "ses_01MAGWPH8XEPW48VNXJMHSS1JG",
+        "task": "run_01MAGWPNEB3R58S3MQ3VGBHDG9",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "980b69c1-931e-4356-9a70-5245e0c6a0d7",
+        "session": "ses_01MAGYHQRR93VSZZVCWJ6RJHBG",
+        "task": "run_01MAGYHVZ15K2KR0Q2KJXV0EG4",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "f20726c2e4615897a56a20f3a1584152376fa1012645551fc851c19418211272",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "33c1e2c0af20842bc66fa7fbf8abe3382de2b9c3a13437e56358cb29cfb8430a",
+      "settled": "70903cd272cd519e899a99fedb36f7ddbb3ae532e91db05715064567eed9c4a2",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-2053190a359d5139"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "2c4d2201d9eb99b8e46a1477ce6378e8e0e9596ea99171b385766be1de49e900",
+      "sample_sha256": "bb967c12fe50616ecf472ecd3715727dfc348f33e3430c7cfcbddbc3e6221f41",
+      "answer": {
+        "run": "92ed2606-4e6e-423a-b843-ebb66b37a02b",
+        "session": "ses_01MAGRCPPYRED32WK3ASHH8XZH",
+        "task": "run_01MAGRCV2JHFM8R8916GHF27MZ",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "377841ca-b5f9-4044-90c1-33ed0cc11bfd",
+        "session": "ses_01MAGVBWE763A8597PPWW0WMYB",
+        "task": "run_01MAGVBYWV1181BC1W5P5XR1NZ",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "570ec8b2-613e-413a-9098-677a5e3ff439",
+        "session": "ses_01MAGYB2GGSSW4ZS5GKCNPXFD6",
+        "task": "run_01MAGYB6P9KHX207G1CY8EYF26",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "56643c059737c33ba85b1c88115a88791a94c92b8218a01a9caa44c3450f8182",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "a63f6a8be750cb6136d5a4eefb0d1ebd0e9e72cfae03bda50a13e12233789e8e",
+      "settled": "30b8515454e91ba916016fa8edccc765535c713ce9e04684368f562c918b5feb",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-2c4d2201d9eb99b8"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "6ba7b3097d2cd36c55017fc7f254d5e57d4c9334448b40c8d7a62744b6a95f6e",
+      "sample_sha256": "df0521134cac0c20797c43c4cdb9b8033391440281ae9bd75531593044b7ee62",
+      "answer": {
+        "run": "4a0595eb-04e3-49e4-9726-eea7d328abcc",
+        "session": "ses_01MAGSDCYVR95DX8KT0DBQ3BW5",
+        "task": "run_01MAGSDH7K64T74Z8BWKHBFNVR",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "b24cfb3e-b0b3-411d-84a3-7b2c9dd5362e",
+        "session": "ses_01MAGW575V1V08RE1WQR58MN0S",
+        "task": "run_01MAGW5BD7JZMQXE12Q71AYBTQ",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "c485300f-e6b5-48ec-9fa7-82c00f697a0b",
+        "session": "ses_01MAGY4MX4Y0YCZVW3M69MXQJF",
+        "task": "run_01MAGY4S1J769N7AG42PJBXXJA",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "94d20f69da55ad51ef6cbbffcffcd92411b9accaef4dd6c4408a16b1ba48dcbf",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": true,
+      "decision": "793f4717fc6b8478df40dbfb5b6ec4db6ec91ffe1bde5810fb0a2e3dc6bb5513",
+      "settled": "d05a78e425761250b5adf811594393d765225a2ebc9d36f6295359be4e8d945d",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-6ba7b3097d2cd36c"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "1ddcdfd967e02a6bff08e175d27e4361d94082e1bdb5506816e347726c7e8172",
+      "sample_sha256": "151b89ff148e748cd6ddda481fe57d9b7f25d447a5408ed434cbdb8351a7587c",
+      "answer": {
+        "run": "9acc9cb8-202c-45d7-82b4-58ec8598c845",
+        "session": "ses_01MAGSN0TT1P4GKCK7XVT3EP1Y",
+        "task": "run_01MAGSN4ZNR6QN2VZCC2J8Q4BT",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "9f5ee931-d3c8-484c-89d6-b251f1ce33f1",
+        "session": "ses_01MAGXAQ3XEDXJ5DA82MMSX58S",
+        "task": "run_01MAGXAVE6R6JNFM5PATSK1Y77",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "dd10e934-53dc-4913-8df7-1b7fed8664e1",
+        "session": "ses_01MAGY4KFJZJWTSF20PY6VGS0H",
+        "task": "run_01MAGY4VP0CNRKE5QHDS89B1VH",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "9ba1bd0f2ec31c4217f353cce04ea5cb7b921ca8fd1f20957a8a19a750e3b9d3",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 0,
+      "issue": null,
+      "prior_retained": false,
+      "retained": false,
+      "decision": "ac8f3158de78f8e0f994dd86ea5ed6727c5b52d2867f79f274c9d21978de8c6e",
+      "settled": "4000cd10ff5ebc44616e68254d6f68e78f42d0beb04052a5aca53c4746d99d04",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-1ddcdfd967e02a6b"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "dbc85b5bdd00b606279cd288783bac2ade75fdfb4b8aaabde9c88fab93d17ce6",
+      "sample_sha256": "cea86da87b00aad742f67d6b86b52e143bf3bce6e4f2ebb21c46b14a35ddfac2",
+      "answer": {
+        "run": "139cf471-417b-454d-a4aa-d96d6b37454b",
+        "session": "ses_01MAGSX0E4REMZQ0XQZ3GETRBA",
+        "task": "run_01MAGSX4HH6H02KXH0J9STRFXB",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "17eecc9f-5177-4109-931a-097f92b198b8",
+        "session": "ses_01MAGX7MR6YBPSFHMGQ1CGSDCR",
+        "task": "run_01MAGX7S3QVMZWB30207X5JBCQ",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "5a38f581-eb77-4790-bb1e-c9125c620b62",
+        "session": "ses_01MAGYCJMSHKJGCDNQA7HDE7CC",
+        "task": "run_01MAGYCPTZDW2ZVC9JC03NAT1C",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "65b9e7cb53172c2911712cfd21dac0523be50f38294c7bab563711914145bdc2",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 0,
+      "issue": null,
+      "prior_retained": false,
+      "retained": false,
+      "decision": "c806087d2a5c8fda96a12fe2168da5d456989dfabb547e8bbdebf273c84255df",
+      "settled": "cd26da4397804cd26db066b7d19110e1ee1b93508748873f0c27e8d48e78a072",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-dbc85b5bdd00b606"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "ea8e5bd796fb953b6778d5cb9bddcff313f64142daa4d2699ba04cf29f569ff9",
+      "sample_sha256": "fdc793cd3032f1824e662d5a938ac2c6368fe5dde062fee59e40a4d943935c41",
+      "answer": {
+        "run": "b049f11f-0c82-446e-904d-eeca1d580c69",
+        "session": "ses_01MAGS24SN8X3W99G22B2XS4FQ",
+        "task": "run_01MAGS2945WDBB2VMBEVQ6SBGT",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "de0da102-1c42-45e2-98c6-a53d7e392ce4",
+        "session": "ses_01MAGTR9RYK0GS04P4BTMYPG6E",
+        "task": "run_01MAGTRE6KEF0M0SFYN9NR2CMV",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "6f09b239-d556-48f1-b7da-b9d495f37a07",
+        "session": "ses_01MAGYV7HHEXSK7FVXZZ6FKCQT",
+        "task": "run_01MAGYVBWANWHQY8MYRY5681MH",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "749f7df0a6ee7aa9ba3db2ae2b1317583ae6bf67e3d514e4929fbff22dae11c5",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "dbb44579a63a8e60762abc5dbb01fd2dd173c3dda74ebdfed6309dd10b265691",
+      "settled": "a1f22081ed8bb3a2160bc7c1a25680df27dce4fd3634b8d99380c467b8fa9a20",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-ea8e5bd796fb953b"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "248719ef0ac0f3694a64975dd6f4ff26413eb50fa4bb4f889bab99c77ffe7897",
+      "sample_sha256": "ca74b98f223bd00ce97fe1530637973baa69402542c4760a835262132869c27a",
+      "answer": {
+        "run": "e25d61ab-e4d7-452a-a4ab-290976d4b7f3",
+        "session": "ses_01MAGRR0TVMA6VHQWF3V6B2J5E",
+        "task": "run_01MAGRR4X5TQ4Y49BR30R4DJ24",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "61cdd6ea-cf44-4b45-98bf-da208a6dadbf",
+        "session": "ses_01MAGSHTR2BYSJD9ZAPH55B2K5",
+        "task": "run_01MAGSHZ3DDPTS4MS8G95GV5XG",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "27615847-63e0-4d1e-b2dc-fd0251055954",
+        "session": "ses_01MAGY4KGTVD4MHJJ16EDK68KK",
+        "task": "run_01MAGY4VRCA4GN97112BBQDTNR",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "eddb2da9a865d94712933cee02641b297b97729534ca5cf7cf484f7cad2fc7ca",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": true,
+      "decision": "49fecb7c1d76696ea20a9806d392b861270fa83694a3f5f79fb5d71276815451",
+      "settled": "88b50dcf1b0b1a80bb240e686aee9719e04f6997c32617cc217e89ecf75893c0",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-248719ef0ac0f369"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "bad4edb8a60a15c9b2f17b3e5650e92a7f75d3ad2ca888e75c3ec3017aa46fb2",
+      "sample_sha256": "cdfeb5f6e5c76a730074ea3f52bfc24f2baae6b8dcd535e7bfd178cb68881f52",
+      "answer": {
+        "run": "3e47ec97-5205-4d57-915d-4ec99b9ebc35",
+        "session": "ses_01MAGR93VMFDKA51F25DAE2RT8",
+        "task": "run_01MAGR9849BQ3D11KT9CPCX9BC",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "46a88f68-2fe3-4e4d-8c91-cbe2c24d5253",
+        "session": "ses_01MAGWAQF2H2E0206K9XQKCW67",
+        "task": "run_01MAGWAVPSEVFW1VP0QCHWRXD5",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "0c90f55b-149c-44a3-b79a-fecb4710daf8",
+        "session": "ses_01MAGYK7M4670ZDC4DP2J2AN2M",
+        "task": "run_01MAGYKC0H0GZDVP0A4KHQSV2P",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "49c8f4ee3bc75238c9624ba82ea5cc8eab210dedeac332769349c7b7b3ed2fc3",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": true,
+      "decision": "9e7e2f292aaf7eed50d31371ce7ec7ea0a4e51ba0c5cdcac4d8aea4bd7fe7a98",
+      "settled": "99e7c00f97dd589831e0194afcb70121302a1e6bc2a7005f2b78b51bc0fdf181",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-bad4edb8a60a15c9"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "bc18853796b2de55420531a31cfc51b369d54857b6f023d842dd83c30187216e",
+      "sample_sha256": "415977781ab12a5533c84ee7b517b030e4b14b053acf122eb0e9c738171f109a",
+      "answer": {
+        "run": "b64071a2-a79d-4798-824d-16f4d660526e",
+        "session": "ses_01MAGT147C0G9B2FE3K500BQH4",
+        "task": "run_01MAGT18A7VAFAMPE7AQWWYGCX",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "e28bcfe3-cf69-4f26-b06e-4c23ee9d7e0f",
+        "session": "ses_01MAGV9RMQTMEXYMCC9WXA1NB8",
+        "task": "run_01MAGV9X0BJHHZ966HNJAZE3QE",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "158e8e36-2bee-4bb8-b7e1-aedbf893001c",
+        "session": "ses_01MAGY4JTP3RQT0EPDV7FFPJ8N",
+        "task": "run_01MAGY4Q0PYHSG1Z175KFPT13K",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "9ea6cd2ae8f7479416df2b8fbd3e6e0caba75f28bdc62aa5e16981b0c1c31260",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": true,
+      "decision": "1411b401eed2dc57de81d1c1e78d464ae8640bc7d7f127e9de23ad890465b88d",
+      "settled": "e3fd6d65edb1db14432fafe3715039ef8a6be41e8ae6c4648acdfd95940b8888",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-bc18853796b2de55"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-mix-gym",
+      "case_sha256": "90cc2fb1d80c78747b71c9776ccae3ca19215dea7ca72e91797dafa749915b74",
+      "sample_sha256": "9498c9978250fb9b9103884d71556e25b4e56b0604ba9b15af44840f144a3c7a",
+      "answer": {
+        "run": "2f6c703c-33ad-4a5e-8d24-1e6369305073",
+        "session": "ses_01MAGS62E9Z0P6XPPAZZ89FPTX",
+        "task": "run_01MAGS66M6NBNMJGZSRT7QY0GS",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "6d101d28-48bd-4329-86ff-4824264b3388",
+        "session": "ses_01MAGVDK39R6XX1NZS0Y4XRNQY",
+        "task": "run_01MAGVDQENFNXY42QWC5D01Y9V",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "80243475-b754-4a90-a047-10f36ba68f9e",
+        "session": "ses_01MAGYARZ2JVWD495FGWGGEM6Z",
+        "task": "run_01MAGYAX5HD939JBESMSJ4635F",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "8e3ade68de2893a6093c014d920de2e69b140d2a2d40783ed3138d4c10e55b58",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "9ae5111c2ac904f86312417008af19cb5582e281d6a88e05500bbe140c66e23a",
+      "settled": "7fd23e30208260700f392db56600d353470dc120c292a8f43d39a667a969231f",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-90cc2fb1d80c7874"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "aa77c30b836b23be82ad96117e9e03eb0ed8cbb8b8f3a5e63a6e576788870492",
+      "sample_sha256": "19e5f99c613c6860cda32f74c2668c0f7274395096c31666012df4c9f03def6c",
+      "answer": {
+        "run": "7aa5df13-f149-4f31-8184-66e06daaba56",
+        "session": "ses_01MAGQYDBPXEZQV38W0M8JC36H",
+        "task": "run_01MAGQZDCD4GW7E0BZGZ98W12R",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "b7c72ef3-e1eb-46c5-bf0c-6396ea7bbb8a",
+        "session": "ses_01MAGTEGWPDJ089H99YVNK5EPY",
+        "task": "run_01MAGTEN7R69JGHA3VBJR9FW23",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "1ecb57b8-2eac-4498-8291-ed8285bee4c8",
+        "session": "ses_01MAGY9GK5VH7HYB13CFMXWS6V",
+        "task": "run_01MAGY9MSAB7CG755W7DKRZXK2",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "7f73d0507e4435f5eeb10dc8b76689b76e05c508002fc54e8d9ba869c889535d",
+      "prior": null,
+      "prior_issue": "test_collection_error",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": true,
+      "decision": "64403f90914fad360111b92987d54486a5c29ff8fb7e0097a61ee594fbab9272",
+      "settled": "cca2a1ef440f9edbcb18eeb1756376f3b7d6fcdf90d6190d6e76d7f6985a783a",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-aa77c30b836b23be"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "84ef8cff1cd597a0329e297c7c7c1f1724bb6e77a7b0da4953aa9f27f065ebdd",
+      "sample_sha256": "90cb787fef8d3e40610e0737758fb307ab96a54f800fd88797fbb4448f813b3e",
+      "answer": {
+        "run": "7aa5df13-f149-4f31-8184-66e06daaba56",
+        "session": "ses_01MAGQYDBVJZD6B5V1R70AGKNP",
+        "task": "run_01MAGQZDC02P11F07YDC052TDV",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "3e74ee6a-46c6-4d9a-9af5-769b48a74ded",
+        "session": "ses_01MAGSTP8VAEPJMZ4R9YRXHAQM",
+        "task": "run_01MAGSTTFK6MMDX3VAF9VA6QRQ",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "27b408bd-9016-457a-85b0-3d30c4b70b32",
+        "session": "ses_01MAGY4JPZG2MH8PDPQKT3G588",
+        "task": "run_01MAGY4TSHKBB0TNT29E9KC1WW",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "e37ec15f4a84d771d8ec2f071461dc8106a906c140ad738e7df30e7f71c417e0",
+      "prior": null,
+      "prior_issue": "test_collection_error",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": true,
+      "decision": "552d1930ddfe41e6c8e7555b208869198799ca582abfe825436c39cda5618296",
+      "settled": "7ab0309afd6326eec8bd9344f43bc723f86fc3d364c1c923358b72777199f6f1",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-84ef8cff1cd597a0"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "b1398df2ace9869c095f3e8dc1072a1badebde2499da123d005fe93818bb7326",
+      "sample_sha256": "1c31c92a81729e5a67101b0628a09c6c5ef20cd9967ad3041a851f5ce47fc8ca",
+      "answer": {
+        "run": "7aa5df13-f149-4f31-8184-66e06daaba56",
+        "session": "ses_01MAGQYDFNW8CHPPGCQGXTY478",
+        "task": "run_01MAGQZBEH0MSRXB2BYZX3RBVR",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "935f5144-6336-4fe2-802d-72d1c25601c1",
+        "session": "ses_01MAGTC7S0CYY6Q7557JQ1KQZH",
+        "task": "run_01MAGTCBYV4RHNEKMTGJ5C5HFP",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "49b01cbf-2836-4324-bead-a12798220f7a",
+        "session": "ses_01MAGY4KNJVJEXDXQN8TENQADA",
+        "task": "run_01MAGY4R12MSFMGGCBRSPVV0YP",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "69af98e5640912933fe8d94ad5296fce2b59547c668950390dd8abd69b1d7855",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 0,
+      "issue": null,
+      "prior_retained": false,
+      "retained": false,
+      "decision": "208a39c71bd09468991199e46ad37e352acfbd576e614ab6a0debcae4a26902a",
+      "settled": "11dc082890ae26f5401aadfa052cc4a0bd82b77b941899503afd1ca5d1589e0e",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-b1398df2ace9869c"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "aa9b1aec730a2c5cc4723e67f727774de693cca7149ef9fbb81a7b674f2937d6",
+      "sample_sha256": "f497b1b6a7168d9f1f1e5725ca0d50ce138ea53553b26de947fb34a40f560de6",
+      "answer": {
+        "run": "7b9aacee-4dc9-45c8-a9bb-115b41a63751",
+        "session": "ses_01MAGQYDQ0RZ6K2XWYD89ER49E",
+        "task": "run_01MAGQYHVWXTHFXN1NX17ARB7N",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "57deef4c-1bc0-4317-9d31-e694eba7daba",
+        "session": "ses_01MAGV90V096WVV1D0V87J81TG",
+        "task": "run_01MAGV956Q6Q3Y8BKAVFK229W8",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "b361259d-1249-435e-a592-be731c9d6290",
+        "session": "ses_01MAGZ4R3AGJ02CPP199WNMFYZ",
+        "task": "run_01MAGZ4WFH2H12Z3RGBBPSXZ29",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "51f3276d54cf6200e9600ef08bb8fc74aab7396949fc5d73bf520a0741e13146",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "3c20a6ab1d7b3a2a8c16a74bf652933219aa45ac26ddfac0fe51b8a9f23dc76f",
+      "settled": "fa4b8ef8dce890470aeea8532a6b160db46a630389a96c6f6b9aeee87641036a",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-aa9b1aec730a2c5c"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "773aee6668ea4a5d19d150445f6b5e04e295f9273c8dbbd0de892650177c4ef2",
+      "sample_sha256": "2e740657d867602b32331b50da7ea70222a33bda01cc8ddcfe1e295572e7a0c5",
+      "answer": {
+        "run": "fb8e2c5e-b8d3-4e3e-90e1-c3c2dc4ad17f",
+        "session": "ses_01MAGQYD3927K3AFAPD97A44Z7",
+        "task": "run_01MAGQYHJ42BKKPPNMS33Q34AT",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "ee0be6d3-b104-48a8-8d1b-dbebc913e9cb",
+        "session": "ses_01MAGT049ZEVTFZS7DZXSW5D6D",
+        "task": "run_01MAGT08NC9DEBFZSN5A91TR3C",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "e9afe95e-fb79-4abc-a7b7-d23a13e0c601",
+        "session": "ses_01MAGZ310A9V248JRCC7SMZAN7",
+        "task": "run_01MAGZ356V5G5E7C69YWB6DBDV",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "a6c158ef74780fb1376f3f69782c55725c1fb54a8deaa111d52120fd1b8dca5b",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "f65cd5a954a0b22d3709206b0782d364d631b7f7daab7850d15c75bda774f301",
+      "settled": "4fb79203039a8007c785d2abd3c3b32806b1a2392e0c6757b6ffa50cb5d71dc9",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-773aee6668ea4a5d"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "38952d26b6415083b044181b5e048028e68a1eeeb18bb02fc50b21929ac41209",
+      "sample_sha256": "f05ec1ed7018a7059b9696146cb702855db707e34dfb6e34964ec6c3ac4a010c",
+      "answer": {
+        "run": "8aa6a823-e209-4f4c-8fcb-1abcdad5b6b4",
+        "session": "ses_01MAGQYDPK6PA9NQWNYGK9S4DC",
+        "task": "run_01MAGQZ9FSAWZ6Q6VGQNV30H0H",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "1753f453-4e22-478f-9778-2af0419ec489",
+        "session": "ses_01MAGXHAW52W8RPHVTC26D25RE",
+        "task": "run_01MAGXHF6RWHWYCJY9YMZHH8W1",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "fe06a343-30c4-4b7a-a1d9-8476cfd047a0",
+        "session": "ses_01MAGYB2DZH439W13V0P9TAXCJ",
+        "task": "run_01MAGYB6S8GZ93VX29BVCGSVGQ",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "806986ac8780bb37a154e7f7a139a292f8d92657c7bbcd90f0f21b36bdcc85a9",
+      "prior": null,
+      "prior_issue": "test_collection_error",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": true,
+      "decision": "d4000b2b43d4a2161cc2d9d4686e2988f53cd0bcb81a004e31b6a86a7180f1c4",
+      "settled": "ab8213bcc64598d7c0581bad67e401153e40935963d53653b841c84254f507a0",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-38952d26b6415083"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "bdc90d47687a7ba4f7e97afeda78cea7a99ca9866fa12b69aa678e0379f6b407",
+      "sample_sha256": "3a172cfb574005e7f435f7f2af43b3648a837100dba03f914ed3a87b762fc2b4",
+      "answer": {
+        "run": "8aa6a823-e209-4f4c-8fcb-1abcdad5b6b4",
+        "session": "ses_01MAGQYDPNKX9A5B9ZFZFHVN6M",
+        "task": "run_01MAGQYHWREC0J1MV2HWGEX24T",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "e482d6d6-7e12-4c91-933c-1cc921741b23",
+        "session": "ses_01MAGS3892FKCPP4MGZZTQ0VEQ",
+        "task": "run_01MAGS3CFDP2WRFMF8R1FCW6G4",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "4f4764fe-e3bb-4654-8007-9d567539b0d6",
+        "session": "ses_01MAGYQEME41XFBBP6ME8X2AW0",
+        "task": "run_01MAGYQK1A9R9ASNBCVQFW1N5Z",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "bc4ccb8766a8ee38e32b3ef5c2478efb6bba802d4d313198bfd9255a780a1d5f",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "e58d4b2e0c9c678ed8d379649a90815dc6d5aca0929b3af2db7e455e1b1107a8",
+      "settled": "156f1dbe0e22775718dded813758ed95e65c210d215b6e003d11f2c38add0feb",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-bdc90d47687a7ba4"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "419de64ab956f8284901945d17907911a069aac96247a37e6cec3c28f22b1d35",
+      "sample_sha256": "678e5e62f9f310266224c5a115633eac6d37575e5ba2eb54865bf43bab943423",
+      "answer": {
+        "run": "7b9aacee-4dc9-45c8-a9bb-115b41a63751",
+        "session": "ses_01MAGQYDQ5KQ3FVGC41DQVR9BS",
+        "task": "run_01MAGQZ9EABMF3YGYZ98KM8EKY",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "b0ceffd0-0c67-4c22-9909-6d90f816b02f",
+        "session": "ses_01MAGTN7F34H1KNBXA4D50VZ4C",
+        "task": "run_01MAGTNBS7ET4EP90GK4CM97SP",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "f21324bb-0819-4b69-b8b9-8f4f27a19da1",
+        "session": "ses_01MAGY4JPT93KSW9A8S0W82DPF",
+        "task": "run_01MAGY4PWX146WDY3ZA9DNRFRQ",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "2214228653d13e235363082fd2df4e5b95169f3699b4e2c1cf1258431f9cd843",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": true,
+      "decision": "f74eb95a21077257bef2f1ef47bf74b449fdd427c63e8405aeea5c34f7d9fdd7",
+      "settled": "b656bcf3807e13c82c51e0984fe79a046fad9b7b78e5b2ce48775474c8cf5071",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-419de64ab956f828"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "99a36f722f4d0ad769b9752ba29ba5fe78e68b94f420a334b105972b1d41fce8",
+      "sample_sha256": "1e205507bdd40b66ab5e8d97ab15e2ccaf39a14b09968c4c5f2d0ea184ec4dc9",
+      "answer": {
+        "run": "7aa5df13-f149-4f31-8184-66e06daaba56",
+        "session": "ses_01MAGQYDBQTCY1YMSNNSB3A7FW",
+        "task": "run_01MAGQYG1Z8X3JJCRVRPCCJCGQ",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "13aaab83-e7e5-49dc-9ad1-8a7569f4a532",
+        "session": "ses_01MAGY6N97XNXVPB8FPBV38G7F",
+        "task": "run_01MAGY6QR7EA3HBWBXPW4PFT6A",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "76c14814-414e-47e6-9a23-79da9d26b7bf",
+        "session": "ses_01MAGYB9JT1Q64173GHZ6ZMBG6",
+        "task": "run_01MAGYBDWZ2FSRCN2S16WMEY4P",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "7baeb5e2fb16e07ea02500be9791ccd6c6f850dd68aea19fbce00010538d0057",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": true,
+      "decision": "e420469796ba933901fac527189564328011fc1be75e6852cbd7042c868cfbe5",
+      "settled": "1ae1bac1fa9c0a31ea1cdf28b5516ca653f9c1e69a96c70b4831f99aca848294",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-99a36f722f4d0ad7"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "cefeb1c5d9fc444d096116d7a558a6c3aad935d111f356699721a1e801098437",
+      "sample_sha256": "21c374034e11e430d25c1902ff8ee19d5bbe444702658f1f30e6e7c743be3652",
+      "answer": {
+        "run": "0f6e53e9-4949-4d12-a8ec-115bd0ef9b3e",
+        "session": "ses_01MAGQYCKPK5D5VD4HPAR8XATD",
+        "task": "run_01MAGQZ8CKETZR9XD5HZDSRVP0",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "9b9e7652-886b-4c7f-aae3-20c164d77d34",
+        "session": "ses_01MAGSJRYAC1H24JYD2PS1F10N",
+        "task": "run_01MAGSJX4JWFATWXMED0WCZGRY",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "3cd50eb5-b671-4046-8897-49b12bfd21fc",
+        "session": "ses_01MAGY4KJ745T9H8QX8355RY9E",
+        "task": "run_01MAGY4QXRT8XFFPVAR4HWKW2H",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "df2743d1616a97ad9702d25c085f91df43dcf4c971029f651fcd11d30dfd9966",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": true,
+      "decision": "7047f4afbcb0ce75dec20aa2b7769cae74124f8895d02d60edbcf455d578df4b",
+      "settled": "2bafdc9c97c14f8e07c24687fd9eb9b41e7c262405a05fa000efff0ea625efb3",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-cefeb1c5d9fc444d"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "cd86c93a2746a4e24d28cdc8efba687931565de16397e5b0b769cde1181be773",
+      "sample_sha256": "0e22ad0e1771f8349e080bff6de4734ce531b8ff3cf9596af0a9190e9406e09f",
+      "answer": {
+        "run": "eb60a484-0a4c-46fe-93e5-90e00cff6bc6",
+        "session": "ses_01MAGQYDSP6BHN9NBHYJEKDCMQ",
+        "task": "run_01MAGQZBGF888Y3GSYXCSXJDXZ",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "c114d17f-ab84-4645-9c1e-4fd2809c269e",
+        "session": "ses_01MAGS7FNHZV3PD08XSHYZQQPF",
+        "task": "run_01MAGS7KSMX0Z3TESJMECD7ZHB",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "b27106ae-3a60-43e9-8867-db12b440c883",
+        "session": "ses_01MAGZDX5TQGHTK5PS7GW4XER7",
+        "task": "run_01MAGZE1J07T0PNQFQMG69Q1X7",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "566e4f9cf3a7e5f520d0fa1742504d430af2e24f15008b4ef6dff728155998c1",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "18e09e3794709284c48356c0b428aed7782ec43d83ee53966d372b4d95ac61b0",
+      "settled": "7b9b7a472ebd44dce26bdf9a8f4bc4c1e1fb8009b022fffc7976982949b05e65",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-cd86c93a2746a4e2"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "36561fc4fdd5dc0ad292babeba67cb2438d2f9e5d2bb4d71de2ba36b2aaff506",
+      "sample_sha256": "3a931db94ed7495e487679f2715384b6677a7b1159cbc4ce0fd2b2d36ab07a98",
+      "answer": {
+        "run": "0f6e53e9-4949-4d12-a8ec-115bd0ef9b3e",
+        "session": "ses_01MAGQYCKX1JJBK8WHFQD9JM6Z",
+        "task": "run_01MAGQZE64KK5X5FK6Q7WEFVA0",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "b7e91608-3958-4ba3-ac4d-14f289238854",
+        "session": "ses_01MAGSGRWTJ8KFVC4BZQ9T0QBF",
+        "task": "run_01MAGSGX85PX5BP6W922GVH3WV",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "8aacd9cb-a518-41a9-a685-9b73a6408688",
+        "session": "ses_01MAGYGG3F0VVWXCVXT8A5RDB7",
+        "task": "run_01MAGYGMA6WJYHXCP5NHDWCEGB",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "deb5df6271f88f15fc157a7dacde9527aff9f3a0581e727bb566c13138019a91",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "2eba8aff3f09174344628d40866224c23b5a16a5a08710231d2062710203c1b7",
+      "settled": "0ea68bc5cfb524ccd2726bc657f79feafef548efce57eb89cc0821e4b52fdc18",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-36561fc4fdd5dc0a"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "2ff729b16031bddad50ac0ae118db684c36e2586b3c5ade15d394493554bd140",
+      "sample_sha256": "5bc253234d9068706fcd57c4fb436211610c38dd0f480460047c54ab2c877cca",
+      "answer": {
+        "run": "eb60a484-0a4c-46fe-93e5-90e00cff6bc6",
+        "session": "ses_01MAGQYDSANMQDR83BCAC6KW9W",
+        "task": "run_01MAGQYJ04NMQQX5DEH1VEMNXF",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "ce695bda-9c55-40c4-bf0d-bef7d5e85492",
+        "session": "ses_01MAGT155C97HJB6AZ2D51MMRD",
+        "task": "run_01MAGT1FBW1T486D2J1J2NMD2E",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "63510d11-c24c-405d-881e-98894feef1e4",
+        "session": "ses_01MAGY4KEY3RC46CX3A2H4VQ55",
+        "task": "run_01MAGY4QT9ZAMHMJJJCANAJYTF",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "0613173fbdbfa9d596942043407603d33da8392a1d3db6d4cc6703a765c1ab94",
+      "prior": null,
+      "prior_issue": "test_target_mismatch",
+      "score": 0,
+      "issue": null,
+      "prior_retained": false,
+      "retained": false,
+      "decision": "92eb400b40c2bba8601214fee4621975ae02016279550c3ba5292f41ff64737e",
+      "settled": "826cbef84b07567be6d70e365a7d030b63cc1139365bb311dce4346205f16f41",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-2ff729b16031bdda"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "a46d57fd6ad2b4848a4972cd2e7958ac0ec55d1659fca03ed73563c04b8cf72f",
+      "sample_sha256": "02c197cd9cb658dff9878a06311edd93243663dda846286351af777384befc3b",
+      "answer": {
+        "run": "7b9aacee-4dc9-45c8-a9bb-115b41a63751",
+        "session": "ses_01MAGQYDQ0AC57T3PSVCJ36SZ0",
+        "task": "run_01MAGQZK945SZ6YAABQ8QGC3D6",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "ffee9955-fa93-4978-9a08-bd22d22dfae0",
+        "session": "ses_01MAGS5CKATPN00EF0EJV7N27G",
+        "task": "run_01MAGS5EWZ2JGXNBX927D4CM7G",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "ad239604-a939-4056-9f51-a183cbea1f75",
+        "session": "ses_01MAGZE4NMV3YR9HH5H6NVT5GA",
+        "task": "run_01MAGZE8WQXT2H5RSX41TFXMY9",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "695f3b2939a5335c443b592791e8491273651301eb40d82bd6b86db17ddb6759",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "9070feb54089e648a69e6b2e06847a8ca2194983deeb5f6dfbaa489fee008371",
+      "settled": "a32f6eb21305af2d4663389bae9bd568ba7a32f4ea431c167dda4c81e0966219",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-a46d57fd6ad2b484"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "c26569fc9d89ff59336d83111bc3660abaaae69516ac9dcf4bd07f00d76aa4da",
+      "sample_sha256": "0412a387eb93272d3895af58e87c183fd9127ae31fd3ee65d53056a9ac57add1",
+      "answer": {
+        "run": "7b9aacee-4dc9-45c8-a9bb-115b41a63751",
+        "session": "ses_01MAGQYDQPT0K9MTTQW0P35KEJ",
+        "task": "run_01MAGQZ9H482CVBZN0261AZB0G",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "5dcd1dfe-9ac0-41c5-9f85-172671140062",
+        "session": "ses_01MAGSYFWD66KRJW4XM023Y53V",
+        "task": "run_01MAGSYM36JGQNRVX9HEA7J5YB",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "19d3efc4-67c7-492e-b40f-657e1377088d",
+        "session": "ses_01MAGYGSB293AC9VDZ88V817GQ",
+        "task": "run_01MAGYGVQX223B0Q90Y0YJ51EE",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "e8fd617b22c49fef5e59b8aa813a10a784d49c2ec956f6e5d95f91f383650fb4",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "188b13391976efb31acdfa4452edd23aa39621efa8e438980b6087c25d11604e",
+      "settled": "fd2887366f793995b2679db6cf88f47e7af313d77a1467353c9c5c9c919d7c8e",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-c26569fc9d89ff59"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "879633749c11dbbf561b2fb00a06dd7779875363c76b9641277acf8552dd619f",
+      "sample_sha256": "4295e57d10b507e65229976032d0cea2280c2df9834f62838cb408d6f9b5086f",
+      "answer": {
+        "run": "eb60a484-0a4c-46fe-93e5-90e00cff6bc6",
+        "session": "ses_01MAGQYDSQS3Y10M6J8879PCAW",
+        "task": "run_01MAGQZBG5TXEGT7YSSQAMBQ1G",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "bcde6761-de6f-4eb2-99dd-c490145efa0f",
+        "session": "ses_01MAGS6296NVEPDBG82TBRF2TK",
+        "task": "run_01MAGS66GBYBAV15DHJYJ0E68Z",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "0b9f5625-a700-463f-afc7-75542fe4c7e8",
+        "session": "ses_01MAGYV7JNPY5ZHVASV36BF2B6",
+        "task": "run_01MAGYVBX912BWV6KBDJB3Z0HT",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "e729a3cd2b68241d2a8ad7f0de6aabe09a3a9ac028e97821e8934e150a1a52a4",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "e3c7d1a1ddf5214b970d5700ed250d35de75175256052fa9777f42b38fba7191",
+      "settled": "4a0b5ca28b77ac24f88febf802716b0aa1f2b7f1576eff4f0b74cd377d0be249",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-879633749c11dbbf"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "03549ca86ccc00815abf508f6c00f5c0bbcbe88265b9f179795e21667f70bf21",
+      "sample_sha256": "88bd373f31fe43f84f2b1f2f3011e52b17f8c108635996fcf0568ed685d9b543",
+      "answer": {
+        "run": "8aa6a823-e209-4f4c-8fcb-1abcdad5b6b4",
+        "session": "ses_01MAGQYDQ9RER1RPBA1VE6KQGB",
+        "task": "run_01MAGQZ9F7Y8J2V88AA1K27M22",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "70bf2208-cb79-4935-9623-81e6ff682231",
+        "session": "ses_01MAGZRTMD3AVT2X9CNRTDHEVK",
+        "task": "run_01MAGZRWW8GB8XFXN85GCEA1EA",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "ef89934d-c149-4be4-bafa-d23ee2ab9574",
+        "session": "ses_01MAGZWHSWX5WKV4EZGV24B1XR",
+        "task": "run_01MAGZWNYCDZK29MA8GZWS9MEM",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "prior": 0,
+      "prior_issue": null,
+      "score": 0,
+      "issue": null,
+      "prior_retained": false,
+      "retained": false,
+      "decision": "8c47461c56a82c408dd2c59915c98320ed8731bad46f95964e7204b1f8d7086f",
+      "settled": "3fc1b402df7854efce749e43dffad9689a647e1d0fba9fa5ca61544a24b9574d",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-03549ca86ccc0081"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "b07b367f86bfdfc5abc20dfc03532fa8b1f694ba9fcf88307a8691c887cd6e7d",
+      "sample_sha256": "b130311b675cbd0f2b3b42f594d82afa56609a02327ae3e9b8af815d2c7b65e2",
+      "answer": {
+        "run": "fb8e2c5e-b8d3-4e3e-90e1-c3c2dc4ad17f",
+        "session": "ses_01MAGQYD3NK3QFR6FEQGPMW6WY",
+        "task": "run_01MAGQZ937DQT5XQZ9F2DSFFVC",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "e271699c-5ddf-4ac7-aa70-8efe8c3ec46b",
+        "session": "ses_01MAGRZX4WR5CTZGBFJ90MH8Y0",
+        "task": "run_01MAGS01CSBSCR2TYYR85ZF1B6",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "dd1ef80b-dbe1-48cc-ab67-91819e044f0f",
+        "session": "ses_01MAGYA7Y77ZATV8YDXXC5EK8G",
+        "task": "run_01MAGYAC4SMQKGKV5GR10SPBNH",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "7b4231203ef459b4bafe85062e646711ab5c1f12b0e77322f8817702a16c8ea3",
+      "prior": null,
+      "prior_issue": "test_collection_error",
+      "score": 1,
+      "issue": null,
+      "prior_retained": false,
+      "retained": true,
+      "decision": "fa10ca61e2a22a2a1000f4f9f8f184f2ee6831c4176898824d30d19f78c6b1f2",
+      "settled": "03ca620c8f3aace6cefb51baba9d1247f355cca38dddb65b270a84466f3fed91",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-b07b367f86bfdfc5"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "490e7c5d6518d1f36c51670bb25634b1b163fc105a4c2e59d87fe0487785ff44",
+      "sample_sha256": "6af01b19a13e28ce1c37b3a6670caa24120ccec4b0e5046c06af1596cffa7786",
+      "answer": {
+        "run": "eb60a484-0a4c-46fe-93e5-90e00cff6bc6",
+        "session": "ses_01MAGQYDS7068H6SNNX7Q60MQ6",
+        "task": "run_01MAGQZDECX9BKGQHPEVQY3SRJ",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "858aeedf-3f1e-4258-88ec-77afc91d5b3a",
+        "session": "ses_01MAGRRJN121Q7VSBFHFE8A2ZX",
+        "task": "run_01MAGRRN21VTHN6FZGCP1C8DCE",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "89ecd54a-bdc4-4113-bf19-b26319970466",
+        "session": "ses_01MAGZEWA1X9GJD6K6Q179BV6W",
+        "task": "run_01MAGZF0GK77SAZKVRW5R7E1TZ",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "39575d87d91f74b15bf8ace68d61dfc0d3af4327096f29e3039c1c9bd571b1d1",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "ad34a7f2f5905d92f6ed637fda12f66ee4d40ab5b94038886eb71a47cb9adc9e",
+      "settled": "0b7e4438f870c04da053cdaf9ab2c79eea5a3ae5335489cb98323b7bbcdd58f6",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-490e7c5d6518d1f3"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "8243cd5f60d6150f18c385d1028036faf25dad7371e99e80cb1a78e24f459ac1",
+      "sample_sha256": "9042801c8c3b3fc5f11040b2fa8b07196b5f1614da0658ba94d49d92af96af84",
+      "answer": {
+        "run": "0f6e53e9-4949-4d12-a8ec-115bd0ef9b3e",
+        "session": "ses_01MAGQYCKRAK6HRAE1JRVTCX3M",
+        "task": "run_01MAGQZA9PYVSMMTBVNZHXM0DF",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "5a2777f2-5fc1-4f4a-9467-915ff2644e71",
+        "session": "ses_01MAGTESDBFRT6J5ZCX6YHGBYP",
+        "task": "run_01MAGTEXHWYQ9F2TP2Q5KFF7K1",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "34f5e780-cc56-433c-b0ce-395a80548f17",
+        "session": "ses_01MAGYJ15WENQ5M5WG8ARRRABB",
+        "task": "run_01MAGYJ3FNGCR19XZ1Y40ZHVE3",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "4a75f1c0afb39db16dacdc99ade29c81f44e21510403ecbba1131395b529f9ec",
+      "prior": 0,
+      "prior_issue": null,
+      "score": 0,
+      "issue": null,
+      "prior_retained": false,
+      "retained": false,
+      "decision": "83232691b088892d9f3155fcda02ab33abe74fbaf5d9ceb6d0849bc791cd7c0c",
+      "settled": "f9ad5b5dabab55747038e66430bd3819eb15cb3854550d385ccb3c2bb5ddb499",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-8243cd5f60d6150f"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "1f237919231b498f1a6c7009501a39ccc6825f248d876b373cf92ad0981f7d8d",
+      "sample_sha256": "b2e6fb667657d9b5698ac4af8ccc32d3953e29da6ffd968c2a0ca5bc608f8d7b",
+      "answer": {
+        "run": "fb8e2c5e-b8d3-4e3e-90e1-c3c2dc4ad17f",
+        "session": "ses_01MAGQYD3M3YPK06TAX510XH2F",
+        "task": "run_01MAGQZ9371GYJ2SN5QTM474QH",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "5b8383ce-1b88-454b-9fb7-227e34dd0660",
+        "session": "ses_01MAGSN7Q2R0BXYJ1GHCXC33PX",
+        "task": "run_01MAGSNBY7KMDB1NDJ93KNQBRZ",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "b81690f9-f3b9-4c0e-98ca-c5a1f3a25338",
+        "session": "ses_01MAGZ8BGY0ABGSVAYH4YBJZ5T",
+        "task": "run_01MAGZ8FXNDZQK1S8MYEGZZGN2",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "7e5c5e57563c66c0af89612d3a12ff47a521e4942d5d8e72e750b7b4906c47cd",
+      "prior": 1,
+      "prior_issue": null,
+      "score": 1,
+      "issue": null,
+      "prior_retained": true,
+      "retained": true,
+      "decision": "ceffe3b51ef1e327e9eeaa16e77cb437ea29013b7e0e6546b1b011b6149368a0",
+      "settled": "a0ca12b5198a3fdb40dc5300ad924fa9558d84ca17969ed386d0d8ca200a9da2",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-1f237919231b498f"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "4fdbb6a591e9882e9a8754731e7e1a6b7a3ac549ea91cbb79c95c1b5433bfbcc",
+      "sample_sha256": "8cc2f34cc051629679b3dc8b3a1f7c1cebc5d3243b9e21f37057dce38f45cb82",
+      "answer": {
+        "run": "8aa6a823-e209-4f4c-8fcb-1abcdad5b6b4",
+        "session": "ses_01MAGQYDPPJY3ZE86EN1533NHK",
+        "task": "run_01MAGQZDCW0M27DA1V74TY62SN",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "81ead26b-6f87-46b4-ac79-1fde9862932e",
+        "session": "ses_01MAGTFQ5TCBQFEK2F3P7YJWX7",
+        "task": "run_01MAGTFVEK0HCJ350K42NWA45S",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "53c505e3-0912-485c-bfd9-40cecb241f3c",
+        "session": "ses_01MAGZ2GKS9Y19WT4JKDDKZDA2",
+        "task": "run_01MAGZ2MZQXME2ZT23XJRB7HA5",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "ad60bc2b68a852f6871b75f78ff432955cad94db2f3d19a16fd669640e8c4ab9",
+      "prior": 0,
+      "prior_issue": null,
+      "score": 0,
+      "issue": null,
+      "prior_retained": false,
+      "retained": false,
+      "decision": "746fe1e9145c9c9e3477f47f22fe7057f3e0a30a37a78d6fa7439503c3ba433d",
+      "settled": "6487f8a35db1508f874a5e2ab19edee567aaf7043914f8f03bc6f74082116aa8",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-4fdbb6a591e9882e"
+    },
+    {
+      "group": "supplement",
+      "batch": "t29-b11-mix",
+      "shard": "t29-b11-swe-gym",
+      "case_sha256": "0d086b38aefc09c77d94113566a557e3c8dd5b653b325b3cce1a162d23fec7fb",
+      "sample_sha256": "5d6b409ee28e5c23ed15ef2723876a59ff30a10c597f719c9f4310a7fdd48d4a",
+      "answer": {
+        "run": "0f6e53e9-4949-4d12-a8ec-115bd0ef9b3e",
+        "session": "ses_01MAGQYCK4JKNT5H5CDNRDNSHS",
+        "task": "run_01MAGQYGS591GR3SZ8BJEG0YC1",
+        "execution": null,
+        "layout": "session"
+      },
+      "first": {
+        "run": "272d19e0-d769-4b88-9a87-992cf6fdb3e1",
+        "session": "ses_01MAGTQC79331VES90J3W2F90G",
+        "task": "run_01MAGTQGJC0CR16NK0492FJEAK",
+        "execution": null,
+        "layout": "session"
+      },
+      "replay": {
+        "run": "f5a51e75-9696-4a56-92d4-5a1fb101ee86",
+        "session": "ses_01MAGYWMWJT3MY12QQKT20K15C",
+        "task": "run_01MAGYWS2V3J3VMX1PPW408P50",
+        "execution": null,
+        "layout": "session"
+      },
+      "patch": "b4e9a8bb680c7920eaea90661b55efafd94e3afa9cc1e6c793aa9b341297b731",
+      "prior": 0,
+      "prior_issue": null,
+      "score": 0,
+      "issue": null,
+      "prior_retained": false,
+      "retained": false,
+      "decision": "4f577d0c5b4d17e645e7ab6db372e37f691cea4c2d59b93a0c67a1d14363b8e8",
+      "settled": "94d561847160eaa83f1fc2f9bfcad0447e26e7874108151c8b088ac1d734888a",
+      "ledger": "swe-gym-replay/evidence/t29-gym-replay-0d086b38aefc09c7"
+    }
+  ]
+}

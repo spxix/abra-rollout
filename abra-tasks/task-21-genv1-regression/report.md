@@ -459,7 +459,7 @@ GenV1 临近压缩前后分别有 389、389 次能形成片段。按题比较，
 
 ### 教师示范了怎样推演，也示范了怎样停下
 
-逐分片核对 [2026-12-16-v1](../../../general-rollout-traj/2026-12-16-v1/README.md) 与 [Task-16 封存记录](../../abra-experiments/task-16-general-rollout/checks/2026-12-16-v1.json)。10 个文件、7,146 条、16 个数据集全部通过文件和内容摘要检查。教师为 Gemini 4 Carbon，high 档，按各自协议筛选成功轨迹，Arena 只查完成。整条通过的轨迹仍会保留中间试错。下面用同一套 1214 分词器测量助手思考。
+逐分片核对 [2026-12-16-v1](../../../general-rollout-traj/legacy/2026-12-16-v1/README.md) 与 [Task-16 封存记录](../../abra-experiments/task-16-general-rollout/checks/2026-12-16-v1.json)。10 个文件、7,146 条、16 个数据集全部通过文件和内容摘要检查。教师为 Gemini 4 Carbon，high 档，按各自协议筛选成功轨迹，Arena 只查完成。整条通过的轨迹仍会保留中间试错。下面用同一套 1214 分词器测量助手思考。
 
 **开头已经变了。** 固定 ArXivMath 151 组同题的前 1,024 个思考 tokens，统计 `wait` 或 `hold on`、感叹号、问号、公式标记的中位次数。DeepMath 同样取有足够长度的 863 条。公式标记计美元符号及 LaTeX 行内和独立公式起始符。
 

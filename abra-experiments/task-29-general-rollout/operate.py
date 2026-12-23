@@ -151,7 +151,7 @@ def gate():
     for k, h in proof["hashes"].items():
         path = PRIVATE / OLD / k
         if not path.exists():
-            path = WORK.parent / "general-rollout-traj" / OLD / k
+            path = WORK.parent / "general-rollout-traj" / "legacy" / OLD / k
         with path.open("rb") as f:
             require(hashlib.file_digest(f, "sha256").hexdigest() == h)
     return sha(encoded(proof))

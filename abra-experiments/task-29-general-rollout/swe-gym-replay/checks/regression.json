@@ -1,0 +1,34 @@
+{
+  "commit": "32d9ddcce9581aa4aa60583a9708c94c56b04a43",
+  "version": "7d96628f534ad7cce37df6a760562174168ec9babfda746a1610f21397bff5ac",
+  "suite": "aeea7705baeb5544939e625c48620d0ee5bef8768df789a54c249650ca7b9e7f",
+  "source": "general-rollout/tests/test_swe_gym_protocol.py",
+  "passed": 8,
+  "skipped": 0,
+  "tests": [
+    "test_all_members_not_last_status (test_swe_gym_protocol.Groups.test_all_members_not_last_status) ... ok",
+    "test_contradictions_are_not_passes (test_swe_gym_protocol.Groups.test_contradictions_are_not_passes) ... ok",
+    "test_literal_full_and_repeated_lines (test_swe_gym_protocol.Groups.test_literal_full_and_repeated_lines) ... ok",
+    "test_missing_and_collection_are_unresolved (test_swe_gym_protocol.Groups.test_missing_and_collection_are_unresolved) ... ok",
+    "test_sandbox_paths (test_swe_gym_protocol.Groups.test_sandbox_paths) ... ok",
+    "test_full_patch_restore_and_creation_collision (test_swe_gym_protocol.Restoration.test_full_patch_restore_and_creation_collision) ... ok",
+    "test_parent_collision_symlink_and_configuration (test_swe_gym_protocol.Restoration.test_parent_collision_symlink_and_configuration) ... ok",
+    "test_publisher_and_fp_paths (test_swe_gym_protocol.Restoration.test_publisher_and_fp_paths) ... ok"
+  ],
+  "controls": {
+    "covered": 21,
+    "target": 16,
+    "f2p_failures": 4,
+    "p2p_failures": 1,
+    "same_failures_and_totals": 16,
+    "prior_missing": 1657,
+    "matching_membership": 15,
+    "aliases": 1663,
+    "one_to_many": 1357,
+    "members": 5745,
+    "mixed": 4,
+    "full": 18,
+    "loss": 3,
+    "patch": 5
+  }
+}

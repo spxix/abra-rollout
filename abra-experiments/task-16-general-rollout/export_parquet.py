@@ -38,7 +38,7 @@ NAMES = {
     "chartqa": "ChartQA",
     "textvqa": "TextVQA",
 }
-BASE = WORK.parent / "general-rollout-traj"
+BASE = WORK.parent / "general-rollout-traj" / "legacy"
 STAGE = PRIVATE / VERSION
 FINAL = BASE / VERSION
 MANIFEST = HERE / "t16-b05/checks/cumulative.json"

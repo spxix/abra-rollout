@@ -240,10 +240,13 @@ class Mirror(unittest.TestCase):
             )
             acr.token.return_value = ("mock", "mock")
             publications = []
+            # Every repository has v1. Only TMax also needs a wrapper for v2.
+            expected = [(repo, "sha-" + "2" * 24) for repo in tags]
+            expected.append(("tmax-v11", "task-" + sha(b"2")[:24] + "-" + "2" * 12))
 
             def transfer(path, dst, token, reuse):
                 n, tag = dst.split("/")[-1].split(":")
-                publications.append(tag)
+                publications.append((n, tag))
                 tags[n][tag] = "sha256:" + "2" * 64
                 return dict(digest=tags[n][tag], removed=True)
 
@@ -251,7 +254,7 @@ class Mirror(unittest.TestCase):
                 data = json.loads(payload)
                 n, tag = data["dst"].split("/")[-1].split(":")
                 if not data["check_only"]:
-                    publications.append(tag)
+                    publications.append((n, tag))
                     tags[n][tag] = "sha256:" + "c" * 64
                 return encoded(dict(layer="f" * 64, removed=True))
 
@@ -286,11 +289,11 @@ class Mirror(unittest.TestCase):
                 with redirect_stdout(StringIO()):
                     for _ in range(2):
                         mirror.synchronize(d, jobs, assets.REPOS, 2)
-                        self.assertEqual(len(publications), 3)
+                        self.assertCountEqual(publications, expected)
                 report = mirror.reconcile(d, jobs, mirror.snapshot(tags))
                 self.assertEqual(
                     sum(v["created"] for v in report["repos"].values()),
-                    3 if iteration == 0 else 0,
+                    len(expected) if iteration == 0 else 0,
                 )
                 self.assertEqual(report["cloud_delete_calls"], 0)
                 for n in assets.REPOS:

@@ -1,0 +1,1872 @@
+{
+  "base": {
+    "2026-12-16-v1": {
+      "version": "2026-12-16-v1",
+      "model": "deepseek-v4.1-flash-1214",
+      "root": "/SPXvePFS/users/wndai/general-rollout-traj/datasets",
+      "before": {
+        "totals": {
+          "tracks": 7146,
+          "segments": 7146,
+          "supervision_tokens": 53549676,
+          "full_tokens": 123348480,
+          "turns": 38120,
+          "images": 448
+        },
+        "categories": {
+          "SWE": {
+            "tracks": 344,
+            "segments": 344,
+            "supervision_tokens": 14284700,
+            "full_tokens": 45986818,
+            "turns": 11997,
+            "images": 8
+          },
+          "办公": {
+            "tracks": 983,
+            "segments": 983,
+            "supervision_tokens": 1870610,
+            "full_tokens": 9114383,
+            "turns": 3951,
+            "images": 0
+          },
+          "多模态理解": {
+            "tracks": 361,
+            "segments": 361,
+            "supervision_tokens": 232454,
+            "full_tokens": 501974,
+            "turns": 361,
+            "images": 361
+          },
+          "指令与对话": {
+            "tracks": 892,
+            "segments": 892,
+            "supervision_tokens": 3840135,
+            "full_tokens": 4016476,
+            "turns": 892,
+            "images": 0
+          },
+          "数学": {
+            "tracks": 944,
+            "segments": 944,
+            "supervision_tokens": 4038452,
+            "full_tokens": 4133562,
+            "turns": 944,
+            "images": 0
+          },
+          "检索": {
+            "tracks": 473,
+            "segments": 473,
+            "supervision_tokens": 5938963,
+            "full_tokens": 27841427,
+            "turns": 6492,
+            "images": 0
+          },
+          "科学": {
+            "tracks": 1890,
+            "segments": 1890,
+            "supervision_tokens": 9113552,
+            "full_tokens": 9622892,
+            "turns": 2299,
+            "images": 0
+          },
+          "算法编程": {
+            "tracks": 339,
+            "segments": 339,
+            "supervision_tokens": 2171379,
+            "full_tokens": 2342223,
+            "turns": 339,
+            "images": 0
+          },
+          "终端操作": {
+            "tracks": 920,
+            "segments": 920,
+            "supervision_tokens": 12059431,
+            "full_tokens": 19788725,
+            "turns": 10845,
+            "images": 79
+          }
+        },
+        "sources": {
+          "arena": {
+            "tracks": 135,
+            "segments": 135,
+            "supervision_tokens": 546312,
+            "full_tokens": 569971,
+            "turns": 135,
+            "images": 0
+          },
+          "chartqa": {
+            "tracks": 53,
+            "segments": 53,
+            "supervision_tokens": 74423,
+            "full_tokens": 92990,
+            "turns": 53,
+            "images": 53
+          },
+          "deepcoder": {
+            "tracks": 339,
+            "segments": 339,
+            "supervision_tokens": 2171379,
+            "full_tokens": 2342223,
+            "turns": 339,
+            "images": 0
+          },
+          "deepmath": {
+            "tracks": 944,
+            "segments": 944,
+            "supervision_tokens": 4038452,
+            "full_tokens": 4133562,
+            "turns": 944,
+            "images": 0
+          },
+          "docvqa": {
+            "tracks": 125,
+            "segments": 125,
+            "supervision_tokens": 48158,
+            "full_tokens": 171756,
+            "turns": 125,
+            "images": 125
+          },
+          "dr_tulu2_finance": {
+            "tracks": 34,
+            "segments": 34,
+            "supervision_tokens": 593374,
+            "full_tokens": 2484130,
+            "turns": 405,
+            "images": 0
+          },
+          "dr_tulu2_web": {
+            "tracks": 439,
+            "segments": 439,
+            "supervision_tokens": 5345589,
+            "full_tokens": 25357297,
+            "turns": 6087,
+            "images": 0
+          },
+          "ifevalg": {
+            "tracks": 353,
+            "segments": 353,
+            "supervision_tokens": 1579938,
+            "full_tokens": 1660894,
+            "turns": 353,
+            "images": 0
+          },
+          "infographicvqa": {
+            "tracks": 98,
+            "segments": 98,
+            "supervision_tokens": 52029,
+            "full_tokens": 134777,
+            "turns": 98,
+            "images": 98
+          },
+          "nemotron_if": {
+            "tracks": 404,
+            "segments": 404,
+            "supervision_tokens": 1713885,
+            "full_tokens": 1785611,
+            "turns": 404,
+            "images": 0
+          },
+          "science_open": {
+            "tracks": 1033,
+            "segments": 1033,
+            "supervision_tokens": 4433783,
+            "full_tokens": 4541105,
+            "turns": 1033,
+            "images": 0
+          },
+          "science_python": {
+            "tracks": 857,
+            "segments": 857,
+            "supervision_tokens": 4679769,
+            "full_tokens": 5081787,
+            "turns": 1266,
+            "images": 0
+          },
+          "swe_rebench": {
+            "tracks": 344,
+            "segments": 344,
+            "supervision_tokens": 14284700,
+            "full_tokens": 45986818,
+            "turns": 11997,
+            "images": 8
+          },
+          "textvqa": {
+            "tracks": 85,
+            "segments": 85,
+            "supervision_tokens": 57844,
+            "full_tokens": 102451,
+            "turns": 85,
+            "images": 85
+          },
+          "tmax": {
+            "tracks": 920,
+            "segments": 920,
+            "supervision_tokens": 12059431,
+            "full_tokens": 19788725,
+            "turns": 10845,
+            "images": 79
+          },
+          "workplace": {
+            "tracks": 983,
+            "segments": 983,
+            "supervision_tokens": 1870610,
+            "full_tokens": 9114383,
+            "turns": 3951,
+            "images": 0
+          }
+        }
+      },
+      "after": {
+        "totals": {
+          "tracks": 7016,
+          "segments": 7016,
+          "supervision_tokens": 49898878,
+          "full_tokens": 117182977,
+          "turns": 37142,
+          "images": 445
+        },
+        "categories": {
+          "SWE": {
+            "tracks": 339,
+            "segments": 339,
+            "supervision_tokens": 14104165,
+            "full_tokens": 45492455,
+            "turns": 11877,
+            "images": 8
+          },
+          "办公": {
+            "tracks": 983,
+            "segments": 983,
+            "supervision_tokens": 1870610,
+            "full_tokens": 9114383,
+            "turns": 3951,
+            "images": 0
+          },
+          "多模态理解": {
+            "tracks": 358,
+            "segments": 358,
+            "supervision_tokens": 231974,
+            "full_tokens": 499552,
+            "turns": 358,
+            "images": 358
+          },
+          "指令与对话": {
+            "tracks": 885,
+            "segments": 885,
+            "supervision_tokens": 3659168,
+            "full_tokens": 3833723,
+            "turns": 885,
+            "images": 0
+          },
+          "数学": {
+            "tracks": 934,
+            "segments": 934,
+            "supervision_tokens": 3776690,
+            "full_tokens": 3870869,
+            "turns": 934,
+            "images": 0
+          },
+          "检索": {
+            "tracks": 454,
+            "segments": 454,
+            "supervision_tokens": 4933131,
+            "full_tokens": 24753744,
+            "turns": 5888,
+            "images": 0
+          },
+          "科学": {
+            "tracks": 1835,
+            "segments": 1835,
+            "supervision_tokens": 7520153,
+            "full_tokens": 8002957,
+            "turns": 2191,
+            "images": 0
+          },
+          "算法编程": {
+            "tracks": 313,
+            "segments": 313,
+            "supervision_tokens": 1896918,
+            "full_tokens": 2050850,
+            "turns": 313,
+            "images": 0
+          },
+          "终端操作": {
+            "tracks": 915,
+            "segments": 915,
+            "supervision_tokens": 11906069,
+            "full_tokens": 19564444,
+            "turns": 10745,
+            "images": 79
+          }
+        },
+        "sources": {
+          "arena": {
+            "tracks": 135,
+            "segments": 135,
+            "supervision_tokens": 546312,
+            "full_tokens": 569971,
+            "turns": 135,
+            "images": 0
+          },
+          "chartqa": {
+            "tracks": 51,
+            "segments": 51,
+            "supervision_tokens": 74213,
+            "full_tokens": 91863,
+            "turns": 51,
+            "images": 51
+          },
+          "deepcoder": {
+            "tracks": 313,
+            "segments": 313,
+            "supervision_tokens": 1896918,
+            "full_tokens": 2050850,
+            "turns": 313,
+            "images": 0
+          },
+          "deepmath": {
+            "tracks": 934,
+            "segments": 934,
+            "supervision_tokens": 3776690,
+            "full_tokens": 3870869,
+            "turns": 934,
+            "images": 0
+          },
+          "docvqa": {
+            "tracks": 125,
+            "segments": 125,
+            "supervision_tokens": 48158,
+            "full_tokens": 171756,
+            "turns": 125,
+            "images": 125
+          },
+          "dr_tulu2_finance": {
+            "tracks": 34,
+            "segments": 34,
+            "supervision_tokens": 593374,
+            "full_tokens": 2484130,
+            "turns": 405,
+            "images": 0
+          },
+          "dr_tulu2_web": {
+            "tracks": 420,
+            "segments": 420,
+            "supervision_tokens": 4339757,
+            "full_tokens": 22269614,
+            "turns": 5483,
+            "images": 0
+          },
+          "ifevalg": {
+            "tracks": 349,
+            "segments": 349,
+            "supervision_tokens": 1444017,
+            "full_tokens": 1523594,
+            "turns": 349,
+            "images": 0
+          },
+          "infographicvqa": {
+            "tracks": 97,
+            "segments": 97,
+            "supervision_tokens": 51759,
+            "full_tokens": 133482,
+            "turns": 97,
+            "images": 97
+          },
+          "nemotron_if": {
+            "tracks": 401,
+            "segments": 401,
+            "supervision_tokens": 1668839,
+            "full_tokens": 1740158,
+            "turns": 401,
+            "images": 0
+          },
+          "science_open": {
+            "tracks": 1003,
+            "segments": 1003,
+            "supervision_tokens": 3536841,
+            "full_tokens": 3640898,
+            "turns": 1003,
+            "images": 0
+          },
+          "science_python": {
+            "tracks": 832,
+            "segments": 832,
+            "supervision_tokens": 3983312,
+            "full_tokens": 4362059,
+            "turns": 1188,
+            "images": 0
+          },
+          "swe_rebench": {
+            "tracks": 339,
+            "segments": 339,
+            "supervision_tokens": 14104165,
+            "full_tokens": 45492455,
+            "turns": 11877,
+            "images": 8
+          },
+          "textvqa": {
+            "tracks": 85,
+            "segments": 85,
+            "supervision_tokens": 57844,
+            "full_tokens": 102451,
+            "turns": 85,
+            "images": 85
+          },
+          "tmax": {
+            "tracks": 915,
+            "segments": 915,
+            "supervision_tokens": 11906069,
+            "full_tokens": 19564444,
+            "turns": 10745,
+            "images": 79
+          },
+          "workplace": {
+            "tracks": 983,
+            "segments": 983,
+            "supervision_tokens": 1870610,
+            "full_tokens": 9114383,
+            "turns": 3951,
+            "images": 0
+          }
+        }
+      },
+      "assets": 16,
+      "flagged": 2714,
+      "hashes": {
+        "tracks.jsonl": "57785e9896550a7057a6ce22bd9c35bd13f58199648ec01350c3da15bfc81ee1",
+        "excluded.json": "1d2a92a0bb3f6c72b5cd049c8615fcb241c615190d435fe0e16f2d8af7b694be",
+        "validation.json": "449e7cd788f53a5fccc6b22271f8ad7374d6706d67f9c3a8aad09d94c032d589"
+      }
+    },
+    "2026-12-16-v1.1": {
+      "version": "2026-12-16-v1.1",
+      "model": "deepseek-v4.1-flash-1214",
+      "root": "/SPXvePFS/users/wndai/general-rollout-traj/datasets",
+      "before": {
+        "totals": {
+          "tracks": 7146,
+          "segments": 7155,
+          "supervision_tokens": 53549676,
+          "full_tokens": 123596861,
+          "turns": 38120,
+          "images": 448
+        },
+        "categories": {
+          "SWE": {
+            "tracks": 344,
+            "segments": 351,
+            "supervision_tokens": 14284700,
+            "full_tokens": 46193221,
+            "turns": 11997,
+            "images": 8
+          },
+          "办公": {
+            "tracks": 983,
+            "segments": 983,
+            "supervision_tokens": 1870610,
+            "full_tokens": 9114383,
+            "turns": 3951,
+            "images": 0
+          },
+          "多模态理解": {
+            "tracks": 361,
+            "segments": 361,
+            "supervision_tokens": 232454,
+            "full_tokens": 501974,
+            "turns": 361,
+            "images": 361
+          },
+          "指令与对话": {
+            "tracks": 892,
+            "segments": 892,
+            "supervision_tokens": 3840135,
+            "full_tokens": 4016476,
+            "turns": 892,
+            "images": 0
+          },
+          "数学": {
+            "tracks": 944,
+            "segments": 944,
+            "supervision_tokens": 4038452,
+            "full_tokens": 4133562,
+            "turns": 944,
+            "images": 0
+          },
+          "检索": {
+            "tracks": 473,
+            "segments": 475,
+            "supervision_tokens": 5938963,
+            "full_tokens": 27883405,
+            "turns": 6492,
+            "images": 0
+          },
+          "科学": {
+            "tracks": 1890,
+            "segments": 1890,
+            "supervision_tokens": 9113552,
+            "full_tokens": 9622892,
+            "turns": 2299,
+            "images": 0
+          },
+          "算法编程": {
+            "tracks": 339,
+            "segments": 339,
+            "supervision_tokens": 2171379,
+            "full_tokens": 2342223,
+            "turns": 339,
+            "images": 0
+          },
+          "终端操作": {
+            "tracks": 920,
+            "segments": 920,
+            "supervision_tokens": 12059431,
+            "full_tokens": 19788725,
+            "turns": 10845,
+            "images": 79
+          }
+        },
+        "sources": {
+          "arena": {
+            "tracks": 135,
+            "segments": 135,
+            "supervision_tokens": 546312,
+            "full_tokens": 569971,
+            "turns": 135,
+            "images": 0
+          },
+          "chartqa": {
+            "tracks": 53,
+            "segments": 53,
+            "supervision_tokens": 74423,
+            "full_tokens": 92990,
+            "turns": 53,
+            "images": 53
+          },
+          "deepcoder": {
+            "tracks": 339,
+            "segments": 339,
+            "supervision_tokens": 2171379,
+            "full_tokens": 2342223,
+            "turns": 339,
+            "images": 0
+          },
+          "deepmath": {
+            "tracks": 944,
+            "segments": 944,
+            "supervision_tokens": 4038452,
+            "full_tokens": 4133562,
+            "turns": 944,
+            "images": 0
+          },
+          "docvqa": {
+            "tracks": 125,
+            "segments": 125,
+            "supervision_tokens": 48158,
+            "full_tokens": 171756,
+            "turns": 125,
+            "images": 125
+          },
+          "dr_tulu2_finance": {
+            "tracks": 34,
+            "segments": 34,
+            "supervision_tokens": 593374,
+            "full_tokens": 2484130,
+            "turns": 405,
+            "images": 0
+          },
+          "dr_tulu2_web": {
+            "tracks": 439,
+            "segments": 441,
+            "supervision_tokens": 5345589,
+            "full_tokens": 25399275,
+            "turns": 6087,
+            "images": 0
+          },
+          "ifevalg": {
+            "tracks": 353,
+            "segments": 353,
+            "supervision_tokens": 1579938,
+            "full_tokens": 1660894,
+            "turns": 353,
+            "images": 0
+          },
+          "infographicvqa": {
+            "tracks": 98,
+            "segments": 98,
+            "supervision_tokens": 52029,
+            "full_tokens": 134777,
+            "turns": 98,
+            "images": 98
+          },
+          "nemotron_if": {
+            "tracks": 404,
+            "segments": 404,
+            "supervision_tokens": 1713885,
+            "full_tokens": 1785611,
+            "turns": 404,
+            "images": 0
+          },
+          "science_open": {
+            "tracks": 1033,
+            "segments": 1033,
+            "supervision_tokens": 4433783,
+            "full_tokens": 4541105,
+            "turns": 1033,
+            "images": 0
+          },
+          "science_python": {
+            "tracks": 857,
+            "segments": 857,
+            "supervision_tokens": 4679769,
+            "full_tokens": 5081787,
+            "turns": 1266,
+            "images": 0
+          },
+          "swe_rebench": {
+            "tracks": 344,
+            "segments": 351,
+            "supervision_tokens": 14284700,
+            "full_tokens": 46193221,
+            "turns": 11997,
+            "images": 8
+          },
+          "textvqa": {
+            "tracks": 85,
+            "segments": 85,
+            "supervision_tokens": 57844,
+            "full_tokens": 102451,
+            "turns": 85,
+            "images": 85
+          },
+          "tmax": {
+            "tracks": 920,
+            "segments": 920,
+            "supervision_tokens": 12059431,
+            "full_tokens": 19788725,
+            "turns": 10845,
+            "images": 79
+          },
+          "workplace": {
+            "tracks": 983,
+            "segments": 983,
+            "supervision_tokens": 1870610,
+            "full_tokens": 9114383,
+            "turns": 3951,
+            "images": 0
+          }
+        }
+      },
+      "after": {
+        "totals": {
+          "tracks": 7008,
+          "segments": 7008,
+          "supervision_tokens": 49162293,
+          "full_tokens": 114434291,
+          "turns": 36565,
+          "images": 445
+        },
+        "categories": {
+          "SWE": {
+            "tracks": 332,
+            "segments": 332,
+            "supervision_tokens": 13436755,
+            "full_tokens": 43041353,
+            "turns": 11355,
+            "images": 8
+          },
+          "办公": {
+            "tracks": 983,
+            "segments": 983,
+            "supervision_tokens": 1870610,
+            "full_tokens": 9114383,
+            "turns": 3951,
+            "images": 0
+          },
+          "多模态理解": {
+            "tracks": 358,
+            "segments": 358,
+            "supervision_tokens": 231974,
+            "full_tokens": 499552,
+            "turns": 358,
+            "images": 358
+          },
+          "指令与对话": {
+            "tracks": 885,
+            "segments": 885,
+            "supervision_tokens": 3659168,
+            "full_tokens": 3833723,
+            "turns": 885,
+            "images": 0
+          },
+          "数学": {
+            "tracks": 934,
+            "segments": 934,
+            "supervision_tokens": 3776690,
+            "full_tokens": 3870869,
+            "turns": 934,
+            "images": 0
+          },
+          "检索": {
+            "tracks": 453,
+            "segments": 453,
+            "supervision_tokens": 4863956,
+            "full_tokens": 24456160,
+            "turns": 5833,
+            "images": 0
+          },
+          "科学": {
+            "tracks": 1835,
+            "segments": 1835,
+            "supervision_tokens": 7520153,
+            "full_tokens": 8002957,
+            "turns": 2191,
+            "images": 0
+          },
+          "算法编程": {
+            "tracks": 313,
+            "segments": 313,
+            "supervision_tokens": 1896918,
+            "full_tokens": 2050850,
+            "turns": 313,
+            "images": 0
+          },
+          "终端操作": {
+            "tracks": 915,
+            "segments": 915,
+            "supervision_tokens": 11906069,
+            "full_tokens": 19564444,
+            "turns": 10745,
+            "images": 79
+          }
+        },
+        "sources": {
+          "arena": {
+            "tracks": 135,
+            "segments": 135,
+            "supervision_tokens": 546312,
+            "full_tokens": 569971,
+            "turns": 135,
+            "images": 0
+          },
+          "chartqa": {
+            "tracks": 51,
+            "segments": 51,
+            "supervision_tokens": 74213,
+            "full_tokens": 91863,
+            "turns": 51,
+            "images": 51
+          },
+          "deepcoder": {
+            "tracks": 313,
+            "segments": 313,
+            "supervision_tokens": 1896918,
+            "full_tokens": 2050850,
+            "turns": 313,
+            "images": 0
+          },
+          "deepmath": {
+            "tracks": 934,
+            "segments": 934,
+            "supervision_tokens": 3776690,
+            "full_tokens": 3870869,
+            "turns": 934,
+            "images": 0
+          },
+          "docvqa": {
+            "tracks": 125,
+            "segments": 125,
+            "supervision_tokens": 48158,
+            "full_tokens": 171756,
+            "turns": 125,
+            "images": 125
+          },
+          "dr_tulu2_finance": {
+            "tracks": 34,
+            "segments": 34,
+            "supervision_tokens": 593374,
+            "full_tokens": 2484130,
+            "turns": 405,
+            "images": 0
+          },
+          "dr_tulu2_web": {
+            "tracks": 419,
+            "segments": 419,
+            "supervision_tokens": 4270582,
+            "full_tokens": 21972030,
+            "turns": 5428,
+            "images": 0
+          },
+          "ifevalg": {
+            "tracks": 349,
+            "segments": 349,
+            "supervision_tokens": 1444017,
+            "full_tokens": 1523594,
+            "turns": 349,
+            "images": 0
+          },
+          "infographicvqa": {
+            "tracks": 97,
+            "segments": 97,
+            "supervision_tokens": 51759,
+            "full_tokens": 133482,
+            "turns": 97,
+            "images": 97
+          },
+          "nemotron_if": {
+            "tracks": 401,
+            "segments": 401,
+            "supervision_tokens": 1668839,
+            "full_tokens": 1740158,
+            "turns": 401,
+            "images": 0
+          },
+          "science_open": {
+            "tracks": 1003,
+            "segments": 1003,
+            "supervision_tokens": 3536841,
+            "full_tokens": 3640898,
+            "turns": 1003,
+            "images": 0
+          },
+          "science_python": {
+            "tracks": 832,
+            "segments": 832,
+            "supervision_tokens": 3983312,
+            "full_tokens": 4362059,
+            "turns": 1188,
+            "images": 0
+          },
+          "swe_rebench": {
+            "tracks": 332,
+            "segments": 332,
+            "supervision_tokens": 13436755,
+            "full_tokens": 43041353,
+            "turns": 11355,
+            "images": 8
+          },
+          "textvqa": {
+            "tracks": 85,
+            "segments": 85,
+            "supervision_tokens": 57844,
+            "full_tokens": 102451,
+            "turns": 85,
+            "images": 85
+          },
+          "tmax": {
+            "tracks": 915,
+            "segments": 915,
+            "supervision_tokens": 11906069,
+            "full_tokens": 19564444,
+            "turns": 10745,
+            "images": 79
+          },
+          "workplace": {
+            "tracks": 983,
+            "segments": 983,
+            "supervision_tokens": 1870610,
+            "full_tokens": 9114383,
+            "turns": 3951,
+            "images": 0
+          }
+        }
+      },
+      "assets": 16,
+      "flagged": 2714,
+      "hashes": {
+        "tracks.jsonl": "0252dde1144e5751d3b5a8df490d7915f55744c9ae84e07376c7630c647da680",
+        "excluded.json": "57baa16f7533da056a3b4d56b3eb95dde635467cee932e86dcaca58598c13522",
+        "validation.json": "7cad6196fda53e8beaae51e5337fe9e6b52399db8b8af6dccd8620ed0b1a8648"
+      }
+    },
+    "2026-12-23-v2": {
+      "version": "2026-12-23-v2",
+      "model": "deepseek-v4.1-flash-1214",
+      "root": "/SPXvePFS/users/wndai/general-rollout-traj/datasets",
+      "before": {
+        "totals": {
+          "tracks": 7213,
+          "segments": 7219,
+          "supervision_tokens": 47287395,
+          "full_tokens": 84720809,
+          "turns": 34337,
+          "images": 1303
+        },
+        "categories": {
+          "SWE": {
+            "tracks": 304,
+            "segments": 310,
+            "supervision_tokens": 13011066,
+            "full_tokens": 36903325,
+            "turns": 12398,
+            "images": 0
+          },
+          "办公": {
+            "tracks": 189,
+            "segments": 189,
+            "supervision_tokens": 3000316,
+            "full_tokens": 9454745,
+            "turns": 2871,
+            "images": 0
+          },
+          "指令与对话": {
+            "tracks": 693,
+            "segments": 693,
+            "supervision_tokens": 3597079,
+            "full_tokens": 3738320,
+            "turns": 1761,
+            "images": 0
+          },
+          "数学": {
+            "tracks": 1833,
+            "segments": 1833,
+            "supervision_tokens": 8829251,
+            "full_tokens": 9210066,
+            "turns": 1833,
+            "images": 987
+          },
+          "检索": {
+            "tracks": 1367,
+            "segments": 1367,
+            "supervision_tokens": 1999425,
+            "full_tokens": 4070619,
+            "turns": 4387,
+            "images": 0
+          },
+          "科学": {
+            "tracks": 1631,
+            "segments": 1631,
+            "supervision_tokens": 6060313,
+            "full_tokens": 7856663,
+            "turns": 6510,
+            "images": 316
+          },
+          "算法编程": {
+            "tracks": 600,
+            "segments": 600,
+            "supervision_tokens": 5109706,
+            "full_tokens": 5362567,
+            "turns": 600,
+            "images": 0
+          },
+          "终端操作": {
+            "tracks": 596,
+            "segments": 596,
+            "supervision_tokens": 5680239,
+            "full_tokens": 8124504,
+            "turns": 3977,
+            "images": 0
+          }
+        },
+        "sources": {
+          "appworld": {
+            "tracks": 66,
+            "segments": 66,
+            "supervision_tokens": 320881,
+            "full_tokens": 2150018,
+            "turns": 626,
+            "images": 0
+          },
+          "bigcode": {
+            "tracks": 164,
+            "segments": 164,
+            "supervision_tokens": 2058502,
+            "full_tokens": 2114074,
+            "turns": 164,
+            "images": 0
+          },
+          "collie": {
+            "tracks": 582,
+            "segments": 582,
+            "supervision_tokens": 948551,
+            "full_tokens": 999640,
+            "turns": 582,
+            "images": 0
+          },
+          "contests": {
+            "tracks": 224,
+            "segments": 224,
+            "supervision_tokens": 1761535,
+            "full_tokens": 1873266,
+            "turns": 224,
+            "images": 0
+          },
+          "feature": {
+            "tracks": 4,
+            "segments": 5,
+            "supervision_tokens": 420978,
+            "full_tokens": 1020178,
+            "turns": 298,
+            "images": 0
+          },
+          "finqa": {
+            "tracks": 473,
+            "segments": 473,
+            "supervision_tokens": 925206,
+            "full_tokens": 1641630,
+            "turns": 1552,
+            "images": 0
+          },
+          "geometry": {
+            "tracks": 987,
+            "segments": 987,
+            "supervision_tokens": 1760163,
+            "full_tokens": 2023154,
+            "turns": 987,
+            "images": 987
+          },
+          "hotpot": {
+            "tracks": 369,
+            "segments": 369,
+            "supervision_tokens": 448678,
+            "full_tokens": 804551,
+            "turns": 1242,
+            "images": 0
+          },
+          "kodcode": {
+            "tracks": 212,
+            "segments": 212,
+            "supervision_tokens": 1289669,
+            "full_tokens": 1375227,
+            "turns": 212,
+            "images": 0
+          },
+          "lego": {
+            "tracks": 268,
+            "segments": 268,
+            "supervision_tokens": 2473535,
+            "full_tokens": 3690714,
+            "turns": 2007,
+            "images": 0
+          },
+          "mathconstruct": {
+            "tracks": 588,
+            "segments": 588,
+            "supervision_tokens": 5511179,
+            "full_tokens": 5603178,
+            "turns": 588,
+            "images": 0
+          },
+          "mechanics": {
+            "tracks": 854,
+            "segments": 854,
+            "supervision_tokens": 1519867,
+            "full_tokens": 1950539,
+            "turns": 2055,
+            "images": 0
+          },
+          "multi_if": {
+            "tracks": 93,
+            "segments": 93,
+            "supervision_tokens": 795018,
+            "full_tokens": 836336,
+            "turns": 279,
+            "images": 0
+          },
+          "nemotron": {
+            "tracks": 142,
+            "segments": 142,
+            "supervision_tokens": 2796051,
+            "full_tokens": 3716913,
+            "turns": 1017,
+            "images": 0
+          },
+          "office_rl": {
+            "tracks": 91,
+            "segments": 91,
+            "supervision_tokens": 2380895,
+            "full_tokens": 6478803,
+            "turns": 1844,
+            "images": 0
+          },
+          "openthoughts": {
+            "tracks": 186,
+            "segments": 186,
+            "supervision_tokens": 410653,
+            "full_tokens": 716877,
+            "turns": 953,
+            "images": 0
+          },
+          "orbit": {
+            "tracks": 51,
+            "segments": 51,
+            "supervision_tokens": 148777,
+            "full_tokens": 661329,
+            "turns": 164,
+            "images": 0
+          },
+          "phys": {
+            "tracks": 357,
+            "segments": 357,
+            "supervision_tokens": 2880872,
+            "full_tokens": 3059951,
+            "turns": 357,
+            "images": 316
+          },
+          "sand_math": {
+            "tracks": 258,
+            "segments": 258,
+            "supervision_tokens": 1557909,
+            "full_tokens": 1583734,
+            "turns": 258,
+            "images": 0
+          },
+          "scienceworld": {
+            "tracks": 420,
+            "segments": 420,
+            "supervision_tokens": 1659574,
+            "full_tokens": 2846173,
+            "turns": 4098,
+            "images": 0
+          },
+          "sequor": {
+            "tracks": 18,
+            "segments": 18,
+            "supervision_tokens": 1853510,
+            "full_tokens": 1902344,
+            "turns": 900,
+            "images": 0
+          },
+          "sheetcopilot": {
+            "tracks": 32,
+            "segments": 32,
+            "supervision_tokens": 298540,
+            "full_tokens": 825924,
+            "turns": 401,
+            "images": 0
+          },
+          "smith": {
+            "tracks": 187,
+            "segments": 188,
+            "supervision_tokens": 5233063,
+            "full_tokens": 16720403,
+            "turns": 5754,
+            "images": 0
+          },
+          "swe_gym": {
+            "tracks": 113,
+            "segments": 117,
+            "supervision_tokens": 7357025,
+            "full_tokens": 19162744,
+            "turns": 6346,
+            "images": 0
+          },
+          "tatqa": {
+            "tracks": 474,
+            "segments": 474,
+            "supervision_tokens": 476764,
+            "full_tokens": 963109,
+            "turns": 1429,
+            "images": 0
+          }
+        }
+      },
+      "after": {
+        "totals": {
+          "tracks": 7057,
+          "segments": 7057,
+          "supervision_tokens": 43326592,
+          "full_tokens": 78370498,
+          "turns": 33180,
+          "images": 1295
+        },
+        "categories": {
+          "SWE": {
+            "tracks": 291,
+            "segments": 291,
+            "supervision_tokens": 11671514,
+            "full_tokens": 33379257,
+            "turns": 11537,
+            "images": 0
+          },
+          "办公": {
+            "tracks": 188,
+            "segments": 188,
+            "supervision_tokens": 2953890,
+            "full_tokens": 9345836,
+            "turns": 2849,
+            "images": 0
+          },
+          "指令与对话": {
+            "tracks": 690,
+            "segments": 690,
+            "supervision_tokens": 3578336,
+            "full_tokens": 3718616,
+            "turns": 1754,
+            "images": 0
+          },
+          "数学": {
+            "tracks": 1817,
+            "segments": 1817,
+            "supervision_tokens": 8304532,
+            "full_tokens": 8682653,
+            "turns": 1817,
+            "images": 986
+          },
+          "检索": {
+            "tracks": 1364,
+            "segments": 1364,
+            "supervision_tokens": 1969202,
+            "full_tokens": 4036121,
+            "turns": 4375,
+            "images": 0
+          },
+          "科学": {
+            "tracks": 1616,
+            "segments": 1616,
+            "supervision_tokens": 5608272,
+            "full_tokens": 7385555,
+            "turns": 6445,
+            "images": 309
+          },
+          "算法编程": {
+            "tracks": 505,
+            "segments": 505,
+            "supervision_tokens": 3821635,
+            "full_tokens": 4029517,
+            "turns": 505,
+            "images": 0
+          },
+          "终端操作": {
+            "tracks": 586,
+            "segments": 586,
+            "supervision_tokens": 5419211,
+            "full_tokens": 7792943,
+            "turns": 3898,
+            "images": 0
+          }
+        },
+        "sources": {
+          "appworld": {
+            "tracks": 66,
+            "segments": 66,
+            "supervision_tokens": 320881,
+            "full_tokens": 2150018,
+            "turns": 626,
+            "images": 0
+          },
+          "bigcode": {
+            "tracks": 132,
+            "segments": 132,
+            "supervision_tokens": 1479138,
+            "full_tokens": 1523864,
+            "turns": 132,
+            "images": 0
+          },
+          "collie": {
+            "tracks": 581,
+            "segments": 581,
+            "supervision_tokens": 946141,
+            "full_tokens": 997120,
+            "turns": 581,
+            "images": 0
+          },
+          "contests": {
+            "tracks": 165,
+            "segments": 165,
+            "supervision_tokens": 1139658,
+            "full_tokens": 1218899,
+            "turns": 165,
+            "images": 0
+          },
+          "feature": {
+            "tracks": 3,
+            "segments": 3,
+            "supervision_tokens": 233035,
+            "full_tokens": 573965,
+            "turns": 191,
+            "images": 0
+          },
+          "finqa": {
+            "tracks": 472,
+            "segments": 472,
+            "supervision_tokens": 919940,
+            "full_tokens": 1634738,
+            "turns": 1549,
+            "images": 0
+          },
+          "geometry": {
+            "tracks": 986,
+            "segments": 986,
+            "supervision_tokens": 1739503,
+            "full_tokens": 2002236,
+            "turns": 986,
+            "images": 986
+          },
+          "hotpot": {
+            "tracks": 368,
+            "segments": 368,
+            "supervision_tokens": 442688,
+            "full_tokens": 797608,
+            "turns": 1237,
+            "images": 0
+          },
+          "kodcode": {
+            "tracks": 208,
+            "segments": 208,
+            "supervision_tokens": 1202839,
+            "full_tokens": 1286754,
+            "turns": 208,
+            "images": 0
+          },
+          "lego": {
+            "tracks": 268,
+            "segments": 268,
+            "supervision_tokens": 2473535,
+            "full_tokens": 3690714,
+            "turns": 2007,
+            "images": 0
+          },
+          "mathconstruct": {
+            "tracks": 574,
+            "segments": 574,
+            "supervision_tokens": 5026770,
+            "full_tokens": 5116435,
+            "turns": 574,
+            "images": 0
+          },
+          "mechanics": {
+            "tracks": 846,
+            "segments": 846,
+            "supervision_tokens": 1326083,
+            "full_tokens": 1750318,
+            "turns": 2027,
+            "images": 0
+          },
+          "multi_if": {
+            "tracks": 91,
+            "segments": 91,
+            "supervision_tokens": 778685,
+            "full_tokens": 819152,
+            "turns": 273,
+            "images": 0
+          },
+          "nemotron": {
+            "tracks": 132,
+            "segments": 132,
+            "supervision_tokens": 2535023,
+            "full_tokens": 3385352,
+            "turns": 938,
+            "images": 0
+          },
+          "office_rl": {
+            "tracks": 90,
+            "segments": 90,
+            "supervision_tokens": 2334469,
+            "full_tokens": 6369894,
+            "turns": 1822,
+            "images": 0
+          },
+          "openthoughts": {
+            "tracks": 186,
+            "segments": 186,
+            "supervision_tokens": 410653,
+            "full_tokens": 716877,
+            "turns": 953,
+            "images": 0
+          },
+          "orbit": {
+            "tracks": 50,
+            "segments": 50,
+            "supervision_tokens": 129810,
+            "full_tokens": 640666,
+            "turns": 160,
+            "images": 0
+          },
+          "phys": {
+            "tracks": 352,
+            "segments": 352,
+            "supervision_tokens": 2662382,
+            "full_tokens": 2837054,
+            "turns": 352,
+            "images": 309
+          },
+          "sand_math": {
+            "tracks": 257,
+            "segments": 257,
+            "supervision_tokens": 1538259,
+            "full_tokens": 1563982,
+            "turns": 257,
+            "images": 0
+          },
+          "scienceworld": {
+            "tracks": 418,
+            "segments": 418,
+            "supervision_tokens": 1619807,
+            "full_tokens": 2798183,
+            "turns": 4066,
+            "images": 0
+          },
+          "sequor": {
+            "tracks": 18,
+            "segments": 18,
+            "supervision_tokens": 1853510,
+            "full_tokens": 1902344,
+            "turns": 900,
+            "images": 0
+          },
+          "sheetcopilot": {
+            "tracks": 32,
+            "segments": 32,
+            "supervision_tokens": 298540,
+            "full_tokens": 825924,
+            "turns": 401,
+            "images": 0
+          },
+          "smith": {
+            "tracks": 185,
+            "segments": 185,
+            "supervision_tokens": 5075150,
+            "full_tokens": 16222609,
+            "turns": 5641,
+            "images": 0
+          },
+          "swe_gym": {
+            "tracks": 103,
+            "segments": 103,
+            "supervision_tokens": 6363329,
+            "full_tokens": 16582683,
+            "turns": 5705,
+            "images": 0
+          },
+          "tatqa": {
+            "tracks": 474,
+            "segments": 474,
+            "supervision_tokens": 476764,
+            "full_tokens": 963109,
+            "turns": 1429,
+            "images": 0
+          }
+        }
+      },
+      "assets": 25,
+      "flagged": 1494,
+      "hashes": {
+        "tracks.jsonl": "42cf7162bf5c050c95304be85c57b74aa7615d0f04ba51d7a60c3633d916d0f1",
+        "excluded.json": "b0c40292d847bed0ea5a1a7ab77f9792e4d8ce0750441f1322e0905c6d4fe117",
+        "validation.json": "ba07e8637e521da70b105cc6c493fab20ff8e2030b4c8597607c16f69980aab6"
+      }
+    }
+  },
+  "mixture": {
+    "totals": {
+      "tracks": 13165,
+      "segments": 13165,
+      "supervision_tokens": 80016673,
+      "full_tokens": 160132483,
+      "turns": 58614,
+      "images": 1345
+    },
+    "categories": {
+      "SWE": {
+        "tracks": 436,
+        "segments": 436,
+        "supervision_tokens": 17885428,
+        "full_tokens": 52697191,
+        "turns": 16702,
+        "images": 0
+      },
+      "办公": {
+        "tracks": 1171,
+        "segments": 1171,
+        "supervision_tokens": 4824500,
+        "full_tokens": 18460219,
+        "turns": 6800,
+        "images": 0
+      },
+      "指令与对话": {
+        "tracks": 1575,
+        "segments": 1575,
+        "supervision_tokens": 7237504,
+        "full_tokens": 7552339,
+        "turns": 2639,
+        "images": 0
+      },
+      "数学": {
+        "tracks": 2751,
+        "segments": 2751,
+        "supervision_tokens": 12081222,
+        "full_tokens": 12553522,
+        "turns": 2751,
+        "images": 986
+      },
+      "检索": {
+        "tracks": 1817,
+        "segments": 1817,
+        "supervision_tokens": 6833158,
+        "full_tokens": 28492281,
+        "turns": 10208,
+        "images": 0
+      },
+      "科学": {
+        "tracks": 3451,
+        "segments": 3451,
+        "supervision_tokens": 13128425,
+        "full_tokens": 15388512,
+        "turns": 8636,
+        "images": 309
+      },
+      "算法编程": {
+        "tracks": 818,
+        "segments": 818,
+        "supervision_tokens": 5718553,
+        "full_tokens": 6080367,
+        "turns": 818,
+        "images": 0
+      },
+      "终端操作": {
+        "tracks": 1146,
+        "segments": 1146,
+        "supervision_tokens": 12307883,
+        "full_tokens": 18908052,
+        "turns": 10060,
+        "images": 50
+      }
+    },
+    "sources": {
+      "appworld": {
+        "tracks": 66,
+        "segments": 66,
+        "supervision_tokens": 320881,
+        "full_tokens": 2150018,
+        "turns": 626,
+        "images": 0
+      },
+      "arena": {
+        "tracks": 135,
+        "segments": 135,
+        "supervision_tokens": 546312,
+        "full_tokens": 569971,
+        "turns": 135,
+        "images": 0
+      },
+      "bigcode": {
+        "tracks": 132,
+        "segments": 132,
+        "supervision_tokens": 1479138,
+        "full_tokens": 1523864,
+        "turns": 132,
+        "images": 0
+      },
+      "collie": {
+        "tracks": 581,
+        "segments": 581,
+        "supervision_tokens": 946141,
+        "full_tokens": 997120,
+        "turns": 581,
+        "images": 0
+      },
+      "contests": {
+        "tracks": 165,
+        "segments": 165,
+        "supervision_tokens": 1139658,
+        "full_tokens": 1218899,
+        "turns": 165,
+        "images": 0
+      },
+      "deepcoder": {
+        "tracks": 313,
+        "segments": 313,
+        "supervision_tokens": 1896918,
+        "full_tokens": 2050850,
+        "turns": 313,
+        "images": 0
+      },
+      "deepmath": {
+        "tracks": 934,
+        "segments": 934,
+        "supervision_tokens": 3776690,
+        "full_tokens": 3870869,
+        "turns": 934,
+        "images": 0
+      },
+      "dr_tulu2_finance": {
+        "tracks": 34,
+        "segments": 34,
+        "supervision_tokens": 593374,
+        "full_tokens": 2484130,
+        "turns": 405,
+        "images": 0
+      },
+      "dr_tulu2_web": {
+        "tracks": 419,
+        "segments": 419,
+        "supervision_tokens": 4270582,
+        "full_tokens": 21972030,
+        "turns": 5428,
+        "images": 0
+      },
+      "feature": {
+        "tracks": 3,
+        "segments": 3,
+        "supervision_tokens": 233035,
+        "full_tokens": 573965,
+        "turns": 191,
+        "images": 0
+      },
+      "finqa": {
+        "tracks": 472,
+        "segments": 472,
+        "supervision_tokens": 919940,
+        "full_tokens": 1634738,
+        "turns": 1549,
+        "images": 0
+      },
+      "geometry": {
+        "tracks": 986,
+        "segments": 986,
+        "supervision_tokens": 1739503,
+        "full_tokens": 2002236,
+        "turns": 986,
+        "images": 986
+      },
+      "hotpot": {
+        "tracks": 368,
+        "segments": 368,
+        "supervision_tokens": 442688,
+        "full_tokens": 797608,
+        "turns": 1237,
+        "images": 0
+      },
+      "ifevalg": {
+        "tracks": 349,
+        "segments": 349,
+        "supervision_tokens": 1444017,
+        "full_tokens": 1523594,
+        "turns": 349,
+        "images": 0
+      },
+      "kodcode": {
+        "tracks": 208,
+        "segments": 208,
+        "supervision_tokens": 1202839,
+        "full_tokens": 1286754,
+        "turns": 208,
+        "images": 0
+      },
+      "lego": {
+        "tracks": 268,
+        "segments": 268,
+        "supervision_tokens": 2473535,
+        "full_tokens": 3690714,
+        "turns": 2007,
+        "images": 0
+      },
+      "mathconstruct": {
+        "tracks": 574,
+        "segments": 574,
+        "supervision_tokens": 5026770,
+        "full_tokens": 5116435,
+        "turns": 574,
+        "images": 0
+      },
+      "mechanics": {
+        "tracks": 846,
+        "segments": 846,
+        "supervision_tokens": 1326083,
+        "full_tokens": 1750318,
+        "turns": 2027,
+        "images": 0
+      },
+      "multi_if": {
+        "tracks": 91,
+        "segments": 91,
+        "supervision_tokens": 778685,
+        "full_tokens": 819152,
+        "turns": 273,
+        "images": 0
+      },
+      "nemotron": {
+        "tracks": 132,
+        "segments": 132,
+        "supervision_tokens": 2535023,
+        "full_tokens": 3385352,
+        "turns": 938,
+        "images": 0
+      },
+      "nemotron_if": {
+        "tracks": 401,
+        "segments": 401,
+        "supervision_tokens": 1668839,
+        "full_tokens": 1740158,
+        "turns": 401,
+        "images": 0
+      },
+      "office_rl": {
+        "tracks": 90,
+        "segments": 90,
+        "supervision_tokens": 2334469,
+        "full_tokens": 6369894,
+        "turns": 1822,
+        "images": 0
+      },
+      "openthoughts": {
+        "tracks": 186,
+        "segments": 186,
+        "supervision_tokens": 410653,
+        "full_tokens": 716877,
+        "turns": 953,
+        "images": 0
+      },
+      "orbit": {
+        "tracks": 50,
+        "segments": 50,
+        "supervision_tokens": 129810,
+        "full_tokens": 640666,
+        "turns": 160,
+        "images": 0
+      },
+      "phys": {
+        "tracks": 352,
+        "segments": 352,
+        "supervision_tokens": 2662382,
+        "full_tokens": 2837054,
+        "turns": 352,
+        "images": 309
+      },
+      "sand_math": {
+        "tracks": 257,
+        "segments": 257,
+        "supervision_tokens": 1538259,
+        "full_tokens": 1563982,
+        "turns": 257,
+        "images": 0
+      },
+      "science_open": {
+        "tracks": 1003,
+        "segments": 1003,
+        "supervision_tokens": 3536841,
+        "full_tokens": 3640898,
+        "turns": 1003,
+        "images": 0
+      },
+      "science_python": {
+        "tracks": 832,
+        "segments": 832,
+        "supervision_tokens": 3983312,
+        "full_tokens": 4362059,
+        "turns": 1188,
+        "images": 0
+      },
+      "scienceworld": {
+        "tracks": 418,
+        "segments": 418,
+        "supervision_tokens": 1619807,
+        "full_tokens": 2798183,
+        "turns": 4066,
+        "images": 0
+      },
+      "sequor": {
+        "tracks": 18,
+        "segments": 18,
+        "supervision_tokens": 1853510,
+        "full_tokens": 1902344,
+        "turns": 900,
+        "images": 0
+      },
+      "sheetcopilot": {
+        "tracks": 32,
+        "segments": 32,
+        "supervision_tokens": 298540,
+        "full_tokens": 825924,
+        "turns": 401,
+        "images": 0
+      },
+      "smith": {
+        "tracks": 185,
+        "segments": 185,
+        "supervision_tokens": 5075150,
+        "full_tokens": 16222609,
+        "turns": 5641,
+        "images": 0
+      },
+      "swe_gym": {
+        "tracks": 103,
+        "segments": 103,
+        "supervision_tokens": 6363329,
+        "full_tokens": 16582683,
+        "turns": 5705,
+        "images": 0
+      },
+      "swe_rebench": {
+        "tracks": 145,
+        "segments": 145,
+        "supervision_tokens": 6213914,
+        "full_tokens": 19317934,
+        "turns": 5165,
+        "images": 0
+      },
+      "tatqa": {
+        "tracks": 474,
+        "segments": 474,
+        "supervision_tokens": 476764,
+        "full_tokens": 963109,
+        "turns": 1429,
+        "images": 0
+      },
+      "tmax": {
+        "tracks": 560,
+        "segments": 560,
+        "supervision_tokens": 6888672,
+        "full_tokens": 11115109,
+        "turns": 6162,
+        "images": 50
+      },
+      "workplace": {
+        "tracks": 983,
+        "segments": 983,
+        "supervision_tokens": 1870610,
+        "full_tokens": 9114383,
+        "turns": 3951,
+        "images": 0
+      }
+    },
+    "occ": "075c78b1857865adc0cd645ebdb70874e5889fb3a7f2f2ef62267425e09913b2",
+    "contributions": {
+      "2026-12-16-v1.1": {
+        "tracks": 6108,
+        "segments": 6108,
+        "supervision_tokens": 36690081,
+        "full_tokens": 81761985,
+        "turns": 25434,
+        "images": 50
+      },
+      "2026-12-23-v2": {
+        "tracks": 7057,
+        "segments": 7057,
+        "supervision_tokens": 43326592,
+        "full_tokens": 78370498,
+        "turns": 33180,
+        "images": 1295
+      }
+    }
+  },
+  "previous_mix": {
+    "original": 13022,
+    "covered": 13022,
+    "original_flagged": 3394,
+    "original_tokens": {
+      "tracks": 13022,
+      "original_tokens": 155128764,
+      "segments": 13032,
+      "unchanged": 13012,
+      "full_tokens": 155395378,
+      "supervision_tokens": 79991744,
+      "turns": 54135,
+      "thought": 65225023,
+      "images": 1328
+    },
+    "reused": 12745,
+    "format_exclusions": 111,
+    "quality_additional": 166,
+    "resampled_out": 0,
+    "added": 420
+  },
+  "model": "deepseek-v4.1-flash-1214",
+  "upstream": "68b0da5cd9fcd488d65aabf39b34880812ae8f24",
+  "asset_count": 58,
+  "dataset_count": 57,
+  "mixture_data_id": "general_2026_12_23_v3",
+  "validation_sha256": "68afea9bb95d77cd1dcc3ed5cac16e45db993162617f6537e2b6b46bd197c38c"
+}

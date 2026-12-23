@@ -29,7 +29,7 @@ ORDER = report.ORDER
 CONFIG = read(MAIN / "config.json")
 HOST_ROOT = analysis_host.sessions(CONFIG)
 DS = Path("/SPXvePFS/model/DeepSeek-V4.1-Flash-1214")
-DELIVERY = REPO.parent / "general-rollout-traj/2026-12-16-v1"
+DELIVERY = REPO.parent / "general-rollout-traj/legacy/2026-12-16-v1"
 
 
 def now():

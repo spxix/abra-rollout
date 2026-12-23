@@ -1,0 +1,171 @@
+{
+  "runs": 7047,
+  "totals": {
+    "answer_runs": 5314,
+    "answer_cases": 10032,
+    "archive": 11854,
+    "validated": 11714,
+    "verify_runs": 1722,
+    "verify_cases": 1859,
+    "audit": 156,
+    "no_archive": 48,
+    "released": 32,
+    "office_replay_runs": 11,
+    "office_replay_cases": 11
+  },
+  "first_read": "2026-12-23T00:26:11.781568+00:00",
+  "last_read": "2026-12-23T04:59:16.639597+00:00",
+  "uuids": "24ac5e5cd4f69991d7368c515397fe0c35b60c5c201e4916e73dae0d6c3ce416",
+  "terminal_batches": {
+    "t29-b01": "52329f1c0369796ab1a43344961d3f07b4d5c38bed49124c3a35c070ab27ccf5",
+    "t29-b02": "10882dab4ed50f5bbf4bfe6283ed9849417118048e5179567a7eb434a8ec9fe4",
+    "t29-b03": "d2836a2bb06d820b4f7e794d63d5b0142750b561671a323884cfb19f5eeb669e",
+    "t29-b04": "3abfcb2f1b11ed557fe64681c0e013316fdf007c774ca1ff46b8ffadd90eb2c0",
+    "t29-b05": "155461480f48e60ed5ecb6b031a1de218dbdaf20f243af4e2fc5c5fe0ec3c839",
+    "t29-b06": "4653011049242d09d56ba4f12a515501d9297d95979a2c15ad4e6ec72a19e234",
+    "t29-b07": "eeb643dddfd17154b8037d4750f1a578fd6d89181c5cee34ca5b3f582df716e5",
+    "t29-b08": "5cfcb388a7a59169bfe13ddb66500bc7cad3b7ee90a3508880bd268c97047922",
+    "t29-b09": "3c6a6142c8231ff4b6aea2e326a4db4da59c8a813f6e106395d7d1f366b1892a",
+    "t29-b10": "58eb3d7c179d233a40e5f0f60545d99008a5aea349d187477754b23114748350"
+  },
+  "unresolved": {
+    "no_delivery": {
+      "sequor": 3,
+      "kodcode": 1,
+      "sand_math": 1,
+      "collie": 2,
+      "mathconstruct": 1,
+      "bigcode": 1,
+      "orbit": 2
+    },
+    "simulator_unavailable": {
+      "scienceworld": 16
+    },
+    "test_collection_error": {
+      "swe_gym": 2,
+      "nemotron": 1
+    },
+    "startup_audit": {
+      "feature": 129,
+      "swe_gym": 11
+    },
+    "test_target_mismatch": {
+      "swe_gym": 2
+    },
+    "judge_exhausted": {
+      "phys": 2
+    }
+  },
+  "examples": {
+    "no_delivery": {
+      "batch": 1,
+      "dataset": "sequor",
+      "sample": 1,
+      "case_sha256": "3d299ba43f8dab39755e4743c453aede52cbbceacaed1ba2d3bbf2975f0d6444",
+      "identity": {
+        "run": "3ad39020-8222-4d5c-acb9-2e82670d27f2",
+        "session": "ses_01MAEPWN4ANBMBGSQPW3GWZNB1",
+        "task": "run_01MAEPWSFRSEMRT50V6X1JYVG5"
+      }
+    },
+    "simulator_unavailable": {
+      "batch": 1,
+      "dataset": "scienceworld",
+      "sample": 1,
+      "case_sha256": "ddbee8bfe82acb4df6af670d852b009e843d579b23311d27decb48db6f077766",
+      "identity": {
+        "run": "534f2227-8a51-4d93-bb14-f45ba2e04718",
+        "session": "ses_01MAEQ97N5F86AVTW2KQKX08G4",
+        "task": "run_01MAEQ9C7Y2SV2QTVSHZBW4TV6"
+      }
+    },
+    "test_collection_error": {
+      "batch": 1,
+      "dataset": "swe_gym",
+      "sample": 1,
+      "case_sha256": "600481a43df61e7e789b65ac9842a1be457f17ac15ef8d62894bec3053be075c",
+      "identity": {
+        "run": "8e8d876c-77e3-4612-a7a6-6d1f853466d9",
+        "session": "ses_01MAF3ETVKJ1A2DRX09W6FGV69",
+        "task": "run_01MAF3FYVJHHCWFYGWHZM11N5S"
+      }
+    },
+    "startup_audit": {
+      "batch": 1,
+      "dataset": "feature",
+      "sample": 1,
+      "case_sha256": "2bd3bef01bdc5d6c9274466512bf229e0e7344c6d8928a3c0cf39141843529d2",
+      "identity": {
+        "run": "398b7e34-8861-45b7-82e3-1647191371e7",
+        "session": "ses_01MAF3YYKN0MND16ATRZXRWQSR",
+        "task": "run_01MAF3Z2XNW0KH9GGYE85TN1K3"
+      }
+    },
+    "test_target_mismatch": {
+      "batch": 5,
+      "dataset": "swe_gym",
+      "sample": 1,
+      "case_sha256": "db25125ff5a155cde65f543900debb77c9ebd984bcdd0877982d5aa525dd74f1",
+      "identity": {
+        "run": "58190d94-6905-4bd0-8a6d-8e384c0f627e",
+        "session": "ses_01MAFQFWJ98WH5STZR42X39876",
+        "task": "run_01MAFQG0W4376MMB8PZP7MFCFE"
+      }
+    },
+    "judge_exhausted": {
+      "batch": 5,
+      "dataset": "phys",
+      "sample": 1,
+      "case_sha256": "2566748001b876243fb0fff2699c3d4f32cbea2ca0e9befedc5b2f6245212ca4",
+      "identity": {
+        "run": "9d9e92c9-ff54-4500-8d17-51beee6a2b7d",
+        "session": "ses_01MAFRCP2YVPERXXJ7ZP5X5GC5",
+        "task": "run_01MAFRCT889DDJC97WFH18TRG2"
+      }
+    }
+  },
+  "startup": {
+    "image_pull": 129,
+    "initialization": 11
+  },
+  "disk": {
+    "swe_gym/answer": {
+      "positive": 70,
+      "zero": 1
+    },
+    "swe_gym/verify": {
+      "positive": 71
+    },
+    "smith/answer": {
+      "positive": 115
+    },
+    "smith/verify": {
+      "positive": 115
+    },
+    "feature/answer": {
+      "zero": 16
+    },
+    "feature/verify": {
+      "zero": 15
+    }
+  },
+  "digest_counts": {
+    "answered_swe_gym": 71,
+    "answered_smith": 3,
+    "image_pull": 15,
+    "answered_feature": 7,
+    "observed_zero": 8,
+    "initialization": 11
+  },
+  "pull_answer_overlap": 0,
+  "startup_zero_overlap": 0,
+  "allocation": {
+    "slots": 0,
+    "service_slots": 0,
+    "verification_slots": 0,
+    "judge_workers": 0,
+    "sandbox_slots": 0
+  },
+  "queue": "61b321727fb0b2ea8a7e2055830c3a50dac6be84495a55f921709ccb81e54efb",
+  "collection": "6d365c8df8fc44ca46616d9c52de0fd2f10af78ace45649f2a08fcc209eabf34"
+}

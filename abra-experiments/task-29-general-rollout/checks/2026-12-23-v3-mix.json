@@ -1,0 +1,273 @@
+{
+  "model": "deepseek-v4.1-flash-1214",
+  "seed": 20261223,
+  "exclude": [
+    "chartqa",
+    "docvqa",
+    "infographicvqa",
+    "textvqa"
+  ],
+  "available": {
+    "deepcoder": 2171379,
+    "swe_rebench": 14284700,
+    "tmax": 12059431,
+    "deepmath": 4038452,
+    "science_open": 4433783,
+    "science_python": 4679769,
+    "workplace": 1870610,
+    "dr_tulu2_web": 5345589,
+    "dr_tulu2_finance": 593374,
+    "nemotron_if": 1713885,
+    "ifevalg": 1579938,
+    "arena": 546312,
+    "sand_math": 1557909,
+    "mathconstruct": 5511179,
+    "geometry": 1760163,
+    "mechanics": 1519867,
+    "phys": 2880872,
+    "scienceworld": 1659574,
+    "finqa": 925206,
+    "tatqa": 476764,
+    "hotpot": 448678,
+    "orbit": 148777,
+    "contests": 1761535,
+    "bigcode": 2058502,
+    "kodcode": 1289669,
+    "collie": 948551,
+    "multi_if": 795018,
+    "sequor": 1853510,
+    "swe_gym": 7357025,
+    "smith": 5233063,
+    "lego": 2473535,
+    "nemotron": 2796051,
+    "openthoughts": 410653,
+    "appworld": 320881,
+    "office_rl": 2380895,
+    "sheetcopilot": 298540,
+    "feature": 420978
+  },
+  "goal": {
+    "deepcoder": 2171379,
+    "deepmath": 4038452,
+    "science_open": 4433783,
+    "science_python": 4679769,
+    "workplace": 1870610,
+    "dr_tulu2_web": 5345589,
+    "dr_tulu2_finance": 593374,
+    "nemotron_if": 1713885,
+    "ifevalg": 1579938,
+    "arena": 546312,
+    "sand_math": 1557909,
+    "mathconstruct": 5511179,
+    "geometry": 1760163,
+    "mechanics": 1519867,
+    "phys": 2880872,
+    "scienceworld": 1659574,
+    "finqa": 925206,
+    "tatqa": 476764,
+    "hotpot": 448678,
+    "orbit": 148777,
+    "contests": 1761535,
+    "bigcode": 2058502,
+    "kodcode": 1289669,
+    "collie": 948551,
+    "multi_if": 795018,
+    "sequor": 1853510,
+    "swe_gym": 7357025,
+    "smith": 5233063,
+    "lego": 2473535,
+    "nemotron": 2796051,
+    "openthoughts": 410653,
+    "appworld": 320881,
+    "office_rl": 2380895,
+    "sheetcopilot": 298540,
+    "feature": 420978,
+    "swe_rebench": 2718717,
+    "tmax": 3020797
+  },
+  "legacy_weights": {
+    "swe_rebench": 360,
+    "tmax": 400
+  },
+  "chosen": {
+    "deepcoder": {
+      "tracks": 339,
+      "supervision_tokens": 2171379
+    },
+    "swe_rebench": {
+      "tracks": 59,
+      "supervision_tokens": 2709251
+    },
+    "tmax": {
+      "tracks": 229,
+      "supervision_tokens": 3022007
+    },
+    "deepmath": {
+      "tracks": 944,
+      "supervision_tokens": 4038452
+    },
+    "science_open": {
+      "tracks": 1033,
+      "supervision_tokens": 4433783
+    },
+    "science_python": {
+      "tracks": 857,
+      "supervision_tokens": 4679769
+    },
+    "workplace": {
+      "tracks": 983,
+      "supervision_tokens": 1870610
+    },
+    "dr_tulu2_web": {
+      "tracks": 439,
+      "supervision_tokens": 5345589
+    },
+    "dr_tulu2_finance": {
+      "tracks": 34,
+      "supervision_tokens": 593374
+    },
+    "nemotron_if": {
+      "tracks": 404,
+      "supervision_tokens": 1713885
+    },
+    "ifevalg": {
+      "tracks": 353,
+      "supervision_tokens": 1579938
+    },
+    "arena": {
+      "tracks": 135,
+      "supervision_tokens": 546312
+    },
+    "sand_math": {
+      "tracks": 258,
+      "supervision_tokens": 1557909
+    },
+    "mathconstruct": {
+      "tracks": 588,
+      "supervision_tokens": 5511179
+    },
+    "geometry": {
+      "tracks": 987,
+      "supervision_tokens": 1760163
+    },
+    "mechanics": {
+      "tracks": 854,
+      "supervision_tokens": 1519867
+    },
+    "phys": {
+      "tracks": 357,
+      "supervision_tokens": 2880872
+    },
+    "scienceworld": {
+      "tracks": 420,
+      "supervision_tokens": 1659574
+    },
+    "finqa": {
+      "tracks": 473,
+      "supervision_tokens": 925206
+    },
+    "tatqa": {
+      "tracks": 474,
+      "supervision_tokens": 476764
+    },
+    "hotpot": {
+      "tracks": 369,
+      "supervision_tokens": 448678
+    },
+    "orbit": {
+      "tracks": 51,
+      "supervision_tokens": 148777
+    },
+    "contests": {
+      "tracks": 224,
+      "supervision_tokens": 1761535
+    },
+    "bigcode": {
+      "tracks": 164,
+      "supervision_tokens": 2058502
+    },
+    "kodcode": {
+      "tracks": 212,
+      "supervision_tokens": 1289669
+    },
+    "collie": {
+      "tracks": 582,
+      "supervision_tokens": 948551
+    },
+    "multi_if": {
+      "tracks": 93,
+      "supervision_tokens": 795018
+    },
+    "sequor": {
+      "tracks": 18,
+      "supervision_tokens": 1853510
+    },
+    "swe_gym": {
+      "tracks": 113,
+      "supervision_tokens": 7357025
+    },
+    "smith": {
+      "tracks": 187,
+      "supervision_tokens": 5233063
+    },
+    "lego": {
+      "tracks": 268,
+      "supervision_tokens": 2473535
+    },
+    "nemotron": {
+      "tracks": 142,
+      "supervision_tokens": 2796051
+    },
+    "openthoughts": {
+      "tracks": 186,
+      "supervision_tokens": 410653
+    },
+    "appworld": {
+      "tracks": 66,
+      "supervision_tokens": 320881
+    },
+    "office_rl": {
+      "tracks": 91,
+      "supervision_tokens": 2380895
+    },
+    "sheetcopilot": {
+      "tracks": 32,
+      "supervision_tokens": 298540
+    },
+    "feature": {
+      "tracks": 4,
+      "supervision_tokens": 420978
+    }
+  },
+  "boundaries": {
+    "swe_rebench": {
+      "size": 59,
+      "previous": 2623075,
+      "chosen": 2709251,
+      "following": 2764321
+    },
+    "tmax": {
+      "size": 229,
+      "previous": 3009575,
+      "chosen": 3022007,
+      "following": 3037107
+    }
+  },
+  "tracks": 13022,
+  "segments": 13032,
+  "track_index": "6d2e87cd37033e06cfb35777d7eb81d0d4b4bc17e860679a13c7307ef44acad0",
+  "parents": {
+    "2026-12-16-v1.1": "b6e47a90242093725b97fe5d48e84e78186c55e3d59dc28b86ef5d758fbefa5b",
+    "2026-12-23-v2": "68890f89517e13161436008a7fa0c499b454f87da59c9440f0ae1c305fd03eee"
+  },
+  "sampling": "SHA256(seed/sample/id), nearest cumulative prefix, first minimum",
+  "order": "SHA256(seed/order/id) within original part",
+  "identity_hashes": {
+    "id": "b10f2796987408e54122691cbceb5c1d5abde757b2073385f0ea9a9c3a0f2b9b",
+    "session_id": "a87ea7433ca4d30e0a9357fca788b04bb8ad61ddbd636aad0f2474cd47f99cb3",
+    "task_id": "eeda7537e2b4b4cc88d1356bae3da7bcd2f3664b60d10a7c307394a6b43ba6a9",
+    "agenticfs_path": "a8647c7720d1c6e7b5d824a1d1ea19fe56227de248c95d8b81f9190c23020e34",
+    "case_sha256": "2289d60d7ae729fcde4a3113442117222f6f3d0293c1104b6f4cef710404015c",
+    "token_sha256": "15a6b82729e308123c548da148c93a692aea97f99bb12587dd3874786fe1a05c"
+  }
+}

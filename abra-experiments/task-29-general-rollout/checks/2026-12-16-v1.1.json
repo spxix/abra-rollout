@@ -1,0 +1,2279 @@
+{
+  "version": "2026-12-16-v1.1",
+  "reader": {
+    "legacy": {
+      "projection": "pi-k3-xtml-1",
+      "tokenizer": "8fcbd2d2a5ddd3e91f7798325f0ef99dd73f96ee79fe00c4dc05302a93e3b09b",
+      "reader": "97cb04533d44bef30af090cce8b87f75968d0161b2e905e97f35ac83ea0b0de1"
+    },
+    "current": {
+      "projection": "pi-k3-xtml-1",
+      "tokenizer": "8fcbd2d2a5ddd3e91f7798325f0ef99dd73f96ee79fe00c4dc05302a93e3b09b",
+      "reader": "14f98868ec84de6dc1bf8a742354fc3b46125896c2f5c1988e7d814ab773447a"
+    },
+    "segments": "9ce4ab6860fcf9a15966b4d2cfdad7f1852793779e6f9ebabe3331c88ec421a6"
+  },
+  "totals": {
+    "tracks": 7146,
+    "original_tokens": 120564672,
+    "segments": 7155,
+    "full_tokens": 120799778,
+    "supervision_tokens": 52213797,
+    "turns": 38120,
+    "unchanged": 7137,
+    "images": 448
+  },
+  "checks": {
+    "requests": 38120,
+    "replay_checks": 379141,
+    "continuations": 194,
+    "continuation_calls": 257,
+    "terminal_cuts": 2,
+    "compactions": 11,
+    "splits": 9,
+    "removed": 397,
+    "replayed": 46
+  },
+  "files": [
+    {
+      "name": "part-00000.parquet",
+      "sha256": "bfef7ef8b7ecd66290d837884b8b1891977f1d0d3dc0eeed555deba58a5a924b",
+      "rows": 773,
+      "sources": {
+        "deepcoder": {
+          "tracks": 83,
+          "original_tokens": 594837,
+          "segments": 83,
+          "full_tokens": 594837,
+          "supervision_tokens": 548665,
+          "turns": 83,
+          "images": 0,
+          "unchanged": 83
+        },
+        "swe_rebench": {
+          "tracks": 103,
+          "original_tokens": 13185187,
+          "segments": 106,
+          "full_tokens": 13263922,
+          "supervision_tokens": 3917883,
+          "turns": 3655,
+          "images": 0,
+          "unchanged": 100
+        },
+        "tmax": {
+          "tracks": 107,
+          "original_tokens": 2154778,
+          "segments": 107,
+          "full_tokens": 2154778,
+          "supervision_tokens": 1289973,
+          "turns": 1332,
+          "images": 9,
+          "unchanged": 107
+        },
+        "deepmath": {
+          "tracks": 139,
+          "original_tokens": 604841,
+          "segments": 139,
+          "full_tokens": 604841,
+          "supervision_tokens": 583370,
+          "turns": 139,
+          "images": 0,
+          "unchanged": 139
+        },
+        "science_open": {
+          "tracks": 27,
+          "original_tokens": 86720,
+          "segments": 27,
+          "full_tokens": 86720,
+          "supervision_tokens": 82502,
+          "turns": 27,
+          "images": 0,
+          "unchanged": 27
+        },
+        "science_python": {
+          "tracks": 27,
+          "original_tokens": 109755,
+          "segments": 27,
+          "full_tokens": 109755,
+          "supervision_tokens": 101270,
+          "turns": 37,
+          "images": 0,
+          "unchanged": 27
+        },
+        "workplace": {
+          "tracks": 74,
+          "original_tokens": 628405,
+          "segments": 74,
+          "full_tokens": 628405,
+          "supervision_tokens": 148047,
+          "turns": 295,
+          "images": 0,
+          "unchanged": 74
+        },
+        "dr_tulu2_web": {
+          "tracks": 58,
+          "original_tokens": 3047721,
+          "segments": 58,
+          "full_tokens": 3047721,
+          "supervision_tokens": 671955,
+          "turns": 752,
+          "images": 0,
+          "unchanged": 58
+        },
+        "dr_tulu2_finance": {
+          "tracks": 8,
+          "original_tokens": 644869,
+          "segments": 8,
+          "full_tokens": 644869,
+          "supervision_tokens": 163819,
+          "turns": 100,
+          "images": 0,
+          "unchanged": 8
+        },
+        "nemotron_if": {
+          "tracks": 35,
+          "original_tokens": 149855,
+          "segments": 35,
+          "full_tokens": 149855,
+          "supervision_tokens": 142973,
+          "turns": 35,
+          "images": 0,
+          "unchanged": 35
+        },
+        "ifevalg": {
+          "tracks": 35,
+          "original_tokens": 145988,
+          "segments": 35,
+          "full_tokens": 145988,
+          "supervision_tokens": 135331,
+          "turns": 35,
+          "images": 0,
+          "unchanged": 35
+        },
+        "arena": {
+          "tracks": 40,
+          "original_tokens": 204312,
+          "segments": 40,
+          "full_tokens": 204312,
+          "supervision_tokens": 191247,
+          "turns": 40,
+          "images": 0,
+          "unchanged": 40
+        },
+        "docvqa": {
+          "tracks": 14,
+          "original_tokens": 74762,
+          "segments": 14,
+          "full_tokens": 74762,
+          "supervision_tokens": 6300,
+          "turns": 14,
+          "images": 14,
+          "unchanged": 14
+        },
+        "infographicvqa": {
+          "tracks": 7,
+          "original_tokens": 34001,
+          "segments": 7,
+          "full_tokens": 34001,
+          "supervision_tokens": 3063,
+          "turns": 7,
+          "images": 7,
+          "unchanged": 7
+        },
+        "chartqa": {
+          "tracks": 6,
+          "original_tokens": 8399,
+          "segments": 6,
+          "full_tokens": 8399,
+          "supervision_tokens": 4850,
+          "turns": 6,
+          "images": 6,
+          "unchanged": 6
+        },
+        "textvqa": {
+          "tracks": 7,
+          "original_tokens": 11045,
+          "segments": 7,
+          "full_tokens": 11045,
+          "supervision_tokens": 3738,
+          "turns": 7,
+          "images": 7,
+          "unchanged": 7
+        }
+      },
+      "checks": {
+        "requests": 6564,
+        "replay_checks": 89848,
+        "continuations": 68,
+        "continuation_calls": 79,
+        "terminal_cuts": 1,
+        "compactions": 4,
+        "splits": 3,
+        "removed": 148,
+        "replayed": 16
+      },
+      "cuts": [
+        {
+          "item": "swe_rebench",
+          "before": 330891,
+          "after": 361603,
+          "steps": [
+            {
+              "id": "aa55b79be1a35dc794a93bf19385d3977501a58b6c1496ce4583baf8744e556f",
+              "original_id": "ed5054ed4845f121bae7087d665c36914b702469f42ab6f527a3147ba05fefa6",
+              "segment": 0,
+              "retained_from": 0,
+              "target_start": 0,
+              "target_end": 50,
+              "original_position": 1517,
+              "position": 1517,
+              "full_tokens": 269146,
+              "supervision_tokens": 90641
+            },
+            {
+              "id": "4084531e54b477a8c49b14874b2c5a127d2f6457dd360a740bc8542c8b52f07f",
+              "original_id": "ed5054ed4845f121bae7087d665c36914b702469f42ab6f527a3147ba05fefa6",
+              "segment": 1,
+              "retained_from": 43,
+              "target_start": 50,
+              "target_end": 59,
+              "original_position": 269156,
+              "position": 30722,
+              "full_tokens": 92457,
+              "supervision_tokens": 3639
+            }
+          ]
+        },
+        {
+          "item": "swe_rebench",
+          "before": 359397,
+          "after": 380908,
+          "steps": [
+            {
+              "id": "2778792a4831a21ba22c55d1af1c2f4d88da2e5ef6dff91b22db637ce3ef108f",
+              "original_id": "348a704e4a6e6e1a5caa0af5b77c0faba2ddd1bf3c41b5795a17a628b8882cdc",
+              "segment": 0,
+              "retained_from": 0,
+              "target_start": 0,
+              "target_end": 50,
+              "original_position": 1639,
+              "position": 1639,
+              "full_tokens": 262976,
+              "supervision_tokens": 105797
+            },
+            {
+              "id": "b806b5311026b46c9942a92dd004f03662694c4be80af2f795efbb42d3ed2b50",
+              "original_id": "348a704e4a6e6e1a5caa0af5b77c0faba2ddd1bf3c41b5795a17a628b8882cdc",
+              "segment": 1,
+              "retained_from": 43,
+              "target_start": 50,
+              "target_end": 84,
+              "original_position": 262986,
+              "position": 21521,
+              "full_tokens": 117932,
+              "supervision_tokens": 23261
+            }
+          ]
+        },
+        {
+          "item": "swe_rebench",
+          "before": 320828,
+          "after": 347340,
+          "steps": [
+            {
+              "id": "33e5f5f7dcb680f3b5e2425b9bfc1de11399919340e71aa7b023fa4cd9318cd9",
+              "original_id": "edab951a92a2862d320744e8f2df11d7ea79abeb142a5d2e6f10b7b131b4ee08",
+              "segment": 0,
+              "retained_from": 0,
+              "target_start": 0,
+              "target_end": 64,
+              "original_position": 3027,
+              "position": 3027,
+              "full_tokens": 258245,
+              "supervision_tokens": 50400
+            },
+            {
+              "id": "6a1d04ff70385159518ac8b86176556f4a504cc9a3e9205708449b1895795957",
+              "original_id": "edab951a92a2862d320744e8f2df11d7ea79abeb142a5d2e6f10b7b131b4ee08",
+              "segment": 1,
+              "retained_from": 62,
+              "target_start": 64,
+              "target_end": 89,
+              "original_position": 258255,
+              "position": 26522,
+              "full_tokens": 89095,
+              "supervision_tokens": 9421
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "part-00001.parquet",
+      "sha256": "5d6f6f328d23855f4cda74dc454a18b065c01141b3f883d7c62c84945c8a7a3d",
+      "rows": 677,
+      "sources": {
+        "deepcoder": {
+          "tracks": 25,
+          "original_tokens": 152292,
+          "segments": 25,
+          "full_tokens": 152292,
+          "supervision_tokens": 139947,
+          "turns": 25,
+          "images": 0,
+          "unchanged": 25
+        },
+        "swe_rebench": {
+          "tracks": 21,
+          "original_tokens": 2807879,
+          "segments": 21,
+          "full_tokens": 2807879,
+          "supervision_tokens": 789322,
+          "turns": 736,
+          "images": 0,
+          "unchanged": 21
+        },
+        "tmax": {
+          "tracks": 81,
+          "original_tokens": 1436662,
+          "segments": 81,
+          "full_tokens": 1436662,
+          "supervision_tokens": 889030,
+          "turns": 877,
+          "images": 6,
+          "unchanged": 81
+        },
+        "deepmath": {
+          "tracks": 75,
+          "original_tokens": 305856,
+          "segments": 75,
+          "full_tokens": 305856,
+          "supervision_tokens": 293660,
+          "turns": 75,
+          "images": 0,
+          "unchanged": 75
+        },
+        "science_open": {
+          "tracks": 121,
+          "original_tokens": 457488,
+          "segments": 121,
+          "full_tokens": 457488,
+          "supervision_tokens": 437937,
+          "turns": 121,
+          "images": 0,
+          "unchanged": 121
+        },
+        "science_python": {
+          "tracks": 103,
+          "original_tokens": 579305,
+          "segments": 103,
+          "full_tokens": 579305,
+          "supervision_tokens": 545398,
+          "turns": 135,
+          "images": 0,
+          "unchanged": 103
+        },
+        "workplace": {
+          "tracks": 86,
+          "original_tokens": 697032,
+          "segments": 86,
+          "full_tokens": 697032,
+          "supervision_tokens": 159651,
+          "turns": 344,
+          "images": 0,
+          "unchanged": 86
+        },
+        "dr_tulu2_web": {
+          "tracks": 45,
+          "original_tokens": 2919507,
+          "segments": 45,
+          "full_tokens": 2919507,
+          "supervision_tokens": 595927,
+          "turns": 674,
+          "images": 0,
+          "unchanged": 45
+        },
+        "dr_tulu2_finance": {
+          "tracks": 2,
+          "original_tokens": 132142,
+          "segments": 2,
+          "full_tokens": 132142,
+          "supervision_tokens": 30348,
+          "turns": 24,
+          "images": 0,
+          "unchanged": 2
+        },
+        "nemotron_if": {
+          "tracks": 36,
+          "original_tokens": 181982,
+          "segments": 36,
+          "full_tokens": 181982,
+          "supervision_tokens": 171901,
+          "turns": 36,
+          "images": 0,
+          "unchanged": 36
+        },
+        "ifevalg": {
+          "tracks": 36,
+          "original_tokens": 329739,
+          "segments": 36,
+          "full_tokens": 329739,
+          "supervision_tokens": 318892,
+          "turns": 36,
+          "images": 0,
+          "unchanged": 36
+        },
+        "arena": {
+          "tracks": 8,
+          "original_tokens": 29685,
+          "segments": 8,
+          "full_tokens": 29685,
+          "supervision_tokens": 28586,
+          "turns": 8,
+          "images": 0,
+          "unchanged": 8
+        },
+        "docvqa": {
+          "tracks": 7,
+          "original_tokens": 36216,
+          "segments": 7,
+          "full_tokens": 36216,
+          "supervision_tokens": 1743,
+          "turns": 7,
+          "images": 7,
+          "unchanged": 7
+        },
+        "infographicvqa": {
+          "tracks": 13,
+          "original_tokens": 37666,
+          "segments": 13,
+          "full_tokens": 37666,
+          "supervision_tokens": 6907,
+          "turns": 13,
+          "images": 13,
+          "unchanged": 13
+        },
+        "chartqa": {
+          "tracks": 5,
+          "original_tokens": 7077,
+          "segments": 5,
+          "full_tokens": 7077,
+          "supervision_tokens": 2656,
+          "turns": 5,
+          "images": 5,
+          "unchanged": 5
+        },
+        "textvqa": {
+          "tracks": 13,
+          "original_tokens": 21608,
+          "segments": 13,
+          "full_tokens": 21608,
+          "supervision_tokens": 7545,
+          "turns": 13,
+          "images": 13,
+          "unchanged": 13
+        }
+      },
+      "checks": {
+        "requests": 3129,
+        "replay_checks": 26998,
+        "continuations": 0,
+        "continuation_calls": 0,
+        "terminal_cuts": 0
+      },
+      "cuts": []
+    },
+    {
+      "name": "part-00002.parquet",
+      "sha256": "7d762ac01e279984e4928bf3842e2dae297d9a6cb2bfe4a7a5a26273888fcd4b",
+      "rows": 688,
+      "sources": {
+        "deepcoder": {
+          "tracks": 25,
+          "original_tokens": 114368,
+          "segments": 25,
+          "full_tokens": 114368,
+          "supervision_tokens": 100944,
+          "turns": 25,
+          "images": 0,
+          "unchanged": 25
+        },
+        "swe_rebench": {
+          "tracks": 20,
+          "original_tokens": 2515270,
+          "segments": 20,
+          "full_tokens": 2515270,
+          "supervision_tokens": 672901,
+          "turns": 716,
+          "images": 8,
+          "unchanged": 20
+        },
+        "tmax": {
+          "tracks": 95,
+          "original_tokens": 1924297,
+          "segments": 95,
+          "full_tokens": 1924297,
+          "supervision_tokens": 1141652,
+          "turns": 987,
+          "images": 14,
+          "unchanged": 95
+        },
+        "deepmath": {
+          "tracks": 100,
+          "original_tokens": 438714,
+          "segments": 100,
+          "full_tokens": 438714,
+          "supervision_tokens": 422298,
+          "turns": 100,
+          "images": 0,
+          "unchanged": 100
+        },
+        "science_open": {
+          "tracks": 111,
+          "original_tokens": 410048,
+          "segments": 111,
+          "full_tokens": 410048,
+          "supervision_tokens": 392147,
+          "turns": 111,
+          "images": 0,
+          "unchanged": 111
+        },
+        "science_python": {
+          "tracks": 100,
+          "original_tokens": 571312,
+          "segments": 100,
+          "full_tokens": 571312,
+          "supervision_tokens": 540426,
+          "turns": 138,
+          "images": 0,
+          "unchanged": 100
+        },
+        "workplace": {
+          "tracks": 94,
+          "original_tokens": 880060,
+          "segments": 94,
+          "full_tokens": 880060,
+          "supervision_tokens": 183933,
+          "turns": 378,
+          "images": 0,
+          "unchanged": 94
+        },
+        "dr_tulu2_web": {
+          "tracks": 43,
+          "original_tokens": 2554679,
+          "segments": 43,
+          "full_tokens": 2554679,
+          "supervision_tokens": 494640,
+          "turns": 632,
+          "images": 0,
+          "unchanged": 43
+        },
+        "dr_tulu2_finance": {
+          "tracks": 3,
+          "original_tokens": 151809,
+          "segments": 3,
+          "full_tokens": 151809,
+          "supervision_tokens": 45643,
+          "turns": 30,
+          "images": 0,
+          "unchanged": 3
+        },
+        "nemotron_if": {
+          "tracks": 34,
+          "original_tokens": 155480,
+          "segments": 34,
+          "full_tokens": 155480,
+          "supervision_tokens": 146892,
+          "turns": 34,
+          "images": 0,
+          "unchanged": 34
+        },
+        "ifevalg": {
+          "tracks": 21,
+          "original_tokens": 83971,
+          "segments": 21,
+          "full_tokens": 83971,
+          "supervision_tokens": 77616,
+          "turns": 21,
+          "images": 0,
+          "unchanged": 21
+        },
+        "arena": {
+          "tracks": 9,
+          "original_tokens": 42398,
+          "segments": 9,
+          "full_tokens": 42398,
+          "supervision_tokens": 39746,
+          "turns": 9,
+          "images": 0,
+          "unchanged": 9
+        },
+        "docvqa": {
+          "tracks": 10,
+          "original_tokens": 52225,
+          "segments": 10,
+          "full_tokens": 52225,
+          "supervision_tokens": 3631,
+          "turns": 10,
+          "images": 10,
+          "unchanged": 10
+        },
+        "infographicvqa": {
+          "tracks": 10,
+          "original_tokens": 28440,
+          "segments": 10,
+          "full_tokens": 28440,
+          "supervision_tokens": 3218,
+          "turns": 10,
+          "images": 10,
+          "unchanged": 10
+        },
+        "chartqa": {
+          "tracks": 9,
+          "original_tokens": 10246,
+          "segments": 9,
+          "full_tokens": 10246,
+          "supervision_tokens": 4662,
+          "turns": 9,
+          "images": 9,
+          "unchanged": 9
+        },
+        "textvqa": {
+          "tracks": 4,
+          "original_tokens": 5864,
+          "segments": 4,
+          "full_tokens": 5864,
+          "supervision_tokens": 1904,
+          "turns": 4,
+          "images": 4,
+          "unchanged": 4
+        }
+      },
+      "checks": {
+        "requests": 3214,
+        "replay_checks": 27187,
+        "continuations": 0,
+        "continuation_calls": 0,
+        "terminal_cuts": 0
+      },
+      "cuts": []
+    },
+    {
+      "name": "part-00003.parquet",
+      "sha256": "34999783e7427d1a78c1a2cbaffb0cc8d9af479426115700e6886699087e127a",
+      "rows": 706,
+      "sources": {
+        "deepcoder": {
+          "tracks": 25,
+          "original_tokens": 261339,
+          "segments": 25,
+          "full_tokens": 261339,
+          "supervision_tokens": 244408,
+          "turns": 25,
+          "images": 0,
+          "unchanged": 25
+        },
+        "swe_rebench": {
+          "tracks": 25,
+          "original_tokens": 2786504,
+          "segments": 25,
+          "full_tokens": 2786504,
+          "supervision_tokens": 817514,
+          "turns": 761,
+          "images": 0,
+          "unchanged": 25
+        },
+        "tmax": {
+          "tracks": 93,
+          "original_tokens": 1910297,
+          "segments": 93,
+          "full_tokens": 1910297,
+          "supervision_tokens": 1156700,
+          "turns": 1152,
+          "images": 5,
+          "unchanged": 93
+        },
+        "deepmath": {
+          "tracks": 84,
+          "original_tokens": 406640,
+          "segments": 84,
+          "full_tokens": 406640,
+          "supervision_tokens": 393284,
+          "turns": 84,
+          "images": 0,
+          "unchanged": 84
+        },
+        "science_open": {
+          "tracks": 116,
+          "original_tokens": 463207,
+          "segments": 116,
+          "full_tokens": 463207,
+          "supervision_tokens": 444394,
+          "turns": 116,
+          "images": 0,
+          "unchanged": 116
+        },
+        "science_python": {
+          "tracks": 105,
+          "original_tokens": 691877,
+          "segments": 105,
+          "full_tokens": 691877,
+          "supervision_tokens": 644899,
+          "turns": 207,
+          "images": 0,
+          "unchanged": 105
+        },
+        "workplace": {
+          "tracks": 99,
+          "original_tokens": 880928,
+          "segments": 99,
+          "full_tokens": 880928,
+          "supervision_tokens": 198709,
+          "turns": 401,
+          "images": 0,
+          "unchanged": 99
+        },
+        "dr_tulu2_web": {
+          "tracks": 43,
+          "original_tokens": 2724442,
+          "segments": 44,
+          "full_tokens": 2744320,
+          "supervision_tokens": 593135,
+          "turns": 605,
+          "images": 0,
+          "unchanged": 42
+        },
+        "dr_tulu2_finance": {
+          "tracks": 3,
+          "original_tokens": 181537,
+          "segments": 3,
+          "full_tokens": 181537,
+          "supervision_tokens": 49981,
+          "turns": 29,
+          "images": 0,
+          "unchanged": 3
+        },
+        "nemotron_if": {
+          "tracks": 32,
+          "original_tokens": 107041,
+          "segments": 32,
+          "full_tokens": 107041,
+          "supervision_tokens": 98503,
+          "turns": 32,
+          "images": 0,
+          "unchanged": 32
+        },
+        "ifevalg": {
+          "tracks": 30,
+          "original_tokens": 159968,
+          "segments": 30,
+          "full_tokens": 159968,
+          "supervision_tokens": 150416,
+          "turns": 30,
+          "images": 0,
+          "unchanged": 30
+        },
+        "arena": {
+          "tracks": 9,
+          "original_tokens": 23888,
+          "segments": 9,
+          "full_tokens": 23888,
+          "supervision_tokens": 22798,
+          "turns": 9,
+          "images": 0,
+          "unchanged": 9
+        },
+        "docvqa": {
+          "tracks": 11,
+          "original_tokens": 50748,
+          "segments": 11,
+          "full_tokens": 50748,
+          "supervision_tokens": 3532,
+          "turns": 11,
+          "images": 11,
+          "unchanged": 11
+        },
+        "infographicvqa": {
+          "tracks": 12,
+          "original_tokens": 48956,
+          "segments": 12,
+          "full_tokens": 48956,
+          "supervision_tokens": 5555,
+          "turns": 12,
+          "images": 12,
+          "unchanged": 12
+        },
+        "chartqa": {
+          "tracks": 11,
+          "original_tokens": 14321,
+          "segments": 11,
+          "full_tokens": 14321,
+          "supervision_tokens": 6892,
+          "turns": 11,
+          "images": 11,
+          "unchanged": 11
+        },
+        "textvqa": {
+          "tracks": 7,
+          "original_tokens": 10855,
+          "segments": 7,
+          "full_tokens": 10855,
+          "supervision_tokens": 2448,
+          "turns": 7,
+          "images": 7,
+          "unchanged": 7
+        }
+      },
+      "checks": {
+        "requests": 3492,
+        "replay_checks": 28941,
+        "continuations": 2,
+        "continuation_calls": 2,
+        "terminal_cuts": 0,
+        "compactions": 1,
+        "splits": 1,
+        "removed": 49,
+        "replayed": 4
+      },
+      "cuts": [
+        {
+          "item": "dr_tulu2_web",
+          "before": 298387,
+          "after": 318265,
+          "steps": [
+            {
+              "id": "984820430636fbc1c68433ef3031b2b5a1ac90f02a7d8275380493821d63d42a",
+              "original_id": "493f39b37d2faac32d3a131f5aee63d961206f83f034442b4411b94b1272e148",
+              "segment": 0,
+              "retained_from": 0,
+              "target_start": 0,
+              "target_end": 53,
+              "original_position": 685,
+              "position": 685,
+              "full_tokens": 293664,
+              "supervision_tokens": 64745
+            },
+            {
+              "id": "59f61ad841293c5836d9915d001d1d0c6fb39d037f4351f6727459b848d0e939",
+              "original_id": "493f39b37d2faac32d3a131f5aee63d961206f83f034442b4411b94b1272e148",
+              "segment": 1,
+              "retained_from": 49,
+              "target_start": 53,
+              "target_end": 55,
+              "original_position": 293674,
+              "position": 19888,
+              "full_tokens": 24601,
+              "supervision_tokens": 2890
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "part-00004.parquet",
+      "sha256": "7e7f839cbf5e4469fb15f7336d99b0db3128b803c3b204cd45f08e7c4db95808",
+      "rows": 718,
+      "sources": {
+        "deepcoder": {
+          "tracks": 30,
+          "original_tokens": 197809,
+          "segments": 30,
+          "full_tokens": 197809,
+          "supervision_tokens": 180124,
+          "turns": 30,
+          "images": 0,
+          "unchanged": 30
+        },
+        "swe_rebench": {
+          "tracks": 31,
+          "original_tokens": 4521519,
+          "segments": 31,
+          "full_tokens": 4521519,
+          "supervision_tokens": 1538390,
+          "turns": 1213,
+          "images": 0,
+          "unchanged": 31
+        },
+        "tmax": {
+          "tracks": 87,
+          "original_tokens": 2008889,
+          "segments": 87,
+          "full_tokens": 2008889,
+          "supervision_tokens": 1210369,
+          "turns": 1090,
+          "images": 5,
+          "unchanged": 87
+        },
+        "deepmath": {
+          "tracks": 87,
+          "original_tokens": 339345,
+          "segments": 87,
+          "full_tokens": 339345,
+          "supervision_tokens": 325432,
+          "turns": 87,
+          "images": 0,
+          "unchanged": 87
+        },
+        "science_open": {
+          "tracks": 124,
+          "original_tokens": 522413,
+          "segments": 124,
+          "full_tokens": 522413,
+          "supervision_tokens": 502413,
+          "turns": 124,
+          "images": 0,
+          "unchanged": 124
+        },
+        "science_python": {
+          "tracks": 85,
+          "original_tokens": 435203,
+          "segments": 85,
+          "full_tokens": 435203,
+          "supervision_tokens": 403461,
+          "turns": 114,
+          "images": 0,
+          "unchanged": 85
+        },
+        "workplace": {
+          "tracks": 99,
+          "original_tokens": 792005,
+          "segments": 99,
+          "full_tokens": 792005,
+          "supervision_tokens": 175919,
+          "turns": 396,
+          "images": 0,
+          "unchanged": 99
+        },
+        "dr_tulu2_web": {
+          "tracks": 40,
+          "original_tokens": 2379827,
+          "segments": 40,
+          "full_tokens": 2379827,
+          "supervision_tokens": 469893,
+          "turns": 579,
+          "images": 0,
+          "unchanged": 40
+        },
+        "dr_tulu2_finance": {
+          "tracks": 3,
+          "original_tokens": 220957,
+          "segments": 3,
+          "full_tokens": 220957,
+          "supervision_tokens": 47132,
+          "turns": 38,
+          "images": 0,
+          "unchanged": 3
+        },
+        "nemotron_if": {
+          "tracks": 41,
+          "original_tokens": 195979,
+          "segments": 41,
+          "full_tokens": 195979,
+          "supervision_tokens": 185277,
+          "turns": 41,
+          "images": 0,
+          "unchanged": 41
+        },
+        "ifevalg": {
+          "tracks": 36,
+          "original_tokens": 124432,
+          "segments": 36,
+          "full_tokens": 124432,
+          "supervision_tokens": 115223,
+          "turns": 36,
+          "images": 0,
+          "unchanged": 36
+        },
+        "arena": {
+          "tracks": 10,
+          "original_tokens": 30525,
+          "segments": 10,
+          "full_tokens": 30525,
+          "supervision_tokens": 24636,
+          "turns": 10,
+          "images": 0,
+          "unchanged": 10
+        },
+        "docvqa": {
+          "tracks": 15,
+          "original_tokens": 74193,
+          "segments": 15,
+          "full_tokens": 74193,
+          "supervision_tokens": 5244,
+          "turns": 15,
+          "images": 15,
+          "unchanged": 15
+        },
+        "infographicvqa": {
+          "tracks": 11,
+          "original_tokens": 51634,
+          "segments": 11,
+          "full_tokens": 51634,
+          "supervision_tokens": 10139,
+          "turns": 11,
+          "images": 11,
+          "unchanged": 11
+        },
+        "chartqa": {
+          "tracks": 9,
+          "original_tokens": 52125,
+          "segments": 9,
+          "full_tokens": 52125,
+          "supervision_tokens": 46883,
+          "turns": 9,
+          "images": 9,
+          "unchanged": 9
+        },
+        "textvqa": {
+          "tracks": 10,
+          "original_tokens": 16499,
+          "segments": 10,
+          "full_tokens": 16499,
+          "supervision_tokens": 5177,
+          "turns": 10,
+          "images": 10,
+          "unchanged": 10
+        }
+      },
+      "checks": {
+        "requests": 3803,
+        "replay_checks": 42271,
+        "continuations": 0,
+        "continuation_calls": 0,
+        "terminal_cuts": 0
+      },
+      "cuts": []
+    },
+    {
+      "name": "part-00005.parquet",
+      "sha256": "793a49bdd557afb75f193422062c28cecece388cb5948d3f3773dba418458f96",
+      "rows": 693,
+      "sources": {
+        "deepcoder": {
+          "tracks": 28,
+          "original_tokens": 159070,
+          "segments": 28,
+          "full_tokens": 159070,
+          "supervision_tokens": 144120,
+          "turns": 28,
+          "images": 0,
+          "unchanged": 28
+        },
+        "swe_rebench": {
+          "tracks": 31,
+          "original_tokens": 3785517,
+          "segments": 32,
+          "full_tokens": 3813400,
+          "supervision_tokens": 1230951,
+          "turns": 1027,
+          "images": 0,
+          "unchanged": 30
+        },
+        "tmax": {
+          "tracks": 85,
+          "original_tokens": 1628626,
+          "segments": 85,
+          "full_tokens": 1628626,
+          "supervision_tokens": 930745,
+          "turns": 968,
+          "images": 5,
+          "unchanged": 85
+        },
+        "deepmath": {
+          "tracks": 85,
+          "original_tokens": 400991,
+          "segments": 85,
+          "full_tokens": 400991,
+          "supervision_tokens": 387223,
+          "turns": 85,
+          "images": 0,
+          "unchanged": 85
+        },
+        "science_open": {
+          "tracks": 113,
+          "original_tokens": 506848,
+          "segments": 113,
+          "full_tokens": 506848,
+          "supervision_tokens": 488339,
+          "turns": 113,
+          "images": 0,
+          "unchanged": 113
+        },
+        "science_python": {
+          "tracks": 74,
+          "original_tokens": 416352,
+          "segments": 74,
+          "full_tokens": 416352,
+          "supervision_tokens": 386313,
+          "turns": 111,
+          "images": 0,
+          "unchanged": 74
+        },
+        "workplace": {
+          "tracks": 104,
+          "original_tokens": 883604,
+          "segments": 104,
+          "full_tokens": 883604,
+          "supervision_tokens": 202637,
+          "turns": 435,
+          "images": 0,
+          "unchanged": 104
+        },
+        "dr_tulu2_web": {
+          "tracks": 41,
+          "original_tokens": 2198798,
+          "segments": 41,
+          "full_tokens": 2198798,
+          "supervision_tokens": 455556,
+          "turns": 537,
+          "images": 0,
+          "unchanged": 41
+        },
+        "dr_tulu2_finance": {
+          "tracks": 3,
+          "original_tokens": 243484,
+          "segments": 3,
+          "full_tokens": 243484,
+          "supervision_tokens": 57204,
+          "turns": 42,
+          "images": 0,
+          "unchanged": 3
+        },
+        "nemotron_if": {
+          "tracks": 40,
+          "original_tokens": 182928,
+          "segments": 40,
+          "full_tokens": 182928,
+          "supervision_tokens": 173574,
+          "turns": 40,
+          "images": 0,
+          "unchanged": 40
+        },
+        "ifevalg": {
+          "tracks": 37,
+          "original_tokens": 166616,
+          "segments": 37,
+          "full_tokens": 166616,
+          "supervision_tokens": 154741,
+          "turns": 37,
+          "images": 0,
+          "unchanged": 37
+        },
+        "arena": {
+          "tracks": 12,
+          "original_tokens": 47917,
+          "segments": 12,
+          "full_tokens": 47917,
+          "supervision_tokens": 46120,
+          "turns": 12,
+          "images": 0,
+          "unchanged": 12
+        },
+        "docvqa": {
+          "tracks": 15,
+          "original_tokens": 79653,
+          "segments": 15,
+          "full_tokens": 79653,
+          "supervision_tokens": 4017,
+          "turns": 15,
+          "images": 15,
+          "unchanged": 15
+        },
+        "infographicvqa": {
+          "tracks": 8,
+          "original_tokens": 28019,
+          "segments": 8,
+          "full_tokens": 28019,
+          "supervision_tokens": 3727,
+          "turns": 8,
+          "images": 8,
+          "unchanged": 8
+        },
+        "chartqa": {
+          "tracks": 3,
+          "original_tokens": 4121,
+          "segments": 3,
+          "full_tokens": 4121,
+          "supervision_tokens": 2671,
+          "turns": 3,
+          "images": 3,
+          "unchanged": 3
+        },
+        "textvqa": {
+          "tracks": 13,
+          "original_tokens": 26988,
+          "segments": 13,
+          "full_tokens": 26988,
+          "supervision_tokens": 12045,
+          "turns": 13,
+          "images": 13,
+          "unchanged": 13
+        }
+      },
+      "checks": {
+        "requests": 3474,
+        "replay_checks": 30937,
+        "continuations": 22,
+        "continuation_calls": 28,
+        "terminal_cuts": 0,
+        "compactions": 1,
+        "splits": 1,
+        "removed": 34,
+        "replayed": 14
+      },
+      "cuts": [
+        {
+          "item": "swe_rebench",
+          "before": 299097,
+          "after": 326980,
+          "steps": [
+            {
+              "id": "305e084d0d5a37ea75d5a926a9a495f6f6075ec891118b009dad292594833343",
+              "original_id": "aedbd9c336d79f211281aeb31a3f36c816d889b060d3edc8244130cf5a18eed3",
+              "segment": 0,
+              "retained_from": 0,
+              "target_start": 0,
+              "target_end": 48,
+              "original_position": 2342,
+              "position": 2342,
+              "full_tokens": 245298,
+              "supervision_tokens": 45296
+            },
+            {
+              "id": "b3a347a0813b6358f9280a26a19f98e0db909cc3ef25fea41d9e5db1f6d83209",
+              "original_id": "aedbd9c336d79f211281aeb31a3f36c816d889b060d3edc8244130cf5a18eed3",
+              "segment": 1,
+              "retained_from": 34,
+              "target_start": 48,
+              "target_end": 70,
+              "original_position": 245308,
+              "position": 27893,
+              "full_tokens": 81682,
+              "supervision_tokens": 8679
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "part-00006.parquet",
+      "sha256": "93fec55841817ae2ab5cf1a6932b3d30883d4510b7965115b1b4128e276fa39a",
+      "rows": 710,
+      "sources": {
+        "deepcoder": {
+          "tracks": 32,
+          "original_tokens": 160471,
+          "segments": 32,
+          "full_tokens": 160471,
+          "supervision_tokens": 141949,
+          "turns": 32,
+          "images": 0,
+          "unchanged": 32
+        },
+        "swe_rebench": {
+          "tracks": 28,
+          "original_tokens": 3707273,
+          "segments": 29,
+          "full_tokens": 3738122,
+          "supervision_tokens": 1139166,
+          "turns": 1033,
+          "images": 0,
+          "unchanged": 27
+        },
+        "tmax": {
+          "tracks": 96,
+          "original_tokens": 1881089,
+          "segments": 96,
+          "full_tokens": 1881089,
+          "supervision_tokens": 1176275,
+          "turns": 1037,
+          "images": 12,
+          "unchanged": 96
+        },
+        "deepmath": {
+          "tracks": 92,
+          "original_tokens": 412012,
+          "segments": 92,
+          "full_tokens": 412012,
+          "supervision_tokens": 397169,
+          "turns": 92,
+          "images": 0,
+          "unchanged": 92
+        },
+        "science_open": {
+          "tracks": 102,
+          "original_tokens": 436912,
+          "segments": 102,
+          "full_tokens": 436912,
+          "supervision_tokens": 420131,
+          "turns": 102,
+          "images": 0,
+          "unchanged": 102
+        },
+        "science_python": {
+          "tracks": 102,
+          "original_tokens": 768606,
+          "segments": 102,
+          "full_tokens": 768606,
+          "supervision_tokens": 735863,
+          "turns": 148,
+          "images": 0,
+          "unchanged": 102
+        },
+        "workplace": {
+          "tracks": 99,
+          "original_tokens": 808022,
+          "segments": 99,
+          "full_tokens": 808022,
+          "supervision_tokens": 186881,
+          "turns": 391,
+          "images": 0,
+          "unchanged": 99
+        },
+        "dr_tulu2_web": {
+          "tracks": 42,
+          "original_tokens": 2795501,
+          "segments": 42,
+          "full_tokens": 2795501,
+          "supervision_tokens": 615485,
+          "turns": 631,
+          "images": 0,
+          "unchanged": 42
+        },
+        "dr_tulu2_finance": {
+          "tracks": 2,
+          "original_tokens": 202993,
+          "segments": 2,
+          "full_tokens": 202993,
+          "supervision_tokens": 33949,
+          "turns": 23,
+          "images": 0,
+          "unchanged": 2
+        },
+        "nemotron_if": {
+          "tracks": 42,
+          "original_tokens": 196847,
+          "segments": 42,
+          "full_tokens": 196847,
+          "supervision_tokens": 186769,
+          "turns": 42,
+          "images": 0,
+          "unchanged": 42
+        },
+        "ifevalg": {
+          "tracks": 34,
+          "original_tokens": 125696,
+          "segments": 34,
+          "full_tokens": 125696,
+          "supervision_tokens": 115057,
+          "turns": 34,
+          "images": 0,
+          "unchanged": 34
+        },
+        "arena": {
+          "tracks": 11,
+          "original_tokens": 48645,
+          "segments": 11,
+          "full_tokens": 48645,
+          "supervision_tokens": 46922,
+          "turns": 11,
+          "images": 0,
+          "unchanged": 11
+        },
+        "docvqa": {
+          "tracks": 11,
+          "original_tokens": 51756,
+          "segments": 11,
+          "full_tokens": 51756,
+          "supervision_tokens": 4590,
+          "turns": 11,
+          "images": 11,
+          "unchanged": 11
+        },
+        "infographicvqa": {
+          "tracks": 8,
+          "original_tokens": 43000,
+          "segments": 8,
+          "full_tokens": 43000,
+          "supervision_tokens": 4892,
+          "turns": 8,
+          "images": 8,
+          "unchanged": 8
+        },
+        "chartqa": {
+          "tracks": 1,
+          "original_tokens": 1622,
+          "segments": 1,
+          "full_tokens": 1622,
+          "supervision_tokens": 582,
+          "turns": 1,
+          "images": 1,
+          "unchanged": 1
+        },
+        "textvqa": {
+          "tracks": 7,
+          "original_tokens": 11028,
+          "segments": 7,
+          "full_tokens": 11028,
+          "supervision_tokens": 3738,
+          "turns": 7,
+          "images": 7,
+          "unchanged": 7
+        }
+      },
+      "checks": {
+        "requests": 3603,
+        "replay_checks": 35328,
+        "continuations": 26,
+        "continuation_calls": 35,
+        "terminal_cuts": 0,
+        "compactions": 1,
+        "splits": 1,
+        "removed": 36,
+        "replayed": 2
+      },
+      "cuts": [
+        {
+          "item": "swe_rebench",
+          "before": 388403,
+          "after": 419252,
+          "steps": [
+            {
+              "id": "60ffee6a4a6e10d8410ee9ae3fc9975448b5e781ee96ba2e6e50347bb655e2d4",
+              "original_id": "66d0a260d71e72117f52d6364c5b694f73db3689915f107687916b17779895dd",
+              "segment": 0,
+              "retained_from": 0,
+              "target_start": 0,
+              "target_end": 38,
+              "original_position": 2821,
+              "position": 2821,
+              "full_tokens": 257061,
+              "supervision_tokens": 70195
+            },
+            {
+              "id": "3210250cd03bd40acdf7c2e42d5f7519a03c8f9309a62f3f727a64819946d651",
+              "original_id": "66d0a260d71e72117f52d6364c5b694f73db3689915f107687916b17779895dd",
+              "segment": 1,
+              "retained_from": 36,
+              "target_start": 38,
+              "target_end": 64,
+              "original_position": 257071,
+              "position": 30859,
+              "full_tokens": 162191,
+              "supervision_tokens": 27619
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "part-00007.parquet",
+      "sha256": "0a37de1913d4e81e124ecf1526e04ab3e13ae5a7aadfdfb9d0e4e4ff7033c8c8",
+      "rows": 752,
+      "sources": {
+        "deepcoder": {
+          "tracks": 34,
+          "original_tokens": 296923,
+          "segments": 34,
+          "full_tokens": 296923,
+          "supervision_tokens": 279104,
+          "turns": 34,
+          "images": 0,
+          "unchanged": 34
+        },
+        "swe_rebench": {
+          "tracks": 30,
+          "original_tokens": 3577146,
+          "segments": 30,
+          "full_tokens": 3577146,
+          "supervision_tokens": 1115255,
+          "turns": 927,
+          "images": 0,
+          "unchanged": 30
+        },
+        "tmax": {
+          "tracks": 95,
+          "original_tokens": 2253347,
+          "segments": 95,
+          "full_tokens": 2253347,
+          "supervision_tokens": 1400669,
+          "turns": 1229,
+          "images": 10,
+          "unchanged": 95
+        },
+        "deepmath": {
+          "tracks": 99,
+          "original_tokens": 387230,
+          "segments": 99,
+          "full_tokens": 387230,
+          "supervision_tokens": 372300,
+          "turns": 99,
+          "images": 0,
+          "unchanged": 99
+        },
+        "science_open": {
+          "tracks": 120,
+          "original_tokens": 704813,
+          "segments": 120,
+          "full_tokens": 704813,
+          "supervision_tokens": 685733,
+          "turns": 120,
+          "images": 0,
+          "unchanged": 120
+        },
+        "science_python": {
+          "tracks": 87,
+          "original_tokens": 506072,
+          "segments": 87,
+          "full_tokens": 506072,
+          "supervision_tokens": 479297,
+          "turns": 111,
+          "images": 0,
+          "unchanged": 87
+        },
+        "workplace": {
+          "tracks": 103,
+          "original_tokens": 758672,
+          "segments": 103,
+          "full_tokens": 758672,
+          "supervision_tokens": 164082,
+          "turns": 395,
+          "images": 0,
+          "unchanged": 103
+        },
+        "dr_tulu2_web": {
+          "tracks": 41,
+          "original_tokens": 2688216,
+          "segments": 42,
+          "full_tokens": 2710109,
+          "supervision_tokens": 600570,
+          "turns": 631,
+          "images": 0,
+          "unchanged": 40
+        },
+        "dr_tulu2_finance": {
+          "tracks": 3,
+          "original_tokens": 154205,
+          "segments": 3,
+          "full_tokens": 154205,
+          "supervision_tokens": 42301,
+          "turns": 26,
+          "images": 0,
+          "unchanged": 3
+        },
+        "nemotron_if": {
+          "tracks": 47,
+          "original_tokens": 209484,
+          "segments": 47,
+          "full_tokens": 209484,
+          "supervision_tokens": 199465,
+          "turns": 47,
+          "images": 0,
+          "unchanged": 47
+        },
+        "ifevalg": {
+          "tracks": 41,
+          "original_tokens": 181196,
+          "segments": 41,
+          "full_tokens": 181196,
+          "supervision_tokens": 171254,
+          "turns": 41,
+          "images": 0,
+          "unchanged": 41
+        },
+        "arena": {
+          "tracks": 12,
+          "original_tokens": 43385,
+          "segments": 12,
+          "full_tokens": 43385,
+          "supervision_tokens": 41828,
+          "turns": 12,
+          "images": 0,
+          "unchanged": 12
+        },
+        "docvqa": {
+          "tracks": 18,
+          "original_tokens": 91747,
+          "segments": 18,
+          "full_tokens": 91747,
+          "supervision_tokens": 10928,
+          "turns": 18,
+          "images": 18,
+          "unchanged": 18
+        },
+        "infographicvqa": {
+          "tracks": 9,
+          "original_tokens": 48014,
+          "segments": 9,
+          "full_tokens": 48014,
+          "supervision_tokens": 6985,
+          "turns": 9,
+          "images": 9,
+          "unchanged": 9
+        },
+        "chartqa": {
+          "tracks": 2,
+          "original_tokens": 2747,
+          "segments": 2,
+          "full_tokens": 2747,
+          "supervision_tokens": 1604,
+          "turns": 2,
+          "images": 2,
+          "unchanged": 2
+        },
+        "textvqa": {
+          "tracks": 10,
+          "original_tokens": 21800,
+          "segments": 10,
+          "full_tokens": 21800,
+          "supervision_tokens": 10919,
+          "turns": 10,
+          "images": 10,
+          "unchanged": 10
+        }
+      },
+      "checks": {
+        "requests": 3711,
+        "replay_checks": 33931,
+        "continuations": 12,
+        "continuation_calls": 36,
+        "terminal_cuts": 1,
+        "compactions": 2,
+        "splits": 1,
+        "removed": 45,
+        "replayed": 3
+      },
+      "cuts": [
+        {
+          "item": "dr_tulu2_web",
+          "before": 357740,
+          "after": 379633,
+          "steps": [
+            {
+              "id": "ddc1805cdb360f5b77bab673361086c5d670bab998d637b1247e69234051c7d7",
+              "original_id": "25474635be8f802081159bace2e59a8f45cf4904ebca3f52e0b8d25e6ba2bb0e",
+              "segment": 0,
+              "retained_from": 0,
+              "target_start": 0,
+              "target_end": 48,
+              "original_position": 720,
+              "position": 720,
+              "full_tokens": 297180,
+              "supervision_tokens": 100788
+            },
+            {
+              "id": "38c0205d18a7ab728d3a391be54abe40fbebe6c9e0e4be439033091cb22768ef",
+              "original_id": "25474635be8f802081159bace2e59a8f45cf4904ebca3f52e0b8d25e6ba2bb0e",
+              "segment": 1,
+              "retained_from": 45,
+              "target_start": 48,
+              "target_end": 60,
+              "original_position": 297190,
+              "position": 21903,
+              "full_tokens": 82453,
+              "supervision_tokens": 27561
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "part-00008.parquet",
+      "sha256": "2d201db2351ad62a577b68bb11156c26d7b7d47efd67922601e86ad6d95936f8",
+      "rows": 722,
+      "sources": {
+        "deepcoder": {
+          "tracks": 28,
+          "original_tokens": 225767,
+          "segments": 28,
+          "full_tokens": 225767,
+          "supervision_tokens": 209209,
+          "turns": 28,
+          "images": 0,
+          "unchanged": 28
+        },
+        "swe_rebench": {
+          "tracks": 28,
+          "original_tokens": 3365953,
+          "segments": 29,
+          "full_tokens": 3394082,
+          "supervision_tokens": 1109173,
+          "turns": 992,
+          "images": 0,
+          "unchanged": 27
+        },
+        "tmax": {
+          "tracks": 91,
+          "original_tokens": 1845714,
+          "segments": 91,
+          "full_tokens": 1845714,
+          "supervision_tokens": 1060392,
+          "turns": 1033,
+          "images": 8,
+          "unchanged": 91
+        },
+        "deepmath": {
+          "tracks": 93,
+          "original_tokens": 548266,
+          "segments": 93,
+          "full_tokens": 548266,
+          "supervision_tokens": 533325,
+          "turns": 93,
+          "images": 0,
+          "unchanged": 93
+        },
+        "science_open": {
+          "tracks": 111,
+          "original_tokens": 671776,
+          "segments": 111,
+          "full_tokens": 671776,
+          "supervision_tokens": 653360,
+          "turns": 111,
+          "images": 0,
+          "unchanged": 111
+        },
+        "science_python": {
+          "tracks": 79,
+          "original_tokens": 393843,
+          "segments": 79,
+          "full_tokens": 393843,
+          "supervision_tokens": 369683,
+          "turns": 104,
+          "images": 0,
+          "unchanged": 79
+        },
+        "workplace": {
+          "tracks": 112,
+          "original_tokens": 1073092,
+          "segments": 112,
+          "full_tokens": 1073092,
+          "supervision_tokens": 218210,
+          "turns": 474,
+          "images": 0,
+          "unchanged": 112
+        },
+        "dr_tulu2_web": {
+          "tracks": 43,
+          "original_tokens": 2229182,
+          "segments": 43,
+          "full_tokens": 2229182,
+          "supervision_tokens": 476363,
+          "turns": 533,
+          "images": 0,
+          "unchanged": 43
+        },
+        "dr_tulu2_finance": {
+          "tracks": 4,
+          "original_tokens": 338177,
+          "segments": 4,
+          "full_tokens": 338177,
+          "supervision_tokens": 69838,
+          "turns": 54,
+          "images": 0,
+          "unchanged": 4
+        },
+        "nemotron_if": {
+          "tracks": 47,
+          "original_tokens": 194414,
+          "segments": 47,
+          "full_tokens": 194414,
+          "supervision_tokens": 184549,
+          "turns": 47,
+          "images": 0,
+          "unchanged": 47
+        },
+        "ifevalg": {
+          "tracks": 39,
+          "original_tokens": 183876,
+          "segments": 39,
+          "full_tokens": 183876,
+          "supervision_tokens": 173786,
+          "turns": 39,
+          "images": 0,
+          "unchanged": 39
+        },
+        "arena": {
+          "tracks": 11,
+          "original_tokens": 35320,
+          "segments": 11,
+          "full_tokens": 35320,
+          "supervision_tokens": 33645,
+          "turns": 11,
+          "images": 0,
+          "unchanged": 11
+        },
+        "docvqa": {
+          "tracks": 14,
+          "original_tokens": 83619,
+          "segments": 14,
+          "full_tokens": 83619,
+          "supervision_tokens": 3853,
+          "turns": 14,
+          "images": 14,
+          "unchanged": 14
+        },
+        "infographicvqa": {
+          "tracks": 10,
+          "original_tokens": 38031,
+          "segments": 10,
+          "full_tokens": 38031,
+          "supervision_tokens": 5190,
+          "turns": 10,
+          "images": 10,
+          "unchanged": 10
+        },
+        "chartqa": {
+          "tracks": 4,
+          "original_tokens": 5666,
+          "segments": 4,
+          "full_tokens": 5666,
+          "supervision_tokens": 1770,
+          "turns": 4,
+          "images": 4,
+          "unchanged": 4
+        },
+        "textvqa": {
+          "tracks": 7,
+          "original_tokens": 10762,
+          "segments": 7,
+          "full_tokens": 10762,
+          "supervision_tokens": 3082,
+          "turns": 7,
+          "images": 7,
+          "unchanged": 7
+        }
+      },
+      "checks": {
+        "requests": 3554,
+        "replay_checks": 31608,
+        "continuations": 25,
+        "continuation_calls": 27,
+        "terminal_cuts": 0,
+        "compactions": 1,
+        "splits": 1,
+        "removed": 37,
+        "replayed": 2
+      },
+      "cuts": [
+        {
+          "item": "swe_rebench",
+          "before": 295786,
+          "after": 323915,
+          "steps": [
+            {
+              "id": "2cc57130ac59604feb2eb9173a8a6135b6eff80831f2c5d88cf2044d6abd175c",
+              "original_id": "c45ab5b116b2758604c7b201916c986ea2e03658d7ffddd86bed2e2ffbcc01a7",
+              "segment": 0,
+              "retained_from": 0,
+              "target_start": 0,
+              "target_end": 39,
+              "original_position": 1819,
+              "position": 1819,
+              "full_tokens": 260203,
+              "supervision_tokens": 106372
+            },
+            {
+              "id": "cad8fa743b2a521539d4df80efcc0679b53ef57cee484a8dd5567391bb9a9bc5",
+              "original_id": "c45ab5b116b2758604c7b201916c986ea2e03658d7ffddd86bed2e2ffbcc01a7",
+              "segment": 1,
+              "retained_from": 37,
+              "target_start": 39,
+              "target_end": 64,
+              "original_position": 260213,
+              "position": 28139,
+              "full_tokens": 63712,
+              "supervision_tokens": 16776
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "part-00009.parquet",
+      "sha256": "929f7bdc6fda40c6118a4c44b18ac73977199025693af00f3430cdf881804e6d",
+      "rows": 716,
+      "sources": {
+        "deepcoder": {
+          "tracks": 29,
+          "original_tokens": 142373,
+          "segments": 29,
+          "full_tokens": 142373,
+          "supervision_tokens": 127876,
+          "turns": 29,
+          "images": 0,
+          "unchanged": 29
+        },
+        "swe_rebench": {
+          "tracks": 27,
+          "original_tokens": 3123895,
+          "segments": 28,
+          "full_tokens": 3151634,
+          "supervision_tokens": 1090953,
+          "turns": 937,
+          "images": 0,
+          "unchanged": 26
+        },
+        "tmax": {
+          "tracks": 90,
+          "original_tokens": 2025630,
+          "segments": 90,
+          "full_tokens": 2025630,
+          "supervision_tokens": 1178044,
+          "turns": 1140,
+          "images": 5,
+          "unchanged": 90
+        },
+        "deepmath": {
+          "tracks": 90,
+          "original_tokens": 374858,
+          "segments": 90,
+          "full_tokens": 374858,
+          "supervision_tokens": 360785,
+          "turns": 90,
+          "images": 0,
+          "unchanged": 90
+        },
+        "science_open": {
+          "tracks": 88,
+          "original_tokens": 447508,
+          "segments": 88,
+          "full_tokens": 447508,
+          "supervision_tokens": 433064,
+          "turns": 88,
+          "images": 0,
+          "unchanged": 88
+        },
+        "science_python": {
+          "tracks": 95,
+          "original_tokens": 629591,
+          "segments": 95,
+          "full_tokens": 629591,
+          "supervision_tokens": 588924,
+          "turns": 161,
+          "images": 0,
+          "unchanged": 95
+        },
+        "workplace": {
+          "tracks": 113,
+          "original_tokens": 898825,
+          "segments": 113,
+          "full_tokens": 898825,
+          "supervision_tokens": 203201,
+          "turns": 442,
+          "images": 0,
+          "unchanged": 113
+        },
+        "dr_tulu2_web": {
+          "tracks": 43,
+          "original_tokens": 2085359,
+          "segments": 43,
+          "full_tokens": 2085359,
+          "supervision_tokens": 361406,
+          "turns": 513,
+          "images": 0,
+          "unchanged": 43
+        },
+        "dr_tulu2_finance": {
+          "tracks": 3,
+          "original_tokens": 206761,
+          "segments": 3,
+          "full_tokens": 206761,
+          "supervision_tokens": 52141,
+          "turns": 39,
+          "images": 0,
+          "unchanged": 3
+        },
+        "nemotron_if": {
+          "tracks": 50,
+          "original_tokens": 245606,
+          "segments": 50,
+          "full_tokens": 245606,
+          "supervision_tokens": 232999,
+          "turns": 50,
+          "images": 0,
+          "unchanged": 50
+        },
+        "ifevalg": {
+          "tracks": 44,
+          "original_tokens": 161928,
+          "segments": 44,
+          "full_tokens": 161928,
+          "supervision_tokens": 148530,
+          "turns": 44,
+          "images": 0,
+          "unchanged": 44
+        },
+        "arena": {
+          "tracks": 13,
+          "original_tokens": 79680,
+          "segments": 13,
+          "full_tokens": 79680,
+          "supervision_tokens": 77901,
+          "turns": 13,
+          "images": 0,
+          "unchanged": 13
+        },
+        "docvqa": {
+          "tracks": 10,
+          "original_tokens": 56709,
+          "segments": 10,
+          "full_tokens": 56709,
+          "supervision_tokens": 4776,
+          "turns": 10,
+          "images": 10,
+          "unchanged": 10
+        },
+        "infographicvqa": {
+          "tracks": 10,
+          "original_tokens": 44906,
+          "segments": 10,
+          "full_tokens": 44906,
+          "supervision_tokens": 2477,
+          "turns": 10,
+          "images": 10,
+          "unchanged": 10
+        },
+        "chartqa": {
+          "tracks": 3,
+          "original_tokens": 3346,
+          "segments": 3,
+          "full_tokens": 3346,
+          "supervision_tokens": 1160,
+          "turns": 3,
+          "images": 3,
+          "unchanged": 3
+        },
+        "textvqa": {
+          "tracks": 7,
+          "original_tokens": 15543,
+          "segments": 7,
+          "full_tokens": 15543,
+          "supervision_tokens": 6868,
+          "turns": 7,
+          "images": 7,
+          "unchanged": 7
+        }
+      },
+      "checks": {
+        "requests": 3576,
+        "replay_checks": 32092,
+        "continuations": 39,
+        "continuation_calls": 50,
+        "terminal_cuts": 0,
+        "compactions": 1,
+        "splits": 1,
+        "removed": 48,
+        "replayed": 5
+      },
+      "cuts": [
+        {
+          "item": "swe_rebench",
+          "before": 311271,
+          "after": 339010,
+          "steps": [
+            {
+              "id": "dfe8153644c152885174851c1dcdd5541ea6fc851e1853b01b379e7c2cdf9eed",
+              "original_id": "68e5a0e9193393c0dee8b04ac73fe1458801a15d177bdc86478794fd8a4560de",
+              "segment": 0,
+              "retained_from": 0,
+              "target_start": 0,
+              "target_end": 53,
+              "original_position": 1483,
+              "position": 1483,
+              "full_tokens": 257030,
+              "supervision_tokens": 54556
+            },
+            {
+              "id": "d6c4d61ea7822b9af0723c5e1f88a4f2d6ff7bbc2baa3174ce429e92358b28d7",
+              "original_id": "68e5a0e9193393c0dee8b04ac73fe1458801a15d177bdc86478794fd8a4560de",
+              "segment": 1,
+              "retained_from": 48,
+              "target_start": 53,
+              "target_end": 92,
+              "original_position": 257040,
+              "position": 27749,
+              "full_tokens": 81980,
+              "supervision_tokens": 18853
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": {
+    "deepcoder": {
+      "tracks": 339,
+      "original_tokens": 2305249,
+      "segments": 339,
+      "full_tokens": 2305249,
+      "supervision_tokens": 2116346,
+      "turns": 339,
+      "images": 0,
+      "unchanged": 339
+    },
+    "swe_rebench": {
+      "tracks": 344,
+      "original_tokens": 43376143,
+      "segments": 351,
+      "full_tokens": 43569478,
+      "supervision_tokens": 13421508,
+      "turns": 11997,
+      "images": 8,
+      "unchanged": 337
+    },
+    "tmax": {
+      "tracks": 920,
+      "original_tokens": 19069329,
+      "segments": 920,
+      "full_tokens": 19069329,
+      "supervision_tokens": 11433849,
+      "turns": 10845,
+      "images": 79,
+      "unchanged": 920
+    },
+    "deepmath": {
+      "tracks": 944,
+      "original_tokens": 4218753,
+      "segments": 944,
+      "full_tokens": 4218753,
+      "supervision_tokens": 4068846,
+      "turns": 944,
+      "images": 0,
+      "unchanged": 944
+    },
+    "science_open": {
+      "tracks": 1033,
+      "original_tokens": 4707733,
+      "segments": 1033,
+      "full_tokens": 4707733,
+      "supervision_tokens": 4540020,
+      "turns": 1033,
+      "images": 0,
+      "unchanged": 1033
+    },
+    "science_python": {
+      "tracks": 857,
+      "original_tokens": 5101916,
+      "segments": 857,
+      "full_tokens": 5101916,
+      "supervision_tokens": 4795534,
+      "turns": 1266,
+      "images": 0,
+      "unchanged": 857
+    },
+    "workplace": {
+      "tracks": 983,
+      "original_tokens": 8300645,
+      "segments": 983,
+      "full_tokens": 8300645,
+      "supervision_tokens": 1841270,
+      "turns": 3951,
+      "images": 0,
+      "unchanged": 983
+    },
+    "dr_tulu2_web": {
+      "tracks": 439,
+      "original_tokens": 25623232,
+      "segments": 441,
+      "full_tokens": 25665003,
+      "supervision_tokens": 5334930,
+      "turns": 6087,
+      "images": 0,
+      "unchanged": 437
+    },
+    "dr_tulu2_finance": {
+      "tracks": 34,
+      "original_tokens": 2476934,
+      "segments": 34,
+      "full_tokens": 2476934,
+      "supervision_tokens": 592356,
+      "turns": 405,
+      "images": 0,
+      "unchanged": 34
+    },
+    "nemotron_if": {
+      "tracks": 404,
+      "original_tokens": 1819616,
+      "segments": 404,
+      "full_tokens": 1819616,
+      "supervision_tokens": 1722902,
+      "turns": 404,
+      "images": 0,
+      "unchanged": 404
+    },
+    "ifevalg": {
+      "tracks": 353,
+      "original_tokens": 1663410,
+      "segments": 353,
+      "full_tokens": 1663410,
+      "supervision_tokens": 1560846,
+      "turns": 353,
+      "images": 0,
+      "unchanged": 353
+    },
+    "arena": {
+      "tracks": 135,
+      "original_tokens": 585755,
+      "segments": 135,
+      "full_tokens": 585755,
+      "supervision_tokens": 553429,
+      "turns": 135,
+      "images": 0,
+      "unchanged": 135
+    },
+    "docvqa": {
+      "tracks": 125,
+      "original_tokens": 651628,
+      "segments": 125,
+      "full_tokens": 651628,
+      "supervision_tokens": 48614,
+      "turns": 125,
+      "images": 125,
+      "unchanged": 125
+    },
+    "infographicvqa": {
+      "tracks": 98,
+      "original_tokens": 402667,
+      "segments": 98,
+      "full_tokens": 402667,
+      "supervision_tokens": 52153,
+      "turns": 98,
+      "images": 98,
+      "unchanged": 98
+    },
+    "chartqa": {
+      "tracks": 53,
+      "original_tokens": 109670,
+      "segments": 53,
+      "full_tokens": 109670,
+      "supervision_tokens": 73730,
+      "turns": 53,
+      "images": 53,
+      "unchanged": 53
+    },
+    "textvqa": {
+      "tracks": 85,
+      "original_tokens": 151992,
+      "segments": 85,
+      "full_tokens": 151992,
+      "supervision_tokens": 57464,
+      "turns": 85,
+      "images": 85,
+      "unchanged": 85
+    }
+  },
+  "hashes": {
+    "segments.jsonl": "d38fa154e2592027812c7f8228adb985998914563cc06d99cdd3af693a2ba975",
+    "part-00001.parquet": "5d6f6f328d23855f4cda74dc454a18b065c01141b3f883d7c62c84945c8a7a3d",
+    "part-00006.parquet": "93fec55841817ae2ab5cf1a6932b3d30883d4510b7965115b1b4128e276fa39a",
+    "part-00007.parquet": "0a37de1913d4e81e124ecf1526e04ab3e13ae5a7aadfdfb9d0e4e4ff7033c8c8",
+    "part-00000.parquet": "bfef7ef8b7ecd66290d837884b8b1891977f1d0d3dc0eeed555deba58a5a924b",
+    "part-00003.parquet": "34999783e7427d1a78c1a2cbaffb0cc8d9af479426115700e6886699087e127a",
+    "part-00005.parquet": "793a49bdd557afb75f193422062c28cecece388cb5948d3f3773dba418458f96",
+    "part-00002.parquet": "7d762ac01e279984e4928bf3842e2dae297d9a6cb2bfe4a7a5a26273888fcd4b",
+    "agenticfs-index.jsonl": "9c9a0095d58b45a338b3c42a95884dcb3b25c62838063752333c41a2306a9606",
+    "part-00009.parquet": "929f7bdc6fda40c6118a4c44b18ac73977199025693af00f3430cdf881804e6d",
+    "part-00008.parquet": "2d201db2351ad62a577b68bb11156c26d7b7d47efd67922601e86ad6d95936f8",
+    "part-00004.parquet": "7e7f839cbf5e4469fb15f7336d99b0db3128b803c3b204cd45f08e7c4db95808"
+  }
+}

@@ -1,0 +1,321 @@
+{
+  "batch": 4,
+  "classes": {
+    "数学": 228,
+    "科学": 191,
+    "检索": 203,
+    "算法编程": 75,
+    "指令与对话": 107,
+    "SWE": 33,
+    "终端操作": 82,
+    "办公": 36
+  },
+  "take": {
+    "sand_math": 31,
+    "mathconstruct": 74,
+    "geometry": 118,
+    "mechanics": 91,
+    "phys": 39,
+    "scienceworld": 56,
+    "finqa": 63,
+    "tatqa": 60,
+    "hotpot": 45,
+    "orbit": 30,
+    "contests": 23,
+    "bigcode": 24,
+    "kodcode": 26,
+    "collie": 66,
+    "multi_if": 39,
+    "sequor": 2,
+    "swe_gym": 9,
+    "smith": 11,
+    "feature": 12,
+    "lego": 28,
+    "nemotron": 28,
+    "openthoughts": 20,
+    "appworld": 7,
+    "office_rl": 12,
+    "sheetcopilot": 15
+  },
+  "count": 929,
+  "low": {
+    "sand_math": 468868,
+    "mathconstruct": 2313768,
+    "geometry": 374486,
+    "mechanics": 250894,
+    "phys": 895184,
+    "scienceworld": 462698,
+    "finqa": 208291,
+    "tatqa": 1824,
+    "hotpot": 364,
+    "orbit": 26574,
+    "contests": 669280,
+    "bigcode": 765251,
+    "kodcode": 489531,
+    "collie": 291068,
+    "multi_if": 226004,
+    "sequor": 705585,
+    "swe_gym": 1843064,
+    "smith": 952365,
+    "feature": 172256,
+    "lego": 874553,
+    "nemotron": 740263,
+    "openthoughts": 109428,
+    "appworld": 106110,
+    "office_rl": 1227331,
+    "sheetcopilot": 73452
+  },
+  "high": {
+    "sand_math": 468868,
+    "mathconstruct": 2313768,
+    "geometry": 391512,
+    "mechanics": 250894,
+    "phys": 1329189,
+    "scienceworld": 462698,
+    "finqa": 239867,
+    "tatqa": 20379,
+    "hotpot": 24631,
+    "orbit": 848183,
+    "contests": 669280,
+    "bigcode": 803579,
+    "kodcode": 493500,
+    "collie": 291068,
+    "multi_if": 226004,
+    "sequor": 705585,
+    "swe_gym": 2643064,
+    "smith": 1375864,
+    "feature": 172256,
+    "lego": 898304,
+    "nemotron": 1975057,
+    "openthoughts": 513151,
+    "appworld": 112673,
+    "office_rl": 1227331,
+    "sheetcopilot": 473452
+  },
+  "previous": {
+    "sand_math": 34,
+    "mathconstruct": 89,
+    "geometry": 118,
+    "mechanics": 91,
+    "phys": 46,
+    "scienceworld": 58,
+    "finqa": 60,
+    "tatqa": 58,
+    "hotpot": 43,
+    "orbit": 34,
+    "contests": 26,
+    "bigcode": 29,
+    "kodcode": 30,
+    "collie": 69,
+    "multi_if": 40,
+    "sequor": 3,
+    "swe_gym": 12,
+    "smith": 14,
+    "feature": 12,
+    "lego": 33,
+    "nemotron": 35,
+    "openthoughts": 25,
+    "appworld": 8,
+    "office_rl": 15,
+    "sheetcopilot": 18
+  },
+  "reserved": {
+    "sand_math": 108,
+    "mathconstruct": 311,
+    "geometry": 335,
+    "mechanics": 254,
+    "phys": 145,
+    "scienceworld": 164,
+    "finqa": 163,
+    "tatqa": 159,
+    "hotpot": 117,
+    "orbit": 93,
+    "contests": 83,
+    "bigcode": 96,
+    "kodcode": 98,
+    "collie": 213,
+    "multi_if": 121,
+    "sequor": 12,
+    "swe_gym": 39,
+    "smith": 45,
+    "feature": 33,
+    "lego": 101,
+    "nemotron": 103,
+    "openthoughts": 71,
+    "appworld": 25,
+    "office_rl": 57,
+    "sheetcopilot": 54
+  },
+  "capacity": {
+    "sand_math": 294,
+    "mathconstruct": 1439,
+    "geometry": 1733,
+    "mechanics": 794,
+    "phys": 413,
+    "scienceworld": 1300,
+    "finqa": 5733,
+    "tatqa": 12716,
+    "hotpot": 68019,
+    "orbit": 1501,
+    "contests": 3883,
+    "bigcode": 988,
+    "kodcode": 59899,
+    "collie": 1070,
+    "multi_if": 307,
+    "sequor": 47,
+    "swe_gym": 343,
+    "smith": 4883,
+    "feature": 114,
+    "lego": 13397,
+    "nemotron": 199966,
+    "openthoughts": 640,
+    "appworld": 65,
+    "office_rl": 255,
+    "sheetcopilot": 167
+  },
+  "groups": {
+    "数学": [
+      0.9701835960591196,
+      1.0179821118939658
+    ],
+    "科学": [
+      1.0096916878700075,
+      1.061628382318901
+    ],
+    "检索": [
+      1.0762785742636383,
+      1.1
+    ],
+    "算法编程": [
+      0.9146012587495963,
+      0.9746623993222061
+    ],
+    "指令与对话": [
+      0.9817634115446953,
+      1.0269442529276402
+    ],
+    "SWE": [
+      0.9,
+      0.9883079696992567
+    ],
+    "终端操作": [
+      0.9,
+      1.0350364047509542
+    ],
+    "办公": [
+      0.9,
+      0.926828455377616
+    ]
+  },
+  "weights": {
+    "sand_math": [
+      1.006992531753327,
+      1.047923867560088
+    ],
+    "mathconstruct": [
+      0.9,
+      0.9484517963790462
+    ],
+    "geometry": [
+      1.090480059496024,
+      1.1
+    ],
+    "mechanics": [
+      1.1,
+      1.1
+    ],
+    "phys": [
+      0.9,
+      1.0392803514220703
+    ],
+    "scienceworld": [
+      1.0607905844112144,
+      1.0926603626659475
+    ],
+    "finqa": [
+      1.1,
+      1.1
+    ],
+    "tatqa": [
+      1.1,
+      1.1
+    ],
+    "hotpot": [
+      1.1,
+      1.1
+    ],
+    "orbit": [
+      0.9,
+      1.1
+    ],
+    "contests": [
+      0.9302826022078284,
+      0.9841346927082375
+    ],
+    "bigcode": [
+      0.9,
+      0.9
+    ],
+    "kodcode": [
+      0.9288792367760708,
+      0.9850369928541602
+    ],
+    "collie": [
+      1.0921894585882812,
+      1.1
+    ],
+    "multi_if": [
+      1.1,
+      1.1
+    ],
+    "sequor": [
+      0.9,
+      0.9
+    ],
+    "swe_gym": [
+      0.9,
+      0.9
+    ],
+    "smith": [
+      0.9,
+      0.9957729066282368
+    ],
+    "feature": [
+      1.1,
+      1.1
+    ],
+    "lego": [
+      0.9867064803523574,
+      1.0364488183845295
+    ],
+    "nemotron": [
+      0.9,
+      1.0556372622386436
+    ],
+    "openthoughts": [
+      0.9,
+      1.1
+    ],
+    "appworld": [
+      1.0400721165946023,
+      1.0855174541992891
+    ],
+    "office_rl": [
+      0.9,
+      0.9
+    ],
+    "sheetcopilot": [
+      0.9,
+      1.1
+    ]
+  },
+  "algorithm": "d2f0b3466bd8d6f4e5259de9649df6a0de041dc6343c05a56170946f268d1d7a",
+  "cohort": "fc0dd3c528f6720cef9ceb4e419ad6901e634f2b054cf218e0c5401888551956",
+  "screening": "b9cb5ad26b4310a0304505daa870e5b226f0031b25e629c56af5801efedc9357",
+  "evidence": "0623c56000fe094ef67afaf9fa0a6ed9daa0a3441c4ce5824c4ce3ee5cc08dc4",
+  "observed": {
+    "sealed": 923,
+    "measured": 66,
+    "open": 11
+  }
+}

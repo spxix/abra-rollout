@@ -1,0 +1,280 @@
+{
+  "original_counts": {
+    "collie": {
+      "pass": 637,
+      "pending": 2,
+      "constraint": 2,
+      "content_filter": 1
+    },
+    "geometry": {
+      "pass": 985,
+      "schema": 170,
+      "binding": 19,
+      "leg": 1,
+      "value": 32
+    },
+    "finqa": {
+      "numeric": 183,
+      "pass": 589
+    },
+    "multi_if": {
+      "pass": 264,
+      "constraint": 116
+    },
+    "sand_math": {
+      "pass": 263,
+      "fail": 30,
+      "pending": 1
+    },
+    "mathconstruct": {
+      "pass": 639,
+      "violation": 4,
+      "format": 45,
+      "pending": 1,
+      "invalid_input": 2
+    },
+    "bigcode": {
+      "pass": 197,
+      "failed_tests": 30,
+      "content_filter": 1,
+      "not_executable": 1,
+      "pending": 1
+    },
+    "kodcode": {
+      "pass": 228,
+      "failed_tests": 23,
+      "pending": 1,
+      "content_filter": 1
+    },
+    "contests": {
+      "pass": 224,
+      "compile": 1
+    },
+    "phys": {
+      "pass": 359,
+      "subquestion": 27,
+      "pending": 2
+    },
+    "sequor": {
+      "pass": 19,
+      "constraint": 4,
+      "pending": 3
+    },
+    "tatqa": {
+      "pass": 85,
+      "format": 616,
+      "answer": 36
+    },
+    "hotpot": {
+      "format": 527,
+      "answer": 8,
+      "pass": 11,
+      "evidence": 2
+    },
+    "orbit": {
+      "evidence": 122,
+      "pass": 12,
+      "answer": 299,
+      "content_filter": 1,
+      "pending": 2
+    },
+    "mechanics": {
+      "format": 595,
+      "pass": 358,
+      "numeric": 68,
+      "content_filter": 1
+    },
+    "scienceworld": {
+      "pass": 420,
+      "goal_incomplete": 131,
+      "pending": 16
+    },
+    "lego": {
+      "pass": 279,
+      "tests_failed": 31,
+      "content_filter": 1
+    },
+    "nemotron": {
+      "tests_failed": 130,
+      "pass": 185,
+      "pending": 1
+    },
+    "openthoughts": {
+      "pass": 235,
+      "mismatch": 40,
+      "empty_capture": 6
+    },
+    "appworld": {
+      "pass": 67,
+      "assertions": 1
+    },
+    "office_rl": {
+      "pass": 102,
+      "rules": 3
+    },
+    "sheetcopilot": {
+      "workbook": 111,
+      "pass": 48
+    },
+    "swe_gym": {
+      "tests_failed": 1,
+      "pass": 65,
+      "pending": 15,
+      "empty_patch": 1
+    },
+    "smith": {
+      "pass": 115
+    },
+    "feature": {
+      "pending": 129,
+      "tests_failed": 10,
+      "empty_patch": 1,
+      "timeout": 1,
+      "pass": 4
+    }
+  },
+  "pins": {
+    "collie": {
+      "controls": "46c06cde5a422b3674200095976687ff70c47f8beb427b0d2c8beb737b9e44f0",
+      "source": "3e4bff9ce923300e55a198d19662d310923f03b8c6a07261c1737b13fdb4d142",
+      "adapter": "904dbe1334adf63d3afb9defc2816c443ef010a2624d01b149edebe45c4ae71b"
+    },
+    "geometry": {
+      "controls": "0104b5746fda801e390c1577c96b69d8f3b34d550af36b9d9e44dee81df3d03b",
+      "source": "0dfc44f0066e6fbea38f38ac510da1c8b6600425bd53a6f0ca13f1b7e465d02e",
+      "adapter": "6610bef335ba74dbc6cea243fa78ddc2a0bc920835f5c3c33d00643e9a8bb7c6"
+    },
+    "finqa": {
+      "controls": "1f0f15899a22bab577a5c3826774b22160bd0d2baf92a711e32b6debde946b5d",
+      "source": "621d31e4c419248f60d8bfd64421441bfe5fb96ee4b141257123a6fa77b8b113",
+      "adapter": "a73feedcbf0a4def9f0e6117f59bc753f09cfc8044132fbb5a1a4860f6c340bc"
+    },
+    "multi_if": {
+      "controls": "4cb64fefb6eab49b31d0d486621bbc15c1593ec960cc4035fdfcd839a1cdf8a6",
+      "source": "1e8b48db695e1bb513b73982bf5092c4df490a75a6d2b57a98c9afe352e64d29",
+      "adapter": "c21d2f23ab6278545a5246283f65dac4589d508ec1d443404109ad6cecaa6aea"
+    },
+    "sand_math": {
+      "controls": "a55e1b2dc9c81131a1832539f8b2e6c240e369e272e8ee327975dacac06ff27c",
+      "source": "e439d5cb17108e7b12583d78381a373ca8adf28f09543d4a61ba5b118880e641",
+      "adapter": "308693cd3532cd47241d2521d4bd5433acf45e3301b2e433de5e3b95576d6192"
+    },
+    "mathconstruct": {
+      "controls": "a194a8cfc76cf3d05ac2ebd356396e1fb20cd0391a3e2294bad4460b83ec3863",
+      "source": "7660844ad9a00563ce92bd7360231c3d7f3d660cc77ca945e5c730491119ea87",
+      "adapter": "0d79578ff992412543a56e83ac5b14104ac867c053802317012095b263ccbb27"
+    },
+    "bigcode": {
+      "controls": "7298aab416382e19c53d528730e4cfecf006d619991feaccb8b4cbda3bfb8770",
+      "source": "d9659ee38acfa1c817ab7a4e0e51e9a5896e029c19c6f36181184687978a3618",
+      "adapter": "e7561430726784d829891fb6e2c60b17c16158556e4596e52c9fb2c2933dafbf"
+    },
+    "kodcode": {
+      "controls": "e7841855d8066f9f73fa4c40dfcbbf74dc2d9a6f78db891f98673532e2a03df8",
+      "source": "452ff8af2ed76b06b5afc02ae48eb1b3da3ada73c36fc6ddbf8f15da4907c653",
+      "adapter": "e7561430726784d829891fb6e2c60b17c16158556e4596e52c9fb2c2933dafbf"
+    },
+    "contests": {
+      "controls": "680c65f282735bfff422d11f40bc48ce802dd73d2d610725a32ba7bcbaf9d73d",
+      "source": "0df34f67e81efeae69f6f83daea92bb8401388da9f09aab31190e3b16d9445a7",
+      "adapter": "77b34be443fad4dad0ca893c7221a326dfe528021ca1ab8fb1fd4b73546837cc"
+    },
+    "phys": {
+      "controls": "d1a3343a9b3dcdc28deecc42d42c016c2f9c7d9bc5329876bd95027a3b0e73b7",
+      "source": "ffce951b8a135496ead8e36bc0e09f87499709ff3c448a126c582baddfe58100",
+      "adapter": "e4320f55058514376ccbc7f0135dba74a0a9655910b79dd9eefa722907317e19"
+    },
+    "sequor": {
+      "controls": "bb5a3456065a81a3a92eb2fdd9f84a450337d5ab9e2cd5ded22c98bb9c42b63e",
+      "source": "b0da2291b543ee9682b59459ca35930f0a89907820db640943fc1e8c2c8a27db",
+      "adapter": "9e9fd38b0734509535b035ce7580aa8085ad71df68326452c36e5e1663ef56ec"
+    },
+    "tatqa": {
+      "controls": "55dffd4cbd04864442e4d53c85790c7efa5a4bc78e2bc54968a7fa0651f8558e",
+      "source": "d90c9d78d8cca1f3bf053bee2e48cdebd98ada3bb2d60eddab4ba3eb6b78def1",
+      "adapter": "003101c9b3fc4ae0a4c6f7430c19629960089816de5c9897d067b4370094f773"
+    },
+    "hotpot": {
+      "controls": "0a4569d8a8550a3236441add1115297d0aed92fb65ad304fc242016c6aaa6768",
+      "source": "6f098fd2fe678b6db549b64b202be26d5509091162a73637f558931aaca4a604",
+      "adapter": "fb2ac81d2634071337ce1a43d529c60becb95ce57680c85caab5ff1204dd3a07"
+    },
+    "orbit": {
+      "controls": "88680e88a1834bd65f98f81ce769a53c1d844279309cd20e020067b055e08ba3",
+      "source": "feba1b84918f51f4934771fe18f4583b9b51edc87f48d8eef33e5d730484eba9",
+      "adapter": "e8b9c1fb02ab8fc4157b446a0cf2bac52fcc477034aea8e1abc2571fe6709946"
+    },
+    "mechanics": {
+      "controls": "18ad5e61e6a5d2ee35675c7c18c880a93272153e175e306a499be7820337c4fd",
+      "source": "c560f8486650e066a2c74a43278a301ca638df12cbb832114fcec48f44e4eb49",
+      "adapter": "dfae38409ea0a972681e25d3b73f4b9b9ae8de84aba617565c5a08ee4ba1ac66"
+    },
+    "scienceworld": {
+      "controls": "24d39361fefdeb8e11e5992a6708d4c5e5c4b9195df3383fc7edf30ba29413de",
+      "source": "f5782cd582aef5968b1356cc35743c906070532290cbea05ccaafcae26037a12",
+      "adapter": "4702c62cb5a0f7138cef593a5d92a53ac06f014f750b3f7d3cb51e59b08ef784"
+    },
+    "lego": {
+      "controls": "cd34da1ac3fd852cd7de15bc828f2753d453dedd56f5360a7ea638e60a61b86a",
+      "source": "0a0d6367de029d661e3ea633810cccf0a195fec12f89f294b66bf44e02188e05",
+      "adapter": "8bc81d4680763bce1be55d3329097d7c3e58300bddd54c1720f67fc2a8748232"
+    },
+    "nemotron": {
+      "controls": "9cbb033031d3f44a8b0f8193784b660a5743f20df4743e6a31c4b8e98b8fffb6",
+      "source": "a048dc5b3316807eea63e8f5f3af3f1745a0a4bff51d2aa60ab27d499a40500c",
+      "adapter": "8bc81d4680763bce1be55d3329097d7c3e58300bddd54c1720f67fc2a8748232"
+    },
+    "openthoughts": {
+      "controls": "3c34714dcd05002401cc09deb25cbd487e00e95dedaa161cbbf5c6dedea24fbd",
+      "source": "b31ea0194c2cc7befcec20e0bf04800f066ea8c6f0e8b3f61644212c645fde4d",
+      "adapter": "c32436538ab3047e16ef0d8cadd446989bfd8b0dc23882e3371e207b12d4bc74"
+    },
+    "appworld": {
+      "controls": "ddfa691c5749848f3575b0fc93da6e55d8fd293a5cd8901162c7583fcc98f308",
+      "source": "3bfd4fd7f570f9548e26a72788d9fd9b58bfeaa437722f2536f1ed9c63c757c1",
+      "adapter": "0197f15008343b85f3054af655e37581422154e7cb9c1e7ddd4f7ea90838eeaf"
+    },
+    "office_rl": {
+      "controls": "61363bb34c30b8b51de035c10f977dbe2b62e878dd6d379263998b7c893c3e5d",
+      "source": "a7c29613a4fe3d93da1e2815c02ade0b635d217c0567db992937928e87315b78",
+      "adapter": "64a00982872490eeff79fb523b9168b1fc9f282943292ec8742585041fa5e7ba"
+    },
+    "sheetcopilot": {
+      "controls": "8d5056ac0ce7d8b1a2ae405371516ec55fa3294cd632d9e7f1464bdddc515155",
+      "source": "48cf84ffe6e2cb4e5fa90bb87ef8e9e3e4e1c585f82d92c5db22c224cf1fe58a",
+      "adapter": "f2d09b9b712af4842685bc98bfa00d7f2f4d33973d37786d998abe9c9d6cbc83"
+    },
+    "swe_gym": {
+      "controls": "6cdd520cc6689e21a51d6ce9c472352f6b2924cc2a32acd55b1e1620e7525b36",
+      "source": "9c6b2d5d12bfb050f181ee6e59b902841e9cfea435912291c645c9dff64d4c84",
+      "adapter": "d167e7d76b1dfb9e7150d0f3ef4a228d7494e7bc99b2d04496462403966c179e"
+    },
+    "smith": {
+      "controls": "354459d17320e7d17ce454d5d577068d44840f2f39ce188727449be7b9388042",
+      "source": "9010eed82aff400369b692feb805a3f93266aa33a70e09a18461a70a1f0e2e04",
+      "adapter": "d167e7d76b1dfb9e7150d0f3ef4a228d7494e7bc99b2d04496462403966c179e"
+    },
+    "feature": {
+      "controls": "7a80342d67e65be0dce7624c92f67d22def19a62f05069dca01ad3379f1f627a",
+      "source": "cc63e23217c9ea7523ea8900d33dfb9b1062acda26aebdb2d4cd1094509e906e",
+      "adapter": "95164f3b3a78a830d326b7ec0370be6fa1b21c298adad40048fdb9a6f6563884"
+    }
+  },
+  "checks": {
+    "geometry": {
+      "fenced": 163,
+      "not_json": 7
+    },
+    "mathconstruct": {
+      "bare": 46,
+      "not_json": 1
+    },
+    "bigcode": {
+      "extracted": 1
+    },
+    "contests": {
+      "extracted": 1
+    }
+  },
+  "digest": "295ba1d3c03150652c2476569f705ef5403a445a02bd7a752b6f171f140ea2d8"
+}

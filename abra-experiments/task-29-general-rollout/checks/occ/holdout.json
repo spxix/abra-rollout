@@ -1,0 +1,84 @@
+{
+  "seed": 20261223,
+  "size": 160,
+  "indices": "e2db1bcb8025abf2d7e8e9a139d138d6a9e30e09fb79030da212cf4dd9cbb1ac",
+  "results": "84462ed2119e8c28fc112632e8dd23301cfc7f2a97d8c10a8d4e172bccd59ed5",
+  "protocol": "8be8b55b065d4700af4eda502dafc5b0945f4fb2f92616c55abe3af332fd1999",
+  "reference": "4792bd5aaf168e58048b10d63319e27831e7ca27115851bc5dfd941b62752236",
+  "metrics": {
+    "start": 1798029117.7224689,
+    "end": 1798029304.9785328,
+    "seconds": 187.25606393814087,
+    "completed": 285,
+    "ok": 284,
+    "limited": 0,
+    "errors": {
+      "invalid": 1
+    },
+    "ok_per_second": 1.516639803418158,
+    "peak": 70,
+    "mean_active": 3.2993477213876803,
+    "p50_seconds": 1.2706959247589111,
+    "p95_seconds": 3.367213010787964
+  },
+  "items": 30,
+  "checks": 19,
+  "groups": {
+    "accepted": {
+      "old": {
+        "KEEP": 32
+      },
+      "new": {
+        "KEEP": 12,
+        "DROP": 20
+      },
+      "final": {
+        "KEEP": 12,
+        "PENDING": 17,
+        "DROP": 3
+      }
+    },
+    "confirmed": {
+      "old": {
+        "DROP": 36
+      },
+      "new": {
+        "DROP": 36
+      },
+      "final": {
+        "DROP": 16,
+        "PENDING": 20
+      }
+    },
+    "overturned": {
+      "old": {
+        "DROP": 64
+      },
+      "new": {
+        "KEEP": 17,
+        "DROP": 43,
+        "PENDING": 4
+      },
+      "final": {
+        "KEEP": 21,
+        "PENDING": 35,
+        "DROP": 8
+      }
+    },
+    "recovered": {
+      "old": {
+        "PENDING": 28
+      },
+      "new": {
+        "PENDING": 2,
+        "KEEP": 7,
+        "DROP": 19
+      },
+      "final": {
+        "KEEP": 9,
+        "PENDING": 16,
+        "DROP": 3
+      }
+    }
+  }
+}

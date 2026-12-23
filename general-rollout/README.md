@@ -19,7 +19,7 @@ general-rollout/
 │   ├── math.txt             数学判分与数据处理依赖
 │   ├── install_math.py      在分析机安装并检查数学判分环境
 │   └── cloud.txt            云资源管理依赖
-├── training/                K3 整轨测量、训练筛选与索引读取器
+├── training/                整轨测量、训练筛选与索引读取器
 ├── core/                    跨基准共用的实验流程
 │   ├── campaign.py          从题目索引和实验配置生成跨批日程，核验构建、首题与交付
 │   ├── scheduler.py         跨分片定标、就绪检查、阶梯放量与容量交接
@@ -114,13 +114,13 @@ SWE-rebench 和 TMax 在 `prepare` 和 `run` 时也会加载云 SDK。使用上�
 
 **跨分片调度。** [配置样例](../abra-experiments/task-16-general-rollout/t16-b01/checks/config.json)的 `scheduler.calibration` 按声明顺序列出各类定标的候选单题片，主片的 `pilot` 引用同组有序候选。`grants` 按分片配置作答权重、独立验证和裁判额度，`steps` 列出作答上限的递增档位，所有档位受 `limits` 约束。任务通过 [calibrate](core/scheduler.py) 提供定标证据核查回调。框架在全局单并发下逐组验收，全部通过后由 `schedule` 协调剩余单题片与主片，镜像依赖按成员匹配。已有调度配置的批次通过 `scale` 调额，历史手工调额入口继续使用 `allocate`。重启保留原目录、凭证、回执、`scale.json` 和容量账。
 
-训练索引在 `.data/processed/general-rollout/experiments/<实验目录名>/exports/`，评测索引在对应批名的 `exports/`。训练端只需索引、外部核对的 SHA-256、[读取器](training/reader.py)、[锁定资产](training/tokenizer.json)和对应原件的读取权限。用 `read-training INDEX --sha256 HASH` 独立读取，无需批次账本。可用 `K3_MODEL_DIR` 和 `K3_WHEELS_DIR` 指定资产目录。分词在分析机按真实消息、图片展开和助手监督区间逐一核对。普通评测不加载分词依赖。
+训练索引在 `.data/processed/general-rollout/experiments/<实验目录名>/exports/`，评测索引在对应批名的 `exports/`。核对候选原件时只需索引、外部核对的 SHA-256、[读取器](training/reader.py)、[锁定资产](training/tokenizer.json)和对应原件的读取权限。用 `read-training INDEX --sha256 HASH` 独立读取，无需批次账本。资产目录由[读取器配置](training/__init__.py)指定。正式 OCC 交付使用 `deepseek-v4.1-flash-1214`，分段计量参见[监督范围与全量回读](../docs/trajectory-delivery.md#监督范围与全量回读)。分词在分析机按真实消息、图片展开和助手监督区间逐一核对。普通评测不加载分词依赖。
 
 **整轨筛选。** 新建含训练分项的实验会冻结 [whole-v1.1](training/post_rollout.py)、[源端规则](training/post_scan.py)、读取器和实验裁判配置。`certify` 的六项资格决定候选集，`deliver` 只对候选逐条保留或淘汰，不改评分、分母、原件和监督区间。
 
 - 源端检查凭据暴露。DR Web 另查同轮全部调用都盲试无来源地址且内部报 404 的情况，累计至少 3 轮、12 次调用才淘汰。
 - 对通过上述检查且思考命中评分词表至少 15 次的轨迹，向实验裁判发送三组脱敏片段。按 12 段核对具体假设与主要活动，至少 3 段吻合或词频至少 30 且有 2 段吻合时淘汰。筛选使用温度 0、关闭思考、输出上限 192 tokens。判定缺失、证据错配或额度耗尽时停止交付，恢复后按请求摘要复用成功记录。
-- `ROOT/post-rollout/whole-v1/` 下的 `protocol.json`、`decisions.json`、`report.json` 分别记录冻结协议、逐轨证据与去留、分项数量与监督量。独立核实的参考泄漏、判分篡改、执行或数值矛盾可在首次交付前通过可选的 `confirmed.json` 数组及 `confirmed.sha256`（JSON 字符串）提供。每条用 `sample_sha256`、`projection_sha256`、`archive_sha256` 绑定候选，`reason` 取 [CONFIRMED](training/post_rollout.py) 中的一项，`evidence_sha256` 须匹配该条原件、来源或现有证据。协议封存后不得追加。
+- `ROOT/post-rollout/<策略版本>/` 下的 `protocol.json`、`decisions.json`、`report.json` 分别记录冻结协议、逐轨证据与去留、分项数量与监督量。独立核实的参考泄漏、判分篡改、执行或数值矛盾可在首次交付前通过可选的 `confirmed.json` 数组及 `confirmed.sha256`（JSON 字符串）提供。每条用 `sample_sha256`、`projection_sha256`、`archive_sha256` 绑定候选，`reason` 取 [CONFIRMED](training/post_rollout.py) 中的一项，`evidence_sha256` 须匹配该条原件、来源或现有证据。协议封存后不得追加。
 
 **历史重放。** 旧实验首次用 `deliver ROOT --post-rollout` 启用筛选，此后交付沿用该协议。新版清单位于 `ROOT/post-rollout/whole-v1/training.json`，保留原 `ROOT/training.json`。追加 `--offline` 时只接受匹配的模型缓存，仍须能访问分析机原件。
 
@@ -180,6 +180,12 @@ R=general-rollout/rollout
 
 **评分职责。** 框架核验身份、产物完整性和奖励合法性，直接采用有效官方评分。DeepSWE 的测试明细或补丁状态与奖励不符时，`reward_conflict` 仅供诊断，不改变分数、派发、导出或核销。独立测试退出码 124 仍按超时计零，缺失或非法奖励归入判分异常。
 
+## 训练资产与质量审阅
+
+[OCC 正式入口](occ)接续已筛选的训练索引。`occ deliver` 按完整原轨运行上游审计、增量 DeepSeek Judge、格式验证、`deepseek-v4.1-flash-1214` 计量与基础资产生成。`occ verify` 执行全量回读，`occ mix` 根据[配方](../data-recipes/general_2026_12_23_v3/)独立生成通用合版数据。每条原轨投机审阅最多三次，新增质量最多两次。只对疑似排除或无法判断者独立复核，仍有争议的单列未决。详见[交付手册](../docs/trajectory-delivery.md)和[报告与 HTML 规范](../docs/trajectory-report.md)。
+
+默认交付根目录为仓库同级的 `general-rollout-traj/`。基础数据和通用合版数据按[正式来源名](training/occ/sources.json)及日期、版本生成标识，直接写入 `datasets/<data_id>/` 与 `mixtures/<data_id>/`。历史 Parquet 在 `legacy/`。本地清单 `reports/assets.json` 记录两类资产，`occ upload` 可按单个数据 ID 独立归档。合版 README 中的配方和统计可用 `occ extract-recipe` 无损取回。归档不会发卡，只有独立的 `occ send-card` 入口会发送消息。
+
 ## 多采样与受限导出
 
 在日程中设置每题次数 `samples_per_case`，可用 `samples_per_case_by_dataset` 按项覆盖。同题共用输入，各次作答、判分和故障证据独立保存。完整组按题统计均值、总体方差及不超过采样数的 Pass@k。后者表示从本题样本中不放回抽取 k 次至少一次通过的概率。未决组保留分母，完整组的分布单列。
@@ -204,4 +210,4 @@ IFEvalG 完整导出保留逐约束通过比例。单独生成满分训练候选
 
 在本目录执行 `python -B -m unittest discover -s tests`。FC 模拟测试另用云解释器执行 `PYTHONPATH=.:tests ~/.cache/abra-coding-eval/venv/bin/python -B -m unittest fc_contracts`。
 
-裁判最多接受三次模型输出，首个有效裁决锁定。读取超时和可恢复 HTTP 错误单独记录，由调度器退避重试。连续失败时保留未决，按原作答续判。复查冻结批次使用对应源码快照。
+数据集答案裁判最多接受三次模型输出，首个有效裁决锁定。读取超时和可恢复 HTTP 错误单独记录，由调度器退避重试。连续失败时保留未决，按原作答续判。复查冻结批次使用对应源码快照。

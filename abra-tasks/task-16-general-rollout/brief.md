@@ -34,7 +34,7 @@
 
 **将 Task-14 至 Task-16 十批最终验收的轨迹合并为可独立使用的训练集。** 采用每批最新生效的训练索引，核对跨批去重后的 7,146 条轨迹、120,564,672 个整轨 tokens 和 52,213,797 个监督 tokens。沿用既有去留决定，不重新采集、判分或筛选。
 
-版本 `2026-12-16-v1` 在 `/SPXvePFS/users/wndai/general-rollout-traj/` 下正式交付，在 `/SPXvePFS/share/users/wndai/general-rollout-traj/` 下提供同名受限副本。名称和说明纠错沿用同一版本。两处均交付 10 个 Parquet 分片（每批一个）、独立的 AgenticFS 原始轨迹索引和面向训练人员的 README。Parquet 每行只含稳定唯一的 `id`、数据集名称 `dataset`、完整有序的 `messages` 和工具定义 `tools`。保留思考、工具往返及内嵌图片。
+版本 `2026-12-16-v1` 在 `/SPXvePFS/users/wndai/general-rollout-traj/legacy/` 下正式交付，在 `/SPXvePFS/share/users/wndai/general-rollout-traj/legacy/` 下提供同名受限副本。名称和说明纠错沿用同一版本。两处均交付 10 个 Parquet 分片（每批一个）、独立的 AgenticFS 原始轨迹索引和面向训练人员的 README。Parquet 每行只含稳定唯一的 `id`、数据集名称 `dataset`、完整有序的 `messages` 和工具定义 `tools`。保留思考、工具往返及内嵌图片。
 
 独立索引应允许有权限的使用者只下载一个小文件，按数据集或轨迹标识直接定位 AgenticFS 上的原始会话文件。不得包含消息正文、图片、回答或凭据。
 

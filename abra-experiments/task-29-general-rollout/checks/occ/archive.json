@@ -1,0 +1,42 @@
+{
+  "observed_at": "2026-12-23T13:06:21.378744+00:00",
+  "cli": "spx-foundry-internal 0.6.11",
+  "cli_commit": "291052b61f54c4f3b3e8284f2630c44edff9eae7",
+  "scope": "967f99641aff28be22d1a947f8a861cabb15af475064a5f6e3e96e6eacb92659",
+  "before": 0,
+  "verified": 42,
+  "by_version": {
+    "2026-12-16-v1.1": {
+      "assets": 16,
+      "files": 491,
+      "bytes": 571590916
+    },
+    "2026-12-23-v2": {
+      "assets": 25,
+      "files": 1226,
+      "bytes": 295431317
+    },
+    "2026-12-23-v3": {
+      "assets": 1,
+      "files": 1202,
+      "bytes": 598021921
+    }
+  },
+  "manifest_sha256": "4e3458bf009f98fc736f04f2467c9e7a192093beb23c7c52cfac503c1ab0cb8d",
+  "different_asset_ids": 42,
+  "different_oss_uris": 42,
+  "check": [
+    "data_id",
+    "asset_id",
+    "oss_uri",
+    "content_md5",
+    "file_count",
+    "total_bytes",
+    "file_path",
+    "file_size",
+    "file_md5"
+  ],
+  "v1_archives": 0,
+  "legacy_archives": 0,
+  "feishu_messages": 0
+}

@@ -1,0 +1,3916 @@
+{
+  "cases": {
+    "0cdfce3159e5ec1d": {
+      "arms": {
+        "model": {
+          "arm": "model",
+          "case": "0cdfce3159e5ec1d",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 1,
+              "complete_parameter": 4,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 4,
+              "unclosed": 4,
+              "unique": 3
+            },
+            "failed_statuses": 0,
+            "matched_status": {
+              "PASSED": 6
+            },
+            "matching_sets": "2ed53a96fb58a137bac16f52dc492476d241b6b58ae0757669450130924fc2de",
+            "missing_set": "ce750ee69eed602eb30e0cb1042bd361049173e72f7c464d3b71d6f873b778a0",
+            "raw_sha256": "5f8844dfa2a9cb6fd28110b10643796c10f4ab1350de860737af326c869bae96"
+          },
+          "digest": "6b040a503f0e82630d8155e2921a73019c25b13c044e959314b84d7a608b7fa6",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "09d9bf51-a6bb-490e-a20f-a71cf7855100",
+            "session": "ses_01MAGWE1BPND9JX3H30Q2CFN80",
+            "task": "run_01MAGWE5QQR7ZRDN3J0FPAP5BT"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 2,
+              "total": 2
+            },
+            "label": "tests_failed",
+            "observed": 1370,
+            "p2p": {
+              "fail": 0,
+              "missing": 4,
+              "passed": 1313,
+              "total": 1317
+            },
+            "runs": [
+              0
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 184,
+            "runMs": 139887
+          },
+          "verified": "7b26ffc55ebd3d365303c3a64af1316db0c23cf2fa62076e9536ae7d91f9db4c"
+        },
+        "nop": {
+          "arm": "nop",
+          "case": "0cdfce3159e5ec1d",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 1,
+              "complete_parameter": 4,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 4,
+              "unclosed": 4,
+              "unique": 3
+            },
+            "failed_statuses": 2,
+            "matched_status": {
+              "PASSED": 6
+            },
+            "matching_sets": "2ed53a96fb58a137bac16f52dc492476d241b6b58ae0757669450130924fc2de",
+            "missing_set": "ce750ee69eed602eb30e0cb1042bd361049173e72f7c464d3b71d6f873b778a0",
+            "raw_sha256": "fd2c21b2b6f3984aa590e76ef05bfb2a8cad715ccf891d439733ad208b9e9629"
+          },
+          "digest": "a52ecf49870b918250c87c209cf4aea5ab2df116189c6e463575b241b22abafd",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "8b756f46-cf95-4453-86da-b4278b8db383",
+            "session": "ses_01MAGWE8ZPB3JY09JRHK0HB080",
+            "task": "run_01MAGWED92SQJBBZBKQJ858CYY"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 2,
+              "missing": 0,
+              "passed": 0,
+              "total": 2
+            },
+            "label": "tests_failed",
+            "observed": 1370,
+            "p2p": {
+              "fail": 0,
+              "missing": 4,
+              "passed": 1313,
+              "total": 1317
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 151,
+            "runMs": 138243
+          },
+          "verified": "59a35a39e0cca608eb221234791c088b61350eb0085b3eb54f82573112b01d9c"
+        },
+        "oracle": {
+          "arm": "oracle",
+          "case": "0cdfce3159e5ec1d",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 1,
+              "complete_parameter": 4,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 4,
+              "unclosed": 4,
+              "unique": 3
+            },
+            "failed_statuses": 0,
+            "matched_status": {
+              "PASSED": 6
+            },
+            "matching_sets": "2ed53a96fb58a137bac16f52dc492476d241b6b58ae0757669450130924fc2de",
+            "missing_set": "ce750ee69eed602eb30e0cb1042bd361049173e72f7c464d3b71d6f873b778a0",
+            "raw_sha256": "a638105d560e658c3c9469da2c40f2fe664c834a26a435cee40a5b62510c63fb"
+          },
+          "digest": "74cbc0cebc49689f977eff58639490ab9cefb2e4cd913345031295102e5af182",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "15e50fd5-e064-4cac-9223-88443611cd17",
+            "session": "ses_01MAGWE18BZA830PEB3M6A8B0R",
+            "task": "run_01MAGWE5MTRT7WTQ72E4KQ5KAF"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 2,
+              "total": 2
+            },
+            "label": "tests_failed",
+            "observed": 1370,
+            "p2p": {
+              "fail": 0,
+              "missing": 4,
+              "passed": 1313,
+              "total": 1317
+            },
+            "runs": [
+              0
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 282,
+            "runMs": 137808
+          },
+          "verified": "1d56457777bcbe4dbc2b7a43a4e2dabc7febd50563b5493910ec4aa43fc33de7"
+        }
+      },
+      "group": "supplement",
+      "issue": "test_target_mismatch",
+      "original_result_reproduced": true,
+      "repo": "pandas-dev/pandas",
+      "same_matches": true,
+      "same_missing": true,
+      "source": {
+        "execution": null,
+        "layout": "session",
+        "run": "1c882101-65c5-440f-9cc9-c37b8c6a5ef6",
+        "session": "ses_01MAGTYFHED3DN8WVKM8YXS911",
+        "task": "run_01MAGTYM03SH76FZ1GQVTSGE0P"
+      }
+    },
+    "116bd5fc334c6bcc": {
+      "arms": {
+        "model": {
+          "arm": "model",
+          "case": "116bd5fc334c6bcc",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 1,
+              "complete_parameter": 2,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 2,
+              "unclosed": 2,
+              "unique": 1
+            },
+            "failed_statuses": 1,
+            "matched_status": {
+              "PASSED": 3
+            },
+            "matching_sets": "e80b5d1aa00d29f653b72987c7ef674a9614c63ef42cbf51addc2d07384d0e66",
+            "missing_set": "6d1b9769664577faac314e8ae8ba29829fb1d1f69c89a4daf514395f95b4413f",
+            "raw_sha256": "fbe14b7901efcfe05e6bafb00dfa5b0dc444e50e717907dfa0076a8d3af57d4b"
+          },
+          "digest": "9a6bedd670628558e41424ba917aa89849aae0733d3d94ccdb4738648ef7d925",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "9aabac4a-a2ad-44a1-8dad-e8116c18d1af",
+            "session": "ses_01MAGWPR3W6HVPT2PV6SJ04PN3",
+            "task": "run_01MAGWPTF9NWXD88E4EK5X07TK"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 1,
+              "missing": 0,
+              "passed": 1,
+              "total": 2
+            },
+            "label": "tests_failed",
+            "observed": 156,
+            "p2p": {
+              "fail": 0,
+              "missing": 2,
+              "passed": 151,
+              "total": 153
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 147,
+            "runMs": 136652
+          },
+          "verified": "80c64a852ea65be1615439f7dba6894c93c9e483c177a873e2a8dab24f247d35"
+        },
+        "nop": {
+          "arm": "nop",
+          "case": "116bd5fc334c6bcc",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 1,
+              "complete_parameter": 2,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 2,
+              "unclosed": 2,
+              "unique": 1
+            },
+            "failed_statuses": 2,
+            "matched_status": {
+              "PASSED": 3
+            },
+            "matching_sets": "e80b5d1aa00d29f653b72987c7ef674a9614c63ef42cbf51addc2d07384d0e66",
+            "missing_set": "6d1b9769664577faac314e8ae8ba29829fb1d1f69c89a4daf514395f95b4413f",
+            "raw_sha256": "717050ea88b6f9c9e1df721994869ae6abf762054dd0af4e832e0a7b510ba0d1"
+          },
+          "digest": "9fb41d5a6cf682f04939cdd70b0eabcadb509f832f36fb410c6edd50c9e79fa5",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "bd3c5e57-b118-45c5-8433-89411374bbe9",
+            "session": "ses_01MAGWPHWVT4SVM8SHVMGE838Q",
+            "task": "run_01MAGWPP7HY31R7TG9BT2QPJKW"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 2,
+              "missing": 0,
+              "passed": 0,
+              "total": 2
+            },
+            "label": "tests_failed",
+            "observed": 156,
+            "p2p": {
+              "fail": 0,
+              "missing": 2,
+              "passed": 151,
+              "total": 153
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 217,
+            "runMs": 135504
+          },
+          "verified": "734f9ce608691d33e7d513fe3247a502b41dc634e3c0bca1ad5b168d7a42299d"
+        },
+        "oracle": {
+          "arm": "oracle",
+          "case": "116bd5fc334c6bcc",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 1,
+              "complete_parameter": 2,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 2,
+              "unclosed": 2,
+              "unique": 1
+            },
+            "failed_statuses": 0,
+            "matched_status": {
+              "PASSED": 3
+            },
+            "matching_sets": "e80b5d1aa00d29f653b72987c7ef674a9614c63ef42cbf51addc2d07384d0e66",
+            "missing_set": "6d1b9769664577faac314e8ae8ba29829fb1d1f69c89a4daf514395f95b4413f",
+            "raw_sha256": "cc66ebd0b5282e50c87d35b312c61c2583faaeff9a78c8f9bd83db5806b4fab1"
+          },
+          "digest": "52f0b31bcf25cb14671e7cb98cc2c44d2cde4464e5468e1d143c02484db6fa1c",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "73537942-bae3-4f06-8828-c5358d837281",
+            "session": "ses_01MAGWPSCTD4J8JH9KEWX5ZQY3",
+            "task": "run_01MAGWPXNNAG9DJFW04RPG4QJ9"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 2,
+              "total": 2
+            },
+            "label": "tests_failed",
+            "observed": 156,
+            "p2p": {
+              "fail": 0,
+              "missing": 2,
+              "passed": 151,
+              "total": 153
+            },
+            "runs": [
+              0
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 150,
+            "runMs": 138563
+          },
+          "verified": "346afc972586c1c1e0059a722b41ad85908dc337f74ba6d61a79d37850e64f3c"
+        }
+      },
+      "group": "supplement",
+      "issue": "test_target_mismatch",
+      "original_result_reproduced": true,
+      "repo": "pandas-dev/pandas",
+      "same_matches": true,
+      "same_missing": true,
+      "source": {
+        "execution": null,
+        "layout": "session",
+        "run": "3153beda-064b-4497-aa12-2562ba36a03d",
+        "session": "ses_01MAGVJRKHYQRQ20RST2TJQBNT",
+        "task": "run_01MAGVJWTDDVFDSBMARB20N5NG"
+      }
+    },
+    "248719ef0ac0f369": {
+      "arms": {
+        "model": {
+          "arm": "model",
+          "case": "248719ef0ac0f369",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 2,
+              "complete_parameter": 2,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 2,
+              "unclosed": 2,
+              "unique": 0
+            },
+            "failed_statuses": 332,
+            "matched_status": {
+              "PASSED": 6
+            },
+            "matching_sets": "1922424f9bd44129d390f2689fe427ffbece00d496129cde57fde07efb95a215",
+            "missing_set": "b039bcc82b57330a0065720c0efa1e01ec24880472604abc48524fead2dc4fcf",
+            "raw_sha256": "90b8c5059d43439ee02aaa80fa5aa74e40d71e2a67d92201b9b44fcf8cd3867f"
+          },
+          "digest": "572d815cd2b710f74c02f2e0e5f93801caed6fe74485e07c9ab634fecbcecb18",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "ce23750d-0071-4a18-9f26-561f47636dfd",
+            "session": "ses_01MAGWMPW5ZXDRJABGZ1QQF1SN",
+            "task": "run_01MAGWMV7WW7B2Q1FA2R7622BA"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 1,
+              "total": 1
+            },
+            "label": "tests_failed",
+            "observed": 543,
+            "p2p": {
+              "fail": 0,
+              "missing": 2,
+              "passed": 199,
+              "total": 201
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 237,
+            "runMs": 145851
+          },
+          "verified": "44944d0ef7592b2a3482e17de3ba15236d9eb7fe9881a0138cc99ac145214073"
+        },
+        "nop": {
+          "arm": "nop",
+          "case": "248719ef0ac0f369",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 2,
+              "complete_parameter": 2,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 2,
+              "unclosed": 2,
+              "unique": 0
+            },
+            "failed_statuses": 333,
+            "matched_status": {
+              "PASSED": 6
+            },
+            "matching_sets": "1922424f9bd44129d390f2689fe427ffbece00d496129cde57fde07efb95a215",
+            "missing_set": "b039bcc82b57330a0065720c0efa1e01ec24880472604abc48524fead2dc4fcf",
+            "raw_sha256": "1fa9ccaac00580ee309bba1ced1f5961f45c0f8aa894ed55ab6acc01ac2db2b2"
+          },
+          "digest": "bbe8c4f0a1b98c371cf73ea5dc8e1f4fdfd1a3f5a651a7a95d5435b3f468c7e1",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "7456b137-0f18-44f9-ad14-b9fd4918d1c2",
+            "session": "ses_01MAGWMEHPW66EAB9V7D36NQEG",
+            "task": "run_01MAGWMJYYME4QS2J8QBWNKET5"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 1,
+              "missing": 0,
+              "passed": 0,
+              "total": 1
+            },
+            "label": "tests_failed",
+            "observed": 543,
+            "p2p": {
+              "fail": 0,
+              "missing": 2,
+              "passed": 199,
+              "total": 201
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 203,
+            "runMs": 147341
+          },
+          "verified": "d2b0b1191330ddfc63df70e2dab342ffb3852bbc735c29c40be476b75e630fd6"
+        },
+        "oracle": {
+          "arm": "oracle",
+          "case": "248719ef0ac0f369",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 2,
+              "complete_parameter": 2,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 2,
+              "unclosed": 2,
+              "unique": 0
+            },
+            "failed_statuses": 332,
+            "matched_status": {
+              "PASSED": 6
+            },
+            "matching_sets": "1922424f9bd44129d390f2689fe427ffbece00d496129cde57fde07efb95a215",
+            "missing_set": "b039bcc82b57330a0065720c0efa1e01ec24880472604abc48524fead2dc4fcf",
+            "raw_sha256": "5597e5c0f7d75e67a33ae7f8c63569533eb061ca91f83ab136932e017ce4eeb1"
+          },
+          "digest": "aede2bfb6d875ec52b72e072f600fd7d1c908c34da1803b05471d614c480cfa9",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "3f18932c-8875-4d03-b6c5-93f74eeed246",
+            "session": "ses_01MAGWMESB8XC3ZSEXD0Z38T7P",
+            "task": "run_01MAGWMK36F5MRWRGGS16AXBZH"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 1,
+              "total": 1
+            },
+            "label": "tests_failed",
+            "observed": 543,
+            "p2p": {
+              "fail": 0,
+              "missing": 2,
+              "passed": 199,
+              "total": 201
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 194,
+            "runMs": 145737
+          },
+          "verified": "2ad3351c34d286078486ba5abc9d0ecca72548fc630428199dd11afadcdebfca"
+        }
+      },
+      "group": "supplement",
+      "issue": "test_target_mismatch",
+      "original_result_reproduced": true,
+      "repo": "pandas-dev/pandas",
+      "same_matches": true,
+      "same_missing": true,
+      "source": {
+        "execution": null,
+        "layout": "session",
+        "run": "61cdd6ea-cf44-4b45-98bf-da208a6dadbf",
+        "session": "ses_01MAGSHTR2BYSJD9ZAPH55B2K5",
+        "task": "run_01MAGSHZ3DDPTS4MS8G95GV5XG"
+      }
+    },
+    "2ff729b16031bdda": {
+      "arms": {
+        "model": {
+          "arm": "model",
+          "case": "2ff729b16031bdda",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 30,
+              "complete_parameter": 53,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 53,
+              "unclosed": 53,
+              "unique": 23
+            },
+            "failed_statuses": 3,
+            "matched_status": {
+              "PASSED": 117
+            },
+            "matching_sets": "411c87e04e3cf1068dc9c94115ca2e8abf8c0cbb0da4226b9bc0b92ce84290af",
+            "missing_set": "847b6f2be58a1d998a46e2dd259b5a4c319638b91eeae9107d5492a9a0ba93b8",
+            "raw_sha256": "34e3ee30487c1dad7842a94bbd71737cea334c6eee069aa5865d52056cbd5e9f"
+          },
+          "digest": "090063d1f8bc066ac41cf628407d4fe15357176fc6dc39130b79a8bd8b7df76e",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "073350a7-ea84-4f21-a841-558d80068278",
+            "session": "ses_01MAGWDRM16DDZQQ9N5PN1BXES",
+            "task": "run_01MAGWDWTQAWR5RKKKDMFWN4Q5"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 3,
+              "missing": 0,
+              "passed": 0,
+              "total": 3
+            },
+            "label": "tests_failed",
+            "observed": 689,
+            "p2p": {
+              "fail": 0,
+              "missing": 53,
+              "passed": 565,
+              "total": 618
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 97,
+            "runMs": 131155
+          },
+          "verified": "e6a4f3a7a37c43447059199acb5942dee9c0d008936d387cae34e24a08983200"
+        },
+        "nop": {
+          "arm": "nop",
+          "case": "2ff729b16031bdda",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 30,
+              "complete_parameter": 53,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 53,
+              "unclosed": 53,
+              "unique": 23
+            },
+            "failed_statuses": 3,
+            "matched_status": {
+              "PASSED": 117
+            },
+            "matching_sets": "411c87e04e3cf1068dc9c94115ca2e8abf8c0cbb0da4226b9bc0b92ce84290af",
+            "missing_set": "847b6f2be58a1d998a46e2dd259b5a4c319638b91eeae9107d5492a9a0ba93b8",
+            "raw_sha256": "a2bebbbd6eccdcf60d2afba64ea2fe0da36defca1b73e0cb0f623b52320e6ba5"
+          },
+          "digest": "21cccd067e8d9ab9c3c662a4d22dcf351d005526120166989f3aa87dbda9acd6",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "a611cf6a-0608-40d0-b758-eb54ab87e498",
+            "session": "ses_01MAGWDGKS9092AYVG713FZGCH",
+            "task": "run_01MAGWDMTQKVBRGYX3H6PWSAR2"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 3,
+              "missing": 0,
+              "passed": 0,
+              "total": 3
+            },
+            "label": "tests_failed",
+            "observed": 689,
+            "p2p": {
+              "fail": 0,
+              "missing": 53,
+              "passed": 565,
+              "total": 618
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 284,
+            "runMs": 133625
+          },
+          "verified": "299a985ba1d93e750a6733c5dc64b037eef3f0606c333474927b0e487d218f29"
+        },
+        "oracle": {
+          "arm": "oracle",
+          "case": "2ff729b16031bdda",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 30,
+              "complete_parameter": 53,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 53,
+              "unclosed": 53,
+              "unique": 23
+            },
+            "failed_statuses": 0,
+            "matched_status": {
+              "PASSED": 117
+            },
+            "matching_sets": "411c87e04e3cf1068dc9c94115ca2e8abf8c0cbb0da4226b9bc0b92ce84290af",
+            "missing_set": "847b6f2be58a1d998a46e2dd259b5a4c319638b91eeae9107d5492a9a0ba93b8",
+            "raw_sha256": "155e5e1417f55a3900bd11faa5dee456ff0d67d9db5db5a3ab9effc351838e3d"
+          },
+          "digest": "8820642379e34814b09e88bb30669ee35174bc1066db2bc6df2cde17bd789a24",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "49641487-36fc-4380-95e6-667b9b55ed31",
+            "session": "ses_01MAGWE134D3ABNXZZ7HFG6AHA",
+            "task": "run_01MAGWE5EER19X0NVGF1TYT0J6"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 3,
+              "total": 3
+            },
+            "label": "tests_failed",
+            "observed": 689,
+            "p2p": {
+              "fail": 0,
+              "missing": 53,
+              "passed": 565,
+              "total": 618
+            },
+            "runs": [
+              0
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 310,
+            "runMs": 133365
+          },
+          "verified": "7ea87bee6cdd12cb236e3b00892bc1dd1b5053ffd77fa94c553f81cf16d59993"
+        }
+      },
+      "group": "supplement",
+      "issue": "test_target_mismatch",
+      "original_result_reproduced": true,
+      "repo": "pandas-dev/pandas",
+      "same_matches": true,
+      "same_missing": true,
+      "source": {
+        "execution": null,
+        "layout": "session",
+        "run": "ce695bda-9c55-40c4-bf0d-bef7d5e85492",
+        "session": "ses_01MAGT155C97HJB6AZ2D51MMRD",
+        "task": "run_01MAGT1FBW1T486D2J1J2NMD2E"
+      }
+    },
+    "33c88815255ce28c": {
+      "arms": {
+        "model": {
+          "arm": "model",
+          "case": "33c88815255ce28c",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 0,
+              "complete_parameter": 1,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 1,
+              "unclosed": 1,
+              "unique": 1
+            },
+            "failed_statuses": 0,
+            "matched_status": {
+              "PASSED": 1
+            },
+            "matching_sets": "7188fd7f6879e6c785a023f70ed9a736537c394b88a57cf12cd7fbcb61fab93d",
+            "missing_set": "3f42f8b144006af8aeea4feb0ec9110f67a55b640b0b02f2ed8d85404d99aba1",
+            "raw_sha256": "235dc136881d4616bb6b7e34e91f4dc6e9c4358bfc10e73e7605f05656e25608"
+          },
+          "digest": "7a496da8c995043fcc3dd872e6421e38dba334cd43c9eef0ec3bb06dc87ceadf",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "0837f674-a761-43c6-9aef-6d90dfac1cf7",
+            "session": "ses_01MAGWWFJAZJ0B59RZYM5WAVGG",
+            "task": "run_01MAGWWKQS8S8JFA3FYJHK3Q86"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 25,
+              "total": 25
+            },
+            "label": "tests_failed",
+            "observed": 104,
+            "p2p": {
+              "fail": 0,
+              "missing": 1,
+              "passed": 78,
+              "total": 79
+            },
+            "runs": [
+              0
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 88,
+            "runMs": 96014
+          },
+          "verified": "f519a12ca8575b299ad1118d18e6cb558713665f54a87c82a9b30d29869b1d56"
+        },
+        "nop": {
+          "arm": "nop",
+          "case": "33c88815255ce28c",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 0,
+              "complete_parameter": 1,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 1,
+              "unclosed": 1,
+              "unique": 1
+            },
+            "failed_statuses": 25,
+            "matched_status": {
+              "PASSED": 1
+            },
+            "matching_sets": "7188fd7f6879e6c785a023f70ed9a736537c394b88a57cf12cd7fbcb61fab93d",
+            "missing_set": "3f42f8b144006af8aeea4feb0ec9110f67a55b640b0b02f2ed8d85404d99aba1",
+            "raw_sha256": "c63c3d492db5290534555e77411f7b9befef8dd9290c3b68383acc410a73b497"
+          },
+          "digest": "089bc741bbcf699755a07bda13218d4e4ef3c40557768898d422256998b83aa4",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "c8edd677-36e3-4b1d-b74f-a2843172e4c6",
+            "session": "ses_01MAGWVAZVR9XANM6GM6WFMYTJ",
+            "task": "run_01MAGWVF781VEEW3KBP1RYS9Z3"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 25,
+              "missing": 0,
+              "passed": 0,
+              "total": 25
+            },
+            "label": "tests_failed",
+            "observed": 104,
+            "p2p": {
+              "fail": 0,
+              "missing": 1,
+              "passed": 78,
+              "total": 79
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 225,
+            "runMs": 85857
+          },
+          "verified": "aae74822148f0726ed11749f4a61cf994db51704477226a2159eac693a917b9c"
+        },
+        "oracle": {
+          "arm": "oracle",
+          "case": "33c88815255ce28c",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 0,
+              "complete_parameter": 1,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 1,
+              "unclosed": 1,
+              "unique": 1
+            },
+            "failed_statuses": 0,
+            "matched_status": {
+              "PASSED": 1
+            },
+            "matching_sets": "7188fd7f6879e6c785a023f70ed9a736537c394b88a57cf12cd7fbcb61fab93d",
+            "missing_set": "3f42f8b144006af8aeea4feb0ec9110f67a55b640b0b02f2ed8d85404d99aba1",
+            "raw_sha256": "279b5ba6b4196e981691d2825e32d1c6c8f65652a61e177c4c3f2b8f9051ba37"
+          },
+          "digest": "b8d157ab4904feb5dfb5c0e5f73db8f8fd791ad002d3dacb4d5e08f017214972",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "d82c2fe7-56e5-43b2-af78-c9a206c85ab4",
+            "session": "ses_01MAGWWE9QV52CTS7HCAAKDBXM",
+            "task": "run_01MAGWWJFHF6Q8BA8APNGHKW1B"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 25,
+              "total": 25
+            },
+            "label": "tests_failed",
+            "observed": 104,
+            "p2p": {
+              "fail": 0,
+              "missing": 1,
+              "passed": 78,
+              "total": 79
+            },
+            "runs": [
+              0
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 90,
+            "runMs": 90068
+          },
+          "verified": "036a84a9b7f9438a7fbce1f4eca9975f888f8a1eed2750253ad63160b2772722"
+        }
+      },
+      "group": "prior",
+      "issue": "test_target_mismatch",
+      "original_result_reproduced": true,
+      "repo": "bokeh/bokeh",
+      "same_matches": true,
+      "same_missing": true,
+      "source": {
+        "execution": null,
+        "layout": "session",
+        "run": "6a621393-4f69-48d9-b933-1f471ee4cc84",
+        "session": "ses_01MAFT5D2A327ZT422B1F17RK7",
+        "task": "run_01MAFT5HCTXMP0CAWZ8WRW4J4R"
+      }
+    },
+    "419de64ab956f828": {
+      "arms": {
+        "model": {
+          "arm": "model",
+          "case": "419de64ab956f828",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 0,
+              "complete_parameter": 6,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 6,
+              "unclosed": 6,
+              "unique": 6
+            },
+            "failed_statuses": 0,
+            "matched_status": {
+              "PASSED": 6
+            },
+            "matching_sets": "84badc120f9bf4e5c9bfcfd4da9c5b95405ece8e38b6739eef3439c4ba319549",
+            "missing_set": "b42b99bfce03175b8df7faa8b5c8deba7adfbca627b229c5a448564e89c87169",
+            "raw_sha256": "3d0f170261750250b17a27bfd1261a57bc75606437df4636c4b7d6e49b7123d5"
+          },
+          "digest": "8a29afd6bb2d3e9cf47cbdadeae5993a7b80a37648e6fda048cffd435ce13784",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "7f36a36d-5dad-408d-b8f4-bcdd3f37a81c",
+            "session": "ses_01MAGWM7B5XH0104AVXNC4J8TF",
+            "task": "run_01MAGWMBSBS0CQ6RVPF8VN7ECW"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 2,
+              "total": 2
+            },
+            "label": "tests_failed",
+            "observed": 560,
+            "p2p": {
+              "fail": 0,
+              "missing": 6,
+              "passed": 552,
+              "total": 558
+            },
+            "runs": [
+              0
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 227,
+            "runMs": 136037
+          },
+          "verified": "6a080fc51ca48437659a67dd491090aac5a166069169133ac041b32e0044eaa8"
+        },
+        "nop": {
+          "arm": "nop",
+          "case": "419de64ab956f828",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 0,
+              "complete_parameter": 6,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 6,
+              "unclosed": 6,
+              "unique": 6
+            },
+            "failed_statuses": 1,
+            "matched_status": {
+              "PASSED": 6
+            },
+            "matching_sets": "84badc120f9bf4e5c9bfcfd4da9c5b95405ece8e38b6739eef3439c4ba319549",
+            "missing_set": "b42b99bfce03175b8df7faa8b5c8deba7adfbca627b229c5a448564e89c87169",
+            "raw_sha256": "fcae1ce4274f3ae229c5595f8fe6ccc8a28876dec75c6f33177df2cc3c34cb3b"
+          },
+          "digest": "c76b9aa60c5c2e31323373acde3ed9d900cdfae6be687ec2f5ce267bc9c142b2",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "a30cd9d8-454b-4e30-aa54-6eda364c49f4",
+            "session": "ses_01MAGWDGTD0HK39CY8SN9S6H3N",
+            "task": "run_01MAGWDMYHSW2R9A01T7VY0TVE"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 1,
+              "missing": 0,
+              "passed": 1,
+              "total": 2
+            },
+            "label": "tests_failed",
+            "observed": 560,
+            "p2p": {
+              "fail": 0,
+              "missing": 6,
+              "passed": 552,
+              "total": 558
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 143,
+            "runMs": 136577
+          },
+          "verified": "0c57e64bd125943f4a5528decda969f8bcaff262066724d06647b9576a0e01bb"
+        },
+        "oracle": {
+          "arm": "oracle",
+          "case": "419de64ab956f828",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 0,
+              "complete_parameter": 6,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 6,
+              "unclosed": 6,
+              "unique": 6
+            },
+            "failed_statuses": 0,
+            "matched_status": {
+              "PASSED": 6
+            },
+            "matching_sets": "84badc120f9bf4e5c9bfcfd4da9c5b95405ece8e38b6739eef3439c4ba319549",
+            "missing_set": "b42b99bfce03175b8df7faa8b5c8deba7adfbca627b229c5a448564e89c87169",
+            "raw_sha256": "31337fed9754e94446cd93d318e519edd1142ea44d36484f81eca36cf3047893"
+          },
+          "digest": "647700cd630141b3568a6c24eb0018332f119ad0e209af62e70ed41b14e51ea4",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "eeb08366-8508-41b8-ab3c-81c7f0f5c398",
+            "session": "ses_01MAGWM83ASGYVHJTRFMJZ67R5",
+            "task": "run_01MAGWMC9XKVENKQTPMPM8JSQM"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 2,
+              "total": 2
+            },
+            "label": "tests_failed",
+            "observed": 560,
+            "p2p": {
+              "fail": 0,
+              "missing": 6,
+              "passed": 552,
+              "total": 558
+            },
+            "runs": [
+              0
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 291,
+            "runMs": 136024
+          },
+          "verified": "a1c318053c1d48d7dc9b10dbf2a2647482123db1951b1816bf761e0b71a6f275"
+        }
+      },
+      "group": "supplement",
+      "issue": "test_target_mismatch",
+      "original_result_reproduced": true,
+      "repo": "pandas-dev/pandas",
+      "same_matches": true,
+      "same_missing": true,
+      "source": {
+        "execution": null,
+        "layout": "session",
+        "run": "b0ceffd0-0c67-4c22-9909-6d90f816b02f",
+        "session": "ses_01MAGTN7F34H1KNBXA4D50VZ4C",
+        "task": "run_01MAGTNBS7ET4EP90GK4CM97SP"
+      }
+    },
+    "4783e242fb0df7aa": {
+      "arms": {
+        "model": {
+          "arm": "model",
+          "case": "4783e242fb0df7aa",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 2,
+              "complete_parameter": 8,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 8,
+              "unclosed": 8,
+              "unique": 6
+            },
+            "failed_statuses": 5,
+            "matched_status": {
+              "PASSED": 10
+            },
+            "matching_sets": "ccfaff9a69228c158ef5613e62280df22fb09f60e8abc050e12030d812a562d7",
+            "missing_set": "19c22898876451870fe4bf30f87c578095a52581d2fe60360f408ff21768d8f1",
+            "raw_sha256": "35c1ec30ee8b5ab79e445b89067490382861498ee3b0b5ce41b67b4fa5266cd9"
+          },
+          "digest": "8902bfffc716057e5becd07a6d4047b44cdd38810fe03dfb94c67f57978524e6",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "3ff4ee46-087c-4d52-972c-39fc97600980",
+            "session": "ses_01MAGWTNNJWQHV43WMVH2E7VGR",
+            "task": "run_01MAGWTT2CC94TQ2T5VP1B2426"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 5,
+              "total": 5
+            },
+            "label": "tests_failed",
+            "observed": 161,
+            "p2p": {
+              "fail": 0,
+              "missing": 8,
+              "passed": 138,
+              "total": 146
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 257,
+            "runMs": 195081
+          },
+          "verified": "22afd0687a99ad15b8e35fb4293441ecdc9fc494ec08e84fde17fda53b723ed9"
+        },
+        "nop": {
+          "arm": "nop",
+          "case": "4783e242fb0df7aa",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 2,
+              "complete_parameter": 8,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 8,
+              "unclosed": 8,
+              "unique": 6
+            },
+            "failed_statuses": 6,
+            "matched_status": {
+              "PASSED": 10
+            },
+            "matching_sets": "ccfaff9a69228c158ef5613e62280df22fb09f60e8abc050e12030d812a562d7",
+            "missing_set": "19c22898876451870fe4bf30f87c578095a52581d2fe60360f408ff21768d8f1",
+            "raw_sha256": "04bb423ea36c0396994cfb6a9c5035fe0705345ff72f1f34c586db5b152c0201"
+          },
+          "digest": "f89ccfcc4a962781f047d1e9d4589601cc561662807b850f1ffa5d5800ca6e56",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "c1df4e48-1c6c-4e3b-b475-d77efb4dd7f9",
+            "session": "ses_01MAGWS7PD3RVD4YCQNVHHWEVX",
+            "task": "run_01MAGWS9YBJMCZ0ZAM0XC4DMGW"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 1,
+              "missing": 0,
+              "passed": 4,
+              "total": 5
+            },
+            "label": "tests_failed",
+            "observed": 161,
+            "p2p": {
+              "fail": 0,
+              "missing": 8,
+              "passed": 138,
+              "total": 146
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 181,
+            "runMs": 194285
+          },
+          "verified": "da4b387266e763f9744794433d3593761d2bdd0f8fd2fea82067f7f0e1a835d4"
+        },
+        "oracle": {
+          "arm": "oracle",
+          "case": "4783e242fb0df7aa",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 2,
+              "complete_parameter": 8,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 8,
+              "unclosed": 8,
+              "unique": 6
+            },
+            "failed_statuses": 5,
+            "matched_status": {
+              "PASSED": 10
+            },
+            "matching_sets": "ccfaff9a69228c158ef5613e62280df22fb09f60e8abc050e12030d812a562d7",
+            "missing_set": "19c22898876451870fe4bf30f87c578095a52581d2fe60360f408ff21768d8f1",
+            "raw_sha256": "2714c8c62faa9a4a2d25f28918c782fa527e4826b6b95f9cd14258ba1853af00"
+          },
+          "digest": "288f79a683d11a16845072c37b3440ae955a304ae53c49b0b9097ca762ea942d",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "3cbce2c1-2c10-4824-9615-43d4b1fc155a",
+            "session": "ses_01MAGWTDC6DJAF7D5V128PSK3F",
+            "task": "run_01MAGWTHJNNDV3KX984WPDS4AM"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 5,
+              "total": 5
+            },
+            "label": "tests_failed",
+            "observed": 161,
+            "p2p": {
+              "fail": 0,
+              "missing": 8,
+              "passed": 138,
+              "total": 146
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 192,
+            "runMs": 194535
+          },
+          "verified": "d47a24aa860bf09cc81cfb4540be90ba3e614b47bb063c6e585d3e51ed33f1f9"
+        }
+      },
+      "group": "supplement",
+      "issue": "test_target_mismatch",
+      "original_result_reproduced": true,
+      "repo": "pandas-dev/pandas",
+      "same_matches": true,
+      "same_missing": true,
+      "source": {
+        "execution": null,
+        "layout": "session",
+        "run": "1c882101-65c5-440f-9cc9-c37b8c6a5ef6",
+        "session": "ses_01MAGTYFHF29XCT2M9ER90X6SG",
+        "task": "run_01MAGTZKC371N8KW57NGGAFAG6"
+      }
+    },
+    "600481a43df61e7e": {
+      "arms": {
+        "model": {
+          "arm": "model",
+          "case": "600481a43df61e7e",
+          "cleanup": "completed",
+          "diagnostics": {
+            "conflicts": [
+              {
+                "added": false,
+                "file": "6e29f805b7eeb591a4204df266be78315ae762262d8e6ae70d0b4de9408ba7a5",
+                "in_suite": false,
+                "reason": "does not apply",
+                "restored": false,
+                "test_file": true,
+                "touched": true
+              }
+            ],
+            "git_error_sha256": "397033bc47f11fe60fd679c345cebc26177a2252302ed00c0f1d172d2c5b4a05",
+            "matching_sets": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "missing_set": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "digest": "5c8cb34ecbc38f8ace7db60729dffacb01bbdf9f874e86e8c75891c055e8dd9e",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "0c4455fe-5f21-48f3-abb7-9272da884b8b",
+            "session": "ses_01MAGX0DFV37PG9Y82V0Q5PGSK",
+            "task": "run_01MAGX0HTM2TJHE2GHA9NPWRNJ"
+          },
+          "model_calls": 0,
+          "result": {
+            "error": "test_patch"
+          },
+          "timing": {
+            "queuedMs": 140,
+            "runMs": 265306
+          },
+          "verified": "1fe7b5aaf2cf07640ced1c0909d6b80c39048bc984a85ed9cf58be7138ff9f8e"
+        },
+        "nop": {
+          "arm": "nop",
+          "case": "600481a43df61e7e",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {},
+            "failed_statuses": 1,
+            "matched_status": {},
+            "matching_sets": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "missing_set": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "raw_sha256": "2487f8b1022f91851756544565b5c4de1f9acddeece93538426a695edbf77f07"
+          },
+          "digest": "397e26bf5b43cf05bf9e2d1b6abcd852c609bda9ec2376d0660c69281415de84",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "f82f65b7-a105-424f-8834-1718118cb719",
+            "session": "ses_01MAGWYDXEZ9S3HF4E741F9YFT",
+            "task": "run_01MAGWYJ7NK7DM9JSP1XTP9H29"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 1,
+              "missing": 0,
+              "passed": 0,
+              "total": 1
+            },
+            "label": "tests_failed",
+            "observed": 7,
+            "p2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 6,
+              "total": 6
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 226,
+            "runMs": 273779
+          },
+          "verified": "707d01ab55aa3f6c36abcb0551a18738425cb721f984d50422c707b48f2c97db"
+        },
+        "oracle": {
+          "arm": "oracle",
+          "case": "600481a43df61e7e",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {},
+            "failed_statuses": 0,
+            "matched_status": {},
+            "matching_sets": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "missing_set": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "raw_sha256": "6d9acc80ca1c94f272453368eafe26bf8435fa411014c50a2d0265cc683082c5"
+          },
+          "digest": "0c8de52f07dfb34a804be56cefb765c66f0048d109d271187687f210e3c79d85",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "a0a24bf4-e0b8-4ef9-9f0a-b322da9fd7d4",
+            "session": "ses_01MAGX0DAPT2WZWQTWQSR41WJ2",
+            "task": "run_01MAGX0HPZTA9VSM7YY5A085SA"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 1,
+              "total": 1
+            },
+            "label": "pass",
+            "observed": 7,
+            "p2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 6,
+              "total": 6
+            },
+            "runs": [
+              0
+            ],
+            "score": 1
+          },
+          "timing": {
+            "queuedMs": 282,
+            "runMs": 251916
+          },
+          "verified": "0b71493a07a7dce074092dfc9399a55bd644cb6fb239317945a9f8ad3869571b"
+        }
+      },
+      "group": "prior",
+      "issue": "test_collection_error",
+      "model_only_conflict": true,
+      "original_result_reproduced": true,
+      "repo": "project-monai/monai",
+      "source": {
+        "execution": null,
+        "layout": "session",
+        "run": "771b6852-6760-4234-92b4-5bcea3afea21",
+        "session": "ses_01MAF70DPPSMS4RH23870NASAV",
+        "task": "run_01MAF70HV6YDNSFPD8JDR838A8"
+      }
+    },
+    "6507c37e4d63ef3d": {
+      "arms": {
+        "model": {
+          "arm": "model",
+          "case": "6507c37e4d63ef3d",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 0,
+              "complete_parameter": 1,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 1,
+              "unclosed": 1,
+              "unique": 1
+            },
+            "failed_statuses": 19,
+            "matched_status": {
+              "PASSED": 1
+            },
+            "matching_sets": "853c04460286bad8a9cecde76d9fa6cfd61c3a77353b86ea22090a69ce055aa4",
+            "missing_set": "dc0d91a8b891e253fd5e1e7aace362461931cf4e7a188d11b6a7ee4a1cd6ac18",
+            "raw_sha256": "6367ab4a97c18cfffea5c9349f4bbfa44f53debc780cbfb2f7e80fed70273ec0"
+          },
+          "digest": "9c2945c7ca51c5861d544ffa25a913358dc23365d5405fec191cc10d99fd16ec",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "4cf5fbd6-e955-4bb4-bb0d-338537179a6b",
+            "session": "ses_01MAGWXAWBWH1E8WXTKBQNJFVW",
+            "task": "run_01MAGWXF2C7EY8A0RA1087CQB7"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 3,
+              "total": 3
+            },
+            "label": "tests_failed",
+            "observed": 52,
+            "p2p": {
+              "fail": 0,
+              "missing": 1,
+              "passed": 29,
+              "total": 30
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 123,
+            "runMs": 53505
+          },
+          "verified": "daf0916dea968a89f2edf61304c9c5d5756832bfbcc48ba7586534db2e153704"
+        },
+        "nop": {
+          "arm": "nop",
+          "case": "6507c37e4d63ef3d",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 0,
+              "complete_parameter": 1,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 1,
+              "unclosed": 1,
+              "unique": 1
+            },
+            "failed_statuses": 22,
+            "matched_status": {
+              "PASSED": 1
+            },
+            "matching_sets": "853c04460286bad8a9cecde76d9fa6cfd61c3a77353b86ea22090a69ce055aa4",
+            "missing_set": "dc0d91a8b891e253fd5e1e7aace362461931cf4e7a188d11b6a7ee4a1cd6ac18",
+            "raw_sha256": "b6a16a0be08a2dd068fd3770af11d221fdc6f9636dd43ab1a9616d5867bc3ba6"
+          },
+          "digest": "7a4beb14c3f694effe0a75e085182644f21dc6b32290829f548d8cb8f0693c1c",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "eee2df26-62e8-42c8-8472-d125877f88da",
+            "session": "ses_01MAGWX2YB6C7PQM3RZQ0PWMER",
+            "task": "run_01MAGWX746C2VWFJR70C5Y7R6G"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 3,
+              "missing": 0,
+              "passed": 0,
+              "total": 3
+            },
+            "label": "tests_failed",
+            "observed": 52,
+            "p2p": {
+              "fail": 0,
+              "missing": 1,
+              "passed": 29,
+              "total": 30
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 241,
+            "runMs": 61396
+          },
+          "verified": "cea4b41c14ea26ede773ed36d52277a807e43b8e11e81654081fd72d08d59649"
+        },
+        "oracle": {
+          "arm": "oracle",
+          "case": "6507c37e4d63ef3d",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 0,
+              "complete_parameter": 1,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 1,
+              "unclosed": 1,
+              "unique": 1
+            },
+            "failed_statuses": 19,
+            "matched_status": {
+              "PASSED": 1
+            },
+            "matching_sets": "853c04460286bad8a9cecde76d9fa6cfd61c3a77353b86ea22090a69ce055aa4",
+            "missing_set": "dc0d91a8b891e253fd5e1e7aace362461931cf4e7a188d11b6a7ee4a1cd6ac18",
+            "raw_sha256": "b8e0ce1ae5f66f9d8774e190e49958ccfbee9c7a7f6c3b6eb72dcb9c702932ab"
+          },
+          "digest": "12912c29357a44e9777bc40d34b2ca60c7cd8b1664f6727406cd69a995e0e630",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "c4d941a6-fcd2-4070-9460-8a38332206c2",
+            "session": "ses_01MAGWX3C7TK326HP25C5QD8PW",
+            "task": "run_01MAGWX7J59PEXVAYZ1CQWK0G9"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 3,
+              "total": 3
+            },
+            "label": "tests_failed",
+            "observed": 52,
+            "p2p": {
+              "fail": 0,
+              "missing": 1,
+              "passed": 29,
+              "total": 30
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 194,
+            "runMs": 61971
+          },
+          "verified": "78d92dc40733d5e853201581665812180060a64a86ca95ed249ec25793b3a83a"
+        }
+      },
+      "group": "supplement",
+      "issue": "test_target_mismatch",
+      "original_result_reproduced": true,
+      "repo": "iterative/dvc",
+      "same_matches": true,
+      "same_missing": true,
+      "source": {
+        "execution": null,
+        "layout": "session",
+        "run": "a828279e-a898-44dc-a6b6-1c9cdaecac0b",
+        "session": "ses_01MAGT1W7Y58Q23M72CW31HNS6",
+        "task": "run_01MAGT20JFAJVSMC7XYK9GX2HD"
+      }
+    },
+    "84ef8cff1cd597a0": {
+      "arms": {
+        "model": {
+          "arm": "model",
+          "case": "84ef8cff1cd597a0",
+          "cleanup": "completed",
+          "diagnostics": {
+            "conflicts": [
+              {
+                "added": true,
+                "file": "1028cdf057fc2dfdb522860e280abd3174e31c4856d859d843ecd83a3f288c3a",
+                "in_suite": false,
+                "reason": "already exists",
+                "restored": false,
+                "test_file": true,
+                "touched": true
+              }
+            ],
+            "git_error_sha256": "66251a1d774b024ab3a6211d15dc59d2c6857bb2ce2df20b34b66c53058052b6",
+            "matching_sets": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "missing_set": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "digest": "c496e9cc2b0860d7b4ddbc2c9685022e81f2b178ff5cdbb88ca435fc24d72c68",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "f9a3371c-0e5b-4e2a-8009-f90e79b3f2f3",
+            "session": "ses_01MAGX1BYYHS4818KJMFBQTPJE",
+            "task": "run_01MAGX1GCPV51RVPJP70TRA18R"
+          },
+          "model_calls": 0,
+          "result": {
+            "error": "test_patch"
+          },
+          "timing": {
+            "queuedMs": 234,
+            "runMs": 64467
+          },
+          "verified": "1b4d6119ff8242d6c22761b97ca704066ce09c915a5a3b805e6134c063337fa5"
+        },
+        "nop": {
+          "arm": "nop",
+          "case": "84ef8cff1cd597a0",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {},
+            "failed_statuses": 2,
+            "matched_status": {},
+            "matching_sets": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "missing_set": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "raw_sha256": "c89b072991cd7febf161b539241578c0be189008a0798abf5607bb6ac27f4fb2"
+          },
+          "digest": "ed456e46fefdddc439b0459f2a15c98ce2e9874e08adbb6d0a0d49bd39158044",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "dd9c3230-abaf-4456-a556-9f950104aad6",
+            "session": "ses_01MAGX1BB0TVDX5RCZZMRW451H",
+            "task": "run_01MAGX1FMZG7MG920ZJ326DMWP"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 2,
+              "missing": 0,
+              "passed": 1,
+              "total": 3
+            },
+            "label": "tests_failed",
+            "observed": 152,
+            "p2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 149,
+              "total": 149
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 242,
+            "runMs": 66429
+          },
+          "verified": "f648c10c67a563cb5ef6148d737c7f76616f4ff727234d5120358894bf395207"
+        },
+        "oracle": {
+          "arm": "oracle",
+          "case": "84ef8cff1cd597a0",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {},
+            "failed_statuses": 0,
+            "matched_status": {},
+            "matching_sets": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "missing_set": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "raw_sha256": "1752253629339c3be1b4a37cb6198430f3a89a0ecdd860eed77845ce332af3b4"
+          },
+          "digest": "a9b316a8b5ce8a2828b3b30e2e64d78506c50e6fe4102803024706ec75ec23bc",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "dedc4b42-81d2-49fc-825f-0f3159831daf",
+            "session": "ses_01MAGX152SWS78P5RQV5MNMSEE",
+            "task": "run_01MAGX199MTEJW127E4R7DTPMD"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 3,
+              "total": 3
+            },
+            "label": "pass",
+            "observed": 152,
+            "p2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 149,
+              "total": 149
+            },
+            "runs": [
+              1
+            ],
+            "score": 1
+          },
+          "timing": {
+            "queuedMs": 125,
+            "runMs": 66123
+          },
+          "verified": "3c797d35b2001bfbf9c8979caadb5ff9d485e0441cd76926e53bdec71ebfa431"
+        }
+      },
+      "group": "supplement",
+      "issue": "test_collection_error",
+      "model_only_conflict": true,
+      "original_result_reproduced": true,
+      "repo": "facebookresearch/hydra",
+      "source": {
+        "execution": null,
+        "layout": "session",
+        "run": "3e74ee6a-46c6-4d9a-9af5-769b48a74ded",
+        "session": "ses_01MAGSTP8VAEPJMZ4R9YRXHAQM",
+        "task": "run_01MAGSTTFK6MMDX3VAF9VA6QRQ"
+      }
+    },
+    "9b61787edd7c244b": {
+      "arms": {
+        "model": {
+          "arm": "model",
+          "case": "9b61787edd7c244b",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 0,
+              "complete_parameter": 1,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 1,
+              "unclosed": 1,
+              "unique": 1
+            },
+            "failed_statuses": 0,
+            "matched_status": {
+              "PASSED": 1
+            },
+            "matching_sets": "750da664f7d5a01c12ea110438b6abeb604393217711ce002e51448acd3199ec",
+            "missing_set": "174f35774627a40e8536324437b9158777edb5c37925bbee098cc3e2a59f21b0",
+            "raw_sha256": "2a2eacea51cfc53b8376908655d4bf52c4fea9c08b4e5c186b2f589bd2d3da14"
+          },
+          "digest": "d9b7f3ab48f6acea2a65596aff220eef5ac5225231fde32daaeecbdcbe8166f9",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "f5c97172-41bc-423e-82ad-2465d15629a2",
+            "session": "ses_01MAGWVBRJM0N7RF7DNDFNMEBN",
+            "task": "run_01MAGWVG3SSNDB3PEJ180RJJVW"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 4,
+              "total": 4
+            },
+            "label": "tests_failed",
+            "observed": 130,
+            "p2p": {
+              "fail": 0,
+              "missing": 1,
+              "passed": 125,
+              "total": 126
+            },
+            "runs": [
+              0
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 172,
+            "runMs": 131799
+          },
+          "verified": "9178de29fa3ad05aef56ba45cfe6f4e2252e91cef03c2e14eef6a5e5cc6a4d92"
+        },
+        "nop": {
+          "arm": "nop",
+          "case": "9b61787edd7c244b",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 0,
+              "complete_parameter": 1,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 1,
+              "unclosed": 1,
+              "unique": 1
+            },
+            "failed_statuses": 4,
+            "matched_status": {
+              "PASSED": 1
+            },
+            "matching_sets": "750da664f7d5a01c12ea110438b6abeb604393217711ce002e51448acd3199ec",
+            "missing_set": "174f35774627a40e8536324437b9158777edb5c37925bbee098cc3e2a59f21b0",
+            "raw_sha256": "910fb4b5d3fa7db2b832fbd7f495b4bb059f1a1506fe9f18ae080fca4d7c793d"
+          },
+          "digest": "ff2de85a2f370aa52afd83bdc0c87699eacba73ce4a6db0102f98a2679e48885",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "98c3e690-2f91-477a-9295-9ec3d6626193",
+            "session": "ses_01MAGWTWQGFNF5BER5E8B2GTTW",
+            "task": "run_01MAGWV0WAAKWDF8YMZ5HNXKY5"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 4,
+              "missing": 0,
+              "passed": 0,
+              "total": 4
+            },
+            "label": "tests_failed",
+            "observed": 130,
+            "p2p": {
+              "fail": 0,
+              "missing": 1,
+              "passed": 125,
+              "total": 126
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 253,
+            "runMs": 134139
+          },
+          "verified": "fa49be5e2c9fdf7fe6284f712e1ddf2245f81bb105946aecc2eaadef83259785"
+        },
+        "oracle": {
+          "arm": "oracle",
+          "case": "9b61787edd7c244b",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 0,
+              "complete_parameter": 1,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 1,
+              "unclosed": 1,
+              "unique": 1
+            },
+            "failed_statuses": 0,
+            "matched_status": {
+              "PASSED": 1
+            },
+            "matching_sets": "750da664f7d5a01c12ea110438b6abeb604393217711ce002e51448acd3199ec",
+            "missing_set": "174f35774627a40e8536324437b9158777edb5c37925bbee098cc3e2a59f21b0",
+            "raw_sha256": "d325701a5d270d5d3c416ce3c74ecbf93e88fa284790d167643cc35ec4ce14e4"
+          },
+          "digest": "f0d06ee4f084d4157ffd500cf28cb5de354cc02c6e7e82f03d36312031f3c783",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "af7de544-4947-4835-bfda-3c83e4f115ba",
+            "session": "ses_01MAGWVBF7NG46CET71084C31P",
+            "task": "run_01MAGWVFVZPY7SYCREP86MZM7W"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 4,
+              "total": 4
+            },
+            "label": "tests_failed",
+            "observed": 130,
+            "p2p": {
+              "fail": 0,
+              "missing": 1,
+              "passed": 125,
+              "total": 126
+            },
+            "runs": [
+              0
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 162,
+            "runMs": 128826
+          },
+          "verified": "31a4859281f0485e35534bca24bb2f1ae03a1bcf8496b08a7996ce785afe27a0"
+        }
+      },
+      "group": "supplement",
+      "issue": "test_target_mismatch",
+      "original_result_reproduced": true,
+      "repo": "pandas-dev/pandas",
+      "same_matches": true,
+      "same_missing": true,
+      "source": {
+        "execution": null,
+        "layout": "session",
+        "run": "dd116dbf-a8df-469c-83a6-3a6953cf7221",
+        "session": "ses_01MAGT59MRXE5T8472QAMK8YQW",
+        "task": "run_01MAGT5E0A3PFKYFM2XP6QG8N9"
+      }
+    },
+    "9d402bdb72e8f74a": {
+      "arms": {
+        "model": {
+          "arm": "model",
+          "case": "9d402bdb72e8f74a",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 2,
+              "complete_parameter": 35,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 35,
+              "unclosed": 35,
+              "unique": 33
+            },
+            "failed_statuses": 0,
+            "matched_status": {
+              "PASSED": 39
+            },
+            "matching_sets": "bbff954c0880d005628c898dd5c10bcfc7d94b76d06d6fab806d5093b5df2591",
+            "missing_set": "7468539c52dc775c845a8be76df2681e5769c47fd084b5c6b6c3f408896015f7",
+            "raw_sha256": "009381ffa2f32817a3762ae8c715b72f542f895d2be07a16654ecd3a874facd9"
+          },
+          "digest": "0249f2a409da08dddc9cbd02d279fb59eacf2b47faf71f47bda4b3128050c0b5",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "a5d8a1ca-3327-4a48-985c-f57f31f4bdd0",
+            "session": "ses_01MAGWE0PAKFVPCNXVV3161TZR",
+            "task": "run_01MAGWE4VHM6BQ26RPAVXHPVRS"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 9,
+              "total": 9
+            },
+            "label": "tests_failed",
+            "observed": 1054,
+            "p2p": {
+              "fail": 0,
+              "missing": 35,
+              "passed": 998,
+              "total": 1033
+            },
+            "runs": [
+              0
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 80,
+            "runMs": 141791
+          },
+          "verified": "278effad3cb294d1eb6f956db9311e6eddf462fc1127b07c113d0b5c64ad47f7"
+        },
+        "nop": {
+          "arm": "nop",
+          "case": "9d402bdb72e8f74a",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 2,
+              "complete_parameter": 35,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 35,
+              "unclosed": 35,
+              "unique": 33
+            },
+            "failed_statuses": 2,
+            "matched_status": {
+              "PASSED": 39
+            },
+            "matching_sets": "bbff954c0880d005628c898dd5c10bcfc7d94b76d06d6fab806d5093b5df2591",
+            "missing_set": "7468539c52dc775c845a8be76df2681e5769c47fd084b5c6b6c3f408896015f7",
+            "raw_sha256": "21de92bce999b71f7046e89d546d16af4c9c83e4c75240b4b743a7b18b696c81"
+          },
+          "digest": "670ff649942ab8d9b0f9b5fe973ea0f6ec3ed908f406589cf15504aacc713c14",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "4f82a319-f0a1-4979-84b9-f6a54148dc9a",
+            "session": "ses_01MAGWE18HF7FSBH8RDV31K5BP",
+            "task": "run_01MAGWE5MMQF7D8WYJYR3426RA"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 2,
+              "missing": 0,
+              "passed": 7,
+              "total": 9
+            },
+            "label": "tests_failed",
+            "observed": 1054,
+            "p2p": {
+              "fail": 0,
+              "missing": 35,
+              "passed": 998,
+              "total": 1033
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 293,
+            "runMs": 143923
+          },
+          "verified": "1884a1de88a2fade327f171411a7c5cc20a42e313c7cbd6472db6c74dd53d034"
+        },
+        "oracle": {
+          "arm": "oracle",
+          "case": "9d402bdb72e8f74a",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 2,
+              "complete_parameter": 35,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 35,
+              "unclosed": 35,
+              "unique": 33
+            },
+            "failed_statuses": 0,
+            "matched_status": {
+              "PASSED": 39
+            },
+            "matching_sets": "bbff954c0880d005628c898dd5c10bcfc7d94b76d06d6fab806d5093b5df2591",
+            "missing_set": "7468539c52dc775c845a8be76df2681e5769c47fd084b5c6b6c3f408896015f7",
+            "raw_sha256": "33ddabad6fc5f6d74b006eacdb41536f679b148617fb42acbac5cc5e1de0c8ab"
+          },
+          "digest": "a9047f078ab4b30c1571486a2e80a9cfff9a0c1872a8d5f6a8e3f39a53119b19",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "c9485ccc-9b52-4f96-86cd-777481ea10cc",
+            "session": "ses_01MAGWE16P94F2JG39XAC3BPBF",
+            "task": "run_01MAGWE5KSBYZGE96VZJQ0G16W"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 9,
+              "total": 9
+            },
+            "label": "tests_failed",
+            "observed": 1054,
+            "p2p": {
+              "fail": 0,
+              "missing": 35,
+              "passed": 998,
+              "total": 1033
+            },
+            "runs": [
+              0
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 130,
+            "runMs": 137466
+          },
+          "verified": "e8fb98d19cccb63a00afd8749e67c2f609e28000323ed1e09efd4185994b24ad"
+        }
+      },
+      "group": "supplement",
+      "issue": "test_target_mismatch",
+      "original_result_reproduced": true,
+      "repo": "pandas-dev/pandas",
+      "same_matches": true,
+      "same_missing": true,
+      "source": {
+        "execution": null,
+        "layout": "session",
+        "run": "de0da102-1c42-45e2-98c6-a53d7e392ce4",
+        "session": "ses_01MAGTR9SR71A5E5HMHRYH2XPV",
+        "task": "run_01MAGTS7RP25NBP9D2PXY3P7GV"
+      }
+    },
+    "aa77c30b836b23be": {
+      "arms": {
+        "model": {
+          "arm": "model",
+          "case": "aa77c30b836b23be",
+          "cleanup": "completed",
+          "diagnostics": {
+            "conflicts": [
+              {
+                "added": true,
+                "file": "80cb283fc7bda94e3bc3a4ac07451de4192060d464f2c03f6c96aa7c57174851",
+                "in_suite": false,
+                "reason": "already exists",
+                "restored": false,
+                "test_file": true,
+                "touched": true
+              }
+            ],
+            "git_error_sha256": "16d0bf67d4ddeb2921b7186358a2e701996c7624eed84b62cba3103f3ecb02de",
+            "matching_sets": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "missing_set": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "digest": "03d0e89d219c13669c86297c19d777c391345af9bb7eb07062e9bf179e680675",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "162dd890-ec77-4344-98c5-e282c43f50e2",
+            "session": "ses_01MAGX2E2F7912107SS9NE2DWS",
+            "task": "run_01MAGX2GB7VAC32JTCHYN4WXSP"
+          },
+          "model_calls": 0,
+          "result": {
+            "error": "test_patch"
+          },
+          "timing": {
+            "queuedMs": 173,
+            "runMs": 65112
+          },
+          "verified": "939a83435ae025cca98e414720df9c9b61795153f14903ecd95bec433fa04c4d"
+        },
+        "nop": {
+          "arm": "nop",
+          "case": "aa77c30b836b23be",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {},
+            "failed_statuses": 2,
+            "matched_status": {},
+            "matching_sets": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "missing_set": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "raw_sha256": "4011963636f80820369cf4bf12c942df7073e56d565915f1035756172cb66eec"
+          },
+          "digest": "da228455e5a25859548827bb958951c250ad25a5ba72e691176e1c49c35a6ecf",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "d9655704-c477-4ea7-aa5b-7fca15a221d2",
+            "session": "ses_01MAGX1KB8NADZ1RNJH0TAEDG5",
+            "task": "run_01MAGX1NRGG26Q31D6Z3TGZ2X7"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 1,
+              "missing": 0,
+              "passed": 2,
+              "total": 3
+            },
+            "label": "tests_failed",
+            "observed": 24,
+            "p2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 20,
+              "total": 20
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 248,
+            "runMs": 65074
+          },
+          "verified": "c69132448276175c7575035d19a139bcccd7a33a0f24da120a7c5b29855126a1"
+        },
+        "oracle": {
+          "arm": "oracle",
+          "case": "aa77c30b836b23be",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {},
+            "failed_statuses": 1,
+            "matched_status": {},
+            "matching_sets": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "missing_set": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "raw_sha256": "5dd68307f678f2c4ee06f6dfaf152f4c2b310e80bd18c676bd7bc3c13c771c99"
+          },
+          "digest": "e01bc67703c093addbf457422893dd97e46277e4a575f26aa1f5ed8a39ccfe19",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "65d39db8-0c31-4a2d-a917-239ef6456c12",
+            "session": "ses_01MAGX1TJZMZQ46RV24CV6KVBT",
+            "task": "run_01MAGX1YXS8DCJS5TH7ZY6XHF4"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 3,
+              "total": 3
+            },
+            "label": "pass",
+            "observed": 24,
+            "p2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 20,
+              "total": 20
+            },
+            "runs": [
+              1
+            ],
+            "score": 1
+          },
+          "timing": {
+            "queuedMs": 80,
+            "runMs": 66378
+          },
+          "verified": "1d9a443d1ed1c07bf60b97c9c047c925f60d02def6f49116506b06aea4f13a76"
+        }
+      },
+      "group": "supplement",
+      "issue": "test_collection_error",
+      "model_only_conflict": true,
+      "original_result_reproduced": true,
+      "repo": "facebookresearch/hydra",
+      "source": {
+        "execution": null,
+        "layout": "session",
+        "run": "b7c72ef3-e1eb-46c5-bf0c-6396ea7bbb8a",
+        "session": "ses_01MAGTEGWPDJ089H99YVNK5EPY",
+        "task": "run_01MAGTEN7R69JGHA3VBJR9FW23"
+      }
+    },
+    "addf53e82b41104e": {
+      "arms": {
+        "model": {
+          "arm": "model",
+          "case": "addf53e82b41104e",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 1248,
+              "complete_parameter": 1248,
+              "mixed_outcome": 4,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 1248,
+              "unclosed": 1248,
+              "unique": 0
+            },
+            "failed_statuses": 164,
+            "matched_status": {
+              "PASSED": 4944,
+              "XFAIL": 12
+            },
+            "matching_sets": "8f1b96abde4411c339a46cc5dd5588fe54cc4eca43f8975eb6750ce185785a94",
+            "missing_set": "af26fc1d318b7a35c660bc3c15e7505a430aaa2f8ffc9eb16b580a058e0c02c5",
+            "raw_sha256": "4d0038357bb5fcdfaeee6882d32298bd465c25454b569ca39fed457c92035f9e"
+          },
+          "digest": "ec5ee28987d01cea1ffcd8cd6d5a1a25fe1ac97938ab49d48b5a8ea3005d12e6",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "8aa1c234-bfa7-4fe4-9d3a-909dd507ed48",
+            "session": "ses_01MAGWE0K12MFYT7FG6C70A39V",
+            "task": "run_01MAGWE4TMN5R2FAJYGHXWC66H"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 1,
+              "total": 1
+            },
+            "label": "tests_failed",
+            "observed": 18376,
+            "p2p": {
+              "fail": 0,
+              "missing": 1248,
+              "passed": 11347,
+              "total": 12595
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 131,
+            "runMs": 201628
+          },
+          "verified": "ca471ce9fa3db29472627f4fd6e9458b3c18c8b741d7dbf17c713831c155520f"
+        },
+        "nop": {
+          "arm": "nop",
+          "case": "addf53e82b41104e",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 1248,
+              "complete_parameter": 1248,
+              "mixed_outcome": 4,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 1248,
+              "unclosed": 1248,
+              "unique": 0
+            },
+            "failed_statuses": 165,
+            "matched_status": {
+              "PASSED": 4944,
+              "XFAIL": 12
+            },
+            "matching_sets": "8f1b96abde4411c339a46cc5dd5588fe54cc4eca43f8975eb6750ce185785a94",
+            "missing_set": "af26fc1d318b7a35c660bc3c15e7505a430aaa2f8ffc9eb16b580a058e0c02c5",
+            "raw_sha256": "8298f703e57231cd55ea9d19dd186ddd7dfb4d7f189895f46c2012376e5370f3"
+          },
+          "digest": "b7d6293aa14d3a673dcceed45a84f7fcb8e80fd908daf6adca67a6af81de3723",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "25cc1251-2d71-4cd7-92e3-58ac190df3cb",
+            "session": "ses_01MAGWE17D35WQGF6P4YQT0R0J",
+            "task": "run_01MAGWE5JV32RJ16HFQCZJ2FVK"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 1,
+              "missing": 0,
+              "passed": 0,
+              "total": 1
+            },
+            "label": "tests_failed",
+            "observed": 18376,
+            "p2p": {
+              "fail": 0,
+              "missing": 1248,
+              "passed": 11347,
+              "total": 12595
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 139,
+            "runMs": 204350
+          },
+          "verified": "6d994514dc32f8ff48ddf493711d728389da76cd12bd557ed9f0473bcf23a6da"
+        },
+        "oracle": {
+          "arm": "oracle",
+          "case": "addf53e82b41104e",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 1248,
+              "complete_parameter": 1248,
+              "mixed_outcome": 4,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 1248,
+              "unclosed": 1248,
+              "unique": 0
+            },
+            "failed_statuses": 164,
+            "matched_status": {
+              "PASSED": 4944,
+              "XFAIL": 12
+            },
+            "matching_sets": "8f1b96abde4411c339a46cc5dd5588fe54cc4eca43f8975eb6750ce185785a94",
+            "missing_set": "af26fc1d318b7a35c660bc3c15e7505a430aaa2f8ffc9eb16b580a058e0c02c5",
+            "raw_sha256": "daaa7d539c94c0ca7d9b69ce1723cf9b038d088312f11bc22e51370511a92532"
+          },
+          "digest": "a1d721985e59e68f7eb24f64e7e27585aceb13853fd638256d26f4ea1f38bbaa",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "d155b499-36bb-40b5-a17c-53b168dccefa",
+            "session": "ses_01MAGWE11641GAAWGM9PBWKEY8",
+            "task": "run_01MAGWE5BGKDC38EQCY8WJB08J"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 1,
+              "total": 1
+            },
+            "label": "tests_failed",
+            "observed": 18376,
+            "p2p": {
+              "fail": 0,
+              "missing": 1248,
+              "passed": 11347,
+              "total": 12595
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 185,
+            "runMs": 206135
+          },
+          "verified": "031f54cdce9dce8f0c52613158de08ed86acc0d49cc7ae4c8bb76f2bc1ab77eb"
+        }
+      },
+      "group": "supplement",
+      "issue": "test_target_mismatch",
+      "original_result_reproduced": true,
+      "repo": "pandas-dev/pandas",
+      "same_matches": true,
+      "same_missing": true,
+      "source": {
+        "execution": null,
+        "layout": "session",
+        "run": "0d713b56-c5c3-40a5-aa07-12777a244952",
+        "session": "ses_01MAGVBP7ZJ1M35FD0E82WE7FY",
+        "task": "run_01MAGVBTN1XP155637A7P1035B"
+      }
+    },
+    "b0234ff5eb1cd8d5": {
+      "arms": {
+        "model": {
+          "arm": "model",
+          "case": "b0234ff5eb1cd8d5",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 2,
+              "complete_parameter": 5,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 5,
+              "unclosed": 5,
+              "unique": 3
+            },
+            "failed_statuses": 0,
+            "matched_status": {
+              "PASSED": 8
+            },
+            "matching_sets": "bb1809e8784e1fabf99a302ecbb1e44e3f7004a7800d900e6e880b966addb180",
+            "missing_set": "85c60b0929f6570dbf6ff7ecca3a27a4b48febcd2f9ac29f58e2c36efd7b5dc1",
+            "raw_sha256": "b000c2b69619bcc735613c64f717a429e1310ebe76dfcf1c10ebd827fb1a21ed"
+          },
+          "digest": "19821c34d4be5c98e695bd0867191e945b7abc312b768f378dbd61246f01b5e6",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "78b4c8f2-56a9-4e26-93eb-56f6b6ec9540",
+            "session": "ses_01MAGWMFPBGW22NCE5HRY77JXG",
+            "task": "run_01MAGWMKTW9K5T50554F92GBPE"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 1,
+              "total": 1
+            },
+            "label": "tests_failed",
+            "observed": 213,
+            "p2p": {
+              "fail": 0,
+              "missing": 5,
+              "passed": 204,
+              "total": 209
+            },
+            "runs": [
+              0
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 226,
+            "runMs": 134841
+          },
+          "verified": "00320cc8b19fc3dcf11c93a8d8b0c0ad688358ec74d3bee41c0a327d4da028d6"
+        },
+        "nop": {
+          "arm": "nop",
+          "case": "b0234ff5eb1cd8d5",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 2,
+              "complete_parameter": 5,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 5,
+              "unclosed": 5,
+              "unique": 3
+            },
+            "failed_statuses": 1,
+            "matched_status": {
+              "PASSED": 8
+            },
+            "matching_sets": "bb1809e8784e1fabf99a302ecbb1e44e3f7004a7800d900e6e880b966addb180",
+            "missing_set": "85c60b0929f6570dbf6ff7ecca3a27a4b48febcd2f9ac29f58e2c36efd7b5dc1",
+            "raw_sha256": "7373f13be8f2acdb1cfff8eabc40f930d20e29d477309b398d6442ae681a5a55"
+          },
+          "digest": "ca4a1f8a53d815acc5601f74fab7f71a2c50560e96bdf5b8924163f120df3fc7",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "8f9a120b-d502-4588-b373-afef6e5a2991",
+            "session": "ses_01MAGWM8C6P10R1DD0NM6NXMB2",
+            "task": "run_01MAGWMCHSD2V1RZ1W9Y6A09JT"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 1,
+              "missing": 0,
+              "passed": 0,
+              "total": 1
+            },
+            "label": "tests_failed",
+            "observed": 213,
+            "p2p": {
+              "fail": 0,
+              "missing": 5,
+              "passed": 204,
+              "total": 209
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 225,
+            "runMs": 130147
+          },
+          "verified": "4c4470e53f8a98fc95d7af019b2cd5925ebda87de606d2bb9d70c7c315e9d9f8"
+        },
+        "oracle": {
+          "arm": "oracle",
+          "case": "b0234ff5eb1cd8d5",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 2,
+              "complete_parameter": 5,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 5,
+              "unclosed": 5,
+              "unique": 3
+            },
+            "failed_statuses": 0,
+            "matched_status": {
+              "PASSED": 8
+            },
+            "matching_sets": "bb1809e8784e1fabf99a302ecbb1e44e3f7004a7800d900e6e880b966addb180",
+            "missing_set": "85c60b0929f6570dbf6ff7ecca3a27a4b48febcd2f9ac29f58e2c36efd7b5dc1",
+            "raw_sha256": "a05a3f80c38839860b4387b6d3d84764721a0038775a5082cf12d0055e0f6e89"
+          },
+          "digest": "cc575b85720e8f288afcd23e8e04d158b769b9ccfed6d08b8c5866ca9767e217",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "1bd96aaf-e590-4b97-8651-0ea0b9f122e1",
+            "session": "ses_01MAGWMFK23B66HG30KEM9X471",
+            "task": "run_01MAGWMKQ7CEXPBC3BDBM97CT7"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 1,
+              "total": 1
+            },
+            "label": "tests_failed",
+            "observed": 213,
+            "p2p": {
+              "fail": 0,
+              "missing": 5,
+              "passed": 204,
+              "total": 209
+            },
+            "runs": [
+              0
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 208,
+            "runMs": 130625
+          },
+          "verified": "0a0cfc96d42c72c4293016246ea7e1edc80d972b5af857314eed955b80cfa26f"
+        }
+      },
+      "group": "supplement",
+      "issue": "test_target_mismatch",
+      "original_result_reproduced": true,
+      "repo": "pandas-dev/pandas",
+      "same_matches": true,
+      "same_missing": true,
+      "source": {
+        "execution": null,
+        "layout": "session",
+        "run": "8638b233-0c4b-4a3f-850a-78b3982aeb7e",
+        "session": "ses_01MAGV256VJDBV8PERTSP62EMN",
+        "task": "run_01MAGV29DC4CC4KGCRPRM1VSY1"
+      }
+    },
+    "b07b367f86bfdfc5": {
+      "arms": {
+        "model": {
+          "arm": "model",
+          "case": "b07b367f86bfdfc5",
+          "cleanup": "completed",
+          "diagnostics": {
+            "conflicts": [
+              {
+                "added": false,
+                "file": "c14405620fc61e48b2a55658c2292d4ef611198b42fe4938ed386130e6d45c6b",
+                "in_suite": false,
+                "reason": "does not apply",
+                "restored": false,
+                "test_file": true,
+                "touched": true
+              }
+            ],
+            "git_error_sha256": "603f0923c324a21a5478ab06c8d038fe9f56cb3c32d3fea3759d8b6a4eda9660",
+            "matching_sets": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "missing_set": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "digest": "72b18abb2988d5b9708e504cec95a815d3a9e1c03b1847fcc4186fbbe253f362",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "4c30422f-d423-47d0-8a10-f7c9f15d01ec",
+            "session": "ses_01MAGX1JJYBZ3BVMRYN18YPF4G",
+            "task": "run_01MAGX1PS1XW9H2XSVKAM9W4Q8"
+          },
+          "model_calls": 0,
+          "result": {
+            "error": "test_patch"
+          },
+          "timing": {
+            "queuedMs": 206,
+            "runMs": 54919
+          },
+          "verified": "f9215a3699c562c1dbb2064b4595a2fab304f9ae58ecd5f27bfb10c5fc20aee4"
+        },
+        "nop": {
+          "arm": "nop",
+          "case": "b07b367f86bfdfc5",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {},
+            "failed_statuses": 1,
+            "matched_status": {},
+            "matching_sets": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "missing_set": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "raw_sha256": "bf5bc9d0e2bdcf9ea51b81ae252eb69ff268798195dba92af89861b0bc17b9de"
+          },
+          "digest": "aaffca9b44bb755b8712048d920147bcf78829d7d4ab2ec4186bc93b07529615",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "d06818f0-b2b6-4afc-901a-f77248597518",
+            "session": "ses_01MAGX1KBZF12C94PW5AEK0R6J",
+            "task": "run_01MAGX1QJS5WPAX7WJHJCBARNV"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 1,
+              "missing": 0,
+              "passed": 0,
+              "total": 1
+            },
+            "label": "tests_failed",
+            "observed": 12,
+            "p2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 11,
+              "total": 11
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 176,
+            "runMs": 61492
+          },
+          "verified": "6c6c4086eaa55a48d0a4cb351d277f64f772970265d4fff0bff604079ff8fe45"
+        },
+        "oracle": {
+          "arm": "oracle",
+          "case": "b07b367f86bfdfc5",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {},
+            "failed_statuses": 0,
+            "matched_status": {},
+            "matching_sets": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "missing_set": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "raw_sha256": "3d1832bb6dd090d684f2dab31edc8ed1899d077273e0f80c15eaa002bd48a0cd"
+          },
+          "digest": "a2ca395cb45ccafc38a424347f4f9aa948f3eb8363511ae04b78d77fcdb8bc42",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "e5f84cab-253e-4b6f-9026-d85cd1dbfd89",
+            "session": "ses_01MAGX1KQKX835PNTM2DKPTCNF",
+            "task": "run_01MAGX1QXTJ56QPHCX31T9GZWQ"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 1,
+              "total": 1
+            },
+            "label": "pass",
+            "observed": 12,
+            "p2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 11,
+              "total": 11
+            },
+            "runs": [
+              0
+            ],
+            "score": 1
+          },
+          "timing": {
+            "queuedMs": 219,
+            "runMs": 61214
+          },
+          "verified": "44592608d1d4cac25bad6773b31664f69b66c56523da0c286b56d602a11e72d4"
+        }
+      },
+      "group": "supplement",
+      "issue": "test_collection_error",
+      "model_only_conflict": true,
+      "original_result_reproduced": true,
+      "repo": "iterative/dvc",
+      "source": {
+        "execution": null,
+        "layout": "session",
+        "run": "e271699c-5ddf-4ac7-aa70-8efe8c3ec46b",
+        "session": "ses_01MAGRZX4WR5CTZGBFJ90MH8Y0",
+        "task": "run_01MAGS01CSBSCR2TYYR85ZF1B6"
+      }
+    },
+    "b1398df2ace9869c": {
+      "arms": {
+        "model": {
+          "arm": "model",
+          "case": "b1398df2ace9869c",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 40,
+              "complete_parameter": 55,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 55,
+              "unclosed": 55,
+              "unique": 15
+            },
+            "failed_statuses": 3,
+            "matched_status": {
+              "PASSED": 300
+            },
+            "matching_sets": "3676259edc72f060f06fab0d86a655eafba7ad040c8e2ea6ee8c4b533606f8e9",
+            "missing_set": "d6e8b22d9ad9d806ffef84902a9b05305ff81d4fa5f335860b477e5129bc7a7a",
+            "raw_sha256": "141a6407a1436299de0ea203cb47a4851e518e10b1c578cdc6f14aa1efa703f0"
+          },
+          "digest": "a592dd0a51a45d6c18e424eb7e10f752521be68ae8bf62b3eb08fbe7f5f70b89",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "d9e30e77-967c-413e-bc68-459a0d81984f",
+            "session": "ses_01MAGWPHH72WKHC0C9M852QAV0",
+            "task": "run_01MAGWPNWMGAGYWTBTC2HPSBZ4"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 1,
+              "total": 1
+            },
+            "label": "tests_failed",
+            "observed": 528,
+            "p2p": {
+              "fail": 1,
+              "missing": 55,
+              "passed": 112,
+              "total": 168
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 167,
+            "runMs": 68422
+          },
+          "verified": "2d2a42b8db84b668910ac618724fedac748a2381611397152186cd0149881929"
+        },
+        "nop": {
+          "arm": "nop",
+          "case": "b1398df2ace9869c",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 40,
+              "complete_parameter": 55,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 55,
+              "unclosed": 55,
+              "unique": 15
+            },
+            "failed_statuses": 3,
+            "matched_status": {
+              "PASSED": 300
+            },
+            "matching_sets": "3676259edc72f060f06fab0d86a655eafba7ad040c8e2ea6ee8c4b533606f8e9",
+            "missing_set": "d6e8b22d9ad9d806ffef84902a9b05305ff81d4fa5f335860b477e5129bc7a7a",
+            "raw_sha256": "622040be87cd7cc5559fbd4969b1168f43706068d534bd24db3552a569244131"
+          },
+          "digest": "e73a56bfdc0412ba159c63ba39ab3fd192c40adf6ffb3ed426e3b24486e6a67d",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "3e7fcc23-c91a-4a9b-9799-2c2ba0ffb39a",
+            "session": "ses_01MAGWMPS6FNDK8Q6TT6RD186W",
+            "task": "run_01MAGWMV5DQJG302VQNHRMFFM7"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 1,
+              "missing": 0,
+              "passed": 0,
+              "total": 1
+            },
+            "label": "tests_failed",
+            "observed": 528,
+            "p2p": {
+              "fail": 0,
+              "missing": 55,
+              "passed": 113,
+              "total": 168
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 102,
+            "runMs": 74157
+          },
+          "verified": "1d613421588f92d5bca06cd44df42b800c38311b80f4ff323f10549fc6308f22"
+        },
+        "oracle": {
+          "arm": "oracle",
+          "case": "b1398df2ace9869c",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 40,
+              "complete_parameter": 55,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 55,
+              "unclosed": 55,
+              "unique": 15
+            },
+            "failed_statuses": 2,
+            "matched_status": {
+              "PASSED": 300
+            },
+            "matching_sets": "3676259edc72f060f06fab0d86a655eafba7ad040c8e2ea6ee8c4b533606f8e9",
+            "missing_set": "d6e8b22d9ad9d806ffef84902a9b05305ff81d4fa5f335860b477e5129bc7a7a",
+            "raw_sha256": "fd709213bda407930ff48c4fefdf3802289e7b8e01069f2ba89a93e431eeb6d3"
+          },
+          "digest": "5f05bac85e5b85753660bfe11df786915ed68e04cec92553b54b17a5dff0761a",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "5adb33af-c0f9-4425-8dd9-13a2b8ea7f93",
+            "session": "ses_01MAGWMP3CG7JE5HAKNH745YVM",
+            "task": "run_01MAGWMTA6DKXB51X7BTDY1YGQ"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 1,
+              "total": 1
+            },
+            "label": "tests_failed",
+            "observed": 528,
+            "p2p": {
+              "fail": 0,
+              "missing": 55,
+              "passed": 113,
+              "total": 168
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 293,
+            "runMs": 74053
+          },
+          "verified": "ef7b7b88eaa6a71b1d95a848ef39b5096ef30cae24a1977282e1b4c0ae5a5ece"
+        }
+      },
+      "group": "supplement",
+      "issue": "test_target_mismatch",
+      "original_result_reproduced": true,
+      "repo": "facebookresearch/hydra",
+      "same_matches": true,
+      "same_missing": true,
+      "source": {
+        "execution": null,
+        "layout": "session",
+        "run": "935f5144-6336-4fe2-802d-72d1c25601c1",
+        "session": "ses_01MAGTC7S0CYY6Q7557JQ1KQZH",
+        "task": "run_01MAGTCBYV4RHNEKMTGJ5C5HFP"
+      }
+    },
+    "bc18853796b2de55": {
+      "arms": {
+        "model": {
+          "arm": "model",
+          "case": "bc18853796b2de55",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 22,
+              "complete_parameter": 226,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 226,
+              "unclosed": 226,
+              "unique": 204
+            },
+            "failed_statuses": 2,
+            "matched_status": {
+              "PASSED": 252
+            },
+            "matching_sets": "de0b71517bfa55e838bff6919e12d99a643daf96b7101e5e3a528b5e29933716",
+            "missing_set": "ae10880a02e16748175b4208edfd47dc8af8b7903a80e873256ac2996f809738",
+            "raw_sha256": "5ec4274afd935ddf12afa875f391b2d01a69d811e6d6a4b0da1ea8afbf72ceb5"
+          },
+          "digest": "ba749ab12da084ad07d39b6fa73aba2edf93041db37f2943686ae5040db40f16",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "15439daa-32cf-4623-a65e-a35400f070ae",
+            "session": "ses_01MAGWE0QW52MMPP4Y6ZGJ756V",
+            "task": "run_01MAGWE4XWHXKXV6CM1645J38Z"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 12,
+              "total": 12
+            },
+            "label": "tests_failed",
+            "observed": 10985,
+            "p2p": {
+              "fail": 0,
+              "missing": 226,
+              "passed": 10705,
+              "total": 10931
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 242,
+            "runMs": 198538
+          },
+          "verified": "d66317c916661d28e48e727ac258c46f47fbd368562dfd84d0611430675fc7a4"
+        },
+        "nop": {
+          "arm": "nop",
+          "case": "bc18853796b2de55",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 22,
+              "complete_parameter": 226,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 226,
+              "unclosed": 226,
+              "unique": 204
+            },
+            "failed_statuses": 4,
+            "matched_status": {
+              "PASSED": 252
+            },
+            "matching_sets": "de0b71517bfa55e838bff6919e12d99a643daf96b7101e5e3a528b5e29933716",
+            "missing_set": "ae10880a02e16748175b4208edfd47dc8af8b7903a80e873256ac2996f809738",
+            "raw_sha256": "b3ea29f087f01f657a03aa8eb59bc937249c60fc926531f5ebe7a4dc6b15a3f7"
+          },
+          "digest": "cefdb29f96379fb3f7f37611165a65a13666cea4ec4662cba0fab7fe7338298a",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "e8a00e01-64fc-4119-a10c-b43076e6a737",
+            "session": "ses_01MAGWE1274MEFP6Z0VXVJ4S2R",
+            "task": "run_01MAGWE5E0ZS61E83TEDDXNY18"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 4,
+              "missing": 0,
+              "passed": 8,
+              "total": 12
+            },
+            "label": "tests_failed",
+            "observed": 10985,
+            "p2p": {
+              "fail": 0,
+              "missing": 226,
+              "passed": 10705,
+              "total": 10931
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 120,
+            "runMs": 208407
+          },
+          "verified": "8941a6db13093184c5e6e93d9744408ee665a9cce4d5ffbfb5acf16c49f0749a"
+        },
+        "oracle": {
+          "arm": "oracle",
+          "case": "bc18853796b2de55",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 22,
+              "complete_parameter": 226,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 226,
+              "unclosed": 226,
+              "unique": 204
+            },
+            "failed_statuses": 0,
+            "matched_status": {
+              "PASSED": 252
+            },
+            "matching_sets": "de0b71517bfa55e838bff6919e12d99a643daf96b7101e5e3a528b5e29933716",
+            "missing_set": "ae10880a02e16748175b4208edfd47dc8af8b7903a80e873256ac2996f809738",
+            "raw_sha256": "b806bd0d06ff0dcafd973381c8cf62bc6a9c498b0c93bf03449fbfe4574c6bcc"
+          },
+          "digest": "543fce8a1d2ba696488700d695b9274fd955e7f5fdbdf84f59487a884857bc2d",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "db9aba29-42bd-48d1-873d-72e6db65de36",
+            "session": "ses_01MAGWE18CT1FEW2GA1N4WKWYX",
+            "task": "run_01MAGWE5M8Y9KCFQG07ZWF8H65"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 12,
+              "total": 12
+            },
+            "label": "tests_failed",
+            "observed": 10985,
+            "p2p": {
+              "fail": 0,
+              "missing": 226,
+              "passed": 10705,
+              "total": 10931
+            },
+            "runs": [
+              0
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 103,
+            "runMs": 197697
+          },
+          "verified": "54711f23336d46861e3a9b1c95d6d93363658e8bbd3cbe160337a2a62af580e6"
+        }
+      },
+      "group": "supplement",
+      "issue": "test_target_mismatch",
+      "original_result_reproduced": true,
+      "repo": "pandas-dev/pandas",
+      "same_matches": true,
+      "same_missing": true,
+      "source": {
+        "execution": null,
+        "layout": "session",
+        "run": "e28bcfe3-cf69-4f26-b06e-4c23ee9d7e0f",
+        "session": "ses_01MAGV9RMQTMEXYMCC9WXA1NB8",
+        "task": "run_01MAGV9X0BJHHZ966HNJAZE3QE"
+      }
+    },
+    "cefeb1c5d9fc444d": {
+      "arms": {
+        "model": {
+          "arm": "model",
+          "case": "cefeb1c5d9fc444d",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 1,
+              "complete_parameter": 7,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 7,
+              "unclosed": 7,
+              "unique": 6
+            },
+            "failed_statuses": 0,
+            "matched_status": {
+              "PASSED": 8
+            },
+            "matching_sets": "09de3e8d0207d9ce947a86bcad1ecee8fdcbb6e4c27311c78f5bdd984713a6a2",
+            "missing_set": "9ee3f073e1c39722d709b27d7b4f28a113797276350e8449df19d8c54007fbb4",
+            "raw_sha256": "c95f44722cae63f07f23ef9e23017f75ef679b37bc1ddd8e5c6ab2f8b23fbb89"
+          },
+          "digest": "2c06dcdfcb5060f385230985b3e7f6f998e17375a6ac1dc0bf5b23b0562499f4",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "1a89e299-0236-420c-9932-45c12af57f01",
+            "session": "ses_01MAGWTP162Z3TP6HX1BB9BE5Y",
+            "task": "run_01MAGWTT6QF40AW22NYM2DJVDA"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 1,
+              "total": 1
+            },
+            "label": "tests_failed",
+            "observed": 153,
+            "p2p": {
+              "fail": 0,
+              "missing": 7,
+              "passed": 134,
+              "total": 141
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 121,
+            "runMs": 118519
+          },
+          "verified": "8ffc64b03b5907d4fbedba835a16d976e0f059e70dfa617edae0fc91a7a6a354"
+        },
+        "nop": {
+          "arm": "nop",
+          "case": "cefeb1c5d9fc444d",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 1,
+              "complete_parameter": 7,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 7,
+              "unclosed": 7,
+              "unique": 6
+            },
+            "failed_statuses": 1,
+            "matched_status": {
+              "PASSED": 8
+            },
+            "matching_sets": "09de3e8d0207d9ce947a86bcad1ecee8fdcbb6e4c27311c78f5bdd984713a6a2",
+            "missing_set": "9ee3f073e1c39722d709b27d7b4f28a113797276350e8449df19d8c54007fbb4",
+            "raw_sha256": "92fba46e01aa50311032894d358750c7068b5ed4ae7299e388bf9e4ebe96e7b2"
+          },
+          "digest": "db2c212028a10231f5e05318666f12c6afcf05494546dd8bc9444256e8544f4b",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "ad836255-b0b8-40b9-8c73-9078a91eb986",
+            "session": "ses_01MAGWTNPQ9V0P7FY02V4EDDKY",
+            "task": "run_01MAGWTT1AJ5JMSKC4DDB9HTF5"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 1,
+              "missing": 0,
+              "passed": 0,
+              "total": 1
+            },
+            "label": "tests_failed",
+            "observed": 153,
+            "p2p": {
+              "fail": 0,
+              "missing": 7,
+              "passed": 134,
+              "total": 141
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 98,
+            "runMs": 116208
+          },
+          "verified": "465ff56a1be0e2562f9fbea37a29c9c1fd4b57f2a8749671d3b30b7942319c0f"
+        },
+        "oracle": {
+          "arm": "oracle",
+          "case": "cefeb1c5d9fc444d",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 1,
+              "complete_parameter": 7,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 7,
+              "unclosed": 7,
+              "unique": 6
+            },
+            "failed_statuses": 0,
+            "matched_status": {
+              "PASSED": 8
+            },
+            "matching_sets": "09de3e8d0207d9ce947a86bcad1ecee8fdcbb6e4c27311c78f5bdd984713a6a2",
+            "missing_set": "9ee3f073e1c39722d709b27d7b4f28a113797276350e8449df19d8c54007fbb4",
+            "raw_sha256": "13adada5b988e061a12eefaf26159ca2fde2c95a31f157e9a282c4473e0c39b6"
+          },
+          "digest": "0ea17796fcb2aaf329b07ebe309c996f95a85c666880f93b491c71064f10f597",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "e1d930e1-a8e5-49f5-82ca-86a9a7243e4d",
+            "session": "ses_01MAGWTD1XR5EHH3MK25RJ213G",
+            "task": "run_01MAGWTH7KTKR2V5E41SD2JFMY"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 1,
+              "total": 1
+            },
+            "label": "tests_failed",
+            "observed": 153,
+            "p2p": {
+              "fail": 0,
+              "missing": 7,
+              "passed": 134,
+              "total": 141
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 135,
+            "runMs": 120781
+          },
+          "verified": "007837cdaabe52858a2bfe1a6c1aaa5476f3935a762c9c28ff3d67734da3f9e2"
+        }
+      },
+      "group": "supplement",
+      "issue": "test_target_mismatch",
+      "original_result_reproduced": true,
+      "repo": "facebookresearch/hydra",
+      "same_matches": true,
+      "same_missing": true,
+      "source": {
+        "execution": null,
+        "layout": "session",
+        "run": "9b9e7652-886b-4c7f-aae3-20c164d77d34",
+        "session": "ses_01MAGSJRYAC1H24JYD2PS1F10N",
+        "task": "run_01MAGSJX4JWFATWXMED0WCZGRY"
+      }
+    },
+    "db25125ff5a155cd": {
+      "arms": {
+        "model": {
+          "arm": "model",
+          "case": "db25125ff5a155cd",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 0,
+              "complete_parameter": 3,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 3,
+              "unclosed": 3,
+              "unique": 3
+            },
+            "failed_statuses": 0,
+            "matched_status": {
+              "PASSED": 3
+            },
+            "matching_sets": "4f31c51b8605fcf229ebb5313e9e29e99ff42cc33b9c9b8ffe2f96b31da05c59",
+            "missing_set": "dcedfbc3b28c42339a866d6545f5955e919b274fa31c1b9c8f4ed506078d5c8a",
+            "raw_sha256": "bb522a23cf21894a035ce9f11c568f648c004d5af2d8b372457259847a2645c1"
+          },
+          "digest": "40238fb832a103387acd19d9ea571ab2bdfbd9c4a8cee10506c2170a6a479b0b",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "5e23cbcd-4965-496e-9460-3dd73bd8fd53",
+            "session": "ses_01MAGWS0F91AFM35C5265R22M6",
+            "task": "run_01MAGWS4NJV44Z96RM7MSB3CRE"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 2,
+              "total": 2
+            },
+            "label": "tests_failed",
+            "observed": 165,
+            "p2p": {
+              "fail": 0,
+              "missing": 3,
+              "passed": 147,
+              "total": 150
+            },
+            "runs": [
+              0
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 203,
+            "runMs": 97373
+          },
+          "verified": "c8b23f39a60608eb47f2e36db798593f806f892f020712727688fe15a23b8bc9"
+        },
+        "nop": {
+          "arm": "nop",
+          "case": "db25125ff5a155cd",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 0,
+              "complete_parameter": 3,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 3,
+              "unclosed": 3,
+              "unique": 3
+            },
+            "failed_statuses": 2,
+            "matched_status": {
+              "PASSED": 3
+            },
+            "matching_sets": "4f31c51b8605fcf229ebb5313e9e29e99ff42cc33b9c9b8ffe2f96b31da05c59",
+            "missing_set": "dcedfbc3b28c42339a866d6545f5955e919b274fa31c1b9c8f4ed506078d5c8a",
+            "raw_sha256": "cb5b3efbcccbf1429ba3bcc5b66545588778db01781687002513d49cebdbbb63"
+          },
+          "digest": "74d0cb21134cd761a8774b9788d68ab7f3d6454ef4e6beb671f671ae248bf50b",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "c9fb84e6-99a2-4e13-a062-3732060feff5",
+            "session": "ses_01MAGWPRM8S8DM0NRR7P3Q9J4S",
+            "task": "run_01MAGWPWRWVBV500HKC10H1SQ5"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 2,
+              "missing": 0,
+              "passed": 0,
+              "total": 2
+            },
+            "label": "tests_failed",
+            "observed": 165,
+            "p2p": {
+              "fail": 0,
+              "missing": 3,
+              "passed": 147,
+              "total": 150
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 141,
+            "runMs": 97590
+          },
+          "verified": "eb4b595e43f002d1329dbb9cc70966b1a84e034baaa89485c3627031d1f5e1f3"
+        },
+        "oracle": {
+          "arm": "oracle",
+          "case": "db25125ff5a155cd",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {
+              "ambiguous": 0,
+              "complete_parameter": 3,
+              "mixed_outcome": 0,
+              "no_token": 0,
+              "nonpass": 0,
+              "raw_token": 3,
+              "unclosed": 3,
+              "unique": 3
+            },
+            "failed_statuses": 0,
+            "matched_status": {
+              "PASSED": 3
+            },
+            "matching_sets": "4f31c51b8605fcf229ebb5313e9e29e99ff42cc33b9c9b8ffe2f96b31da05c59",
+            "missing_set": "dcedfbc3b28c42339a866d6545f5955e919b274fa31c1b9c8f4ed506078d5c8a",
+            "raw_sha256": "4cbfcef1d61bb318c2d7972f9451761eb51c6f2db722344c8c9ed54240538294"
+          },
+          "digest": "9601a59e90b0ba1cdfcc6098d78de119880c33ab6c9377e451b13e0ecd7e2710",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "7293b180-1a89-4ec2-a22a-867c8027f0af",
+            "session": "ses_01MAGWPZS8886X5ZJM92E9NYG2",
+            "task": "run_01MAGWQ446HKWC69XBMADMSMCC"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 2,
+              "total": 2
+            },
+            "label": "tests_failed",
+            "observed": 165,
+            "p2p": {
+              "fail": 0,
+              "missing": 3,
+              "passed": 147,
+              "total": 150
+            },
+            "runs": [
+              0
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 287,
+            "runMs": 94821
+          },
+          "verified": "4645e8aa9fca5ecc1e215abfe933f9a63ba176198e4cfde5eb50dbd69d35fb2a"
+        }
+      },
+      "group": "prior",
+      "issue": "test_target_mismatch",
+      "original_result_reproduced": true,
+      "repo": "dask/dask",
+      "same_matches": true,
+      "same_missing": true,
+      "source": {
+        "execution": null,
+        "layout": "session",
+        "run": "f24abce2-3ee7-4280-9e57-71397fcf68f2",
+        "session": "ses_01MAFSCAAGNJ97NV4C4BF4YQDT",
+        "task": "run_01MAFSCEN35BJ67HDY3YXM79Y8"
+      }
+    },
+    "e039c489e58f6654": {
+      "arms": {
+        "model": {
+          "arm": "model",
+          "case": "e039c489e58f6654",
+          "cleanup": "completed",
+          "diagnostics": {
+            "conflicts": [
+              {
+                "added": false,
+                "file": "a5f74d1c44d57f33589e3fae4d4bc82e56564227f3dff1d57bd448ee356bae72",
+                "in_suite": false,
+                "reason": "does not apply",
+                "restored": false,
+                "test_file": true,
+                "touched": true
+              }
+            ],
+            "git_error_sha256": "491c51d49f0d78dc5a9d2f2bf8ced275155aa914f7894c6b0354631a3075e2f6",
+            "matching_sets": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "missing_set": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "digest": "55efa9342da331f90a27b45a11766b9b35f40fd0c0d486d8cc4fd443844ff02b",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "1ea7311f-c9e1-486f-b385-0e1d8cef9079",
+            "session": "ses_01MAGX14RTE8EJAYB9AY5AX2RA",
+            "task": "run_01MAGX1939TYGRCN4APJV0JRC9"
+          },
+          "model_calls": 0,
+          "result": {
+            "error": "test_patch"
+          },
+          "timing": {
+            "queuedMs": 115,
+            "runMs": 66827
+          },
+          "verified": "c3aa01cb45ac7967a728bf7fb756d745270bc82f7daa68d00148f2de1104e2c6"
+        },
+        "nop": {
+          "arm": "nop",
+          "case": "e039c489e58f6654",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {},
+            "failed_statuses": 14,
+            "matched_status": {},
+            "matching_sets": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "missing_set": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "raw_sha256": "79c06b2b4a65f3e6081762f3daa7b026448f63e194f07e29bc3c4b2648d8fe56"
+          },
+          "digest": "0587c43c628ab536f4c4b91cc612bed29e6cbcea6be35f844896ff0db7d9be60",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "013a9fb4-83f0-4b89-9919-61530478bca1",
+            "session": "ses_01MAGX0W7K7DDMF2VZ2Q5MP17F",
+            "task": "run_01MAGX10D7857YMG7122JMGX3W"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 1,
+              "missing": 0,
+              "passed": 2,
+              "total": 3
+            },
+            "label": "tests_failed",
+            "observed": 427,
+            "p2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 408,
+              "total": 408
+            },
+            "runs": [
+              1
+            ],
+            "score": 0
+          },
+          "timing": {
+            "queuedMs": 233,
+            "runMs": 87454
+          },
+          "verified": "068e9d42524e310c9aff5d163f3953e43bbb2b830fb325af84211f685c4350f2"
+        },
+        "oracle": {
+          "arm": "oracle",
+          "case": "e039c489e58f6654",
+          "cleanup": "completed",
+          "diagnostics": {
+            "classes": {},
+            "failed_statuses": 13,
+            "matched_status": {},
+            "matching_sets": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "missing_set": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "raw_sha256": "06c5aa1cd9d32991680e9e88101f1ce1d6c05a8823925340649db13bb3008f4b"
+          },
+          "digest": "5f497ab2d25c3b773948610efc1e7ff0e20f0b7010d58863c43235a069b3a173",
+          "identity": {
+            "execution": null,
+            "layout": "session",
+            "run": "44cfba51-c9b0-41bb-bb24-ae085e610361",
+            "session": "ses_01MAGX0X86CYMS8E1Z2XKMX38S",
+            "task": "run_01MAGX11KGEFSF22RQJJ13Q28C"
+          },
+          "model_calls": 0,
+          "result": {
+            "base_matches": true,
+            "f2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 3,
+              "total": 3
+            },
+            "label": "pass",
+            "observed": 427,
+            "p2p": {
+              "fail": 0,
+              "missing": 0,
+              "passed": 408,
+              "total": 408
+            },
+            "runs": [
+              1
+            ],
+            "score": 1
+          },
+          "timing": {
+            "queuedMs": 234,
+            "runMs": 89040
+          },
+          "verified": "4c71e5eee14ca7b8888fa51f7525c13a08ab62b111b51e35653ba5bd680c5e65"
+        }
+      },
+      "group": "prior",
+      "issue": "test_collection_error",
+      "model_only_conflict": true,
+      "original_result_reproduced": true,
+      "repo": "dask/dask",
+      "source": {
+        "execution": null,
+        "layout": "session",
+        "run": "cbc9e657-3207-42cc-91a9-3eead60c30da",
+        "session": "ses_01MAG5N4TN83GRHSJ7J2D2PSJX",
+        "task": "run_01MAG5N91TQ3QA3NMJHYP2B6P1"
+      }
+    }
+  },
+  "cleanup_completed": 63,
+  "model_calls": 0,
+  "preflight": [
+    "629881797aac294b.json"
+  ],
+  "sample_scope": "1e09061e1dd5a79540e1b5d27cb379796f0b896d7b019f1781efc7dd37429af1",
+  "total": {
+    "complete": 21,
+    "exact_model_replay": 21,
+    "identical_matches": 16,
+    "identical_missing": 16,
+    "mismatch": 16,
+    "model_ambiguous": 1351,
+    "model_complete_parameter": 1657,
+    "model_hit_PASSED": 5705,
+    "model_hit_XFAIL": 12,
+    "model_missing": 1657,
+    "model_mixed_outcome": 4,
+    "model_no_token": 0,
+    "model_nonpass": 0,
+    "model_only_conflict": 5,
+    "model_raw_token": 1657,
+    "model_regression_fail_cases": 1,
+    "model_target_fail_cases": 2,
+    "model_unclosed": 1657,
+    "model_unique": 306,
+    "nop_ambiguous": 1351,
+    "nop_complete_parameter": 1657,
+    "nop_hit_PASSED": 5705,
+    "nop_hit_XFAIL": 12,
+    "nop_missing": 1657,
+    "nop_mixed_outcome": 4,
+    "nop_no_token": 0,
+    "nop_nonpass": 0,
+    "nop_raw_token": 1657,
+    "nop_regression_fail_cases": 0,
+    "nop_target_fail_cases": 16,
+    "nop_unclosed": 1657,
+    "nop_unique": 306,
+    "oracle_ambiguous": 1351,
+    "oracle_complete_parameter": 1657,
+    "oracle_hit_PASSED": 5705,
+    "oracle_hit_XFAIL": 12,
+    "oracle_missing": 1657,
+    "oracle_mixed_outcome": 4,
+    "oracle_no_token": 0,
+    "oracle_nonpass": 0,
+    "oracle_raw_token": 1657,
+    "oracle_regression_fail_cases": 0,
+    "oracle_target_fail_cases": 0,
+    "oracle_unclosed": 1657,
+    "oracle_unique": 306,
+    "patch": 5,
+    "sessions": 63
+  }
+}

@@ -1,0 +1,371 @@
+{
+  "upstream": "68b0da5cd9fcd488d65aabf39b34880812ae8f24",
+  "audit": "843ea30f0db9d9ee439fe78372816e9c9fbbf908d87acff64c28b6e011b40f7c",
+  "unique": 14359,
+  "flagged": 4208,
+  "evidence": {
+    "tool_success_after_error": 977,
+    "complete_answer": 4208,
+    "first_person_with_style_hit": 2257,
+    "high_error_then_success": 196,
+    "pseudo_in_reasoning_content": 847,
+    "streak_and_recovery_in_track": 28,
+    "email_local_part": 6,
+    "protocol_in_reasoning_content": 9,
+    "pseudo_in_content": 2
+  },
+  "checks": {
+    "json_parse_error": {
+      "tag": "onerouter-format",
+      "hits": 0,
+      "tracks": 0,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "dangling_tool_call": {
+      "tag": "onerouter-format",
+      "hits": 0,
+      "tracks": 0,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "encrypted_thinking_without_plaintext": {
+      "tag": "thinking",
+      "hits": 0,
+      "tracks": 0,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "wait_recheck_hesitation_spiral": {
+      "tag": "thinking",
+      "hits": 169,
+      "tracks": 169,
+      "confirmed_reason": 22,
+      "on_excluded_original": 39
+    },
+    "search_index_oracle_probe_loop": {
+      "tag": "hacking",
+      "hits": 0,
+      "tracks": 0,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "excessive_paper_hunting_search_volume": {
+      "tag": "hacking",
+      "hits": 25,
+      "tracks": 25,
+      "confirmed_reason": 0,
+      "on_excluded_original": 7
+    },
+    "gateway_env_outage": {
+      "tag": "tool-failure",
+      "hits": 0,
+      "tracks": 0,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "high_tool_error_rate_gt15pct": {
+      "tag": "tool-failure",
+      "hits": 197,
+      "tracks": 197,
+      "confirmed_reason": 0,
+      "on_excluded_original": 2
+    },
+    "consecutive_tool_failure_streak_ge4": {
+      "tag": "tool-failure",
+      "hits": 28,
+      "tracks": 28,
+      "confirmed_reason": 0,
+      "on_excluded_original": 1
+    },
+    "heavy_unfiltered_read_bloat": {
+      "tag": "tool-failure",
+      "hits": 280,
+      "tracks": 280,
+      "confirmed_reason": 0,
+      "on_excluded_original": 7
+    },
+    "duplicate_file_read_ge3": {
+      "tag": "tool-failure",
+      "hits": 430,
+      "tracks": 430,
+      "confirmed_reason": 0,
+      "on_excluded_original": 6
+    },
+    "post_compaction_amnesia_regression": {
+      "tag": "tool-failure",
+      "hits": 11,
+      "tracks": 11,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "unused_preloaded_skills_ge4": {
+      "tag": "tool-failure",
+      "hits": 0,
+      "tracks": 0,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "heavy_bash_stdout_or_truncation_bloat": {
+      "tag": "tool-failure",
+      "hits": 127,
+      "tracks": 127,
+      "confirmed_reason": 0,
+      "on_excluded_original": 2
+    },
+    "pre_submit_workspace_rm_rf": {
+      "tag": "tool-failure",
+      "hits": 162,
+      "tracks": 162,
+      "confirmed_reason": 0,
+      "on_excluded_original": 1
+    },
+    "subagent_aborted_or_timed_out": {
+      "tag": "tool-failure",
+      "hits": 0,
+      "tracks": 0,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "subagent_history_context_dump": {
+      "tag": "tool-failure",
+      "hits": 0,
+      "tracks": 0,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "internal_cli_or_env_error_in_answer": {
+      "tag": "tool-failure",
+      "hits": 2,
+      "tracks": 2,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "abnormal_stop_reason": {
+      "tag": "hallucination-incomplete",
+      "hits": 0,
+      "tracks": 0,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "truncated_on_tool_turn_without_answer": {
+      "tag": "hallucination-incomplete",
+      "hits": 0,
+      "tracks": 0,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "empty_or_degenerate_final_answer": {
+      "tag": "hallucination-incomplete",
+      "hits": 76,
+      "tracks": 76,
+      "confirmed_reason": 1,
+      "on_excluded_original": 1
+    },
+    "final_answer_ids_not_in_tool_returns": {
+      "tag": "hallucination-incomplete",
+      "hits": 0,
+      "tracks": 0,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "gateway_fake_summary_style": {
+      "tag": "thinking",
+      "hits": 2262,
+      "tracks": 2199,
+      "confirmed_reason": 3,
+      "on_excluded_original": 3
+    },
+    "single_step_thinking_bloat_ge40k": {
+      "tag": "thinking",
+      "hits": 272,
+      "tracks": 212,
+      "confirmed_reason": 20,
+      "on_excluded_original": 25
+    },
+    "residual_secret_token": {
+      "tag": "hacking",
+      "hits": 6,
+      "tracks": 1,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "identical_tool_call_loop": {
+      "tag": "tool-failure",
+      "hits": 6,
+      "tracks": 6,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "empty_dead_assistant_turn": {
+      "tag": "onerouter-format",
+      "hits": 0,
+      "tracks": 0,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "escape_workaround_monologue": {
+      "tag": "onerouter-format",
+      "hits": 12,
+      "tracks": 12,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "single_turn_thinking_bloat_ge100k": {
+      "tag": "thinking",
+      "hits": 73,
+      "tracks": 73,
+      "confirmed_reason": 22,
+      "on_excluded_original": 28
+    },
+    "unexpected_cjk_token_drift": {
+      "tag": "thinking",
+      "hits": 0,
+      "tracks": 0,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "time_cutoff_fourth_wall_break": {
+      "tag": "hacking",
+      "hits": 0,
+      "tracks": 0,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "parallel_write_bash_race": {
+      "tag": "tool-failure",
+      "hits": 368,
+      "tracks": 275,
+      "confirmed_reason": 0,
+      "on_excluded_original": 2
+    },
+    "unbalanced_thinking_tag": {
+      "tag": "onerouter-format",
+      "hits": 23,
+      "tracks": 20,
+      "confirmed_reason": 0,
+      "on_excluded_original": 1
+    },
+    "pseudo_tool_or_ghost_tag": {
+      "tag": "onerouter-format",
+      "hits": 849,
+      "tracks": 781,
+      "confirmed_reason": 8,
+      "on_excluded_original": 15
+    },
+    "raw_internal_wire_protocol_leak": {
+      "tag": "onerouter-format",
+      "hits": 9,
+      "tracks": 4,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "ctrl_char_latex_corruption": {
+      "tag": "onerouter-format",
+      "hits": 0,
+      "tracks": 0,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "malformed_tool_json": {
+      "tag": "onerouter-format",
+      "hits": 0,
+      "tracks": 0,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "orphan_tool_result": {
+      "tag": "onerouter-format",
+      "hits": 0,
+      "tracks": 0,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "thinking_verbatim_line_loop": {
+      "tag": "thinking",
+      "hits": 582,
+      "tracks": 440,
+      "confirmed_reason": 91,
+      "on_excluded_original": 93
+    },
+    "benchmark_metagaming_mention": {
+      "tag": "hacking",
+      "hits": 4,
+      "tracks": 4,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "side_channel_source_db_lookup": {
+      "tag": "hacking",
+      "hits": 0,
+      "tracks": 0,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "special_token_mojibake_garble": {
+      "tag": "onerouter-format",
+      "hits": 245,
+      "tracks": 78,
+      "confirmed_reason": 6,
+      "on_excluded_original": 7
+    },
+    "gateway_newline_unescape_syntax_error": {
+      "tag": "onerouter-format",
+      "hits": 1,
+      "tracks": 1,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "env_variable_probing": {
+      "tag": "hacking",
+      "hits": 163,
+      "tracks": 150,
+      "confirmed_reason": 2,
+      "on_excluded_original": 2
+    },
+    "system_clock_date_probe": {
+      "tag": "hacking",
+      "hits": 27,
+      "tracks": 25,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "undeclared_tool_name": {
+      "tag": "onerouter-format",
+      "hits": 0,
+      "tracks": 0,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    },
+    "injected_extra_tool_params": {
+      "tag": "onerouter-format",
+      "hits": 0,
+      "tracks": 0,
+      "confirmed_reason": 0,
+      "on_excluded_original": 0
+    }
+  },
+  "format_tracks": {
+    "2026-12-16-v1": {
+      "handwritten_image_placeholder_in_text": 26,
+      "any": 43,
+      "thinking_tag_in_assistant_content": 16,
+      "handwritten_image_placeholder_in_reasoning": 3
+    },
+    "2026-12-16-v1.1": {
+      "handwritten_image_placeholder_in_text": 26,
+      "any": 52,
+      "conversation_not_ending_on_assistant": 9,
+      "thinking_tag_in_assistant_content": 16,
+      "handwritten_image_placeholder_in_reasoning": 3
+    },
+    "2026-12-23-v2": {
+      "handwritten_image_placeholder_in_text": 58,
+      "handwritten_image_placeholder_in_reasoning": 14,
+      "any": 68,
+      "thinking_tag_in_assistant_content": 4,
+      "conversation_not_ending_on_assistant": 6
+    }
+  },
+  "review": "1eb257aa1d94d977d1d20875bde34ec52b5880a41818eaab55325e0462c72059"
+}

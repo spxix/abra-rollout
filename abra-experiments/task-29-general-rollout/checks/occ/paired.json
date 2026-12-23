@@ -1,0 +1,115 @@
+{
+  "reference": "4792bd5aaf168e58048b10d63319e27831e7ca27115851bc5dfd941b62752236",
+  "sample": "0348c26943ff5ead9c5bf0bff6b6508ebb652641c8206ff0faa08ce6cb6c1ef1",
+  "requests_verified": 256,
+  "comparison": {
+    "by_signal": {
+      "second": 93,
+      "KEEP": {
+        "original": {
+          "KEEP": 16,
+          "DROP": 32,
+          "PENDING": 16
+        },
+        "first": {
+          "DROP": 23,
+          "KEEP": 33,
+          "PENDING": 8
+        },
+        "final": {
+          "PENDING": 17,
+          "KEEP": 38,
+          "DROP": 9
+        }
+      },
+      "DROP": {
+        "original": {
+          "DROP": 62,
+          "PENDING": 2
+        },
+        "first": {
+          "DROP": 60,
+          "KEEP": 2,
+          "PENDING": 2
+        },
+        "final": {
+          "DROP": 44,
+          "PENDING": 17,
+          "KEEP": 3
+        }
+      }
+    },
+    "context": {
+      "second": 68,
+      "KEEP": {
+        "original": {
+          "KEEP": 16,
+          "DROP": 32,
+          "PENDING": 16
+        },
+        "first": {
+          "KEEP": 48,
+          "DROP": 11,
+          "PENDING": 5
+        },
+        "final": {
+          "KEEP": 50,
+          "PENDING": 5,
+          "DROP": 9
+        }
+      },
+      "DROP": {
+        "original": {
+          "DROP": 62,
+          "PENDING": 2
+        },
+        "first": {
+          "DROP": 47,
+          "KEEP": 12,
+          "PENDING": 5
+        },
+        "final": {
+          "DROP": 48,
+          "PENDING": 4,
+          "KEEP": 12
+        }
+      }
+    },
+    "focused": {
+      "second": 108,
+      "KEEP": {
+        "original": {
+          "KEEP": 16,
+          "DROP": 32,
+          "PENDING": 16
+        },
+        "first": {
+          "DROP": 32,
+          "PENDING": 14,
+          "KEEP": 18
+        },
+        "final": {
+          "PENDING": 26,
+          "DROP": 8,
+          "KEEP": 30
+        }
+      },
+      "DROP": {
+        "original": {
+          "DROP": 62,
+          "PENDING": 2
+        },
+        "first": {
+          "DROP": 58,
+          "KEEP": 2,
+          "PENDING": 4
+        },
+        "final": {
+          "DROP": 46,
+          "KEEP": 3,
+          "PENDING": 15
+        }
+      }
+    }
+  }
+}

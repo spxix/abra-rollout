@@ -1,0 +1,321 @@
+{
+  "batch": 6,
+  "classes": {
+    "数学": 209,
+    "科学": 198,
+    "检索": 248,
+    "算法编程": 63,
+    "指令与对话": 101,
+    "SWE": 30,
+    "终端操作": 90,
+    "办公": 29
+  },
+  "take": {
+    "sand_math": 28,
+    "mathconstruct": 56,
+    "geometry": 121,
+    "mechanics": 100,
+    "phys": 37,
+    "scienceworld": 57,
+    "finqa": 77,
+    "tatqa": 73,
+    "hotpot": 54,
+    "orbit": 44,
+    "contests": 20,
+    "bigcode": 19,
+    "kodcode": 23,
+    "collie": 62,
+    "multi_if": 36,
+    "sequor": 2,
+    "swe_gym": 6,
+    "smith": 10,
+    "feature": 12,
+    "lego": 29,
+    "nemotron": 31,
+    "openthoughts": 27,
+    "appworld": 5,
+    "office_rl": 8,
+    "sheetcopilot": 14
+  },
+  "count": 951,
+  "low": {
+    "sand_math": 912803,
+    "mathconstruct": 3660146,
+    "geometry": 808051,
+    "mechanics": 317732,
+    "phys": 1495039,
+    "scienceworld": 798425,
+    "finqa": 411008,
+    "tatqa": 11382,
+    "hotpot": 364,
+    "orbit": 26574,
+    "contests": 1024664,
+    "bigcode": 1114218,
+    "kodcode": 771475,
+    "collie": 490580,
+    "multi_if": 387148,
+    "sequor": 879444,
+    "swe_gym": 2901180,
+    "smith": 1431631,
+    "feature": 172256,
+    "lego": 1301863,
+    "nemotron": 1350267,
+    "openthoughts": 191208,
+    "appworld": 164570,
+    "office_rl": 1637741,
+    "sheetcopilot": 122987
+  },
+  "high": {
+    "sand_math": 912803,
+    "mathconstruct": 3660146,
+    "geometry": 808051,
+    "mechanics": 764359,
+    "phys": 1495039,
+    "scienceworld": 819588,
+    "finqa": 425958,
+    "tatqa": 12506,
+    "hotpot": 364,
+    "orbit": 26574,
+    "contests": 1112017,
+    "bigcode": 1532372,
+    "kodcode": 781838,
+    "collie": 490580,
+    "multi_if": 465980,
+    "sequor": 1279444,
+    "swe_gym": 2901180,
+    "smith": 1844555,
+    "feature": 3772256,
+    "lego": 1309488,
+    "nemotron": 1401703,
+    "openthoughts": 202673,
+    "appworld": 164570,
+    "office_rl": 2037741,
+    "sheetcopilot": 537242
+  },
+  "previous": {
+    "sand_math": 32,
+    "mathconstruct": 67,
+    "geometry": 125,
+    "mechanics": 101,
+    "phys": 41,
+    "scienceworld": 60,
+    "finqa": 72,
+    "tatqa": 69,
+    "hotpot": 51,
+    "orbit": 41,
+    "contests": 23,
+    "bigcode": 23,
+    "kodcode": 26,
+    "collie": 67,
+    "multi_if": 40,
+    "sequor": 2,
+    "swe_gym": 8,
+    "smith": 12,
+    "feature": 14,
+    "lego": 31,
+    "nemotron": 34,
+    "openthoughts": 28,
+    "appworld": 6,
+    "office_rl": 10,
+    "sheetcopilot": 17
+  },
+  "reserved": {
+    "sand_math": 173,
+    "mathconstruct": 455,
+    "geometry": 584,
+    "mechanics": 451,
+    "phys": 230,
+    "scienceworld": 283,
+    "finqa": 301,
+    "tatqa": 291,
+    "hotpot": 215,
+    "orbit": 171,
+    "contests": 130,
+    "bigcode": 145,
+    "kodcode": 152,
+    "collie": 348,
+    "multi_if": 201,
+    "sequor": 16,
+    "swe_gym": 57,
+    "smith": 70,
+    "feature": 60,
+    "lego": 164,
+    "nemotron": 171,
+    "openthoughts": 126,
+    "appworld": 38,
+    "office_rl": 79,
+    "sheetcopilot": 89
+  },
+  "capacity": {
+    "sand_math": 229,
+    "mathconstruct": 1295,
+    "geometry": 1492,
+    "mechanics": 597,
+    "phys": 328,
+    "scienceworld": 1181,
+    "finqa": 5603,
+    "tatqa": 12584,
+    "hotpot": 67921,
+    "orbit": 1423,
+    "contests": 3836,
+    "bigcode": 939,
+    "kodcode": 59845,
+    "collie": 943,
+    "multi_if": 235,
+    "sequor": 43,
+    "swe_gym": 325,
+    "smith": 4858,
+    "feature": 87,
+    "lego": 13334,
+    "nemotron": 199898,
+    "openthoughts": 585,
+    "appworld": 52,
+    "office_rl": 233,
+    "sheetcopilot": 132
+  },
+  "groups": {
+    "数学": [
+      0.9563738682560499,
+      1.0002896460023643
+    ],
+    "科学": [
+      1.006560696790736,
+      1.0515401874458756
+    ],
+    "检索": [
+      1.1,
+      1.1
+    ],
+    "算法编程": [
+      0.9,
+      0.9769600365349614
+    ],
+    "指令与对话": [
+      0.9589650710234362,
+      1.023586794549381
+    ],
+    "SWE": [
+      0.9,
+      0.984931642925509
+    ],
+    "终端操作": [
+      0.9950943519718468,
+      1.03559873799079
+    ],
+    "办公": [
+      0.9,
+      0.9530598552316139
+    ]
+  },
+  "weights": {
+    "sand_math": [
+      0.9514615523943545,
+      0.9961120337255325
+    ],
+    "mathconstruct": [
+      0.9016807519835655,
+      0.9537766284295769
+    ],
+    "geometry": [
+      1.043283721592927,
+      1.0742009498557934
+    ],
+    "mechanics": [
+      1.0760475312201498,
+      1.1
+    ],
+    "phys": [
+      0.992908438474031,
+      1.0313599748184625
+    ],
+    "scienceworld": [
+      1.041482400841648,
+      1.077058431542681
+    ],
+    "finqa": [
+      1.1,
+      1.1
+    ],
+    "tatqa": [
+      1.1,
+      1.1
+    ],
+    "hotpot": [
+      1.1,
+      1.1
+    ],
+    "orbit": [
+      1.1,
+      1.1
+    ],
+    "contests": [
+      0.921404014232754,
+      0.9914334328150274
+    ],
+    "bigcode": [
+      0.9,
+      0.9
+    ],
+    "kodcode": [
+      0.9346130212027467,
+      0.9852105170499315
+    ],
+    "collie": [
+      1.082207768312554,
+      1.1
+    ],
+    "multi_if": [
+      1.0560052520139973,
+      1.1
+    ],
+    "sequor": [
+      0.9,
+      0.9
+    ],
+    "swe_gym": [
+      0.9,
+      0.9
+    ],
+    "smith": [
+      0.9,
+      1.0114623043151254
+    ],
+    "feature": [
+      0.9,
+      1.1
+    ],
+    "lego": [
+      1.0112695228780006,
+      1.0480818228472382
+    ],
+    "nemotron": [
+      0.988328618676537,
+      1.035077389771213
+    ],
+    "openthoughts": [
+      1.0561982559614074,
+      1.0944127694717443
+    ],
+    "appworld": [
+      1.0720864735502857,
+      1.0986958588908318
+    ],
+    "office_rl": [
+      0.9,
+      0.9
+    ],
+    "sheetcopilot": [
+      0.9,
+      1.1
+    ]
+  },
+  "algorithm": "d2f0b3466bd8d6f4e5259de9649df6a0de041dc6343c05a56170946f268d1d7a",
+  "cohort": "91b58de2ea526cb4f091cc0479a6c9ce0b79e40602be7b2700de091c26f763a3",
+  "screening": "f3c5ef4db8d7d9649a822c1eed5ecb7038c6361f89b017c462d49c1405da97d2",
+  "evidence": "26a4de44a9e2ce5a771f04ad80986f65da632f18cbe575eec7b64d1a7d7be847",
+  "observed": {
+    "sealed": 952,
+    "open": 15,
+    "measured": 33
+  }
+}

@@ -1,0 +1,892 @@
+{
+  "at": "2026-12-23T08:24:00.693111+00:00",
+  "observed": "2026-12-23T08:24:03.319270+00:00",
+  "after": "0f82341eb4e9026f16a30cdda3f91be697e61498a30abb76d2b28e923967c437",
+  "active_runs": 118,
+  "observed_by_task": {
+    "swe": 0,
+    "replay": 0,
+    "service": 0,
+    "external": 118
+  },
+  "tags": {
+    "featurebench": 22,
+    "swe-gym": 172,
+    "swe-smith": 23,
+    "swe-smith-python": 5,
+    "t28-feature": 8,
+    "t28-smith": 3,
+    "t28-swe-gym": 16
+  },
+  "phases": {
+    "t29-b01": {
+      "before": "a2d928265bd5e7dccd06c2fd587df91bf05c3e5973854209e7cdc969aaccaf96",
+      "images": 40,
+      "repos": {
+        "t28-feature": {
+          "before": 2,
+          "after": 8,
+          "created": 5,
+          "reused": 0,
+          "unowned": 1,
+          "retained": 5
+        },
+        "t28-smith": {
+          "before": 1,
+          "after": 3,
+          "created": 2,
+          "reused": 0,
+          "unowned": 0,
+          "retained": 2
+        },
+        "t28-swe-gym": {
+          "before": 1,
+          "after": 16,
+          "created": 14,
+          "reused": 0,
+          "unowned": 1,
+          "retained": 14
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b02": {
+      "before": "c4c4830a469e3bee38065aedcf03e23247cfa2c690bbe8bdc4884d7b76402b9f",
+      "images": 29,
+      "repos": {
+        "featurebench": {
+          "before": 11,
+          "after": 22,
+          "created": 0,
+          "reused": 3,
+          "unowned": 11,
+          "retained": 0
+        },
+        "swe-gym": {
+          "before": 50,
+          "after": 172,
+          "created": 0,
+          "reused": 10,
+          "unowned": 122,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 2,
+          "after": 5,
+          "created": 0,
+          "reused": 2,
+          "unowned": 3,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b02-fill": {
+      "before": "2245cee981f1701a16e97a1800a82db2a100c9125c6f2d91201c3cdececb4ab4",
+      "images": 10,
+      "repos": {
+        "featurebench": {
+          "before": 14,
+          "after": 22,
+          "created": 0,
+          "reused": 4,
+          "unowned": 8,
+          "retained": 0
+        },
+        "swe-gym": {
+          "before": 58,
+          "after": 172,
+          "created": 0,
+          "reused": 3,
+          "unowned": 114,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 2,
+          "after": 5,
+          "created": 0,
+          "reused": 1,
+          "unowned": 3,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b03": {
+      "before": "342cd43e1f62a3bd2785b5c8eb627e72df47de9394cbad0be1de06ddc0a901f0",
+      "images": 28,
+      "repos": {
+        "featurebench": {
+          "before": 14,
+          "after": 22,
+          "created": 0,
+          "reused": 3,
+          "unowned": 8,
+          "retained": 0
+        },
+        "swe-gym": {
+          "before": 59,
+          "after": 172,
+          "created": 0,
+          "reused": 9,
+          "unowned": 113,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 2,
+          "after": 5,
+          "created": 0,
+          "reused": 1,
+          "unowned": 3,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b03-mid": {
+      "before": "57e108171bca76a2fcf983dbe0f2fa6ec62a8480cb6effc376c47116091e3840",
+      "images": 1,
+      "repos": {
+        "swe-gym": {
+          "before": 85,
+          "after": 172,
+          "created": 0,
+          "reused": 1,
+          "unowned": 87,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b03-late": {
+      "before": "87179b0bea54314e168fbf1935f8dcfa750a96615973db8c55e313c2afd7e9c2",
+      "images": 2,
+      "repos": {
+        "featurebench": {
+          "before": 15,
+          "after": 22,
+          "created": 0,
+          "reused": 1,
+          "unowned": 7,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 3,
+          "after": 5,
+          "created": 0,
+          "reused": 1,
+          "unowned": 2,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b03-fill": {
+      "before": "afeea3e38af4f3c5d4bfc19dd6f724a31e58e102218a077c2395301859110e4c",
+      "images": 7,
+      "repos": {
+        "featurebench": {
+          "before": 22,
+          "after": 22,
+          "created": 0,
+          "reused": 3,
+          "unowned": 0,
+          "retained": 0
+        },
+        "swe-gym": {
+          "before": 137,
+          "after": 172,
+          "created": 0,
+          "reused": 2,
+          "unowned": 35,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 3,
+          "after": 5,
+          "created": 0,
+          "reused": 1,
+          "unowned": 2,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b04": {
+      "before": "2740d13734cf679d13c8d138dcd24dd22d2203df5d2b03f0162cd1dccbc847a3",
+      "images": 28,
+      "repos": {
+        "featurebench": {
+          "before": 22,
+          "after": 22,
+          "created": 0,
+          "reused": 7,
+          "unowned": 0,
+          "retained": 0
+        },
+        "swe-gym": {
+          "before": 137,
+          "after": 172,
+          "created": 0,
+          "reused": 9,
+          "unowned": 35,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 3,
+          "after": 5,
+          "created": 0,
+          "reused": 1,
+          "unowned": 2,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b04-mid": {
+      "before": "78fd7ba493ef3f710a95fb8d0cfdc74c3e7a62158448b405b55d7473c1297e4c",
+      "images": 4,
+      "repos": {
+        "featurebench": {
+          "before": 22,
+          "after": 22,
+          "created": 0,
+          "reused": 2,
+          "unowned": 0,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 3,
+          "after": 5,
+          "created": 0,
+          "reused": 1,
+          "unowned": 2,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b04-late": {
+      "before": "8f6c6a417b2874566cecd5ace388929084f25f8e7eb0d56442206a2215c3a07b",
+      "images": 2,
+      "repos": {
+        "swe-gym": {
+          "before": 137,
+          "after": 172,
+          "created": 0,
+          "reused": 1,
+          "unowned": 35,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 3,
+          "after": 5,
+          "created": 0,
+          "reused": 1,
+          "unowned": 2,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b04-fill": {
+      "before": "83d547f3f74bd9aad0667ab9366cf580b2d55de5cee1694e8234fba2e387884d",
+      "images": 2,
+      "repos": {
+        "featurebench": {
+          "before": 22,
+          "after": 22,
+          "created": 0,
+          "reused": 1,
+          "unowned": 0,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 3,
+          "after": 5,
+          "created": 0,
+          "reused": 1,
+          "unowned": 2,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b05": {
+      "before": "5649d2faaecf13b5afda4527ce142cbac96f2c70edc437afd5a124c5f63d1fd8",
+      "images": 25,
+      "repos": {
+        "featurebench": {
+          "before": 22,
+          "after": 22,
+          "created": 0,
+          "reused": 7,
+          "unowned": 0,
+          "retained": 0
+        },
+        "swe-gym": {
+          "before": 137,
+          "after": 172,
+          "created": 0,
+          "reused": 7,
+          "unowned": 35,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 3,
+          "after": 5,
+          "created": 0,
+          "reused": 1,
+          "unowned": 2,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b05-mid": {
+      "before": "12b3404bb43cdb63d68dc9b415b550a4b4675230f8c03c8fbb5463d9a704f30c",
+      "images": 4,
+      "repos": {
+        "featurebench": {
+          "before": 22,
+          "after": 22,
+          "created": 0,
+          "reused": 2,
+          "unowned": 0,
+          "retained": 0
+        },
+        "swe-gym": {
+          "before": 137,
+          "after": 172,
+          "created": 0,
+          "reused": 1,
+          "unowned": 35,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 3,
+          "after": 5,
+          "created": 0,
+          "reused": 1,
+          "unowned": 2,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b05-late": {
+      "before": "32690d5f56ed08e573052a166c98ed2beacd1dff0e90e65066d0b8276d6e4085",
+      "images": 0,
+      "repos": {},
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b05-fill": {
+      "before": "decdc87054e0c031af8cb4a909316b7786784d313851fddf2889819f09b98e56",
+      "images": 5,
+      "repos": {
+        "featurebench": {
+          "before": 22,
+          "after": 22,
+          "created": 0,
+          "reused": 1,
+          "unowned": 0,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 3,
+          "after": 5,
+          "created": 0,
+          "reused": 2,
+          "unowned": 2,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b06": {
+      "before": "dc343a26ee13c68152a3335ede57e4ebdfb3909497f03f124844ae3de8e95103",
+      "images": 25,
+      "repos": {
+        "featurebench": {
+          "before": 22,
+          "after": 22,
+          "created": 0,
+          "reused": 4,
+          "unowned": 0,
+          "retained": 0
+        },
+        "swe-gym": {
+          "before": 137,
+          "after": 172,
+          "created": 0,
+          "reused": 6,
+          "unowned": 35,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 3,
+          "after": 5,
+          "created": 0,
+          "reused": 2,
+          "unowned": 2,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b06-mid": {
+      "before": "15f7694e0d9faa3bbf0bc4b56b761817eabc9d5ac68001d943fc832c2433091a",
+      "images": 3,
+      "repos": {
+        "featurebench": {
+          "before": 22,
+          "after": 22,
+          "created": 0,
+          "reused": 1,
+          "unowned": 0,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 3,
+          "after": 5,
+          "created": 0,
+          "reused": 1,
+          "unowned": 2,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b06-late": {
+      "before": "a1c0ade5e1d801f73f5c0c7b8c652dbd92581a3d778822d92d639383accb70ad",
+      "images": 0,
+      "repos": {},
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b06-fill": {
+      "before": "736080ecaa31e81b408a34e4bcf1e1129257e77ded8560d90939f4f024dcd84f",
+      "images": 5,
+      "repos": {
+        "featurebench": {
+          "before": 22,
+          "after": 22,
+          "created": 0,
+          "reused": 3,
+          "unowned": 0,
+          "retained": 0
+        },
+        "swe-gym": {
+          "before": 137,
+          "after": 172,
+          "created": 0,
+          "reused": 1,
+          "unowned": 35,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 3,
+          "after": 5,
+          "created": 0,
+          "reused": 1,
+          "unowned": 2,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b07": {
+      "before": "b946ab36b93b93371a2e3b67aa871f957308ca2e11bb1eac6218fc1846f55a3e",
+      "images": 24,
+      "repos": {
+        "featurebench": {
+          "before": 22,
+          "after": 22,
+          "created": 0,
+          "reused": 5,
+          "unowned": 0,
+          "retained": 0
+        },
+        "swe-gym": {
+          "before": 137,
+          "after": 172,
+          "created": 0,
+          "reused": 5,
+          "unowned": 35,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 3,
+          "after": 5,
+          "created": 0,
+          "reused": 1,
+          "unowned": 2,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b07-mid": {
+      "before": "c4e429c995e0ddd9d0e34e3f8bc7fda7f75b01c8da3ca1d7b536a9e4e150534e",
+      "images": 7,
+      "repos": {
+        "featurebench": {
+          "before": 22,
+          "after": 22,
+          "created": 0,
+          "reused": 4,
+          "unowned": 0,
+          "retained": 0
+        },
+        "swe-gym": {
+          "before": 137,
+          "after": 172,
+          "created": 0,
+          "reused": 1,
+          "unowned": 35,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 3,
+          "after": 5,
+          "created": 0,
+          "reused": 1,
+          "unowned": 2,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b07-late": {
+      "before": "ebe7bf263a701d110546b5656dd7516de43a3846194daf8c64718465e7e2c489",
+      "images": 0,
+      "repos": {},
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b07-fill": {
+      "before": "7c54b670f504fdbbe0cd8c47dd77bb6fa1aedbcf4031f3292d7c88deb6881232",
+      "images": 1,
+      "repos": {
+        "featurebench": {
+          "before": 22,
+          "after": 22,
+          "created": 0,
+          "reused": 1,
+          "unowned": 0,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b08": {
+      "before": "58509cd45df103ceb1c6b6026764c0a331c1e6a591603bdba3c2c9de698d2175",
+      "images": 23,
+      "repos": {
+        "featurebench": {
+          "before": 22,
+          "after": 22,
+          "created": 0,
+          "reused": 5,
+          "unowned": 0,
+          "retained": 0
+        },
+        "swe-gym": {
+          "before": 137,
+          "after": 172,
+          "created": 0,
+          "reused": 4,
+          "unowned": 35,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 3,
+          "after": 5,
+          "created": 0,
+          "reused": 1,
+          "unowned": 2,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b08-mid": {
+      "before": "6bafb865cc1527cb8de3cc25bf42cd6219dda9ec6b67e9c65004ba98e06d5eb5",
+      "images": 7,
+      "repos": {
+        "featurebench": {
+          "before": 22,
+          "after": 22,
+          "created": 0,
+          "reused": 3,
+          "unowned": 0,
+          "retained": 0
+        },
+        "swe-gym": {
+          "before": 137,
+          "after": 172,
+          "created": 0,
+          "reused": 1,
+          "unowned": 35,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 3,
+          "after": 5,
+          "created": 0,
+          "reused": 1,
+          "unowned": 2,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b08-late": {
+      "before": "964a0d3aabdfb20653f857d3adc3fef39a58f236739af80e9336fa81aa3e534c",
+      "images": 0,
+      "repos": {},
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b08-fill": {
+      "before": "76a14b96278d9e6371f03652b483f3aeadd0de444cc667ecc6920cf75eb45838",
+      "images": 1,
+      "repos": {
+        "featurebench": {
+          "before": 22,
+          "after": 22,
+          "created": 0,
+          "reused": 1,
+          "unowned": 0,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b09": {
+      "before": "bb8da175abce0d6171567c3b71c702ae606899d5f24bf13e031cb8b7b0b33c45",
+      "images": 23,
+      "repos": {
+        "featurebench": {
+          "before": 22,
+          "after": 22,
+          "created": 0,
+          "reused": 4,
+          "unowned": 0,
+          "retained": 0
+        },
+        "swe-gym": {
+          "before": 137,
+          "after": 172,
+          "created": 0,
+          "reused": 3,
+          "unowned": 35,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 3,
+          "after": 5,
+          "created": 0,
+          "reused": 2,
+          "unowned": 2,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b09-mid": {
+      "before": "97ba26f458e495bdc118e694a7f13b41cd89f82aad424f251a2ad12c9311432a",
+      "images": 2,
+      "repos": {
+        "featurebench": {
+          "before": 22,
+          "after": 22,
+          "created": 0,
+          "reused": 1,
+          "unowned": 0,
+          "retained": 0
+        },
+        "swe-gym": {
+          "before": 137,
+          "after": 172,
+          "created": 0,
+          "reused": 1,
+          "unowned": 35,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b09-late": {
+      "before": "1a4192bad611704d0abfb7e14c6e969e6f44feb6e15b55fd40a148b453e61084",
+      "images": 0,
+      "repos": {},
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b09-fill": {
+      "before": "258f7b5083ec67ae07d60525d6bf5b6ca010de51cc91f108d76116a4709496e2",
+      "images": 5,
+      "repos": {
+        "featurebench": {
+          "before": 22,
+          "after": 22,
+          "created": 0,
+          "reused": 2,
+          "unowned": 0,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 3,
+          "after": 5,
+          "created": 0,
+          "reused": 1,
+          "unowned": 2,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b10": {
+      "before": "dd3b04d8a36b653ca0d018e93507fb3734fdf0d8fa4b5e9a8200d6db738a6e23",
+      "images": 23,
+      "repos": {
+        "featurebench": {
+          "before": 22,
+          "after": 22,
+          "created": 0,
+          "reused": 5,
+          "unowned": 0,
+          "retained": 0
+        },
+        "swe-gym": {
+          "before": 137,
+          "after": 172,
+          "created": 0,
+          "reused": 3,
+          "unowned": 35,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 3,
+          "after": 5,
+          "created": 0,
+          "reused": 2,
+          "unowned": 2,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b10-mid": {
+      "before": "34baeada7cdd0bdc5091560463f1ca9eb59ed694014d6eca899ed80055d88fdd",
+      "images": 6,
+      "repos": {
+        "featurebench": {
+          "before": 22,
+          "after": 22,
+          "created": 0,
+          "reused": 4,
+          "unowned": 0,
+          "retained": 0
+        },
+        "swe-smith-python": {
+          "before": 3,
+          "after": 5,
+          "created": 0,
+          "reused": 1,
+          "unowned": 2,
+          "retained": 0
+        }
+      },
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b10-late": {
+      "before": "a4d72d07662b2851bec52dda93ebd2a5c401e5aba939f8520975971c7fe0fddc",
+      "images": 0,
+      "repos": {},
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    },
+    "t29-b10-fill": {
+      "before": "06b30af8f33164d51eccf4d7859dd01b8ad8c6493054461121763afd68ff1020",
+      "images": 0,
+      "repos": {},
+      "templates_unchanged": true,
+      "live": 0,
+      "cloud_delete_calls": 0
+    }
+  },
+  "templates": 2,
+  "sandboxes": 0,
+  "tasks": 0,
+  "pending": 0,
+  "canonical": 162,
+  "canonical_digest": "4561b783d12d06d6f957cb6ac53536afe3c531cb80184f53b56235875cfb2d86",
+  "owned_rules": 4,
+  "other_rules": 1,
+  "cloud_delete_calls": 0
+}

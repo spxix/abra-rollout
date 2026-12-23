@@ -1,4 +1,6 @@
-# 在 AgenticFS 查看 Abra rollout 的回答和轨迹
+# 在 AgenticFS 定位与核验 Abra rollout 轨迹
+
+本页用于 `eval-pre` 运行定位和单例异常核验。批量统计只输出计数与摘要。限制访问的题面、参考答案、会话正文、工具参数和原始响应均不得打印。已有入选索引时直接按[正式训练数据交付手册](trajectory-delivery.md)处理，撰写报告时使用[验收汇总](trajectory-report.md)。
 
 ## 我的分析机
 
@@ -11,94 +13,62 @@
 
 SSH 出现密码提示时读取上述受限密钥文件中的密码（自动化脚本通过 `SSH_ASKPASS` 读取该文件，不在仓库或终端回显明文）。首次在 eval-pre 提交后，存储随会话创建，再由维护者把对应账号的 Space 挂到这台分析机。可用 Run ID、Session ID 和登录账号定位。挂载就绪后，下面的命令会从清单里找到实际路径。
 
-## 快速查看一个 v2 rollout 的全部回答
+## 从 Run 定位单个样本
 
-在**已按[登录说明](abra-login.md)登录 eval-pre 的本机终端**粘贴下面整段，输入本次 Run ID 和受限密钥文件中的 SSH 密码。忘了 Run ID 时用 `abra list` 查看最近 50 条，或用 `abra list --all` 查看全部保留记录。`abra result` 会等待仍在运行的任务完成，只想看进度时用 `abra status "$run_id"`。
+在已登录 `eval-pre` 的提交机上设置 `run_id`。平台 v2 使用 `abra status "$run_id"` 查看进度。`abra result` 会等待任务结束，按下列方式汇总状态，避免打印答卷和整批题号。仅在排查具体样本时设置 `CASE_ID`、`SAMPLE`，按两个字段同时匹配。
 
 ```bash
 set -o pipefail
-read -r -p 'Abra Run ID: ' run_id
-read_answers=$(cat <<'REMOTE'
-roots=$(awk '$1 == "Environment:" {env=$2}
-             $1 == "Sessions:" && env == "eval-pre" {sub(/^Sessions:[[:space:]]*/, ""); print}' "$HOME/MOUNTS.txt") || exit 1
-if [ -z "$roots" ]; then
-  echo '分析机尚无 eval-pre Sessions 挂载。可在提交机运行 abra result 查看 Session ID，交给挂载维护者。' >&2
-  exit 1
-fi
-jq -r '.[] | [.id, .sample, .state, (.sessionId // "-"), (.taskId // "-")] | @tsv' |
-while IFS="$(printf '\t')" read -r case_id sample state sid task; do
-  printf '\n%s  sample=%s  state=%s  session=%s  task=%s\n' "$case_id" "$sample" "$state" "$sid" "$task"
-  session_dir=$(printf '%s\n' "$roots" | while IFS= read -r root; do
-    if [ -d "$root/$sid" ]; then printf '%s\n' "${root%/}/$sid"; fi
-  done)
-  if [ -z "$session_dir" ] || [ ! -d "$session_dir" ]; then
-    echo '未在已授权的 eval-pre 挂载中找到唯一对应的会话目录'
-    continue
-  fi
-  printf '归档目录 %s\n' "$session_dir"
-  set -- "$session_dir"/.puck/journal/*.jsonl
-  if [ ! -f "$1" ]; then
-    echo '当前挂载下未找到这个 session 的 Puck journal'
-    continue
-  fi
-  jq -n --arg task "$task" '
-    [inputs | select(.event.runId == $task and .event.type == "answer")]
-    | max_by(.localSeq)
-    | if . == null then {status: "未找到 answer 事件"} else .event.data end
-  ' "$@"
-done
-REMOTE
-)
-abra result "$run_id" | ssh wndai@106.14.5.245 "$read_answers"
+abra result "$run_id" | python3 -c '
+import collections, json, os, sys
+rows = json.load(sys.stdin)
+print(dict(collections.Counter(r.get("state") for r in rows)))
+case, sample = os.getenv("CASE_ID"), os.getenv("SAMPLE")
+if case and sample:
+    row, = (r for r in rows if str(r["id"]) == case and str(r["sample"]) == sample)
+    print({k: row.get(k) for k in ("state", "sessionId", "taskId")})
+'
 ```
 
-每组输出对应一个 case 的一个 sample。Puck 的 `answer` 事件中，`status: "ready"` 的 `text` 是平台实际发出的回答。命令按该 sample 的 `taskId` 匹配事件，同一 Session 有多次请求也能区分。对于 `abra-cli 0.1.14`，v2 的 `abra result` 提供状态、统计和标识；用返回的 `run_…` 查 `abra task` 或 `abra events` 可能得到 404。
+`sessionId` 用于查会话，`taskId` 对应 Puck 事件的 `event.runId`。同一会话可有多次请求。`abra-cli 0.1.14` 的 v2 任务用 `run_…` 查 `abra task` 或 `abra events` 可能得到 404，按下面的挂载路径核验。
 
-## 按 case 看完整轨迹
+## 单次请求的回答与轨迹
 
-先用 `ssh wndai@106.14.5.245` 登录。在**分析机终端**粘贴上一节打印的完整归档目录和 `task` 值。这里的 `task` 是单个 sample 的 Puck 执行 ID。
+在分析机的 `~/MOUNTS.txt` 中核对环境、租户和任务 owner。把 `session_dir` 设为对应 Sessions 根目录下的目标会话绝对路径，`task` 设为上一步的 Task ID。会话顶层布局使用 `exec_dir="$session_dir"`，独立执行布局按下一节映射到 `.attempts/<executionId>/`。
 
 ```bash
-read -r -p 'eval-pre 归档目录（上一节输出的完整路径）: ' session_dir
-read -r -p 'Puck Task ID (run_...): ' task
-exec_dir="$session_dir"  # Puck 会话顶层布局
-ls -la "$session_dir"
-
-# 平台实际发出的全部事件，按序号排列，保留事件时间、文本、结束原因和统计
-jq -nc --arg task "$task" '
-  [inputs | select(.event.runId == $task)] | sort_by(.localSeq)[]
-' "$session_dir"/.puck/journal/*.jsonl
+python3 - "$session_dir" "$exec_dir" "$task" <<'PYTHON'
+import collections, json, sys
+from pathlib import Path
+session, execution, task = sys.argv[1:]
+events, roles = collections.Counter(), collections.Counter()
+last = None
+for path in (Path(session) / ".puck/journal").glob("*.jsonl"):
+    with path.open() as stream:
+        for line in stream:
+            row = json.loads(line)
+            event = row.get("event") or {}
+            if event.get("runId") != task:
+                continue
+            events[event["type"]] += 1
+            if event["type"] == "answer" and (last is None or row["localSeq"] > last[0]):
+                data = event.get("data") or {}
+                last = row["localSeq"], data.get("status"), bool((data.get("text") or "").strip())
+for path in (Path(execution) / "state").glob("*.jsonl"):
+    active = False
+    with path.open() as stream:
+        for line in stream:
+            row = json.loads(line)
+            if row.get("customType") == "runner_request_start":
+                active = row["data"]["id"] == task
+            if active and (row.get("message") or {}).get("role"):
+                roles[row["message"]["role"]] += 1
+print(dict(events=events, roles=roles, answer_status=last[1] if last else None,
+           has_text=last[2] if last else None))
+PYTHON
 ```
 
-要还原平台事件之间发生了什么，再看同一执行的主会话、改写记录和产物。下面的命令适用于 Puck 的会话顶层布局；遇到 `.attempts/` 时，按下一节先设好 `exec_dir`。
-
-```bash
-# 主会话原始消息、模型回复、工具调用和工具返回。仅显示这一请求到下一请求之前的记录。
-for log in "$exec_dir"/state/*.jsonl; do
-  [ -f "$log" ] || continue
-  jq -nc --arg task "$task" '
-    foreach inputs as $r (false;
-      if $r.customType == "runner_request_start" then $r.data.id == $task else . end;
-      if . then $r else empty end)
-  ' "$log"
-done
-
-# 启用了回答改写时，查看本任务各次改写及检查结果
-fork_dir="$exec_dir/state/final-answer-forks/$task"
-if [ -d "$fork_dir" ]; then
-  find "$fork_dir" -maxdepth 1 -type f -name '*.jsonl' -exec \
-    jq -c 'select(.customType == "rewrite-attempt" or .customType == "filter_passed" or .customType == "filter_failed")
-           | {timestamp, event: .customType, attempt: .data.attempt,
-              text: (.data.text // .data.result.content)}' {} +
-fi
-
-# 该执行写出的交付文件
-if [ -d "$exec_dir/work/outputs" ]; then
-  find "$exec_dir/work/outputs" -type f -print
-fi
-```
-
-主会话的 `message.role == "assistant"` 记录模型原始回复，`filter_passed.data.text` 记录通过检查的改写文本。两者都可能和 Puck 的 `answer` 不同。对齐时间线时，Pi 使用 `timestamp`，Puck 使用 `event.time`，末尾的 `Z` 表示 UTC。改写分支会复制主会话历史，合并时按 Pi 条目的 `id` 去重。上面的主会话命令从请求开始读；要看模型选择等会话初始化记录，直接打开对应的 `state/*.jsonl`。
+按 `localSeq` 取最后一条 `answer`。`ready` 且文本非空表示平台发出了文本。缺少事件与文本为空分开记录，文件型任务另核 `work/outputs/` 中的产物摘要。主会话按 `runner_request_start` 截取本次请求。启用回答改写时，`state/final-answer-forks/<taskId>/` 中的检查结果、原始回复和平台最终回答可能不同，按 Pi 条目 ID 去重，按 UTC 时间核对顺序。这里只统计消息角色，工具配对和监督范围另按交付流程验收。
 
 ## 从 Portal、Workbench 或旧版 Sandbox 定位
 
@@ -128,7 +98,7 @@ Agent 运行时看到的 `/workspace/…` 是容器内路径。在分析机上�
 |---|---|
 | `abra status/result` 对已知 Run 返回 404 | 按[登录说明](abra-login.md)核对 eval-pre 的账号和 Run ID。 |
 | 找不到 `ses_…`、`exe_…` 或 journal | 先确认维护者已挂载该 owner 的 eval-pre Space，再核对目标 Attempt 和目录布局。历史执行可能已清理；保留业务记录不代表保留了全部文件。 |
-| 有 `run.completed` 但没读到回答 | 展开该 task 的全部 Puck 事件，检查有无 `answer`、其状态及结束原因。文件型结果另查 `work/outputs/`。 |
+| 有 `run.completed` 但没读到回答 | 按该 task 统计 Puck 事件，检查有无 `answer`、其状态及结束原因。文件型结果另查 `work/outputs/`。 |
 | `Read-only file system` 或文件在变化 | `/mnt/agenticfs/` 是在线只读视图，运行中的日志仍会增长。将分析结果写到持久的 SSH 用户 home，需要复现时保留任务结束后的快照。 |
 | `Permission denied` 或 `whoami` 报 UID 无映射 | 重新登录并核对授权路径。仍失败时，把环境、ID、路径、报错和时间交给管理员核对账号或挂载。 |
 
@@ -136,6 +106,6 @@ Agent 运行时看到的 `/workspace/…` 是容器内路径。在分析机上�
 
 ## 核验工具返回进入下一轮模型请求
 
-从同一个 case/sample 的平台行读取 `stats.model.calls/errors` 与 `stats.tools.calls/errors`。在该 Session 的 Pi journal 中，按 `runner_request_start.data.id` 定位本次 Task，将 assistant 的 `toolCall.id` 与后续 `toolResult.toolCallId` 配对。检查后续 assistant 消息成功结束，并使用只在该工具返回中出现的值。可独立重算的随机数摘要适合作为定向验收。最后按相同 Task 取 Puck 的最后一条 `answer`，核对状态为 `ready` 及其正文。
+从同一个 case/sample 的平台行读取 `stats.model.calls/errors` 与 `stats.tools.calls/errors`。在该 Session 的 Pi journal 中，按 `runner_request_start.data.id` 定位本次 Task，将 assistant 的 `toolCall.id` 与后续 `toolResult.toolCallId` 配对。检查后续 assistant 消息成功结束，并使用只在该工具返回中出现的值。可独立重算的随机数摘要适合作为定向验收。最后按相同 Task 取 Puck 的最后一条 `answer`，核对状态为 `ready`，用摘要核对预期输出。
 
-模型档位可对照 Run profile 与 Pi 消息的 `thinkingLevel`。思考历史回传另查模型级 compat、前轮 thinking 块标识、后续响应及错误数。Pi journal 记录的是会话消息。报告中应说明是否取得了实际 HTTP 请求体；只需保留模型、档位、调用 ID、公开工具返回及核验结果。[Task 1 归档读取与多轮核验](../abra-experiments/task-1-easy-bench/run.py)
+模型档位可对照 Run profile 与 Pi 消息的 `thinkingLevel`。思考历史回传另查模型级 compat、前轮 thinking 块标识、后续响应及错误数。Pi journal 记录的是会话消息。报告中应说明是否取得了实际 HTTP 请求体；只需保留模型、档位、调用 ID、工具返回摘要及核验结果。[Task 1 归档读取与多轮核验](../abra-experiments/task-1-easy-bench/run.py)

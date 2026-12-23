@@ -1,0 +1,559 @@
+{
+  "version": "t29-b01-interim",
+  "reader": {
+    "legacy": {
+      "projection": "pi-k3-xtml-1",
+      "tokenizer": "8fcbd2d2a5ddd3e91f7798325f0ef99dd73f96ee79fe00c4dc05302a93e3b09b",
+      "reader": "97cb04533d44bef30af090cce8b87f75968d0161b2e905e97f35ac83ea0b0de1"
+    },
+    "current": {
+      "projection": "pi-k3-xtml-1",
+      "tokenizer": "8fcbd2d2a5ddd3e91f7798325f0ef99dd73f96ee79fe00c4dc05302a93e3b09b",
+      "reader": "14f98868ec84de6dc1bf8a742354fc3b46125896c2f5c1988e7d814ab773447a"
+    },
+    "segments": "9ce4ab6860fcf9a15966b4d2cfdad7f1852793779e6f9ebabe3331c88ec421a6"
+  },
+  "totals": {
+    "tracks": 625,
+    "original_tokens": 8458248,
+    "segments": 626,
+    "full_tokens": 8472207,
+    "supervision_tokens": 4976566,
+    "turns": 3040,
+    "unchanged": 624,
+    "images": 86
+  },
+  "checks": {
+    "requests": 3040,
+    "replay_checks": 31022,
+    "continuations": 2,
+    "continuation_calls": 1,
+    "terminal_cuts": 0,
+    "followups": 171,
+    "compactions": 1,
+    "splits": 1,
+    "removed": 43,
+    "replayed": 1
+  },
+  "files": [
+    {
+      "name": "part-00000.parquet",
+      "sha256": "81757fad95d2ef196dbc1d360a1ba9a5757541ade8149b5671722da17c5e7309",
+      "rows": 626,
+      "sources": {
+        "sand_math": {
+          "tracks": 33,
+          "original_tokens": 197928,
+          "segments": 33,
+          "full_tokens": 197928,
+          "supervision_tokens": 192686,
+          "turns": 33,
+          "images": 0,
+          "unchanged": 33
+        },
+        "mathconstruct": {
+          "tracks": 106,
+          "original_tokens": 837325,
+          "segments": 106,
+          "full_tokens": 837325,
+          "supervision_tokens": 815908,
+          "turns": 106,
+          "images": 0,
+          "unchanged": 106
+        },
+        "geometry": {
+          "tracks": 41,
+          "original_tokens": 79777,
+          "segments": 41,
+          "full_tokens": 79777,
+          "supervision_tokens": 64309,
+          "turns": 41,
+          "images": 41,
+          "unchanged": 41
+        },
+        "mechanics": {
+          "tracks": 29,
+          "original_tokens": 65631,
+          "segments": 29,
+          "full_tokens": 65631,
+          "supervision_tokens": 53438,
+          "turns": 79,
+          "images": 0,
+          "unchanged": 29
+        },
+        "phys": {
+          "tracks": 45,
+          "original_tokens": 391132,
+          "segments": 45,
+          "full_tokens": 391132,
+          "supervision_tokens": 362208,
+          "turns": 45,
+          "images": 45,
+          "unchanged": 45
+        },
+        "scienceworld": {
+          "tracks": 44,
+          "original_tokens": 275846,
+          "segments": 44,
+          "full_tokens": 275846,
+          "supervision_tokens": 152394,
+          "turns": 431,
+          "images": 0,
+          "unchanged": 44
+        },
+        "finqa": {
+          "tracks": 27,
+          "original_tokens": 96070,
+          "segments": 27,
+          "full_tokens": 96070,
+          "supervision_tokens": 59944,
+          "turns": 85,
+          "images": 0,
+          "unchanged": 27
+        },
+        "tatqa": {
+          "tracks": 1,
+          "original_tokens": 1467,
+          "segments": 1,
+          "full_tokens": 1467,
+          "supervision_tokens": 645,
+          "turns": 3,
+          "images": 0,
+          "unchanged": 1
+        },
+        "orbit": {
+          "tracks": 3,
+          "original_tokens": 38584,
+          "segments": 3,
+          "full_tokens": 38584,
+          "supervision_tokens": 26574,
+          "turns": 12,
+          "images": 0,
+          "unchanged": 3
+        },
+        "contests": {
+          "tracks": 30,
+          "original_tokens": 270315,
+          "segments": 30,
+          "full_tokens": 270315,
+          "supervision_tokens": 255155,
+          "turns": 30,
+          "images": 0,
+          "unchanged": 30
+        },
+        "bigcode": {
+          "tracks": 24,
+          "original_tokens": 255051,
+          "segments": 24,
+          "full_tokens": 255051,
+          "supervision_tokens": 245124,
+          "turns": 24,
+          "images": 0,
+          "unchanged": 24
+        },
+        "kodcode": {
+          "tracks": 28,
+          "original_tokens": 177359,
+          "segments": 28,
+          "full_tokens": 177359,
+          "supervision_tokens": 165665,
+          "turns": 28,
+          "images": 0,
+          "unchanged": 28
+        },
+        "collie": {
+          "tracks": 68,
+          "original_tokens": 132103,
+          "segments": 68,
+          "full_tokens": 132103,
+          "supervision_tokens": 122114,
+          "turns": 68,
+          "images": 0,
+          "unchanged": 68
+        },
+        "multi_if": {
+          "tracks": 12,
+          "original_tokens": 98479,
+          "segments": 12,
+          "full_tokens": 98479,
+          "supervision_tokens": 92611,
+          "turns": 36,
+          "images": 0,
+          "unchanged": 12
+        },
+        "sequor": {
+          "tracks": 3,
+          "original_tokens": 306385,
+          "segments": 3,
+          "full_tokens": 306385,
+          "supervision_tokens": 295844,
+          "turns": 150,
+          "images": 0,
+          "unchanged": 3
+        },
+        "swe_gym": {
+          "tracks": 11,
+          "original_tokens": 1762954,
+          "segments": 12,
+          "full_tokens": 1776913,
+          "supervision_tokens": 586364,
+          "turns": 576,
+          "images": 0,
+          "unchanged": 10
+        },
+        "smith": {
+          "tracks": 14,
+          "original_tokens": 1001394,
+          "segments": 14,
+          "full_tokens": 1001394,
+          "supervision_tokens": 384622,
+          "turns": 318,
+          "images": 0,
+          "unchanged": 14
+        },
+        "lego": {
+          "tracks": 31,
+          "original_tokens": 470389,
+          "segments": 31,
+          "full_tokens": 470389,
+          "supervision_tokens": 282542,
+          "turns": 231,
+          "images": 0,
+          "unchanged": 31
+        },
+        "nemotron": {
+          "tracks": 18,
+          "original_tokens": 399448,
+          "segments": 18,
+          "full_tokens": 399448,
+          "supervision_tokens": 292385,
+          "turns": 122,
+          "images": 0,
+          "unchanged": 18
+        },
+        "openthoughts": {
+          "tracks": 22,
+          "original_tokens": 65439,
+          "segments": 22,
+          "full_tokens": 65439,
+          "supervision_tokens": 37839,
+          "turns": 108,
+          "images": 0,
+          "unchanged": 22
+        },
+        "appworld": {
+          "tracks": 9,
+          "original_tokens": 289202,
+          "segments": 9,
+          "full_tokens": 289202,
+          "supervision_tokens": 47578,
+          "turns": 90,
+          "images": 0,
+          "unchanged": 9
+        },
+        "office_rl": {
+          "tracks": 21,
+          "original_tokens": 1173833,
+          "segments": 21,
+          "full_tokens": 1173833,
+          "supervision_tokens": 413791,
+          "turns": 378,
+          "images": 0,
+          "unchanged": 21
+        },
+        "sheetcopilot": {
+          "tracks": 5,
+          "original_tokens": 72137,
+          "segments": 5,
+          "full_tokens": 72137,
+          "supervision_tokens": 26826,
+          "turns": 46,
+          "images": 0,
+          "unchanged": 5
+        }
+      },
+      "checks": {
+        "requests": 3040,
+        "replay_checks": 31022,
+        "continuations": 2,
+        "continuation_calls": 1,
+        "terminal_cuts": 0,
+        "followups": 171,
+        "compactions": 1,
+        "splits": 1,
+        "removed": 43,
+        "replayed": 1
+      },
+      "cuts": [
+        {
+          "item": "swe_gym",
+          "before": 274605,
+          "after": 288564,
+          "steps": [
+            {
+              "id": "0e176a7787aa3f4e00e2c14cc0dd217c4e3477eff671ec2c2ff2d7fd9c770ca0",
+              "original_id": "f828b5b71f573aa0116e67dc6edb26775b064f9229ee35e1d1a09a2b7e11d5e8",
+              "segment": 0,
+              "retained_from": 0,
+              "target_start": 0,
+              "target_end": 44,
+              "original_position": 1663,
+              "position": 1663,
+              "full_tokens": 273697,
+              "supervision_tokens": 78673
+            },
+            {
+              "id": "bf75522f34cbc08adebfdbb20861e45b79d833a58c4e3fd364faa90bf9866e17",
+              "original_id": "f828b5b71f573aa0116e67dc6edb26775b064f9229ee35e1d1a09a2b7e11d5e8",
+              "segment": 1,
+              "retained_from": 43,
+              "target_start": 44,
+              "target_end": 46,
+              "original_position": 273707,
+              "position": 13969,
+              "full_tokens": 14867,
+              "supervision_tokens": 695
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": {
+    "sand_math": {
+      "tracks": 33,
+      "original_tokens": 197928,
+      "segments": 33,
+      "full_tokens": 197928,
+      "supervision_tokens": 192686,
+      "turns": 33,
+      "images": 0,
+      "unchanged": 33
+    },
+    "mathconstruct": {
+      "tracks": 106,
+      "original_tokens": 837325,
+      "segments": 106,
+      "full_tokens": 837325,
+      "supervision_tokens": 815908,
+      "turns": 106,
+      "images": 0,
+      "unchanged": 106
+    },
+    "geometry": {
+      "tracks": 41,
+      "original_tokens": 79777,
+      "segments": 41,
+      "full_tokens": 79777,
+      "supervision_tokens": 64309,
+      "turns": 41,
+      "images": 41,
+      "unchanged": 41
+    },
+    "mechanics": {
+      "tracks": 29,
+      "original_tokens": 65631,
+      "segments": 29,
+      "full_tokens": 65631,
+      "supervision_tokens": 53438,
+      "turns": 79,
+      "images": 0,
+      "unchanged": 29
+    },
+    "phys": {
+      "tracks": 45,
+      "original_tokens": 391132,
+      "segments": 45,
+      "full_tokens": 391132,
+      "supervision_tokens": 362208,
+      "turns": 45,
+      "images": 45,
+      "unchanged": 45
+    },
+    "scienceworld": {
+      "tracks": 44,
+      "original_tokens": 275846,
+      "segments": 44,
+      "full_tokens": 275846,
+      "supervision_tokens": 152394,
+      "turns": 431,
+      "images": 0,
+      "unchanged": 44
+    },
+    "finqa": {
+      "tracks": 27,
+      "original_tokens": 96070,
+      "segments": 27,
+      "full_tokens": 96070,
+      "supervision_tokens": 59944,
+      "turns": 85,
+      "images": 0,
+      "unchanged": 27
+    },
+    "tatqa": {
+      "tracks": 1,
+      "original_tokens": 1467,
+      "segments": 1,
+      "full_tokens": 1467,
+      "supervision_tokens": 645,
+      "turns": 3,
+      "images": 0,
+      "unchanged": 1
+    },
+    "orbit": {
+      "tracks": 3,
+      "original_tokens": 38584,
+      "segments": 3,
+      "full_tokens": 38584,
+      "supervision_tokens": 26574,
+      "turns": 12,
+      "images": 0,
+      "unchanged": 3
+    },
+    "contests": {
+      "tracks": 30,
+      "original_tokens": 270315,
+      "segments": 30,
+      "full_tokens": 270315,
+      "supervision_tokens": 255155,
+      "turns": 30,
+      "images": 0,
+      "unchanged": 30
+    },
+    "bigcode": {
+      "tracks": 24,
+      "original_tokens": 255051,
+      "segments": 24,
+      "full_tokens": 255051,
+      "supervision_tokens": 245124,
+      "turns": 24,
+      "images": 0,
+      "unchanged": 24
+    },
+    "kodcode": {
+      "tracks": 28,
+      "original_tokens": 177359,
+      "segments": 28,
+      "full_tokens": 177359,
+      "supervision_tokens": 165665,
+      "turns": 28,
+      "images": 0,
+      "unchanged": 28
+    },
+    "collie": {
+      "tracks": 68,
+      "original_tokens": 132103,
+      "segments": 68,
+      "full_tokens": 132103,
+      "supervision_tokens": 122114,
+      "turns": 68,
+      "images": 0,
+      "unchanged": 68
+    },
+    "multi_if": {
+      "tracks": 12,
+      "original_tokens": 98479,
+      "segments": 12,
+      "full_tokens": 98479,
+      "supervision_tokens": 92611,
+      "turns": 36,
+      "images": 0,
+      "unchanged": 12
+    },
+    "sequor": {
+      "tracks": 3,
+      "original_tokens": 306385,
+      "segments": 3,
+      "full_tokens": 306385,
+      "supervision_tokens": 295844,
+      "turns": 150,
+      "images": 0,
+      "unchanged": 3
+    },
+    "swe_gym": {
+      "tracks": 11,
+      "original_tokens": 1762954,
+      "segments": 12,
+      "full_tokens": 1776913,
+      "supervision_tokens": 586364,
+      "turns": 576,
+      "images": 0,
+      "unchanged": 10
+    },
+    "smith": {
+      "tracks": 14,
+      "original_tokens": 1001394,
+      "segments": 14,
+      "full_tokens": 1001394,
+      "supervision_tokens": 384622,
+      "turns": 318,
+      "images": 0,
+      "unchanged": 14
+    },
+    "lego": {
+      "tracks": 31,
+      "original_tokens": 470389,
+      "segments": 31,
+      "full_tokens": 470389,
+      "supervision_tokens": 282542,
+      "turns": 231,
+      "images": 0,
+      "unchanged": 31
+    },
+    "nemotron": {
+      "tracks": 18,
+      "original_tokens": 399448,
+      "segments": 18,
+      "full_tokens": 399448,
+      "supervision_tokens": 292385,
+      "turns": 122,
+      "images": 0,
+      "unchanged": 18
+    },
+    "openthoughts": {
+      "tracks": 22,
+      "original_tokens": 65439,
+      "segments": 22,
+      "full_tokens": 65439,
+      "supervision_tokens": 37839,
+      "turns": 108,
+      "images": 0,
+      "unchanged": 22
+    },
+    "appworld": {
+      "tracks": 9,
+      "original_tokens": 289202,
+      "segments": 9,
+      "full_tokens": 289202,
+      "supervision_tokens": 47578,
+      "turns": 90,
+      "images": 0,
+      "unchanged": 9
+    },
+    "office_rl": {
+      "tracks": 21,
+      "original_tokens": 1173833,
+      "segments": 21,
+      "full_tokens": 1173833,
+      "supervision_tokens": 413791,
+      "turns": 378,
+      "images": 0,
+      "unchanged": 21
+    },
+    "sheetcopilot": {
+      "tracks": 5,
+      "original_tokens": 72137,
+      "segments": 5,
+      "full_tokens": 72137,
+      "supervision_tokens": 26826,
+      "turns": 46,
+      "images": 0,
+      "unchanged": 5
+    }
+  },
+  "hashes": {
+    "segments.jsonl": "c21507a1b0c3e145347aaf5e031db5b763177eb8052199d392f2f0f40f9201ed",
+    "part-00000.parquet": "81757fad95d2ef196dbc1d360a1ba9a5757541ade8149b5671722da17c5e7309",
+    "agenticfs-index.jsonl": "118e8cd63aea03afcdb2928c4a74f92f24fb8a5930341d83e5a55488ae340d71"
+  }
+}

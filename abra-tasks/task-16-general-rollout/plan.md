@@ -294,7 +294,7 @@ DeepMath、DR Web、DocVQA 定标 Run 依次为 `36b3236a-ebbe-4e3f-ba2d-8837b7e
 
 ## 批次核销与抽查证据
 
-以下复核表仅覆盖本次五批，批号 1 至 5 对应[十批总览](summary.html)中的第 6 至 10 批。正式交付目录为 `/SPXvePFS/users/wndai/general-rollout-traj/2026-12-16-v1/`，共享副本位于 `/SPXvePFS/share/users/wndai/general-rollout-traj/2026-12-16-v1/`。共享目录和 AgenticFS 的接收方权限均未独立实测。
+以下复核表仅覆盖本次五批，批号 1 至 5 对应[十批总览](summary.html)中的第 6 至 10 批。正式交付目录为 `/SPXvePFS/users/wndai/general-rollout-traj/legacy/2026-12-16-v1/`，共享副本位于 `/SPXvePFS/share/users/wndai/general-rollout-traj/legacy/2026-12-16-v1/`。共享目录和 AgenticFS 的接收方权限均未独立实测。
 
 ### DeepSeek 并发与恢复
 

@@ -52,7 +52,7 @@ flowchart TD
 
 ## 二、单题端到端运行流程
 
-以 `general-rollout/rollout` 为统一入口，一批评测按以下六个阶段推进（实际运行时先以首题单并发定标验收，再分档放量；不同样本的派发、归档和判分由独立线程池并行驱动）：
+以 `general-rollout/rollout` 为统一入口，单题评测分为以下六个阶段。预检通过后直接按可用并发派发，独立线程池并行处理不同样本的派发、归档和判分。
 
 ### 1. 数据版本锁定与材料准备
 
@@ -67,8 +67,9 @@ flowchart TD
 
 - **外层构建校验（`build`）**：[core/build.py](../general-rollout/core/build.py) 检查 `AbraNext` 仓库工作区干净且提交与配置中的 40 位 `commit` SHA 完全一致，然后向 `eval-pre` 提交一道真实算术对照题（`17 + 25`）。结束后核对返回答案包含 `42`、镜像为 `linux/amd64`、OCI 标签 `org.opencontainers.image.revision == commit`、且默认模板环境变量已全部清空，将镜像摘要冻结到 `build.json`。
 - **内网镜像同步（`sync-images`）**：对于 `SWE-rebench`、`TMax` 这类每题独立镜像的任务，[backends/mirror.py](../general-rollout/backends/mirror.py) 按内容寻址标签（基础标签 `sha-<manifest24>`，包装层标签 `task-<case24>-<base12>`）将镜像同步到内网私有 ACR 仓库，避免高并发时触发 Docker Hub 限流。
+  - 新仓统一按[数据集与实际子集命名](aliyun-fc-e2b-sandbox.md#31-建仓与镜像命名规则)，不带任务、批次或日期。订阅中转仓单独复用，正式仓只接收核实过完整摘要的固定标签。
   - 已在目标仓库存在的可信标签只记引用（`reused.json`），新推送标签记录独立归属回执（`receipt.json` + 批前快照），保证后续核销不会误删存量镜像。
-  - 对 4 MiB 以上且内网已存在的镜像层跳过外网下载，直接在分析机侧经 VPC 内网通过 `crane blob` 复用。
+  - Docker Hub 原版优先按[导入手册](aliyun-fc-e2b-sandbox.md#32-批量导入原版镜像)在批次外预同步，通过 ACR 加速订阅和实例内挂载发布，再由框架核验绑定。`sync-images` 本身未集成订阅。走分析机传输时，4 MiB 以上且内网已存在的层可经 VPC 通过 `crane blob` 复用。
 
 ### 3. 模型装配与幂等提交
 
@@ -148,10 +149,9 @@ flowchart TD
 1. **六维保守容量账本（[core/allocation.py](../general-rollout/core/allocation.py)）**：统一追踪 `slots`（作答槽）、`service_slots`（模型服务总槽）、`verification_slots`（独立验证槽）、`judge_workers`（LLM 裁判并发）、`sandbox_slots`（物理沙盒总量）和 `tool_slots`（DinD 容器总量）。每项记录 `target`（目标）、`applied`（控制器已生效）与 `retained`（实际在途占用），按 `max(target, applied, retained)` 保守扣减，防止缩容或控制器崩溃重启期间发生超发。
 2. **双车道防饿死仲裁（[core/dispatch.py](../general-rollout/core/dispatch.py)）**：作答与独立验证共享物理沙盒与工具槽总量。当有验证待派且当前在途验证为 0 时，调度器强制预留 1 个槽位给验证车道避免积压饿死，其余槽位优先补满作答，空闲余量再分配给验证。
 3. **同服务作答与裁判联控**：若作答服务与裁判服务共用 `service` 或 `quota`，两者并发之和受 `service_slots` 共同限制，裁判已占用的并发会实时从可派发作答余量中扣除；当出现裁判失败、60 秒以上长等待或限流时，裁判并发自动退避降至 1 并维持 90 秒。两者分属不同额度时完全解耦，互不压低并发。
-4. **首题定标与阶梯放量**：
-   - 每个数据集/分项必须先在单并发下跑通首题（pilot），完成提交、归档、协议审计、判分与复判验收后才允许全量放开（正常模型 0 分可通过链路验收；孤立基建异常允许用同项后续题重试，最多 3 次）。
-   - 跨批实验由 `calibrate` 在全局并发 1 下逐组完成定标，随后由 `scale` 按预设阶梯档位（`steps`）逐级扩容（一次至多升一档，缩容或暂停至 `0` 立即生效），`supervise` 按先缩后扩与加权公平策略在各分片间动态移交容量。
-5. **跨项自动补位**：派发器按配置顺序扫描待派队列，前项受首题验收、镜像未就绪、工具槽上限或熔断挂起约束时，立即扫描后续就绪分项填满空闲作答槽，约束解除后自动恢复原优先级。
+4. **直接使用可用并发。** 按[工作区派发规则](../AGENTS.md#提交预检与并发派发)，正式 rollout 禁止定标、首题验收、小批试跑和逐级放量。接入验证由用户另开任务。扣除已占用和待确认的槽位后，直接按任务上限与平台余量分配容量。运行中根据限流、异常和实测吞吐调整并发。
+   - [调度器说明](../general-rollout/README.md#跨批采集入口)中的 `calibrate`、`pilot` 和 `scale` 档位描述了已配置这些机制的作业如何运行。保留历史凭证与容量账本，禁止把这些步骤套用到正式 rollout。
+5. **跨项自动补位。** 派发器按配置顺序扫描待派队列。前项受镜像、工具槽上限或熔断挂起约束时，立即扫描后续就绪分项填满空闲作答槽，约束解除后自动恢复原优先级。
 
 ---
 
@@ -175,9 +175,20 @@ flowchart TD
 | 评分路径 | 执行位置 | 核心机制 | 适用基准 |
 |---|---|---|---|
 | **路径 A：确定性规则与符号** | 开发机隔离进程 / 分析机 | MathArena 符号等价、官方指令/视觉指标检查器 | ArXivMath、Apex、IFBench、MMMU-Pro、OfficeQA、GPQA、DeepMath、Nemotron-IF、IFEvalG、VQA、Arena |
-| **路径 B：独立离线容器验证** | 独立 `mode="verify"` 断网容器 | 模型路由指黑洞（零调用），干净容器应用补丁/代码跑隐藏测试 | DeepSWE、DeepCoder |
+| **路径 B：独立离线容器验证** | 独立 `mode="verify"` 断网容器 | 模型路由指黑洞（零调用），干净容器应用补丁/代码跑隐藏测试 | DeepSWE、DeepCoder、SWE-Gym |
 | **路径 C：原地验证与终态导出** | 同作答容器 `post_verify` / 宿主机 | 作答后同容器注入隐藏测试，或导出终态文件在宿主机跑断言 | SWE-rebench、TMax、Workplace、AutomationBench |
 | **路径 D：统一 LLM 裁判** | 开发机直连裁判 API | 固定 `temp=0`、`minimal`、`32k`，幂等账本 + SSE 流式恢复 | HLE-Diamond、AA、AA-LCR、BrowseComp-Plus、Science Open/Python、DR Tulu 2 |
+
+#### 结构化回答提取与判分恢复
+
+新实验默认通过[适配器注册入口](../general-rollout/benchmarks/__init__.py)加载本节的共享解析器和下文的 SWE-Gym 验证协议。[默认路由回归](../general-rollout/tests/test_grading_defaults.py)检查实际加载的函数和随作业冻结的依赖。历史作业按原提交复现，协议修复使用独立重判记录。
+
+适用于 `eval-pre` 的 JSON 最终回答协议。优先核对冻结的官方评分器或权威公开实现，单独注明因任务改造而引入的实质条件。定位大量格式失分时，按原件摘要核对最后一个有效回答、解析结果与裁判请求摘要。只记录聚合计数、指纹和脱敏标签。
+
+1. 使用 `general-rollout/benchmarks/_answer_json.py` 的共享解析器并在适配器中声明依赖。直接解析普通 JSON。若首尾为匹配的 Markdown 围栏且包住整个回复，取块内的唯一 JSON 值。保持原件不变，禁止补字段、转单位猜值、从多块中挑有利答案或把说明中的片段当作最终提交。
+2. HotpotQA 核对答案及支持句，TAT-QA 调用冻结官方函数，力学保留数值和量纲，Geometry3K 保留几何证书。ORBIT 必须保留答案、逐项声明、引用与对应原页。校验原空载荷的摘要后才重放已恢复的输入，按原协议检查每一项事实、引用及答案。相同载荷直接复用有效回执。
+3. 独立版本重放归档作答。用 `tests/test_answer_json.py` 和原评分测试核对等价包装、错误内容和不完整包装，验证输入恢复与判分变化分别可追溯。锁定版本自 `9f924cf54ada38653e7b678704fdbc1bcb47b708` 起包含本修复。新任务从包含修复的框架版本冻结清单，运行中的旧作业保持原版本。
+4. 保留首次得分、修复提交、重放摘要和原分母。新满分仍需通过原资格与整轨筛选，已完成且有效的筛选不重跑。按[重新交付流程](trajectory-delivery.md#判分变更后的重新交付)发布数据。[已验证的归档重放](../abra-experiments/task-29-general-rollout/json-replay/json_scores.py)
 
 #### 路径 A：确定性规则与符号判分
 
@@ -190,11 +201,20 @@ flowchart TD
 
 #### 路径 B：独立容器离线验证（`mode="verify"`）
 
-适用于需要“干净环境 + 独立重放测试”的代码题（**`DeepSWE`**、**`DeepCoder`**）：
+适用于需要“干净环境 + 独立重放测试”的代码题（**`DeepSWE`**、**`DeepCoder`**、**`SWE-Gym`**）：
 
 - 作答归档后，`grade.verification` 为样本构建一份 `mode="verify"` 的离线输入包，将 `ABRA_MODELS_JSON` 指向离线黑洞 `http://127.0.0.1:1/v1`、工具集设为 `[]`，写入 `verify-ready.json` 交给控制器排入验证车道（或对 FC 后端同步创建离线云沙盒）。
 - **DeepSWE**：在同版干净断网容器内校验 `base_sha`，挂载只读 `model.patch` 与隐藏的 `/tests/{test.sh, test.patch, grader.py, config.json}`，以 1,800 秒超时运行 `test.sh`。退出码 `124` 计 `0`（`tests_timeout`）；解析 `reward.json` 作为最终分数（若明细与奖励存在冲突记录诊断标记 `reward_conflict`，不篡改官方奖励）。
 - **DeepCoder**：单轮生成代码后提取最后完整 Python 围栏块，送入 2 核 / 2 GiB 断网 `rLLM` 容器（1,800 秒，大输入自动 gzip 压缩并校验 SHA-256），跑完 LCBv5 / TACO / PrimeIntellect 全部测例（取消部分源最多抽测 15 点限制），宿主机二次核对测试数组与容器结果一致，全部通过才得 1 分。
+
+##### SWE-Gym 独立验证
+
+以下适用于 `eval-pre` 的 SWE-Gym-Verified，发布方实现锁定 `ecb39c8a`，协议为 `swe-gym-verified-ecb39c8a-grouped-1`。[独立版本](../abra-experiments/task-29-general-rollout/swe-gym-replay/version.json)记录实现提交、发布方源码包、沙盒运行器与宿主适配器的摘要。使用该版本前，核对 `general-rollout/benchmarks/swe_gym` 和 `general-rollout/tests/test_swe_gym_protocol.py` 来自同一提交。在该提交的 `general-rollout/` 目录运行 `python -B -m unittest discover -s tests -p test_swe_gym_protocol.py -v`。对照[离线回归记录](../abra-experiments/task-29-general-rollout/swe-gym-replay/checks/regression.json)，确认发布方源码包参与测试，未跳过路径解析与配置保护检查。
+
+1. **绑定原作答。** 从已验证归档取提交的 `model.patch`，复核样本、原作答身份、文件哈希、基线提交和镜像摘要。独立验证保持原版镜像、网络禁用、工具为空、模型调用为零。教师不可见官方解答和测试材料，模型补丁组的验证输入也不带官方解答。空补丁和模型补丁无法应用按原协议记零。
+2. **恢复测试边界。** 用发布方 `test_patch_paths` 解析官方补丁和追加反例的读写路径，包括修改、创建、删除、重命名和复制。结合套件文件与 `test_reset_paths` 恢复测试基线及受影响的配置。先隔离阻挡父路径的文件或符号链接，再处理新建目标的占位内容，防止沿链接写出工作树。保留模型的业务修改，完整应用原测试补丁及追加测试。测试配置在运行期间发生变化、基线恢复失败、官方测试补丁应用失败或测试收集异常时保留未决。
+3. **逐个核验参数实例。** 同时保留 pytest 完整节点名和发布方按空白切分后的键。完整名精确匹配，短名匹配该键下全部完整节点，不按任意前缀扩展。相同节点的重复报告去重。发布方内置解析器对重复键保留末项，本协议要求组内每个成员均为 PASSED 或 XFAIL，不能让同组通过项覆盖失败。目标测试（FAIL_TO_PASS，含追加反例）与回归测试（PASS_TO_PASS）均按原清单逐项核对。有效失败计零，缺测、同一节点判词冲突或无法可靠匹配时未决。
+4. **批量异常的归因和重放。** 对同一题分别在三个干净容器运行原版、官方修复、归档模型补丁。对比执行阶段、同组完整名称集合哈希、测试总数、失败数和缺失数。三组缺失一致优先核对解析，只有模型组卡在官方补丁时核查恢复范围。确认共性偏差后，独立冻结修复，运行自动回归并用原补丁复判同源已判和未决样本。保留两版运行身份及判定，筛选时绑定原件和新验证凭证。[对照证据](../abra-experiments/task-29-general-rollout/swe-gym-diagnosis/comparison.json)仅作诊断，禁止据此直接赋分。
 
 #### 路径 C：原地后置验证（`post_verify`）与终态导出断言
 
@@ -304,13 +324,12 @@ flowchart TD
 
 ## 七、延伸：训练轨迹筛选与交付
 
-当同一框架用于采集训练轨迹（而非纯公开评测）时，在 `certify` 和 `deliver` 阶段额外串联两道只读筛选，不修改已冻结的评测分母、分数或原始轨迹：
+**先按固定分母结清判分，再从合格原轨制作训练资产。** 入选、质量淘汰和格式排除都保留原答与原分。正式步骤见[训练数据交付手册](trajectory-delivery.md)。
 
-1. **六项基础资格（[core/decisions.py](../general-rollout/core/decisions.py) `select`）**：在分析机按 K3 分词器（[training/reader.py](../general-rollout/training/reader.py)）重建原始消息、图片 NaViT patch 展开与助手监督区间后，要求同时满足：① 正常完结（`complete`）；② 满分（`score == 1`）；③ 归档与离线复判均校验通过（`original`）；④ K3 整轨 token 数 ≤ 400,000（`length`）；⑤ 思考内容完整且无遮蔽/错配、至少有一轮非空思考（`thinking`）；⑥ 工具调用与返回 100% 配对（`tools`）。
-2. **整轨后置筛选（[training/post_rollout.py](../general-rollout/training/post_rollout.py) `whole-v1.1`）**：
-   - 源端扫描（[training/post_scan.py](../general-rollout/training/post_scan.py)）直接淘汰包含密钥/Token 泄漏（`CREDENTIAL`）或 DR Web 连续盲猜无来源 404 URL（累计 ≥ 3 轮且 ≥ 12 次，`BLIND`）的轨迹；
-   - 对思考文本中命中评测元词表 ≥ 15 次的轨迹，经脱敏后按轨迹等分 12 段生成 3 组视角，调用实验裁判（温度 `0`、关闭思考、上限 `192` tokens）识别猜测隐藏标答/逆向评分器的刷分行为（`GAME`），命中阈值即淘汰；
-   - 最终导出内容寻址的训练索引 JSONL，并由 `read-training` 在分析机独立全量回读验证 `full_tokens`、`supervision_tokens` 和图片解码一致。
+1. **基础资格。** `rollout certify` 在分析机通过[冻结读取器](../general-rollout/training/reader.py)回放。[六项资格](../general-rollout/core/decisions.py)包括正常完结、整题满分、归档与复判一致、原筛选口径整轨不超过 400,000 tokens、思考有效且无错配或遮蔽、工具请求与返回配对。
+2. **整轨筛选。** `rollout deliver` 先执行[源端检查](../general-rollout/training/post_scan.py)，排除凭据泄漏及符合规则的无来源 URL 盲猜。命中评测元词表阈值的候选进入[投机行为审阅](../general-rollout/training/post_rollout.py)，最多三个独立视角。通过后导出训练索引并回读，结果绑定 `training.json`。
+3. **原轨审计和 OCC 交付。** `occ deliver` 按原轨合并上游风险，复用有效审阅。质量首轮综合判断，疑似淘汰或无法有效判断才独立复核一次，分歧单列未决。两类审阅合计最多五次有效判断，独立答案判分和服务重试另计。逐段执行上游校验，按[正式计量口径](trajectory-delivery.md#监督范围与全量回读)核对目标范围。
+4. **交付验收。** `occ verify` 全量回读基础资产。需要通用合版数据时用 `occ mix` 实际生成，再带同一配方执行 `verify`。按[报告与 HTML 规范](trajectory-report.md)分别列出判分及入选变化、最终训练数据分布。
 
 ---
 
