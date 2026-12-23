@@ -1,0 +1,118 @@
+{
+  "verified_at": "2026-12-23T13:39:52.221810+00:00",
+  "branch": "main",
+  "remote_implementation": "a6e023fce1ffd31a05aa603a25304562f166564d",
+  "base": "e937c4c23a9977328552c3a13182967f0bff7fe4",
+  "scorers": {
+    "swe_gym": "32d9ddcce9581aa4aa60583a9708c94c56b04a43",
+    "json": "9f924cf54ada38653e7b678704fdbc1bcb47b708",
+    "both_ancestors": true,
+    "matching_pinned_files": 12
+  },
+  "upstream": "68b0da5cd9fcd488d65aabf39b34880812ae8f24",
+  "skills": 3,
+  "regression": {
+    "main": 204,
+    "fc": 6,
+    "exp": 9,
+    "total": 219,
+    "failures": 0,
+    "skipped": 0,
+    "checkout": "isolated with pinned upstream runtimes"
+  },
+  "task30": {
+    "reference": "fcbfbfeb7c8f2ebdbb8a36b5596307fac06ca867",
+    "matching_sources": 82,
+    "task_directory_diff": 0
+  },
+  "summary_html": {
+    "sha256": "1e581108c4c6c2c89da6093cf76657d410bb9d10f17cd3755e683c2d44cafb51",
+    "reproduced": true,
+    "data_id": "general_2026_12_23_v3",
+    "sources": 37
+  },
+  "assets": {
+    "total": 58,
+    "archived": 42,
+    "manifest_sha256": "4e3458bf009f98fc736f04f2467c9e7a192093beb23c7c52cfac503c1ab0cb8d",
+    "archive_receipt": "10e4c83c9076380c7fd5b383809288597a5cbd02e42fbf81079eb04439f44981"
+  },
+  "local_evidence": {
+    "t29-b01/post-rollout/whole-v1.1/interim/report.json": {
+      "label": "整轨筛选",
+      "sha256": "15974f48e0b07c0fe5cee72e3ac9c47bd4514aa8c7bbff386430a5740841a9a1"
+    },
+    "checks/global.jsonl": {
+      "label": "全局采样",
+      "sha256": "8cdaeb4549f1a1e09f5d1bf982c603e733de42899ca267a56696a58ad36fb9a0"
+    },
+    "t29-b03-fill/t29-b03-fill-dialogue/checks/replay/": {
+      "label": "两条原件",
+      "kind": "local_directory"
+    },
+    "t29-b04/t29-b04-contests/checks/transport/": {
+      "label": "254,521,869 字节输入",
+      "kind": "local_directory"
+    },
+    "t29-b07-mid/t29-b07-mid-terminal/checks/seed-transport/7be9e6fa-bd18-494d-948a-95ca99f5b2e4/": {
+      "label": "传输回执",
+      "kind": "local_directory"
+    },
+    "t29-b07-mid/t29-b07-mid-gym/checks/disk/": {
+      "label": "启动待核题",
+      "kind": "local_directory"
+    },
+    "t29-b08/t29-b08-feature/checks/original-preparation.json": {
+      "label": "准备凭证",
+      "sha256": "487ae2bfd4b5ed27b114c2419ba6a5502e79926cc89901fff23fc8c03e3f1f69"
+    },
+    "t29-b08/t29-b08-contests/verify-transport/": {
+      "label": "15 题",
+      "kind": "local_directory"
+    },
+    "t29-b08-mid/t29-b08-mid-contests/verify-transport/": {
+      "label": "3 题",
+      "kind": "local_directory"
+    },
+    "t29-b10/t29-b10-contests/verify-transport/": {
+      "label": "该组 13 题",
+      "kind": "local_directory"
+    },
+    "t29-b01/t29-b01-science/checks/unanswered.json": {
+      "label": "六次尝试",
+      "sha256": "d16733abb66f09095db46829e514d304569cce88009c657d5b2e493daeefd814"
+    },
+    "t29-b01/t29-b01-contests/verify-transport/282fc2da-0c43-4191-bcad-3db77fd1859b/transport.json": {
+      "label": "原回执与传输摘要",
+      "sha256": "5ac4a9b6ba68be884b11c6583a4a333adf045b232e63ef80bd936e27ccb50c2e"
+    },
+    "t29-b01/t29-b01-feature/runs/d1a295e6-0029-4e0f-9d01-372944664d26/receipt.json": {
+      "label": "Run",
+      "sha256": "ce26f68954895a6aab4e16ff989cfbdaf14ddb5d225ff500f9f4c78b9f0afa08"
+    },
+    "t29-b01/t29-b01-gym/checks/dispatch-10.json": {
+      "label": "SWE-Gym 前 10 题",
+      "sha256": "1d0d02e297e86b12aaadc059101081481e7c42994c127dab8dca4daae9f254d0"
+    },
+    "t29-b01/t29-b01-feature/checks/dispatch-1.json": {
+      "label": "FeatureBench 首题",
+      "sha256": "d32c00466353dff5d836a064a15ca57d04a0c04742bbc204f21fbf95568f648b"
+    },
+    "t29-b01/t29-b01-gym/checks/dispatch-11.json": {
+      "label": "SWE-Gym 第 11 题",
+      "sha256": "3d3c962b3e7577caf6a980c98de406c89825c00905af33dcb3592e93ca976f9d"
+    },
+    "t29-b01/t29-b01-feature/checks/dispatch-10.json": {
+      "label": "FeatureBench 第 10 题",
+      "sha256": "7ec31902a2dce5a75d4a670c9ac39b2a178669ea38ce9a4f7db4b15ebd609a43"
+    },
+    "t29-b01/t29-b01-gym/checks/dispatch-13.json": {
+      "label": "SWE-Gym 第 13 题",
+      "sha256": "1047c7e282e9c9a6e04b5211ec507d520821f6a24eefbb4d40af80f6440558d8"
+    },
+    "t29-b01/t29-b01-gym/checks/dispatch-14.json": {
+      "label": "SWE-Gym 最后一题",
+      "sha256": "fd77b5e770e9cb9f201399f09c0709efe1beefe1d90043e49cc62f6c435ee824"
+    }
+  }
+}
