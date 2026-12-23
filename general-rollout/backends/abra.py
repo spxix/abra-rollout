@@ -2,7 +2,13 @@
 
 import datetime, json, os, re, subprocess, tempfile, urllib.request, uuid
 from pathlib import Path
-from configs.service import DIGEST_HEADER, GATEWAY, model_config, private_text
+from configs.service import (
+    DIGEST_HEADER,
+    GATEWAY,
+    GATEWAY_SERVICES,
+    model_config,
+    private_text,
+)
 from core.files import encoded, freeze, read, sha
 from core.quota import exhausted, payment_required
 from core.dispatch import external_runs
@@ -78,6 +84,7 @@ def entry(c, schedule, dataset, *, tools=False):
     single = c.get("single_turn_max_tokens", 131072)
     require(type(single) is int and single in (131072, 262144))
     window, cap = (320000, 65536) if tools else (400000, single)
+    # Only the original 1214 profile uses its extended cap for both modes.
     if c.get("service") == GATEWAY:
         cap = model["maxTokens"]
     level = schedule.get("thinking_by_dataset", {}).get(
@@ -186,7 +193,7 @@ def payload(c, schedule, clear, dataset, backend, inputs, verify=False):
         ABRA_GENERAL_TRACE="0" if verify else "1",
         ABRA_MODELS_JSON=json.dumps(dict(providers=route), separators=(",", ":")),
     )
-    if not verify and c["service"] == GATEWAY:
+    if not verify and c["service"] in GATEWAY_SERVICES:
         env["ABRA_SESSION_AFFINITY_HEADER"] = DIGEST_HEADER
     if not verify and "compact_threshold" in c:
         threshold = c["compact_threshold"]

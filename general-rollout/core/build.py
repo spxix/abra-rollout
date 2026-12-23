@@ -3,7 +3,7 @@
 import json, re, shlex, time, subprocess
 from pathlib import Path
 from backends import abra
-from configs.service import DIGEST_HEADER, GATEWAY
+from configs.service import DIGEST_HEADER, GATEWAY_SERVICES
 from backends.abra import require
 from backends.analysis_host import ssh, sessions
 from core import grade
@@ -108,7 +108,7 @@ def default(out, c):
         config=dict(agentConfig=clear),
         env=dict(ABRA_MODELS_JSON=json.dumps(dict(providers={c["service"]: provider}))),
     )
-    if c["service"] == GATEWAY:
+    if c["service"] in GATEWAY_SERVICES:
         body["env"]["ABRA_SESSION_AFFINITY_HEADER"] = DIGEST_HEADER
     rec, item, profile = run(
         root, c, "answer", {"arithmetic": dict(clear=clear)}, encoded(body)
