@@ -1,0 +1,919 @@
+{
+  "started": "2026-12-23T06:27:01.078507+00:00",
+  "at": "2026-12-23T06:27:04.215657+00:00",
+  "accepted": 128,
+  "datasets": {
+    "deepswe": 113,
+    "office": 15
+  },
+  "verified_profiles": 128,
+  "first": "9c62ce2a-e7f2-4a8d-b2e7-28c2526d6d4d",
+  "office": "1055cc5a-67e9-41da-a02b-c183f6e540db",
+  "last_accept": "2026-12-23T06:25:53.350614+00:00",
+  "model": "dsflash1214-alldata1221",
+  "image": "acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com/spx-sandbox/abranext@sha256:926b4f9f7fdadc3ed3442c491ac0f292682f2c45c9d479877f1d4d9648b789dc",
+  "endpoint_sha256": "b7e839ffffb4f7bfb239335ccf0add199eef9318f791f9406d005972bb46fb0a",
+  "affinity": "X-Digest-Session-ID",
+  "cleared": {
+    "env": 31,
+    "secretEnv": 24
+  },
+  "records": [
+    {
+      "run": "9c62ce2a-e7f2-4a8d-b2e7-28c2526d6d4d",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:20.354925+00:00",
+      "receipt_sha256": "5dec162740e34088c1fc8dce3841447165696c290bdb5842389fb5662f798c87",
+      "observed": "2026-12-23T06:26:58.009642+00:00"
+    },
+    {
+      "run": "d8701f37-bd9a-49df-9e02-a6861511cf88",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:20.587990+00:00",
+      "receipt_sha256": "3b170903288fb863fb4e9f102a99782ecd6854536149f5aedccc0206bd954a26",
+      "observed": "2026-12-23T06:26:58.143005+00:00"
+    },
+    {
+      "run": "50692ea2-a00a-460c-bf04-1648b14d4f57",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:20.462874+00:00",
+      "receipt_sha256": "4962f660a43cf1349c91775189daf92d25a23c85c1eb2d625e6930bca1965364",
+      "observed": "2026-12-23T06:26:57.966301+00:00"
+    },
+    {
+      "run": "65b7c5a0-d152-4b04-b032-7b6ab3f35b92",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:20.370686+00:00",
+      "receipt_sha256": "4e49a089beb39ffbea1bad5a14b51874e169ad6957489f74342db163e90b92a0",
+      "observed": "2026-12-23T06:26:58.100380+00:00"
+    },
+    {
+      "run": "055e32fd-44d2-4a9c-8a7b-6e7439606a24",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:21.415992+00:00",
+      "receipt_sha256": "3411a3db5586f78af4b689e6a4015ccf094e03451396ddfb527c5ae80fba8019",
+      "observed": "2026-12-23T06:26:57.960591+00:00"
+    },
+    {
+      "run": "708ad1e7-89c7-4207-8f7e-eb070815fe8a",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:21.221454+00:00",
+      "receipt_sha256": "2c043c60e35c8cb66a362a78fe75327ac02c6208efa68373bf08ff85794d1d46",
+      "observed": "2026-12-23T06:26:58.097223+00:00"
+    },
+    {
+      "run": "ff287d5b-e24f-49ac-853d-e79ca2517796",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:21.253444+00:00",
+      "receipt_sha256": "860cf525d4cc926dcf032bcc0342eaa90d081115ecf06a92a59fb18c522d48d7",
+      "observed": "2026-12-23T06:26:58.147959+00:00"
+    },
+    {
+      "run": "138dbadc-bda9-4d32-963d-51ee980329fe",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:21.522463+00:00",
+      "receipt_sha256": "014aa5fea8434694983f537292f66aba5fc2566151d185888e675f5acaa453ef",
+      "observed": "2026-12-23T06:26:58.005271+00:00"
+    },
+    {
+      "run": "24994ad7-8625-4ece-ba96-cfa79ac2b295",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:22.360663+00:00",
+      "receipt_sha256": "29e5bf3ec185fc47ae2151986b21a045e0bbb5ef86e5cb5c6664e1b9215d45eb",
+      "observed": "2026-12-23T06:26:58.033656+00:00"
+    },
+    {
+      "run": "7568e190-78b2-49c5-b533-7ae3a13d3e30",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:22.341984+00:00",
+      "receipt_sha256": "e9fa28797f0abe1639a62c298d6f9b890038cd5f111991d990892acbdc360879",
+      "observed": "2026-12-23T06:26:58.117039+00:00"
+    },
+    {
+      "run": "dfd51a44-95e3-4513-9773-562820e4e24c",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:22.401094+00:00",
+      "receipt_sha256": "d0af7c7272a2c0a6dbaa684bdc2e1cb0eaffb802677c0f9e9a495b6e488b5f2e",
+      "observed": "2026-12-23T06:26:57.951392+00:00"
+    },
+    {
+      "run": "29a5084b-d353-4efe-aaa1-9781c0bd0ef2",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:22.599965+00:00",
+      "receipt_sha256": "06b60a997580686db8e15d11bf1816bd8b77fc82a1dd4b061785c4e65820307f",
+      "observed": "2026-12-23T06:26:58.069805+00:00"
+    },
+    {
+      "run": "1035120b-31f7-46d6-939b-ef66954a2811",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:23.188315+00:00",
+      "receipt_sha256": "cafe9fd30d16441def40453f73e110f6537779bc6ac9e47020ba92d54fddd578",
+      "observed": "2026-12-23T06:26:58.201037+00:00"
+    },
+    {
+      "run": "ab9b4051-5bb4-4e04-9d73-84c5350fb249",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:23.206304+00:00",
+      "receipt_sha256": "ee652f1278d4099a7acffa4bb354ad573eed64ca2bfbfdfb3a4220a4ed27e8e0",
+      "observed": "2026-12-23T06:26:58.190886+00:00"
+    },
+    {
+      "run": "a3e9cfb8-1158-4eaf-8261-6b8e63397402",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:23.274875+00:00",
+      "receipt_sha256": "6d63b2d1206062151f157edab4452246bb1073f8b6a983fc39997412634cb91c",
+      "observed": "2026-12-23T06:26:58.221177+00:00"
+    },
+    {
+      "run": "f3af7261-49c6-464c-b2f4-c5c0a2b649d6",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:23.393410+00:00",
+      "receipt_sha256": "f5e5e827a8583e693e498d22613ad9203da1b90bbe31ae1279b9f92b8ed1ae7c",
+      "observed": "2026-12-23T06:26:58.250684+00:00"
+    },
+    {
+      "run": "1726b450-bf11-46e9-9d9e-1d3bc050085c",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:24.312341+00:00",
+      "receipt_sha256": "02dbf3b6d9d7aae01fa3b539815351297c3590d5558d6b785befea3cfc227f74",
+      "observed": "2026-12-23T06:26:58.287681+00:00"
+    },
+    {
+      "run": "423a9ed9-e78b-4b92-a4f5-085e0bd6fa76",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:24.248998+00:00",
+      "receipt_sha256": "c1b89c84caf9ed35ee544872bc2f9c67659f6210f065734d7a4dc0f2d82ca5ab",
+      "observed": "2026-12-23T06:26:58.272891+00:00"
+    },
+    {
+      "run": "68e52904-3741-40a1-a79d-dc28f4f573eb",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:24.373972+00:00",
+      "receipt_sha256": "852008630d12bd6971b563a26d9120fb3f939da35767cb870482cc28bbb0d45c",
+      "observed": "2026-12-23T06:26:58.290535+00:00"
+    },
+    {
+      "run": "0d2c4cf9-c5b5-4273-b596-3468421e1e60",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:24.518434+00:00",
+      "receipt_sha256": "c53dfb4a158f6960df320d6a29f110f166229a94898f673cf161cef2fd8900b9",
+      "observed": "2026-12-23T06:26:58.324593+00:00"
+    },
+    {
+      "run": "041a1a8a-860c-47bf-a206-64c7ba5c70c8",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:25.029577+00:00",
+      "receipt_sha256": "1658aed707ae0302b29e98d9fc49663ec7a4d3fed9dff79bb726ffd0abaa19ea",
+      "observed": "2026-12-23T06:26:58.310289+00:00"
+    },
+    {
+      "run": "0d2d1930-c859-405f-a151-a07ee0111a37",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:25.029241+00:00",
+      "receipt_sha256": "9a74a75271e9bd683844c06d84e43ae41c59493365019b97b39cf692f142faf7",
+      "observed": "2026-12-23T06:26:58.313932+00:00"
+    },
+    {
+      "run": "c0c33fb7-2bd4-4d8d-8f46-6447a7614bfd",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:25.152048+00:00",
+      "receipt_sha256": "ead595a6d994ea5a452e719506d73ddb32975ac75abd01e572f6f25b7c084eb4",
+      "observed": "2026-12-23T06:26:58.414905+00:00"
+    },
+    {
+      "run": "81cd161a-dccb-4c65-bcda-d600c5303fc9",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:25.281385+00:00",
+      "receipt_sha256": "a6ecee8c19a9dce7db9dc614cfc6721dee4c5b624cf65985df133227d0b8c6fe",
+      "observed": "2026-12-23T06:26:58.347082+00:00"
+    },
+    {
+      "run": "59b167fa-05de-4d5c-8a24-0bfdd9b63ace",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:26.108345+00:00",
+      "receipt_sha256": "b645fa9d3652b018fb0b5b5a1bba6cce087210a7202712f577f7332dc6986071",
+      "observed": "2026-12-23T06:26:58.469672+00:00"
+    },
+    {
+      "run": "030dd785-e140-454f-bdbf-e2863aad9bb1",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:25.944610+00:00",
+      "receipt_sha256": "e65512edd5ddda8021a9ce33a8fbff6b18509555a4be045e4d4c255b4f2ca99c",
+      "observed": "2026-12-23T06:26:58.479155+00:00"
+    },
+    {
+      "run": "7463a921-793f-4948-af88-92904b58f8f3",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:26.398750+00:00",
+      "receipt_sha256": "44be48d04c45778dbc71d5808c218ede476df87cfc103d0fd3fcfd529829be1c",
+      "observed": "2026-12-23T06:26:58.488357+00:00"
+    },
+    {
+      "run": "bb82d502-0a32-41dc-8416-cd55c5452279",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:26.408684+00:00",
+      "receipt_sha256": "53d89beebe3d3187a46002f425ced07c4b07b9102fb9ec3bed430df67428b92d",
+      "observed": "2026-12-23T06:26:58.506499+00:00"
+    },
+    {
+      "run": "9f01776d-efdb-499a-8fb3-18256212bb9e",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:27.189556+00:00",
+      "receipt_sha256": "b591090d9c278c93990062417caef19f7b04023c0d120f274247c1154bca90d1",
+      "observed": "2026-12-23T06:26:58.515992+00:00"
+    },
+    {
+      "run": "a713b7e9-315b-4aa3-8462-c04af1db2659",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:27.436834+00:00",
+      "receipt_sha256": "6e55ca68b277022c9fa355ed28638b8b4c2518c984cbd772af20fbf655965634",
+      "observed": "2026-12-23T06:26:58.526875+00:00"
+    },
+    {
+      "run": "bd0216fa-fb72-405d-b6fe-7c1f47e42549",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:27.749185+00:00",
+      "receipt_sha256": "1f5bf2cbdcead507a62b48ee752add6bdf314e23f3b9ea4ad58d4b3ac389e5c1",
+      "observed": "2026-12-23T06:26:58.564367+00:00"
+    },
+    {
+      "run": "8b6a00f1-5aa5-470c-840c-0a859ba19bc5",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:27.532204+00:00",
+      "receipt_sha256": "52cec3ce77b5419ccf520c61caadb8172b0b0c864825b26dd30f9c793bd8f124",
+      "observed": "2026-12-23T06:26:58.529661+00:00"
+    },
+    {
+      "run": "79cbf507-8815-40ef-a9d0-a293b77b2ce9",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:28.745999+00:00",
+      "receipt_sha256": "f248115eaac367b9fde8dc2ff96bb4fc6ebaae715b7e1ff9c9207f3a2bdea55c",
+      "observed": "2026-12-23T06:26:58.545321+00:00"
+    },
+    {
+      "run": "6a392ba0-4cb6-4ec7-94ab-dac5d4618a8f",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:28.925002+00:00",
+      "receipt_sha256": "0f635e3b562ed64a081dac3ce719ad2bddd893b0825c142a9d8edb3ec8cac652",
+      "observed": "2026-12-23T06:26:58.624355+00:00"
+    },
+    {
+      "run": "07056b11-9c3a-44f1-b151-bd037557d58c",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:28.858751+00:00",
+      "receipt_sha256": "53e92c7a873db05a3fae3ac6b382b4e11dec42afba444459d115ef13258041f0",
+      "observed": "2026-12-23T06:26:58.578548+00:00"
+    },
+    {
+      "run": "dd99e898-9169-4935-ad4a-7e375b785962",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:29.081179+00:00",
+      "receipt_sha256": "c04d327ee4e2405563c5b7bba7ff359288ded8cfec9674ed73e6bb158be6a2ab",
+      "observed": "2026-12-23T06:26:58.653806+00:00"
+    },
+    {
+      "run": "0a364dcf-6818-4325-9826-2003f029af66",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:29.807029+00:00",
+      "receipt_sha256": "f1d12e37ea8b5026dc215a86151543d5f3cf20d9d0b4fb627e0117f2a232839b",
+      "observed": "2026-12-23T06:26:58.650804+00:00"
+    },
+    {
+      "run": "ebe54e66-36de-4803-81bf-19cf28e64532",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:29.845732+00:00",
+      "receipt_sha256": "bf3276a7ecdf5f131d714f7cbc37fabc81d4ad5f229cf9efc614cc86cb4f233c",
+      "observed": "2026-12-23T06:26:58.675744+00:00"
+    },
+    {
+      "run": "0340ae2f-d6d3-4163-9418-dff787ba7bff",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:30.012716+00:00",
+      "receipt_sha256": "987a351d02df873cdbb131426489f60c7212965fb25515eaee54a6e9cea4b94a",
+      "observed": "2026-12-23T06:26:58.678741+00:00"
+    },
+    {
+      "run": "2c3f1c2a-8140-407e-aafb-b0ab6c64607d",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:30.055684+00:00",
+      "receipt_sha256": "1758eb5db60dcfacdeab6882149fb6da676fa133134fb10911f9f2a64a34f139",
+      "observed": "2026-12-23T06:26:58.707665+00:00"
+    },
+    {
+      "run": "87a9c457-f1bd-4c9c-ba25-b9e6f5f708be",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:30.518723+00:00",
+      "receipt_sha256": "454d9ee8251d82dfbd9e30836c29528c419ba6e2b32cd444860e871902f9b463",
+      "observed": "2026-12-23T06:26:58.728829+00:00"
+    },
+    {
+      "run": "c038d408-ba9e-474b-9ad5-e94ef9d8e7fd",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:30.652533+00:00",
+      "receipt_sha256": "bb2376d05554c5cae520476cd6a99e3b027ef3b49e79618b2e2c79710de1f16b",
+      "observed": "2026-12-23T06:26:58.734103+00:00"
+    },
+    {
+      "run": "8d905e71-0016-4b61-b69c-c0521bd52adc",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:30.952989+00:00",
+      "receipt_sha256": "1604a9f7cd199caf8d4cf3dc9b6431e295bb882c473e4fd830c9ea8be17dd1bd",
+      "observed": "2026-12-23T06:26:58.744018+00:00"
+    },
+    {
+      "run": "7d49dffb-51a1-43b0-823e-f579f8528ee3",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:30.968830+00:00",
+      "receipt_sha256": "a0dc82e73c3ec5ff5cd19731c2a90398b932f5cca7a167a9b85bc9c5c1df6b40",
+      "observed": "2026-12-23T06:26:58.757869+00:00"
+    },
+    {
+      "run": "138ad462-3e8c-4b6c-bc4b-1731a3ea3645",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:31.390173+00:00",
+      "receipt_sha256": "9aa353b171f04047ee84124b04996b40d9d4cb9b4154ac8794a96aaf90bb844e",
+      "observed": "2026-12-23T06:26:58.769554+00:00"
+    },
+    {
+      "run": "88fc69a2-aa36-48a9-8d40-8d71c39ceec2",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:31.621306+00:00",
+      "receipt_sha256": "3e810eebbc0ec187895fe92e3f3b6f6f12970ce7ce4445644fe46d81f4a175c4",
+      "observed": "2026-12-23T06:26:58.793685+00:00"
+    },
+    {
+      "run": "4501d410-4700-4e4b-a4f7-e776f7a09e30",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:31.860631+00:00",
+      "receipt_sha256": "59339788572a2283619990a6408f99c9e74ae6cb81cc72906b46cc95fc1becf5",
+      "observed": "2026-12-23T06:26:58.819688+00:00"
+    },
+    {
+      "run": "e6a78a09-3fcc-4e8e-b1d3-6a9113988370",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:31.889102+00:00",
+      "receipt_sha256": "b2e7fe8d6ad60dc46b02b5c08b2c83e6ad7c1e26059f341e92c63b82ff348150",
+      "observed": "2026-12-23T06:26:58.817044+00:00"
+    },
+    {
+      "run": "84d2cd9c-3c7a-4253-8294-5ff51bceab56",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:32.302798+00:00",
+      "receipt_sha256": "58edc5833b60bc0483fb854de3c52b84334e5ddf8a0888a9767ca598728556b9",
+      "observed": "2026-12-23T06:26:58.860259+00:00"
+    },
+    {
+      "run": "a489577c-dd72-4560-bf90-4b2b89b11ff5",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:32.438789+00:00",
+      "receipt_sha256": "7ae41af6c407f972fb7a7577d999ef77905362d497207b92608438eff2471100",
+      "observed": "2026-12-23T06:26:58.855113+00:00"
+    },
+    {
+      "run": "adcbf911-b698-4d4b-b92f-e0d3f642abcd",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:32.599419+00:00",
+      "receipt_sha256": "70aedd338081ed2605c01f3c42d6d0f60f4377d023469e173d778e12d40c851b",
+      "observed": "2026-12-23T06:26:58.857686+00:00"
+    },
+    {
+      "run": "67269a3f-6c9c-42f5-b58a-65e3f938f63f",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:32.815790+00:00",
+      "receipt_sha256": "31b0f083e3c28d77f69012da509f88a0b5945e3d5ae429a714c888d546f0638b",
+      "observed": "2026-12-23T06:26:58.893295+00:00"
+    },
+    {
+      "run": "97923007-0929-4ed4-a148-a60f47a2fbe8",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:33.136619+00:00",
+      "receipt_sha256": "d4aff497d7dfd7aa61aa5e41fd0abe52b42a8aec90fcc17a75923772d43e5fb7",
+      "observed": "2026-12-23T06:26:58.901228+00:00"
+    },
+    {
+      "run": "ee873730-a1a8-4717-abb2-f78feb1f1017",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:33.167967+00:00",
+      "receipt_sha256": "1722e36090860dbe620c29636d955f705a309edfd32895da27da895c7ef9f4c6",
+      "observed": "2026-12-23T06:26:58.886208+00:00"
+    },
+    {
+      "run": "e6f00989-ebb3-43d2-90e8-e02e275fda1a",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:33.361281+00:00",
+      "receipt_sha256": "13081cc382c94cc27ff3a3cc00efbd44eec8963ed40d8a01a3a25011686e9545",
+      "observed": "2026-12-23T06:26:58.912589+00:00"
+    },
+    {
+      "run": "eeb2cc1f-accd-443a-962f-8ebb61fc816c",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:33.905413+00:00",
+      "receipt_sha256": "08d95596db6135a7dccc25a1b3f36db4986a36ec0505cb4d3367d439b0e93e2f",
+      "observed": "2026-12-23T06:26:58.943363+00:00"
+    },
+    {
+      "run": "73b38554-a29e-4924-aa8f-9dd77158736a",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:34.401262+00:00",
+      "receipt_sha256": "131f8f30f21f4857bcfdcf2802b258c4780b2c8643fee0fa726dee0255c5b301",
+      "observed": "2026-12-23T06:26:58.959290+00:00"
+    },
+    {
+      "run": "13dc073e-007e-4a33-9ef5-e7d262796e4d",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:34.873280+00:00",
+      "receipt_sha256": "1a35d53167dd5cdac5a6e94c61018d615e8c0feff73aa0fd0fc0d45a02e43fe6",
+      "observed": "2026-12-23T06:26:58.974470+00:00"
+    },
+    {
+      "run": "0c5dcd5b-ae6d-4c00-b4ea-8234fce22a1d",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:35.151195+00:00",
+      "receipt_sha256": "7085320146585fd46a9978d5d573b22ecbe05d3f7a4667a4958894b7f268d239",
+      "observed": "2026-12-23T06:26:58.970806+00:00"
+    },
+    {
+      "run": "97e92524-f8fa-40b0-8778-3f3c4e13f4db",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:35.462563+00:00",
+      "receipt_sha256": "5bca11841c3212a612bdc3a9b93e1a3d0054599cb273742a74602b9a5200fb09",
+      "observed": "2026-12-23T06:26:58.977321+00:00"
+    },
+    {
+      "run": "18df1c47-799b-4d11-aa7c-faae4b23c4b1",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:35.958774+00:00",
+      "receipt_sha256": "0983ed0ab927e31ab8c8b1495042c0b640b16c78d0f48f39698bc3409f77e5ac",
+      "observed": "2026-12-23T06:26:58.989041+00:00"
+    },
+    {
+      "run": "b2cf310e-07ba-42ae-8bbb-8d38da925ab9",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:36.382246+00:00",
+      "receipt_sha256": "65979021001588e6610866b1444cbcf4b0ff54cad41dd1e22f00b7f02cd7301d",
+      "observed": "2026-12-23T06:26:58.996128+00:00"
+    },
+    {
+      "run": "aff975ae-b42e-4e36-86cc-16dff31812d0",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:36.480784+00:00",
+      "receipt_sha256": "8396cde4a6cdcdbdcea7bf28c8d4516775fabdf57d44722ec76b4bf49bed3ab0",
+      "observed": "2026-12-23T06:26:59.011861+00:00"
+    },
+    {
+      "run": "a85494de-3a7d-41ca-a2f3-b08858890d03",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:36.850530+00:00",
+      "receipt_sha256": "1cd697d11b682292326a5be163ff36468150d76ed85c6411adff7c45eb5bc11a",
+      "observed": "2026-12-23T06:26:59.021067+00:00"
+    },
+    {
+      "run": "5d80c2a5-0399-4bc6-bbe1-12ed242d3694",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:37.216183+00:00",
+      "receipt_sha256": "9a86c57fcac77530e7b1c7113754f1ff21e557142e6c9f97ecf67748634c2a9a",
+      "observed": "2026-12-23T06:26:59.024675+00:00"
+    },
+    {
+      "run": "e682d6e8-0802-44f2-8caa-21800d0440e8",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:37.698135+00:00",
+      "receipt_sha256": "6cd45e7af0a42818fbe613ba097cb05733c4f2862bfc1299c68ff230f23acf03",
+      "observed": "2026-12-23T06:26:59.043766+00:00"
+    },
+    {
+      "run": "3dd1e62b-e34c-4aee-9251-ac039ca828b3",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:37.567052+00:00",
+      "receipt_sha256": "ef8cb01dffe7e0ffc7cf40ff22f6eae833b9c27e8dae988d13f26609d310c964",
+      "observed": "2026-12-23T06:26:59.048018+00:00"
+    },
+    {
+      "run": "623f8f4e-7f3f-4874-b8e9-37f9d1417526",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:37.756971+00:00",
+      "receipt_sha256": "8ec573f42594ff76f56851251f248deaffd12ac3a63e027d439d891a840dff9e",
+      "observed": "2026-12-23T06:26:59.060502+00:00"
+    },
+    {
+      "run": "7a3e146e-44e1-4157-b92e-4f9bfcc664a9",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:37.907942+00:00",
+      "receipt_sha256": "891992e9e1c75b5d839ff314fb2d6a615b4a85d02e0f0040429c3fd78f4f2b83",
+      "observed": "2026-12-23T06:26:59.077892+00:00"
+    },
+    {
+      "run": "f478cb35-7cba-429b-809b-d24c44218273",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:38.496166+00:00",
+      "receipt_sha256": "822c32a67c367cd31ac863fd4c5b26ece7da9f77ae2f35f19231157b0e8f4d69",
+      "observed": "2026-12-23T06:26:59.080811+00:00"
+    },
+    {
+      "run": "15be3761-6576-4d1d-a091-0fba646646e8",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:38.496023+00:00",
+      "receipt_sha256": "218a63c74b8c47a0cd6d2ec20ad8acbb93a185f6568e995b27bca19ea8c83797",
+      "observed": "2026-12-23T06:26:59.115362+00:00"
+    },
+    {
+      "run": "bec47037-ccd2-4b86-aa96-761b274e5b8c",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:38.495695+00:00",
+      "receipt_sha256": "85d3b463ce962c0bbbdab4df3d99f50011d8546b403cc29c77f8118e8515e272",
+      "observed": "2026-12-23T06:26:59.090128+00:00"
+    },
+    {
+      "run": "cf2c06df-b5ed-4020-81ee-5312c612d9e6",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:38.697208+00:00",
+      "receipt_sha256": "086c84116abb2a5d3f356cc2cf88ec74c54d589bbe182d5e462bfad168b7ce20",
+      "observed": "2026-12-23T06:26:59.119473+00:00"
+    },
+    {
+      "run": "9e3c7861-bde9-429f-b11b-0f5ed016dbd8",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:39.251646+00:00",
+      "receipt_sha256": "8ce931a16af7599b7a727f44937f417bfde21869a5442f6df472fdf770cb3f4f",
+      "observed": "2026-12-23T06:26:59.190991+00:00"
+    },
+    {
+      "run": "0bb52b84-b3c5-4215-8b0c-0f0f0d047b49",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:39.287746+00:00",
+      "receipt_sha256": "43d88b792e1e4b771db457e82305e70dfeb633a530050513f1fbeade7f8b15ed",
+      "observed": "2026-12-23T06:26:59.176050+00:00"
+    },
+    {
+      "run": "a58d94ad-ada4-428e-9ebd-2a8a2639f4a8",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:39.401602+00:00",
+      "receipt_sha256": "4513cf62b8b907105b246d464129c4ecf59fd661b51076780b6756787c7c8b5c",
+      "observed": "2026-12-23T06:26:59.137546+00:00"
+    },
+    {
+      "run": "081a1478-a7aa-4da4-aaff-3c35a5054de6",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:39.617416+00:00",
+      "receipt_sha256": "28017cb27d7e3efecf1569aa4d542593efd5a7b2f2cf2ca15185008581b3ad42",
+      "observed": "2026-12-23T06:26:59.140618+00:00"
+    },
+    {
+      "run": "d1f3d85f-7f2e-4406-974d-116934b92732",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:40.336863+00:00",
+      "receipt_sha256": "4c0c9a856db0af6a8ae2c1dd9352564937e629debc97ae78f0353909b472480c",
+      "observed": "2026-12-23T06:26:59.235314+00:00"
+    },
+    {
+      "run": "7095a05b-4cae-4378-8a0b-cffea7c16c67",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:40.178370+00:00",
+      "receipt_sha256": "d9915f6057ac85cc2702fd66e80c33b1fa3324f7825dd73df027b1b4720f3e1a",
+      "observed": "2026-12-23T06:26:59.247929+00:00"
+    },
+    {
+      "run": "883d80b9-69d0-4f42-9013-c3ba972b39b2",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:40.488924+00:00",
+      "receipt_sha256": "521e231ffaaafdb549d8270d0414347251749c97d764e51c3122b13a8c3a7aba",
+      "observed": "2026-12-23T06:26:59.251052+00:00"
+    },
+    {
+      "run": "560b09a5-b1e1-4534-87e7-ebc9b36b2db9",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:40.803272+00:00",
+      "receipt_sha256": "48079e178d3a1a3be2744aee2a94f20c81a17ae22eaafc6407d29b1ba0f31b7e",
+      "observed": "2026-12-23T06:26:59.263562+00:00"
+    },
+    {
+      "run": "c22c217c-220a-40bb-98ce-d8e825b96481",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:41.227786+00:00",
+      "receipt_sha256": "d40c572efc7bf1a13752f427929ed45ca03099a29128ed0cecaaa70ebffb6223",
+      "observed": "2026-12-23T06:26:59.284354+00:00"
+    },
+    {
+      "run": "d14cfe67-6f71-4059-93c3-2dfd396d12cd",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:41.335127+00:00",
+      "receipt_sha256": "2560fdceb0ddfa47bc6621d9536d49ea3dc9b266f97ae02836ba40e24c197c73",
+      "observed": "2026-12-23T06:26:59.299045+00:00"
+    },
+    {
+      "run": "d2813818-4693-4e39-a7f2-9d437bf1a5c4",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:41.363934+00:00",
+      "receipt_sha256": "a6886814c0e8b10cc8205930b94f6fd0537be58c18926ca483e0a31a1e649961",
+      "observed": "2026-12-23T06:26:59.313019+00:00"
+    },
+    {
+      "run": "3883a638-f9fa-4f90-a35d-311286ab1f70",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:41.672242+00:00",
+      "receipt_sha256": "615638fa773df28df3526dd1634bd9b93bee2b60ee9a68e7ffa698b1ce0bfda5",
+      "observed": "2026-12-23T06:26:59.327567+00:00"
+    },
+    {
+      "run": "e2623b26-5059-4795-9994-09172cd5aa85",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:42.148857+00:00",
+      "receipt_sha256": "cbdd2e0492c27ca5745fd2d7a7787a362cae3fdbe526427690f35d85441d8cf0",
+      "observed": "2026-12-23T06:26:59.334733+00:00"
+    },
+    {
+      "run": "df5b5969-4e4f-4efe-ad2d-6f2889294b39",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:42.052681+00:00",
+      "receipt_sha256": "66d0726b5fcef898492e4c01665436fef814aa50a348d1cb3a7b5398f41e6d86",
+      "observed": "2026-12-23T06:26:59.330264+00:00"
+    },
+    {
+      "run": "d0057e60-149e-4fde-bdc6-0f6925e61b9b",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:42.336658+00:00",
+      "receipt_sha256": "bc5a2ac61ce37d631f57e3f7fc65f3fc593369f523e955cc51b0ae695a604a53",
+      "observed": "2026-12-23T06:26:59.337336+00:00"
+    },
+    {
+      "run": "8b826440-31f0-449f-873f-6f8f65b5f1d9",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:42.778270+00:00",
+      "receipt_sha256": "37bb5834cbb196ba42cbffe343c3f6540c7d342257a53fd59c60c87af2e0afe9",
+      "observed": "2026-12-23T06:26:59.341189+00:00"
+    },
+    {
+      "run": "198dfa70-662f-440e-81d5-e66b19f356ea",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:43.405135+00:00",
+      "receipt_sha256": "d221e910099107ff552009e469dc15470af329845307dcbc183f9c4646289415",
+      "observed": "2026-12-23T06:26:59.364818+00:00"
+    },
+    {
+      "run": "67c18598-0292-4f15-8e80-3721b26e20aa",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:43.294390+00:00",
+      "receipt_sha256": "8b22912033e3fa9f0a052d36de7a11bb04be13b7b2c98fc5d2b12a7497a81495",
+      "observed": "2026-12-23T06:26:59.388327+00:00"
+    },
+    {
+      "run": "000f4839-7b58-4c1d-b4d4-dff201cdf105",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:43.446866+00:00",
+      "receipt_sha256": "5993f1739ac265cd26d76e9fe4ba3e79cac3c735bdb22d316ca7f552946705bc",
+      "observed": "2026-12-23T06:26:59.354007+00:00"
+    },
+    {
+      "run": "eddfc903-9046-4e07-8d2c-77deedb3047a",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:43.983946+00:00",
+      "receipt_sha256": "95418a58170d3e19a3df96db5eb36624f3ff4b9d69be168e99dee32670868dd6",
+      "observed": "2026-12-23T06:26:59.414171+00:00"
+    },
+    {
+      "run": "410a19a0-499c-4812-8098-22ecaef6f5ba",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:44.504264+00:00",
+      "receipt_sha256": "cbc9da6d0217d9744d8371792f618cf84e69d3bba127b9bd9cdec28a46aa0025",
+      "observed": "2026-12-23T06:26:59.423014+00:00"
+    },
+    {
+      "run": "61155c55-4252-4ea1-8a9d-89d26414b3a2",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:44.549129+00:00",
+      "receipt_sha256": "29c6b9f9a390ee8a426527d0ffc0c0a90326a4b9f314ffefbeeda8e3edc515ed",
+      "observed": "2026-12-23T06:26:59.425747+00:00"
+    },
+    {
+      "run": "876e1821-875a-48a0-a1f6-f3dfb955dd86",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:44.685784+00:00",
+      "receipt_sha256": "fd6454bc93a73c5ac45f3be84668c0575941ae20339299d2a549fdd8eaa2fad8",
+      "observed": "2026-12-23T06:26:59.459663+00:00"
+    },
+    {
+      "run": "a28b2c15-2802-4734-9f9b-4247040a218d",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:45.190440+00:00",
+      "receipt_sha256": "4e3ba55fe9cae45f0b45eb159f104f298da6fa6b6447eda69a5717c917e59894",
+      "observed": "2026-12-23T06:26:59.438519+00:00"
+    },
+    {
+      "run": "f93c0ca8-64c6-4edb-8d5c-3426db66fbc1",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:45.448429+00:00",
+      "receipt_sha256": "b6b4a87027ae163dd134e001e6509219113c096b1680c45308dbd9259943cdd2",
+      "observed": "2026-12-23T06:26:59.484508+00:00"
+    },
+    {
+      "run": "e6361c70-1741-48e4-aa99-fe231acebd2d",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:45.608812+00:00",
+      "receipt_sha256": "85502002a2c5213245558d5fba166e6a79bd39311254e691764ab46a19e0dc3c",
+      "observed": "2026-12-23T06:26:59.492469+00:00"
+    },
+    {
+      "run": "91150fa9-f6fe-435f-9e72-4742889c66f6",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:45.647415+00:00",
+      "receipt_sha256": "12307ace53ba095435dc5d021e9b2314096dbf67687ea024d7f954c229363ce7",
+      "observed": "2026-12-23T06:26:59.511336+00:00"
+    },
+    {
+      "run": "58e73c6d-2364-496c-bd83-7f4fd9455144",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:46.457625+00:00",
+      "receipt_sha256": "ee8d3dc9c53ca2a0b89532d16eca8bb7199ba5d6cad574d75134aa82c9d8b519",
+      "observed": "2026-12-23T06:26:59.514860+00:00"
+    },
+    {
+      "run": "dacf6800-49ae-438c-ae58-fb704748f6a3",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:46.404082+00:00",
+      "receipt_sha256": "754e54aae21fe9e9659a7b1a3f8d7b87efab167682575ecde11fbd19da061c4a",
+      "observed": "2026-12-23T06:26:59.506598+00:00"
+    },
+    {
+      "run": "63fffdf1-e465-4748-862c-7f4587c9e10e",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:46.555994+00:00",
+      "receipt_sha256": "ff0b7d48bd6566e6ad600973453785a1f3eb3732db537bb37a1747cbde22ea48",
+      "observed": "2026-12-23T06:26:59.541221+00:00"
+    },
+    {
+      "run": "6ebb468b-df76-4542-a054-e71d8bd4a91e",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:46.702906+00:00",
+      "receipt_sha256": "18b1638f0f5b3bb733761244759076816ba24f614dc04aa7c43330644a9b4489",
+      "observed": "2026-12-23T06:26:59.566158+00:00"
+    },
+    {
+      "run": "1f71e9bc-7bae-4141-80e1-5ad712756a80",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:47.126094+00:00",
+      "receipt_sha256": "3b6c3b2c05dd50bc83c70f984aff86781f298383eba9391cedfce29176244e12",
+      "observed": "2026-12-23T06:26:59.563540+00:00"
+    },
+    {
+      "run": "581c05b1-d8d7-4b7e-88c0-a6a064c9c1f3",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:47.314893+00:00",
+      "receipt_sha256": "f5cd23b9dfe03cc128cd9193ac1298348c548703258753cb09e13fede87e445f",
+      "observed": "2026-12-23T06:26:59.620721+00:00"
+    },
+    {
+      "run": "1f4ed756-dad4-4cd0-bc12-bda693e80c77",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:47.296188+00:00",
+      "receipt_sha256": "ee50c44bc69b41a4bd79a2ffe416792d2fde0e6cdf827b8ae4010529e2b355cc",
+      "observed": "2026-12-23T06:26:59.592804+00:00"
+    },
+    {
+      "run": "f140792e-a771-422e-b80c-8f61dd95bf42",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:47.675717+00:00",
+      "receipt_sha256": "c71e7abbcead25bbd930ef993dc1ed83832cbfbd56873de2228d354acc3152a8",
+      "observed": "2026-12-23T06:26:59.636606+00:00"
+    },
+    {
+      "run": "4a74cc50-a27a-4fb3-9b34-a5ea796d3051",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:48.124950+00:00",
+      "receipt_sha256": "5fe67f8be58fe81e2ad7e1e46735a9e20adff319e4ed96bc9142170b553fe4f6",
+      "observed": "2026-12-23T06:26:59.658748+00:00"
+    },
+    {
+      "run": "0a949309-4950-4449-9d2c-03a7fa683105",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:48.065244+00:00",
+      "receipt_sha256": "8b9912d9a0d1f2ec053e65c22ecd62f6c742f5a964dbac0d0f2e0343ef3e9221",
+      "observed": "2026-12-23T06:26:59.686087+00:00"
+    },
+    {
+      "run": "b4b6db21-466b-406e-9725-b392b188708a",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:48.139275+00:00",
+      "receipt_sha256": "d7a49c9df66322e6aa598201553cdf8999a884e7b5a61be46f46d54fd72ca20e",
+      "observed": "2026-12-23T06:26:59.683219+00:00"
+    },
+    {
+      "run": "f372836b-1385-419a-a401-9772d0387f54",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:48.591224+00:00",
+      "receipt_sha256": "e0664299ef453f2c6624ff7e441dbdb1e29b1143ee5416252d72ce84f54cb586",
+      "observed": "2026-12-23T06:26:59.715660+00:00"
+    },
+    {
+      "run": "9413d779-b017-47c5-ade2-49f9f34742af",
+      "dataset": "deepswe",
+      "accepted": "2026-12-23T06:25:48.929880+00:00",
+      "receipt_sha256": "35482d69774e915464a811ad0c4cf5967ebf4776facd46df439ffb2c0182ae5e",
+      "observed": "2026-12-23T06:26:59.778689+00:00"
+    },
+    {
+      "run": "1055cc5a-67e9-41da-a02b-c183f6e540db",
+      "dataset": "office",
+      "accepted": "2026-12-23T06:25:49.036978+00:00",
+      "receipt_sha256": "a7ced287f7add6f16923c8b838c8331f71c9c564b3dfc6c48351bdc332609803",
+      "observed": "2026-12-23T06:26:59.775262+00:00"
+    },
+    {
+      "run": "43be4b63-dd91-4542-808f-76597f8c4718",
+      "dataset": "office",
+      "accepted": "2026-12-23T06:25:48.919598+00:00",
+      "receipt_sha256": "0ca39b328707c77c70cfc5fd065842aceebff166fc98bead4ac6a0eec4a97ed1",
+      "observed": "2026-12-23T06:26:59.772218+00:00"
+    },
+    {
+      "run": "83937cee-22b7-4b31-ad6d-e1efef85b622",
+      "dataset": "office",
+      "accepted": "2026-12-23T06:25:49.337964+00:00",
+      "receipt_sha256": "aa14ee1d72f3bd8d93c03c91a564fca23da80eeac2de7f13558821fc29f02b63",
+      "observed": "2026-12-23T06:26:59.981849+00:00"
+    },
+    {
+      "run": "faa0e57a-60bc-4f8c-a132-33b970debf9f",
+      "dataset": "office",
+      "accepted": "2026-12-23T06:25:49.845890+00:00",
+      "receipt_sha256": "dddced12931289fc0d551e0d957525b5d2829458f17008fd33449cdff98e51da",
+      "observed": "2026-12-23T06:27:00.013325+00:00"
+    },
+    {
+      "run": "047a6f09-9222-4880-b2dd-9173bd6b9f96",
+      "dataset": "office",
+      "accepted": "2026-12-23T06:25:49.694787+00:00",
+      "receipt_sha256": "d4a51a6120740cd42f24a72aa0578d1ab4b8b579a2a3379a93d102d70abe113d",
+      "observed": "2026-12-23T06:27:00.065002+00:00"
+    },
+    {
+      "run": "b2b81fd1-ce23-49cf-b331-565eb975f988",
+      "dataset": "office",
+      "accepted": "2026-12-23T06:25:49.904487+00:00",
+      "receipt_sha256": "e9ee4f4d52a7d7c2349bc783e43f273f207dd1f7bab5ca668a95b52b3d85c895",
+      "observed": "2026-12-23T06:27:00.099792+00:00"
+    },
+    {
+      "run": "606c181d-5724-4398-8e7a-b293d077fa4a",
+      "dataset": "office",
+      "accepted": "2026-12-23T06:25:50.278666+00:00",
+      "receipt_sha256": "ed64d055bf290dd796b09ded39646b41d340cf4cd862429b4438d39e6ad7dae8",
+      "observed": "2026-12-23T06:27:00.069824+00:00"
+    },
+    {
+      "run": "d673a1e5-e97a-4e36-abdd-de6e0e7d9bf4",
+      "dataset": "office",
+      "accepted": "2026-12-23T06:25:51.081643+00:00",
+      "receipt_sha256": "b9da924ac1bf9a9952754f7e796f1ea8a80227345c616006ccd4d1236447cd93",
+      "observed": "2026-12-23T06:27:00.156178+00:00"
+    },
+    {
+      "run": "daf0f2ac-0d40-421e-9c31-ab185aab4fcf",
+      "dataset": "office",
+      "accepted": "2026-12-23T06:25:51.283582+00:00",
+      "receipt_sha256": "5984e6294e015b0daed15b11e5fbfaebddf05820d926609b88e00ff8702c4540",
+      "observed": "2026-12-23T06:27:00.092131+00:00"
+    },
+    {
+      "run": "ad952963-8e78-441b-8066-18e5da1323b1",
+      "dataset": "office",
+      "accepted": "2026-12-23T06:25:51.381279+00:00",
+      "receipt_sha256": "e99a106647e733a3e177a8b70e40535a172a158cb537d36cf782e15323790639",
+      "observed": "2026-12-23T06:27:00.108812+00:00"
+    },
+    {
+      "run": "f56c1bb5-2922-4cbe-ab85-08f5547e395b",
+      "dataset": "office",
+      "accepted": "2026-12-23T06:25:51.649070+00:00",
+      "receipt_sha256": "32f61462eaf12a0747e8f2be162e162058863e1177e19db6795653ca67506f73",
+      "observed": "2026-12-23T06:27:00.182842+00:00"
+    },
+    {
+      "run": "d74bbb2f-3930-40a3-8617-2efa60549fcb",
+      "dataset": "office",
+      "accepted": "2026-12-23T06:25:52.979227+00:00",
+      "receipt_sha256": "90f4c254b2407b9d59e0dfd39b3bc8adfa2712a9e391542322f7c8881339d75d",
+      "observed": "2026-12-23T06:27:00.282129+00:00"
+    },
+    {
+      "run": "c870837a-52fd-42cc-9e4f-132193aa3874",
+      "dataset": "office",
+      "accepted": "2026-12-23T06:25:53.186294+00:00",
+      "receipt_sha256": "6c32a99f292ede34ff81110c98768126ff5b2e21da092d66f35de6a95b5be1d3",
+      "observed": "2026-12-23T06:27:00.359571+00:00"
+    },
+    {
+      "run": "b551400b-8149-4bc1-a943-77522fe6b7e7",
+      "dataset": "office",
+      "accepted": "2026-12-23T06:25:53.179632+00:00",
+      "receipt_sha256": "3787630f088347fa69cb765460cc5445aa506d11c23935c06b8f5e620e118368",
+      "observed": "2026-12-23T06:27:00.390182+00:00"
+    },
+    {
+      "run": "8102cd64-257e-4f97-b1a5-cf4517f43c6c",
+      "dataset": "office",
+      "accepted": "2026-12-23T06:25:53.350614+00:00",
+      "receipt_sha256": "d8baa0730f289309df1306e6e9a5dbeaa413f5fdf054a4fd0d707df87cd2a1b4",
+      "observed": "2026-12-23T06:27:00.543033+00:00"
+    }
+  ]
+}

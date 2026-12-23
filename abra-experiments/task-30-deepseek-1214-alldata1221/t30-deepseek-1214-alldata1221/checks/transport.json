@@ -1,0 +1,57 @@
+{
+  "started": "2026-12-23T06:28:18.763095+00:00",
+  "at": "2026-12-23T06:28:24.371712+00:00",
+  "counts": {
+    "deepswe": {
+      "sessions": 113,
+      "requests": 897,
+      "starts": 897,
+      "responses": 809,
+      "output": 186585,
+      "tools": 2440,
+      "replayed": 784,
+      "visible": 113,
+      "params_ok": 113,
+      "affinity_ok": 113
+    },
+    "office": {
+      "sessions": 15,
+      "requests": 121,
+      "starts": 121,
+      "responses": 106,
+      "output": 34760,
+      "tools": 134,
+      "replayed": 106,
+      "visible": 15,
+      "params_ok": 15,
+      "affinity_ok": 15
+    }
+  },
+  "http": {
+    "200": 997
+  },
+  "distinct_sessions": 128,
+  "sessions_with_ids": 128,
+  "examples": {
+    "deepswe": {
+      "run": "9c62ce2a-e7f2-4a8d-b2e7-28c2526d6d4d",
+      "session": "ses_01MAGS89Q2AXD2Z0G7PK9BJA43",
+      "requests": 5,
+      "starts": 5,
+      "responses": 5,
+      "output": 1814,
+      "tools": 19,
+      "replayed": 4
+    },
+    "office": {
+      "run": "1055cc5a-67e9-41da-a02b-c183f6e540db",
+      "session": "ses_01MAGS94CNWKPRDN579Q662ZYR",
+      "requests": 7,
+      "starts": 7,
+      "responses": 6,
+      "output": 2154,
+      "tools": 7,
+      "replayed": 6
+    }
+  }
+}
