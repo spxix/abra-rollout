@@ -1,0 +1,1042 @@
+{
+  "results": {
+    "deepswe": {
+      "alldata1221": {
+        "n": 113,
+        "scored": 113,
+        "pending": 0,
+        "score": 68,
+        "lengths": {
+          "n": 113,
+          "p50": 175599,
+          "p95": 482550,
+          "maximum": 725229,
+          "total": 25129424
+        },
+        "failures": {}
+      },
+      "genv1_genbiov1": {
+        "n": 113,
+        "scored": 113,
+        "pending": 0,
+        "score": 58,
+        "lengths": {
+          "n": 113,
+          "total": 24380444,
+          "maximum": 474079,
+          "p50": 181938,
+          "p95": 450902
+        },
+        "failures": {
+          "tests_failed": 19,
+          "empty_patch": 8,
+          "timeout": 13,
+          "length": 14,
+          "tests_timeout": 1
+        }
+      },
+      "kd": {
+        "n": 113,
+        "scored": 113,
+        "pending": 0,
+        "score": 92,
+        "lengths": {
+          "n": 113,
+          "total": 8798829,
+          "maximum": 282476,
+          "p50": 73001,
+          "p95": 125321
+        },
+        "failures": {
+          "tests_failed": 18,
+          "tests_timeout": 2,
+          "empty_patch": 1
+        }
+      }
+    },
+    "office": {
+      "alldata1221": {
+        "n": 133,
+        "scored": 133,
+        "pending": 0,
+        "score": 88,
+        "lengths": {
+          "n": 133,
+          "p50": 32203,
+          "p95": 201499,
+          "maximum": 314212,
+          "total": 7268463
+        },
+        "failures": {}
+      },
+      "genv1_genbiov1": {
+        "n": 133,
+        "scored": 133,
+        "pending": 0,
+        "score": 88,
+        "lengths": {
+          "n": 133,
+          "total": 9269460,
+          "maximum": 297634,
+          "p50": 58312,
+          "p95": 179485
+        },
+        "failures": {
+          "incorrect": 43,
+          "length": 2
+        }
+      },
+      "kd": {
+        "n": 133,
+        "scored": 133,
+        "pending": 0,
+        "score": 96,
+        "lengths": {
+          "n": 133,
+          "total": 3177359,
+          "maximum": 102107,
+          "p50": 16431,
+          "p95": 73207
+        },
+        "failures": {
+          "incorrect": 37
+        }
+      }
+    },
+    "browsecomp": {
+      "alldata1221": {
+        "n": 150,
+        "scored": 150,
+        "pending": 0,
+        "score": 101,
+        "lengths": {
+          "n": 150,
+          "p50": 54199.0,
+          "p95": 607395,
+          "maximum": 653623,
+          "total": 26347901
+        },
+        "failures": {}
+      },
+      "genv1_genbiov1": {
+        "n": 150,
+        "scored": 150,
+        "pending": 0,
+        "score": 99,
+        "lengths": {
+          "n": 150,
+          "total": 16381691,
+          "maximum": 468333,
+          "p50": 47998.0,
+          "p95": 380822
+        },
+        "failures": {
+          "timeout": 4,
+          "incorrect": 31,
+          "length": 12,
+          "empty": 4
+        }
+      },
+      "kd": {
+        "n": 150,
+        "scored": 150,
+        "pending": 0,
+        "score": 109,
+        "lengths": {
+          "n": 150,
+          "total": 6154838,
+          "maximum": 305837,
+          "p50": 23338.0,
+          "p95": 145576
+        },
+        "failures": {
+          "step_limit": 34,
+          "incorrect": 6,
+          "length": 1
+        }
+      }
+    },
+    "automation": {
+      "alldata1221": {
+        "n": 120,
+        "scored": 120,
+        "pending": 0,
+        "score": 72,
+        "lengths": {
+          "n": 120,
+          "p50": 35682.5,
+          "p95": 61645,
+          "maximum": 96616,
+          "total": 4514863
+        },
+        "failures": {}
+      },
+      "genv1_genbiov1": {
+        "n": 120,
+        "scored": 120,
+        "pending": 0,
+        "score": 66,
+        "lengths": {
+          "n": 120,
+          "total": 5068346,
+          "maximum": 138970,
+          "p50": 35338.5,
+          "p95": 91124
+        },
+        "failures": {
+          "incorrect": 53,
+          "length": 1
+        }
+      },
+      "kd": {
+        "n": 120,
+        "scored": 120,
+        "pending": 0,
+        "score": 68,
+        "lengths": {
+          "n": 120,
+          "total": 4264736,
+          "maximum": 73253,
+          "p50": 34641.0,
+          "p95": 55799
+        },
+        "failures": {
+          "step_limit": 3,
+          "incorrect": 49
+        }
+      }
+    },
+    "apex": {
+      "alldata1221": {
+        "n": 12,
+        "scored": 12,
+        "pending": 0,
+        "score": 1,
+        "lengths": {
+          "n": 12,
+          "p50": 131072.0,
+          "p95": 131072,
+          "maximum": 131072,
+          "total": 1389149
+        },
+        "failures": {}
+      },
+      "genv1_genbiov1": {
+        "n": 12,
+        "scored": 12,
+        "pending": 0,
+        "score": 0,
+        "lengths": {
+          "n": 12,
+          "total": 1472890,
+          "maximum": 131072,
+          "p50": 131072.0,
+          "p95": 131072
+        },
+        "failures": {
+          "length": 11,
+          "incorrect": 1
+        }
+      },
+      "kd": {
+        "n": 12,
+        "scored": 12,
+        "pending": 0,
+        "score": 12,
+        "lengths": {
+          "n": 12,
+          "total": 606900,
+          "maximum": 94471,
+          "p50": 47957.5,
+          "p95": 94471
+        },
+        "failures": {}
+      }
+    },
+    "arxivmath": {
+      "alldata1221": {
+        "n": 151,
+        "scored": 151,
+        "pending": 0,
+        "score": 34,
+        "lengths": {
+          "n": 151,
+          "p50": 131072,
+          "p95": 131072,
+          "maximum": 131072,
+          "total": 16222288
+        },
+        "failures": {}
+      },
+      "genv1_genbiov1": {
+        "n": 151,
+        "scored": 151,
+        "pending": 0,
+        "score": 11,
+        "lengths": {
+          "n": 151,
+          "total": 18610362,
+          "maximum": 131072,
+          "p50": 131072,
+          "p95": 131072
+        },
+        "failures": {
+          "length": 135,
+          "incorrect": 5
+        }
+      },
+      "kd": {
+        "n": 151,
+        "scored": 151,
+        "pending": 0,
+        "score": 110,
+        "lengths": {
+          "n": 151,
+          "total": 7019544,
+          "maximum": 131072,
+          "p50": 40513,
+          "p95": 100702
+        },
+        "failures": {
+          "incorrect": 39,
+          "length": 2
+        }
+      }
+    },
+    "hle_diamond": {
+      "alldata1221": {
+        "n": 1000,
+        "scored": 1000,
+        "pending": 0,
+        "score": 127,
+        "lengths": {
+          "n": 1000,
+          "p50": 68074.5,
+          "p95": 131072,
+          "maximum": 131072,
+          "total": 71010014
+        },
+        "failures": {}
+      },
+      "genv1_genbiov1": {
+        "n": 1000,
+        "scored": 1000,
+        "pending": 0,
+        "score": 91,
+        "lengths": {
+          "n": 1000,
+          "total": 82030096,
+          "maximum": 131072,
+          "p50": 92547.0,
+          "p95": 131072
+        },
+        "failures": {
+          "length": 401,
+          "incorrect": 504,
+          "empty": 4
+        }
+      },
+      "kd": {
+        "n": 1000,
+        "scored": 1000,
+        "pending": 0,
+        "score": 330,
+        "lengths": {
+          "n": 1000,
+          "total": 35728760,
+          "maximum": 131072,
+          "p50": 27099.0,
+          "p95": 103057
+        },
+        "failures": {
+          "incorrect": 647,
+          "length": 23
+        }
+      }
+    },
+    "mmmu_pro": {
+      "alldata1221": {
+        "n": 300,
+        "scored": 300,
+        "pending": 0,
+        "score": 218,
+        "lengths": {
+          "n": 300,
+          "p50": 4515.0,
+          "p95": 67760,
+          "maximum": 131072,
+          "total": 4761832
+        },
+        "failures": {}
+      },
+      "genv1_genbiov1": {
+        "n": 300,
+        "scored": 300,
+        "pending": 0,
+        "score": 222,
+        "lengths": {
+          "n": 300,
+          "total": 5947418,
+          "maximum": 131072,
+          "p50": 4674.5,
+          "p95": 98363
+        },
+        "failures": {
+          "length": 10,
+          "incorrect": 68
+        }
+      },
+      "kd": {
+        "n": 300,
+        "scored": 300,
+        "pending": 0,
+        "score": 249,
+        "lengths": {
+          "n": 300,
+          "total": 2672177,
+          "maximum": 69701,
+          "p50": 4441.5,
+          "p95": 34010
+        },
+        "failures": {
+          "incorrect": 51
+        }
+      }
+    },
+    "ifbench": {
+      "alldata1221": {
+        "n": 300,
+        "scored": 300,
+        "pending": 0,
+        "score": 222,
+        "lengths": {
+          "n": 300,
+          "p50": 6573.5,
+          "p95": 87001,
+          "maximum": 131072,
+          "total": 5292098
+        },
+        "failures": {}
+      },
+      "genv1_genbiov1": {
+        "n": 300,
+        "scored": 300,
+        "pending": 0,
+        "score": 226,
+        "lengths": {
+          "n": 300,
+          "total": 4449278,
+          "maximum": 131072,
+          "p50": 6355.5,
+          "p95": 51840
+        },
+        "failures": {
+          "incorrect": 69,
+          "length": 4,
+          "empty": 1
+        }
+      },
+      "kd": {
+        "n": 300,
+        "scored": 300,
+        "pending": 0,
+        "score": 239,
+        "lengths": {
+          "n": 300,
+          "total": 1335689,
+          "maximum": 131072,
+          "p50": 3001.0,
+          "p95": 11036
+        },
+        "failures": {
+          "incorrect": 60,
+          "length": 1
+        }
+      }
+    },
+    "aa_lcr": {
+      "alldata1221": {
+        "n": 100,
+        "scored": 100,
+        "pending": 0,
+        "score": 74,
+        "lengths": {
+          "n": 100,
+          "p50": 3603.5,
+          "p95": 21206,
+          "maximum": 49223,
+          "total": 706765
+        },
+        "failures": {}
+      },
+      "genv1_genbiov1": {
+        "n": 100,
+        "scored": 100,
+        "pending": 0,
+        "score": 73,
+        "lengths": {
+          "n": 100,
+          "total": 795510,
+          "maximum": 94419,
+          "p50": 3559.5,
+          "p95": 28925
+        },
+        "failures": {
+          "incorrect": 27
+        }
+      },
+      "kd": {
+        "n": 100,
+        "scored": 100,
+        "pending": 0,
+        "score": 78,
+        "lengths": {
+          "n": 100,
+          "total": 275335,
+          "maximum": 11653,
+          "p50": 1447.5,
+          "p95": 9104
+        },
+        "failures": {
+          "incorrect": 22
+        }
+      }
+    },
+    "aa": {
+      "alldata1221": {
+        "n": 300,
+        "scored": 300,
+        "pending": 0,
+        "score": 25,
+        "lengths": {
+          "n": 300,
+          "p50": 1393.5,
+          "p95": 33151,
+          "maximum": 71828,
+          "total": 1756346
+        },
+        "failures": {
+          "D": 114,
+          "C": 7,
+          "B": 77
+        }
+      },
+      "genv1_genbiov1": {
+        "n": 300,
+        "scored": 300,
+        "pending": 0,
+        "score": 23,
+        "lengths": {
+          "n": 300,
+          "total": 4986003,
+          "maximum": 131072,
+          "p50": 2260.5,
+          "p95": 89530
+        },
+        "failures": {
+          "length": 8,
+          "D": 134,
+          "B": 63,
+          "C": 9
+        }
+      },
+      "kd": {
+        "n": 300,
+        "scored": 300,
+        "pending": 0,
+        "score": -4,
+        "lengths": {
+          "n": 300,
+          "total": 360639,
+          "maximum": 12328,
+          "p50": 687.5,
+          "p95": 3383
+        },
+        "failures": {
+          "B": 119,
+          "D": 57,
+          "C": 9
+        }
+      }
+    }
+  },
+  "total": {
+    "alldata1221": {
+      "n": 2679,
+      "p50": 28722,
+      "p95": 148430,
+      "maximum": 725229,
+      "total": 164399143
+    },
+    "genv1_genbiov1": {
+      "n": 2679,
+      "total": 173391498,
+      "maximum": 474079,
+      "p50": 39460,
+      "p95": 151785
+    },
+    "kd": {
+      "n": 2679,
+      "total": 70394806,
+      "maximum": 305837,
+      "p50": 13353,
+      "p95": 91383
+    }
+  },
+  "spot_checks": {
+    "deepswe": {
+      "alldata1221": {
+        "case": "dd0d22e9aa7725471f5b2dcac23943247d8877661c49541da66bc6c19efb063d",
+        "sample": 1,
+        "identity": {
+          "run": "9c62ce2a-e7f2-4a8d-b2e7-28c2526d6d4d",
+          "session": "ses_01MAGS89Q2AXD2Z0G7PK9BJA43",
+          "task": "run_01MAGS8DVXKM6HZG8ZXBQN0FHT",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 1,
+        "output": 120227
+      },
+      "genv1_genbiov1": {
+        "case": "dd0d22e9aa7725471f5b2dcac23943247d8877661c49541da66bc6c19efb063d",
+        "sample": 1,
+        "identity": {
+          "run": "5353fb5f-bad5-4beb-8612-24a063a5571e",
+          "session": "ses_01MA7J79YARXWSHZHN7ZZNGS1Z",
+          "task": "run_01MA7J7E84EM3PJBQ87V2TJY8H",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 1,
+        "output": 160448
+      },
+      "kd": {
+        "case": "dd0d22e9aa7725471f5b2dcac23943247d8877661c49541da66bc6c19efb063d",
+        "sample": 1,
+        "identity": {
+          "run": "fde3b22c-02d1-47a1-86cd-0e767b984d9b",
+          "session": "ses_01M9YWYS7F6RXQ6BMCQFTVHG17",
+          "task": "run_01M9YWYXCHXTWN8RDQBK6Y6JES",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 1,
+        "output": 54182
+      }
+    },
+    "office": {
+      "alldata1221": {
+        "case": "b385d123c77deac853810bd046c9e864068b4bfbf511b5257a34cb11e2f46b66",
+        "sample": 1,
+        "identity": {
+          "run": "1055cc5a-67e9-41da-a02b-c183f6e540db",
+          "session": "ses_01MAGS94CNWKPRDN579Q662ZYR",
+          "task": "run_01MAGS98Q47KERH7BSNSS54GFB",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 0,
+        "output": 44660
+      },
+      "genv1_genbiov1": {
+        "case": "b385d123c77deac853810bd046c9e864068b4bfbf511b5257a34cb11e2f46b66",
+        "sample": 1,
+        "identity": {
+          "run": "70c92e39-87a8-4cdf-bf8c-e2bab09ab03e",
+          "session": "ses_01MA7J88BPP357BDYND8Z2N6X6",
+          "task": "run_01MA7J8AGNT7AHTGCQM2GKZ3QH",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 0,
+        "output": 60487
+      },
+      "kd": {
+        "case": "b385d123c77deac853810bd046c9e864068b4bfbf511b5257a34cb11e2f46b66",
+        "sample": 1,
+        "identity": {
+          "run": "d533c17a-12e4-430f-941e-e13319723b25",
+          "session": "ses_01M9Z05X5P5MKJGA26Y1SCPRN5",
+          "task": "run_01M9Z061EH2WRK8V1THADHAVRQ",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 1,
+        "output": 23737
+      }
+    },
+    "browsecomp": {
+      "alldata1221": {
+        "case": "de0023e398111d43424845aaeee2e119249cc0567e7b585eaba5f44080b458c6",
+        "sample": 1,
+        "identity": {
+          "run": "8487cafa-21e7-4760-a3f1-ffe17e8a84a9",
+          "session": "ses_01MAGVK09F09SA649N0TJ70T17",
+          "task": "run_01MAGVK4KDFJFXDCB7NX563HD6",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 1,
+        "output": 84737
+      },
+      "genv1_genbiov1": {
+        "case": "de0023e398111d43424845aaeee2e119249cc0567e7b585eaba5f44080b458c6",
+        "sample": 1,
+        "identity": {
+          "run": "346e8815-cd23-40fd-bb6e-c656864cd045",
+          "session": "ses_01MA7W3C0SXDBFBDEHAZRN5TFA",
+          "task": "run_01MA7W3G8REZX7RHWJVEA4QH6G",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 1,
+        "output": 11991
+      },
+      "kd": {
+        "case": "de0023e398111d43424845aaeee2e119249cc0567e7b585eaba5f44080b458c6",
+        "sample": 1,
+        "identity": {
+          "run": "e05f7897-14de-4770-b29f-efa6968e2020",
+          "session": "ses_01M9Z23H9KC6EVVEKC26683M75",
+          "task": "run_01M9Z23NMBA5TZMCHJW822354T",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 1,
+        "output": 77088
+      }
+    },
+    "automation": {
+      "alldata1221": {
+        "case": "ac3c65e1fb5499acee25d267f0e05fc1a000919c5387b802e8d900793eb02483",
+        "sample": 1,
+        "identity": {
+          "run": "bd805fba-4836-48a6-9f35-e5f24419b128",
+          "session": "ses_01MAGXARDVFZDY8PP2Z6T1R4MC",
+          "task": "run_01MAGXAWMQY55800MH4M6RXHAC",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 1,
+        "output": 61244
+      },
+      "genv1_genbiov1": {
+        "case": "ac3c65e1fb5499acee25d267f0e05fc1a000919c5387b802e8d900793eb02483",
+        "sample": 1,
+        "identity": {
+          "run": "b9b30208-ae72-4e39-a230-bf321e7037ab",
+          "session": "ses_01MA81JGV4FN6AJPPPK78MQJXG",
+          "task": "run_01MA81JN7KNJV17WBK92E36XMY",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 0,
+        "output": 33321
+      },
+      "kd": {
+        "case": "ac3c65e1fb5499acee25d267f0e05fc1a000919c5387b802e8d900793eb02483",
+        "sample": 1,
+        "identity": {
+          "run": "4ce9e5e1-69b9-40ff-8dac-ffebfde94d9f",
+          "session": "ses_01M9Z4229G63BCQKH9M8N42GZE",
+          "task": "run_01M9Z426N2XNEPHRYN80BQ1CGG",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 0,
+        "output": 56183
+      }
+    },
+    "apex": {
+      "alldata1221": {
+        "case": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "sample": 1,
+        "identity": {
+          "run": "9eb5eb0f-8811-4635-9eca-bdde9398d345",
+          "session": "ses_01MAGZ93F08VPY0VDBAJRPQR1E",
+          "task": "run_01MAGZ97SW9FF2GDF25YB0N0S6",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 0,
+        "output": 131072
+      },
+      "genv1_genbiov1": {
+        "case": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "sample": 1,
+        "identity": {
+          "run": "b95ae548-52c3-4e89-b834-e9db1b4745fe",
+          "session": "ses_01MA85DSPK5RNXM58P7678ND1K",
+          "task": "run_01MA85DXZTSZWGN8FBMRNP6BYZ",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 0,
+        "output": 131072
+      },
+      "kd": {
+        "case": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "sample": 1,
+        "identity": {
+          "run": "b76699ef-bc26-48d1-a1ed-db26f9c823b9",
+          "session": "ses_01M9YWYNABGA9QQ5RYTEK401K5",
+          "task": "run_01M9YWYSFMEFRRMH8ERMAHXWVZ",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 1,
+        "output": 94471
+      }
+    },
+    "arxivmath": {
+      "alldata1221": {
+        "case": "6894265b69ee646019075e12dd2219f557a1e524b68160239c6b6574d8070784",
+        "sample": 1,
+        "identity": {
+          "run": "01804217-1305-48fb-bcdb-7694a4879c3f",
+          "session": "ses_01MAGZEM2YBZT9AZT32WF8EEVQ",
+          "task": "run_01MAGZERBBF6A4EFJD86E27V0Y",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 0,
+        "output": 131072
+      },
+      "genv1_genbiov1": {
+        "case": "6894265b69ee646019075e12dd2219f557a1e524b68160239c6b6574d8070784",
+        "sample": 1,
+        "identity": {
+          "run": "ee3db8c2-65e8-44d0-add5-6599a8bb0c19",
+          "session": "ses_01MA85NXH05B22HBF6YQ830X4S",
+          "task": "run_01MA85P1M8JY0RGNEX31K6KD3F",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 0,
+        "output": 131072
+      },
+      "kd": {
+        "case": "6894265b69ee646019075e12dd2219f557a1e524b68160239c6b6574d8070784",
+        "sample": 1,
+        "identity": {
+          "run": "e2defea9-058f-49e6-b414-28d4f9841ae5",
+          "session": "ses_01M9YWYNFTKC3B49Y7K8EDB29P",
+          "task": "run_01M9YWYSQ7RE6H73KAG9SKRMZM",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 1,
+        "output": 20588
+      }
+    },
+    "hle_diamond": {
+      "alldata1221": {
+        "case": "b8c1a9ad1946418c6625fee83f3b0d4001c639a34afd57607cce13b831d2f463",
+        "sample": 1,
+        "identity": {
+          "run": "9eb2cea9-05da-4360-b24a-6700c817fbf4",
+          "session": "ses_01MAH273N6R2FJBGFW94MTC2NA",
+          "task": "run_01MAH277YQ7HF0QMA4SD31V30F",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 0,
+        "output": 853
+      },
+      "genv1_genbiov1": {
+        "case": "b8c1a9ad1946418c6625fee83f3b0d4001c639a34afd57607cce13b831d2f463",
+        "sample": 1,
+        "identity": {
+          "run": "32b36fc2-c600-4935-aa7d-300be38c8d66",
+          "session": "ses_01MA8A2MHC9M3SR4CSVYYVQVV4",
+          "task": "run_01MA8A2RW6BRVEF2DE5ZPCHQFQ",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 0,
+        "output": 1886
+      },
+      "kd": {
+        "case": "b8c1a9ad1946418c6625fee83f3b0d4001c639a34afd57607cce13b831d2f463",
+        "sample": 1,
+        "identity": {
+          "run": "cc425d55-126c-4488-b41b-e831016dfb95",
+          "session": "ses_01M9Z0KQBVHPM29RNYF3T6VN80",
+          "task": "run_01M9Z0MN8JQAZSQA1CEBH1V879",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 0,
+        "output": 24466
+      }
+    },
+    "mmmu_pro": {
+      "alldata1221": {
+        "case": "590b6128dcec96c41b13eccbc36b23c53ab06de20baae122b77aa9a555917204",
+        "sample": 1,
+        "identity": {
+          "run": "5930fcfd-8359-4fcd-b3a5-f4f510623a34",
+          "session": "ses_01MAHAGA7K1GZ0C3P439P46YS8",
+          "task": "run_01MAHAGECW07SCDBMKG7CMASAJ",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 1,
+        "output": 52050
+      },
+      "genv1_genbiov1": {
+        "case": "590b6128dcec96c41b13eccbc36b23c53ab06de20baae122b77aa9a555917204",
+        "sample": 1,
+        "identity": {
+          "run": "7168e1e2-5c76-48a8-acb2-e5f96d18e322",
+          "session": "ses_01MA8W35STQQZFJ7G8T1ADYV59",
+          "task": "run_01MA8W39YKCF34WK0R6FM7M0NR",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 0,
+        "output": 131072
+      },
+      "kd": {
+        "case": "590b6128dcec96c41b13eccbc36b23c53ab06de20baae122b77aa9a555917204",
+        "sample": 1,
+        "identity": {
+          "run": "047462d1-f144-4c02-a56c-5428ce7fe2c2",
+          "session": "ses_01M9Z8YF847SW9B1Q7FTT7W6EZ",
+          "task": "run_01M9Z8YHVSYZ2BCYZQHEE9ASBK",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 1,
+        "output": 31377
+      }
+    },
+    "ifbench": {
+      "alldata1221": {
+        "case": "6eed8b12bf7371dbefcce37d792535282213167ec15fe6a127c1ff99725f2a13",
+        "sample": 1,
+        "identity": {
+          "run": "0439a2a9-63e0-46c4-bfc6-3e5fa0af6c7b",
+          "session": "ses_01MAHB6GKFK662TX6W5WZAEBFV",
+          "task": "run_01MAHB6MZFNX2MCG5CZ288W4PX",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 1,
+        "output": 4703
+      },
+      "genv1_genbiov1": {
+        "case": "6eed8b12bf7371dbefcce37d792535282213167ec15fe6a127c1ff99725f2a13",
+        "sample": 1,
+        "identity": {
+          "run": "c5c767f7-a7de-4dab-b92b-3e73182fd837",
+          "session": "ses_01MA90KGE0PZE7DP2GYN4DMPCC",
+          "task": "run_01MA90KMH7RNGX102DFGN2ARXC",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 1,
+        "output": 5240
+      },
+      "kd": {
+        "case": "6eed8b12bf7371dbefcce37d792535282213167ec15fe6a127c1ff99725f2a13",
+        "sample": 1,
+        "identity": {
+          "run": "c2213fb3-e1df-4d51-a72b-ab5e82f406e7",
+          "session": "ses_01M9YWKV56VBQDCPRZE9GSMF34",
+          "task": "run_01M9YWKZGD3ZZMS5WEZG7CJW1F",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 1,
+        "output": 2216
+      }
+    },
+    "aa_lcr": {
+      "alldata1221": {
+        "case": "bc83e31b29c3718d8aa9a1de5467583b22a705da984a55d0d50d3753aa99b900",
+        "sample": 1,
+        "identity": {
+          "run": "e117939b-1d95-48ce-b071-d348e852fa59",
+          "session": "ses_01MAHBPXM5W1N4Z8SX2BVNBKYG",
+          "task": "run_01MAHBQNBNFV6X02GFY8VCYNGN",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 1,
+        "output": 1133
+      },
+      "genv1_genbiov1": {
+        "case": "bc83e31b29c3718d8aa9a1de5467583b22a705da984a55d0d50d3753aa99b900",
+        "sample": 1,
+        "identity": {
+          "run": "cf724e04-0d30-4633-941b-9a2cfade6928",
+          "session": "ses_01MA95EB7J0AA760B6THZDN7G1",
+          "task": "run_01MA95EFBNPX6S9DNFRJ0CWCV5",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 1,
+        "output": 1140
+      },
+      "kd": {
+        "case": "bc83e31b29c3718d8aa9a1de5467583b22a705da984a55d0d50d3753aa99b900",
+        "sample": 1,
+        "identity": {
+          "run": "28244796-79bf-4197-adb8-7bcf7a37dab4",
+          "session": "ses_01M9ZA02T9H6WB2WDZ7P9V11SJ",
+          "task": "run_01M9ZA06Z4VY9XB4EV0S43KBBJ",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 1,
+        "output": 822
+      }
+    },
+    "aa": {
+      "alldata1221": {
+        "case": "039fe717190d8ba8f751c77328ff3b2a0b4330e011ddd290048a6af868d2a0c2",
+        "sample": 1,
+        "identity": {
+          "run": "b33e44c2-b1f5-44f1-bd30-47eb7db3295e",
+          "session": "ses_01MAHBWXH134J5RST77HRWDKBX",
+          "task": "run_01MAHBXQB1WEM9TD26PXZQKQY8",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 0,
+        "output": 14472
+      },
+      "genv1_genbiov1": {
+        "case": "039fe717190d8ba8f751c77328ff3b2a0b4330e011ddd290048a6af868d2a0c2",
+        "sample": 1,
+        "identity": {
+          "run": "d7f1e441-3f71-4f73-a602-1127e95a46c8",
+          "session": "ses_01MA960G25AV35WJVGEN4PTEVG",
+          "task": "run_01MA9615T7DWFXFF9TJ373Y293",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 0,
+        "output": 1456
+      },
+      "kd": {
+        "case": "039fe717190d8ba8f751c77328ff3b2a0b4330e011ddd290048a6af868d2a0c2",
+        "sample": 1,
+        "identity": {
+          "run": "bb264870-c0c2-420b-87f1-8b1887d8d7fa",
+          "session": "ses_01M9ZA2C51FJBFCFGEYHD1432T",
+          "task": "run_01M9ZA2GHAWP98HVZ5HPQBKWW4",
+          "execution": null,
+          "layout": "session"
+        },
+        "score": 0,
+        "output": 6870
+      }
+    }
+  },
+  "decisions": "f504b4525e024d65e6baeb9b8cbd37a4cdaaab84a26b9a5a6aa31c44d83dc886",
+  "history": "097472a906ae7e5bf4892a750aac26434f988e02ee1a6288c2a61119bbf622ba",
+  "date": "2026-12-23"
+}
