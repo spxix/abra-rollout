@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>通用蒸馏退化机理复盘与 V3 数据改进评估</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --bg: #ffffff;
+  --surface: #f7f8fa;
+  --border: #e1e5ec;
+  --border-strong: #c5ccd8;
+  --ink: #161a20;
+  --ink-secondary: #37404d;
+  --muted: #5a6473;
+  --kd: #2456a6;
+  --genbio: #6d5bd0;
+  --genv1: #c9334d;
+  --gvgb: #e06b3c;
+  --alldata: #0d746b;
+  --v1: #8c96a6;
+  --v3: #2456a6;
+  --warn: #b45309;
+}
+* { box-sizing: border-box; }
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.68;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+body { margin: 0; }
+main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 32px 28px 64px;
+}
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+h1 { font-size: 25px; line-height: 1.3; font-weight: 700; letter-spacing: -0.015em; }
+.subtitle { margin-top: 6px; font-size: 13.5px; color: var(--muted); }
+.jump-bar {
+  margin-top: 14px;
+  padding: 9px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 13.5px;
+}
+.jump-bar a { color: var(--kd); text-decoration: none; font-weight: 500; }
+.jump-bar a:hover { text-decoration: underline; }
+.callout {
+  margin-top: 18px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+section {
+  margin-top: 36px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-strong);
+}
+h2 { font-size: 19px; font-weight: 700; margin-bottom: 12px; }
+h3 { font-size: 15.5px; font-weight: 700; margin-top: 20px; margin-bottom: 8px; color: var(--ink); }
+p { margin-top: 8px; color: var(--ink-secondary); }
+ul, ol { margin-top: 8px; padding-left: 20px; color: var(--ink-secondary); }
+li { margin-top: 5px; }
+strong { color: var(--ink); }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 13.5px;
+}
+th, td {
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  background: var(--surface);
+  font-weight: 600;
+  color: var(--ink);
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+}
+td.num, th.num { text-align: right; white-space: nowrap; }
+figure.chart-card {
+  margin-top: 20px;
+  padding: 18px 20px 14px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.chart-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.chart-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.chart-note {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  margin-bottom: 10px;
+}
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+svg { display: block; width: 100%; height: auto; }
+.tag-pos { color: var(--alldata); font-weight: 600; }
+.tag-neg { color: var(--genv1); font-weight: 600; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 10px; }
+@media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
+.panel {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 14px;
+  background: var(--surface);
+}
+.panel h4 { margin: 0 0 8px; font-size: 14px; color: var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <h1>通用蒸馏退化机理复盘与 V3 数据改进评估</h1>
+  <div class="subtitle">基线对照：原版 DeepSeek V4.1 Flash 1214 KD ｜ 评测范围：11 项公开基准 2,679 题 ｜ 数据对照：V1（53.5M）→ V3（80.0M，37 个实际来源）</div>
+
+  <nav class="jump-bar">
+    <a href="#s1">一、多版本演变与主次归因</a>
+    <a href="#fig1">图 1：多版本成绩演变</a>
+    <a href="#s2">二、分能力域深度拆解</a>
+    <a href="#fig2">图 2：Coding 与 Math 机理对比</a>
+    <a href="#s3">三、V3 数据全景</a>
+    <a href="#fig3">图 3：八大域占比变化</a>
+    <a href="#fig4">图 4：治理漏斗与长度落差</a>
+    <a href="#s4">四、上训预期与建议</a>
+  </nav>
+
+  <div class="callout">
+    <strong>核心结论：</strong>通用蒸馏导致大幅掉点，主要原因并非常规意义上的脏数据或工程缺陷，而是 <strong>SFT 快速改写了模型的初始展开与停止策略</strong>——模型完整复刻了教师（Gemini 4 Carbon）的前半段行为习惯，但训练数据缺乏关键的后半段示范（SWE 改后排错与提交、Math 长程推理收束），同时覆盖了原版 1214 原有的收束与排错先验。新一版 <strong>V3（80.0M，13,165 条）</strong> 已清除确定性缺陷，并对软件工程、视觉、文档计算、指令遵循做了针对性补强，<strong>软件工程改善把握最大</strong>；但因教师仍全部为单一 Carbon 且 30K–80K 超长数学收束样本依然稀缺，<strong>高难数学（Apex / ArXivMath）仍有不收束风险</strong>，建议上训时混入少量原版 1214 自采数学长解作为 on-policy 锚定，或在 SFT 后接轻量 RL 校准停止策略。
+  </div>
+
+  <section id="s1">
+    <h2>一、三模型演变与主次归因</h2>
+    <p>对比原版 1214 KD、GenV1 GenBioV1（V1 通用数据混合通用生物数据）与 AllData1221（V1 通用数据混合更多通用生物数据），可以明确退化高度集中在软件工程、数学与高难综合推理；混入更多其他数据稀释可部分恢复成绩，但无法根本解决。</p>
+
+    <figure class="chart-card" id="fig1">
+      <div class="chart-title">图 1：六项核心退化基准的三模型通过率演变（%）</div>
+      <div class="chart-sub">固定分母同题单次采样；统一 0%–100% 纵轴尺度，对比原版基线、V1 混通用生物（GenV1 GenBioV1）与 V1 混更多通用生物（AllData1221）</div>
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:var(--kd)"></span>原版 1214 KD</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--genv1)"></span>GenV1 GenBioV1（V1 + 通用生物）</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--alldata)"></span>AllData1221（V1 + 更多通用生物）</span>
+      </div>
+      <svg id="svg-fig1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" role="img" aria-label="六项核心退化基准的三模型通过率演变"><line x1="44" x2="884" y1="274.0" y2="274.0" stroke="#8c96a6" stroke-width="1"/><text x="36" y="278.0" text-anchor="end" font-size="11.5" fill="#5a6473">0%</text><line x1="44" x2="884" y1="211.0" y2="211.0" stroke="#e6eaf0" stroke-width="1"/><text x="36" y="215.0" text-anchor="end" font-size="11.5" fill="#5a6473">25%</text><line x1="44" x2="884" y1="148.0" y2="148.0" stroke="#e6eaf0" stroke-width="1"/><text x="36" y="152.0" text-anchor="end" font-size="11.5" fill="#5a6473">50%</text><line x1="44" x2="884" y1="85.0" y2="85.0" stroke="#e6eaf0" stroke-width="1"/><text x="36" y="89.0" text-anchor="end" font-size="11.5" fill="#5a6473">75%</text><line x1="44" x2="884" y1="22.0" y2="22.0" stroke="#e6eaf0" stroke-width="1"/><text x="36" y="26.0" text-anchor="end" font-size="11.5" fill="#5a6473">100%</text><rect x="65.0" y="68.9" width="28" height="205.1" rx="2.5" fill="#2456a6"/><text x="79.0" y="63.9" text-anchor="middle" font-size="10.5" fill="#161a20" font-weight="600">81.4%</text><rect x="100.0" y="144.7" width="28" height="129.3" rx="2.5" fill="#c9334d"/><text x="114.0" y="139.7" text-anchor="middle" font-size="10.5" fill="#161a20" font-weight="600">51.3%</text><rect x="135.0" y="122.3" width="28" height="151.7" rx="2.5" fill="#0d746b"/><text x="149.0" y="117.3" text-anchor="middle" font-size="10.5" fill="#161a20" font-weight="600">60.2%</text><text x="114.0" y="292" text-anchor="middle" font-size="12.5" font-weight="600" fill="#161a20">DeepSWE</text><text x="114.0" y="308" text-anchor="middle" font-size="11" fill="#5a6473">n=113</text><rect x="205.0" y="22.0" width="28" height="252.0" rx="2.5" fill="#2456a6"/><text x="219.0" y="17.0" text-anchor="middle" font-size="10.5" fill="#161a20" font-weight="600">100%</text><rect x="240.0" y="272.0" width="28" height="2.0" rx="2.5" fill="#c9334d"/><text x="254.0" y="267.0" text-anchor="middle" font-size="10.5" fill="#161a20" font-weight="600">0.0%</text><rect x="275.0" y="253.1" width="28" height="20.9" rx="2.5" fill="#0d746b"/><text x="289.0" y="248.1" text-anchor="middle" font-size="10.5" fill="#161a20" font-weight="600">8.3%</text><text x="254.0" y="292" text-anchor="middle" font-size="12.5" font-weight="600" fill="#161a20">Apex 2025</text><text x="254.0" y="308" text-anchor="middle" font-size="11" fill="#5a6473">n=12</text><rect x="345.0" y="90.5" width="28" height="183.5" rx="2.5" fill="#2456a6"/><text x="359.0" y="85.5" text-anchor="middle" font-size="10.5" fill="#161a20" font-weight="600">72.8%</text><rect x="380.0" y="255.6" width="28" height="18.4" rx="2.5" fill="#c9334d"/><text x="394.0" y="250.6" text-anchor="middle" font-size="10.5" fill="#161a20" font-weight="600">7.3%</text><rect x="415.0" y="217.3" width="28" height="56.7" rx="2.5" fill="#0d746b"/><text x="429.0" y="212.3" text-anchor="middle" font-size="10.5" fill="#161a20" font-weight="600">22.5%</text><text x="394.0" y="292" text-anchor="middle" font-size="12.5" font-weight="600" fill="#161a20">ArXivMath</text><text x="394.0" y="308" text-anchor="middle" font-size="11" fill="#5a6473">n=151</text><rect x="485.0" y="190.8" width="28" height="83.2" rx="2.5" fill="#2456a6"/><text x="499.0" y="185.8" text-anchor="middle" font-size="10.5" fill="#161a20" font-weight="600">33.0%</text><rect x="520.0" y="251.1" width="28" height="22.9" rx="2.5" fill="#c9334d"/><text x="534.0" y="246.1" text-anchor="middle" font-size="10.5" fill="#161a20" font-weight="600">9.1%</text><rect x="555.0" y="242.0" width="28" height="32.0" rx="2.5" fill="#0d746b"/><text x="569.0" y="237.0" text-anchor="middle" font-size="10.5" fill="#161a20" font-weight="600">12.7%</text><text x="534.0" y="292" text-anchor="middle" font-size="12.5" font-weight="600" fill="#161a20">HLE-Diamond</text><text x="534.0" y="308" text-anchor="middle" font-size="11" fill="#5a6473">n=1000</text><rect x="625.0" y="64.8" width="28" height="209.2" rx="2.5" fill="#2456a6"/><text x="639.0" y="59.8" text-anchor="middle" font-size="10.5" fill="#161a20" font-weight="600">83.0%</text><rect x="660.0" y="87.5" width="28" height="186.5" rx="2.5" fill="#c9334d"/><text x="674.0" y="82.5" text-anchor="middle" font-size="10.5" fill="#161a20" font-weight="600">74.0%</text><rect x="695.0" y="90.8" width="28" height="183.2" rx="2.5" fill="#0d746b"/><text x="709.0" y="85.8" text-anchor="middle" font-size="10.5" fill="#161a20" font-weight="600">72.7%</text><text x="674.0" y="292" text-anchor="middle" font-size="12.5" font-weight="600" fill="#161a20">MMMU-Pro</text><text x="674.0" y="308" text-anchor="middle" font-size="11" fill="#5a6473">n=300</text><rect x="765.0" y="92.1" width="28" height="181.9" rx="2.5" fill="#2456a6"/><text x="779.0" y="87.1" text-anchor="middle" font-size="10.5" fill="#161a20" font-weight="600">72.2%</text><rect x="800.0" y="107.2" width="28" height="166.8" rx="2.5" fill="#c9334d"/><text x="814.0" y="102.2" text-anchor="middle" font-size="10.5" fill="#161a20" font-weight="600">66.2%</text><rect x="835.0" y="107.2" width="28" height="166.8" rx="2.5" fill="#0d746b"/><text x="849.0" y="102.2" text-anchor="middle" font-size="10.5" fill="#161a20" font-weight="600">66.2%</text><text x="814.0" y="292" text-anchor="middle" font-size="12.5" font-weight="600" fill="#161a20">OfficeQA</text><text x="814.0" y="308" text-anchor="middle" font-size="11" fill="#5a6473">n=133</text></svg>
+      <div class="chart-note">口径：DeepSWE（n=113）、Apex 2025（n=12）、ArXivMath（n=151）、HLE-Diamond（n=1,000）、MMMU-Pro Vision-only（n=300）、OfficeQA Pro 1% 容差（n=133）。AllData1221 稀释后 DeepSWE（58→68）、ArXivMath（11→34）与 HLE（91→127）部分回升，但距原版仍差 24 题、76 题与 203 题。</div>
+    </figure>
+
+    <h3>推理侧调参已充分证伪，主解在数据与训练侧</h3>
+    <table>
+      <thead>
+        <tr><th>推理侧干预</th><th>验证假设</th><th>实测结果</th><th>结论</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>数学/HLE 预算 128K → 256K</td><td>是否仅因预算不足导致未交卷</td><td>数学 142 题仍有 113 题触及 256K 上限；Apex 仍 0/12，ArXivMath 仅 12→24</td><td>排除：核心是推理走偏且无法收束</td></tr>
+        <tr><td>DeepSWE Compact 阈值 200K / 380K</td><td>是否压缩时机不当</td><td>200K 降至 46（空补丁增至 25）；380K 仅 53</td><td>排除：压缩仅为放大器</td></tr>
+        <tr><td>降低思考档位（high / medium）</td><td>是否思考档位过高</td><td>DeepSWE 仅 54 / 52，无显著增益</td><td>排除：总长度由轮次增加而非单轮膨胀主导</td></tr>
+        <tr><td>原版 1214 代写 Compact 摘要</td><td>是否学生摘要退化</td><td>55/113（p = 0.644），无显著增益</td><td>排除：主要问题在压缩之前已发生</td></tr>
+        <tr><td>更换执行框架（mini-SWE / AGY CLI）</td><td>是否外层 Harness 导致漏交</td><td>空补丁降至 0–1，通过数升至 <strong>65/113</strong>，但<strong>独立测试失败仍为 35 题</strong></td><td>部分有效：消除漏交，无法修复实现错误</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="s2">
+    <h2>二、分能力域深度拆解（V1 问题 → V3 实际改进 → 遗留风险）</h2>
+
+    <figure class="chart-card" id="fig2">
+      <div class="chart-title">图 2：Coding 排错闭环补强与 Math 长度区间错位（V1 → V3 核心对比）</div>
+      <div class="chart-sub">左：SWE-Gym 显著补齐“失败 → 改实现 → 重测”闭环与提交协议；右：Teacher 数学轨迹（多 &lt;10K–20K）与 Student 难题深推区间（46K–51K）的结构性落差</div>
+      <div class="grid-2">
+        <div class="panel">
+          <h4>A. SWE 关键行为覆盖：V1（SWE-rebench）vs V2 新 SWE</h4>
+          <svg id="svg-fig2a" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 225" role="img" aria-label="SWE关键行为覆盖对比"><text x="100" y="33" text-anchor="end" font-size="11.5" font-weight="600" fill="#161a20">改后主动复测</text><rect x="108" y="16" width="27.8" height="13" rx="2" fill="#9aa3b2"/><text x="140.8" y="26" font-size="10.5" fill="#5a6473">V1: ~16%</text><rect x="108" y="33" width="173.5" height="13" rx="2" fill="#2456a6"/><text x="286.5" y="43" font-size="10.5" fill="#161a20" font-weight="600">V3: 99.7% (303/304)</text><text x="100" y="83" text-anchor="end" font-size="11.5" font-weight="600" fill="#161a20">失败后改实现重测</text><rect x="108" y="66" width="7.1" height="13" rx="2" fill="#9aa3b2"/><text x="120.1" y="76" font-size="10.5" fill="#5a6473">V1: 4.1% (14/344)</text><rect x="108" y="83" width="42.3" height="13" rx="2" fill="#2456a6"/><text x="155.3" y="93" font-size="10.5" fill="#161a20" font-weight="600">V3: 24.3% (SWE-Gym 46%)</text><text x="100" y="133" text-anchor="end" font-size="11.5" font-weight="600" fill="#161a20">git commit 提交</text><rect x="108" y="116" width="1.5" height="13" rx="2" fill="#9aa3b2"/><text x="114.5" y="126" font-size="10.5" fill="#5a6473">V1: 0% (0条)</text><rect x="108" y="133" width="174.0" height="13" rx="2" fill="#2456a6"/><text x="287.0" y="143" font-size="10.5" fill="#161a20" font-weight="600">V3: 已补齐协议</text><text x="100" y="183" text-anchor="end" font-size="11.5" font-weight="600" fill="#161a20">压缩错位 Bug 轨</text><rect x="108" y="166" width="4.5" height="13" rx="2" fill="#c9334d"/><text x="117.5" y="176" font-size="10.5" fill="#5a6473">V1: 9条 (≥300K占100%)</text><rect x="108" y="183" width="1.5" height="13" rx="2" fill="#0d746b"/><text x="114.5" y="193" font-size="10.5" fill="#161a20" font-weight="600">V3: 0条 (全清除)</text></svg>
+        </div>
+        <div class="panel">
+          <h4>B. Math 长度区间错位：V3 训练平均长度 vs 1214 难题实测</h4>
+          <svg id="svg-fig2b" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 225" role="img" aria-label="Math长度区间错位"><rect x="244.0" y="10" width="132.0" height="189" fill="#fef2f2"/><text x="310.0" y="24" text-anchor="middle" font-size="10" fill="#b91c1c" font-weight="600">长程推理区间 (30K+)</text><line x1="112.0" x2="112.0" y1="10" y2="199" stroke="#e2e6ed" stroke-width="1"/><text x="112.0" y="214" text-anchor="middle" font-size="10.5" fill="#5a6473">0K</text><line x1="178.0" x2="178.0" y1="10" y2="199" stroke="#e2e6ed" stroke-width="1"/><text x="178.0" y="214" text-anchor="middle" font-size="10.5" fill="#5a6473">15K</text><line x1="244.0" x2="244.0" y1="10" y2="199" stroke="#e2e6ed" stroke-width="1"/><text x="244.0" y="214" text-anchor="middle" font-size="10.5" fill="#5a6473">30K</text><line x1="310.0" x2="310.0" y1="10" y2="199" stroke="#e2e6ed" stroke-width="1"/><text x="310.0" y="214" text-anchor="middle" font-size="10.5" fill="#5a6473">45K</text><line x1="376.0" x2="376.0" y1="10" y2="199" stroke="#e2e6ed" stroke-width="1"/><text x="376.0" y="214" text-anchor="middle" font-size="10.5" fill="#5a6473">60K</text><text x="104" y="29.8" text-anchor="end" font-size="11" fill="#161a20" font-weight="400">V3 Geometry3K</text><rect x="112" y="17.8" width="7.9" height="16" rx="2" fill="#2456a6"/><text x="124.9" y="29.8" font-size="11" fill="#161a20" font-weight="600">1.8K</text><text x="104" y="61.2" text-anchor="end" font-size="11" fill="#161a20" font-weight="400">V1/V3 DeepMath</text><rect x="112" y="49.2" width="17.6" height="16" rx="2" fill="#8c96a6"/><text x="134.6" y="61.2" font-size="11" fill="#161a20" font-weight="600">4.0K</text><text x="104" y="92.8" text-anchor="end" font-size="11" fill="#161a20" font-weight="400">V3 SAND-Math</text><rect x="112" y="80.8" width="26.4" height="16" rx="2" fill="#2456a6"/><text x="143.4" y="92.8" font-size="11" fill="#161a20" font-weight="600">6.0K</text><text x="104" y="124.2" text-anchor="end" font-size="11" fill="#161a20" font-weight="400">V3 MathConstruct</text><rect x="112" y="112.2" width="38.7" height="16" rx="2" fill="#2456a6"/><text x="155.7" y="124.2" font-size="11" fill="#161a20" font-weight="600">8.8K</text><text x="104" y="155.8" text-anchor="end" font-size="11" fill="#991b1b" font-weight="600">1214 ArXivMath</text><rect x="112" y="143.8" width="204.6" height="16" rx="2" fill="#c9334d"/><text x="321.6" y="155.8" font-size="11" fill="#161a20" font-weight="600">46.5K</text><text x="104" y="187.2" text-anchor="end" font-size="11" fill="#991b1b" font-weight="600">1214 Apex 2025</text><rect x="112" y="175.2" width="222.6" height="16" rx="2" fill="#c9334d"/><text x="339.6" y="187.2" font-size="11" fill="#161a20" font-weight="600">50.6K</text></svg>
+        </div>
+      </div>
+      <div class="chart-note">口径：左图 V1 SWE-rebench（n=344）“失败后改实现复测”按 Task-24 严格口径为 14/344（4.1%，占 SWE 思考 0.63%）；V2 新 SWE 按 Task-29 OCC 审阅前 304 条统计，SWE-Gym-Verified 达 52/113（46.0%），整体 74/304（24.3%），且已补齐 git commit；OCC 审阅后 291 条进入 V3，但 V1.1 的 9 条与 V2 的 6 条 Compact 续写被整轨排除（V3 压缩恢复示范为 0）。右图柱高为平均每条有效监督/输出长度（K tokens），呈现 30K–80K 长程推理区间在训练中的示范缺失（V2 全库 &gt;65K 数学定稿仅 3 条）。</div>
+    </figure>
+
+    <h3>全能力域闭环对照（按行为模式缺陷 vs 多源扩量分层）</h3>
+    <table>
+      <thead>
+        <tr><th>能力域与对应基准</th><th>V1 核心问题</th><th>V3 数据改进</th><th>遗留风险</th></tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="4" style="background:#eef2f7;font-weight:700;color:#161a20;">第一类：存在明确数据行为模式缺陷与针对性重构（5 域）</td></tr>
+        <tr><td><strong>软件工程</strong><br>DeepSWE</td><td>单源 SWE-rebench（344 条，入选率 75% 并非题目简单，但 Carbon 充分静态分析后常单次修改即通过，改后中位仅 8 次调用）：87.2% 思考在首写前、失败后改测仅 4.1%（0.63% 思考）；git commit 为 0；9 条压缩拼接错位（≥300K 占 100%）；前 256 条 90% 为 SWE+TMax 未打散。学生复刻前期阅读习惯（专用 read 1.0%→53.3% 对齐教师 52.3%），改后细粒度调用增至 164 次、自写测试增至 3.4× 以通过本地验证，但仍未通过独立测试</td><td>引入 SWE-Gym（入选率 86%，46% 命中失败改测）/ SWE-smith / FeatureBench，补齐 74 条失败改测与 git commit；清除全部压缩错位缺陷与确认坏轨并完成混排；SWE+终端占比由 49.2% 降至 37.7%</td><td>压缩恢复示范因 OCC 规则归零（0 条）；教师仍全部为单一 Carbon（前期偏长探索特征未变）</td></tr>
+        <tr><td><strong>数学推理</strong><br>Apex / ArXivMath</td><td>占比 7.5% 单源 DeepMath（944 条）；早期 DeepSeek 1017 小样本同题对照已显示显著准确率差距（Carbon 70% vs 1017 20%，50 题单路 30%）；教师轨迹偏短（多 &lt;16K–20K，&gt;65K 仅 1 条且算出正解后仍复查 265 次），与 1214 难题区间（46K–51K）严重错位。GenV1 GenBioV1 163 题中 146 题触及 128K 上限，超 7 成截断题全程未出现正解，中途算对的 11 题全被自身质疑推翻</td><td>占比翻倍至 15.1%（2,751 条，4 来源）；新增大量 1.8K–8.0K 精炼正解与 272 条 8K+ 定稿；质量审阅清除极端空转（42）、反复犹豫（22）与逐行循环（91）轨迹</td><td>新源多 &lt;10K、旧 DeepMath 全保留、V2 &gt;65K 数学仅新增 3 条，30K–80K 长程区间依然缺乏收束示范；教师仍全部为单一 Carbon，无 1214 on-policy 锚定</td></tr>
+        <tr><td><strong>视觉多模态</strong><br>MMMU-Pro</td><td>78.8% 正常交卷选错（读图坐标与实体绑定错误，思考反短于原版）；V1 的 4 个短答 VQA 仅占 0.43%，末答合计 1,112 tokens，349/361 条 ≤8 tokens，集中于简单文本提取或单值读取</td><td>全部排除 4 个旧短答 VQA，改为任务内自然带图推理（Geometry3K 986 图 + PhysReason 309 图，全库 1,345 图）</td><td>图文集中于几何与物理，综合图表与多图对比后续可按需扩充</td></tr>
+        <tr><td><strong>文档计算</strong><br>OfficeQA Pro</td><td>81.3% 正常交卷算错（20/24 独输答案形态正确但数值错误，精确匹配 80→62，错在行列定位与单位换算）；V1 金融文档计算样本严重不足（DR Finance 仅 34 条）</td><td>新增 FinQA（472）+ TAT-QA（474），金融表格算术由 34 条扩至 980 条，补齐表格定位、取数与单位换算示范</td><td>新集单条偏短（1.0K–1.9K），跨页长财报与工具轮输出控制待训后核验</td></tr>
+        <tr><td><strong>指令遵循</strong><br>IFBench</td><td>75.0% 正常交卷违约（35/43 独输仅单条规则、42 题思考内计数仍错），错在位置与连续词距计数误差传播；V1 缺乏位置与词数复合硬约束专项示范</td><td>新增 COLLIE-v1（581，位置/词数硬约束）、Multi-IF 中文多轮（91）、SEQUOR（18），指令大类升至 1,575 条 / 9.0%</td><td>SEQUOR 单条极长（平均 103K），需关注对长程指令保持的净收益</td></tr>
+        <tr><td colspan="4" style="background:#eef2f7;font-weight:700;color:#161a20;">第二类：以多源扩量与配比优化为主（3 域）</td></tr>
+        <tr><td><strong>科学推理</strong><br>HLE-Diamond</td><td>非数学组正常交卷高置信错答（≥90% 仅 16.5% 正确，原版 36.4%）；数学子集以 128K 截断为主</td><td>多源扩充 ClassicalMechanicsV1（846）、PhysReason（352，309 图）、ScienceWorld（418），扩至 3,451 条 / 16.4%</td><td>&gt;65K 长程推理仅 PhysReason 新增 1 条；单一 Carbon 过度自信风险待验</td></tr>
+        <tr><td><strong>网页检索</strong><br>BrowseComp-Plus</td><td>工具轮思考增至 4.5×（795→3,585），线索查到后未收束或在摘要中丢失</td><td>保留 DR-Tulu2 Web（419）并扩入 HotpotQA（368）、ORBIT-20K（50）补充多跳来源</td><td>长检索工具轮思考膨胀与收束问题待训后核验</td></tr>
+        <tr><td><strong>办公与终端</strong><br>AutomationBench</td><td>基准未退化；V1 主要问题为旧 TMax 单集占 22.5% 偏高、挤压他域且 Workplace 余量告急</td><td>缩减旧 TMax 至 560 条（8.6%），新增 3 个终端集与 AppWorld / OfficeRL / SheetCopilot，办公升至 6.0%</td><td>新办公/终端单条工具调用偏长（如 OfficeRL 平均 25.9K），需控制占比</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="s3">
+    <h2>三、V3 通用合版数据全景（80.0M，37 个实际来源）</h2>
+
+    <figure class="chart-card" id="fig3">
+      <div class="chart-title">图 3：V1（53.5M）与 V3（80.0M）八大能力域有效监督占比对比（%）</div>
+      <div class="chart-sub">按 deepseek-v4.1-flash-1214 分词器统一计量；SWE + 终端由 49.20% 降至 37.73%，数学由 7.54% 翻倍至 15.10%，旧短答视觉（0.43%）全部排除</div>
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:var(--v1)"></span>V1（53.55M，7,146 条）</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--v3)"></span>V3（80.02M，13,165 条）</span>
+      </div>
+      <svg id="svg-fig3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 310" role="img" aria-label="V1与V3八大能力域占比对比"><line x1="96.0" x2="96.0" y1="10" y2="282" stroke="#8c96a6" stroke-width="1"/><text x="96.0" y="298" text-anchor="middle" font-size="11" fill="#5a6473">0%</text><line x1="200.8" x2="200.8" y1="10" y2="282" stroke="#e6eaf0" stroke-width="1"/><text x="200.8" y="298" text-anchor="middle" font-size="11" fill="#5a6473">5%</text><line x1="305.7" x2="305.7" y1="10" y2="282" stroke="#e6eaf0" stroke-width="1"/><text x="305.7" y="298" text-anchor="middle" font-size="11" fill="#5a6473">10%</text><line x1="410.5" x2="410.5" y1="10" y2="282" stroke="#e6eaf0" stroke-width="1"/><text x="410.5" y="298" text-anchor="middle" font-size="11" fill="#5a6473">15%</text><line x1="515.3" x2="515.3" y1="10" y2="282" stroke="#e6eaf0" stroke-width="1"/><text x="515.3" y="298" text-anchor="middle" font-size="11" fill="#5a6473">20%</text><line x1="620.2" x2="620.2" y1="10" y2="282" stroke="#e6eaf0" stroke-width="1"/><text x="620.2" y="298" text-anchor="middle" font-size="11" fill="#5a6473">25%</text><line x1="725.0" x2="725.0" y1="10" y2="282" stroke="#e6eaf0" stroke-width="1"/><text x="725.0" y="298" text-anchor="middle" font-size="11" fill="#5a6473">30%</text><text x="86" y="29.1" text-anchor="end" font-size="12.5" font-weight="600" fill="#161a20">SWE</text><rect x="96" y="14.0" width="559.2" height="10" rx="2" fill="#9aa3b2"/><rect x="96" y="26.0" width="468.6" height="11" rx="2" fill="#2456a6"/><text x="663.2" y="32.0" font-size="11.5" fill="#161a20">26.7% → 22.4%</text><text x="890" y="32.0" text-anchor="end" font-size="11.5" font-weight="600" fill="#b45309">−4.32 pp</text><text x="86" y="59.3" text-anchor="end" font-size="12.5" font-weight="600" fill="#161a20">科学</text><rect x="96" y="44.2" width="356.9" height="10" rx="2" fill="#9aa3b2"/><rect x="96" y="56.2" width="344.1" height="11" rx="2" fill="#2456a6"/><text x="460.9" y="62.2" font-size="11.5" fill="#161a20">17.0% → 16.4%</text><text x="890" y="62.2" text-anchor="end" font-size="11.5" font-weight="600" fill="#5a6473">−0.61 pp</text><text x="86" y="89.6" text-anchor="end" font-size="12.5" font-weight="600" fill="#161a20">终端操作</text><rect x="96" y="74.4" width="472.2" height="10" rx="2" fill="#9aa3b2"/><rect x="96" y="86.4" width="322.5" height="11" rx="2" fill="#2456a6"/><text x="576.2" y="92.4" font-size="11.5" fill="#161a20">22.5% → 15.4%</text><text x="890" y="92.4" text-anchor="end" font-size="11.5" font-weight="600" fill="#b45309">−7.14 pp</text><text x="86" y="119.8" text-anchor="end" font-size="12.5" font-weight="600" fill="#161a20">数学</text><rect x="96" y="104.7" width="158.1" height="10" rx="2" fill="#9aa3b2"/><rect x="96" y="116.7" width="316.6" height="11" rx="2" fill="#2456a6"/><text x="420.6" y="122.7" font-size="11.5" fill="#161a20">7.5% → 15.1%</text><text x="890" y="122.7" text-anchor="end" font-size="11.5" font-weight="600" fill="#0d746b">+7.56 pp</text><text x="86" y="150.0" text-anchor="end" font-size="12.5" font-weight="600" fill="#161a20">指令与对话</text><rect x="96" y="134.9" width="150.3" height="10" rx="2" fill="#9aa3b2"/><rect x="96" y="146.9" width="189.5" height="11" rx="2" fill="#2456a6"/><text x="293.5" y="152.9" font-size="11.5" fill="#161a20">7.2% → 9.0%</text><text x="890" y="152.9" text-anchor="end" font-size="11.5" font-weight="600" fill="#0d746b">+1.87 pp</text><text x="86" y="180.2" text-anchor="end" font-size="12.5" font-weight="600" fill="#161a20">检索</text><rect x="96" y="165.1" width="232.5" height="10" rx="2" fill="#9aa3b2"/><rect x="96" y="177.1" width="179.1" height="11" rx="2" fill="#2456a6"/><text x="336.5" y="183.1" font-size="11.5" fill="#161a20">11.1% → 8.5%</text><text x="890" y="183.1" text-anchor="end" font-size="11.5" font-weight="600" fill="#b45309">−2.55 pp</text><text x="86" y="210.4" text-anchor="end" font-size="12.5" font-weight="600" fill="#161a20">算法编程</text><rect x="96" y="195.3" width="84.9" height="10" rx="2" fill="#9aa3b2"/><rect x="96" y="207.3" width="149.9" height="11" rx="2" fill="#2456a6"/><text x="253.9" y="213.3" font-size="11.5" fill="#161a20">4.0% → 7.2%</text><text x="890" y="213.3" text-anchor="end" font-size="11.5" font-weight="600" fill="#0d746b">+3.10 pp</text><text x="86" y="240.7" text-anchor="end" font-size="12.5" font-weight="600" fill="#161a20">办公</text><rect x="96" y="225.6" width="73.2" height="10" rx="2" fill="#9aa3b2"/><rect x="96" y="237.6" width="126.4" height="11" rx="2" fill="#2456a6"/><text x="230.4" y="243.6" font-size="11.5" fill="#161a20">3.5% → 6.0%</text><text x="890" y="243.6" text-anchor="end" font-size="11.5" font-weight="600" fill="#0d746b">+2.54 pp</text><text x="86" y="270.9" text-anchor="end" font-size="12.5" font-weight="600" fill="#161a20">旧短答视觉</text><rect x="96" y="255.8" width="9.0" height="10" rx="2" fill="#9aa3b2"/><text x="113.0" y="273.8" font-size="11.5" fill="#161a20">0.4% → 0.0%</text><text x="890" y="273.8" text-anchor="end" font-size="11.5" font-weight="600" fill="#5a6473">−0.43 pp</text></svg>
+      <div class="chart-note">注：V3 共包含 25 个 V2 新来源（7,057 条，43.33M）与 12 个保留 V1.1 来源（6,108 条，36.69M），旧版 4 个短答 VQA 排除，1,345 张带图推理题自然并入数学（986）、科学（309）与终端（50）。</div>
+    </figure>
+
+    <figure class="chart-card" id="fig4">
+      <div class="chart-title">图 4：V3 质量审阅确认坏轨构成与各能力域平均每条监督长度</div>
+      <div class="chart-sub">左：全量 14,359 条候选经规则扫描 + 独立复核确认淘汰 176 条坏轨（未决 0）；右：V3 各域单条平均有效监督长度（K tokens）</div>
+      <div class="grid-2">
+        <div class="panel">
+          <h4>A. 全量质量审阅确认淘汰构成（合计 176 条）</h4>
+          <svg id="svg-fig4a" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 220" role="img" aria-label="质量审阅确认淘汰构成"><text x="76" y="30.3" text-anchor="end" font-size="11.5" fill="#161a20">逐行循环</text><rect x="84" y="18.3" width="262.1" height="16" rx="2" fill="#c9334d"/><text x="352.1" y="30.3" font-size="11.5" font-weight="600" fill="#161a20">91 条</text><text x="76" y="63.0" text-anchor="end" font-size="11.5" fill="#161a20">长推理空转</text><rect x="84" y="51.0" width="121.0" height="16" rx="2" fill="#c9334d"/><text x="211.0" y="63.0" font-size="11.5" font-weight="600" fill="#161a20">42 条</text><text x="76" y="95.7" text-anchor="end" font-size="11.5" fill="#161a20">反复犹豫</text><rect x="84" y="83.7" width="63.4" height="16" rx="2" fill="#c9334d"/><text x="153.4" y="95.7" font-size="11.5" font-weight="600" fill="#161a20">22 条</text><text x="76" y="128.3" text-anchor="end" font-size="11.5" fill="#161a20">协议或乱码</text><rect x="84" y="116.3" width="40.3" height="16" rx="2" fill="#c9334d"/><text x="130.3" y="128.3" font-size="11.5" font-weight="600" fill="#161a20">14 条</text><text x="76" y="161.0" text-anchor="end" font-size="11.5" fill="#161a20">摘要代推理</text><rect x="84" y="149.0" width="8.6" height="16" rx="2" fill="#c9334d"/><text x="98.6" y="161.0" font-size="11.5" font-weight="600" fill="#161a20">3 条</text><text x="76" y="193.7" text-anchor="end" font-size="11.5" fill="#161a20">探查及其他</text><rect x="84" y="181.7" width="11.5" height="16" rx="2" fill="#c9334d"/><text x="101.5" y="193.7" font-size="11.5" font-weight="600" fill="#161a20">4 条</text></svg>
+        </div>
+        <div class="panel">
+          <h4>B. V3 八大能力域单条平均监督长度（K tokens）</h4>
+          <svg id="svg-fig4b" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 220" role="img" aria-label="V3各能力域单条平均监督长度"><text x="66" y="24.5" text-anchor="end" font-size="11.5" fill="#161a20">SWE</text><rect x="74" y="13.5" width="271.5" height="14" rx="2" fill="#2456a6"/><text x="351.5" y="24.5" font-size="11" font-weight="600" fill="#161a20">41.0K</text><text x="66" y="49.5" text-anchor="end" font-size="11.5" fill="#161a20">终端操作</text><rect x="74" y="38.5" width="70.9" height="14" rx="2" fill="#64748b"/><text x="150.9" y="49.5" font-size="11" font-weight="600" fill="#161a20">10.7K</text><text x="66" y="74.5" text-anchor="end" font-size="11.5" fill="#161a20">算法编程</text><rect x="74" y="63.5" width="46.4" height="14" rx="2" fill="#64748b"/><text x="126.4" y="74.5" font-size="11" font-weight="600" fill="#161a20">7.0K</text><text x="66" y="99.5" text-anchor="end" font-size="11.5" fill="#161a20">指令与对话</text><rect x="74" y="88.5" width="30.5" height="14" rx="2" fill="#64748b"/><text x="110.5" y="99.5" font-size="11" font-weight="600" fill="#161a20">4.6K</text><text x="66" y="124.5" text-anchor="end" font-size="11.5" fill="#161a20">数学</text><rect x="74" y="113.5" width="29.1" height="14" rx="2" fill="#e06b3c"/><text x="109.1" y="124.5" font-size="11" font-weight="600" fill="#161a20">4.4K</text><text x="66" y="149.5" text-anchor="end" font-size="11.5" fill="#161a20">办公</text><rect x="74" y="138.5" width="27.2" height="14" rx="2" fill="#64748b"/><text x="107.2" y="149.5" font-size="11" font-weight="600" fill="#161a20">4.1K</text><text x="66" y="174.5" text-anchor="end" font-size="11.5" fill="#161a20">科学</text><rect x="74" y="163.5" width="25.2" height="14" rx="2" fill="#64748b"/><text x="105.2" y="174.5" font-size="11" font-weight="600" fill="#161a20">3.8K</text><text x="66" y="199.5" text-anchor="end" font-size="11.5" fill="#161a20">检索</text><rect x="74" y="188.5" width="25.2" height="14" rx="2" fill="#64748b"/><text x="105.2" y="199.5" font-size="11" font-weight="600" fill="#161a20">3.8K</text></svg>
+        </div>
+      </div>
+      <div class="chart-note">注：左图另有 196 条“高工具错误率但随后成功修复”的真实排错轨被刻意保留，未因工具报错误杀。右图直观显示 SWE（41.0K）与其余单轮/短程域（数学 4.4K、科学 3.8K、检索 3.8K）在单条监督量级上的巨大差异。</div>
+    </figure>
+  </section>
+
+  <section id="s4">
+    <h2>四、V3 上训预期与可执行建议</h2>
+    <ul>
+      <li><strong>高把握明显回升</strong>：<strong>软件工程（DeepSWE）</strong>、<strong>视觉（MMMU-Pro）</strong>、<strong>文档计算（OfficeQA）</strong>、<strong>指令遵循（IFBench）</strong>。核心数据缺陷均已在 V3 数据侧针对性补齐。</li>
+      <li><strong>预计改善但仍存上限受限风险</strong>：<strong>数学（Apex / ArXivMath）</strong> 与 <strong>高难科学（HLE-Diamond）</strong>。中低难度预计明显改善，但 30K–80K 长程收束示范稀缺与单一 Carbon 风格冲突仍在。</li>
+      <li><strong>训练侧最高性价比配合动作</strong>：
+        <ol>
+          <li>在 V3 配方中混入一小批 <strong>原版 1214 自采的合格数学/科学长解（on-policy 锚定）</strong>，保留 1214 原有 30K–80K 收束分布；</li>
+          <li>在 SFT 后针对数学与 HLE 执行一轮 <strong>轻量 RL</strong>（结果正确叠加收束与防截断约束），比继续使用 Carbon 采集常规 &lt;10K 数学题更具针对性；</li>
+          <li>核对训练框架开启全局 shuffle，控制学习率与 epoch，避免单一教师风格过度覆盖强底座先验。</li>
+        </ol>
+      </li>
+    </ul>
+  </section>
+</main>
+
+
+</body>
+</html>
