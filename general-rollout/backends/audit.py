@@ -118,6 +118,19 @@ def check_users(a, spec):
     return a["users"] == expected
 
 
+def resources_ok(actual, expected):
+    if not isinstance(actual, dict) or not all(
+        actual.get(k) == v for k, v in expected.items()
+    ):
+        return False
+    extra = actual.keys() - expected.keys()
+    return not extra or (
+        extra == {"ephemeralStorageGiB"}
+        and type(actual["ephemeralStorageGiB"]) is int
+        and actual["ephemeralStorageGiB"] > 0
+    )
+
+
 def audit(a, spec, inputs, profile, entry, url, clear, allowed, resources=VM):
     r = a["receipt"]
     backend = spec["execution_env"]
@@ -152,7 +165,7 @@ def audit(a, spec, inputs, profile, entry, url, clear, allowed, resources=VM):
     require(a["inputs"] is None or a["inputs"] == inputs)
     if backend == "dind":
         require(
-            profile.get("resources") == resources
+            resources_ok(profile.get("resources"), resources)
             and r["image"] == spec["image"]
             and r["network"]
             == ("host" if spec.get("allow_internet", True) is True else "none")

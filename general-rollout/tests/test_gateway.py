@@ -92,3 +92,13 @@ class Gateway(unittest.TestCase):
         self.assertNotEqual(
             lock["audit_sha256"], binding("deepmath")["pool_index"]["audit_sha256"]
         )
+
+    def test_resources_ok(self):
+        from backends.audit import resources_ok
+
+        exp = {"cpuMillis": 4000, "memoryMiB": 12288}
+        self.assertTrue(resources_ok(exp, exp))
+        self.assertTrue(resources_ok({**exp, "ephemeralStorageGiB": 50}, exp))
+        self.assertFalse(resources_ok({**exp, "ephemeralStorageGiB": 0}, exp))
+        self.assertFalse(resources_ok({**exp, "cpuMillis": 2000}, exp))
+        self.assertFalse(resources_ok({**exp, "gpu": 1}, exp))
