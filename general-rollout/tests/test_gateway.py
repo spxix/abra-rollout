@@ -16,42 +16,44 @@ from benchmarks import adapter
 
 class Gateway(unittest.TestCase):
     def test_alldata_route(self):
-        service = "dsflash1214_alldata1221_gateway"
-        model = "dsflash1214-alldata1221"
-        cfg = dict(service=service, model=model, commit="a" * 40)
-        clear = dict(env={}, secretEnv={})
-        with tempfile.TemporaryDirectory() as tmp:
-            folder = Path(tmp).resolve()
-            (folder / "llm").mkdir(mode=0o700)
-            env = folder / "llm" / (service + ".env")
-            env.touch(mode=0o600)
-            env.write_text("token=test\nurl=https://example.org\n")
-            with self.assertRaisesRegex(ValueError, "Gateway endpoint mismatch"):
-                model_config(service, model, folder)
-            env.write_text(f"token=test\nurl={GATEWAY_URL}\nmodels={model}\n")
-            provider = model_config(service, model, folder)["providers"][service]
-            with patch.object(abra, "provider", return_value=provider):
-                for tools, cap in [(False, 131072), (True, 65536)]:
-                    spec = dict(execution_env="dind", mode="solve", tools=tools)
-                    (folder / "task_spec.json").write_text(json.dumps(spec))
-                    data = abra.payload(
-                        cfg, {}, clear, "test", "dind", {"x": (folder, {})}
-                    )
-                    request = json.loads(data)["env"]
-                    self.assertEqual(
-                        request["ABRA_SESSION_AFFINITY_HEADER"], DIGEST_HEADER
-                    )
-                    route = json.loads(request["ABRA_MODELS_JSON"])["providers"][
-                        service
-                    ]
-                    (entry,) = route["models"]
-                    self.assertEqual((entry["id"], entry["maxTokens"]), (model, cap))
-                    self.assertTrue(
-                        entry["compat"]["requiresReasoningContentOnAssistantMessages"]
-                    )
-                    self.assertEqual(
-                        entry["samplingParams"], {"temperature": 1, "top_p": 1}
-                    )
+        for service, model in (
+            ("dsflash1214_alldata1221_gateway", "dsflash1214-alldata1221"),
+            ("dsflash1214_9source1224_gateway", "dsflash1214-9source1224"),
+        ):
+            cfg = dict(service=service, model=model, commit="a" * 40)
+            clear = dict(env={}, secretEnv={})
+            with tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp).resolve()
+                (folder / "llm").mkdir(mode=0o700)
+                env = folder / "llm" / (service + ".env")
+                env.touch(mode=0o600)
+                env.write_text("token=test\nurl=https://example.org\n")
+                with self.assertRaisesRegex(ValueError, "Gateway endpoint mismatch"):
+                    model_config(service, model, folder)
+                env.write_text(f"token=test\nurl={GATEWAY_URL}\nmodels={model}\n")
+                provider = model_config(service, model, folder)["providers"][service]
+                with patch.object(abra, "provider", return_value=provider):
+                    for tools, cap in [(False, 131072), (True, 65536)]:
+                        spec = dict(execution_env="dind", mode="solve", tools=tools)
+                        (folder / "task_spec.json").write_text(json.dumps(spec))
+                        data = abra.payload(
+                            cfg, {}, clear, "test", "dind", {"x": (folder, {})}
+                        )
+                        request = json.loads(data)["env"]
+                        self.assertEqual(
+                            request["ABRA_SESSION_AFFINITY_HEADER"], DIGEST_HEADER
+                        )
+                        route = json.loads(request["ABRA_MODELS_JSON"])["providers"][
+                            service
+                        ]
+                        (entry,) = route["models"]
+                        self.assertEqual((entry["id"], entry["maxTokens"]), (model, cap))
+                        self.assertTrue(
+                            entry["compat"]["requiresReasoningContentOnAssistantMessages"]
+                        )
+                        self.assertEqual(
+                            entry["samplingParams"], {"temperature": 1, "top_p": 1}
+                        )
 
     def test_sessions(self):
         self.assertFalse(gateway_headers({"baseUrl": "https://example.org/v1"}))

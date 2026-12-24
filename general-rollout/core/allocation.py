@@ -10,7 +10,7 @@ from .units import CAPACITY, resize
 
 ZERO = dict.fromkeys(CAPACITY, 0)
 # Larger campaigns opt in through their own limits. Keep the standard preset intact.
-MAX_CAPACITY = dict(CAPACITY, slots=256, service_slots=272, sandbox_slots=272)
+MAX_CAPACITY = dict(CAPACITY, slots=700, service_slots=716, sandbox_slots=716)
 
 
 def usage(snapshot):

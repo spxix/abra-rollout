@@ -106,18 +106,21 @@ class Units(unittest.TestCase):
         )
 
     def test_full_tool_batch_with_verification(self):
-        limits = dict(units.CAPACITY, slots=256, service_slots=272, sandbox_slots=272)
+        limits = dict(units.CAPACITY, slots=700, service_slots=716, sandbox_slots=716)
         with self.assertRaises(ValueError):
-            allocation.init(self.root, ["main"], dict(limits, slots=257))
+            allocation.init(self.root, ["main"], dict(limits, slots=701))
         allocation.init(self.root, ["main"], limits)
-        allocation.grant(self.root, {"main": limits})
+        allocation.grant(
+            self.root,
+            {"main": dict(units.CAPACITY, slots=512, service_slots=528, sandbox_slots=528)},
+        )
         grant = allocation.acquire(self.root / "main")
-        groups = [("deepswe", list(range(300)), True, False, 1)]
+        groups = [("deepswe", list(range(600)), True, False, 1)]
         pending = list(range(20))
         waves, checks = dispatch(groups, pending, capacities(grant), 0, 0)
-        self.assertEqual((len(waves[0][1]), len(checks)), (256, 16))
+        self.assertEqual((len(waves[0][1]), len(checks)), (512, 16))
         self.assertEqual(
-            dispatch(groups, pending, capacities(grant), 256, 1), ([], pending[:15])
+            dispatch(groups, pending, capacities(grant), 512, 1), ([], pending[:15])
         )
 
     def test_hot_resize_and_recovery(self):
