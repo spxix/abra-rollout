@@ -1,0 +1,39 @@
+{
+  "rows": 2679,
+  "manifest": "0d685e1edf2e6b53fd09b2fcd6a0e87a368efded0b8dc31df9c9a4fda2f180d6",
+  "order": "d693f0ba9e7730d973606693346fef676384883eb0fc3f4ef04b3f24cf650760",
+  "materials": "2b5d111d86f5eac1eba89c4cac19aa6e365adb2b4cd714bbcd966feda34ad362",
+  "backends": {
+    "dind": 516,
+    "local": 2163
+  },
+  "first_512": {
+    "deepswe": 113,
+    "office": 133,
+    "browsecomp": 150,
+    "automation": 116
+  },
+  "coverage": {
+    "deepswe": 113,
+    "office": 133,
+    "browsecomp": 150,
+    "automation": 120,
+    "apex": 12,
+    "arxivmath": 151,
+    "hle_diamond": 1000,
+    "mmmu_pro": 300,
+    "ifbench": 300,
+    "aa_lcr": 100,
+    "aa": 300
+  },
+  "config_changes": [
+    "campaign",
+    "model",
+    "service",
+    "source_commit"
+  ],
+  "judge_changes": [
+    "shared_workers"
+  ],
+  "service_proof": "62ba96678bf75ee557348c926a4563a58009ebb1a61f2683160721c7f2eb6b23"
+}

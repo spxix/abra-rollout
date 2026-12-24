@@ -1,0 +1,62 @@
+{
+  "name": "t31-deepseek-1214-9source1224",
+  "commit": "dfed971a449e83620d13d2982086f9894b70b789",
+  "index_sha256": "4a88705001c352846048a9654d4fc77e8c1c5ac4252034d8f62e162177588cde",
+  "order": [
+    "deepswe",
+    "office",
+    "browsecomp",
+    "automation",
+    "apex",
+    "arxivmath",
+    "hle_diamond",
+    "mmmu_pro",
+    "ifbench",
+    "aa_lcr",
+    "aa"
+  ],
+  "training": [],
+  "control": "9source1224",
+  "teachers": {
+    "9source1224": {
+      "provider": {
+        "service": "dsflash1214_9source1224_gateway",
+        "model": "dsflash1214-9source1224",
+        "quota": "ds_flash_1214_gateway",
+        "thinking_level": "max"
+      },
+      "batches": [
+        {
+          "name": "t31-main"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "service": "ds_flash_1214_gateway",
+    "model": "deepseek-v4.1-flash-1214",
+    "quota": "ds_flash_1214_gateway",
+    "endpoint_sha256": "b7e839ffffb4f7bfb239335ccf0add199eef9318f791f9406d005972bb46fb0a",
+    "shared_workers": 16
+  },
+  "scoring": {
+    "require_complete": true,
+    "binary_full_credit": [
+      "ifevalg",
+      "docvqa",
+      "infographicvqa",
+      "textvqa"
+    ]
+  },
+  "solve_timeout_sec": 10800,
+  "limits": {
+    "slots": 700,
+    "service_slots": 716,
+    "verification_slots": 16,
+    "judge_workers": 16,
+    "sandbox_slots": 716
+  },
+  "direct_dispatch": true,
+  "independent_tool_runs": true,
+  "reuse_build_sha256": "465f0306be7295d62e3494ab505f8c496539166c34c3a7c3d05416b4e4e93ed3"
+}
