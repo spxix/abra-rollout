@@ -275,13 +275,18 @@ def check_inventory(before, jobs, protocol, base, *, exclusive, reuse):
     if not before["sandboxes"]:
         return
     # A local-only campaign reusing a built image has no FC or image mutations.
+    # A non-exclusive native DinD/local campaign likewise makes zero FC sandbox/template mutations.
     # Keep the entire inventory for readback, including unrelated active tenants.
     from benchmarks import adapter
 
-    require(not jobs and reuse and not exclusive and not base.get("backends"))
+    is_native = (protocol.get("config") or {}).get("purpose") == "native"
+    require(reuse and not exclusive and not base.get("backends"))
+    allowed = ("local", "dind") if is_native else ("local",)
+    if not is_native:
+        require(not jobs)
     for shard in protocol["shards"].values():
         for unit in shard["units"].values():
-            require(adapter(unit["dataset"])[2] == "local")
+            require(adapter(unit["dataset"])[2] in allowed)
 
 
 def control(root, worktree, upstream):
@@ -380,6 +385,7 @@ def control(root, worktree, upstream):
 def synchronized(root, selected):
     from backends import mirror
 
+    cfg = experiment(root)["config"]
     c = read(root / "runtime.json")
     require(build.verified(root, c["commit"]) == c["image"])
     abra.preflight(c)
@@ -389,7 +395,14 @@ def synchronized(root, selected):
         == read(root / "preflight.json")["before"]
     )
     jobs = job_list(root)
-    mirror.synchronize(folder, jobs, selected or set(assets.REPOS))
+    mirror.synchronize(
+        folder,
+        jobs,
+        selected or set(assets.REPOS),
+        allow_shared_fc=cfg.get("purpose") == "native"
+        and not exclusive_account(root, cfg)
+        and not c.get("backends"),
+    )
     return dict(bound=sum(not selected or j["group"] in selected for j in jobs))
 
 

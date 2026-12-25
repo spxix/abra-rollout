@@ -138,6 +138,30 @@ class NativeModeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             assets.repos_for({"swe_gym": "Bad/Repo"})
 
+    def test_native_dind_inventory_allows_unrelated_fc_sandboxes(self):
+        before = dict(sandboxes={"other": "running"})
+        protocol = dict(
+            config=dict(purpose="native"),
+            shards=dict(main=dict(units=dict(u1=dict(dataset="finqa")))),
+        )
+        campaign.check_inventory(
+            before, [dict(group="tmax")], protocol, {}, exclusive=False, reuse=True
+        )
+        for bad in (
+            dict(exclusive=True),
+            dict(reuse=False),
+            dict(base={"backends": {"finqa": "fc"}}),
+        ):
+            with self.assertRaises(ValueError):
+                campaign.check_inventory(
+                    before,
+                    [dict(group="tmax")],
+                    protocol,
+                    bad.get("base", {}),
+                    exclusive=bad.get("exclusive", False),
+                    reuse=bad.get("reuse", True),
+                )
+
     def test_multi_round_early_stop_policy_switch_and_delivery(self):
         root = self.base / "t33-test"
         build_data = encoded(dict(run="b1", image="img@sha256:" + "a" * 64))

@@ -1046,7 +1046,7 @@ def snapshot(names):
     )
 
 
-def synchronize(folder, jobs, selected, workers=6):
+def synchronize(folder, jobs, selected, workers=6, *, allow_shared_fc=False):
     """Use a single process per invocation, just as for the standalone mirror CLI."""
     from concurrent.futures import ThreadPoolExecutor
 
@@ -1054,7 +1054,9 @@ def synchronize(folder, jobs, selected, workers=6):
     D, DEST = folder, folder / "bindings"
     with locked(folder):
         before = read(folder / "before.json")
-        if sha(encoded(jobs)) != before["jobs_sha256"] or before["sandboxes"]:
+        if sha(encoded(jobs)) != before["jobs_sha256"] or (
+            before["sandboxes"] and not allow_shared_fc
+        ):
             raise ValueError("inventory")
         CACHE.mkdir(parents=True, exist_ok=True, mode=0o700)
         with ThreadPoolExecutor(workers) as pool:
