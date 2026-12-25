@@ -15,7 +15,12 @@ PUBLIC_SERVICE = "deepseek-v41-flash-1017-public"
 MODEL = "deepseek-v4.1-flash-1017"
 GATEWAY = "ds_flash_1214_gateway"
 GATEWAY_SERVICES = frozenset(
-    (GATEWAY, "dsflash1214_alldata1221_gateway", "dsflash1214_9source1224_gateway")
+    (
+        GATEWAY,
+        "ds_flash_1214_gateway_rollout",
+        "dsflash1214_alldata1221_gateway",
+        "dsflash1214_9source1224_gateway",
+    )
 )
 GATEWAY_URL = "https://llm-gw-pre.simplexfoundry.com/v1"
 DIGEST_HEADER = "X-Digest-Session-ID"

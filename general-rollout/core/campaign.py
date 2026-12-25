@@ -33,8 +33,11 @@ def private(root):
     return PRIVATE / "campaigns" / name_ok(root.name)
 
 
+PURPOSES = ("collection", "validation", "native")
+
+
 def purpose_record(dest, purpose, index_sha256):
-    require(purpose in ("collection", "validation"))
+    require(purpose in PURPOSES)
     return dict(
         purpose=purpose,
         index_sha256=index_sha256,
@@ -44,7 +47,7 @@ def purpose_record(dest, purpose, index_sha256):
 
 def indexes(purpose="collection", *, exclude=None):
     """Yield only matching ledgers. Unlabelled history keeps its original reservation."""
-    require(purpose in ("collection", "validation"))
+    require(purpose in PURPOSES)
     for path in sorted((PRIVATE / "campaigns").glob("*/index.json")):
         if path.parent == exclude:
             continue
@@ -53,7 +56,7 @@ def indexes(purpose="collection", *, exclude=None):
         if marker.exists():
             record = read(marker)
             role = record["purpose"]
-            require(role in ("collection", "validation"))
+            require(role in PURPOSES)
             if role != purpose:
                 continue
             require(record == purpose_record(path.parent, role, sha(path.read_bytes())))
@@ -84,7 +87,9 @@ def reserve_index(root, cfg, index, raw):
     """Check again under a shared lock so a previously generated index cannot double-book."""
     dest = private(root)
     purpose = cfg.get("purpose", "collection")
-    require(purpose in ("collection", "validation"))
+    require(purpose in PURPOSES)
+    if purpose == "native":
+        require(re.fullmatch("[a-f0-9]{64}", cfg.get("source_manifest_sha256", "")))
     with reservation_lock():
         path = dest / "index.json"
         marker = dest / "purpose.json"
@@ -199,10 +204,11 @@ def initialize(root, index_path, config):
     groups = assets.check_index(index)
     shards = plan(cfg, index)
     dest = private(root)
+    repos = assets.repos_for(cfg.get("image_repositories"))
     jobs = [
         j
         for n, ids in groups.items()
-        for j in assets.jobs_for(n, ids, cfg["index_sha256"])
+        for j in assets.jobs_for(n, ids, cfg["index_sha256"], repos=repos)
     ]
     protocol = dict(
         config=cfg,
@@ -342,7 +348,7 @@ def control(root, worktree, upstream):
     if cfg.get("direct_dispatch") is True:
         require(
             sha((root / "build.json").read_bytes()) == cfg["reuse_build_sha256"]
-            and not cfg["training"]
+            and (not cfg["training"] or cfg.get("purpose") == "native")
             and not cfg.get("scheduler")
             and all(not shard["pilot"] for shard in protocol["shards"].values())
         )
@@ -388,12 +394,14 @@ def synchronized(root, selected):
 
 
 def binding(root, n, ids):
-    if n not in assets.REPOS:
+    cfg = experiment(root)["config"]
+    repos = assets.repos_for(cfg.get("image_repositories"))
+    if n not in repos:
         return assets.binding(n)
     from backends.fc import api
 
     acr = api.ACR()
-    repo = assets.REPOS[n]
+    repo = repos[n]
     folder = private(root) / "images"
     rid = acr.repository("spx-sandbox/" + repo)
     require(
@@ -404,9 +412,10 @@ def binding(root, n, ids):
     return assets.attached(
         n,
         ids,
-        experiment(root)["config"]["index_sha256"],
+        cfg["index_sha256"],
         folder / "bindings",
         api.tags(acr, rid),
+        repos=repos,
     )
 
 

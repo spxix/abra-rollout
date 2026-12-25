@@ -27,6 +27,11 @@ def main():
             "certify",
             "deliver",
             "settle",
+            "native-init",
+            "native-round",
+            "native-policy",
+            "native-status",
+            "native-deliver",
             "read-training",
             "check",
             "summary",
@@ -42,6 +47,10 @@ def main():
     parser.add_argument("experiment", type=Path)
     parser.add_argument("--index", type=Path)
     parser.add_argument("--config", type=Path)
+    parser.add_argument("--round", type=int)
+    parser.add_argument("--policy")
+    parser.add_argument("--reason")
+    parser.add_argument("--build-file", type=Path)
     parser.add_argument("--sha256")
     parser.add_argument("--harness", type=Path)
     parser.add_argument("--upstream")
@@ -69,7 +78,10 @@ def main():
     )
     parser.add_argument("--quarantine", action="store_true")
     args = parser.parse_args()
-    if (args.post_rollout or args.offline) and args.action != "deliver":
+    if (args.post_rollout or args.offline) and args.action not in (
+        "deliver",
+        "native-deliver",
+    ):
         parser.error("--post-rollout and --offline apply to deliver only")
     if args.slot_limit is not None and args.slot_limit < int(args.action != "scale"):
         parser.error("positive slot limit required")
@@ -97,6 +109,8 @@ def main():
             print(json.dumps(scheduler.schedule(root)))
         return
     with ledger.locked(root):
+        from core import native
+
         operations = {
             "init": lambda: campaign.initialize(root, args.index, args.config),
             "build": lambda: campaign.control(root, args.harness, args.upstream),
@@ -109,6 +123,13 @@ def main():
                 root, rescreen=args.post_rollout, offline=args.offline
             ),
             "settle": lambda: campaign.settle(root),
+            "native-init": lambda: native.initialize(root, args.index, args.config),
+            "native-round": lambda: native.prepare_round(
+                root, args.round, build_file=args.build_file
+            ),
+            "native-policy": lambda: native.set_policy(root, args.policy, args.reason),
+            "native-status": lambda: native.status(root),
+            "native-deliver": lambda: native.deliver(root, offline=args.offline),
         }
         if args.action in operations:
             print(json.dumps(operations[args.action](), indent=2))

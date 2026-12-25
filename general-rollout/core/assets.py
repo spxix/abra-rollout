@@ -88,8 +88,23 @@ def check_index(index):
     return groups
 
 
-def jobs_for(name, ids, manifest):
-    if name not in REPOS or not ids:
+def repos_for(overrides=None):
+    if not overrides:
+        return dict(REPOS)
+    require(
+        isinstance(overrides, dict)
+        and overrides.keys() <= REPOS.keys()
+        and all(
+            isinstance(v, str) and re.fullmatch(r"[a-z0-9][a-z0-9._-]*", v)
+            for v in overrides.values()
+        )
+    )
+    return {**REPOS, **overrides}
+
+
+def jobs_for(name, ids, manifest, *, repos=None):
+    mapping = repos_for(repos)
+    if name not in mapping or not ids:
         return []
     mod, lock, _ = adapter(name, binding(name))
     data = {r["id"]: r for r in map(json.loads, records(name, lock["pool_index"], ids))}
@@ -97,7 +112,7 @@ def jobs_for(name, ids, manifest):
     return [
         dict(
             group=name,
-            repo=REPOS[name],
+            repo=mapping[name],
             case_sha256=sha(cid.encode()),
             image=data[cid]["image"],
             manifest_sha256=manifest,
@@ -151,12 +166,13 @@ def binding_for(job, folder, tags=None):
     )
 
 
-def attached(name, ids, manifest, folder, tags=None):
+def attached(name, ids, manifest, folder, tags=None, *, repos=None):
     b = binding(name)
-    if name in REPOS:
+    mapping = repos_for(repos)
+    if name in mapping:
         b["cases"] = {
             job["case_sha256"]: binding_for(job, folder, tags)
-            for job in jobs_for(name, ids, manifest)
+            for job in jobs_for(name, ids, manifest, repos=mapping)
         }
     return b
 

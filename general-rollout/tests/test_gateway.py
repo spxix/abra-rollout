@@ -17,6 +17,7 @@ from benchmarks import adapter
 class Gateway(unittest.TestCase):
     def test_alldata_route(self):
         for service, model in (
+            ("ds_flash_1214_gateway_rollout", "deepseek-v4.1-flash-1214"),
             ("dsflash1214_alldata1221_gateway", "dsflash1214-alldata1221"),
             ("dsflash1214_9source1224_gateway", "dsflash1214-9source1224"),
         ):
@@ -54,6 +55,14 @@ class Gateway(unittest.TestCase):
                         self.assertEqual(
                             entry["samplingParams"], {"temperature": 1, "top_p": 1}
                         )
+                    if service == "ds_flash_1214_gateway_rollout":
+                        with self.assertRaises(ValueError):
+                            abra.entry(
+                                dict(cfg, thinking_level="high"),
+                                {},
+                                "test",
+                                tools=False,
+                            )
 
     def test_sessions(self):
         self.assertFalse(gateway_headers({"baseUrl": "https://example.org/v1"}))
