@@ -95,7 +95,7 @@ python general-rollout/occ verify "$WORK" --recipe "$RECIPE" --offline
 
 `reports/assets.json` 的 `assets` 按正式数据 ID 索引。每项记录 `data_id`、`type`、相对根目录的 `path`、`asset_id`、`oss_uri` 和 `sha256`。未归档时资产 ID 和 OSS 地址为空。清单只在本地维护。先锁定名称、目录和内容，再比对授权范围、全量验收记录与本地指纹。每次只上传获准的 `dataset` 或 `mixture` 目录。
 
-使用[内部客户端](https://github.com/spxix/spx-foundry-cli/blob/291052b61f54c4f3b3e8284f2630c44edff9eae7/docs/internal.md) `spx-foundry-internal` 0.6.11。`OCC_SPX` 可指向独立环境的可执行文件，首次登录使用 `spx login --no-browser`。**以下命令会实际归档，仅在明确授权后执行。**
+使用[内部客户端](https://github.com/spxix/spx-foundry-cli/blob/4639f60a/docs/internal.md) `spx-foundry-internal` 0.6.12（本机隔离路径 `/root/.local/share/spx-occ-0.6.12/bin/spx`）。`OCC_SPX` 指向该可执行文件；登录态过期或本机曾登录旧 `prod` 域名（`data.simplexfoundry.com`，该域名上 `/v1/training/occ` 返回 404）时，直接提醒用户执行 `spx login --no-browser --gateway https://data-pre.simplexfoundry.com/bioinfra`，并用 `spx asset occ ls --limit 1` 核实鉴权与路由正常后再归档。**以下命令会实际归档，仅在明确授权后执行。**
 
 ```bash
 python general-rollout/occ upload "$WORK" --data-id "$DATA_ID"

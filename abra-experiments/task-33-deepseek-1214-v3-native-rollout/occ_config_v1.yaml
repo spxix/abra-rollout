@@ -1,0 +1,148 @@
+version: 2026-12-27-v1
+campaigns:
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b01/t33-b01-r01
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b01/t33-b01-r02
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b01/t33-b01-r03
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b01/t33-b01-r04
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b02/t33-b02-r01
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b02/t33-b02-r02
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b02/t33-b02-r03
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b02/t33-b02-r04
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b03/t33-b03-r01
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b03/t33-b03-r02
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b03/t33-b03-r03
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b03/t33-b03-r04
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b04/t33-b04-r01
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b04/t33-b04-r02
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b04/t33-b04-r03
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b04/t33-b04-r04
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b05/t33-b05-r01
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b05/t33-b05-r02
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b05/t33-b05-r03
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b05/t33-b05-r04
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b06/t33-b06-r01
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b06/t33-b06-r02
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b06/t33-b06-r03
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b06/t33-b06-r04
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b07/t33-b07-r01
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b07/t33-b07-r02
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b07/t33-b07-r03
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-b07/t33-b07-r04
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-ext/t33-ext-r01
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-ext/t33-ext-r02
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-ext/t33-ext-r03
+- abra-experiments/task-33-deepseek-1214-v3-native-rollout/t33-ext/t33-ext-r04
+items:
+  appworld:
+    name: AppWorld 0.2.0 Train
+    category: 办公
+  arena:
+    name: Arena Human Preference 140K
+    category: 指令与对话
+  bigcode:
+    name: BigCodeBench v0.1.0 HF Complete Python
+    category: 算法编程
+  collie:
+    name: COLLIE v1
+    category: 指令与对话
+  contests:
+    name: Code Contests Plus 5x HQ CPP
+    category: 算法编程
+  deepcoder:
+    name: DeepCoder Preview Dataset Python
+    category: 算法编程
+  deepmath:
+    name: DeepMath 103K
+    category: 数学
+  dr_tulu2_finance:
+    name: DR Tulu2 Finance
+    category: 检索
+  dr_tulu2_web:
+    name: DR Tulu2 Web
+    category: 检索
+  feature:
+    name: FeatureBench v1.1 Full
+    category: SWE
+  finqa:
+    name: FinQA
+    category: 检索
+  geometry:
+    name: Geometry3K
+    category: 数学
+  hotpot:
+    name: HotpotQA v1 Distractor
+    category: 检索
+  ifevalg:
+    name: IF Multi Constraints Upto5
+    category: 指令与对话
+  kodcode:
+    name: KodCode V1 Algorithm Data Structure Python
+    category: 算法编程
+  lego:
+    name: Terminal Lego 15K v1.1
+    category: 终端操作
+  mathconstruct:
+    name: MathConstruct
+    category: 数学
+  mechanics:
+    name: ClassicalMechanicsV1
+    category: 科学
+  multi_if:
+    name: Multi-IF Chinese
+    category: 指令与对话
+  nemotron:
+    name: Nemotron Terminal Synthetic Tasks Skill Based
+    category: 终端操作
+  nemotron_if:
+    name: Nemotron RL Instruction Following
+    category: 指令与对话
+  office_rl:
+    name: OfficeRL 500 Synth Doc Word PowerPoint
+    category: 办公
+  openthoughts:
+    name: OpenThoughts Agent v1 RL
+    category: 终端操作
+  orbit:
+    name: ORBIT 20K
+    category: 检索
+  phys:
+    name: PhysReason Full Medium Difficult
+    category: 科学
+  sand_math:
+    name: SAND MATH Train 500
+    category: 数学
+  science_open:
+    name: Nemotron RL Science v1 SO OpenQ No Tools
+    category: 科学
+  science_python:
+    name: Nemotron RL Science v1 SO OpenQ Python
+    category: 科学
+  scienceworld:
+    name: ScienceWorld 1.2.3 Train
+    category: 科学
+  sequor:
+    name: SEQUOR Everything
+    category: 指令与对话
+  sheetcopilot:
+    name: SheetCopilot
+    category: 办公
+  smith:
+    name: SWE-smith Python
+    category: SWE
+  swe_gym:
+    name: SWE-Gym Verified
+    category: SWE
+  swe_rebench:
+    name: SWE-rebench V2.1 Multilingual
+    category: SWE
+  tatqa:
+    name: TAT-QA
+    category: 检索
+  tmax:
+    name: TMax 13K v1.1 Harbor Filtered
+    category: 终端操作
+  workplace:
+    name: Nemotron RL Agent Workplace Assistant
+    category: 办公
+raw: eval-pre AgenticFS (ds_flash_1214_gateway_rollout, Task-33 V3 native rollout,
+  max_attempts=4, whole-v1.1)

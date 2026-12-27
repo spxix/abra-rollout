@@ -36,6 +36,8 @@
 
 ## CLI 提交、版本锁定与归档
 
+**OCC 归档须使用 `spx-foundry-internal >= 0.6.12` 并登录 `data-pre` 网关。** 自 `spx-foundry-cli` 0.6.12（`#77`）起 BioInfra OCC 接口迁至 `https://data-pre.simplexfoundry.com/bioinfra`，旧 `0.6.11` 默认的 `data.simplexfoundry.com/bioinfra` 对 `/v1/training/occ` 返回 `HTTP 404`（即使 `spx whoami` 与 `spx asset ls` 正常）。归档前须先用 `OCC_SPX=/root/.local/share/spx-occ-0.6.12/bin/spx` 执行 `spx asset occ ls --limit 1` 验证；遇 `401` 或 `404` 时直接提醒用户运行 `/root/.local/share/spx-occ-0.6.12/bin/spx login --no-browser --gateway https://data-pre.simplexfoundry.com/bioinfra`（显式 `--gateway` 覆盖本地缓存的旧 `default_gateway`），见[交付手册](docs/trajectory-delivery.md#独立归档与发卡)。
+
 **OCC 归档超时先查原数据 ID 和内容摘要。** 图片较多的目录可能在网关返回 504 后才完成后台提交。先用同一客户端的本地扫描结果核对目录指纹，再以 `asset occ ls --data-id` 查询相符的记录。用 `asset occ get` 核对资产 ID、OSS 地址和逐文件路径、大小及 MD5 后登记清单。尚无结果时保留未确认状态，避免重复上传。Task-29 的三个超时目录均在后续只读查询中确认成功，见[归档验收](abra-tasks/task-29-general-rollout/report.md#资产目录与验收)。
 
 **合版配方随 OCC 目录交付时用 README 携带原文件。** 上游只接收规定的数据文件、说明、基准 ID 和图片。把配方、统计按字节长度和摘要写入 README，提取到目录外并逐字节比对。来源名称或路径变化会更新索引指纹，迁移时还要逐条核对原轨身份、顺序、父版引用和数据文件摘要。见[操作手册](docs/trajectory-delivery.md#目录与正式标识)和[迁移证据](abra-experiments/task-29-general-rollout/checks/occ/layout.json)。

@@ -1,0 +1,422 @@
+{
+  "v3_totals": {
+    "tracks": 13165,
+    "segments": 13165,
+    "supervision_tokens": 80016673,
+    "full_tokens": 160132483,
+    "turns": 58614,
+    "images": 1345
+  },
+  "native_totals": {
+    "tracks": 12301,
+    "segments": 12301,
+    "supervision_tokens": 67290646,
+    "full_tokens": 115859661,
+    "turns": 57538,
+    "images": 1266
+  },
+  "categories": {
+    "数学": {
+      "v3_tracks": 2751,
+      "native_tracks": 2527,
+      "retention_tracks": 0.9185750636132316,
+      "v3_sup": 12081222,
+      "native_sup": 10806492,
+      "v3_sup_share": 0.15098380808709705,
+      "native_sup_share": 0.16059426744097538,
+      "v3_avg_full": 4563.257724463831,
+      "native_avg_full": 4451.861100118718,
+      "v3_avg_sup": 4391.574700109051,
+      "native_avg_sup": 4276.411555203799
+    },
+    "科学": {
+      "v3_tracks": 3451,
+      "native_tracks": 3248,
+      "retention_tracks": 0.9411764705882353,
+      "v3_sup": 13128425,
+      "native_sup": 27042788,
+      "v3_sup_share": 0.16407111802811397,
+      "native_sup_share": 0.4018803445578454,
+      "v3_avg_full": 4459.1457548536655,
+      "native_avg_full": 9156.37869458128,
+      "v3_avg_sup": 3804.237902057375,
+      "native_avg_sup": 8325.981527093596
+    },
+    "检索": {
+      "v3_tracks": 1817,
+      "native_tracks": 1689,
+      "retention_tracks": 0.9295542102366539,
+      "v3_sup": 6833158,
+      "native_sup": 7747889,
+      "v3_sup_share": 0.08539667726499951,
+      "native_sup_share": 0.11514065417056629,
+      "v3_avg_full": 15680.947165657677,
+      "native_avg_full": 18104.53463587922,
+      "v3_avg_sup": 3760.6813428728674,
+      "native_avg_sup": 4587.264061574896
+    },
+    "算法编程": {
+      "v3_tracks": 818,
+      "native_tracks": 795,
+      "retention_tracks": 0.9718826405867971,
+      "v3_sup": 5718553,
+      "native_sup": 2636692,
+      "v3_sup_share": 0.07146701788013606,
+      "native_sup_share": 0.03918363333887447,
+      "v3_avg_full": 7433.211491442543,
+      "native_avg_full": 3758.6566037735847,
+      "v3_avg_sup": 6990.89608801956,
+      "native_avg_sup": 3316.593710691824
+    },
+    "指令与对话": {
+      "v3_tracks": 1575,
+      "native_tracks": 1525,
+      "retention_tracks": 0.9682539682539683,
+      "v3_sup": 7237504,
+      "native_sup": 5915656,
+      "v3_sup_share": 0.0904499490999832,
+      "native_sup_share": 0.087912010831342,
+      "v3_avg_full": 4795.135873015873,
+      "native_avg_full": 4075.5003278688523,
+      "v3_avg_sup": 4595.240634920635,
+      "native_avg_sup": 3879.11868852459
+    },
+    "SWE": {
+      "v3_tracks": 436,
+      "native_tracks": 311,
+      "retention_tracks": 0.713302752293578,
+      "v3_sup": 17885428,
+      "native_sup": 2681682,
+      "v3_sup_share": 0.2235212653742802,
+      "native_sup_share": 0.0398522255232919,
+      "v3_avg_full": 120865.11697247706,
+      "native_avg_full": 37650.84887459807,
+      "v3_avg_sup": 41021.62385321101,
+      "native_avg_sup": 8622.771704180064
+    },
+    "终端操作": {
+      "v3_tracks": 1146,
+      "native_tracks": 1095,
+      "retention_tracks": 0.9554973821989529,
+      "v3_sup": 12307883,
+      "native_sup": 7167014,
+      "v3_sup_share": 0.15381648022281555,
+      "native_sup_share": 0.10650832509469443,
+      "v3_avg_full": 16499.17277486911,
+      "native_avg_full": 11021.597260273973,
+      "v3_avg_sup": 10739.863001745201,
+      "native_avg_sup": 6545.218264840182
+    },
+    "办公": {
+      "v3_tracks": 1171,
+      "native_tracks": 1111,
+      "retention_tracks": 0.9487617421007686,
+      "v3_sup": 4824500,
+      "native_sup": 3292433,
+      "v3_sup_share": 0.06029368404257448,
+      "native_sup_share": 0.048928539042410145,
+      "v3_avg_full": 15764.491033304868,
+      "native_avg_full": 10180.016201620161,
+      "v3_avg_sup": 4119.9829205807,
+      "native_avg_sup": 2963.4860486048606
+    }
+  },
+  "by_item": {
+    "appworld": {
+      "v3_tracks": 66,
+      "native_tracks": 65,
+      "v3_sup": 320881,
+      "native_sup": 278352,
+      "v3_full": 2150018,
+      "native_full": 1154016
+    },
+    "arena": {
+      "v3_tracks": 135,
+      "native_tracks": 131,
+      "v3_sup": 546312,
+      "native_sup": 800260,
+      "v3_full": 569971,
+      "native_full": 823475
+    },
+    "bigcode": {
+      "v3_tracks": 132,
+      "native_tracks": 125,
+      "v3_sup": 1479138,
+      "native_sup": 408439,
+      "v3_full": 1523864,
+      "native_full": 450262
+    },
+    "collie": {
+      "v3_tracks": 581,
+      "native_tracks": 580,
+      "v3_sup": 946141,
+      "native_sup": 633563,
+      "v3_full": 997120,
+      "native_full": 684372
+    },
+    "contests": {
+      "v3_tracks": 165,
+      "native_tracks": 164,
+      "v3_sup": 1139658,
+      "native_sup": 812954,
+      "v3_full": 1218899,
+      "native_full": 891728
+    },
+    "deepcoder": {
+      "v3_tracks": 313,
+      "native_tracks": 299,
+      "v3_sup": 1896918,
+      "native_sup": 1041999,
+      "v3_full": 2050850,
+      "native_full": 1189338
+    },
+    "deepmath": {
+      "v3_tracks": 934,
+      "native_tracks": 748,
+      "v3_sup": 3776690,
+      "native_sup": 1959062,
+      "v3_full": 3870869,
+      "native_full": 2033366
+    },
+    "dr_tulu2_finance": {
+      "v3_tracks": 34,
+      "native_tracks": 34,
+      "v3_sup": 593374,
+      "native_sup": 275360,
+      "v3_full": 2484130,
+      "native_full": 1015022
+    },
+    "dr_tulu2_web": {
+      "v3_tracks": 419,
+      "native_tracks": 391,
+      "v3_sup": 4270582,
+      "native_sup": 6555093,
+      "v3_full": 21972030,
+      "native_full": 26673473
+    },
+    "feature": {
+      "v3_tracks": 3,
+      "native_tracks": 0,
+      "v3_sup": 233035,
+      "native_sup": 0,
+      "v3_full": 573965,
+      "native_full": 0
+    },
+    "finqa": {
+      "v3_tracks": 472,
+      "native_tracks": 464,
+      "v3_sup": 919940,
+      "native_sup": 324516,
+      "v3_full": 1634738,
+      "native_full": 1031946
+    },
+    "geometry": {
+      "v3_tracks": 986,
+      "native_tracks": 960,
+      "v3_sup": 1739503,
+      "native_sup": 3430590,
+      "v3_full": 2002236,
+      "native_full": 3686224
+    },
+    "hotpot": {
+      "v3_tracks": 368,
+      "native_tracks": 326,
+      "v3_sup": 442688,
+      "native_sup": 237565,
+      "v3_full": 797608,
+      "native_full": 606548
+    },
+    "ifevalg": {
+      "v3_tracks": 349,
+      "native_tracks": 328,
+      "v3_sup": 1444017,
+      "native_sup": 1144219,
+      "v3_full": 1523594,
+      "native_full": 1219094
+    },
+    "kodcode": {
+      "v3_tracks": 208,
+      "native_tracks": 207,
+      "v3_sup": 1202839,
+      "native_sup": 373300,
+      "v3_full": 1286754,
+      "native_full": 456804
+    },
+    "lego": {
+      "v3_tracks": 268,
+      "native_tracks": 254,
+      "v3_sup": 2473535,
+      "native_sup": 3029786,
+      "v3_full": 3690714,
+      "native_full": 4122114
+    },
+    "mathconstruct": {
+      "v3_tracks": 574,
+      "native_tracks": 568,
+      "v3_sup": 5026770,
+      "native_sup": 4612754,
+      "v3_full": 5116435,
+      "native_full": 4701092
+    },
+    "mechanics": {
+      "v3_tracks": 846,
+      "native_tracks": 840,
+      "v3_sup": 1326083,
+      "native_sup": 612217,
+      "v3_full": 1750318,
+      "native_full": 992910
+    },
+    "multi_if": {
+      "v3_tracks": 91,
+      "native_tracks": 80,
+      "v3_sup": 778685,
+      "native_sup": 363013,
+      "v3_full": 819152,
+      "native_full": 398563
+    },
+    "nemotron": {
+      "v3_tracks": 132,
+      "native_tracks": 117,
+      "v3_sup": 2535023,
+      "native_sup": 1066040,
+      "v3_full": 3385352,
+      "native_full": 1705882
+    },
+    "nemotron_if": {
+      "v3_tracks": 401,
+      "native_tracks": 389,
+      "v3_sup": 1668839,
+      "native_sup": 1418502,
+      "v3_full": 1740158,
+      "native_full": 1487409
+    },
+    "office_rl": {
+      "v3_tracks": 90,
+      "native_tracks": 68,
+      "v3_sup": 2334469,
+      "native_sup": 2108229,
+      "v3_full": 6369894,
+      "native_full": 4226168
+    },
+    "openthoughts": {
+      "v3_tracks": 186,
+      "native_tracks": 176,
+      "v3_sup": 410653,
+      "native_sup": 655666,
+      "v3_full": 716877,
+      "native_full": 1033476
+    },
+    "orbit": {
+      "v3_tracks": 50,
+      "native_tracks": 43,
+      "v3_sup": 129810,
+      "native_sup": 90027,
+      "v3_full": 640666,
+      "native_full": 541306
+    },
+    "phys": {
+      "v3_tracks": 352,
+      "native_tracks": 324,
+      "v3_sup": 2662382,
+      "native_sup": 4364946,
+      "v3_full": 2837054,
+      "native_full": 4522728
+    },
+    "sand_math": {
+      "v3_tracks": 257,
+      "native_tracks": 251,
+      "v3_sup": 1538259,
+      "native_sup": 804086,
+      "v3_full": 1563982,
+      "native_full": 829171
+    },
+    "science_open": {
+      "v3_tracks": 1003,
+      "native_tracks": 930,
+      "v3_sup": 3536841,
+      "native_sup": 11210788,
+      "v3_full": 3640898,
+      "native_full": 11306731
+    },
+    "science_python": {
+      "v3_tracks": 832,
+      "native_tracks": 751,
+      "v3_sup": 3983312,
+      "native_sup": 8415707,
+      "v3_full": 4362059,
+      "native_full": 8736519
+    },
+    "scienceworld": {
+      "v3_tracks": 418,
+      "native_tracks": 403,
+      "v3_sup": 1619807,
+      "native_sup": 2439130,
+      "v3_full": 2798183,
+      "native_full": 4181030
+    },
+    "sequor": {
+      "v3_tracks": 18,
+      "native_tracks": 17,
+      "v3_sup": 1853510,
+      "native_sup": 1556099,
+      "v3_full": 1902344,
+      "native_full": 1602225
+    },
+    "sheetcopilot": {
+      "v3_tracks": 32,
+      "native_tracks": 25,
+      "v3_sup": 298540,
+      "native_sup": 125166,
+      "v3_full": 825924,
+      "native_full": 287953
+    },
+    "smith": {
+      "v3_tracks": 185,
+      "native_tracks": 137,
+      "v3_sup": 5075150,
+      "native_sup": 1095092,
+      "v3_full": 16222609,
+      "native_full": 4732043
+    },
+    "swe_gym": {
+      "v3_tracks": 103,
+      "native_tracks": 71,
+      "v3_sup": 6363329,
+      "native_sup": 763633,
+      "v3_full": 16582683,
+      "native_full": 3151787
+    },
+    "swe_rebench": {
+      "v3_tracks": 145,
+      "native_tracks": 103,
+      "v3_sup": 6213914,
+      "native_sup": 822957,
+      "v3_full": 19317934,
+      "native_full": 3825584
+    },
+    "tatqa": {
+      "v3_tracks": 474,
+      "native_tracks": 431,
+      "v3_sup": 476764,
+      "native_sup": 265328,
+      "v3_full": 963109,
+      "native_full": 710264
+    },
+    "tmax": {
+      "v3_tracks": 560,
+      "native_tracks": 548,
+      "v3_sup": 6888672,
+      "native_sup": 2415522,
+      "v3_full": 11115109,
+      "native_full": 5207177
+    },
+    "workplace": {
+      "v3_tracks": 983,
+      "native_tracks": 953,
+      "v3_sup": 1870610,
+      "native_sup": 780686,
+      "v3_full": 9114383,
+      "native_full": 5641861
+    }
+  }
+}

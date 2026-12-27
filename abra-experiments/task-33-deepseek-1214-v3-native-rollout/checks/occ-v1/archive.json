@@ -1,0 +1,406 @@
+{
+  "observed_at": "2026-12-27T18:40:30.205358+00:00",
+  "cli": "spx-foundry-internal 0.6.12",
+  "cli_commit": "4639f60a",
+  "gateway": "https://data-pre.simplexfoundry.com/bioinfra",
+  "verified": 37,
+  "by_version": {
+    "2026-12-27-v1": {
+      "assets": 36,
+      "files": 1236,
+      "bytes": 479259191
+    },
+    "2026-12-27-v1.0": {
+      "assets": 1,
+      "files": 1131,
+      "bytes": 479258338
+    }
+  },
+  "manifest_sha256": "2d346c901f8e04cc0ce957188487c3f986c2502c44c06e9ba95bf3486005af36",
+  "different_asset_ids": 37,
+  "different_oss_uris": 37,
+  "check": [
+    "data_id",
+    "asset_id",
+    "oss_uri",
+    "content_md5",
+    "file_count",
+    "total_bytes",
+    "file_path",
+    "file_size",
+    "file_md5"
+  ],
+  "feishu_messages": 0,
+  "assets": [
+    {
+      "data_id": "appworld_0_2_0_train_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_b75cf6fd26aa0269",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/appworld_0_2_0_train_2026_12_27_v1/b75cf6fd26aa/",
+      "content_md5": "b75cf6fd26aa0269e1a8ebdacd03ac42",
+      "file_count": 3,
+      "total_bytes": 4450386,
+      "sha256": "edc2ddf3b546a6ef2ff201cb4174aa252516a2e52bfda882167c1d81b468cc9d"
+    },
+    {
+      "data_id": "arena_human_preference_140k_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_2c5c60b1f38b9163",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/arena_human_preference_140k_2026_12_27_v1/2c5c60b1f38b/",
+      "content_md5": "2c5c60b1f38b916345a86f3a97c35d98",
+      "file_count": 3,
+      "total_bytes": 3206134,
+      "sha256": "a9985e495af7cdc75532606a94cab258d7f5e82a6578ea2447fe208eebccc987"
+    },
+    {
+      "data_id": "bigcodebench_v0_1_0_hf_complete_python_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_e6b48e963a67aabd",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/bigcodebench_v0_1_0_hf_complete_python_2026_12_27_v1/e6b48e963a67/",
+      "content_md5": "e6b48e963a67aabd7738256f1af4e726",
+      "file_count": 3,
+      "total_bytes": 1752143,
+      "sha256": "98468596c38de3db6d9815557efc4f2b457d0c7e7832d7e654b245431ed97acd"
+    },
+    {
+      "data_id": "classicalmechanicsv1_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_6f0da5940681fd9b",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/classicalmechanicsv1_2026_12_27_v1/6f0da5940681/",
+      "content_md5": "6f0da5940681fd9bd43fc8790d5d04ad",
+      "file_count": 3,
+      "total_bytes": 3646306,
+      "sha256": "f8774b30c7ab82a7c39badb2233a5de990ce9c5fa58095d1cac2f38b50a9b565"
+    },
+    {
+      "data_id": "code_contests_plus_5x_hq_cpp_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_4258ba083b9389e1",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/code_contests_plus_5x_hq_cpp_2026_12_27_v1/4258ba083b93/",
+      "content_md5": "4258ba083b9389e162346a510095d141",
+      "file_count": 3,
+      "total_bytes": 3384337,
+      "sha256": "5c48e70d77ba59a63776ae0df0da916cfd0c0746957240315e758dd9201624c5"
+    },
+    {
+      "data_id": "collie_v1_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_0379352a78ed9a8c",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/collie_v1_2026_12_27_v1/0379352a78ed/",
+      "content_md5": "0379352a78ed9a8c970a30588e1a4217",
+      "file_count": 3,
+      "total_bytes": 3249984,
+      "sha256": "c9329fde90d88b5579ce2294977540d232ffaa3417f558639437b29039f02188"
+    },
+    {
+      "data_id": "deepcoder_preview_dataset_python_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_b87a66054321c001",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/deepcoder_preview_dataset_python_2026_12_27_v1/b87a66054321/",
+      "content_md5": "b87a66054321c001d3a545b063d2bdd9",
+      "file_count": 3,
+      "total_bytes": 4496058,
+      "sha256": "f80944f7a756cfe86e77ec45b29b1b83788513fcb6cd112bae225f090ee3c808"
+    },
+    {
+      "data_id": "deepmath_103k_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_547f47e8ec2252e7",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/deepmath_103k_2026_12_27_v1/547f47e8ec22/",
+      "content_md5": "547f47e8ec2252e759a5dedd34c8481d",
+      "file_count": 3,
+      "total_bytes": 6873318,
+      "sha256": "6370cb47ecec6d09ed9a8b83289b5ccba29597dcb0794ee8ceab003da93af950"
+    },
+    {
+      "data_id": "dr_tulu2_finance_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_87da3264fd6246e2",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/dr_tulu2_finance_2026_12_27_v1/87da3264fd62/",
+      "content_md5": "87da3264fd6246e27773043ecda7df3d",
+      "file_count": 3,
+      "total_bytes": 3864549,
+      "sha256": "fde2649e7cdb8605238d53624dfe5b8101e5e240a767032c9b68ff813d2cbeae"
+    },
+    {
+      "data_id": "dr_tulu2_web_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_54070ef18f8cf2b6",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/dr_tulu2_web_2026_12_27_v1/54070ef18f8c/",
+      "content_md5": "54070ef18f8cf2b6d868739e0266d991",
+      "file_count": 3,
+      "total_bytes": 107894080,
+      "sha256": "f11ad05195dcba158de7caa9f9fea8f7f51a6889fd4700676fdf8893e7c606f4"
+    },
+    {
+      "data_id": "finqa_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_2697b343fb9a0545",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/finqa_2026_12_27_v1/2697b343fb9a/",
+      "content_md5": "2697b343fb9a0545c492e5c192c7bded",
+      "file_count": 3,
+      "total_bytes": 4101937,
+      "sha256": "f3e6607c2e18f9278f7c5eed4809958bf57b47ec7e83d3081bdccc561b2ad4d6"
+    },
+    {
+      "data_id": "geometry3k_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_3fa9438f67988795",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/geometry3k_2026_12_27_v1/3fa9438f6798/",
+      "content_md5": "3fa9438f67988795ad557a266443033a",
+      "file_count": 825,
+      "total_bytes": 31628691,
+      "sha256": "815d7bdcf749538998d768ba9c1eb4e948092e27bb82dd4f96d329b391a65af8"
+    },
+    {
+      "data_id": "hotpotqa_v1_distractor_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_a8f13fc70a4694ac",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/hotpotqa_v1_distractor_2026_12_27_v1/a8f13fc70a46/",
+      "content_md5": "a8f13fc70a4694ac6e1b3f549f1ce243",
+      "file_count": 3,
+      "total_bytes": 2456307,
+      "sha256": "de4fa2eca042fdf3d4238871ee9d1bbad3af26cfaf93973a7279c5debedc59e9"
+    },
+    {
+      "data_id": "if_multi_constraints_upto5_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_68151d18581d21ad",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/if_multi_constraints_upto5_2026_12_27_v1/68151d18581d/",
+      "content_md5": "68151d18581d21ad678b525a0d6f0f09",
+      "file_count": 3,
+      "total_bytes": 4860134,
+      "sha256": "0861d308a479d0ce2c89824831f59f0306f8b37b506470d5c4612c889fef950a"
+    },
+    {
+      "data_id": "kodcode_v1_algorithm_data_structure_python_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_5476a9c6df572baa",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/kodcode_v1_algorithm_data_structure_python_2026_12_27_v1/5476a9c6df57/",
+      "content_md5": "5476a9c6df572baacf3474f3227b72f8",
+      "file_count": 3,
+      "total_bytes": 1919578,
+      "sha256": "27aa80ba27186415844291602efd94ec2facb1a74f5e6ef6434a9bf3265446ff"
+    },
+    {
+      "data_id": "mathconstruct_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_9bd8f1303823f369",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/mathconstruct_2026_12_27_v1/9bd8f1303823/",
+      "content_md5": "9bd8f1303823f3692a98fd1d4ca7a9fe",
+      "file_count": 3,
+      "total_bytes": 13980517,
+      "sha256": "e70f28cc141d5df877d6fab9f1e68e4dc0d214b36ab4d98048ea5b8b6df5a419"
+    },
+    {
+      "data_id": "multi_if_chinese_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_2cf275c8183887c2",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/multi_if_chinese_2026_12_27_v1/2cf275c81838/",
+      "content_md5": "2cf275c8183887c285d6383160c48cbd",
+      "file_count": 3,
+      "total_bytes": 1676489,
+      "sha256": "358f7beb36bd80e7de885d3d401c036f00bd01255bb565b560aa1a92a02ba861"
+    },
+    {
+      "data_id": "nemotron_rl_agent_workplace_assistant_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_15623b2508d3e447",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/nemotron_rl_agent_workplace_assistant_2026_12_27_v1/15623b2508d3/",
+      "content_md5": "15623b2508d3e447c30b972c12b026af",
+      "file_count": 3,
+      "total_bytes": 21563741,
+      "sha256": "b17ee516ce93bc5347bb347f982303c6cc7ae57dd0edd16f97331a7a7cb5b92d"
+    },
+    {
+      "data_id": "nemotron_rl_instruction_following_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_214c698b43542347",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/nemotron_rl_instruction_following_2026_12_27_v1/214c698b4354/",
+      "content_md5": "214c698b4354234769d8de3329364e41",
+      "file_count": 3,
+      "total_bytes": 6027643,
+      "sha256": "ae99676b2e4400d06c75405be9c89bc46211b477378625ea5ea457b7dabded48"
+    },
+    {
+      "data_id": "nemotron_rl_science_v1_so_openq_no_tools_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_03bacb32284e1d02",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/nemotron_rl_science_v1_so_openq_no_tools_2026_12_27_v1/03bacb32284e/",
+      "content_md5": "03bacb32284e1d0269e8c4154e43b216",
+      "file_count": 3,
+      "total_bytes": 48790110,
+      "sha256": "be1e03faaadfb8cd36705e73977abd2540fe8a034314e878cfd518d46d86e9a1"
+    },
+    {
+      "data_id": "nemotron_rl_science_v1_so_openq_python_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_dfcfa66acf3fbfff",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/nemotron_rl_science_v1_so_openq_python_2026_12_27_v1/dfcfa66acf3f/",
+      "content_md5": "dfcfa66acf3fbfff65f0b6b09f7d8b5d",
+      "file_count": 3,
+      "total_bytes": 36000616,
+      "sha256": "8195da40dd1bfa25bd9bf34f80941bd19be293df8a726b94ca38113d0c8906ce"
+    },
+    {
+      "data_id": "nemotron_terminal_synthetic_tasks_skill_based_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_2b539ea1f70add89",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/nemotron_terminal_synthetic_tasks_skill_based_2026_12_27_v1/2b539ea1f70a/",
+      "content_md5": "2b539ea1f70add89218a014353a9bcba",
+      "file_count": 3,
+      "total_bytes": 6209319,
+      "sha256": "e35254fd759750b3f7f7c017a7453ef2fa0ba861748235182c03bb9d20f8f08b"
+    },
+    {
+      "data_id": "officerl_500_synth_doc_word_powerpoint_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_eba09dd44dbca01f",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/officerl_500_synth_doc_word_powerpoint_2026_12_27_v1/eba09dd44dbc/",
+      "content_md5": "eba09dd44dbca01fb77e4fe1c70953a8",
+      "file_count": 3,
+      "total_bytes": 14018516,
+      "sha256": "4a193c430f3581d3c19b0dbab6104aa68cc9580ebc4118bb2ed279966f11ed39"
+    },
+    {
+      "data_id": "openthoughts_agent_v1_rl_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_b5ba6e46ed9ddf24",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/openthoughts_agent_v1_rl_2026_12_27_v1/b5ba6e46ed9d/",
+      "content_md5": "b5ba6e46ed9ddf2421d194883d6f45bc",
+      "file_count": 3,
+      "total_bytes": 3880999,
+      "sha256": "4999a7616b73bf3edab67bbe1835a8a83dfe09cbcb076f3f40d0f60f6af3cfc5"
+    },
+    {
+      "data_id": "orbit_20k_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_78ae5d649a46e8fc",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/orbit_20k_2026_12_27_v1/78ae5d649a46/",
+      "content_md5": "78ae5d649a46e8fc790b99c96f9faa47",
+      "file_count": 3,
+      "total_bytes": 2246634,
+      "sha256": "ffa4f30c828a19c65b59c8d4bd1158fe419e38fd2491969114e8900079126090"
+    },
+    {
+      "data_id": "physreason_full_medium_difficult_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_c181542d06ac739c",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/physreason_full_medium_difficult_2026_12_27_v1/c181542d06ac/",
+      "content_md5": "c181542d06ac739cda5c9d5778596a7a",
+      "file_count": 289,
+      "total_bytes": 25193257,
+      "sha256": "f22d3c5e41d5bcba93bb926e18748fed9f563b7d59c2adcb1fcb34f81be76e0a"
+    },
+    {
+      "data_id": "sand_math_train_500_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_a2651a23bca2a63d",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/sand_math_train_500_2026_12_27_v1/a2651a23bca2/",
+      "content_md5": "a2651a23bca2a63dd292e9495ab55f1a",
+      "file_count": 3,
+      "total_bytes": 2857658,
+      "sha256": "1a44a80e7b74d3c4062ac71c9a7bc11c087fef606c7d4005276f44f6e2253530"
+    },
+    {
+      "data_id": "scienceworld_1_2_3_train_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_e17a7fb0ef07d9ec",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/scienceworld_1_2_3_train_2026_12_27_v1/e17a7fb0ef07/",
+      "content_md5": "e17a7fb0ef07d9ecf650a3cc2688f22f",
+      "file_count": 3,
+      "total_bytes": 18438148,
+      "sha256": "fa18f5e6ef6899f543bb4496e7db71048f1fcd63c5685ea3113e6ca4cd23e0b0"
+    },
+    {
+      "data_id": "sequor_everything_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_932cf3dcd4e18af5",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/sequor_everything_2026_12_27_v1/932cf3dcd4e1/",
+      "content_md5": "932cf3dcd4e18af5d8fb7988f08bd7ae",
+      "file_count": 3,
+      "total_bytes": 7328871,
+      "sha256": "4327746abb7307b714889decccf43f79ce75c947664a47bcdfd442f1ea02d98a"
+    },
+    {
+      "data_id": "sheetcopilot_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_4923d40113687877",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/sheetcopilot_2026_12_27_v1/4923d4011368/",
+      "content_md5": "4923d40113687877de7294b35620d92b",
+      "file_count": 3,
+      "total_bytes": 918111,
+      "sha256": "d6c90bc7084bd757bf8a630b5934697547903d108f2d0f8569cc3dafa4eb5dc2"
+    },
+    {
+      "data_id": "swe_gym_verified_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_437ff293649eab1e",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/swe_gym_verified_2026_12_27_v1/437ff293649e/",
+      "content_md5": "437ff293649eab1e0ecd957b3ee76965",
+      "file_count": 3,
+      "total_bytes": 12146842,
+      "sha256": "07e7215c998e276367771c2297efb4e37d74c26fc2d16d1c2cb8aa8cd1af0790"
+    },
+    {
+      "data_id": "swe_rebench_v2_1_multilingual_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_4fac17b0253856df",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/swe_rebench_v2_1_multilingual_2026_12_27_v1/4fac17b02538/",
+      "content_md5": "4fac17b0253856df7d6e7c47b9b32a59",
+      "file_count": 3,
+      "total_bytes": 14634236,
+      "sha256": "69825d5f86fbee0c372f41241892fe3f9a04561ed446384f2c340a591e6b57a6"
+    },
+    {
+      "data_id": "swe_smith_python_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_7a455b94d3cb2f73",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/swe_smith_python_2026_12_27_v1/7a455b94d3cb/",
+      "content_md5": "7a455b94d3cb2f73ef93c560230d7234",
+      "file_count": 3,
+      "total_bytes": 18250072,
+      "sha256": "14a45324d118429ab889a05621395880c978344a27b060ca63cf8423959c3949"
+    },
+    {
+      "data_id": "tat_qa_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_7401de7b20bd3819",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/tat_qa_2026_12_27_v1/7401de7b20bd/",
+      "content_md5": "7401de7b20bd38194c175f3ae59a9f46",
+      "file_count": 3,
+      "total_bytes": 2710118,
+      "sha256": "53e9ccf583f4b3abc758f7557baae6a31eaeb79216a585bc87a386ae7f2fc10c"
+    },
+    {
+      "data_id": "terminal_lego_15k_v1_1_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_4e87e3da31b5be18",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/terminal_lego_15k_v1_1_2026_12_27_v1/4e87e3da31b5/",
+      "content_md5": "4e87e3da31b5be184a4306fc6a7ccdef",
+      "file_count": 3,
+      "total_bytes": 15878268,
+      "sha256": "b2c5388c55a8b011766d90bbb463d0cab7ac4ad3cfa2bca127e5e8cd879da158"
+    },
+    {
+      "data_id": "tmax_13k_v1_1_harbor_filtered_2026_12_27_v1",
+      "type": "dataset",
+      "asset_id": "occ_21e795af739aec64",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/tmax_13k_v1_1_harbor_filtered_2026_12_27_v1/21e795af739a/",
+      "content_md5": "21e795af739aec64ba306e6b481b6bc8",
+      "file_count": 23,
+      "total_bytes": 18725084,
+      "sha256": "50890b0ec6872254cef8d512a9726aa3ef1eb3bbc6d3cd37e72417afe17d8d6b"
+    },
+    {
+      "data_id": "general_ds_flash_1214_native_2026_12_27_v1_0",
+      "type": "mixture",
+      "asset_id": "occ_192534bc4a558f52",
+      "oss_uri": "oss://oss-spx-biodata-cnsh/training/occ/general_ds_flash_1214_native_2026_12_27_v1_0/192534bc4a55/",
+      "content_md5": "192534bc4a558f526b0fb0857bdf5313",
+      "file_count": 1131,
+      "total_bytes": 479258338,
+      "sha256": "dce5c305e84bbfa4dc47e79e43afdefbb227f0d7537ba5903fcb42fef26b7c16"
+    }
+  ]
+}
