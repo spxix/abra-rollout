@@ -21,4 +21,5 @@
 
 1. 在 `general-rollout/configs/models.json` 与 `general-rollout/configs/service.py` 登记目标服务与模型并完成合成探针验证；
 2. 复制 [template.json](template.json)，仅替换 `<CAMPAIGN_NAME>`、`<SERVICE>`、`<MODEL>` 三个占位符；
-3. 按 `general-rollout/rollout init → build → prepare → run → certify → report → retire → settle` 执行全流程。
+3. 按 `general-rollout/rollout init → build → prepare → run → certify → report → retire → settle` 执行全流程；
+4. 验收与核销后，遵循[公开基准评测报告写作 SOP](../../docs/evaluation-report.md)默认交付“三件套”：`abra-tasks/<task>/summary.html`、`analysis.md` 与 `feishu.md`。

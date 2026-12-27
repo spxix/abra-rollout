@@ -1,6 +1,6 @@
 # Task-34 11source1226 评测方案与验收
 
-**[11source1226 全量评测](../../abra-experiments/task-34-deepseek-1214-11source1226/t34-deepseek-1214-11source1226.json)已完成，11 项共 2,679 题全部复判一致（主批 2,528 题 + 256K 补测子批 151 题），云端资源已核销。** 依照[需求](brief.md)在 `eval-pre` 完成与 [Task-31 主批](../task-31-deepseek-1214-9source1224/plan.md)、[Task-30 主批](../task-30-deepseek-1214-alldata1221/plan.md)和 [Task-23 主批](../task-23-deepseek-1214-genv1-genbiov1/plan.md#样本与判分)同范围的独立评测，底层主批保留原始 1M 审计记录不动，[五模型离线报告](summary.html)与[汇总数据](../../abra-experiments/task-34-deepseek-1214-11source1226/results.json)统一按**纯 256K 口径**汇总对比 11source1226、9source1224、AllData1221、GenV1 GenBioV1 与原版 1214 KD。
+**[11source1226 全量评测](../../abra-experiments/task-34-deepseek-1214-11source1226/t34-deepseek-1214-11source1226.json)已完成，11 项共 2,679 题全部复判一致（主批 2,528 题 + 256K 补测子批 151 题），云端资源已核销。** 依照[需求](brief.md)在 `eval-pre` 完成与 [Task-31 主批](../task-31-deepseek-1214-9source1224/plan.md)、[Task-30 主批](../task-30-deepseek-1214-alldata1221/plan.md)和 [Task-23 主批](../task-23-deepseek-1214-genv1-genbiov1/plan.md#样本与判分)同范围的独立评测，底层主批保留原始 1M 审计记录不动，按标准“三件套”交付[五模型离线报告](summary.html)、[详细分析与坏模式归因](analysis.md)、[飞书群发小卡片](feishu.md)及[汇总数据](../../abra-experiments/task-34-deepseek-1214-11source1226/results.json)，统一按**纯 256K 口径**汇总对比 11source1226、9source1224、AllData1221、GenV1 GenBioV1 与原版 1214 KD。
 
 ## 服务与版本
 
