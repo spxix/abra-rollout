@@ -33,7 +33,7 @@ def check_params(params, entry, output_limit=None, context_tokens=None):
     cap = entry["maxTokens"]
     # Pi simple-options.js reserves 4096 tokens after estimating the used
     # context. Only accept a smaller request when the journal explains it.
-    if cap == 262144 and output_limit != cap:
+    if cap >= 262144 and output_limit != cap:
         require(type(context_tokens) is int and context_tokens > 0)
         require(output_limit == min(cap, max(1, entry["contextWindow"] - context_tokens - 4096)))
     if output_limit is None:

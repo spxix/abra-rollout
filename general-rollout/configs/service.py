@@ -20,6 +20,7 @@ GATEWAY_SERVICES = frozenset(
         "ds_flash_1214_gateway_rollout",
         "dsflash1214_alldata1221_gateway",
         "dsflash1214_9source1224_gateway",
+        "dsflash1214_11source1226_gateway",
     )
 )
 GATEWAY_URL = "https://llm-gw-pre.simplexfoundry.com/v1"

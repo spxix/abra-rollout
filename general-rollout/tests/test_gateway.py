@@ -20,6 +20,7 @@ class Gateway(unittest.TestCase):
             ("ds_flash_1214_gateway_rollout", "deepseek-v4.1-flash-1214"),
             ("dsflash1214_alldata1221_gateway", "dsflash1214-alldata1221"),
             ("dsflash1214_9source1224_gateway", "dsflash1214-9source1224"),
+            ("dsflash1214_11source1226_gateway", "dsflash1214-11source1226"),
         ):
             cfg = dict(service=service, model=model, commit="a" * 40)
             clear = dict(env={}, secretEnv={})
@@ -111,3 +112,44 @@ class Gateway(unittest.TestCase):
         self.assertFalse(resources_ok({**exp, "ephemeralStorageGiB": 0}, exp))
         self.assertFalse(resources_ok({**exp, "cpuMillis": 2000}, exp))
         self.assertFalse(resources_ok({**exp, "gpu": 1}, exp))
+
+    def test_single_turn_1m_context(self):
+        from backends.audit import check_params, fingerprint
+
+        service = "dsflash1214_11source1226_gateway"
+        model = "dsflash1214-11source1226"
+        cfg = dict(
+            service=service,
+            model=model,
+            commit="a" * 40,
+            single_turn_context_window=1000000,
+            single_turn_max_tokens=1000000,
+        )
+        clear = dict(env={}, secretEnv={})
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp).resolve()
+            (folder / "llm").mkdir(mode=0o700)
+            env = folder / "llm" / (service + ".env")
+            env.touch(mode=0o600)
+            env.write_text(f"token=test\nurl={GATEWAY_URL}\nmodels={model}\n")
+            provider = model_config(service, model, folder)["providers"][service]
+            with patch.object(abra, "provider", return_value=provider):
+                single = abra.entry(cfg, {}, "hle_diamond", tools=False)
+                self.assertEqual(
+                    (single["contextWindow"], single["maxTokens"]), (1000000, 1000000)
+                )
+                multi = abra.entry(cfg, {}, "deepswe", tools=True)
+                self.assertEqual(
+                    (multi["contextWindow"], multi["maxTokens"]), (320000, 65536)
+                )
+                clipped = {
+                    "model": fingerprint(model),
+                    "stream": fingerprint(True),
+                    "reasoning_effort": fingerprint("max"),
+                    "temperature": fingerprint(1.0),
+                    "top_p": fingerprint(1.0),
+                    "max_tokens": fingerprint(1000000 - 12345 - 4096),
+                }
+                check_params(clipped, single, 1000000 - 12345 - 4096, 12345)
+                with self.assertRaises(ValueError):
+                    check_params(clipped, single, 1000000 - 12345 - 4097, 12345)
