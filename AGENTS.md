@@ -67,7 +67,7 @@
 
 ### 基准协议与模型配置对齐
 
-- 题面与参考答案以所选 benchmark 发布方数据为准，锁定提交 SHA 或文件哈希。提示模板与评分器优先采用主流模型报告广泛复用的公开标准实现（无通用实现时采用发布方官方代码），在任务内固定版本，并在 `plan.md` 与 `report.md` 中显式说明与外部公开榜的采样、工具或环境差异。
+- 题面与参考答案以所选 benchmark 发布方数据为准，锁定提交 SHA 或文件哈希。提示模板与评分器优先采用主流模型报告广泛复用的公开标准实现（无通用实现时采用发布方官方代码），在任务内固定版本，并在 `plan.md` 与 `report.md` 中显式说明与外部公开榜的采样、工具或环境差异。标准横向评测默认复用 [eval-recipes/](eval-recipes/general_eval_v2/README.md) 中对应版本的评测配方；协议升级时新增配方版本而非反复修改 `AGENTS.md`。
 - 用 Suwen 公用 DeepSeek 跑 benchmark 时复用[标准样例](docs/rollout-quick-start.md#deepseek-benchmark)和[模型配置](examples/deepseek/models.json)。比较两次实验时说明变动项，分别核对平台完成状态与实际回答、产物或评分。
 
 <a id="提交预检先定标与分批扩跑"></a>

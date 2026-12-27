@@ -2,6 +2,8 @@
 
 ## 模型配置与多轮思考回传
 
+**单轮闭卷评测优先采用 256K 输出上限（`general_eval_v2`），不建议高并发直接放开到 1M。** [Task-34](abra-tasks/task-34-deepseek-1214-11source1226/plan.md) 主批以单轮 1M 上下文（`contextWindow=1,000,000`、`maxTokens=1,000,000`）启动实测表明：① 输出落于 `128K–256K` 的 93 题回收 18 个满分（`apex 2/2`、`arxivmath 9/12`、`hle_diamond 6/74`、`mmmu_pro 1/2`），吃满有效涨分；② 超过 `256K` 仅 21 题（`arxivmath 4`、`hle_diamond 17`），仅 3 题答对，几乎零收益；③ 512 路高并发叠加长尾 1M 死循环推高推理节点 KV Cache 压力，在 `07:25–07:42 UTC` 诱发集中 SSE 中途断流（单分钟最高 39 次，140 题 4 轮重试耗尽），降至 256 路与补测子批 256K + 96 路后均实现零断流隔离。后续标准横向评测默认复用 [eval-recipes/general_eval_v2/](eval-recipes/general_eval_v2/README.md)（单轮 256K、多轮保持 320K / 64K）。
+
 **多轮评测要区分一轮回答结束和整段对话结束。** 若首轮后就释放沙盒，平台可显示完成，实际只交付了首轮。按冻结题单逐次发送用户消息，在最后一轮后再关闭，归档时核对每次请求的前缀、当前用户轮和前轮助手消息。[Task-28 的首轮中断](abra-experiments/task-28-next-data-integration/checks/sequor.startup.json)与[修复后回读](abra-experiments/task-28-next-data-integration/checks/sequor.trace.json)记录了同题恢复。
 
 **网关会话亲和要从实际请求头验证。** eval-pre 在 provider 配置阶段拒绝直接指定自定义请求头。通过运行时扩展给同一 Pi 会话的请求绑定同一个 `X-Digest-Session-ID`，在网关发送处核对其摘要，并检查后续请求中的历史思考逐条匹配。模型判分和整轨筛选每次另建会话。[工具往返](abra-experiments/task-28-next-data-integration/gateway/t28-affinity-tool/verified.json)及[三路对照](abra-experiments/task-28-next-data-integration/gateway/controls.json)覆盖流式返回和会话分离。
@@ -112,6 +114,10 @@
 
 **整轨筛选修正要回查历史淘汰项。** 凭据规则命中公开样例时，只在源端核对完整字节摘要，避免把局部相似的真实凭据一并放行。保留旧规则和决定，核对所有受影响批次的新旧差集，再更新生效索引。复用裁判判断时还要核实完整请求摘要。[Task-15 复核](abra-tasks/task-15-general-rollout/report.md#独立质检与整轨筛选)对 3,161 条候选回溯，仅恢复 1 条。
 
+**学生模型原生轨迹调用未声明工具名会绕过 `unpaired==0` 并在 OCC `validate_pairing` 阶段被拦截。** `reader.project` 仅检查工具调用与返回的一一配对，不校验调用名是否属于已声明的 `tools` 列表；模型调用未声明工具并从报错恢复后仍可拿满分与通过 `post-rollout`，直到 `segments.validate_pairing` 才因 `f["name"] not in names` 报错。遇此类结构异常须整轨排除并登记原件证据，禁止改写助手输出或放宽校验器。Task-33 全量 12,259 条入选轨中检出 3 条（`dr_tulu2_finance` 调用 `browse`、`dr_tulu2_web` 调用 `websearch`），见[结构审计清单](abra-experiments/task-33-deepseek-1214-v3-native-rollout/checks/capture-integrity-audit.json)。
+
+**`multi_if` 的 `langdetect` 在多线程 `certify` 下存在非确定性竞争，且 `post-rollout` 的 `focus` 裁判偶发输出显式 `"N"` 键。** `langdetect` 共享模块级全局状态，并行复判同一批 `multi_if` 时可能与单线程结果不一致，须对 `multi_if` 复判加线程锁并将与首判不一致的样本保守置为未决；`post-rollout` 复核 `focus` 词典若显式包含 `"N"`（正常项），在不改动任何 `K`/`C`/`V` 标签的前提下剥离 `"N"` 并审计留痕，3 次 180s 超时耗尽项统一标为 `REVIEW_UNRESOLVED` 隔离，禁止入训。见 [Task-33 复判封装](abra-experiments/task-33-deepseek-1214-v3-native-rollout/certify_native.py)与[筛选封装](abra-experiments/task-33-deepseek-1214-v3-native-rollout/deliver_native.py)。
+
 ## 阿里云上海云沙盒与跨机镜像同步
 
 **项目镜像的判分对照通过后，还要复验实际作答的初始化脚本。** FeatureBench 代表镜像在重置后仍有两个受跟踪文件出现编码差异，独立判分能运行，重建单提交基线却会中断。核对镜像和基准提交后，按实际签出内容固定受跟踪文件，再用作答时的脚本检查干净状态、单一提交、隐藏测试和备份目录。见 [Task-28 初始化对照](abra-experiments/task-28-next-data-integration/checks/feature.baseline.json)。
@@ -145,3 +151,5 @@
 **永久终止的实验要分别记录评测覆盖和资源核销。** 若用户确认清理，核对所有实际提交的终态、判分和零引用，明确关闭未提交部分。在独立核销账本中保留完整资源范围，执行全批归属预检及删后回读。评测仍保留原分母和未完成状态。任务暂停时保留仍有引用的资源。[Task-7 核销证据](abra-experiments/task-7-kimi-k31-pro/operations/retirement/final.json)
 
 **上海 FC 建模板会向源 ACR 仓回写 `latest-fce2b-*` 标签，收尾须先保留原题名 `<instance_id>` 再清理临时构建产物。** 调用 `Template().from_image(...)` 时，FC 平台会将注入 `/.fce2b/entrypoint` 后的镜像以 `latest-fce2b-<build_id[:8]>-<build_id[9:12]>` 回写到同一 ACR 仓库，删除 FC 模板时不会自动移除该标签。正确流程是：先将发布方未改动原版镜像按原题名 `<instance_id>` 写入上海仓并核对摘要，评测期在内网由 `<instance_id>` 临时追加 10 KiB 环境捕获层建模板；收尾时先确认 `<instance_id>` 原版镜像完好可拉取，再一并核销 FC 模板、临时派生标签与 `latest-fce2b-*` 标签并回读确认清空。[镜像保留与清理回执](abra-experiments/task-3-coding/batches/acr-image-retention.json) · [同步与核销脚本](abra-experiments/task-3-coding/sync_and_build.py)
+
+**原生轨迹多轮续跑复用首轮 ACR 镜像绑定可避免续轮重复查询触发限流。** 同题单第 2–4 轮子批的镜像仅 `manifest_sha256` 随轮次清单变化，其余仓库、标签与完整镜像摘要均与首轮一致。核对首轮 `images/bindings/<group>/<case_sha256>/{source.json,bound.json}` 中除 `manifest_sha256` 外的全部身份字段完全一致后，仅回写新轮次 `manifest_sha256` 即可在 5 秒内完成零 ACR API 调用的续轮绑定，避免多批并行时触发 ACR QPS 限流或 TLS 瞬断。见 [Task-33 调度脚本](abra-experiments/task-33-deepseek-1214-v3-native-rollout/run.py#L106-L152)。
