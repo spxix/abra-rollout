@@ -151,5 +151,13 @@ class Gateway(unittest.TestCase):
                     "max_tokens": fingerprint(1000000 - 12345 - 4096),
                 }
                 check_params(clipped, single, 1000000 - 12345 - 4096, 12345)
+                check_params(clipped, single, 1000000 - 12345 - 4096, None)
                 with self.assertRaises(ValueError):
                     check_params(clipped, single, 1000000 - 12345 - 4097, 12345)
+                with self.assertRaises(ValueError):
+                    check_params(
+                        {**clipped, "max_tokens": fingerprint(1000000 - 4095)},
+                        single,
+                        1000000 - 4095,
+                        None,
+                    )
