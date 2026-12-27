@@ -65,6 +65,8 @@ def validate_pairing(messages, tools):
 
 def split(rows, original, tools, trace):
     """Map every request to its retained history before adding its own target."""
+    if trace.get("error_turns"):
+        raise ValueError("corrupted_error_turn")
     first = next(x["data"] for x in rows if x.get("customType") == "abra.context")
     initial = first["messages"]
     check(original[: len(initial)] == initial)
@@ -127,8 +129,11 @@ def split(rows, original, tools, trace):
                 stats.update(splits=1, removed=removed, replayed=start - removed)
                 cut = None
             visible(history, ctx["messages"])
+            expected_replies = replies[removed:]
+            if len(data["replay"]) != len(expected_replies):
+                raise ValueError("replay_turn_count_mismatch")
             for replay, (thought, details) in zip(
-                data["replay"], replies[removed:], strict=True
+                data["replay"], expected_replies, strict=True
             ):
                 hashes = {
                     v

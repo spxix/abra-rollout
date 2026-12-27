@@ -231,6 +231,8 @@ def project(rows):
         trace["unpaired"] += len(pending)
         pending.clear()
         trace["turns"] += 1
+        if msg.get("stopReason") == "error":
+            trace["error_turns"] += 1
         check(all(b["type"] in ("thinking", "text", "toolCall") for b in blocks))
         text = "".join(b["text"] for b in blocks if b["type"] == "text")
         thinking = "".join(

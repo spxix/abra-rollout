@@ -294,6 +294,45 @@ def send(root, receipt, data, quota):
     return accepted
 
 
+def submit_history(root, rid):
+    folder = root / "runs" / rid
+    if not folder.exists():
+        return []
+    return [
+        read(p)
+        for p in sorted(
+            folder.glob("submit-*.json"), key=lambda f: f.stat().st_mtime_ns
+        )
+    ]
+
+
+def check_unaccepted(root, c, rid):
+    """Verify whether an unaccepted run actually exists on the platform."""
+    require(str(uuid.UUID(rid)) == rid)
+    folder = root / "runs" / rid
+    receipt = read(folder / "receipt.json")
+    require(
+        receipt["run_id"] == rid
+        and receipt["experiment"] == root.name
+        and all(
+            receipt[k] == c[k]
+            for k in ("owner", "tenant", "commit", "image", "revision")
+        )
+    )
+    try:
+        status = cli("status", rid, "--json")
+        require(status["runId"] == rid)
+        return "exists", status
+    except Exception as exc:
+        if type(exc).__name__ == "RolloutError" and "http=404" in str(exc):
+            require(
+                not (folder / "observed.json").exists()
+                and not any(h.get("accepted") for h in submit_history(root, rid))
+            )
+            return "absent", None
+        return "error", dict(error=type(exc).__name__)
+
+
 def reconcile_absent(root, c, rid):
     require(str(uuid.UUID(rid)) == rid)
     folder = root / "runs" / rid

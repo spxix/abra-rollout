@@ -361,7 +361,19 @@ class NativeModeTests(unittest.TestCase):
                         sha256=digest,
                     )
 
+                def fake_structural(folder, ordered, *, offline=False, **kw):
+                    kept = [e for e in ordered if e[2].get("selected")]
+                    rep = dict(
+                        version="occ-structural-v1",
+                        eligible=len(kept),
+                        kept=len(kept),
+                        dropped=0,
+                        dropped_tokens=0,
+                    )
+                    return kept, rep, {}
+
                 with (
+                    patch("training.occ_gate.screen_structural", side_effect=fake_structural),
                     patch.object(post_rollout, "screen", side_effect=fake_screen),
                     patch("training.verify_index", side_effect=fake_verify),
                 ):

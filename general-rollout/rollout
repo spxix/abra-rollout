@@ -120,7 +120,10 @@ def main():
             "prepare": lambda: campaign.prepare_batch(root),
             "certify": lambda: campaign.certify(root),
             "deliver": lambda: campaign.deliver(
-                root, rescreen=args.post_rollout, offline=args.offline
+                root,
+                rescreen=args.post_rollout,
+                offline=args.offline,
+                pass_policy=args.policy,
             ),
             "settle": lambda: campaign.settle(root),
             "native-init": lambda: native.initialize(root, args.index, args.config),
@@ -129,7 +132,9 @@ def main():
             ),
             "native-policy": lambda: native.set_policy(root, args.policy, args.reason),
             "native-status": lambda: native.status(root),
-            "native-deliver": lambda: native.deliver(root, offline=args.offline),
+            "native-deliver": lambda: native.deliver(
+                root, offline=args.offline, pass_policy=args.policy
+            ),
         }
         if args.action in operations:
             print(json.dumps(operations[args.action](), indent=2))

@@ -185,6 +185,19 @@ def prepare_one(
         original = spec.get("timeout_sec", 10800)
         if solve_timeout_sec is not None:
             spec["timeout_sec"] = solve_timeout_sec
+        if backend == "dind":
+            from core.transport import pack_guest_mounts, pack_verification_files
+
+            files, spec = pack_guest_mounts(files, spec)
+            if spec.get("post_verify"):
+                pv = spec["post_verify"]
+                pv_data = {k: files[k] for k in pv.get("files", {}) if k in files}
+                packed_pv_data, packed_pv = pack_verification_files(pv_data, pv)
+                if packed_pv is not pv:
+                    for k in pv_data:
+                        files.pop(k)
+                    files.update(packed_pv_data)
+                    spec = dict(spec, post_verify=packed_pv)
         files["task_spec.json"] = encoded(spec)
         validate_material(files, spec, backend)
         dest = folder / name / cid if folder is not None else None

@@ -19,6 +19,81 @@ from .prepare import BASE
 from .quota import EXHAUSTED, QuotaPaused, exhausted, payment_required
 from .workers import pools
 
+MAX_UNACCEPTED_RETRIES = 2
+
+
+def recover_unaccepted(
+    root, c, rec, data, q, *, max_retries=MAX_UNACCEPTED_RETRIES
+):
+    """Auto-verify an unaccepted submit via platform status; retry 404 up to max_retries under original UUID."""
+    rid = rec["run_id"]
+    history = abra.submit_history(root, rid)
+    if any(h.get("accepted") for h in history):
+        return "exists"
+    state, info = abra.check_unaccepted(root, c, rid)
+    if state == "exists":
+        event(root, "submit_verified", run=rid, attempts=len(history))
+        return "exists"
+    last = history[-1] if history else {}
+    if state != "absent":
+        return (
+            "hold",
+            dict(
+                at=abra.now(),
+                stage="submit",
+                run=rid,
+                reason="unaccepted_submit_status_error",
+                attempts=len(history),
+                error=(info or {}).get("error"),
+            ),
+        )
+    if last.get("http") == 413:
+        return (
+            "hold",
+            dict(
+                at=abra.now(),
+                stage="submit",
+                run=rid,
+                reason="http_413_payload_too_large",
+                attempts=len(history),
+                http=413,
+                code=last.get("code"),
+            ),
+        )
+    if len(history) > max_retries:
+        return (
+            "hold",
+            dict(
+                at=abra.now(),
+                stage="submit",
+                run=rid,
+                reason="unaccepted_submit_exhausted",
+                attempts=len(history),
+                http=last.get("http"),
+                code=last.get("code"),
+            ),
+        )
+    if data is None or (rec["kind"] == "answer" and q.paused()):
+        return (
+            "hold",
+            dict(
+                at=abra.now(),
+                stage="submit",
+                run=rid,
+                reason="unaccepted_submit_unrecoverable",
+                attempts=len(history),
+            ),
+        )
+    ok = abra.send(root, rec, data, q)
+    event(
+        root,
+        "submit_retry",
+        run=rid,
+        attempt=len(history) + 1,
+        accepted=ok,
+    )
+    return "accepted" if ok else "retry"
+
 
 def save(path, value):
     write(path, encoded(value), replace=True)
@@ -248,6 +323,7 @@ def run(root, pilot=None, limit=None):
     clear = abra.preflight(c)
     q = quota(c)
     jobs = {}
+    submit_payloads = {}
     frozen = ledger.protocol(root)
     retry = {}
     failures = collections.Counter()
@@ -345,9 +421,40 @@ def run(root, pilot=None, limit=None):
                     rid, cid = key[1].split("/")
                     dirty[ledger.Sample(**recs[rid]["inputs"][cid]["sample"])] = None
                 try:
-                    jobs.pop(key).result()
+                    outcome = jobs.pop(key).result()
                     failures.pop(key, None)
-                    event(root, "finished", stage=key[0], target=key[1])
+                    if key[0] == "submit":
+                        rid = key[1]
+                        if outcome is False:
+                            retry[("submit_verify", rid)] = time.monotonic() + 5
+                            event(root, "submit_unaccepted", run=rid)
+                        else:
+                            submit_payloads.pop(rid, None)
+                            event(root, "finished", stage=key[0], target=key[1])
+                    elif key[0] == "submit_verify":
+                        rid = key[1]
+                        if outcome in ("exists", "accepted"):
+                            submit_payloads.pop(rid, None)
+                            event(root, "finished", stage=key[0], target=rid)
+                        elif outcome == "retry":
+                            retry[("submit_verify", rid)] = time.monotonic() + 5
+                        elif isinstance(outcome, tuple) and outcome[0] == "hold":
+                            submit_payloads.pop(rid, None)
+                            problem = outcome[1]
+                            rec = recs[rid]
+                            for ds in sorted(
+                                {m["sample"]["dataset"] for m in rec["inputs"].values()}
+                            ):
+                                save(root / "holds" / ds, problem)
+                                event(
+                                    root,
+                                    "submit_hold",
+                                    run=rid,
+                                    dataset=ds,
+                                    reason=problem.get("reason"),
+                                )
+                    else:
+                        event(root, "finished", stage=key[0], target=key[1])
                 except Exception as exc:
                     if not isinstance(exc, QuotaPaused):
                         failures[key] += 1
@@ -489,10 +596,54 @@ def run(root, pilot=None, limit=None):
                         ),
                     )
                 except Exception as exc:
-                    if isinstance(exc, ValueError) and not (
+                    is_404 = (
                         type(exc).__name__ == "RolloutError" and "http=404" in str(exc)
-                    ):
+                    )
+                    if isinstance(exc, ValueError) and not is_404:
                         unknown.append(rid)
+                    if (
+                        is_404
+                        and not (folder / "observed.json").exists()
+                        and ("submit", rid) not in jobs
+                        and ("submit_verify", rid) not in jobs
+                    ):
+                        hist = abra.submit_history(root, rid)
+                        datasets = {
+                            m["sample"]["dataset"] for m in r["inputs"].values()
+                        }
+                        if (
+                            hist
+                            and not any(h.get("accepted") for h in hist)
+                            and not any((root / "holds" / ds).exists() for ds in datasets)
+                        ):
+                            payload = submit_payloads.get(rid)
+                            if payload is None:
+                                try:
+                                    grp = [
+                                        ledger.Sample(**r["inputs"][cid]["sample"])
+                                        for cid in r["ids"]
+                                    ]
+                                    rebuilt_meta, rebuilt_data = request(
+                                        root, rows, grp, kind, c, schedule, clear
+                                    )
+                                    if (
+                                        rebuilt_meta == r["inputs"]
+                                        and sha(rebuilt_data) == r["payload_sha256"]
+                                    ):
+                                        payload = rebuilt_data
+                                        submit_payloads[rid] = payload
+                                except Exception:
+                                    payload = None
+                            launch(
+                                ("submit_verify", rid),
+                                workers["submit"],
+                                recover_unaccepted,
+                                root,
+                                c,
+                                r,
+                                payload,
+                                q,
+                            )
                     for cid, m in r["inputs"].items():
                         if any(
                             (folder / (cid + suffix)).exists()
@@ -788,6 +939,7 @@ def run(root, pilot=None, limit=None):
                             )
                             continue
                         rec = abra.reserve(root, c, kind, metadata, data)
+                        submit_payloads[rec["run_id"]] = data
                         reserved_runs.add(rec["run_id"])
                         unobserved += len(group)
                         recs[rec["run_id"]] = rec
@@ -918,7 +1070,9 @@ def run(root, pilot=None, limit=None):
                 previous_snapshot = comparable
                 heartbeat = time.monotonic()
             if paused:
-                if not any(k[0] in ("submit", "template") for k in jobs):
+                if not any(
+                    k[0] in ("submit", "submit_verify", "template") for k in jobs
+                ):
                     return
             complete = (
                 bool(progress.count[pilot])

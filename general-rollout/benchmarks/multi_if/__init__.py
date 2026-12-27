@@ -1,9 +1,11 @@
 """Run the release's strict per-instruction checks on each actual response."""
 
-import functools, json, tarfile, types
+import functools, json, tarfile, threading, types
 from pathlib import Path
 from core.files import sha
 from .._dialogue import prepare, dependencies, score
+
+_LANGDETECT_LOCK = threading.Lock()
 
 
 @functools.cache
@@ -39,17 +41,20 @@ def evaluator(revision, digest):
 
 
 def score_answer(src, lock, ref, answer):
-    check = evaluator(lock["checker_revision"], lock["archive_sha256"])
     answers = json.loads(answer)
-    bits = []
-    for reply, user, rule in zip(answers, ref["turns"], ref["checks"], strict=True):
-        result = check(
-            dict(
-                prompt=user,
-                response=reply,
-                instruction_id_list=rule["instructions"],
-                kwargs=rule["arguments"],
+    with _LANGDETECT_LOCK:
+        check = evaluator(lock["checker_revision"], lock["archive_sha256"])
+        bits = []
+        for reply, user, rule in zip(
+            answers, ref["turns"], ref["checks"], strict=True
+        ):
+            result = check(
+                dict(
+                    prompt=user,
+                    response=reply,
+                    instruction_id_list=rule["instructions"],
+                    kwargs=rule["arguments"],
+                )
             )
-        )
-        bits.append(result["follow_instruction_list"])
+            bits.append(result["follow_instruction_list"])
     return score(bits)

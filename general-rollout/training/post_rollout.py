@@ -96,7 +96,7 @@ def labels(mode, content):
         check(
             type(value) is dict
             and all(
-                k in {str(i) for i in range(1, 13)} and v in ("K", "C", "V")
+                k in {str(i) for i in range(1, 13)} and v in ("K", "C", "V", "N")
                 for k, v in value.items()
             )
         )
@@ -223,6 +223,54 @@ def classify(folder, version, row, mode, parts, offline):
     }
 
 
+def _invalid_attempts(folder):
+    records = defaultdict(list)
+    att_dir = folder / "attempts"
+    if not att_dir.exists():
+        return records
+    for p in sorted(att_dir.glob("*.end")):
+        if read(p).get("status") != "invalid":
+            continue
+        q = p.with_suffix(".start")
+        if not q.exists():
+            continue
+        start = read(q)
+        records[start["mode"], start["request"]].append(
+            dict(
+                path=str(p.relative_to(folder)),
+                start=sha(q.read_bytes()),
+                end=sha(p.read_bytes()),
+            )
+        )
+    return records
+
+
+def _isolate_unresolved(folder, version, row, features, votes, mode, digest, evidence):
+    check(len(evidence) >= 3)
+    record = dict(
+        sample_sha256=row["sample_sha256"],
+        projection=row["projection_sha256"],
+        identity=row.get("identity"),
+        policy=sha(encoded(version)),
+        mode=mode,
+        request=digest,
+        attempts=evidence,
+        action="exclude_pending",
+        additional_generation=0,
+    )
+    freeze(folder / "unresolved" / (row["sample_sha256"] + ".json"), record)
+    return {
+        "meta": features["meta"],
+        "credential": features["credential"],
+        "all_unseen_404": features["all_unseen_404"],
+        "votes": votes,
+        "anchored": None,
+        "confirmed_bins": None,
+        "reasons": ["REVIEW_UNRESOLVED"],
+        "review_pending": sha(encoded(record)),
+    }
+
+
 def decide(folder, version, row, features, offline):
     check(features.get("projection") == row["projection_sha256"])
     meta = features["meta"]
@@ -246,8 +294,42 @@ def decide(folder, version, row, features, offline):
     evidence = []
     if not reasons and meta >= 15:
         views = features["views"]
+        failures = None
         for mode in PROMPTS:
-            votes[mode] = classify(folder, version, row, mode, views[mode], offline)
+            body_digest = sha(request(version["judge"]["model"], mode, views[mode]))
+            path = cache_path(folder, cache_key(row, mode, body_digest, version))
+            if not path.exists():
+                if failures is None:
+                    failures = _invalid_attempts(folder)
+                if len(failures.get((mode, body_digest), ())) >= 3:
+                    return _isolate_unresolved(
+                        folder,
+                        version,
+                        row,
+                        features,
+                        votes,
+                        mode,
+                        body_digest,
+                        failures[mode, body_digest],
+                    )
+            try:
+                votes[mode] = classify(folder, version, row, mode, views[mode], offline)
+            except ValueError as exc:
+                if str(exc) != "no valid post-rollout judgment":
+                    raise
+                failures = _invalid_attempts(folder)
+                if len(failures.get((mode, body_digest), ())) < 3:
+                    raise
+                return _isolate_unresolved(
+                    folder,
+                    version,
+                    row,
+                    features,
+                    votes,
+                    mode,
+                    body_digest,
+                    failures[mode, body_digest],
+                )
         for i in range(12):
             if any(
                 votes[m]["labels"][i] == "G" and post_scan.META.search(views[m][i])

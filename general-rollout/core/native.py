@@ -11,7 +11,7 @@ from . import assets, campaign, decisions, ledger, pool
 from .files import encoded, freeze, read, sha, write
 from .prepare import BASE, PRIVATE
 
-PASS_POLICIES = ("post_rollout", "hard_gates")
+PASS_POLICIES = ("occ_ready", "post_rollout", "hard_gates")
 VQA_ITEMS = frozenset(("docvqa", "infographicvqa", "chartqa", "textvqa"))
 
 
@@ -144,7 +144,7 @@ def initialize(root, index_path, config_path):
         and cfg.get("control") in cfg.get("teachers", {})
         and not cfg.get("scheduler")
     )
-    pass_policy = cfg.get("pass_policy", "post_rollout")
+    pass_policy = cfg.get("pass_policy", "occ_ready")
     require(pass_policy in PASS_POLICIES)
     assets.repos_for(cfg.get("image_repositories"))
     raw = index_path.read_bytes()
@@ -244,13 +244,27 @@ def round_outcomes(root, round_num):
     _, found = _round_decisions(rdir)
 
     kept_samples = None
-    if pass_policy == "post_rollout":
+    if pass_policy == "occ_ready":
+        gate_dir = rdir / "occ-gate"
+        require((rdir / "training.json").exists())
+        raw = (gate_dir / "decisions.json").read_bytes()
+        require(sha(raw) == read(gate_dir / "decisions.sha256"))
+        audit = json.loads(raw)
+        kept_samples = {z["sample_sha256"] for z in audit if z["action"] == "KEEP"}
+    elif pass_policy == "post_rollout":
         folder = rdir / "post-rollout" / post_rollout.VERSION
         require((rdir / "training.json").exists())
         raw = (folder / "decisions.json").read_bytes()
         require(sha(raw) == read(folder / "decisions.sha256"))
         audit = json.loads(raw)
         kept_samples = {z["sample_sha256"] for z in audit if z["action"] == "KEEP"}
+        struct_path = rdir / "occ-gate" / "structural.json"
+        if struct_path.exists():
+            sraw = struct_path.read_bytes()
+            require(sha(sraw) == read(rdir / "occ-gate" / "structural.sha256"))
+            kept_samples &= {
+                z["sample_sha256"] for z in json.loads(sraw) if z["action"] == "KEEP"
+            }
 
     passed = {}
     failed = set()
@@ -347,9 +361,11 @@ def prepare_round(root, round_num, *, build_file=None):
     teacher_name = cfg["control"]
     teacher_provider = cfg["teachers"][teacher_name]["provider"]
 
+    round_policy = current_policy(root)
     round_cfg = dict(
         name=rdir.name,
         purpose="native",
+        pass_policy=round_policy,
         source_manifest_sha256=cfg["source_manifest_sha256"],
         commit=cfg["commit"],
         index_sha256=round_index_sha,
@@ -435,9 +451,115 @@ def _seed_screen_cache(root, rounds, folder):
             freeze(dest, item)
 
 
-def deliver(root, *, offline=False):
-    """Merge first passing attempt per query across rounds, run unified post-rollout, and export."""
-    from training import post_rollout, verify_index
+def prior_round_dir(rdir):
+    """Return sibling round-01 directory for a native round >= 2, else None."""
+    match = re.fullmatch(r"(.+)-r(\d{2})", rdir.name)
+    if not match or int(match[2]) <= 1:
+        return None
+    r1 = rdir.parent / f"{match[1]}-r01"
+    return r1 if (r1 / "experiment.json").is_file() else None
+
+
+def reuse_prior_bindings(rdir, selected=None):
+    """Reuse verified R1 ACR bindings and nested mirror/**/reused.json for R2+ with zero ACR calls."""
+    r1 = prior_round_dir(rdir)
+    if r1 is None:
+        return set()
+    r1_images = campaign.private(r1) / "images"
+    r1_bindings = r1_images / "bindings"
+    if not r1_bindings.is_dir():
+        return set()
+    cur_images = campaign.private(rdir) / "images"
+    before_path = cur_images / "before.json"
+    if not before_path.is_file():
+        return set()
+    before = read(before_path)
+    jobs = campaign.job_list(rdir)
+    reused = set()
+    for job in jobs:
+        if selected and job["group"] not in selected:
+            continue
+        repo = job["repo"]
+        repo_info = before["repos"].get(repo)
+        if not repo_info:
+            continue
+        tags = repo_info["tags"]
+        rid = repo_info["rid"]
+        src_loc = r1_bindings / job["group"] / job["case_sha256"]
+        if not (src_loc / "source.json").is_file() or not (src_loc / "bound.json").is_file():
+            continue
+        r1_source = read(src_loc / "source.json")
+        r1_bound = read(src_loc / "bound.json")
+        ident = assets.identity(job)
+        check_fields = ("group", "repo", "case_sha256", "source_sha256", "recipe")
+        if not all(
+            r1_source.get(k) == r1_bound.get(k) == ident[k] for k in check_fields
+        ):
+            continue
+        h = r1_source.get("dev", {}).get("manifest", {}).get("sha256", "")
+        if not re.fullmatch("[a-f0-9]{64}", h) or r1_source["dev"].get("platform") != "linux/amd64":
+            continue
+        base_tag = "sha-" + h[:24]
+        base_digest = "sha256:" + h
+        image = r1_bound["image"]
+        expected_tag = (
+            "task-" + job["case_sha256"][:24] + "-" + h[:12]
+            if job.get("recipe")
+            else base_tag
+        )
+        if (
+            image.get("repo") != "spx-sandbox/" + repo
+            or image.get("tag") != expected_tag
+            or tags.get(base_tag) != base_digest
+            or tags.get(expected_tag) != image.get("digest")
+        ):
+            continue
+        if not job.get("recipe") and image["digest"] != base_digest:
+            continue
+        dst_loc = cur_images / "bindings" / job["group"] / job["case_sha256"]
+        new_source = dict(r1_source, manifest_sha256=job["manifest_sha256"])
+        new_bound = dict(r1_bound, manifest_sha256=job["manifest_sha256"])
+        if not (dst_loc / "source.json").exists():
+            freeze(dst_loc / "source.json", new_source)
+        if not (dst_loc / "bound.json").exists():
+            freeze(dst_loc / "bound.json", new_bound)
+        # Write reused.json for base tag and nested wrapped tag (e.g. TMax) so settle/reconcile passes.
+        mirror_base = cur_images / "mirror" / repo / base_tag
+        if not (mirror_base / "reused.json").exists():
+            freeze(
+                mirror_base / "reused.json",
+                dict(
+                    digest=base_digest,
+                    repo="spx-sandbox/" + repo,
+                    repo_id=rid,
+                    tag=base_tag,
+                ),
+            )
+        if expected_tag != base_tag:
+            mirror_wrapped = mirror_base / expected_tag
+            if not (mirror_wrapped / "reused.json").exists():
+                r1_wrapped = (
+                    r1_images / "mirror" / repo / base_tag / expected_tag / "reused.json"
+                )
+                extra = read(r1_wrapped) if r1_wrapped.is_file() else {}
+                freeze(
+                    mirror_wrapped / "reused.json",
+                    dict(
+                        extra,
+                        digest=image["digest"],
+                        repo_id=rid,
+                        recipe=job["recipe"],
+                    ),
+                )
+        # Verify final binding matches assets.binding_for strict invariants.
+        assets.binding_for(job, cur_images / "bindings", tags)
+        reused.add((job["group"], job["case_sha256"]))
+    return reused
+
+
+def deliver(root, *, offline=False, pass_policy=None):
+    """Merge first passing attempt per query across rounds, run unified OCC/post-rollout gates, and export."""
+    from training import occ_gate, post_rollout, verify_index
 
     spec = load(root)
     cfg = spec["config"]
@@ -470,19 +592,47 @@ def deliver(root, *, offline=False):
     version = post_rollout.policy(cfg["judge"])
     folder = root / "post-rollout" / post_rollout.VERSION
     _seed_screen_cache(root, rounds, folder)
+    gate_folder = root / "occ-gate"
+    occ_gate.seed_cache([round_dir(root, n) / "occ-gate" for n in rounds], gate_folder)
     runtime_path = round_dir(root, rounds[0]) / "runtime.json"
     if not offline and runtime_path.is_file():
         analysis_host.configure(read(runtime_path))
 
-    kept, report = post_rollout.screen(folder, version, ordered, offline=offline)
+    active_policy = pass_policy or current_policy(root)
+    require(active_policy in PASS_POLICIES)
+    run_quality = active_policy == "occ_ready" or cfg.get("pass_policy", "occ_ready") == "occ_ready"
+    occ_struct_report = None
+    occ_qual_report = None
+    ordered_for_pr, occ_struct_report, staged_map = occ_gate.screen_structural(
+        gate_folder, ordered, offline=offline
+    )
+    kept, report = post_rollout.screen(folder, version, ordered_for_pr, offline=offline)
+    if run_quality:
+        pr_decisions = read(folder / "decisions.json") if (folder / "decisions.json").is_file() else []
+        gaming_votes = {
+            z["projection_sha256"]: sorted(z["votes"])
+            for z in pr_decisions
+            if z["action"] == "KEEP"
+        }
+        kept, occ_qual_report = occ_gate.screen_quality(
+            gate_folder,
+            kept,
+            staged_map,
+            cfg["judge"],
+            offline=offline,
+            gaming_votes=gaming_votes,
+        )
     by_round_kept = Counter(
         str(winner_round[row["sample_sha256"]]) for _, _, row in kept
     )
 
     path = decisions.delivery(root, kept)
     summary = verify_index(path, sha(path.read_bytes()))
+    expected_rows = (
+        occ_qual_report["kept"] if occ_qual_report is not None else report["kept"]
+    )
     require(
-        summary["rows"] == report["kept"]
+        summary["rows"] == expected_rows
         and summary["supervision_tokens"]
         == sum(r["k3"]["supervision_tokens"] for _, _, r in kept)
     )
@@ -501,6 +651,25 @@ def deliver(root, *, offline=False):
         dropped=report["dropped"],
         report_sha256=sha(encoded(report)),
     )
+    if occ_struct_report is not None:
+        summary["occ_structural"] = dict(
+            version=occ_struct_report["version"],
+            eligible=occ_struct_report["eligible"],
+            kept=occ_struct_report["kept"],
+            dropped=occ_struct_report["dropped"],
+            dropped_tokens=occ_struct_report["dropped_tokens"],
+            report_sha256=sha(encoded(occ_struct_report)),
+        )
+    if occ_qual_report is not None:
+        summary["occ_quality"] = dict(
+            version=occ_qual_report["version"],
+            eligible=occ_qual_report["eligible"],
+            flagged=occ_qual_report["flagged"],
+            kept=occ_qual_report["kept"],
+            dropped=occ_qual_report["dropped"],
+            dropped_tokens=occ_qual_report["dropped_tokens"],
+            report_sha256=sha(encoded(occ_qual_report)),
+        )
     freeze(root / "training.json", dict(file=path.name, **summary))
     return summary
 

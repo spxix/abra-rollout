@@ -217,9 +217,12 @@ def initialize(root, index_path, config):
         catalog=sha(assets.CATALOG.read_bytes()),
     )
     if cfg["training"]:
-        from training import post_rollout
+        from training import occ_gate, post_rollout
 
         protocol["post_rollout"] = post_rollout.policy(cfg["judge"])
+        pass_policy = cfg.get("pass_policy", "occ_ready")
+        require(pass_policy in occ_gate.PASS_POLICIES)
+        protocol["pass_policy"] = pass_policy
     reserve_index(root, cfg, index, raw)
     freeze(dest / "images.json", jobs)
     freeze(root / "experiment.json", protocol)
@@ -384,6 +387,7 @@ def control(root, worktree, upstream):
 
 def synchronized(root, selected):
     from backends import mirror
+    from . import native
 
     cfg = experiment(root)["config"]
     c = read(root / "runtime.json")
@@ -395,15 +399,28 @@ def synchronized(root, selected):
         == read(root / "preflight.json")["before"]
     )
     jobs = job_list(root)
-    mirror.synchronize(
-        folder,
-        jobs,
-        selected or set(assets.REPOS),
-        allow_shared_fc=cfg.get("purpose") == "native"
-        and not exclusive_account(root, cfg)
-        and not c.get("backends"),
+    reused = set()
+    if cfg.get("purpose") == "native":
+        reused = native.reuse_prior_bindings(root, selected or set(assets.REPOS))
+    remaining = [
+        j
+        for j in jobs
+        if (not selected or j["group"] in selected)
+        and (j["group"], j["case_sha256"]) not in reused
+    ]
+    if remaining:
+        mirror.synchronize(
+            folder,
+            jobs,
+            {j["group"] for j in remaining},
+            allow_shared_fc=cfg.get("purpose") == "native"
+            and not exclusive_account(root, cfg)
+            and not c.get("backends"),
+        )
+    return dict(
+        bound=sum(not selected or j["group"] in selected for j in jobs),
+        reused=len(reused),
     )
-    return dict(bound=sum(not selected or j["group"] in selected for j in jobs))
 
 
 def binding(root, n, ids):
@@ -677,8 +694,8 @@ def certify(batch):
     return exported
 
 
-def deliver(root, *, rescreen=False, offline=False):
-    from training import post_rollout, verify_index
+def deliver(root, *, rescreen=False, offline=False, pass_policy=None):
+    from training import occ_gate, post_rollout, verify_index
     from backends import analysis_host
 
     p = experiment(root)
@@ -690,6 +707,11 @@ def deliver(root, *, rescreen=False, offline=False):
         require(version is None or version == active)
         version = active
     require(not offline or version)
+    active_policy = pass_policy or p.get("pass_policy") or p["config"].get("pass_policy")
+    if active_policy is None and (root / "pass-policy.json").is_file():
+        active_policy = read(root / "pass-policy.json")["pass_policy"]
+    if active_policy is not None:
+        require(active_policy in occ_gate.PASS_POLICIES)
     data = (private(root) / "index.json").read_bytes()
     require(sha(data) == p["config"]["index_sha256"])
     found = {}
@@ -709,17 +731,51 @@ def deliver(root, *, rescreen=False, offline=False):
     ]
     require(not found)
     output = root
+    occ_struct_report = None
+    occ_qual_report = None
     if version:
-        analysis_host.configure(read(root / "runtime.json"))
-        ordered, report = post_rollout.screen(folder, version, ordered, offline=offline)
+        if not offline and (root / "runtime.json").is_file():
+            analysis_host.configure(read(root / "runtime.json"))
+        gate_folder = root / "occ-gate"
+        run_structural = active_policy in ("occ_ready", "post_rollout") or (
+            active_policy is None and p["config"].get("occ_gate", False)
+        )
+        staged_map = {}
+        if run_structural:
+            ordered_for_pr, occ_struct_report, staged_map = occ_gate.screen_structural(
+                gate_folder, ordered, offline=offline
+            )
+        else:
+            ordered_for_pr = ordered
+        ordered, report = post_rollout.screen(
+            folder, version, ordered_for_pr, offline=offline
+        )
+        if active_policy == "occ_ready":
+            pr_decisions = read(folder / "decisions.json")
+            gaming_votes = {
+                z["projection_sha256"]: sorted(z["votes"])
+                for z in pr_decisions
+                if z["action"] == "KEEP"
+            }
+            ordered, occ_qual_report = occ_gate.screen_quality(
+                gate_folder,
+                ordered,
+                staged_map,
+                p["config"]["judge"],
+                offline=offline,
+                gaming_votes=gaming_votes,
+            )
         # Never replace the manifest of a campaign frozen before screening existed.
         if "post_rollout" not in p:
             output = folder
     path = decisions.delivery(root, ordered)
     summary = verify_index(path, sha(path.read_bytes()))
     if version:
+        expected_rows = (
+            occ_qual_report["kept"] if occ_qual_report is not None else report["kept"]
+        )
         require(
-            summary["rows"] == report["kept"]
+            summary["rows"] == expected_rows
             and summary["supervision_tokens"]
             == sum(r["k3"]["supervision_tokens"] for _, _, r in ordered)
         )
@@ -729,6 +785,25 @@ def deliver(root, *, rescreen=False, offline=False):
             dropped=report["dropped"],
             report_sha256=sha(encoded(report)),
         )
+        if occ_struct_report is not None:
+            summary["occ_structural"] = dict(
+                version=occ_struct_report["version"],
+                eligible=occ_struct_report["eligible"],
+                kept=occ_struct_report["kept"],
+                dropped=occ_struct_report["dropped"],
+                dropped_tokens=occ_struct_report["dropped_tokens"],
+                report_sha256=sha(encoded(occ_struct_report)),
+            )
+        if occ_qual_report is not None:
+            summary["occ_quality"] = dict(
+                version=occ_qual_report["version"],
+                eligible=occ_qual_report["eligible"],
+                flagged=occ_qual_report["flagged"],
+                kept=occ_qual_report["kept"],
+                dropped=occ_qual_report["dropped"],
+                dropped_tokens=occ_qual_report["dropped_tokens"],
+                report_sha256=sha(encoded(occ_qual_report)),
+            )
     freeze(output / "training.json", dict(file=path.name, **summary))
     return summary
 

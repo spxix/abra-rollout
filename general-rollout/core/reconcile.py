@@ -302,13 +302,29 @@ def retire(root, metrics):
         folder = root / "runs" / rid
         require(states.get(rid) in TERMINAL and (folder / "settled.json").exists())
         for cid in r["ids"]:
-            require(
+            if not (
                 (folder / (cid + ".validated.json")).exists()
                 or (folder / (cid + ".released.json")).exists()
-            )
+            ):
+                s = ledger.Sample(**r["inputs"][cid]["sample"])
+                require(
+                    final is not None
+                    and rows[s]["backend"] == "local"
+                    and final[s]["state"] == "audited_pending"
+                    and (root / "quarantine" / s.path / "incident.json").exists()
+                )
 
     def verify_settlement(s):
-        answer = read(root / s.path / "answer.json")
+        ans_path = root / s.path / "answer.json"
+        if not ans_path.exists():
+            require(
+                final is not None
+                and rows[s]["backend"] == "local"
+                and final[s]["state"] == "audited_pending"
+                and (root / "quarantine" / s.path / "incident.json").exists()
+            )
+            return
+        answer = read(ans_path)
         require(active["answer", s] == answer["identity"]["run"])
 
         def settled(proof, kind):

@@ -17,7 +17,7 @@ def select(row):
     t, k = row["trace"], row["k3"]
     n = k.get("full_tokens")
     return dict(
-        complete=row["complete"],
+        complete=bool(row["complete"] and not t.get("error_turns")),
         full_score=row["score"] == 1,
         original=bool(row["replay_verified"] and row["archive_verified"] and k),
         length=type(n) is int and n <= 400000,
@@ -301,6 +301,37 @@ def resolve(root, s, meta, measurement, unit, c, schedule):
     )
 
 
+def _pending_row(root, s, unit, c, review_detail, *, answer=None):
+    return dict(
+        sample_sha256=sha(encoded(vars(s))),
+        case_sha256=sha(s.case.encode()),
+        sample=s.index,
+        batch=root.name,
+        item=unit,
+        identity=answer.get("identity") if answer else None,
+        termination=answer.get("termination") if answer else None,
+        complete=False,
+        teacher=dict(service=c["service"], model=c["model"]),
+        protocol=read(root / "manifest.sha256"),
+        evidence=evidence(root, s),
+        archive_sha256=answer.get("artifacts", {}).get("archive_sha256")
+        if answer
+        else None,
+        archive_verified=False,
+        replay_verified=False,
+        recorded_score=None,
+        result=None,
+        score=None,
+        raw=None,
+        state="audited_pending",
+        review=review_detail,
+        usage=answer.get("artifacts", {}).get("usage") if answer else None,
+        timing=answer.get("artifacts", {}).get("timing") if answer else None,
+        trace={},
+        k3={},
+    )
+
+
 def assess(root, cache, training_units, *, historical=False):
     from training import measure
 
@@ -311,10 +342,23 @@ def assess(root, cache, training_units, *, historical=False):
     units = {
         (v["dataset"], cid): u for u, v in schedule["units"].items() for cid in v["ids"]
     }
-    sources = {
-        s: read(root / s.path / "answer.json")["artifacts"]["source"] for s in rows
-    }
-    stamps = dict(measure(sources, cache / "counts"))
+    sources = {}
+    unverified_answers = {}
+    quarantined_missing = {}
+    for s in rows:
+        ap = root / s.path / "answer.json"
+        if ap.is_file():
+            ans = read(ap)
+            src = ans["artifacts"]["source"]
+            if src.get("verified"):
+                sources[s] = src
+            else:
+                unverified_answers[s] = ans
+        else:
+            qpath = root / "quarantine" / s.path / "incident.json"
+            abra.require(qpath.is_file())
+            quarantined_missing[s] = read(qpath)
+    stamps = dict(measure(sources, cache / "counts")) if sources else {}
 
     def review(s):
         import traceback
@@ -323,7 +367,29 @@ def assess(root, cache, training_units, *, historical=False):
         path = cache / "decisions" / root.name / (key + ".json")
         try:
             unit = units[s.dataset, s.case]
-            if path.exists():
+            if s in unverified_answers:
+                row = _pending_row(
+                    root,
+                    s,
+                    unit,
+                    c,
+                    dict(issue="unverified_source"),
+                    answer=unverified_answers[s],
+                )
+            elif s in quarantined_missing:
+                detail = quarantined_missing[s].get("incident", {})
+                row = _pending_row(
+                    root,
+                    s,
+                    unit,
+                    c,
+                    dict(
+                        issue=f"quarantined_{detail.get('stage', 'unknown')}",
+                        error=detail.get("error"),
+                        verifier_failure=detail.get("verifier_failure"),
+                    ),
+                )
+            elif path.exists():
                 row = read(path)
                 abra.require(
                     row["protocol"] == read(root / "manifest.sha256")
@@ -339,6 +405,29 @@ def assess(root, cache, training_units, *, historical=False):
                 row["selected"] = all(row["stages"].values())
             return row
         except Exception as exc:
+            qpath = root / "quarantine" / s.path / "incident.json"
+            if (
+                s not in unverified_answers
+                and s not in quarantined_missing
+                and qpath.is_file()
+                and not (root / s.path / "score.json").exists()
+            ):
+                detail = read(qpath).get("incident", {})
+                row = _pending_row(
+                    root,
+                    s,
+                    units[s.dataset, s.case],
+                    c,
+                    dict(
+                        issue=f"quarantined_{detail.get('stage', 'unknown')}",
+                        error=detail.get("error"),
+                        verifier_failure=detail.get("verifier_failure"),
+                    ),
+                )
+                if units[s.dataset, s.case] in training_units:
+                    row["stages"] = select(row)
+                    row["selected"] = all(row["stages"].values())
+                return row
             return dict(
                 error=type(exc).__name__,
                 sample_sha256=key,

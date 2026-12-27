@@ -103,6 +103,8 @@ def metric(result, unit, binary_full_credit):
 
 
 def verification(root, s, meta, mod, ref, a, files):
+    from .transport import pack_verification_files
+
     data, v, timeout = mod.verify_input(SOURCES, s.case, ref, a, files)
     if s.dataset == "deepcoder" and "input.json" in data:
         bound = (
@@ -114,6 +116,7 @@ def verification(root, s, meta, mod, ref, a, files):
             require(type(bound) is int and bound > 0)
             if len(data["input.json"]) > bound:
                 data, v, timeout = mod.packed(data, v, timeout)
+    data, v = pack_verification_files(data, v)
     spec = read(input_folder(root, s, "answer", meta["backend"]) / "task_spec.json")
     if hasattr(mod, "verification_env"):
         spec = dict(
