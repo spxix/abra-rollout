@@ -161,3 +161,29 @@ class Gateway(unittest.TestCase):
                         1000000 - 4095,
                         None,
                     )
+
+    def test_skipped_midstream_sse_drop(self):
+        from backends.audit import skipped_turns
+
+        a = {
+            "assistants": [
+                {"stopReason": "error", "usage": {"totalTokens": 0}},
+                {"stopReason": "stop", "usage": {"totalTokens": 100}},
+            ],
+            "wire": [
+                ("abra.response", {"reasoning": {"reasoning_content": "abc"}}),
+                ("abra.response", {"finish_reason": "stop"}),
+            ],
+        }
+        self.assertEqual(skipped_turns(a), {0})
+        a_final_err = {
+            "assistants": [
+                {"stopReason": "error", "usage": {"totalTokens": 0}},
+                {"stopReason": "error", "usage": {"totalTokens": 0}},
+            ],
+            "wire": [
+                ("abra.response", {"reasoning": {}}),
+                ("abra.response", {"reasoning": {}}),
+            ],
+        }
+        self.assertEqual(skipped_turns(a_final_err), {0})

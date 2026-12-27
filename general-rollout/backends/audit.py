@@ -140,6 +140,28 @@ def resources_ok(actual, expected):
     )
 
 
+def skipped_turns(a):
+    """Return failed transport turns omitted by Pi on replay before a later retry."""
+    resps = [v for k, v in a["wire"] if k == "abra.response"]
+    result = set()
+    last = len(a["assistants"]) - 1
+    for i, m in enumerate(a["assistants"]):
+        if m.get("stopReason") != "error":
+            continue
+        if m.get("empty_transport"):
+            result.add(i)
+            continue
+        usage = m.get("usage") or {}
+        if (
+            i < last
+            and usage.get("totalTokens", 0) == 0
+            and i < len(resps)
+            and not resps[i].get("finish_reason")
+        ):
+            result.add(i)
+    return result
+
+
 def audit(a, spec, inputs, profile, entry, url, clear, allowed, resources=VM):
     r = a["receipt"]
     backend = spec["execution_env"]
@@ -237,11 +259,7 @@ def audit(a, spec, inputs, profile, entry, url, clear, allowed, resources=VM):
         )
     )
     # Pi omits failed turns on replay. Keep their positions for compaction.
-    skipped = {
-        i
-        for i, m in enumerate(a["assistants"])
-        if m.get("empty_transport") and m["stopReason"] == "error"
-    }
+    skipped = skipped_turns(a)
     if skipped:
         responses = sum(k == "abra.response" for k, _ in a["wire"])
         # A local terminal error after a deadline or step limit has no model response.

@@ -4,7 +4,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 
 from backends import abra, analysis_host
-from backends.audit import audit_wire, check_users
+from backends.audit import audit_wire, check_users, skipped_turns
 from benchmarks._gym import AmbiguousGymVerdict
 from benchmarks._llm_judge import JudgeExhausted, TransportExhausted
 from . import archive, grade, ledger, replay
@@ -164,7 +164,7 @@ def resolve(root, s, meta, measurement, unit, c, schedule):
         a["wire"],
         entry,
         tools,
-        [i for i, m in enumerate(a["assistants"]) if m.get("empty_transport")],
+        skipped_turns(a),
         a.get("context_estimates"),
     )
     links = evidence(root, s)
