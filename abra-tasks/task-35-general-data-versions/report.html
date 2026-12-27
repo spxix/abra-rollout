@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>通用训练数据各版本能力域有效监督占比</title>
+<link rel="icon" href="data:,">
+<style>
+* { box-sizing: border-box; }
+html {
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+body { margin: 0; padding: 28px 24px 56px; }
+main { max-width: 980px; margin: 0 auto; }
+.shot-hint {
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  color: #475569;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.shot-pill {
+  background: #e2e8f0;
+  color: #1e293b;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 12px;
+}
+figure.chart-card {
+  margin: 0;
+  padding: 22px 24px 18px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.chart-title { font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+.chart-sub { font-size: 12.5px; color: #64748b; margin-bottom: 14px; }
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 12px;
+  color: #334155;
+  margin-bottom: 12px;
+}
+.legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.swatch { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+svg { display: block; width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<main>
+  <div class="shot-hint">
+    <span class="shot-pill">截图区域 #fig1 → 对应 feishu.md「二、各版本能力域有效监督占比」[待插图｜图 1]</span>
+    <span>后续新增版本只需在底部 report-data JSON 的 versions 数组追加一条记录后刷新页面</span>
+  </div>
+  <figure class="chart-card" id="fig1">
+    <div class="chart-title">各版本能力域有效监督占比</div>
+    <div class="chart-sub">统计口径：deepseek-v4.1-flash-1214 分词器（保留思考、展开图像）；V1 为 Parquet 首发重算口径，V1.1 / V2 / V3 为 OCC 清洗归档口径；各行以本版有效监督 tokens 总量为分母，段内标注占比 ≥6.0% 的能力域</div>
+    <div id="fig1-legend" class="legend"><span class="legend-item"><span class="swatch" style="background:#1d4ed8"></span>SWE</span><span class="legend-item"><span class="swatch" style="background:#0f766e"></span>科学</span><span class="legend-item"><span class="swatch" style="background:#4f46e5"></span>终端操作</span><span class="legend-item"><span class="swatch" style="background:#d97706"></span>数学</span><span class="legend-item"><span class="swatch" style="background:#7c3aed"></span>指令与对话</span><span class="legend-item"><span class="swatch" style="background:#0284c7"></span>检索</span><span class="legend-item"><span class="swatch" style="background:#059669"></span>算法编程</span><span class="legend-item"><span class="swatch" style="background:#db2777"></span>办公</span><span class="legend-item"><span class="swatch" style="background:#94a3b8"></span>多模态理解（旧短答）</span></div>
+    <div id="fig1-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 244" role="img" aria-label="各版本能力域有效监督占比"><line x1="176.0" x2="176.0" y1="10" y2="218" stroke="#94a3b8" stroke-width="1"/><text x="176.0" y="235" text-anchor="middle" font-size="10.5" fill="#64748b">0%</text><line x1="317.6" x2="317.6" y1="10" y2="218" stroke="#e2e8f0" stroke-width="1"/><text x="317.6" y="235" text-anchor="middle" font-size="10.5" fill="#64748b">20%</text><line x1="459.2" x2="459.2" y1="10" y2="218" stroke="#e2e8f0" stroke-width="1"/><text x="459.2" y="235" text-anchor="middle" font-size="10.5" fill="#64748b">40%</text><line x1="600.8" x2="600.8" y1="10" y2="218" stroke="#e2e8f0" stroke-width="1"/><text x="600.8" y="235" text-anchor="middle" font-size="10.5" fill="#64748b">60%</text><line x1="742.4" x2="742.4" y1="10" y2="218" stroke="#e2e8f0" stroke-width="1"/><text x="742.4" y="235" text-anchor="middle" font-size="10.5" fill="#64748b">80%</text><line x1="884.0" x2="884.0" y1="10" y2="218" stroke="#94a3b8" stroke-width="1"/><text x="884.0" y="235" text-anchor="middle" font-size="10.5" fill="#64748b">100%</text><text x="164" y="34.0" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a">V1</text><text x="164" y="49.0" text-anchor="end" font-size="10" fill="#64748b">53.55M · 7,146 轨 · 16 源</text><rect x="176.00" y="22.0" width="188.91" height="28" fill="#1d4ed8" stroke="#ffffff" stroke-width="0.9"/><text x="270.5" y="40.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">26.7%</text><rect x="364.91" y="22.0" width="120.51" height="28" fill="#0f766e" stroke="#ffffff" stroke-width="0.9"/><text x="425.2" y="40.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">17.0%</text><rect x="485.43" y="22.0" width="159.46" height="28" fill="#4f46e5" stroke="#ffffff" stroke-width="0.9"/><text x="565.2" y="40.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">22.5%</text><rect x="644.88" y="22.0" width="53.39" height="28" fill="#d97706" stroke="#ffffff" stroke-width="0.9"/><text x="671.6" y="40.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">7.5%</text><rect x="698.27" y="22.0" width="50.77" height="28" fill="#7c3aed" stroke="#ffffff" stroke-width="0.9"/><text x="723.7" y="40.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">7.2%</text><rect x="749.04" y="22.0" width="78.53" height="28" fill="#0284c7" stroke="#ffffff" stroke-width="0.9"/><text x="788.3" y="40.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">11.1%</text><rect x="827.57" y="22.0" width="28.68" height="28" fill="#059669" stroke="#ffffff" stroke-width="0.9"/><rect x="856.24" y="22.0" width="24.71" height="28" fill="#db2777" stroke="#ffffff" stroke-width="0.9"/><rect x="880.96" y="22.0" width="3.04" height="28" fill="#94a3b8" stroke="#ffffff" stroke-width="0.9"/><text x="164" y="86.0" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a">V1.1</text><text x="164" y="101.0" text-anchor="end" font-size="10" fill="#64748b">49.16M · 7,008 轨 · 16 源</text><rect x="176.00" y="74.0" width="193.52" height="28" fill="#1d4ed8" stroke="#ffffff" stroke-width="0.9"/><text x="272.8" y="92.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">27.3%</text><rect x="369.52" y="74.0" width="108.33" height="28" fill="#0f766e" stroke="#ffffff" stroke-width="0.9"/><text x="423.7" y="92.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">15.3%</text><rect x="477.85" y="74.0" width="171.49" height="28" fill="#4f46e5" stroke="#ffffff" stroke-width="0.9"/><text x="563.6" y="92.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">24.2%</text><rect x="649.35" y="74.0" width="54.38" height="28" fill="#d97706" stroke="#ffffff" stroke-width="0.9"/><text x="676.5" y="92.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">7.7%</text><rect x="703.73" y="74.0" width="52.68" height="28" fill="#7c3aed" stroke="#ffffff" stroke-width="0.9"/><text x="730.1" y="92.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">7.4%</text><rect x="756.41" y="74.0" width="70.03" height="28" fill="#0284c7" stroke="#ffffff" stroke-width="0.9"/><text x="791.4" y="92.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">9.9%</text><rect x="826.43" y="74.0" width="27.33" height="28" fill="#059669" stroke="#ffffff" stroke-width="0.9"/><rect x="853.77" y="74.0" width="26.91" height="28" fill="#db2777" stroke="#ffffff" stroke-width="0.9"/><rect x="880.67" y="74.0" width="3.33" height="28" fill="#94a3b8" stroke="#ffffff" stroke-width="0.9"/><text x="164" y="138.0" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a">V2</text><text x="164" y="153.0" text-anchor="end" font-size="10" fill="#64748b">43.33M · 7,057 轨 · 25 源</text><rect x="176.00" y="126.0" width="190.72" height="28" fill="#1d4ed8" stroke="#ffffff" stroke-width="0.9"/><text x="271.4" y="144.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">26.9%</text><rect x="366.72" y="126.0" width="91.61" height="28" fill="#0f766e" stroke="#ffffff" stroke-width="0.9"/><text x="412.5" y="144.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">12.9%</text><rect x="458.32" y="126.0" width="88.56" height="28" fill="#4f46e5" stroke="#ffffff" stroke-width="0.9"/><text x="502.6" y="144.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">12.5%</text><rect x="546.88" y="126.0" width="135.71" height="28" fill="#d97706" stroke="#ffffff" stroke-width="0.9"/><text x="614.7" y="144.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">19.2%</text><rect x="682.59" y="126.0" width="58.47" height="28" fill="#7c3aed" stroke="#ffffff" stroke-width="0.9"/><text x="711.8" y="144.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">8.3%</text><rect x="741.07" y="126.0" width="32.21" height="28" fill="#0284c7" stroke="#ffffff" stroke-width="0.9"/><rect x="773.28" y="126.0" width="62.44" height="28" fill="#059669" stroke="#ffffff" stroke-width="0.9"/><text x="804.5" y="144.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">8.8%</text><rect x="835.72" y="126.0" width="48.28" height="28" fill="#db2777" stroke="#ffffff" stroke-width="0.9"/><text x="859.9" y="144.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">6.8%</text><text x="164" y="190.0" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a">V3</text><text x="164" y="205.0" text-anchor="end" font-size="10" fill="#64748b">80.02M · 13,165 轨 · 37 源</text><rect x="176.00" y="178.0" width="158.24" height="28" fill="#1d4ed8" stroke="#ffffff" stroke-width="0.9"/><text x="255.1" y="196.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">22.4%</text><rect x="334.24" y="178.0" width="116.18" height="28" fill="#0f766e" stroke="#ffffff" stroke-width="0.9"/><text x="392.3" y="196.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">16.4%</text><rect x="450.42" y="178.0" width="108.89" height="28" fill="#4f46e5" stroke="#ffffff" stroke-width="0.9"/><text x="504.9" y="196.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">15.4%</text><rect x="559.31" y="178.0" width="106.91" height="28" fill="#d97706" stroke="#ffffff" stroke-width="0.9"/><text x="612.8" y="196.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">15.1%</text><rect x="666.22" y="178.0" width="64.00" height="28" fill="#7c3aed" stroke="#ffffff" stroke-width="0.9"/><text x="698.2" y="196.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">9.0%</text><rect x="730.22" y="178.0" width="60.46" height="28" fill="#0284c7" stroke="#ffffff" stroke-width="0.9"/><text x="760.5" y="196.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">8.5%</text><rect x="790.69" y="178.0" width="50.62" height="28" fill="#059669" stroke="#ffffff" stroke-width="0.9"/><text x="816.0" y="196.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">7.2%</text><rect x="841.31" y="178.0" width="42.69" height="28" fill="#db2777" stroke="#ffffff" stroke-width="0.9"/><text x="862.7" y="196.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">6.0%</text></svg></div>
+  </figure>
+</main>
+
+<script id="report-data" type="application/json">
+{
+  "domains": [
+    {
+      "key": "SWE",
+      "color": "#1d4ed8"
+    },
+    {
+      "key": "科学",
+      "color": "#0f766e"
+    },
+    {
+      "key": "终端操作",
+      "color": "#4f46e5"
+    },
+    {
+      "key": "数学",
+      "color": "#d97706"
+    },
+    {
+      "key": "指令与对话",
+      "color": "#7c3aed"
+    },
+    {
+      "key": "检索",
+      "color": "#0284c7"
+    },
+    {
+      "key": "算法编程",
+      "color": "#059669"
+    },
+    {
+      "key": "办公",
+      "color": "#db2777"
+    },
+    {
+      "key": "多模态理解（旧短答）",
+      "color": "#94a3b8"
+    }
+  ],
+  "versions": [
+    {
+      "label": "V1",
+      "sources": 16,
+      "tracks": 7146,
+      "sup_m": 53.55,
+      "domains": {
+        "SWE": 26.68,
+        "科学": 17.02,
+        "终端操作": 22.52,
+        "数学": 7.54,
+        "指令与对话": 7.17,
+        "检索": 11.09,
+        "算法编程": 4.05,
+        "办公": 3.49,
+        "多模态理解（旧短答）": 0.43
+      }
+    },
+    {
+      "label": "V1.1",
+      "sources": 16,
+      "tracks": 7008,
+      "sup_m": 49.16,
+      "domains": {
+        "SWE": 27.33,
+        "科学": 15.3,
+        "终端操作": 24.22,
+        "数学": 7.68,
+        "指令与对话": 7.44,
+        "检索": 9.89,
+        "算法编程": 3.86,
+        "办公": 3.8,
+        "多模态理解（旧短答）": 0.47
+      }
+    },
+    {
+      "label": "V2",
+      "sources": 25,
+      "tracks": 7057,
+      "sup_m": 43.33,
+      "domains": {
+        "SWE": 26.94,
+        "科学": 12.94,
+        "终端操作": 12.51,
+        "数学": 19.17,
+        "指令与对话": 8.26,
+        "检索": 4.55,
+        "算法编程": 8.82,
+        "办公": 6.82,
+        "多模态理解（旧短答）": 0.0
+      }
+    },
+    {
+      "label": "V3",
+      "sources": 37,
+      "tracks": 13165,
+      "sup_m": 80.02,
+      "domains": {
+        "SWE": 22.35,
+        "科学": 16.41,
+        "终端操作": 15.38,
+        "数学": 15.1,
+        "指令与对话": 9.04,
+        "检索": 8.54,
+        "算法编程": 7.15,
+        "办公": 6.03,
+        "多模态理解（旧短答）": 0.0
+      }
+    }
+  ]
+}
+</script>
+<script>
+(function() {
+  const DATA = JSON.parse(document.getElementById("report-data").textContent);
+  const esc = (s) => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  document.getElementById("fig1-legend").innerHTML = DATA.domains
+    .map((d) => `<span class="legend-item"><span class="swatch" style="background:${d.color}"></span>${esc(d.key)}</span>`)
+    .join("");
+
+  const W = 900;
+  const rowH = 52;
+  const yTop = 10;
+  const yBot = yTop + DATA.versions.length * rowH;
+  const H = yBot + 26;
+  const x0 = 176, x1 = 884;
+  const barW = x1 - x0;
+  const p = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="各版本能力域有效监督占比">`];
+
+  for (let t = 0; t <= 100; t += 20) {
+    const tx = x0 + (t / 100) * barW;
+    p.push(`<line x1="${tx.toFixed(1)}" x2="${tx.toFixed(1)}" y1="${yTop}" y2="${yBot}" stroke="${t===0||t===100?'#94a3b8':'#e2e8f0'}" stroke-width="1"/>`);
+    p.push(`<text x="${tx.toFixed(1)}" y="${yBot + 17}" text-anchor="middle" font-size="10.5" fill="#64748b">${t}%</text>`);
+  }
+
+  DATA.versions.forEach((v, i) => {
+    const cy = yTop + i * rowH + rowH / 2;
+    p.push(`<text x="${x0 - 12}" y="${(cy - 2).toFixed(1)}" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a">${esc(v.label)}</text>`);
+    p.push(`<text x="${x0 - 12}" y="${(cy + 13).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b">${v.sup_m.toFixed(2)}M · ${v.tracks.toLocaleString("en-US")} 轨 · ${v.sources} 源</text>`);
+    let curX = x0;
+    const sumPct = DATA.domains.reduce((a, d) => a + (v.domains[d.key] || 0), 0) || 100;
+    DATA.domains.forEach((d) => {
+      const pct = v.domains[d.key] || 0;
+      if (pct <= 0) return;
+      const w = (pct / sumPct) * barW;
+      p.push(`<rect x="${curX.toFixed(2)}" y="${(cy - 14).toFixed(1)}" width="${Math.max(0.8, w).toFixed(2)}" height="28" fill="${d.color}" stroke="#ffffff" stroke-width="0.9"/>`);
+      if (pct >= 6.0) {
+        p.push(`<text x="${(curX + w / 2).toFixed(1)}" y="${(cy + 4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">${pct.toFixed(1)}%</text>`);
+      }
+      curX += w;
+    });
+  });
+
+  p.push(`</svg>`);
+  document.getElementById("fig1-svg").innerHTML = p.join("");
+})();
+</script>
+</body>
+</html>
