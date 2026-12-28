@@ -2,6 +2,8 @@
 
 ## 模型配置与多轮思考回传
 
+**核对 Time Guard 续答时的实际系统提示。** Pi 1.0.0 中断后清除本轮提示配置，提醒触发的自定义消息会跳过 `before_agent_start`。在 general 的请求上下文中恢复原任务提示，比较中断前后的系统消息和工具，并确认续答结束后才回收原容器。见 [Task-36 的 guard 用例](abra-experiments/task-36-abralite-general/check.py)。
+
 **单轮闭卷评测优先采用 256K 输出上限（`general_eval_v2`），不建议高并发直接放开到 1M。** [Task-34](abra-tasks/task-34-deepseek-1214-11source1226/plan.md) 主批以单轮 1M 上下文（`contextWindow=1,000,000`、`maxTokens=1,000,000`）启动实测表明：① 输出落于 `128K–256K` 的 93 题回收 18 个满分（`apex 2/2`、`arxivmath 9/12`、`hle_diamond 6/74`、`mmmu_pro 1/2`），吃满有效涨分；② 超过 `256K` 仅 21 题（`arxivmath 4`、`hle_diamond 17`），仅 3 题答对，几乎零收益；③ 512 路高并发叠加长尾 1M 死循环推高推理节点 KV Cache 压力，在 `07:25–07:42 UTC` 诱发集中 SSE 中途断流（单分钟最高 39 次，140 题 4 轮重试耗尽），降至 256 路与补测子批 256K + 96 路后均实现零断流隔离。后续标准横向评测默认复用 [eval-recipes/general_eval_v2/](eval-recipes/general_eval_v2/README.md)（单轮 256K、多轮保持 320K / 64K）。
 
 **多轮评测要区分一轮回答结束和整段对话结束。** 若首轮后就释放沙盒，平台可显示完成，实际只交付了首轮。按冻结题单逐次发送用户消息，在最后一轮后再关闭，归档时核对每次请求的前缀、当前用户轮和前轮助手消息。[Task-28 的首轮中断](abra-experiments/task-28-next-data-integration/checks/sequor.startup.json)与[修复后回读](abra-experiments/task-28-next-data-integration/checks/sequor.trace.json)记录了同题恢复。
@@ -82,7 +84,7 @@
 
 **轨迹告警需要定位实质缺陷，首轮优先展示过程。** 摘要式开头可能紧接第一人称推导，工具失败后也可能恢复。只发风险名称容易误排，单看截断片段又容易漏掉循环和协议损坏。按完整原轨合并命中，去掉 Compact 重放，首轮查看脱敏位置、恢复与结果。仅对疑似淘汰或无法判断的原轨再做一次独立定点复核。仍有争议就单列未决。保留原投机三次和新增质量两次的独立上限，按原轨核对缓存和请求摘要。比较方案时同时对照误排、漏放和未决，见[同样本对照](abra-experiments/task-29-general-rollout/checks/occ/paired.json)与[余留风险](abra-tasks/task-29-general-rollout/report.md#后续质量审阅策略与剩余风险)。
 
-**Compact 可正确还原仍可能不符合 OCC 段界。** 前段以真实工具反馈结尾时，上游会拒绝该段。先核对转换前的最后角色、原始思考与图片标记，再确定责任。转换问题统一修复，真实格式问题整轨隔离，保留原件和排除原因。用目标区间重建原轨，验证指纹和每个助手轮恰好计损一次，见[格式与命中记录](abra-experiments/task-29-general-rollout/checks/occ/findings.json)。
+**Compact 可正确还原仍可能不符合 OCC 段界。** 前段以真实工具反馈结尾时，上游会拒绝该段。先核对转换前的最后角色、原始思考与图片标记，再确定责任。转换问题统一修复，真实格式问题整轨隔离，保留原件和排除原因。用目标区间重建原轨，验证指纹和每个助手轮恰好计损一次，见[格式与命中记录](abra-experiments/task-29-general-rollout/checks/occ/findings.json)。Lite 的历史工具折叠也可能产生这种边界，见 [Task-36 的 compact 和 fold 用例](abra-experiments/task-36-abralite-general/check.py)。
 
 **结构化回答大面积判零时，先核对适配器实际送入评分器的内容。** 最终回答非空，格式或结构错误却集中出现，或裁判收到空提交时，分别统计原文可解析、仅去掉完整 Markdown 代码块后可解析、仍不可解析的数量。原始答案只读，按摘要确认模型回复和裁判请求对应。Task-29 在四个已知来源之外，还从 Geometry3K 的 170 条结构错误中识别出 163 条完整代码块，恢复 122 个满分。[审计证据](abra-experiments/task-29-general-rollout/checks/json-replay/audit.json)与[重判差异](abra-experiments/task-29-general-rollout/checks/json-replay/corrections.json)可复核。
 
@@ -121,6 +123,8 @@
 **`multi_if` 的 `langdetect` 在多线程 `certify` 下存在非确定性竞争，且 `post-rollout` 的 `focus` 裁判偶发输出显式 `"N"` 键。** `langdetect` 共享模块级全局状态，并行复判同一批 `multi_if` 时可能与单线程结果不一致，须对 `multi_if` 复判加线程锁并将与首判不一致的样本保守置为未决；`post-rollout` 复核 `focus` 词典若显式包含 `"N"`（正常项），在不改动任何 `K`/`C`/`V` 标签的前提下剥离 `"N"` 并审计留痕，3 次 180s 超时耗尽项统一标为 `REVIEW_UNRESOLVED` 隔离，禁止入训。见 [Task-33 复判封装](abra-experiments/task-33-deepseek-1214-v3-native-rollout/certify_native.py)与[筛选封装](abra-experiments/task-33-deepseek-1214-v3-native-rollout/deliver_native.py)。
 
 ## 阿里云上海云沙盒与跨机镜像同步
+
+**eval-pre 的 DinD 守护进程会改写绑定挂载的源路径。** 按外层真实路径创建挂载，在 `docker inspect` 核对唯一绑定、目标路径和读写属性。模型启动前，外层在样本目录写入一次性随机值，内层以实际执行用户核对真实路径、读值并回写，外层复核后删除探针。仅比较两端的源路径字符串会误拒绝有效挂载。见 [Task-36 两项 DinD 证据](abra-experiments/task-36-abralite-general/evidence.json)。
 
 **项目镜像的判分对照通过后，还要复验实际作答的初始化脚本。** FeatureBench 代表镜像在重置后仍有两个受跟踪文件出现编码差异，独立判分能运行，重建单提交基线却会中断。核对镜像和基准提交后，按实际签出内容固定受跟踪文件，再用作答时的脚本检查干净状态、单一提交、隐藏测试和备份目录。见 [Task-28 初始化对照](abra-experiments/task-28-next-data-integration/checks/feature.baseline.json)。
 

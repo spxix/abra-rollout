@@ -1,0 +1,43 @@
+# Task-36 接入验收
+
+仅使用自造算术、图文、记忆和工具样本。[结果](../../abra-tasks/task-36-abralite-general/report.md)与[脱敏证据](evidence.json)按提交和 Run ID 定位。原始投影、模型输出和摘要留在对应 owner 的受限会话。脚本只用于接入验收，不参与正式任务派发。
+
+## 本机复现
+
+从 `abra-rollout` 根目录执行，使用 [general-rollout 环境](../../general-rollout/README.md#环境和材料)的 Python 3.12、已初始化的训练工具子模块，以及同级 `AbraLite` 的干净工作树、Node 和锁定依赖。工作树须与待验提交一致。Lite 测试还使用 Python SDK、CLI 和 jq。本次在开发机使用两个独立的 Python 环境。下列命令按本机路径复现。
+
+```bash
+T="$PWD/abra-experiments/task-36-abralite-general"
+SHA=$(git -C ../AbraLite rev-parse HEAD)
+R=$PWD
+export PATH="$R/.local/task36-jq/bin:$PATH"
+(cd ../AbraLite && npm run typecheck && npm run lint && npm test)
+(cd ../AbraLite && PYTHONPATH=packages/python "$R/.local/task36-py/bin/python" -m pytest -q tests)
+export PATH="$R/.local/general-rollout/omni/py312/bin:$PATH"
+export PYTHONPATH="$R/.local/omni/main-extra:$HOME/.cache/abra-coding-eval/venv/lib/python3.12/site-packages"
+(cd general-rollout && python -B -m unittest discover -s tests)
+(cd general-rollout && PYTHONPATH=.:tests "$HOME/.cache/abra-coding-eval/venv/bin/python" -B -m unittest fc_contracts)
+python -B "$T/check.py"
+```
+
+[check.py](check.py) 启动实际 ACP 进程，在测试进程中替换 Docker 传输，用回环 HTTP 服务捕获发出的请求。按父子会话逐个对照完整请求和顺序，核对结构筛选、OCC 格式转换、目标覆盖和回读。可在末尾指定单个场景，如 `dialogue`、`compact`、`fold` 或 `guard`。
+
+## eval-pre 验收与回读
+
+新版本验收会真实消耗资源。先核对 [eval-pre 身份](../../docs/abra-login.md)、全账号在途、额度、默认模板 revision 与 [accept.py](accept.py) 中的控制服务。沿用已验收的公共内层镜像，不创建模板。以下命令只用于授权的接入任务。
+
+```bash
+python -B "$T/accept.py" build "$SHA"
+python -B "$T/cases.py" "$SHA" local
+python -B "$T/cases.py" "$SHA" isolation
+python -B "$T/cases.py" "$SHA" context
+python -B "$T/verify.py" "$SHA" local isolation context
+```
+
+构建通过后，三个样本各占一个槽位，可并发。首条核验默认模式、回答、镜像与 OCI 标签。每次提交前按目录加锁，冻结输入和带 UUID 的回执。原目录重入按回执查询，状态不明先查原 UUID。只复查已有结果时直接运行 [verify.py](verify.py)，需要本机冻结回执、分析机读权限和锁定的 K3 资产。本次 Local 回读使用 `f5471bf3865948d6bd9f9d6e883176a8e3386c32`，两项 DinD 使用 `eb3fd812e5328b5016725fd8948f62ab79bb9513`。回读只产生摘要，OCC 临时分段写入内存文件系统并在校验后释放。
+
+## 上游同步
+
+1. 在 Lite 仓库用 `git fetch origin rollout-bio-kd --tags` 更新引用。记录旧基线、新标签解引用后的提交、上游分支和已验收 general SHA。用 `git merge-base --is-ancestor` 和 `git rev-list --left-right --count` 检查分叉及标签关系。
+2. 分别用 `git diff --name-only` 比较旧基线到新标签、旧基线到已验收 general。逐项复核交集，以及配置默认值、Pi 事件与日志、工具权限、压缩、镜像布局和请求转换的行为变化。已有等价实现时移除本方对应差异。
+3. 获准升级后在独立候选上集成标签。重跑上述离线检查，再按受影响的链路验收。固定通过的完整 SHA、镜像摘要与构建回执摘要。升级失败仍使用上次通过的版本，历史批次、在途配置与原始会话保持冻结。
