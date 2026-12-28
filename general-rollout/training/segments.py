@@ -2,11 +2,12 @@
 
 from collections import Counter
 from itertools import groupby
+import json
 
 if __package__:
-    from .reader import check, digest, fingerprint, encode, project
+    from .reader import check, digest, fingerprint, encode, project, lite_requests
 else:  # analysis host bundle
-    from reader import check, digest, fingerprint, encode, project
+    from reader import check, digest, fingerprint, encode, project, lite_requests
 
 
 def blocks(m):
@@ -38,9 +39,13 @@ def visible(history, context):
     check(next(it, None) is None)
 
 
-def validate_pairing(messages, tools):
+def validate_pairing(messages, tools, additional=()):
     names = {t["function"]["name"] for t in tools if t["type"] == "function"}
     check(len(names) == len(tools))
+    # The whole conversation can span tool changes. Each individual segment
+    # is also checked against its own declaration.
+    for offered in additional:
+        names.update(t["function"]["name"] for t in offered)
     pending = {}
     user = False
     for m in messages:
@@ -63,10 +68,89 @@ def validate_pairing(messages, tools):
     check(not pending and messages[-1]["role"] in ("assistant", "tool"))
 
 
+def lite_split(rows, original, tools, trace):
+    """Cut when the next provider prefix diverges. Only new answers are targets."""
+    targets = [i for i, m in enumerate(original) if m["role"] == "assistant"]
+    check(len(targets) == trace["requests"] == trace["turns"])
+    requests = (v for kind, v in lite_requests(rows) if kind == "answer")
+    parts = []
+    stats = Counter(compactions=trace["compactions"])
+    history = []
+    current = tools
+    lo = start = 0
+
+    def finish(end):
+        # A follow-up belongs to the request after the boundary.
+        segment = history[:-1] if history[-1]["role"] == "user" else history
+        validate_pairing(segment, current)
+        parts.append(
+            (segment, lo, start, end, *([current] if current != tools else []))
+        )
+
+    for n, (idx, request) in enumerate(zip(targets, requests, strict=True)):
+        visible = []
+        names = {}
+        for msg in request["messages"]:
+            m = dict(msg)
+            if m["role"] == "assistant":
+                m["content"] = m["content"] or ""
+                m["reasoning_content"] = next(
+                    (
+                        m[k]
+                        for k in ("reasoning_content", "reasoning", "reasoning_text")
+                        if k in m
+                    ),
+                    "",
+                )
+                for k in ("reasoning", "reasoning_text", "reasoning_details"):
+                    m.pop(k, None)
+                if "tool_calls" in m:
+                    calls = []
+                    for call in m["tool_calls"]:
+                        f = call["function"]
+                        names[call["id"]] = f["name"]
+                        calls.append(
+                            dict(
+                                id=call["id"],
+                                type=call["type"],
+                                function=dict(f, arguments=json.loads(f["arguments"])),
+                            )
+                        )
+                    m["tool_calls"] = calls
+            elif m["role"] == "tool":
+                m.setdefault("name", names[m["tool_call_id"]])
+            elif (
+                m["role"] == "user"
+                and any(v["role"] == "assistant" for v in visible)
+                and isinstance(m["content"], list)
+                and all(b["type"] == "text" for b in m["content"])
+            ):
+                m["content"] = "".join(b["text"] for b in m["content"])
+            visible.append(m)
+        offered = request.get("tools", [])
+        changed = visible != history
+        if n and (changed or current != offered):
+            if history[-1]["role"] == "user":
+                check(visible[-1] == history[-1])
+            finish(n)
+            start = n
+            lo = n - sum(m["role"] == "assistant" for m in visible)
+            check(lo >= 0)
+            stats.update(splits=1, replayed=n - lo, removed=lo)
+        current = offered
+        stop = targets[n + 1] if n + 1 < len(targets) else len(original)
+        history = (visible if changed else history) + original[idx:stop]
+    finish(len(targets))
+    stats["requests"] = len(targets)
+    return parts, stats
+
+
 def split(rows, original, tools, trace):
     """Map every request to its retained history before adding its own target."""
     if trace.get("error_turns"):
         raise ValueError("corrupted_error_turn")
+    if trace.get("lite"):
+        return lite_split(rows, original, tools, trace)
     first = next(x["data"] for x in rows if x.get("customType") == "abra.context")
     initial = first["messages"]
     check(original[: len(initial)] == initial)
@@ -204,9 +288,11 @@ def prepare(tok, rows, ref, legacy=None):
         base = measure(tok, *pair)
         check(all(base[k] == v for k, v in before.items()))
     output = []
-    for n, (ms, lo, start, end) in enumerate(parts):
+    for n, (ms, lo, start, end,*override) in enumerate(parts):
+        offered=override[0] if override else tools
         meta = dict(
-            id=fingerprint([ms, tools]),
+            id=fingerprint([ms, offered]),
+            **({"tools":offered} if override else {}),
             original_id=ref["projection_sha256"],
             segment=n,
             retained_from=lo,
@@ -215,8 +301,11 @@ def prepare(tok, rows, ref, legacy=None):
         )
         proof = before
         if len(parts) > 1:
-            proof = measure(tok, ms, tools)
-            check(proof["targets"] == base["targets"][lo:end])
+            proof = measure(tok, ms, offered)
+            if trace.get("lite"):
+                check(proof["targets"][start-lo:] == base["targets"][start:end])
+            else:
+                check(proof["targets"] == base["targets"][lo:end])
             meta["original_position"] = before["spans"][start][0]
             meta["position"] = proof["spans"][start - lo][0]
         check(len(proof["spans"]) == end - lo)
@@ -226,6 +315,7 @@ def prepare(tok, rows, ref, legacy=None):
 
 def read_segment(tok, messages, tools, index):
     """Zero-based half-open assistant ordinals. The retained prefix is input only."""
+    tools = index.get("tools", tools)
     check(fingerprint([messages, tools]) == index["id"])
     validate_pairing(messages, tools)
     proof = measure(tok, messages, tools)

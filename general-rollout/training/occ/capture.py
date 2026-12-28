@@ -133,12 +133,14 @@ def batch(spec, folder, root):
                     )
                     label = spec["items"][r["item"]]
                     seq = []
-                    for i, (ms, lo, start, end) in enumerate(parts):
-                        rid = fingerprint([ms, tools])
+                    for i, (ms, lo, start, end, *override) in enumerate(parts):
+                        offered = override[0] if override else tools
+                        rid = fingerprint([ms, offered])
                         seq.append(
                             {
                                 "id": rid,
                                 "original_id": h,
+                                **({"tools_changed": True} if override else {}),
                                 "segment": i,
                                 "retained_from": lo,
                                 "target_start": start,
@@ -151,7 +153,7 @@ def batch(spec, folder, root):
                                     "id": rid,
                                     "dataset": label["name"],
                                     "messages": ms,
-                                    "tools": tools,
+                                    "tools": offered,
                                 }
                             )
                         )

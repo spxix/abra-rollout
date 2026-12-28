@@ -24,7 +24,7 @@ def legacy_limits(cap):
     return {fingerprint(n) for n in range(1, cap + 1)}
 
 
-def check_params(params, entry, output_limit=None, context_tokens=None):
+def check_params(params, entry, output_limit=None, context_tokens=None, *, lite=False):
     """Check the wire audit against Pi's native options without building requests."""
     compat = entry.get("compat", {})
     sampling = dict(entry.get("samplingParams", {}))
@@ -33,7 +33,14 @@ def check_params(params, entry, output_limit=None, context_tokens=None):
     cap = entry["maxTokens"]
     # Pi simple-options.js reserves 4096 tokens after estimating the used
     # context. Only accept a smaller request when the journal explains it.
-    if cap >= 262144 and output_limit != cap:
+    if lite:
+        require(type(output_limit) is int)
+        if context_tokens is not None:
+            require(
+                output_limit
+                == min(cap, max(1, entry["contextWindow"] - context_tokens - 4096))
+            )
+    elif cap >= 262144 and output_limit != cap:
         if context_tokens is None and cap == entry["contextWindow"]:
             require(
                 type(output_limit) is int
@@ -317,8 +324,13 @@ def audit_wire(wire, entry, allowed, skipped=(), estimates=None):
         if kind == "abra.request":
             requests += 1
             require(bool(data["tools"]) == bool(allowed))
-            route = check_params(data["params"], entry, data.get("output_limit"),
-                                 estimates[requests - 1] if estimates else None)
+            route = check_params(
+                data["params"],
+                entry,
+                data.get("output_limit"),
+                estimates[requests - 1] if estimates else None,
+                lite=data.get("harness") == "abralite",
+            )
             if entry.get("id") == "google/gemini-4-carbon" or entry.get(
                 "compat", {}
             ).get("requiresReasoningContentOnAssistantMessages"):

@@ -79,16 +79,76 @@ def agentic(spec):
     )
 
 
+LITE_SWITCHES = {
+    "compaction": "ABRA_COMPACTION_ENABLED",
+    "microcompact": "ABRA_MICROCOMPACT_ENABLED",
+    "warm_cache": "ABRA_COMPACT_WARM_CACHE",
+    "spill": "ABRA_TOOL_SPILL_ENABLED",
+    "fallback": "ABRA_COMPACT_FALLBACK",
+    "memory": "ABRA_MEMORY_ENABLED",
+    "time_guard": "ABRA_TIME_GUARD",
+}
+
+
+def harness(c):
+    repo = c.get("harness", "abranext")
+    require(repo in ("abranext", "abralite"))
+    if repo == "abranext":
+        require("lite_settings" not in c)
+    return repo
+
+
+def lite_settings(c, tools):
+    opts = dict(c.get("lite_settings", {}))
+    require("compact_threshold" not in c)
+    for old, key in (
+        ("single_turn_context_window", "contextWindow"),
+        ("single_turn_max_tokens", "maxTokens"),
+    ):
+        if old in c and not tools:
+            require(key not in opts)
+            opts[key] = c[old]
+    for k, v in opts.items():
+        if k in LITE_SWITCHES:
+            require(type(v) is bool)
+        else:
+            require(
+                k in ("contextWindow", "maxTokens", "reserveTokens")
+                and type(v) is int
+                and v > 0
+            )
+    return opts
+
+
+def target(c):
+    return (
+        dict(repo="abralite")
+        if harness(c) == "abralite"
+        else dict(repo="abranext", buildFlags={"disable-dag-filter": True})
+    )
+
+
 def entry(c, schedule, dataset, *, tools=False):
     (model,) = provider(c)["models"]
-    single_window = c.get("single_turn_context_window", 400000)
-    require(type(single_window) is int and single_window in (400000, 1000000, 1048576))
-    single = c.get("single_turn_max_tokens", 131072)
-    require(type(single) is int and single in (131072, 262144, single_window))
-    window, cap = (320000, 65536) if tools else (single_window, single)
-    # Only the original 1214 profile uses its extended cap for both modes.
-    if c.get("service") == GATEWAY:
-        cap = model["maxTokens"]
+    if harness(c) == "abralite":
+        opts = lite_settings(c, tools)
+        model = dict(model)
+        for key in ("contextWindow", "maxTokens"):
+            model.pop(key, None)
+            if key in opts:
+                model[key] = opts[key]
+    else:
+        single_window = c.get("single_turn_context_window", 400000)
+        require(
+            type(single_window) is int and single_window in (400000, 1000000, 1048576)
+        )
+        single = c.get("single_turn_max_tokens", 131072)
+        require(type(single) is int and single in (131072, 262144, single_window))
+        window, cap = (320000, 65536) if tools else (single_window, single)
+        # Only the original 1214 profile uses its extended cap for both modes.
+        if c.get("service") == GATEWAY:
+            cap = model["maxTokens"]
+        model = dict(model, contextWindow=window, maxTokens=cap)
     level = schedule.get("thinking_by_dataset", {}).get(
         dataset, c.get("thinking_level", "max")
     )
@@ -100,8 +160,6 @@ def entry(c, schedule, dataset, *, tools=False):
     )
     model = dict(
         model,
-        contextWindow=window,
-        maxTokens=cap,
         thinkingLevelMap={level: mapping[level]},
     )
     if c.get("thinking_format"):
@@ -176,6 +234,14 @@ def payload(c, schedule, clear, dataset, backend, inputs, verify=False):
         )
     (tools,) = modes
     model = entry(c, schedule, dataset, tools=tools)
+    lite = harness(c) == "abralite"
+    if lite:
+        require(backend in ("local", "dind") and (backend != "local" or not tools))
+        if any(
+            read(folder / "task_spec.json").get("images")
+            for folder, _ in inputs.values()
+        ):
+            require("image" in model.setdefault("input", ["text", "image"]))
     route = (
         {
             "offline": dict(
@@ -195,6 +261,14 @@ def payload(c, schedule, clear, dataset, backend, inputs, verify=False):
         ABRA_GENERAL_TRACE="0" if verify else "1",
         ABRA_MODELS_JSON=json.dumps(dict(providers=route), separators=(",", ":")),
     )
+    if lite:
+        del env["ABRA_GENERAL_IMAGE_MODEL"]
+        opts = lite_settings(c, tools)
+        for k, name in LITE_SWITCHES.items():
+            if k in opts:
+                env[name] = str(int(opts[k]))
+        if "reserveTokens" in opts:
+            env["ABRA_GENERAL_RESERVE_TOKENS"] = str(opts["reserveTokens"])
     if not verify and c["service"] in GATEWAY_SERVICES:
         env["ABRA_SESSION_AFFINITY_HEADER"] = DIGEST_HEADER
     if not verify and "compact_threshold" in c:
@@ -212,10 +286,9 @@ def payload(c, schedule, clear, dataset, backend, inputs, verify=False):
     return encoded(
         dict(
             mode="rollout",
-            repo="abranext",
+            **target(c),
             sandbox="v2",
             commit=c["commit"],
-            buildFlags={"disable-dag-filter": True},
             concurrency=len(cases),
             samplesPerCase=1,
             episodeTimeoutS=timeout,
@@ -232,6 +305,7 @@ def reserve(root, c, kind, inputs, data):
     receipt = dict(
         run_id=rid,
         experiment=root.name,
+        **({"harness": harness(c)} if "harness" in c else {}),
         kind=kind,
         ids=list(inputs),
         inputs=inputs,

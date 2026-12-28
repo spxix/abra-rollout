@@ -331,6 +331,8 @@ def validate(root, rec, item, proof):
         profile["image"] == rec["image"]
         and item.get("revision") == profile.get("revision")
     )
+    lite = abra.harness(c) == "abralite"
+    abra.require(abra.harness(rec) == abra.harness(c))
     model = abra.entry(c, schedule, s.dataset, tools=abra.agentic(spec))
     if kind == "verify":
         url = abra.OFFLINE
@@ -371,14 +373,47 @@ def validate(root, rec, item, proof):
         if hasattr(mod, "tools"):
             abra.require(set(names) == set(mod.tools))
         tools = names
+    if lite and kind == "answer":
+        if spec.get("enable_subagent"):
+            tools = [*tools, "subagent", "subagent_wait", "subagent_get"]
+        opts = abra.lite_settings(c, abra.agentic(spec))
+        expected = c["lite_defaults"] | opts
+        runtime = a["receipt"]["runtime"]
+        for k in ("contextWindow", "maxTokens"):
+            abra.require(runtime[k] == expected[k])
+            model[k] = expected[k]
+        compaction = a["receipt"]["compaction"]
+        abra.require(
+            compaction["reserveTokens"] == expected["reserveTokens"]
+            and compaction["enabled"] is opts.get("compaction", True)
+        )
+        readable = not spec.get("guest") and bool({"bash", "read"}.intersection(tools))
+        writable = bool({"bash", "write"}.intersection(tools))
+        abra.require(
+            runtime["memory"] is (readable and writable and opts.get("memory", True))
+        )
+        abra.require(runtime["spill"] is (readable and opts.get("spill", True)))
+        abra.require(
+            all(
+                data.get("harness") == "abralite"
+                for kind, data in a["wire"]
+                if kind == "abra.request"
+            )
+        )
+        if runtime["memory"] or runtime["spill"]:
+            abra.require(
+                spec["execution_env"] == "dind"
+                and a["receipt"].get("context_verified") is True
+            )
     if not tools and item.get("stats", {}).get("tools", {}).get("calls"):
         import warnings
 
         warnings.warn(f"{rid}: unexpected platform tool count", RuntimeWarning)
-    if kind == "answer":
+    if kind == "answer" and not lite:
         compaction = a["receipt"]["compaction"]
         abra.require(
-            compaction["enabled"] is True and compaction["reserveTokens"] == 16384
+            compaction["enabled"] is True
+            and compaction["reserveTokens"] == 16384
             and a["receipt"].get("compact_threshold") == c.get("compact_threshold")
         )
     audit(

@@ -138,6 +138,7 @@ def tracks(spec):
         h = info["source"]["id"]
         whole = []
         original_tools = None
+        changes = []
         rows = []
         end = 0
         for i, meta in enumerate(info["segments"]):
@@ -148,18 +149,28 @@ def tracks(spec):
                 and meta["original_id"] == h
             )
             check(meta["segment"] == i and meta["target_start"] == end)
+            validate_pairing(ms, tools)
             if i:
-                check(tools == original_tools)
+                check((tools != original_tools) == meta.get("tools_changed", False))
+                if tools != original_tools:
+                    changes.append(tools)
                 skip = end - meta["retained_from"]
                 offset = [j for j, m in enumerate(ms) if m["role"] == "assistant"][skip]
+                if (
+                    whole[-1]["role"] == "assistant"
+                    and offset
+                    and ms[offset - 1]["role"] == "user"
+                ):
+                    offset -= 1
                 whole.extend(ms[offset:])
             else:
                 original_tools = tools
                 whole.extend(ms)
             end = meta["target_end"]
             rows.append(project(ms, tools, meta, info))
+        tools = original_tools
         check(fingerprint([whole, tools]) == h and end == info["turns"])
-        validate_pairing(whole, tools)
+        validate_pairing(whole, tools, changes)
         # Every visible assistant (including masked history) must match the original.
         expected = [message(m, False) for m in whole if m["role"] == "assistant"]
         for r in rows:

@@ -273,6 +273,7 @@ def resolve(root, s, meta, measurement, unit, c, schedule):
         )
     return dict(
         **returned,
+        **({"harness": c["harness"]} if "harness" in c else {}),
         **({"transport": transport} if transport else {}),
         sample_sha256=sha(encoded(vars(s))),
         case_sha256=sha(s.case.encode()),

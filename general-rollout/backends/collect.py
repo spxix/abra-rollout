@@ -276,7 +276,11 @@ def summarize(trace, attempt, receipt):
         session=trace["session"],
         task=trace["task"],
         execution=trace["execution"],
-        sources={s["id"]: s["sha256"] for s in trace["sessions"]},
+        sources={
+            name: value
+            for s in trace["sessions"]
+            for name, value in s.get("fragments", {s["id"]: s["sha256"]}).items()
+        },
         events=trace["events"],
     )
     try:
@@ -481,6 +485,28 @@ def collect_attempt(c, signals):
                         **(dict(fragments=sources) if len(sources) > 1 else {}),
                         sha256=digest,
                         messages=messages,
+                        **(
+                            dict(
+                                projection=[
+                                    x
+                                    for x in rows
+                                    if x["type"] == "context_edit"
+                                    or x.get("customType")
+                                    in (
+                                        "abra.projection",
+                                        "abra.summary_request",
+                                        "abra_compaction_trace",
+                                        "abra.http.start",
+                                        "abra.summary_http",
+                                    )
+                                ]
+                            )
+                            if not c.get("index_only")
+                            and any(
+                                x.get("customType") == "abra.projection" for x in rows
+                            )
+                            else {}
+                        ),
                         compactions=[
                             {
                                 k: row.get(k)

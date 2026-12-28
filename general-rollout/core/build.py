@@ -11,12 +11,35 @@ from core.dispatch import TERMINAL
 from core.files import encoded, read, freeze, sha
 
 
-def version(worktree, upstream, commit):
+def lite_defaults(worktree):
+    script = """
+    import {parseSessionConfig} from './acp/config.ts';
+    const model={id:'default',provider:'openai-compatible',baseUrl:'http://localhost',apiKey:'unused'};
+    const {models,settings}=parseSessionConfig({'com.simplexfoundry/session':{env:{},config:{schemaVersion:1,model}}});
+    const {contextWindow,maxTokens}=models.providers['spx-llm'].models[0];
+    console.log(JSON.stringify({contextWindow,maxTokens,reserveTokens:settings.compaction.reserveTokens}));
+    """
+    return json.loads(
+        subprocess.check_output(
+            ["node", "--input-type=module", "-e", script], cwd=worktree
+        )
+    )
+
+
+def version(worktree, upstream, commit, repo="abranext"):
+    expected = {"abranext": "spxix/AbraNext", "abralite": "spxix/AbraLite"}[repo]
+
     def git(*args):
         return subprocess.check_output(
             ["git", *args], cwd=worktree, text=True, stderr=subprocess.DEVNULL
         ).strip()
 
+    if repo == "abralite":
+        require(
+            git("remote", "get-url", "origin")
+            .removesuffix(".git")
+            .endswith(("/" + expected, ":" + expected))
+        )
     if upstream and upstream.startswith("github-tree:"):
         # GitHub creates the commit using its own author metadata. Bind the
         # verified remote SHA to the exact tree and parent used by create_tree.
@@ -24,7 +47,7 @@ def version(worktree, upstream, commit):
         require(
             re.fullmatch("[a-f0-9]{40}", commit)
             and proof["commit"] == commit
-            and proof["repository"] == "spxix/AbraNext"
+            and proof["repository"] == expected
             and proof["branch"] == git("branch", "--show-current")
             and proof["local"] == git("rev-parse", "HEAD")
             and proof.get("local_parent", proof["parent"]) == git("rev-parse", "HEAD^")
@@ -47,11 +70,12 @@ def version(worktree, upstream, commit):
     return commit
 
 
-def verified(out, commit):
+def verified(out, commit, repo="abranext"):
     b = read(out / "build.json")
     require(
         re.fullmatch("[a-f0-9]{40}", commit)
         and b["commit"] == commit
+        and b.get("harness", "abranext") == repo
         and b["answer_verified"] is True
         and b["platform"] == "linux/amd64"
         and re.fullmatch(r"[^@]+@sha256:[0-9a-f]{64}", b["image"])
@@ -89,12 +113,14 @@ def default(out, c):
     root = out / "default"
     clear = abra.preflight(c)
     provider = abra.provider(c, sandbox=True)
+    repo = abra.harness(c)
+    if repo == "abralite":
+        provider = dict(provider, models=[abra.entry(c, {}, "arithmetic")])
     body = dict(
         mode="rollout",
-        repo="abranext",
+        **abra.target(c),
         sandbox="v2",
         commit=commit,
-        buildFlags={"disable-dag-filter": True},
         concurrency=1,
         samplesPerCase=1,
         episodeTimeoutS=900,
@@ -129,10 +155,10 @@ def default(out, c):
     require(
         item["image"] == ref
         and re.fullmatch(
-            re.escape(api.REGISTRY) + "/spx-sandbox/abranext@sha256:[a-f0-9]{64}", ref
+            re.escape(api.REGISTRY) + f"/spx-sandbox/{repo}@sha256:[a-f0-9]{{64}}", ref
         )
     )
-    cfg = api.registry(api.ACR(), "spx-sandbox/abranext", ref.split("@")[1])
+    cfg = api.registry(api.ACR(), f"spx-sandbox/{repo}", ref.split("@")[1])
     require(cfg["config"]["Labels"]["org.opencontainers.image.revision"] == commit)
     sid = item["sessionId"]
     tid = item["taskId"]
@@ -154,6 +180,7 @@ print(json.dumps(bool(answers and re.search(r'\\b42\\b',answers[-1]))))"""
         dict(
             commit=commit,
             image=ref,
+            **({"harness": repo} if repo == "abralite" else {}),
             platform="linux/amd64",
             run=rec["run_id"],
             session=sid,

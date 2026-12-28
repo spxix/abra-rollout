@@ -299,7 +299,8 @@ def control(root, worktree, upstream):
 
     protocol = experiment(root)
     cfg = protocol["config"]
-    commit = build.version(worktree, upstream, cfg["commit"])
+    repo = abra.harness(cfg)
+    commit = build.version(worktree, upstream, cfg["commit"], repo)
     source = source_version()
     base = read(BASE / "configs/config.json")
     base.update(
@@ -307,6 +308,10 @@ def control(root, worktree, upstream):
         revision=abra.cli("profile", "--json")["revision"],
         source_commit=source,
     )
+    if repo == "abralite":
+        base.update(
+            harness=repo, image=None, lite_defaults=build.lite_defaults(worktree)
+        )
     c = dict(base, **cfg["teachers"][cfg["control"]]["provider"])
     configure(c)
     clear = abra.preflight(c)
@@ -363,7 +368,7 @@ def control(root, worktree, upstream):
     elif not (root / "build.json").exists():
         build.default(root, c)
     base.update(
-        image=build.verified(root, commit),
+        image=build.verified(root, commit, repo),
         scoring=cfg["scoring"],
         solve_timeout_sec=cfg["solve_timeout_sec"],
         isolation_mode="sample",
@@ -391,7 +396,7 @@ def synchronized(root, selected):
 
     cfg = experiment(root)["config"]
     c = read(root / "runtime.json")
-    require(build.verified(root, c["commit"]) == c["image"])
+    require(build.verified(root, c["commit"], abra.harness(c)) == c["image"])
     abra.preflight(c)
     folder = private(root) / "images"
     require(
@@ -461,7 +466,7 @@ def config_for(root, shard):
             not runtime.get("direct_dispatch")
             or runtime["build_sha256"] == cfg["reuse_build_sha256"]
         )
-        and runtime["image"] == build.verified(root, cfg["commit"])
+        and runtime["image"] == build.verified(root, cfg["commit"], abra.harness(cfg))
         and runtime["build_sha256"] == sha((root / "build.json").read_bytes())
     )
     provider = cfg["teachers"][shard["teacher"]]["provider"]
@@ -480,6 +485,7 @@ def config_for(root, shard):
                 "single_turn_context_window",
                 "single_turn_max_tokens",
                 "compact_threshold",
+                "lite_settings",
             )
         )
     )
@@ -522,7 +528,10 @@ def pilot_path(root, shard):
 
 def ready_for_approval(shard, row):
     t = row["trace"]
-    if row.get("teacher", {}).get("model") == "google/gemini-4-carbon":
+    if (
+        row.get("harness", "abranext") == "abranext"
+        and row.get("teacher", {}).get("model") == "google/gemini-4-carbon"
+    ):
         settings = row.get("transport", [])
         require(settings and all(fixed_transport(value) for value in settings))
     return bool(

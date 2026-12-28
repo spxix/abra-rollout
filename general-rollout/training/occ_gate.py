@@ -81,7 +81,7 @@ def _validate_projected(whole, tools, parts, *, info):
     reasons = []
     errors = Counter()
     try:
-        validate_pairing(whole, tools)
+        validate_pairing(whole, tools, (p[4] for p in parts if len(p) > 4))
     except ValueError:
         tag = _classify_pairing_error(whole, tools)
         errors[tag] += 1
@@ -89,19 +89,28 @@ def _validate_projected(whole, tools, parts, *, info):
         return dict(ok=False, errors=dict(errors), reasons=reasons, raw=b"", segments=0)
 
     h = info["source"]["id"]
+    if fingerprint([whole, tools]) != h:
+        return dict(
+            ok=False,
+            errors={"projection_hash_mismatch": 1},
+            reasons=["OCC_STRUCTURAL:projection_hash_mismatch"],
+            raw=b"",
+            segments=0,
+        )
     rows = []
-    for i, (ms, lo, start, end) in enumerate(parts):
+    for i, (ms, lo, start, end, *override) in enumerate(parts):
+        offered = override[0] if override else tools
         try:
-            validate_pairing(ms, tools)
+            validate_pairing(ms, offered)
         except ValueError:
-            tag = _classify_pairing_error(ms, tools)
+            tag = _classify_pairing_error(ms, offered)
             errors[tag] += 1
             reasons.append(f"OCC_STRUCTURAL:{tag}")
             return dict(
                 ok=False, errors=dict(errors), reasons=reasons, raw=b"", segments=0
             )
         meta = {
-            "id": fingerprint([ms, tools]),
+            "id": fingerprint([ms, offered]),
             "original_id": h,
             "segment": i,
             "retained_from": lo,
@@ -109,7 +118,7 @@ def _validate_projected(whole, tools, parts, *, info):
             "target_end": end,
         }
         try:
-            rows.append(ingest.project(ms, tools, meta, info))
+            rows.append(ingest.project(ms, offered, meta, info))
         except Exception as exc:
             tag = str(exc) or type(exc).__name__
             errors[tag] += 1
@@ -205,8 +214,8 @@ def check_structural_track(
             if trace.get(flag):
                 raise ValueError(flag)
         parts, _ = split_segments(rows, ms, tools, trace)
-    except ValueError as exc:
-        tag = str(exc) or "segment_split_error"
+    except (KeyError, IndexError, TypeError, ValueError) as exc:
+        tag = str(exc) if isinstance(exc, ValueError) else "segment_split_error"
         if tag == "trajectory integrity":
             try:
                 ms2, tools2, _ = project_rows(rows)
@@ -225,9 +234,7 @@ def check_structural_track(
     flags, cuts = [], []
     pos = len(
         next(
-            r["data"]["messages"]
-            for r in rows
-            if r.get("customType") == "abra.context"
+            r["data"]["messages"] for r in rows if r.get("customType") == "abra.context"
         )
     )
     replied = False
@@ -284,11 +291,17 @@ def remote_project(group):
 def _whole_from_parts(parts):
     whole = []
     end = 0
-    for i, (ms, lo, start, nxt) in enumerate(parts):
+    for i, (ms, lo, start, nxt, *_) in enumerate(parts):
         check(start == end)
         if i:
             skip = end - lo
             offset = [j for j, m in enumerate(ms) if m["role"] == "assistant"][skip]
+            if (
+                whole[-1]["role"] == "assistant"
+                and offset
+                and ms[offset - 1]["role"] == "user"
+            ):
+                offset -= 1
             whole.extend(ms[offset:])
         else:
             whole.extend(ms)

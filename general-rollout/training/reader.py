@@ -106,7 +106,7 @@ def tokenizer(root):
     return tok
 
 
-def source_rows(source):
+def source_sessions(source):
     from joined import join_sessions
 
     path = Path(source["path"])
@@ -136,9 +136,184 @@ def source_rows(source):
     ]
     check(events)
     logs = list(files(path / "state", source["sources"]))
-    ((_, _, rows, parts),) = join_sessions(logs)
-    check(parts == source["sources"] and not rows[0].get("parentSession"))
-    return rows, events
+    sessions = list(join_sessions(logs))
+    check(
+        {k: v for _, _, _, parts in sessions for k, v in parts.items()}
+        == source["sources"]
+    )
+    roots = [
+        name.name for name, _, rows, _ in sessions if not rows[0].get("parentSession")
+    ]
+    check(len(roots) == 1)
+    grouped = {name.name: rows for name, _, rows, _ in sessions}
+    for key in grouped:
+        seen = set()
+        while key != roots[0]:
+            check(key in grouped and key not in seen)
+            seen.add(key)
+            key = Path(grouped[key][0]["parentSession"]).name
+    return grouped, roots[0], events
+
+
+def source_rows(source):
+    sessions, root, events = source_sessions(source)
+    for name, rows in sessions.items():
+        if name != root:
+            check(any(x.get("customType") == "abra.projection" for x in rows))
+            for _ in lite_requests(rows):
+                pass
+    return sessions[root], events
+
+
+def lite_requests(rows):
+    """Resolve Pi's entry references on the request's branch, before later edits."""
+    entries, contexts, traces, cuts = {}, {}, {}, {}
+    prior, projection, summary = [], None, None
+    transport = expected = None
+    sent = True
+
+    def body_hash(payload):
+        params = {k: v for k, v in payload.items() if k not in ("messages", "tools")}
+        return fingerprint([payload["messages"], payload.get("tools"), params])
+
+    for row in rows:
+        if row["type"] == "session":
+            continue
+        tag, data = row.get("customType"), row.get("data") or {}
+        key = row["id"]
+        check(
+            key not in entries
+            and (not row.get("parentId") or row["parentId"] in entries)
+        )
+        entries[key] = row
+        if tag == "abra.context":
+            check(
+                fingerprint({k: v for k, v in data.items() if k != "hash"})
+                == data["hash"]
+            )
+            contexts[data["hash"]] = data
+        elif tag in ("abra.http.start", "abra.summary_http"):
+            check(tag == transport and data["hash"] == expected)
+            sent = True
+        elif tag == "abra.summary_request":
+            check(sent)
+            ms = [prior[m] if type(m) is int else m for m in data["messages"]]
+            check(fingerprint(ms) == data["hash"])
+            summary = data
+            payload = dict(data["params"], messages=ms)
+            transport, expected, sent = "abra.summary_http", body_hash(payload), False
+            yield "summary", payload
+        elif row["type"] == "compaction":
+            check(summary and row["firstKeptEntryId"] in entries)
+            cuts[key] = (row, summary)
+            summary = None
+        elif tag == "abra_compaction_trace":
+            cid = data["compactionEntryId"]
+            check(cid in cuts and cid not in traces)
+            cut, request = cuts[cid]
+            details = cut["details"]
+            check(
+                data["version"] == 2
+                and data["traceNonce"] == details["traceNonce"]
+                and data["path"] == details["path"] == request["path"]
+                and data["trainingExclude"] == details["trainingExclude"]
+                and data["summarySha256"] == digest(cut["summary"].encode())
+                and data["model"]["id"] == request["params"]["model"]
+                and data["usage"]
+                and data["responseContent"]
+                and data["compactInstructions"]
+                and (
+                    data["prefixEndEntryId"] is None
+                    or data["prefixEndEntryId"] in entries
+                )
+            )
+            traces[cid] = data
+        elif tag == "abra.projection":
+            check(projection is None)
+            projection = data
+            path = []
+            parent = row.get("parentId")
+            while parent:
+                path.append(entries[parent])
+                parent = path[-1].get("parentId")
+            path.reverse()
+            cut = next((x for x in reversed(path) if x["type"] == "compaction"), None)
+            if cut:
+                check(cut["id"] in traces)
+                ids = [x["id"] for x in path]
+                check(ids.index(cut["firstKeptEntryId"]) < ids.index(cut["id"]))
+                path = path[ids.index(cut["firstKeptEntryId"]) :]
+            active = {x["id"]: x for x in path}
+            edits = [x for x in path if x["type"] == "context_edit"]
+            check([e["id"] for e in edits] == data["edits"])
+            replacements = {e["targetId"]: e["replacement"] for e in edits}
+            ctx = contexts[data["context"]]
+            check(0 <= data["prefix"] <= len(prior))
+            ms = prior[: data["prefix"]]
+            for part in data["order"]:
+                if type(part) is int:
+                    ms.append(ctx["messages"][part])
+                    continue
+                m = dict(part["rest"])
+                for field, ref in part["refs"].items():
+                    src = active[ref]["message"]
+                    visible = replacements.get(ref, src)
+                    check(visible is not None)
+                    blocks = visible["content"]
+                    kind = "text" if field == "content" else "thinking"
+                    sep = (
+                        "\n"
+                        if src["role"] == "toolResult" or kind == "thinking"
+                        else ""
+                    )
+                    m[field] = (
+                        blocks
+                        if isinstance(blocks, str)
+                        else sep.join(b[kind] for b in blocks if b["type"] == kind)
+                    )
+                ms.append({k: m[k] for k in part["keys"]})
+            check(fingerprint(ms) == data["messagesHash"])
+            check(
+                [m for m in ms if m["role"] in ("user", "system", "developer")]
+                == ctx["messages"]
+            )
+            if cut:
+                check(
+                    any(
+                        cut["summary"] in b.get("text", "")
+                        for m in ms
+                        if m["role"] == "user"
+                        for b in (
+                            [{"text": m["content"]}]
+                            if isinstance(m["content"], str)
+                            else m["content"]
+                        )
+                    )
+                )
+            prior = ms
+        elif tag == "abra.request":
+            check(
+                projection
+                and data["context"] == projection["context"]
+                and data["harness"] == "abralite"
+            )
+            params = projection["params"]
+            check(
+                {
+                    k: digest(v.encode()) if isinstance(v, str) else fingerprint(v)
+                    for k, v in params.items()
+                }
+                == data["params"]
+            )
+            check(len(ctx["tools"]) == data["tools"])
+            payload = dict(params, messages=prior)
+            if projection["toolsPresent"]:
+                payload["tools"] = ctx["tools"]
+            check(sent)
+            transport, expected, sent = "abra.http.start", body_hash(payload), False
+            yield "answer", payload
+            projection = None
+    check(sent and projection is None and traces.keys() == cuts.keys())
 
 
 def project(rows):
@@ -275,6 +450,15 @@ def project(rows):
         messages.append(current)
     trace["unpaired"] += len(pending)
     check(messages and not waiting)
+    if any(
+        x.get("customType") == "abra.request"
+        and (x.get("data") or {}).get("harness") == "abralite"
+        for x in rows
+    ):
+        trace["lite"] = 1
+        for kind, _ in lite_requests(rows):
+            trace[kind + "_requests"] += 1
+        check(trace["answer_requests"] == trace["requests"])
     return messages, tools, trace
 
 
