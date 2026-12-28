@@ -15,7 +15,7 @@
 
 Lite 在原仓库 `wndai/general` 开发，已推送 [eb3fd812e5328b5016725fd8948f62ab79bb9513](https://github.com/spxix/AbraLite/commit/eb3fd812e5328b5016725fd8948f62ab79bb9513)。复核同事分支及 AbraNext 本地同树提交 `41d9432f4976e9dd39f33bdd6d149004f0352dd5`，复用任务协议、沙盒生命周期、产物导出与测试。保留一个容器管理入口，移植同事的完整输出流和同路径挂载方法。
 
-编排侧 `main` 的实现提交为 `5ae0e84b201154ac4ddbdac2c1db4f4785dd76f8`。本地开发基线含尚未推送的独立 Harbor 提交，编排侧保留在本地，避免随 Task-36 一并发布无关改动。
+编排仓库 `main` 的[实现提交](https://github.com/spxix/abra-rollout/commit/5ae0e84b201154ac4ddbdac2c1db4f4785dd76f8)为 `5ae0e84b201154ac4ddbdac2c1db4f4785dd76f8`，验收记录见 [281f50f](https://github.com/spxix/abra-rollout/commit/281f50f54b85f62543448fd05ca77e1f8b8d65f8)。
 
 | 验收项 | 冻结版本 |
 |---|---|
