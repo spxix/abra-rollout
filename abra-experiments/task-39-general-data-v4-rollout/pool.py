@@ -28,6 +28,9 @@ BUDGET = {
 }
 
 
+BUDGET["musique_extra"] = BUDGET["musique"]
+
+
 def line(obj):
     return (
         json.dumps(obj, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
@@ -45,7 +48,8 @@ def check(ok):
 
 
 def seal(name, rows, counters, source, additions=None):
-    ds = "v4_" + name
+    extend = name == "musique_extra"
+    ds = "v4_musique" if extend else "v4_" + name
     check(name in BUDGET and rows)
     with (POOL / ".lock").open("a") as f:
         fcntl.flock(f, fcntl.LOCK_EX)
@@ -64,7 +68,30 @@ def seal(name, rows, counters, source, additions=None):
         selected = []
         h = hashlib.sha256()
         chars = 0
+        previous = []
+        if extend:
+            old = read(BASE / "configs/pools.json")["pools"][ds]
+            check(
+                old["sha256"] == read(HERE / "musique.json")["pool_sha256"]
+                and sha(store) == old["sha256"]
+            )
+            previous = [r["id"] for r in read(POOL / "musique.json")["rows"]]
         with (OUT / (ds + ".bin.part")).open("wb") as stream:
+            if extend:
+                for raw in records(ds, old):
+                    index.extend(
+                        ENTRY.pack(
+                            chars,
+                            len(raw),
+                            hashlib.sha256(raw).digest(),
+                            bytes.fromhex(digest(json.loads(raw)["id"])),
+                        )
+                    )
+                    h.update(raw)
+                    stream.write(raw)
+                    chars += len(raw)
+                check(chars == old["bytes"] and h.hexdigest() == old["sha256"])
+
             for item in rows:
                 row = dict(item)
                 fam = row.pop("families")
@@ -89,7 +116,11 @@ def seal(name, rows, counters, source, additions=None):
             stream.flush()
             os.fsync(stream.fileno())
         tmp = Path(stream.name)
-        if store.exists():
+        if extend:
+            # Replace atomically, retaining exactly the same offsets and bytes of the first view.
+            tmp.replace(store)
+            check([json.loads(raw)["id"] for raw in records(ds, old)] == previous)
+        elif store.exists():
             check(sha(store) == h.hexdigest())
             tmp.unlink()
         else:
@@ -117,21 +148,31 @@ def seal(name, rows, counters, source, additions=None):
             **(additions or {}),
         )
         path = BASE / "benchmarks" / ds / "source.json"
-        freeze(path, lock)
+        if extend:
+            check(read(path)["audit_sha256"] == old["audit_sha256"])
+            write(path, encoded(lock), replace=True)
+        else:
+            freeze(path, lock)
         entry = dict(
             sha256=h.hexdigest(),
             index_sha256=sha(idx),
-            count=len(selected),
+            count=len(previous) + len(selected),
             bytes=chars,
             source_sha256=sha(path),
             audit_sha256=proof,
         )
         check(
             [json.loads(x)["id"] for x in records(ds, entry)]
-            == [r["id"] for r in selected]
+            == previous + [r["id"] for r in selected]
         )
         cat = BASE / "configs/pools.json"
         catalog = read(cat)
+        if extend:
+            check(
+                catalog["pools"].pop(ds) == old
+                and catalog["sources"].pop(ds) == old["audit_sha256"]
+            )
+
         check(
             catalog["pools"].setdefault(ds, entry) == entry
             and catalog["sources"].setdefault(ds, proof) == proof
@@ -141,7 +182,10 @@ def seal(name, rows, counters, source, additions=None):
         print(name, dict(counters), len(selected), proof, flush=True)
 
 
-def musique():
+def musique(extra=False):
+    if extra:
+        check(read(HERE / "enti-entities.json")["stats"]["grounded"] == 0)
+        check(not (POOL / "musique_extra.json").exists())
     root = RAW / "musique"
     sys.path.insert(0, str(root))
     pins = {
@@ -271,13 +315,13 @@ def musique():
             )
         )
         c["selected_" + str(n)] += 1
-        if len(chosen) == 400:
+        if len(chosen) == (600 if extra else 400):
             break
     c["unexamined"] = len(candidates) - sum(
         v for j, v in c.items() if j != "train" and not j.startswith("hops")
     )
     seal(
-        "musique",
+        "musique_extra" if extra else "musique",
         chosen,
         c,
         source,
@@ -286,4 +330,4 @@ def musique():
 
 
 if __name__ == "__main__":
-    musique()
+    musique(extra=sys.argv[1:] == ["extra"])

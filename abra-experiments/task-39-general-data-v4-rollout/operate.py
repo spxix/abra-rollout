@@ -36,7 +36,7 @@ def configuration(root, names):
         lite_settings=dict(memory=False),
     )
     sets = [read(POOL / (n + ".json")) for n in names]
-    order = ["v4_" + n for n in names]
+    order = ["v4_musique" if n == "musique_extra" else "v4_" + n for n in names]
     ledger_rows = []
     cat = read(assets.CATALOG)
     refs = dict(blacklist=cat["blacklist_sha256"], active=cat["audit_sha256"])
@@ -205,15 +205,16 @@ def active(owned):
     snapshot = read(sorted(OUT.glob("account-*.json"))[-1])
     head = snapshot["head"]
     page = "runs"
-    seen = set()
+    pages = set()
     live = {r["run"] for r in snapshot["runs"]}
     while True:
+        require(page not in pages)
+        pages.add(page)
         data = platform.get(page)
         for row in data["runs"]:
             if row["runId"] == head:
                 break
-            require(row["runId"] not in seen)
-            seen.add(row["runId"])
+            # A rolling list may overlap at page boundaries. Refresh each live UUID once.
             if row["status"] not in TERMINAL:
                 live.add(row["runId"])
         else:
@@ -265,8 +266,11 @@ def run(root):
         checked = read(root / "offline.json")
         require(
             checked["manifest"] == read(batch / "manifest.sha256")
-            and (read(batch / "operational-update.json")["source_commit"]
-                 if (batch / "operational-update.json").exists() else checked["source"])
+            and (
+                read(batch / "operational-update.json")["source_commit"]
+                if (batch / "operational-update.json").exists()
+                else checked["source"]
+            )
             == campaign.source_version()
         )
         c = read(batch / "config.json")
