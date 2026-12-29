@@ -95,7 +95,7 @@ SWE-rebench 和 TMax 在 `prepare` 和 `run` 时也会加载云 SDK。使用上�
 | 单批 `config.json` | 仅 DinD 请求设置外层规格，默认 `cpuMillis=4000`、`memoryMiB=12288`。在顶层 `resources` 或 `resources_by_dataset.<数据集>` 中调整 CPU 和内存时，两个字段须成对填写。 |
 | 跨批实验 | [批次管理](core/campaign.py) 从框架基础配置生成运行配置。资源字段放在支持该功能的实验配置顶层，教师的 `provider` 不接收资源字段。 |
 
-**DinD 临时盘可单独设置。** 从 [`a557ae7`](../abra-tasks/task-38-cli-resources/plan.md#dind-临时盘) 起，单批、跨批和原生多轮均可在配置顶层按下例设置容量。已冻结的批次沿用原版本和原配置。
+**DinD 临时盘可单独设置。** 从 [`a557ae7`](https://github.com/spxix/abra-rollout/commit/a557ae7970a69c7bb099cc92ebd695c209876525) 起，单批、跨批和原生多轮均可在配置顶层按下例设置容量。已冻结的批次沿用原版本和原配置。
 
 ```json
 {

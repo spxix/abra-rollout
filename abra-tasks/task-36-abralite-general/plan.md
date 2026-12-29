@@ -73,3 +73,4 @@ Lite 在原仓库 `wndai/general` 开发，已推送 [eb3fd812e5328b5016725fd894
 - Pi 的会话消息缺少最终请求的序列化顺序、部分临时提示与模型转换细节。在受限会话复用原条目和相邻请求的公共前缀，补存差异。实际发送前独立对消息、工具和参数计算摘要。摘要生成请求与回答分开核验，保留原生压缩记录和降级标志。
 - 复用固定版本的 OCC 结构检查。历史折叠和压缩若使上一段止于工具反馈，保留整轨与请求证据，按现行格式隔离，不补造助手轮。复查入口见[验收脚本](../../abra-experiments/task-36-abralite-general/README.md)。
 - 2026-12-28 只读核对 `origin/rollout-bio-kd` 的 [869d8994a073a96b92641e105cfcdc7b31f893a1](https://github.com/spxix/AbraLite/commit/869d8994a073a96b92641e105cfcdc7b31f893a1)，相对 v6.0 领先 8 个提交。与本方重叠的是 `Dockerfile` 和 `extensions/subagent.ts`。下次升级须复核镜像依赖与路径、子代理超时收尾和权限交集，重测顺序执行及图片折叠阈值。未合并上游。后续按[同步步骤](../../abra-experiments/task-36-abralite-general/README.md#上游同步)选择候选。
+- 2026-12-29，`abra-rollout` 的 `main` 从 `5d1402ad8e454f3948868329aaddcd3b9116e4ec` 更新至 [`a557ae7`](https://github.com/spxix/abra-rollout/commit/a557ae7970a69c7bb099cc92ebd695c209876525)，支持[显式设置 DinD 临时盘](../../general-rollout/README.md#沙箱资源与提交参数)。84 项离线测试通过，21 组未配置临时盘的请求与基线逐字节一致。自定义容量仅做 CLI 0.1.21 本地预检。
