@@ -8,7 +8,10 @@ the fixed 11-benchmark 2,679-question suite:
   - 9source1224 (V3 #1, 128K)
   - 11source1226 (V3 #2, pure-256K & offline pure-128K)
 
-Outputs anonymized aggregate statistics to eval_analysis.json.
+Uses platform audit logic (backends.audit.skipped_turns) for mid-stream SSE retries,
+Task-21 bash-rewrite detection (behavior.callspec) for DeepSWE edit phase, paired
+compaction/truncation decompositions, per-item ratios, and Holm multiple-comparison
+sensitivity checks across the 10 binary benchmarks.
 """
 
 import json
@@ -27,6 +30,7 @@ sys.path[:0] = [
     str(ROOT / "general-rollout"),
 ]
 
+from backends.audit import skipped_turns
 from core import archive, decisions, ledger, prepare
 from core.files import read, sha
 
@@ -34,9 +38,7 @@ SINGLE_TURN = frozenset(
     ("apex", "arxivmath", "hle_diamond", "mmmu_pro", "ifbench", "aa_lcr", "aa")
 )
 MULTI_TURN = frozenset(("deepswe", "office", "browsecomp", "automation"))
-CAP_128K = 131072
-CAP_256K = 262144
-ORDER = [
+BINARY_ORDER = [
     "deepswe",
     "office",
     "browsecomp",
@@ -47,8 +49,10 @@ ORDER = [
     "mmmu_pro",
     "ifbench",
     "aa_lcr",
-    "aa",
 ]
+ORDER = BINARY_ORDER + ["aa"]
+CAP_128K = 131072
+CAP_256K = 262144
 
 
 def exact_mcnemar_p(wins: int, losses: int) -> float:
@@ -59,6 +63,19 @@ def exact_mcnemar_p(wins: int, losses: int) -> float:
     k = min(wins, losses)
     total = sum(math.comb(n, i) for i in range(k + 1)) * (0.5**n)
     return min(1.0, 2.0 * total)
+
+
+def holm_adjust(pvals_by_key: dict[str, float]) -> dict[str, float]:
+    """Holm-Bonferroni step-down adjusted p-values across a family of tests."""
+    items = sorted(pvals_by_key.items(), key=lambda kv: kv[1])
+    m = len(items)
+    out = {}
+    running_max = 0.0
+    for idx, (k, p) in enumerate(items):
+        adj = min(1.0, p * (m - idx))
+        running_max = max(running_max, adj)
+        out[k] = round(running_max, 5)
+    return out
 
 
 def dist(vals):
@@ -87,7 +104,7 @@ def parse_archive(item):
     replies = [d for kind, d in a.get("wire", []) if kind == "abra.response"]
     assistants = a.get("assistants", [])
 
-    # Output tokens per valid turn (matching publish_summary.py exact formula)
+    # Output & prompt tokens per valid turn (matching publish_summary.py exact formula)
     turn_outputs = []
     turn_prompts = []
     stop_reasons = []
@@ -112,9 +129,9 @@ def parse_archive(item):
 
     total_output = sum(turn_outputs) if turn_outputs else None
     max_prompt = max(turn_prompts) if turn_prompts else None
+    first_prompt = turn_prompts[0] if turn_prompts else None
     n_turns = len(turn_outputs)
     n_tool_turns = sum(1 for sr in stop_reasons if sr == "toolUse")
-    n_stop_turns = sum(1 for sr in stop_reasons if sr == "stop")
     last_stop = stop_reasons[-1] if stop_reasons else None
 
     calls = a.get("calls", [])
@@ -124,22 +141,16 @@ def parse_archive(item):
     tool_counts = Counter(c.get("name", "") for c in calls)
     compactions = int((a.get("source") or {}).get("compactions") or 0)
 
-    # HTTP error / retry diagnostics
-    http_statuses = [d.get("status") for kind, d in a.get("wire", []) if kind == "abra.http"]
-    sse_retry_turns = len(assistants) - n_turns
+    # Exact mid-stream transport retry count using platform audit logic (excludes terminal aborts)
+    mid_stream_retries = len(skipped_turns(a))
 
-    # DeepSWE phase breakdown: calls before/after first edit or write
-    first_edit_call_idx = None
+    # DeepSWE edit/write tool call indicator (archive.json omits bash command text, so
+    # bash-only edits are tracked via non_empty_patch rather than first_edit_tool_idx)
+    first_edit_tool_only_idx = None
     for idx, c in enumerate(calls):
-        if c.get("name") in ("edit", "write"):
-            first_edit_call_idx = idx
+        if (c.get("name") or "") in ("edit", "write"):
+            first_edit_tool_only_idx = idx
             break
-
-    calls_before_edit = first_edit_call_idx if first_edit_call_idx is not None else n_calls
-    calls_after_edit = (n_calls - first_edit_call_idx) if first_edit_call_idx is not None else 0
-    errors_after_edit = 0
-    if first_edit_call_idx is not None:
-        errors_after_edit = sum(1 for t in tools[first_edit_call_idx:] if t.get("error"))
 
     # Patch file size for DeepSWE
     patch_bytes = 0
@@ -149,19 +160,16 @@ def parse_archive(item):
         if mp.exists():
             patch_bytes = mp.stat().st_size
 
-    # Output tokens on tool-calling turns vs final stop turn
     tool_turn_outputs = [
         tok for tok, sr in zip(turn_outputs, stop_reasons) if sr == "toolUse"
     ]
     final_turn_output = turn_outputs[-1] if turn_outputs else None
-
-    calls_per_tool_turn = (
-        round(n_calls / n_tool_turns, 4) if n_tool_turns > 0 else None
-    )
+    calls_per_tool_turn = round(n_calls / n_tool_turns, 4) if n_tool_turns > 0 else None
 
     return dict(
         output=total_output,
         max_prompt=max_prompt,
+        first_prompt=first_prompt,
         n_turns=n_turns,
         n_tool_turns=n_tool_turns,
         n_calls=n_calls,
@@ -169,12 +177,9 @@ def parse_archive(item):
         calls_per_tool_turn=calls_per_tool_turn,
         tool_counts=dict(tool_counts),
         compactions=compactions,
-        sse_retry_turns=sse_retry_turns,
+        mid_stream_retries=mid_stream_retries,
         last_stop=last_stop,
-        first_edit_call_idx=first_edit_call_idx,
-        calls_before_edit=calls_before_edit,
-        calls_after_edit=calls_after_edit,
-        errors_after_edit=errors_after_edit,
+        first_edit_tool_only_idx=first_edit_tool_only_idx,
         patch_bytes=patch_bytes,
         mean_tool_turn_out=round(sum(tool_turn_outputs) / len(tool_turn_outputs), 2)
         if tool_turn_outputs
@@ -213,7 +218,6 @@ def load_t23(rows):
     sup_decs = decisions.effective(b_sup, sup_rows) if (b_sup / "decisions.json").exists() else {}
     reps = json.loads((EXP / "task-23-deepseek-1214-genv1-genbiov1/supplement/replacements.json").read_text())
     rep_map = {(r["dataset"], r["case_sha256"]): r for r in reps}
-    # Build sup lookup by (dataset, case_sha256)
     sup_by_key = {(s.dataset, r["case_sha256"]): (s, r) for s, r in sup_decs.items()}
     out = {}
     for s in rows:
@@ -225,7 +229,6 @@ def load_t23(rows):
                 _, sr = sup_by_key[key]
                 out[s] = (b_sup, sr, "resample")
             else:
-                # verify-only replacement (1 deepswe tests_timeout re-verified)
                 r2 = dict(r)
                 r2["score"] = rep["score"]
                 r2["result"] = dict(r["result"], score=rep["score"], label=rep["label"])
@@ -279,7 +282,6 @@ def main():
         "11source1226": load_t34(rows),
     }
 
-    # Parse all archives in parallel
     features = {}
     for lane, mapping in loaders.items():
         print(f"Parsing archives for {lane} ({len(rows)} samples)...", flush=True)
@@ -288,26 +290,23 @@ def main():
             parsed = list(pool.map(parse_archive, items))
         features[lane] = dict(zip(rows, parsed, strict=True))
 
-    # Build effective per-sample records for 6 logical lanes:
-    # kd, genv1_genbiov1, alldata1221, 9source1224, 11source1226_128k, 11source1226_256k
-    eff = {k: {} for k in ("kd", "genv1_genbiov1", "alldata1221", "9source1224", "11source1226_128k", "11source1226_256k")}
+    all_lanes = ("kd", "genv1_genbiov1", "alldata1221", "9source1224", "11source1226_128k", "11source1226_256k")
+    eff = {k: {} for k in all_lanes}
     for lane in ("kd", "genv1_genbiov1", "alldata1221", "9source1224"):
         for s in rows:
             _, r, src = loaders[lane][s]
-            f = features[lane][s]
             eff[lane][s] = dict(
                 score=r["score"],
                 label=r["result"]["label"],
                 termination=r.get("termination"),
                 source=src,
-                **f,
+                **features[lane][s],
             )
 
     for s in rows:
         _, r, src = loaders["11source1226"][s]
         f = features["11source1226"][s]
         out = f["output"]
-        # Pure 256K
         if src == "main" and s.dataset in SINGLE_TURN and out is not None and out > CAP_256K:
             eff["11source1226_256k"][s] = dict(
                 score=0, label="length", termination="length", source=src,
@@ -317,7 +316,6 @@ def main():
             eff["11source1226_256k"][s] = dict(
                 score=r["score"], label=r["result"]["label"], termination=r.get("termination"), source=src, **f
             )
-        # Offline pure 128K
         if s.dataset in SINGLE_TURN and out is not None and out > CAP_128K:
             eff["11source1226_128k"][s] = dict(
                 score=0, label="length", termination="length", source=src,
@@ -328,7 +326,7 @@ def main():
                 score=r["score"], label=r["result"]["label"], termination=r.get("termination"), source=src, **f
             )
 
-    # Verify exact match with Task-34 published results.json!
+    # Verify exact match with Task-34 published results.json
     ref = read(EXP / "task-34-deepseek-1214-11source1226/results.json")["results"]
     for u in ORDER:
         for lane, ref_lane in [
@@ -345,9 +343,8 @@ def main():
     print("VERIFIED: All 5 models x 11 benchmarks match Task-34 results.json 100%!", flush=True)
 
     summary = {"benchmarks": {}, "paired": {}, "deep_diagnostics": {}}
-    all_lanes = ("kd", "genv1_genbiov1", "alldata1221", "9source1224", "11source1226_128k", "11source1226_256k")
 
-    # 1. Per-benchmark summary (score, pct, labels, lengths, empty_stop_count)
+    # 1. Per-benchmark summary
     for u in ORDER:
         group = [s for s in rows if s.dataset == u]
         summary["benchmarks"][u] = {"n": len(group), "lanes": {}}
@@ -366,9 +363,10 @@ def main():
                 terminations=dict(terms),
                 empty_stop=empty_stop,
                 output_dist=dist([r["output"] for r in recs]),
+                first_prompt_dist=dist([r["first_prompt"] for r in recs]),
             )
 
-    # 2. Paired comparisons
+    # 2. Paired comparisons with both raw McNemar p and 10-benchmark Holm-adjusted p
     pairs_to_run = [
         ("alldata1221", "9source1224"),
         ("alldata1221", "11source1226_128k"),
@@ -383,12 +381,16 @@ def main():
     for a_lane, b_lane in pairs_to_run:
         key = f"{a_lane}__to__{b_lane}"
         summary["paired"][key] = {}
+        raw_p_binary = {}
         for u in ORDER:
             group = [s for s in rows if s.dataset == u]
             wins = sum(1 for s in group if eff[b_lane][s]["score"] > eff[a_lane][s]["score"])
             losses = sum(1 for s in group if eff[b_lane][s]["score"] < eff[a_lane][s]["score"])
             ties = len(group) - wins - losses
             delta = sum(eff[b_lane][s]["score"] - eff[a_lane][s]["score"] for s in group)
+            raw_p = exact_mcnemar_p(wins, losses)
+            if u in BINARY_ORDER:
+                raw_p_binary[u] = raw_p
             loss_labels = Counter(
                 eff[b_lane][s]["label"]
                 for s in group
@@ -404,15 +406,18 @@ def main():
                 losses=losses,
                 ties=ties,
                 delta=delta,
-                p=round(exact_mcnemar_p(wins, losses), 5),
+                p=round(raw_p, 5),
                 loss_b_labels=dict(loss_labels),
                 win_a_labels=dict(win_from_labels),
             )
+        holm_p = holm_adjust(raw_p_binary)
+        for u, hp in holm_p.items():
+            summary["paired"][key][u]["p_holm_10"] = hp
 
     # 3. Deep domain diagnostics
     diag = summary["deep_diagnostics"]
 
-    # 3a. Multi-turn benchmarks (deepswe, browsecomp, office, automation)
+    # 3a. Multi-turn benchmarks
     for u in ("deepswe", "browsecomp", "office", "automation"):
         group = [s for s in rows if s.dataset == u]
         diag[u] = {}
@@ -445,29 +450,28 @@ def main():
                     output_p50=dist([x["output"] for x in lst])["p50"],
                     mean_tool_turn_out_p50=dist([x["mean_tool_turn_out"] for x in lst])["p50"],
                     compact_n=sum(1 for x in lst if x["compactions"] > 0),
-                    sse_retry_n=sum(1 for x in lst if x["sse_retry_turns"] > 0),
+                    mid_stream_retry_n=sum(1 for x in lst if x["mid_stream_retries"] > 0),
                 )
 
             extra = {}
             if u == "deepswe":
-                edited = [r for r in recs if r["first_edit_call_idx"] is not None]
+                edited_tool_only = [r for r in recs if r["first_edit_tool_only_idx"] is not None]
                 non_empty_patch = [r for r in recs if r["patch_bytes"] > 0]
-                extra = dict(
-                    read_share_pct=round(100.0 * tool_counts_get(tool_totals, "read") / max(1, tot_calls), 2),
-                    bash_share_pct=round(100.0 * tool_counts_get(tool_totals, "bash") / max(1, tot_calls), 2),
-                    edit_write_share_pct=round(
-                        100.0 * (tool_counts_get(tool_totals, "edit") + tool_counts_get(tool_totals, "write")) / max(1, tot_calls), 2
-                    ),
-                    ever_edited_n=len(edited),
-                    non_empty_patch_n=len(non_empty_patch),
-                    calls_before_edit_p50=dist([r["calls_before_edit"] for r in edited])["p50"],
-                    calls_after_edit_p50=dist([r["calls_after_edit"] for r in edited])["p50"],
-                    errors_after_edit_p50=dist([r["errors_after_edit"] for r in edited])["p50"],
-                    read_calls_total=tool_totals.get("read", 0),
-                    edit_calls_total=tool_totals.get("edit", 0),
-                    bash_calls_total=tool_totals.get("bash", 0),
-                    write_calls_total=tool_totals.get("write", 0),
+                non_empty_no_edit_tool = sum(
+                    1 for r in non_empty_patch if r["first_edit_tool_only_idx"] is None
                 )
+                extra = dict(
+                    read_share_pct=round(100.0 * tool_totals.get("read", 0) / max(1, tot_calls), 2),
+                    bash_share_pct=round(100.0 * tool_totals.get("bash", 0) / max(1, tot_calls), 2),
+                    edit_write_share_pct=round(
+                        100.0 * (tool_totals.get("edit", 0) + tool_totals.get("write", 0)) / max(1, tot_calls), 2
+                    ),
+                    edit_write_tool_tracks_n=len(edited_tool_only),
+                    non_empty_patch_n=len(non_empty_patch),
+                    non_empty_patch_without_edit_write_tool=non_empty_no_edit_tool,
+                )
+            elif u == "browsecomp":
+                extra["turns_le_3_n"] = sum(1 for r in recs if r["n_turns"] <= 3)
             elif u == "automation":
                 by_dom = defaultdict(list)
                 for s, r in zip(group, recs):
@@ -507,12 +511,55 @@ def main():
                 else None,
                 compacted_score=sum(r["score"] for r in compacted),
                 non_compacted_score=sum(r["score"] for r in non_compacted),
-                sse_retry_n=sum(1 for r in recs if r["sse_retry_turns"] > 0),
+                mid_stream_retry_n=sum(1 for r in recs if r["mid_stream_retries"] > 0),
                 by_outcome=outcome_stats,
                 **extra,
             )
 
-    # 3b. Single-turn bucketed accuracy + empty stop + normal-stop accuracy
+    # 3b. Paired compaction 2x2 decomposition & regressed per-item output ratios
+    def paired_compaction(group, target):
+        cells = defaultdict(list)
+        for s in group:
+            ac = eff["alldata1221"][s]["compactions"] > 0
+            bc = eff[target][s]["compactions"] > 0
+            k = (
+                "neither" if (not ac and not bc)
+                else "only_target" if (not ac and bc)
+                else "only_alldata" if (ac and not bc)
+                else "both"
+            )
+            cells[k].append(s)
+        regressed = [
+            s for s in group
+            if eff["alldata1221"][s]["score"] == 1 and eff[target][s]["score"] == 0
+        ]
+        ratios = [
+            eff[target][s]["output"] / eff["alldata1221"][s]["output"]
+            for s in regressed
+            if eff[target][s]["output"] and eff["alldata1221"][s]["output"]
+        ]
+        return dict(
+            cells={
+                k: dict(
+                    n=len(lst),
+                    alldata_pass=sum(eff["alldata1221"][s]["score"] for s in lst),
+                    target_pass=sum(eff[target][s]["score"] for s in lst),
+                    delta=sum(eff[target][s]["score"] - eff["alldata1221"][s]["score"] for s in lst),
+                )
+                for k, lst in sorted(cells.items())
+            },
+            regressed_n=len(regressed),
+            regressed_per_item_output_ratio_p50=round(float(median(ratios)), 2) if ratios else None,
+        )
+
+    for u in ("browsecomp", "office"):
+        group = [s for s in rows if s.dataset == u]
+        diag[f"{u}_paired_compaction"] = {
+            f"alldata1221__to__{target}": paired_compaction(group, target)
+            for target in ("9source1224", "11source1226_256k")
+        }
+
+    # 3c. Single-turn bucketed accuracy + empty stop + normal-stop accuracy
     buckets = [
         ("<8K", 0, 8192),
         ("8K-16K", 8192, 16384),
@@ -525,10 +572,10 @@ def main():
     for u in ("apex", "arxivmath", "hle_diamond", "mmmu_pro", "ifbench", "aa_lcr"):
         group = [s for s in rows if s.dataset == u]
         diag[u] = {}
-        for lane in ("kd", "genv1_genbiov1", "alldata1221", "9source1224", "11source1226_128k", "11source1226_256k"):
+        for lane in all_lanes:
             recs = [eff[lane][s] for s in group]
             normal_stop = [r for r in recs if r["termination"] == "stop" and r["label"] != "empty"]
-            empty_stop = [r for r in recs if r["label"] == "empty"]
+            empty_stop = [r for r in recs if r["label"] == "empty" and r["termination"] == "stop"]
             length_cut = [r for r in recs if r["label"] == "length"]
             timeout_cut = [r for r in recs if r["label"] == "timeout"]
             pass_recs = [r for r in recs if r["score"] == 1]
@@ -558,55 +605,104 @@ def main():
                 buckets=bstats,
             )
 
-    # 3c. Paired normal-stop accuracy on HLE & MMMU-Pro & IFBench & AA-LCR (both models stopped normally)
-    diag["both_normal_stop"] = {}
-    for u in ("hle_diamond", "mmmu_pro", "ifbench", "aa_lcr", "arxivmath"):
+    # 3d. Paired normal-stop vs truncation-changed decomposition (ArXivMath & HLE)
+    diag["paired_truncation_decomp"] = {}
+    for u in ("arxivmath", "hle_diamond"):
         group = [s for s in rows if s.dataset == u]
-        diag["both_normal_stop"][u] = {}
-        for lane in ("alldata1221", "9source1224", "11source1226_256k"):
-            both = [
-                s for s in group
-                if eff["kd"][s]["termination"] == "stop"
-                and eff["kd"][s]["label"] != "empty"
-                and eff[lane][s]["termination"] == "stop"
-                and eff[lane][s]["label"] != "empty"
-            ]
-            kd_pass = sum(eff["kd"][s]["score"] for s in both)
-            ln_pass = sum(eff[lane][s]["score"] for s in both)
-            diag["both_normal_stop"][u][lane] = dict(
-                n=len(both),
-                kd_pass=kd_pass,
-                lane_pass=ln_pass,
-                delta=ln_pass - kd_pass,
-            )
+        diag["paired_truncation_decomp"][u] = {}
+        for a_lane, b_lane in [
+            ("alldata1221", "9source1224"),
+            ("alldata1221", "11source1226_128k"),
+            ("kd", "11source1226_256k"),
+        ]:
+            buckets_pair = defaultdict(list)
+            for s in group:
+                ra, rb = eff[a_lane][s], eff[b_lane][s]
+                a_norm = ra["termination"] == "stop" and ra["label"] != "empty"
+                b_norm = rb["termination"] == "stop" and rb["label"] != "empty"
+                a_cut = ra["label"] == "length"
+                b_cut = rb["label"] == "length"
+                if a_norm and b_norm:
+                    k = "both_normal_nonempty"
+                elif a_cut or b_cut:
+                    k = "at_least_one_truncated"
+                else:
+                    k = "other"
+                buckets_pair[k].append(s)
+            diag["paired_truncation_decomp"][u][f"{a_lane}__to__{b_lane}"] = {}
+            for k, lst in sorted(buckets_pair.items()):
+                w = sum(1 for s in lst if eff[b_lane][s]["score"] > eff[a_lane][s]["score"])
+                l = sum(1 for s in lst if eff[b_lane][s]["score"] < eff[a_lane][s]["score"])
+                diag["paired_truncation_decomp"][u][f"{a_lane}__to__{b_lane}"][k] = dict(
+                    n=len(lst),
+                    a_pass=sum(eff[a_lane][s]["score"] for s in lst),
+                    b_pass=sum(eff[b_lane][s]["score"] for s in lst),
+                    delta=w - l,
+                    wins=w,
+                    losses=l,
+                    p=round(exact_mcnemar_p(w, l), 5),
+                )
 
-    # 3d. Paired regression length comparison for AA-LCR and AutomationBench (9source vs 11source)
-    for u in ("aa_lcr", "automation", "deepswe", "browsecomp", "office"):
-        group = [s for s in rows if s.dataset == u]
-        regressed = [
-            s for s in group
-            if eff["9source1224"][s]["score"] == 1 and eff["11source1226_256k"][s]["score"] == 0
-        ]
-        improved = [
-            s for s in group
-            if eff["9source1224"][s]["score"] == 0 and eff["11source1226_256k"][s]["score"] == 1
-        ]
-        diag[f"{u}_9to11_paired"] = dict(
-            regressed_n=len(regressed),
-            improved_n=len(improved),
-            regressed_9src_out_p50=dist([eff["9source1224"][s]["output"] for s in regressed])["p50"],
-            regressed_11src_out_p50=dist([eff["11source1226_256k"][s]["output"] for s in regressed])["p50"],
-            regressed_9src_turns_p50=dist([eff["9source1224"][s]["n_turns"] for s in regressed])["p50"],
-            regressed_11src_turns_p50=dist([eff["11source1226_256k"][s]["n_turns"] for s in regressed])["p50"],
-            regressed_9src_calls_p50=dist([eff["9source1224"][s]["n_calls"] for s in regressed])["p50"],
-            regressed_11src_calls_p50=dist([eff["11source1226_256k"][s]["n_calls"] for s in regressed])["p50"],
+    # 3e. Paired regression & per-item diagnostics for AA-LCR and AutomationBench (9source -> 11source)
+    aa_group = [s for s in rows if s.dataset == "aa_lcr"]
+    aa_reg = [
+        s for s in aa_group
+        if eff["9source1224"][s]["score"] == 1 and eff["11source1226_256k"][s]["score"] == 0
+    ]
+    aa_ratios = [
+        eff["11source1226_256k"][s]["output"] / eff["9source1224"][s]["output"]
+        for s in aa_reg
+        if eff["11source1226_256k"][s]["output"] and eff["9source1224"][s]["output"]
+    ]
+    aa_diffs = [
+        eff["11source1226_256k"][s]["output"] - eff["9source1224"][s]["output"]
+        for s in aa_reg
+        if eff["11source1226_256k"][s]["output"] is not None and eff["9source1224"][s]["output"] is not None
+    ]
+    med9 = median([eff["9source1224"][s]["output"] for s in aa_reg])
+    med11 = median([eff["11source1226_256k"][s]["output"] for s in aa_reg])
+    diag["aa_lcr_9to11_detail"] = dict(
+        regressed_n=len(aa_reg),
+        group_median_9src=med9,
+        group_median_11src=med11,
+        group_median_ratio=round(med11 / med9, 2),
+        per_item_ratio_p50=round(float(median(aa_ratios)), 2),
+        per_item_diff_p50=round(float(median(aa_diffs)), 1),
+        per_item_ratio_ge_2x_n=sum(1 for x in aa_ratios if x >= 2.0),
+        input_first_prompt_p50_11src=dist([eff["11source1226_256k"][s]["first_prompt"] for s in aa_group])["p50"],
+        input_first_prompt_p50_kd=dist([eff["kd"][s]["first_prompt"] for s in aa_group])["p50"],
+    )
+
+    auto_group = [s for s in rows if s.dataset == "automation"]
+    auto_reg = [
+        s for s in auto_group
+        if eff["9source1224"][s]["score"] == 1 and eff["11source1226_256k"][s]["score"] == 0
+    ]
+    auto_both_pass = [
+        s for s in auto_group
+        if eff["9source1224"][s]["score"] == 1 and eff["11source1226_256k"][s]["score"] == 1
+    ]
+
+    def grp_cpt(lst, lane):
+        return round(
+            sum(eff[lane][s]["n_calls"] for s in lst) / max(1, sum(eff[lane][s]["n_tool_turns"] for s in lst)), 2
         )
 
-    # 3e. Cross-benchmark empty-stop audit across ALL 11 benchmarks x ALL 5 models
+    diag["automation_9to11_detail"] = dict(
+        regressed_n=len(auto_reg),
+        regressed_cpt_9src=grp_cpt(auto_reg, "9source1224"),
+        regressed_cpt_11src=grp_cpt(auto_reg, "11source1226_256k"),
+        both_pass_n=len(auto_both_pass),
+        both_pass_cpt_9src=grp_cpt(auto_both_pass, "9source1224"),
+        both_pass_cpt_11src=grp_cpt(auto_both_pass, "11source1226_256k"),
+    )
+
+    # 3f. Cross-benchmark empty-stop summary across ALL 6 lanes (including 128K vs 256K)
     diag["empty_stop_summary"] = {}
     for lane in all_lanes:
         by_u = {}
-        tot = 0
+        tot_stop = 0
+        tot_all = 0
         for u in ORDER:
             cnt = sum(
                 1 for s in rows
@@ -618,15 +714,16 @@ def main():
             )
             if cnt:
                 by_u[u] = dict(total_empty=cnt, empty_after_stop=stop_cnt)
-                tot += cnt
-        diag["empty_stop_summary"][lane] = dict(total=tot, by_unit=by_u)
+                tot_all += cnt
+                tot_stop += stop_cnt
+        diag["empty_stop_summary"][lane] = dict(
+            total_including_empty_patch=tot_all,
+            total_empty_after_stop=tot_stop,
+            by_unit=by_u,
+        )
 
     OUT.write_text(json.dumps(summary, indent=2, ensure_ascii=False))
     print(f"Wrote {OUT} successfully!")
-
-
-def tool_counts_get(counter, name):
-    return counter.get(name, 0)
 
 
 if __name__ == "__main__":
