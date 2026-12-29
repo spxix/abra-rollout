@@ -7,7 +7,7 @@ import time
 import uuid
 
 from backends.abra import provider, require
-from .files import freeze, sha
+from .files import freeze, sha, read, encoded
 from .quota import QuotaPaused
 
 
@@ -37,6 +37,15 @@ def slot(pool, cfg, archived=False):
     pool.mkdir(mode=0o700, exist_ok=True, parents=True)
     freeze(pool / "identity.json", cfg)
     n = cfg["shared_workers"]
+    amendment = pool / "capacity-change.json"
+    if amendment.exists():
+        from .allocation import bound_for
+        update = read(amendment)
+        require(update["identity"] == sha(encoded(cfg)))
+        require(update["experiment"] == read(pool.parent / "experiment.sha256"))
+        limit = bound_for(pool.parent)["limits"]["judge_workers"]
+        require(n <= update["workers"] == limit)
+        n = limit
     require(type(n) is int and n > 0)
     marker = pool / ("waiting-" + uuid.uuid4().hex + ".ready")
     ticket = None

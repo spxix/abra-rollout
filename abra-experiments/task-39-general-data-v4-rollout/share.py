@@ -134,7 +134,12 @@ def start(root):
     with ledger.locked(batch):
         offline = read(root / "offline.json")
         require(
-            offline["source"] == campaign.source_version()
+            (
+                read(batch / "operational-update.json")["source_commit"]
+                if (batch / "operational-update.json").exists()
+                else offline["source"]
+            )
+            == campaign.source_version()
             and offline["manifest"] == read(batch / "manifest.sha256")
         )
         require(allocation.bound_for(root)["limits"] == LIMITS)

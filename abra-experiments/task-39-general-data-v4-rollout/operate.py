@@ -63,7 +63,7 @@ def configuration(root, names):
                 batches=[dict(name=root.name + "-carbon", require_thinking=True)],
             )
         ),
-        judge=old["judge"],
+        judge=dict(old["judge"], shared_workers=old["limits"]["judge_workers"]),
         limits=old["limits"],
         scoring=dict(require_complete=True),
         solve_timeout_sec=10800,

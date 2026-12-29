@@ -137,7 +137,7 @@ def manifest(root, base, *, historical=False, archived=False):
         if (update["source_commit"] != campaign.source_version()
                 or update["manifest"] != read(root / "manifest.sha256")
                 or update["versions"] != changed
-                or not set(changed) <= {"core/ledger.py", "core/allocation.py", "backends/audit.py"}
+                or not set(changed) <= {"core/ledger.py", "core/allocation.py", "backends/audit.py", "core/judge_slots.py"}
                 or update["capacity"] != allocation.bound_for(root.parent)
                 or any(sha((root / "runs" / rid / "receipt.json").read_bytes()) != digest
                        for rid, digest in update["receipts"].items())):
