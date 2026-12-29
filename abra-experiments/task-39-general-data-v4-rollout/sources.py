@@ -49,6 +49,7 @@ def sha(path):
 
 def pins():
     s = (ROOT / "abra-tasks" / HERE.name / "plan.md").read_text()
+    s = s.split("## 执行进展")[0]
     matches = re.findall(
         r"huggingface.co/datasets/([\w.-]+/[\w.-]+)/(?:blob|tree)/([0-9a-f]{40})", s
     )
