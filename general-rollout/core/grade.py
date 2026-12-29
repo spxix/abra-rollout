@@ -182,6 +182,8 @@ def evaluate(root, s, meta, *, verify, replay_judge=None, scoring=None):
     require(sha(raw) == meta["reference"])
     ref = json.loads(raw)
     mod, lock, _ = adapter(s.dataset)
+    if hasattr(mod, "observations"):
+        ref = mod.observations(ref, a)
     if s.dataset == "dr_tulu2" and not mod.enabled(ref.get("split")):
         raise ValueError("inactive DR subset")
     if scoring is None:
