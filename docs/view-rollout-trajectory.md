@@ -30,7 +30,13 @@ if case and sample:
 '
 ```
 
-`sessionId` 用于查会话，`taskId` 对应 Puck 事件的 `event.runId`。同一会话可有多次请求。`abra-cli 0.1.14` 的 v2 任务用 `run_…` 查 `abra task` 或 `abra events` 可能得到 404，按下面的挂载路径核验。
+`sessionId` 用于查会话，`taskId` 对应 Puck 事件的 `event.runId`。同一会话可有多次请求。`abra task` 和 `abra events` 用于交互任务。Rollout 的 `run_…` 返回 404 时，沿用原 Session 和 Task ID 按下文核验。
+
+## 只读查看沙箱文件
+
+[CLI Guide 第 3.6 节](cli-guide.md) 的 `abra fs` 接受 Session ID。定位单个获授权的非敏感产物时，用 `abra fs ls <session-id>` 查看工作区，`--root session` 切到会话目录。用 `abra fs cat` 读 UTF-8 文本，或用 `abra fs get` 下载指定文件。只读 OSS 挂载点会隐藏，直接访问可能返回 `403 path_forbidden`。
+
+完整轨迹和受限输出仍按下文在 AgenticFS 原位核验。核对单题配置时同时检查冻结的 `cases[].env` 和会话证据，`abra profile --run` 只反映共享模板。
 
 ## 单次请求的回答与轨迹
 

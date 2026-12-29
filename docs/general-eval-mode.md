@@ -6,7 +6,7 @@
 
 ## 七项基准入口
 
-新实验参照[独立框架使用与扩展指南](../general-eval/README.md)和[验收范围](../abra-tasks/task-8-general-eval-framework/report.md)。下节保留历史批次复现方法。
+新实验使用 [general-rollout](../general-rollout/README.md)。[旧版框架](../general-eval/README.md)、[验收范围](../abra-tasks/task-8-general-eval-framework/report.md)与下节命令用于历史批次复现。
 
 ## 历史连续调度入口
 
@@ -143,11 +143,9 @@
 
 向 `eval-pre` 提交 `general` 模式 rollout 时（推荐使用 `abra submit <uuid> <payload>` 固定 UUID 幂等提交），需满足以下要求：
 
-1. **锁定源码提交**：在提交 JSON 顶层显式设置 40 位小写 `commit` SHA（如 `c5d487e09b55a568a82e8203ba45fe0554d763a4`），不依赖平台默认分支。
-2. **开启通用模式与关闭生物过滤**：
-   - `env.ABRA_HARNESS_MODE` 设为 `"general"`；
-   - `buildFlags` 设为 `{"disable-dag-filter": true}`。
-3. **清空默认模板环境变量**：先通过 `abra profile --json` 读取默认模板中预置的 `agentConfig.env`（29 项）与 `agentConfig.secretEnv`（24 项），在提交体的 `config.agentConfig` 中将全部键显式置为 `null`，避免默认生物服务地址或公用密钥串入。
+1. **锁定源码仓库和提交。** 在请求顶层显式写入 `repo` 和对应仓库验证过的 40 位小写 `commit`。本页 AbraNext 基线使用 `abranext`，Lite 使用 `abralite`。原生 CLI 与固定 UUID 提交格式见 [CLI Guide](cli-guide.md)。
+2. **开启通用模式。** 设置 `env.ABRA_HARNESS_MODE="general"`。AbraNext 另传 `buildFlags={"disable-dag-filter": true}`，Lite 省略该构建开关。
+3. **清空默认模板环境变量。** 从 `abra profile --json` 读取当前 `agentConfig.env` 和 `agentConfig.secretEnv` 的键，在提交体的 `config.agentConfig` 中逐键设为 `null`。若使用原生 `cases[].env`，还需核对单题覆盖，避免恢复已清除的变量。单题覆盖不会出现在 `abra profile --run` 的共享模板中。
 4. **注入模型配置（`ABRA_MODELS_JSON`）**：
    - 模型服务端点与密钥按服务文件维护在 `.private/llm/<service>.env`（权限 `0600`，最小包含 `url` 与 `token`），加载后在内存合成单 provider 单 model 的 `ABRA_MODELS_JSON`，通过 `/dev/shm` 匿名文件描述符交给 `abra submit`，不落盘明文密钥。
    - `general-rollout` 和 DeepSeek 示例启动器支持按服务选填 `sandbox_url`。沙盒作答优先使用该 HTTPS 地址，未配置时使用 `url`。开发机分类、裁判和本地探测继续使用 `url`。两条路径共用 `token`，请求失败时不自动切换。只为已核实的服务填写覆盖地址。
@@ -156,6 +154,7 @@
 5. **FC 凭据最小化注入**：
    - `local` 模式严禁传入 `E2B_SANDBOX_API_KEY`；
    - `fc` 模式仅传入评测专用隔离 Team Key（`.private/direct-e2b.key`），扩展启动后会立即将其移入进程私有槽位并从 `process.env` 删除；整轮任务结项后在云端轮换密钥并验证旧值 `HTTP 401` / 新值 `HTTP 200`（详见 [阿里云上海 FC/E2B 云沙盒手册](aliyun-fc-e2b-sandbox.md)）。
+6. **核对资源和输入边界。** 原生 CLI 通过 [`config.resources`](resources-config.md) 调整外层规格，框架配置见[沙箱资源与提交参数](../general-rollout/README.md#沙箱资源与提交参数)。DinD 内层容器另设限额。使用附件或只读挂载时，仅暴露相应题目协议允许的输入，保持参考答案和独立验证材料隔离。
 
 ## 输出产物与验收核对
 

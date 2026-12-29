@@ -85,6 +85,29 @@ SWE-rebench 和 TMax 在 `prepare` 和 `run` 时也会加载云 SDK。使用上�
 
 模型配置先按服务名定位同名条目，再匹配模型 ID。裁判和作答分别加载，已有 `/v1` 或 `/v2` 后缀的地址保持原样。每个服务的 `.env` 可用 `sandbox_url` 单独指定沙盒作答地址。省略时沿用 `url`。开发机裁判始终使用 `url`。地址冻结和核验见[通用手册](../docs/general-eval-mode.md)。
 
+## 沙箱资源与提交参数
+
+[提交器](backends/abra.py)调用 `abra submit`，根据 `harness` 在请求顶层写入 `repo`（默认 `abranext`，也支持 `abralite`）和完整 `commit`。框架显式保留 `sandbox=v2`。启动前按 [CLI Guide](../docs/cli-guide.md) 核对提交进程实际使用的客户端，运行期间保持版本固定。
+
+| 入口 | 资源配置与生效范围 |
+|---|---|
+| 原生 CLI | [资源规格配置](../docs/resources-config.md)中的三个字段可按需填写。原始请求使用 `config.resources`，ACS 的 DinD 临时盘默认 50 GiB。 |
+| 单批 `config.json` | 仅 DinD 请求设置外层规格，默认 `cpuMillis=4000`、`memoryMiB=12288`。在顶层 `resources` 或 `resources_by_dataset.<数据集>` 中调整 CPU 和内存时，两个字段须成对填写。 |
+| 跨批实验 | [批次管理](core/campaign.py) 从框架基础配置生成运行配置。资源字段放在支持该功能的实验配置顶层，教师的 `provider` 不接收资源字段。 |
+
+**DinD 临时盘可单独设置。** 从 [`a557ae7`](../abra-tasks/task-38-cli-resources/plan.md#dind-临时盘) 起，单批、跨批和原生多轮均可在配置顶层按下例设置容量。已冻结的批次沿用原版本和原配置。
+
+```json
+{
+  "resources": {"ephemeralStorageGiB": 100},
+  "resources_by_dataset": {
+    "swe_rebench": {"ephemeralStorageGiB": 160}
+  }
+}
+```
+
+容量为 15 至 256 GiB 的整数。分项字段优先，其余继承全局值。未指定容量时请求省略该键。显式指定后，[归档核验](backends/audit.py)要求平台回读相同的整数容量。配置只对 DinD 作答和 DinD 独立验证生效，Local、FC 请求及内层容器限制保持原样。
+
 ## AbraLite 运行配置
 
 跨批配置顶层指定 `harness` 为 `abralite`，`commit` 填已验收的 40 位 SHA。构建时传入对应的干净 Lite 工作树与远端引用，使用安装过锁定依赖的 Node 环境。控制器读取该版本原生预算并核对运行回执。复用构建时绑定同一 Harness、提交、镜像摘要和 `build.json` 摘要。未声明 Harness 的旧配置和回执仍按 AbraNext 处理。Lite 支持 Local 闭卷及 DinD，FC 沿用原入口。

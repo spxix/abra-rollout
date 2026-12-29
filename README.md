@@ -4,7 +4,7 @@
 
 ## 使用入口
 
-- 首次使用先阅读[工作区规范](AGENTS.md)和[登录说明](docs/abra-login.md)，在 `eval-pre` 核对运行身份。
+- 首次使用先阅读[工作区规范](AGENTS.md)和[登录说明](docs/abra-login.md)，在 `eval-pre` 核对运行身份。原生 CLI 从[快速开始](docs/rollout-quick-start.md)进入，参数和模板覆盖见 [CLI Guide](docs/cli-guide.md) 与[沙箱资源规格配置](docs/resources-config.md)。
 - 按[框架指南](general-rollout/README.md)准备 Python 环境、基准来源、私有凭据和实验配置。最小调用示例见 [examples](examples/README.md)。
 - 从[目录索引](index.md)查找任务、报告和操作手册。常见问题见[实验经验](lesson.md)。
 

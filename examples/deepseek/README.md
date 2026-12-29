@@ -1,6 +1,6 @@
 # Suwen DeepSeek 的 Abra rollout 样例
 
-在已登录 `eval-pre` 的提交机上，使用受限目录内的启动脚本。模型配置与多轮验收用例保存在本目录。[操作说明](../../.private/llm/README.md) · [模型配置](models.json) · [验收用例](cases.json)
+按[快速开始](../../docs/rollout-quick-start.md)安装 CLI 并登录 `eval-pre`。受限启动脚本使用 `--repo abranext` 和固定提交，模型凭据通过 `--models` 传入。模型配置与多轮验收用例保存在本目录。[操作说明](../../.private/llm/README.md) · [模型配置](models.json) · [验收用例](cases.json)
 
 ## 基准评测配置
 

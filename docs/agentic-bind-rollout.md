@@ -2,7 +2,7 @@
 
 ## 正常流程
 
-1. 按[Abra CLI 登录说明](abra-login.md)登录本项目使用的 `eval-pre` 环境。
+1. 按[快速开始](rollout-quick-start.md)核对 CLI 版本，再按[登录说明](abra-login.md)登录本项目使用的 `eval-pre` 环境。
 
 2. 准备 cases\.json，一个 json 其中包含本次 rollout 的所有 case 的 user prompt，下面展示的是 RNP 的所有 user prompt，rollout 别的测试集/训练集的时候只需把 prompt 中具体的蛋白\-配体体系换掉即可
 
@@ -82,10 +82,10 @@
 }
 ```
 
-5. 使用下面的命令启动，在 abra run 后填写 AbraNext 的一个 commit id，并按照实际情况设置 deadline（整批任务最多持续多久）、concurrency（并发）、samples（每个 case 的 rollout 样本数/次数）、episode\-timeout（每个 case 最多持续多久）
+5. 原生 CLI 需要指定仓库与完整提交 SHA。下例沿用原实验预算，运行前按实际额度核对并发和时限。参数含义见 [CLI Guide](cli-guide.md)，CPU、内存与临时盘见[资源规格配置](resources-config.md)。
 
-```Bash
-abra run <your-commit-id> \
+```bash
+abra run <40-char-commit-sha> --repo abranext \
   --cases cases.json \
   --env env.json \
   --models models.json \
@@ -96,9 +96,9 @@ abra run <your-commit-id> \
   --episode-timeout 86400
 ```
 
-6. 任务提交后，可以通过 abra result 等命令查看运行情况，abra events 查看轨迹。如果需要原始轨迹文件及工作区产生的文件，目前只能通过 [用户｜开发机登录、任务定位与 AgenticFS 数据结构](https://vcniqb0syx1g.feishu.cn/wiki/FvA8wv54mi2WkvkLHbPcoFLEnag?from=from_copylink)的方式查看。实测可以让 codex 读完这个文档后帮你查看并下载。
+6. 使用 `abra status` 查看进度，`abra result` 续查同一 Run。工作区文件可用 Session ID 通过 `abra fs` 只读查看。完整会话与轨迹按[回答与轨迹查看指南](view-rollout-trajectory.md)定位。
 
-7. 使用 abra run 提交后可以稍微盯十分钟，如果出现类似这样黄色“运行中”且没有失败提示，说明你成功了
+7. “运行中”只表示平台进度。启用 FireWatcher 时，`queued` 可能表示等待服务准入，排队时间计入整批 `--deadline`。交付时还需核对实际回答和产物。
 
 ![Image](https://internal-api-drive-stream.feishu.cn/space/api/box/stream/download/authcode/?code=MTY5N2M0ZjFkNGFjODQ4ODIzN2NjNmIyNTc2MjIwN2RfNGNkMGM1ZmZiOTBjYWQwNzZjYjY3MGI3MDY1YTY1NGJfSUQ6NzcwMjI5MTAzMTA2MTA4OTU4M18xNzk1OTY0OTgzOjE3OTYwNTEzODNfVjM)
 
@@ -110,11 +110,11 @@ abra run <your-commit-id> \
 
 9. 使用诊断skill来初步排查问题: https://github\.com/spxix/Deoxys/tree/main/plugins/domain\-abra/skills/analyze\-abra\-trajectory
 
-## 高并发场景@郭馨元
+## 高并发控制器的历史用法（郭馨元）
 
-> 注：以下方案最大实测并发在 320 左右，超过 320 的并发量仍需测试和进一步调试。
-> 
-> 
+> 以下为 Deoxys 控制器的独立配置格式。已核对 `domain-abra` 1.0.13 的调度脚本，生成的原始请求缺少 `repo`。CLI 升级不会补齐该字段。使用其他版本前检查生成的请求。正式评测由[当前框架](../general-rollout/README.md)按[工作区规范](../AGENTS.md)派发，跳过下文的试跑和逐级放量步骤。
+
+> 历史实测并发约为 320。当前额度按平台和服务实际限制核对。
 
 需要分批提交、控制总并发、断点续跑和平台故障补跑时，使用 [Deoxys ](https://github.com/spxix/Deoxys/tree/main/plugins/domain-abra)[**domain\-abra 插件**](https://github.com/spxix/Deoxys/tree/main/plugins/domain-abra)** （****https://github\.com/spxix/Deoxys/tree/main/plugins/domain\-abra/skills/abra\-cli\-rollout****）**提供的任务控制器。
 
@@ -134,7 +134,7 @@ experiment/
   inputs/          # 有附件时才需要
 ```
 
-cases\.json 和 env\.json 沿用正常流程的格式。批量控制器只增加一个 config\.json，不需要手工准备 policy、dates、submit 或账本文件。
+控制器的 `config.json` 由 `prepare` 读取，字段以该版本的控制器契约为准。原生 CLI 的 `--config` 是沙箱模板补丁，单题 `env`、`mounts` 也需相应的控制器支持。
 
 **第 2 步：填写 config\.json**
 

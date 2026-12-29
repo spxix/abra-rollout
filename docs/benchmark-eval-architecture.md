@@ -74,7 +74,8 @@ flowchart TD
 ### 3. 模型装配与幂等提交
 
 - **模型与服务加载**：[configs/service.py](../general-rollout/configs/service.py) 将公开模型档案 [configs/models.json](../general-rollout/configs/models.json) 与受限服务文件 `.private/llm/<service>.env`（提供 `url`、`token` 及可选 `sandbox_url`）合成单 provider 单 model 配置。沙盒作答优先使用 `sandbox_url`（如内网私网网关），开发机裁判始终使用 `url`，请求失败时不自动切换地址。
-- **模板净化与隐密传参**：[backends/abra.py](../general-rollout/backends/abra.py) 在提交前先通过 `abra profile --json` 校验平台共享模板 `revision` 并将模板内置的所有 `agentConfig.env` 与 `agentConfig.secretEnv` 显式置 `null`（清空默认生物服务地址与密钥）。完整提交体通过 `/dev/shm` 匿名临时文件描述符（`/proc/self/fd/<fd>`）交给 `abra submit <uuid>`，不落盘明文凭据。
+- **源码和资源。** [提交器](../general-rollout/backends/abra.py)按 Harness 在请求顶层固定 `repo` 和 `commit`，在 `config` 中设置 DinD 开关和外层资源。内层容器限制取自题目协议。原生 [CLI 参数](cli-guide.md)和[资源规格](resources-config.md)与[框架配置](../general-rollout/README.md#沙箱资源与提交参数)分别核对。
+- **模板净化与凭据传递。** [backends/abra.py](../general-rollout/backends/abra.py) 在提交前先通过 `abra profile --json` 校验平台共享模板 `revision` 并将模板内置的所有 `agentConfig.env` 与 `agentConfig.secretEnv` 显式置 `null`（清空默认生物服务地址与密钥）。完整提交体通过 `/dev/shm` 匿名临时文件描述符（`/proc/self/fd/<fd>`）交给 `abra submit <uuid> <input-json>`，不落盘明文凭据。
 - **先留痕再提交**：每次提交前先生成固定 UUIDv4 并落盘脱敏的 `runs/<uuid>/receipt.json`（含 `payload_sha256`、`endpoint_sha256`、样本映射）。若提交过程网络中断状态不明，后续只按原 UUID 调用 `abra status` 对账或执行 `resume-unconfirmed`，严禁生成新 UUID 盲目重提。
 - **微批合并**：控制器将同数据集、同后端的就绪样本按 `min_batch`（默认 4）、`max_batch`（默认 32）与 `merge_seconds`（默认 10 秒）合批为一个 Run 提交，减少平台调度开销与碎片化。
 

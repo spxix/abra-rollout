@@ -20,7 +20,7 @@
 
 **上游 429 可能只出现在助手错误字段。** 面板按 HTTP 状态统计时会漏报。按会话和请求核对助手错误、响应时间及用量，区分重试恢复、持续中断和明确额度耗尽。降低新增并发后，观察新错误、成功响应与异常终止是否同步改善。工具题还要分别核查作答终态与实际产物，已有通过测试的补丁也可能来自中断会话。[Task-9 实测](abra-tasks/task-9-kimi-k31-pro/report.md#多轮阶段的上游-429)
 
-**平台排队数不能直接换算成实际运行并发。** [Task-29 同一窗口](abra-tasks/task-29-general-rollout/plan.md#首批与第二批重叠派发)的 256 个作答槽中，平台显示 247 题排队，同时能观测到 190 个会话。两种状态有重叠，不能从占槽数中直接扣除排队数。按路由分窗观察成功请求数、作答完成数和 429、异常终止情况，结合剩余预算调整并发。按发起时刻统计每分钟请求数（RPM，含重试），按返回用量分别估算每分钟输入和输出 token（TPM）。多轮重发历史会推高输入，短时重试会推高 RPM。持续观察到长上下文阶段，吞吐恶化时先限制新增，让在途自然回落。
+**平台排队数不能直接换算成实际运行并发。** [Task-29 同一窗口](abra-tasks/task-29-general-rollout/plan.md#首批暂结与后续派发)的 256 个作答槽中，平台显示 247 题排队，同时能观测到 190 个会话。两种状态有重叠，不能从占槽数中直接扣除排队数。按路由分窗观察成功请求数、作答完成数和 429、异常终止情况，结合剩余预算调整并发。按发起时刻统计每分钟请求数（RPM，含重试），按返回用量分别估算每分钟输入和输出 token（TPM）。多轮重发历史会推高输入，短时重试会推高 RPM。持续观察到长上下文阶段，吞吐恶化时先限制新增，让在途自然回落。
 
 [Task-9 的分窗实测](abra-tasks/task-9-kimi-k31-pro/report.md#并发设置与限流证据)中，普通版单轮闭卷用过 128 槽，DeepSWE 和 OfficeQA 降至 32 后仍再次集中限流，后续使用 16 槽。相似多轮负载可从 16 保守试起。HighSpeed 在两个五路重叠窗口均拒绝第六路。EAS 高并发下生成变慢，11 槽补测明显提速。更换供应商、时段或任务后应重新观测，不能据此推定固定并发上限或具体 TPM 配额。
 
@@ -46,13 +46,13 @@
 
 **独立判分和作答可以使用不同底座。** 恢复和核销时按 Run 阶段核对回执。DeepCoder 本地作答、无网 DinD 判分，若两阶段都与作答底座比较，会在已收分且导出成功后误报归属冲突。复用派发时的底座选择规则，按冻结输入回读两阶段原件及终态，不重跑模型。[实测核销](abra-experiments/task-13-omni/alignment-deepcoder/checks/ownership.json)与[回归用例](general-rollout/tests/test_run.py)。
 
-**eval-pre 提交需显式指定源码仓库。** 旧版 `abra submit` 透传请求，只有 `commit` 时可能返回 `400 bad_request`。私仓 CLI 0.1.15 的运行配置要求 `repo`。AbraNext 请求顶层填 `repo=abranext`，保留完整提交 SHA。先按原 UUID 查状态，确认未受理后为变更后的请求另存回执。见[缺少字段时的拒绝记录](abra-experiments/task-13-omni/g1/b6a7caeaa6c5/default/runs/cf5a1dc5-9888-4f5b-a014-dc1482557367/)和[补齐后的受理记录](abra-experiments/task-13-omni/g1/b6a7caeaa6c5/default-abranext/runs/81dbdae6-28a3-43db-8443-1fa33bc7e66b/)。
+**eval-pre 要求显式指定源码仓库，旧客户端也受此约束。** 0.1.14 的 `abra run` 没有 `--repo`，但 `abra submit` 可以透传含 `repo` 的请求。Task-13 只传提交 SHA 时两次收到 `400 bad_request`，补齐 `repo=abranext` 后获受理。0.1.15 起 `run` 和 `start` 使用 `--repo` 或 TOML 的 `repo`。原始请求仍由调用方写入匹配的 `repo` 与 `commit`，当前[框架](general-rollout/backends/abra.py)按 Harness 自动填写。见[缺少字段时的拒绝记录](abra-experiments/task-13-omni/g1/b6a7caeaa6c5/default/runs/cf5a1dc5-9888-4f5b-a014-dc1482557367/)和[补齐后的受理记录](abra-experiments/task-13-omni/g1/b6a7caeaa6c5/default-abranext/runs/81dbdae6-28a3-43db-8443-1fa33bc7e66b/)。
 
 **同账号并行时，用实验回执识别在途 Run，并按资源归属核销。** [跨批采集](general-rollout/README.md#跨批采集入口)默认只按本实验账本占用并发，外部 Run 不阻塞构建或派发。需要独占账号时，在初始化前设置 `exclusive_account=true`。本实验未确认的提交继续占槽，涉及云端删除时仍须核对全账号及资源归属。以下是[通用评测框架](general-eval/)的并行核销约定。两个控制器放在同一父目录，各自保存唯一 Run 回执和云资源账本。后启动的实验可能将前者的临时标签记入创建前快照。先结束的一方核销后，以仓库、归属、摘要及删除意图解释这些标签的消失，原始镜像仍须逐一核对。双边核销前保留目录。[双实验验证](abra-experiments/task-8-general-eval-framework/validation/parallel/README.md)记录另一方仍在途时的派发和核销。
 
 **推理档位须分开核对发出值和上游生效值。** Infron 的标准档可路由到不同供应商。固定 Moonshot 后，原生最高档和无效档位都能生成思考。先核对逐轮请求、路由和思考回传，再向供应商核实实际档位。比较对象参数时先核对结构，按平台回读的键序计算请求摘要。[直连对照与沙盒证据](abra-tasks/task-7-kimi-k31-pro/plan.md#infron-服务兼容性)
 
-**共享并发时按题放行，优先启动耗时长的题源。** [Task-7](abra-tasks/task-7-kimi-k31-pro/plan.md) 等待 HLE 首题时，已就绪的 AA 未获派发，近 30 分钟累计空闲 34.47 槽时。保留来源内部题序，逐题核验镜像摘要和环境，只暂缓依赖未就绪的题。上批进入长尾后，用下一批在所有未决结果下都能入选的题池前缀补位，结算后再补动态差额。[Task-29](abra-tasks/task-29-general-rollout/plan.md#首批与第二批重叠派发) 第二批提前确定 736 题，保留 264 题待调整。用就绪、派发和完成时间核对跨批重叠及全程空闲槽时。
+**共享并发时按题放行，优先启动耗时长的题源。** [Task-7](abra-tasks/task-7-kimi-k31-pro/plan.md) 等待 HLE 首题时，已就绪的 AA 未获派发，近 30 分钟累计空闲 34.47 槽时。保留来源内部题序，逐题核验镜像摘要和环境，只暂缓依赖未就绪的题。上批进入长尾后，用下一批在所有未决结果下都能入选的题池前缀补位，结算后再补动态差额。[Task-29](abra-tasks/task-29-general-rollout/plan.md#首批暂结与后续派发) 第二批提前确定 736 题，保留 264 题待调整。用就绪、派发和完成时间核对跨批重叠及全程空闲槽时。
 
 **独立验证有积压却长期只有一个在途时，先核对沙盒余量。** [调度器](general-rollout/core/dispatch.py)在总量紧张时先为验证留一个位置，再优先补作答。要让两侧同时满载，沙盒总量须容纳作答与独立验证之和。若裁判与作答共享服务，还要为两者之和预留服务额度。当前工具作答只占作答和沙盒额度，`tool_reserved` 用于观测。复现旧批次时另查共用的工具槽。[Task-17 的 KD 验证](abra-tasks/task-17-deepseek-1214/report.md#并发与调度)在工具槽从 48 提至 144 后由 1 个在途增到 8 个，按回执起止时间统计的实际运行峰值为 7 个。
 
@@ -68,7 +68,7 @@
 
 **平台失败状态需要和任务预算一起核对。** AutomationBench 第 50 轮终止可能显示失败。核对截止轮未继续执行工具、终止原因、工具白名单和原始状态摘要后，按官方断言判分，禁止因预算耗尽重采。未注册调用只有能逐一配对到调度器拒绝记录时才可判为未执行。[首行证据](abra-tasks/task-5-frontier-bench/report.md#失败归因与协议差异)
 
-**使用 `abra submit` 时须在请求体顶层显式传入 40 位小写 `commit` SHA 与固定 UUID。** `abra run` 会校验并构造 `commit` 字段，但底层 `abra submit <run-id> <input-json>` 仅透传 JSON，不会自动补齐 `commit`（漏传会回退至平台共享默认镜像）。分批调度脚本统一采用文件锁 + 提交前落盘脱敏 `receipt.json` + 固定 UUID 幂等提交，网络或状态不明时先用原 UUID 查 `abra status`，避免像 `examples/deepseek/run.py` 随机生成 UUID 造成重复提交。此外，通过 `/proc/self/fd/<fd>` 匿名描述符传入请求体时，`cases[].files[].src` 必须写为普通文件的绝对路径（否则 CLI 相对 `/proc/self/fd` 解析附件路径会失败）。第五轮有两个独立验证样本的同一提交回执为 `accepted=false`，且一直没有平台观测。原 UUID 返回 404、账号分页清单无此 Run 后，按归档原件重建相同请求并验明摘要，以原 UUID 恢复提交，保留了两道题的首次作答。[Task-2 批次实现](abra-experiments/task-2-math-knowledge/run.py) · [第五轮同 UUID 的查询与两次提交回执](abra-experiments/task-13-omni/round5-deepswe/runs/82728d24-e12f-40a5-8e78-8d0b8a018111/)
+**固定 UUID 和请求摘要后再提交。** 使用 `abra submit <run-id> <input-json>` 时，UUID 是命令参数。按 [CLI Guide](docs/cli-guide.md) 准备请求体，在文件锁内先落盘脱敏 `receipt.json`。状态不明先按原 UUID 查 `abra status`。保持原请求和 UUID 重试，变更请求前先确认未受理并另存回执。此外，通过 `/proc/self/fd/<fd>` 匿名描述符传入请求体时，`cases[].files[].src` 必须写为普通文件的绝对路径（否则 CLI 相对 `/proc/self/fd` 解析附件路径会失败）。第五轮有两个独立验证样本的同一提交回执为 `accepted=false`，且一直没有平台观测。原 UUID 返回 404、账号分页清单无此 Run 后，按归档原件重建相同请求并验明摘要，以原 UUID 恢复提交，保留了两道题的首次作答。[Task-2 批次实现](abra-experiments/task-2-math-knowledge/run.py) · [第五轮同 UUID 的查询与两次提交回执](abra-experiments/task-13-omni/round5-deepswe/runs/82728d24-e12f-40a5-8e78-8d0b8a018111/)
 
 **核对 `abra profile --run` 时严禁直接打印原始 `env` 字典。** 顶层注入的自定义环境变量（如模型配置 JSON 或沙盒凭据）在任务保留期内会原样出现在 `abra profile --run <id> --json` 返回体中；验收脚本只能在进程内存比对键名集合或做脱敏断言，禁止向终端或日志回显值。
 

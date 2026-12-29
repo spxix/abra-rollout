@@ -4,6 +4,8 @@
 
 当评测任务要求每道题运行在独立的预置容器镜像中时，外层 `AbraNext` 容器仅主持会话与平台轨迹归档，内层题目沙盒与干净判分实例均由同地域上海 FC Agent Sandbox 按需承载；题目镜像可由 ACR 企业版直接订阅，或经上海 VPC 分析机流式同步入上海内网 ACR，不在开发机维护本地 Docker 镜像存储，也不经过线上单副本 Pre `Dragonite` 服务。本手册给出已实测验证的云资源参数、SDK 兼容约束，以及新数据集批量导入镜像与 FC 模板生命周期 SOP。
 
+Abra 的 [`config.resources`](resources-config.md) 设置外层云沙箱规格。选用 FC 模板时，`cpuMillis` 必须是 1000 的整数倍，不能传 `ephemeralStorageGiB` 或请求级 `agentConfig.features.egress.allow`。下文通过 E2B SDK 创建的独立评测实例使用各自模板，规格单独核对。
+
 ## 1. 凭据位置与已核实云资源参数
 
 评测私密凭据统一存放在工作区受限目录 `/SPXvePFS/users/wndai/abra-rollout/.private/`（目录 `0700`、文件 `0600`），严禁在终端输出、日志、回执、异常堆栈或代码库中写入任何密钥明文或未脱敏原始 HTTP 响应体。
