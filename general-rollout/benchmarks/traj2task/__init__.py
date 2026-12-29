@@ -11,6 +11,7 @@ Supports two workspace-seeding modes on the 3 shared offline sandbox base images
 from __future__ import annotations
 
 import base64
+import collections
 import io
 import json
 import lzma
@@ -31,8 +32,28 @@ allow_internet = False
 dependencies = ("_closed.py", "_harbor.py")
 
 
+_SOURCES_ROOT = Path(__file__).resolve().parents[3] / ".data/raw/general-rollout"
+_LOCK_CACHE: dict[str, tuple[tuple[int, int, int], dict]] = {}
+
+
+def _resolve_lock(lock: dict, src: Path | None = None) -> dict:
+    if "cases" in lock:
+        return lock
+    rel = lock["dynamic_source_rel"]
+    fp = (src if src is not None else _SOURCES_ROOT) / rel
+    st = fp.stat()
+    sig = (st.st_ino, st.st_mtime_ns, st.st_size)
+    cached = _LOCK_CACHE.get(str(fp))
+    if cached and cached[0] == sig:
+        return cached[1]
+    data = json.loads(fp.read_text(encoding="utf-8"))
+    _LOCK_CACHE[str(fp)] = (sig, data)
+    return data
+
+
 def image(lock, cid):
-    return lock["cases"][cid]["image"]
+    resolved = _resolve_lock(lock)
+    return resolved["cases"][cid]["image"]
 
 
 def _pack_tar(members: dict[str, bytes]) -> bytes:
@@ -93,9 +114,10 @@ def _base_tar_to_git_patch(base_tar: bytes) -> bytes:
 def _make_workdir_reset_command(workdir: str) -> str:
     q_wd = shlex.quote(workdir)
     return (
-        f"set -eu; mkdir -p {q_wd} /opt/task; cd {q_wd}; "
+        f"set -eu; mkdir -p {q_wd} /opt/task; chown -R root:root {q_wd} /opt/task; cd {q_wd}; "
         "rm -rf -- .git * .[!.]* ..?* 2>/dev/null || true; "
         "git init -q --template= -b main; "
+        "git config core.logAllRefUpdates false; "
         "git -c user.name=Evaluator -c user.email=evaluator@localhost commit --allow-empty -qm empty"
     )
 
@@ -127,20 +149,44 @@ def _make_setup_command(base_tar: bytes, workdir: str) -> str:
 def prepare(src, lock, wanted=None):
     from .._closed import digest
 
-    path = src / lock["archive_rel"]
-    if digest(path) != lock["archive_sha256"]:
-        raise ValueError("traj2task archive mismatch")
-    wanted_set = set(wanted) if wanted is not None else None
-    with zipfile.ZipFile(path) as z:
-        for cid, meta in sorted(lock["cases"].items()):
-            if wanted_set is not None and cid not in wanted_set:
-                continue
+    resolved = _resolve_lock(src=src, lock=lock)
+    all_cases = resolved["cases"]
+    archives_map = resolved.get("archives") or {}
+    default_arc = resolved.get("archive_rel", "")
+    default_sha = resolved.get("archive_sha256", "")
+
+    if wanted is not None:
+        cids = sorted(set(wanted) & all_cases.keys())
+    else:
+        cids = sorted(all_cases.keys())
+
+    by_archive: dict[str, list[str]] = collections.defaultdict(list)
+    for cid in cids:
+        arc = all_cases[cid].get("archive_rel") or default_arc
+        by_archive[arc].append(cid)
+
+    opened_zips: dict[str, zipfile.ZipFile] = {}
+    namelists: dict[str, list[str]] = {}
+    try:
+        for arc in sorted(by_archive):
+            exp_sha = all_cases[by_archive[arc][0]].get("archive_sha256") or archives_map.get(arc) or default_sha
+            zpath = src / arc
+            if digest(zpath) != exp_sha:
+                raise ValueError(f"traj2task archive mismatch: {arc}")
+            zf = zipfile.ZipFile(zpath)
+            opened_zips[arc] = zf
+            namelists[arc] = zf.namelist()
+
+        for cid in cids:
+            meta = all_cases[cid]
+            arc = meta.get("archive_rel") or default_arc
+            z = opened_zips[arc]
             base = meta["folder"]
             cfg = tomllib.loads(z.read(base + "task.toml").decode())
             prompt_b = z.read(base + "instruction.md")
             tests = {
                 n[len(base) + len("tests/"):]: z.read(n)
-                for n in z.namelist()
+                for n in namelists[arc]
                 if n.startswith(base + "tests/") and not n.endswith("/")
             }
             if "test.sh" not in tests or "base.tar" not in tests:
@@ -151,7 +197,6 @@ def prepare(src, lock, wanted=None):
             workdir = (cfg.get("environment") or {}).get("workdir", "/app/repo")
             q_wd = shlex.quote(workdir)
             workdir_ready = bool(meta.get("workdir_ready", False))
-            max_steps = int((cfg.get("agent") or {}).get("max_steps", 200))
 
             files = {
                 "instruction.md": prompt_b,
@@ -167,41 +212,69 @@ def prepare(src, lock, wanted=None):
                 "reward.txt": output("reward.txt", required=True),
                 "reward.json": output("reward.json", required=False),
                 "test-stdout.txt": output("test-stdout.txt", required=False, log=True),
+                "candidate.diff": output("candidate.diff", required=False),
             }
             collect_and_verify = (
                 "set -e; mkdir -p /logs/artifacts /logs/verifier /tests; "
                 "tar -xf /tests/tests_bundle.tar -C /tests; "
                 "rm -f /tests/tests_bundle.tar; "
-                f"(git -c safe.directory='*' -C {q_wd} add -A >/dev/null 2>&1 || true); "
-                f"(git -c safe.directory='*' -C {q_wd} diff --cached --binary HEAD > /logs/artifacts/model.patch 2>/dev/null || : > /logs/artifacts/model.patch); "
-                "bash /tests/test.sh"
+                'W=$(mktemp -d); mkdir -p "$W/repo"; cd "$W/repo"; '
+                "tar --no-same-owner -xf /tests/base.tar; "
+                "git init -q --template= -b main; git add -A; "
+                "git -c user.name=c -c user.email=c@localhost commit --allow-empty -qm base; "
+                "find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +; "
+                f"(tar -C {q_wd} --exclude=.git --exclude=__pycache__ --exclude=.pytest_cache "
+                "--exclude=.mypy_cache --exclude=.ruff_cache --exclude='*.pyc' --exclude=node_modules "
+                "--exclude=target --exclude=.cargo --exclude=CMakeFiles --exclude=.cache --exclude=.venv "
+                "--exclude=venv --exclude='*.o' --exclude='*.rlib' --exclude='*.rmeta' -cf - . 2>/dev/null || true) "
+                "| tar --no-same-owner -xf -; "
+                "git add -A -f >/dev/null 2>&1 || true; "
+                "git diff --cached --binary --no-ext-diff --no-textconv HEAD > /logs/artifacts/model.patch 2>/dev/null || : > /logs/artifacts/model.patch; "
+                'cd / && rm -rf "$W"; '
+                "bash /tests/test.sh; "
+                "(head -c 65536 /logs/artifacts/model.patch > /logs/verifier/candidate.diff 2>/dev/null || true); "
+                "(test -s /logs/verifier/candidate.diff || echo '# (no text diff)' > /logs/verifier/candidate.diff)"
             )
             if workdir_ready:
                 init_patch = _base_tar_to_git_patch(base_tar)
-                files["initial.patch"] = init_patch
-                spec = dict(
-                    cwd=workdir,
-                    task_env=(cfg.get("environment") or {}).get("env", {}),
-                    artifact_mode="git_patch",
-                    patch_source="worktree",
-                    max_steps=max_steps,
-                    timeout_sec=int((cfg.get("agent") or {}).get("timeout_sec", 1200)),
-                    allow_internet=False,
-                    setup_command=_make_workdir_reset_command(workdir),
-                    pre_solve=dict(file="initial.patch", sha256=sha(init_patch)),
-                    post_verify=dict(
-                        command=collect_and_verify,
-                        timeout_sec=int((cfg.get("verifier") or {}).get("timeout_sec", 300)),
-                        files=hidden,
-                        outputs=outputs,
-                    ),
-                )
+                if init_patch:
+                    files["initial.patch"] = init_patch
+                    spec = dict(
+                        cwd=workdir,
+                        task_env=(cfg.get("environment") or {}).get("env", {}),
+                        artifact_mode="git_patch",
+                        patch_source="worktree",
+                        timeout_sec=int((cfg.get("agent") or {}).get("timeout_sec", 1200)),
+                        allow_internet=False,
+                        setup_command=_make_workdir_reset_command(workdir),
+                        pre_solve=dict(file="initial.patch", sha256=sha(init_patch)),
+                        post_verify=dict(
+                            command=collect_and_verify,
+                            timeout_sec=int((cfg.get("verifier") or {}).get("timeout_sec", 300)),
+                            files=hidden,
+                            outputs=outputs,
+                        ),
+                    )
+                else:
+                    spec = dict(
+                        cwd=workdir,
+                        task_env=(cfg.get("environment") or {}).get("env", {}),
+                        artifact_mode="final_message",
+                        timeout_sec=int((cfg.get("agent") or {}).get("timeout_sec", 1200)),
+                        allow_internet=False,
+                        setup_command=_make_workdir_reset_command(workdir),
+                        post_verify=dict(
+                            command=collect_and_verify,
+                            timeout_sec=int((cfg.get("verifier") or {}).get("timeout_sec", 300)),
+                            files=hidden,
+                            outputs=outputs,
+                        ),
+                    )
             else:
                 spec = dict(
                     cwd="/",
                     task_env=(cfg.get("environment") or {}).get("env", {}),
                     artifact_mode="final_message",
-                    max_steps=max_steps,
                     timeout_sec=int((cfg.get("agent") or {}).get("timeout_sec", 1200)),
                     allow_internet=False,
                     setup_command=_make_setup_command(base_tar, workdir),
@@ -213,9 +286,19 @@ def prepare(src, lock, wanted=None):
                     ),
                 )
             yield cid, (files, spec, encoded({"id": cid, "primary_stack": meta.get("primary_stack", "")}))
+    finally:
+        for z in opened_zips.values():
+            z.close()
 
 
 def grade(ref, a, files, *, src, lock):
+    receipt = a.get("receipt") or {}
+    cmd_exit = receipt.get("command_exit")
+    issues = receipt.get("verifier_issues") or {}
+
+    if cmd_exit in (124, 137):
+        return dict(score=0, label="verifier_timeout")
+
     raw_txt = (files.get("reward.txt") or b"").strip()
     if raw_txt in (b"1", b"1.0"):
         value = 1
@@ -224,9 +307,11 @@ def grade(ref, a, files, *, src, lock):
     else:
         raise ValueError(f"invalid traj2task reward.txt: {raw_txt!r}")
 
-    receipt = a.get("receipt") or {}
-    if receipt.get("command_exit") != 0 or receipt.get("verifier_issues"):
-        raise ValueError("incomplete traj2task verification")
+    fatal_issues = {k: v for k, v in issues.items() if k not in ("candidate.diff", "reward.json", "test-stdout.txt")}
+    if value == 1 and (cmd_exit != 0 or fatal_issues):
+        raise ValueError("incomplete traj2task verification on passing sample")
+    if value == 0 and ("reward.txt" in issues or (cmd_exit not in (0, 124, 137))):
+        raise ValueError(f"unexpected traj2task verifier failure: exit={cmd_exit}, issues={issues}")
 
     detail = {}
     if "reward.json" in files:
@@ -235,6 +320,6 @@ def grade(ref, a, files, *, src, lock):
         except Exception:
             detail = {}
     if detail.get("outcome") == "verifier_error":
-        raise InconclusiveVerifier(str(detail.get("reason") or "verifier_error"))
+        return dict(score=0, label="verifier_error")
 
     return dict(score=value, label="pass" if value else "fail")
