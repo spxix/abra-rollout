@@ -1,6 +1,6 @@
 # Task-37　通用蒸馏 V3 复盘与复核
 
-按 [brief.md](brief.md) 复用五模型归档和两份正式训练清单，仅在本地复算。分析脚本位于 `/SPXvePFS/users/wndai/abra-rollout` 的 [Task-37 实验目录](../../abra-experiments/task-37-general-data-v3-review/)，使用 `main` 分支，复核基线为 `c534c9402ffbc41a005b7b3cc98d37a246b9bc7f`，接续工作区已有修改。
+按 [brief.md](brief.md) 复用五模型归档和两份正式训练清单，仅在本地复算。分析脚本位于 `/SPXvePFS/users/wndai/abra-rollout` 的 [Task-37 实验目录](../../abra-experiments/task-37-general-data-v3-review/)，使用 `main` 分支，复核基线为 `c534c9402ffbc41a005b7b3cc98d37a246b9bc7f`，分析脚本与报告已推送至 `d90bba123cc1409586b4d2dc69124b01da4dcca9`。
 
 ## 统计口径与验收
 
