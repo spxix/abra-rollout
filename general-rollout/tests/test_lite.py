@@ -119,6 +119,55 @@ class LiteTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build.verified(folder, "b" * 40, "abralite")
 
+    def test_grouped_tool_images_require_exact_attachment(self):
+        from training import segments
+
+        user = dict(role="user", content="read")
+        tools = [dict(type="function", function=dict(name="read"))]
+        answer = dict(role="assistant", content="", reasoning_content="")
+        calls = [
+            dict(id=k, type="function", function=dict(name="read", arguments={}))
+            for k in "ab"
+        ]
+        images = [dict(type="image_url", image_url=dict(url=k)) for k in "ab"]
+        results = [
+            dict(role="tool", tool_call_id=k, name="read", content=[image])
+            for k, image in zip("ab", images)
+        ]
+        whole = [
+            user,
+            dict(answer, tool_calls=calls),
+            *results,
+            dict(answer, content="done"),
+        ]
+        wire = [
+            user,
+            dict(
+                answer,
+                tool_calls=[
+                    dict(c, function=dict(name="read", arguments="{}")) for c in calls
+                ],
+            ),
+            *(dict(r, content="(see attached image)") for r in results),
+        ]
+        label = dict(type="text", text="Attached image(s) from tool result:")
+
+        def split(extra):
+            requests = [
+                ("answer", dict(messages=ms, tools=tools))
+                for ms in ([user], [*wire, *extra])
+            ]
+            with patch.object(segments, "lite_requests", return_value=requests):
+                return segments.lite_split(
+                    [], whole, tools, dict(requests=2, turns=2, compactions=0)
+                )[0]
+
+        attached = dict(role="user", content=[label, *images])
+        self.assertEqual(split([attached]), [(whole, 0, 0, 2)])
+        for extra in ([], [dict(attached, content=[label, *reversed(images)])]):
+            with self.assertRaisesRegex(ValueError, "trajectory integrity"):
+                split(extra)
+
     def test_tool_change_starts_at_new_request(self):
         from training import segments, occ_gate
         from training.reader import fingerprint

@@ -73,6 +73,17 @@ def lite_split(rows, original, tools, trace):
     targets = [i for i, m in enumerate(original) if m["role"] == "assistant"]
     check(len(targets) == trace["requests"] == trace["turns"])
     requests = (v for kind, v in lite_requests(rows) if kind == "answer")
+    # Pi serializes image-only tool results as placeholders plus one user
+    # attachment per group. K3 keeps the images on their original tool calls.
+    images = {}
+    turn = 0
+    for m in original:
+        if m["role"] == "assistant":
+            turn += 1
+        elif m["role"] == "tool" and m["content"] and all(
+            b["type"] == "image_url" for b in blocks(m)
+        ):
+            images[turn, m["tool_call_id"]] = m["content"]
     parts = []
     stats = Counter(compactions=trace["compactions"])
     history = []
@@ -90,9 +101,18 @@ def lite_split(rows, original, tools, trace):
     for n, (idx, request) in enumerate(zip(targets, requests, strict=True)):
         visible = []
         names = {}
+        attached = []
+        retained_from = n - sum(m["role"] == "assistant" for m in request["messages"])
+        turn = retained_from
         for msg in request["messages"]:
             m = dict(msg)
+            if attached and m["role"] != "tool":
+                label = {"type": "text", "text": "Attached image(s) from tool result:"}
+                check(m == {"role": "user", "content": [label, *attached]})
+                attached.clear()
+                continue
             if m["role"] == "assistant":
+                turn += 1
                 m["content"] = m["content"] or ""
                 m["reasoning_content"] = next(
                     (
@@ -119,6 +139,10 @@ def lite_split(rows, original, tools, trace):
                     m["tool_calls"] = calls
             elif m["role"] == "tool":
                 m.setdefault("name", names[m["tool_call_id"]])
+                key = turn, m["tool_call_id"]
+                if m["content"] == "(see attached image)" and key in images:
+                    m["content"] = images[key]
+                    attached.extend(m["content"])
             elif (
                 m["role"] == "user"
                 and any(v["role"] == "assistant" for v in visible)
@@ -127,6 +151,7 @@ def lite_split(rows, original, tools, trace):
             ):
                 m["content"] = "".join(b["text"] for b in m["content"])
             visible.append(m)
+        check(not attached)
         offered = request.get("tools", [])
         changed = visible != history
         if n and (changed or current != offered):
@@ -134,7 +159,7 @@ def lite_split(rows, original, tools, trace):
                 check(visible[-1] == history[-1])
             finish(n)
             start = n
-            lo = n - sum(m["role"] == "assistant" for m in visible)
+            lo = retained_from
             check(lo >= 0)
             stats.update(splits=1, replayed=n - lo, removed=lo)
         current = offered

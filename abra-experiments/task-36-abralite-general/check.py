@@ -1,12 +1,13 @@
 """Synthetic ACP round trip with a loopback provider and an in-memory Docker transport."""
 
-import base64, time, json, os, subprocess, sys, tempfile, threading
+import base64, io, json, os, subprocess, sys, tempfile, threading, time, zipfile
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = Path(__file__).resolve().parents[2]
 LITE = ROOT.parent / "AbraLite"
 sys.path.insert(0, str(ROOT / "general-rollout"))
+import training
 from training import reader, occ_gate, segments
 from training.occ import ingest, line
 from core.files import sha
@@ -15,12 +16,18 @@ from core.files import sha
 STUB = """
 import {DockerGuest} from './packages/pi/abra-core/general/dind.ts';
 import {writeFile, readFile, mkdir} from 'node:fs/promises';
-import {dirname} from 'node:path';
+import {appendFileSync} from 'node:fs';
+import {channel} from 'node:diagnostics_channel';
+channel('abra:log').subscribe(event=>{
+  if(event.type==='compaction_microcompact')
+    appendFileSync(new URL('./micro.jsonl',import.meta.url),JSON.stringify(event)+'\\n');
+});
 Object.assign(DockerGuest.prototype,{
   async start(_image,cwd,_limits,_net,_expected,dir){
     this.files.exists=async()=>false;
     this.commands.run=async cmd=>({stdout:cmd.includes('overcommit_memory')?'1':'/bin'});
-    this.files.read=async path=>readFile(path);
+    this.files.read=async path=>readFile(path.startsWith('/app/')
+      ? new URL('.'+path,import.meta.url) : path);
     this.files.makeDir=async path=>mkdir(path,{recursive:true});
     this.files.write=async (path,data)=>writeFile(path,data);
     return {user:'1001',path:'/bin',cwd};
@@ -82,8 +89,118 @@ def roundtrip(gated, root, ms, tools, parts):
     return gated
 
 
+# Run the same locked tokenizer bundle as the analysis host (CPython 3.11).
+K3 = """
+import json, sys, reader, segments
+from pathlib import Path
+rows = list(map(json.loads, Path(sys.argv[1]).read_bytes().splitlines()))
+tok = reader.tokenizer(Path.cwd())
+ms, tools, trace = reader.project(rows)
+base = segments.measure(tok, ms, tools)
+ref = dict(base, projection_sha256=reader.fingerprint([ms, tools]), source=dict(compactions=0))
+_, _, parts = segments.prepare(tok, rows, ref)
+targets, counts = [], []
+for meta, messages, _ in parts:
+    proof = segments.read_segment(tok, messages, tools, meta)
+    n = len(proof["supervision"])
+    assert n and proof["supervision"] == proof["spans"][-n:]
+    assert proof["images"] == (base["images"][5:] if meta["segment"] else base["images"])
+    targets.extend(proof["targets"][-n:])
+    counts.append([n, len(proof["images"])])
+assert targets == base["targets"]
+print(json.dumps(dict(whole=base["k3"], images=base["images"], targets_and_images=counts)))
+"""
+
+
+def check_tool_images(path, rows, requests, gated, folded):
+    root = path.parents[1]
+    results = [r for r in rows if r.get("message", {}).get("role") == "toolResult"]
+    edits = [r for r in rows if r["type"] == "context_edit"]
+    assert len(results) == 9 and len(edits) == (5 if folded else 0)
+    raw = [(root / f"app/{i}.png").read_bytes() for i in range(1, 10)]
+    urls = ["data:image/png;base64," + base64.b64encode(b).decode() for b in raw]
+    assert len(set(urls)) == 9
+    for i, row in enumerate(results, 1):
+        msg = row["message"]
+        assert not msg["isError"] and msg["toolName"] == "read" and msg["toolCallId"] == f"call{i}"
+        [image] = msg["content"]
+        assert image["type"] == "image" and image["mimeType"] == "image/png"
+        assert base64.b64decode(image["data"], validate=True) == raw[i - 1]
+
+    log = root / "micro.jsonl"
+    assert log.exists() == folded and not gated["info"]["compact"]
+    omitted = [f"[Previous image omitted; source path: /app/{i}.png]" for i in range(1, 6)]
+    if folded:
+        [event] = map(json.loads, log.read_text().splitlines())
+        assert (
+            event["reason"] == "image_budget"
+            and event["folded_images"] == event["folded_tool_results"] == 5
+        )
+        assert [e["targetId"] for e in edits] == [r["id"] for r in results[:5]]
+        assert [e["replacement"] for e in edits] == [
+            dict(content=[dict(type="text", text=s)]) for s in omitted
+        ]
+        # Repair the parent chain so a missing edit must be detected by replay.
+        drop = edits[0]
+        damaged = [
+            dict(r, parentId=drop["parentId"]) if r.get("parentId") == drop["id"] else r
+            for r in rows
+            if r is not drop
+        ]
+        assert occ_gate.check_structural_track(damaged)["projection_sha256"] is None
+
+    counts = []
+    for n, request in enumerate(requests):
+        ms = request["messages"]
+        images = [url for m in ms for url in segments.pictures(m)]
+        replaced = omitted if folded and n == 9 else []
+        assert images == urls[len(replaced) : n]
+        assert [m["content"] for m in ms if m["role"] == "tool"] == (
+            replaced + ["(see attached image)"] * (n - len(replaced))
+        )
+        counts.append(len(images))
+    assert gated["ok"] == (not folded) and gated["segments"] == (2 if folded else 1)
+    assert gated["errors"] == ({"conversation_not_ending_on_assistant": 1} if folded else {})
+    parts = [json.loads(line)["messages"] for line in gated["raw"].splitlines()]
+    ends = [ms[-1]["role"] for ms in parts]
+    assert ends == (["tool", "assistant"] if folded else ["assistant"])
+    expected = [(urls, [False] * 10)]
+    if folded:
+        expected = [(urls, [False] * 9), (urls[5:], [True] * 9 + [False])]
+    for ms, (images, masks) in zip(parts, expected, strict=True):
+        assert [u for m in ms if m["role"] == "tool" for u in segments.pictures(m)] == images
+        assert [bool(m.get("mask")) for m in ms if m["role"] == "assistant"] == masks
+
+    k3 = root / "k3"
+    with zipfile.ZipFile(io.BytesIO(base64.b64decode(training.bundle()))) as z:
+        z.extractall(k3)
+    (k3 / "segments.py").write_bytes(Path(segments.__file__).read_bytes())
+    cmd = "uv --offline run --no-project --isolated --python 3.11 --with pillow==11.3.0 python -EB -c"
+    proof = json.loads(subprocess.check_output([*cmd.split(), K3, str(path)], cwd=k3))
+    assert proof.pop("images") == list(map(sha, raw))
+    assert proof["targets_and_images"] == ([[9, 9], [1, 4]] if folded else [[10, 9]])
+    return dict(
+        journal_sha256=sha(path.read_bytes()),
+        image_hashes_sha256=reader.fingerprint(list(map(sha, raw))),
+        first_nine_sha256=reader.fingerprint(requests[:9]),
+        requests_sha256=reader.fingerprint(requests),
+        requests_matched=len(requests),
+        visible_images=counts,
+        edit_targets=[e["targetId"] for e in edits],
+        replacement_sha256=reader.fingerprint(omitted) if folded else None,
+        reason=event["reason"] if folded else None,
+        missing_edit_rejected=True if folded else None,
+        k3=proof,
+        occ_segments=gated["segments"],
+        occ_ends=ends,
+        occ_errors=gated["errors"],
+        occ_readback=gated["ok"],
+    )
+
+
 def run(root, mode):
-    tools = mode in ("tools", "fold", "compact", "guard")
+    pictures = mode in ("tool_image", "image_budget")
+    tools = pictures or mode in ("tools", "fold", "compact", "guard")
     files = {"instruction.md": b"check", "system_prompt.md": b"Exact fixture"}
     spec = dict(
         mode="solve",
@@ -103,6 +220,13 @@ def run(root, mode):
             allow_internet=False,
             enable_subagent=True,
         )
+        if pictures:
+            from PIL import Image
+
+            spec.update(tools=["read"], enable_subagent=False)
+            (root / "app").mkdir()
+            for i in range(1, 10):
+                Image.new("RGB", (32, 32), (i * 24, 0, 0)).save(root / f"app/{i}.png")
         if mode == "guard":
             spec.update(timeout_sec=8, enable_subagent=False)
     elif mode == "image":
@@ -187,11 +311,13 @@ def run(root, mode):
                     if mode == "image":
                         assert "data:image/png;base64," in last
                     delta.update(content=f"closed answer {turn}")
-                elif turn <= 6:
+                elif turn <= (9 if pictures else 6):
                     import re
 
-                    memory = re.search(r"`([^`]+/memory/INDEX.md)`", ms[0]["content"])[1]
-                    if turn == 1:
+                    if pictures:
+                        name, args = "read", dict(path=f"/app/{turn}.png")
+                    elif turn == 1:
+                        memory = re.search(r"`([^`]+/memory/INDEX.md)`", ms[0]["content"])[1]
                         name, args = "write", dict(path=memory, content="anchor")
                     elif turn == 2:
                         assert Path(memory).read_text() == "anchor"
@@ -228,7 +354,7 @@ def run(root, mode):
                         ]
                     )
                 else:
-                    assert "anchor" in last
+                    assert pictures or "anchor" in last
                     delta.update(content="done")
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
@@ -265,14 +391,14 @@ def run(root, mode):
     )
     if mode != "closed":
         entry.update(contextWindow=128000, maxTokens=16384)
-    if mode == "image":
+    if mode == "image" or pictures:
         entry.update(input=["text", "image"])
     env = dict(
         HOME=str(root / "home"),
         ABRA_HARNESS_MODE="general",
         ABRA_GENERAL_TRACE="1",
         ABRA_GENERAL_REQUEST_AUDIT="1",
-        ABRA_MICROCOMPACT_ENABLED="1" if mode == "fold" else "0",
+        ABRA_MICROCOMPACT_ENABLED="1" if mode in ("fold", "image_budget") else "0",
     )
     if mode in ("fallback", "no_fallback"):
         env.update(
@@ -281,7 +407,7 @@ def run(root, mode):
         )
     if mode == "guard":
         env.update(ABRA_TIME_GUARD="1")
-    if mode == "fold":
+    if mode == "fold" or pictures:
         env.update(ABRA_COMPACTION_ENABLED="0")
     if mode == "closed":
         env.update(ABRA_TIME_GUARD="1", ABRA_MEMORY_ENABLED="1", ABRA_TOOL_SPILL_ENABLED="1")
@@ -368,6 +494,11 @@ def run(root, mode):
         assert [v for _, v in restored] == [
             r for r in requests if ("delegated subagent" in str(r["messages"][0])) == child
         ]
+        if pictures:
+            assert not child and not summaries and len(requests) == 10
+            proof = check_tool_images(p, rows, requests, gated, mode == "image_budget")
+            print(mode, json.dumps(proof))
+            continue
         if mode == "closed":
             # Simulate a corrupted request after the Pi hook.
             attempt = next(x["data"] for x in rows if x.get("customType") == "abra.http.start")
@@ -423,7 +554,7 @@ def run(root, mode):
         )
     digest = lambda xs: sorted(sha(json.dumps(x, sort_keys=True).encode()) for x in xs)
     assert digest(actual) == digest(requests)
-    assert turn == {"closed": 2, "guard": 2, "image": 1}.get(mode, 7)
+    assert turn == {"closed": 2, "guard": 2, "image": 1}.get(mode, 10 if pictures else 7)
     if mode in ("compact", "dialogue"):
         assert any("structured handoff" in str(r) for r in requests)
 
@@ -432,6 +563,8 @@ if __name__ == "__main__":
     for mode in sys.argv[1:] or [
         "closed",
         "image",
+        "tool_image",
+        "image_budget",
         "tools",
         "compact",
         "dialogue",
