@@ -93,7 +93,7 @@
 | 教师 | 沿用 [V3.1 的 Carbon](../task-38-general-data-v3-1-resampling/report.md#L55) 单教师，`google/gemini-4-carbon`，high，服务默认采样。[Task-36](../task-36-abralite-general/report.md) 已验收 Lite 执行与回读，本轮新题源与教师组合在正式采集中观察 |
 | 单轮闭卷 | 数学、科学、首轮长文档和视觉共 2,900 题，使用 Local，禁用工具、记忆、子代理和提醒。按 [general_eval_v2 单轮预算](../../eval-recipes/general_eval_v2/README.md)显式设置 400,000 tokens 上下文窗口，输出上限 **256K（262,144 tokens）** |
 | 多轮工具 | 检索、文档计算和独立工具调用共 2,100 题，使用 DinD，仅开放任务工具。沿用 Lite 默认窗口 360,000、单次输出上限 65,536 和默认压缩策略 |
-| 判分与资源 | 复用 [Task-29 裁判与资源配置](../task-29-general-rollout/plan.md#L43)。确定性评分优先，需语义判断时由独立的 DeepSeek 1214 裁判判定，minimal、温度 0、上限 32,768。整轨筛选沿用原专用配置。建议作答、验证、裁判和沙盒分别以 128、16、16、144 为共享上限，按授权容量和实时余量取小。DinD 参考 4 核、12 GiB、50 GiB 临时盘，复用[已登记内层镜像](../../general-rollout/benchmarks/finqa/source.json)，无新增模板计划 |
+| 判分与资源 | 复用 [Task-29 裁判与资源配置](../task-29-general-rollout/plan.md#L43)。确定性评分优先，需语义判断时由独立的 DeepSeek 1214 裁判判定，minimal、温度 0、上限 32,768。整轨筛选沿用原专用配置。按用户追加授权，所有批次共享 [Task-29 第二批配置](../../abra-experiments/task-29-general-rollout/t29-b02/checks/config.json)，作答 256、独立验证 32、裁判 32、沙盒 288。普通作答与工具作答合计，释放后补位。DinD 参考 4 核、12 GiB、50 GiB 临时盘，复用[已登记内层镜像](../../general-rollout/benchmarks/finqa/source.json)，无新增模板计划 |
 
 **预算核验。** 已离线核对[编排端](../../general-rollout/backends/abra.py#L138)能只对闭卷题覆盖窗口和输出上限。Carbon 服务端对 256K 的支持尚未实测。正式采集时按[实际请求](../../general-rollout/backends/audit.py#L36)核对输出上限和剩余窗口，预留 4,096 tokens。单列长输入占用窗口导致的上限下调及服务端拒绝。整题限时 10,800 秒，平台超时覆盖归档和独立验证。
 
@@ -120,3 +120,7 @@
 [来源下载与校验](../../abra-experiments/task-39-general-data-v4-rollout/sources.py)已核对 14 份 HF 发布清单及 MuSiQue 原包。MuSiQue-Ans 训练集 19,938 题，三跳 4,387 题，四跳 1,175 题。EntiWeave 训练集 4,486 行，version 4 有 1,916 行。两套 Molmo2 另有研究教育用途说明、生成模型条款或原图授权问题，未明确适用于本次训练前不派发。Lite 普通输入含任务说明和配置合计最多 10 个文件，超限整题排除。
 
 [去重](../../abra-experiments/task-39-general-data-v4-rollout/isolate.py)覆盖历史各版索引与已审计的全量评测窗口。ScienceWorld 一个旧版索引的 1,001 个偏移不再对应当前物料，逐条使用原记录和题号双摘要校验，全部找回。[计量验收](../../abra-experiments/task-39-general-data-v4-rollout/meter.json)使用原轨完整投影与 OCC 同一编码，核对了 400,000 和 400,001 边界、旧编码误筛及含图历史掩码。共享账号预检限已构建、无新增镜像任务和无 FC 变更的 Local 或 DinD 采集，保留前后快照及归属核查。CLI 0.1.21，Node 24.22.3，eval-pre 身份检查通过。20:51:42 UTC 全量查询在途 0，FC 沙盒 0，派发时更新。
+
+**首批 MuSiQue。** [历史核验](../../abra-experiments/task-39-general-data-v4-rollout/history.json)覆盖 41 个题池、141 版索引、1,792,212 条物料。按分解链绑定实体后再对各跳去重，保留独立原始 ID。[MuSiQue 清单](../../abra-experiments/task-39-general-data-v4-rollout/musique.json)冻结 400 题，其中三跳 360、四跳 40。全部保留干扰段，分页搜索每次最多返回 5 个标题。答案别名和支持段精确匹配与发布方程序逐题对照，另要求实际读取必要段落且返回摘要匹配。
+
+批次 `t39-musique/t39-musique-carbon` 的[逐题预检](../../abra-experiments/task-39-general-data-v4-rollout/t39-musique/offline.json)绑定本地 main 提交 `c988ebda73d00190e142b6b0e5198ef139f0c022`。仓库 HTTPS 无写入凭据，GitHub 连接的创建树请求返回 403，外层 Lite 已推送，编排提交暂存本地。首 Run `d2b5da57-00bb-4f75-b50e-50a1569b76b3`，运行身份按 [runs](../../abra-experiments/task-39-general-data-v4-rollout/t39-musique/t39-musique-carbon/runs/) 下的 UUID 回执定位。21:03:33 UTC 首次分配误将框架 700 路实验上限当作全账号上限，扣除外部占用只分到 1 路。按[共享账号约定](../../general-rollout/README.md)纠正，21:04:07 已预留 128 路，此时评分数为 0。后续按本任务共享上限和实际平台准入派发。

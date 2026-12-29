@@ -14,7 +14,7 @@ from benchmarks import adapter
 require = abra.require
 LITE = ROOT.parent / "AbraLite"
 PIN = HERE.parent / "task-36-abralite-general/eb3fd812e5/build.json"
-CFG = HERE.parent / "task-29-general-rollout/t29-b01/checks/config.json"
+CFG = HERE.parent / "task-29-general-rollout/t29-b02/checks/config.json"
 
 
 def configuration(root, names):
@@ -200,7 +200,7 @@ def prepare_campaign(root, names):
         print("verified", checks, flush=True)
 
 
-def active():
+def active(owned):
     # Scan all additions since the latest full account scan and refresh outstanding UUIDs.
     snapshot = read(sorted(OUT.glob("account-*.json"))[-1])
     head = snapshot["head"]
@@ -220,11 +220,43 @@ def active():
             page = "runs?" + urllib.parse.urlencode({"cursor": data["cursor"]})
             continue
         break
-    return {
-        rid
-        for rid in live
-        if platform.get(platform.run_path(rid))["status"] not in TERMINAL
-    }
+    from concurrent.futures import ThreadPoolExecutor
+    from collections import Counter
+
+    def check(rid):
+        state = platform.get(platform.run_path(rid))
+        require(state["runId"] == rid)
+        if (
+            state["status"] in TERMINAL
+            and (state.get("cleanup") or {}).get("state") == "completed"
+        ):
+            return Counter()
+        cases = state.get("result") or (state.get("progress") or {}).get("cases") or []
+        if not cases:
+            return Counter(unknown=1)
+        return Counter(
+            c.get("state", "unknown")
+            for c in cases
+            if not (
+                c.get("stats")
+                and c.get("state")
+                in ("completed", "failed", "canceled", "cancelled", "timed_out")
+            )
+        )
+
+    with ThreadPoolExecutor(6) as pool:
+        return sum(pool.map(check, live - owned), Counter())
+
+
+def grant(root, batch):
+    # Ordinary shared campaigns reserve their own receipts. Queueing is platform-managed.
+    limits = allocation.bound_for(root)["limits"]
+    counts = active(set(controller.receipts(batch)))
+    stamp = dict(at=abra.now(), external=counts, grant=limits)
+    with (root / "capacity.jsonl").open("ab") as f:
+        f.write(json.dumps(stamp).encode() + b"\n")
+    allocation.grant(root, {batch.name: limits})
+    return limits["slots"]
 
 
 def run(root):
@@ -233,7 +265,9 @@ def run(root):
         checked = read(root / "offline.json")
         require(
             checked["manifest"] == read(batch / "manifest.sha256")
-            and checked["source"] == campaign.source_version()
+            and (read(batch / "operational-update.json")["source_commit"]
+                 if (batch / "operational-update.json").exists() else checked["source"])
+            == campaign.source_version()
         )
         c = read(batch / "config.json")
         abra.preflight(c)
@@ -241,31 +275,7 @@ def run(root):
             not grade.quota(c).paused()
             and not grade.quota(read(batch / "schedule.json")["judge"]).paused()
         )
-        owned = set(controller.receipts(batch))
-        outside = active() - owned
-        limits = read(root / "limits.json")["limits"]
-        reservations = 0
-        for rid in outside:
-            state = platform.get(platform.run_path(rid))
-            if state["status"] not in TERMINAL:
-                require(state["runId"] == rid)
-                busy = state.get("concurrency") or len(
-                    state.get("result")
-                    or (state.get("progress") or {}).get("cases")
-                    or []
-                )
-                require(type(busy) == int and busy > 0)
-                reservations += busy
-        limits["slots"] -= reservations
-        limits["sandbox_slots"] -= reservations
-        require(limits["slots"] > 0)
-        stamp = dict(
-            at=abra.now(), other=len(outside), reserved=reservations, grant=limits
-        )
-        with (root / "capacity.jsonl").open("ab") as f:
-            f.write(json.dumps(stamp).encode() + b"\n")
-        print(stamp, flush=True)
-        allocation.grant(root, {batch.name: limits})
+        grant(root, batch)
         controller.run(batch)
 
 

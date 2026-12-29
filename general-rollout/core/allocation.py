@@ -57,11 +57,26 @@ def init(root, batches, limits):
         )
 
 
+def bound_for(root):
+    original = read(root / "limits.json")
+    amendment = root / "capacity-change.json"
+    if not amendment.exists():
+        return original
+    change = read(amendment)
+    require(change["campaign"] == read(root / "experiment.sha256"))
+    require(change["before"] == original)
+    limits = change["limits"]
+    require(limits.keys() == CAPACITY.keys())
+    require(all(original["limits"][k] <= v <= MAX_CAPACITY[k]
+                for k, v in resize({}, limits).items()))
+    return dict(original, limits=limits)
+
+
 @contextmanager
 def transaction(root):
     with (root / "allocation.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        bound = read(root / "limits.json")
+        bound = bound_for(root)
         state = read(root / "allocation.json")
         require(list(state) == bound["batches"])
         previous = encoded(state)

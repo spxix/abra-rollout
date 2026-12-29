@@ -126,6 +126,23 @@ def manifest(root, base, *, historical=False, archived=False):
     )
     if any(frozen[k] != v for k, v in protocol(root).items()):
         raise RolloutError("protocol_drift", "manifest", field="schedule")
+    # Capacity changes and wire-audit fixes can coexist with unfinished dispatch.
+    # Keep the original manifest, inputs, receipts and dispatcher immutable.
+    change = root / "operational-update.json"
+    if change.exists() and not (historical or archived):
+        from . import campaign, allocation
+        update = read(change)
+        changed = {p: sha((base / p).read_bytes()) for p, h in m["versions"].items()
+                   if sha((base / p).read_bytes()) != h}
+        if (update["source_commit"] != campaign.source_version()
+                or update["manifest"] != read(root / "manifest.sha256")
+                or update["versions"] != changed
+                or not set(changed) <= {"core/ledger.py", "core/allocation.py", "backends/audit.py"}
+                or update["capacity"] != allocation.bound_for(root.parent)
+                or any(sha((root / "runs" / rid / "receipt.json").read_bytes()) != digest
+                       for rid, digest in update["receipts"].items())):
+            raise ValueError("operational change drift")
+        historical = True
     audit_resume = root / "audit-replay.json"
     if audit_resume.exists() and not (historical or archived):
         from . import campaign

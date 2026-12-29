@@ -83,7 +83,12 @@ def check_params(params, entry, output_limit=None, context_tokens=None, *, lite=
             "response_format" not in params
             and params.get("n", fingerprint(1)) == fingerprint(1)
         )
-    expected.update(sampling, **extra)
+    # AbraLite journals the nested body supplied by the provider verbatim.
+    if lite and extra and "extra_body" in params:
+        require(not params.keys() & extra.keys())
+        expected.update(sampling, extra_body=extra)
+    else:
+        expected.update(sampling, **extra)
     require(field not in expected)
     exclusive = {
         "max_tokens",
@@ -334,7 +339,16 @@ def audit_wire(wire, entry, allowed, skipped=(), estimates=None):
             if entry.get("id") == "google/gemini-4-carbon" or entry.get(
                 "compat", {}
             ).get("requiresReasoningContentOnAssistantMessages"):
-                require(data["replay"] == previous)
+                replay = previous
+                if data.get("harness") == "abralite" and entry["id"] == "google/gemini-4-carbon":
+                    # Carbon returns a text mirror alongside the signed details.
+                    # Pi sends the details alone, in the original assistant order.
+                    replay = [
+                        {"reasoning_details": item["reasoning_details"]}
+                        if set(item) == {"reasoning", "reasoning_details"} else item
+                        for item in previous
+                    ]
+                require(data["replay"] == replay)
         elif kind == "abra.compaction":
             require(
                 data == sorted(set(data)) and all(0 <= i < len(history) for i in data)
