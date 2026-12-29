@@ -17,6 +17,8 @@ Lite 在原仓库 `wndai/general` 开发，已推送 [eb3fd812e5328b5016725fd894
 
 编排仓库 `main` 的[实现提交](https://github.com/spxix/abra-rollout/commit/5ae0e84b201154ac4ddbdac2c1db4f4785dd76f8)为 `5ae0e84b201154ac4ddbdac2c1db4f4785dd76f8`，验收记录见 [281f50f](https://github.com/spxix/abra-rollout/commit/281f50f54b85f62543448fd05ca77e1f8b8d65f8)。
 
+历史工具图片补验沿用上述 Lite 提交。编排仓库 `main` 在 `e41bad90ae49338e9b7e15f112f287bdcd478c55` 上补充了[图片分段修正与验收用例](https://github.com/spxix/abra-rollout/commit/fdf0628beacaaeb24ac54432f314a456f96ccb61)，提交为 `fdf0628beacaaeb24ac54432f314a456f96ccb61`。
+
 | 验收项 | 冻结版本 |
 |---|---|
 | 当前 Lite 构建 | `acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com/spx-sandbox/abralite@sha256:eb8edfe95d4974a3f4bb467458b44d82ea69ef9f546e648620b22ab582a1fd10` |
@@ -67,6 +69,7 @@ Lite 在原仓库 `wndai/general` 开发，已推送 [eb3fd812e5328b5016725fd894
 
 - 在 eval-pre 使用 rollout-01 和 `ds_flash_1214_gateway_rollout` 运行三条自造样本。Local 核对指定的两轮和零工具。DinD 在同一固定内层镜像、禁网、2 核、4 GiB 环境分别核对隔离和长上下文。两个样本均在封存后引入独立检查文件，只导出判定结果。
 - 单轮和多轮均由锁定版本的配置解析器给出默认窗口 360,000、输出上限 65,536 和压缩预留 32,768。仅长输出样本分别覆盖为 40,000、4,096、16,384，并关闭 Microcompact，以便在有限调用内观察压缩。折叠与压缩分开在本地核验。
+- 用启用图像输入的合成 ACP 会话连续读取 9 张不同的图片，关闭摘要压缩，保留关闭 Microcompact 的对照。关闭会话后对照 JSONL 与独立捕获的每轮请求，核验编辑目标、替换内容、近期图片和缺失编辑检测。仅在分段时将 Pi 的纯图片工具占位与匹配的附件按原调用配对，保留实际请求，分别核验 K3 监督目标与 OCC 结构及回读。见[历史工具图片验收](report.md#历史工具图片折叠)。
 - Pi 的会话消息缺少最终请求的序列化顺序、部分临时提示与模型转换细节。在受限会话复用原条目和相邻请求的公共前缀，补存差异。实际发送前独立对消息、工具和参数计算摘要。摘要生成请求与回答分开核验，保留原生压缩记录和降级标志。
 - 复用固定版本的 OCC 结构检查。历史折叠和压缩若使上一段止于工具反馈，保留整轨与请求证据，按现行格式隔离，不补造助手轮。复查入口见[验收脚本](../../abra-experiments/task-36-abralite-general/README.md)。
 - 2026-12-28 只读核对 `origin/rollout-bio-kd` 的 [869d8994a073a96b92641e105cfcdc7b31f893a1](https://github.com/spxix/AbraLite/commit/869d8994a073a96b92641e105cfcdc7b31f893a1)，相对 v6.0 领先 8 个提交。与本方重叠的是 `Dockerfile` 和 `extensions/subagent.ts`。下次升级须复核镜像依赖与路径、子代理超时收尾和权限交集，重测顺序执行及图片折叠阈值。未合并上游。后续按[同步步骤](../../abra-experiments/task-36-abralite-general/README.md#上游同步)选择候选。

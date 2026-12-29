@@ -22,6 +22,10 @@ python -B "$T/check.py"
 
 [check.py](check.py) 启动实际 ACP 进程，在测试进程中替换 Docker 传输，用回环 HTTP 服务捕获发出的请求。按父子会话逐个对照完整请求和顺序，核对结构筛选、OCC 格式转换、目标覆盖和回读。可在末尾指定单个场景，如 `dialogue`、`compact`、`fold` 或 `guard`。
 
+单独复查历史工具图片时运行 `python -B "$T/check.py" tool_image image_budget`。两组均用 `read` 读取 9 张自造 PNG，关闭摘要压缩，只切换 Microcompact。脚本在关闭会话后读取 JSONL，用 [K3 锁定资产](../../general-rollout/training/tokenizer.json)核验分段和监督区间。需本机已有对应资产、uv 离线可用的 Python 3.11 和 Pillow 11.3.0。
+
+对照组应通过 OCC 回读。折叠组应只在第 10 次请求前切段，并检出首段以工具反馈结束。输出与[证据](evidence.json)中的 `tool_image_replay` 对照，`targets_and_images` 每对数字依次为该段新增监督目标数和图片数。会话 ID、编辑目标 ID 及 JSONL 摘要随运行变化。临时会话随检查结束释放。
+
 ## eval-pre 验收与回读
 
 新版本验收会真实消耗资源。先核对 [eval-pre 身份](../../docs/abra-login.md)、全账号在途、额度、默认模板 revision 与 [accept.py](accept.py) 中的控制服务。沿用已验收的公共内层镜像，不创建模板。以下命令只用于授权的接入任务。

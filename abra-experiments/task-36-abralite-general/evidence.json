@@ -464,5 +464,146 @@
       ],
       "same_inputs_as": "ef1996de-f73f-450a-8b8e-8b9119c43a18"
     }
+  },
+  "tool_image_replay": {
+    "date_utc": "2026-12-29",
+    "environment": "local ACP / loopback HTTP / synthetic Docker transport",
+    "harness": "eb3fd812e5328b5016725fd8948f62ab79bb9513",
+    "rollout_commit": "fdf0628beacaaeb24ac54432f314a456f96ccb61",
+    "tokenizer_lock_sha256": "8fcbd2d2a5ddd3e91f7798325f0ef99dd73f96ee79fe00c4dc05302a93e3b09b",
+    "regression": {
+      "rollout": 225,
+      "fc": 6,
+      "acp_scenarios": 11,
+      "requests": 75,
+      "summary_requests": 5
+    },
+    "baseline": {
+      "rollout_commit": "e41bad90ae49338e9b7e15f112f287bdcd478c55",
+      "both_cases": {
+        "segments": 10,
+        "occ_errors": {
+          "conversation_not_ending_on_assistant": 9
+        }
+      }
+    },
+    "common": {
+      "whole_projection_sha256": "da63a10f61699fe81a586e3e8e2200e6e7c48adc683b500426a6ac902e1f53f6",
+      "tool": "read",
+      "distinct_pngs": 9,
+      "max_inline_images": 8,
+      "keep_recent": 4,
+      "compactions": 0,
+      "summary_requests": 0,
+      "original_pngs_byte_identical": true,
+      "matched_supervision_targets": 10,
+      "wrong_attachment_order_rejected": true,
+      "missing_attachment_rejected": true
+    },
+    "tool_image": {
+      "journal_sha256": "f7037672fe7fe8caa81d0e284895892ad12e960d6507e52690e5809fa9029db5",
+      "image_hashes_sha256": "214b2494b6fe2a557da44a40c89cbd377cd5c48bab4b3a3e59a6b9141f7e9584",
+      "first_nine_sha256": "944fd5cc992874b4fbf118f868e451ff7e8806ec89b5192197cdce0cb6b1b239",
+      "requests_sha256": "13ca38340b9394676a99ee1136aea8fa1dde0a2c599dbcdb5818995422f1dc1f",
+      "requests_matched": 10,
+      "visible_images": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "edit_targets": [],
+      "replacement_sha256": null,
+      "reason": null,
+      "missing_edit_rejected": null,
+      "k3": {
+        "whole": {
+          "full_tokens": 1165,
+          "supervision_tokens": 503,
+          "assistant_turns": 10,
+          "missing_thinking_turns": 0,
+          "image_tokens": 36,
+          "images": 9,
+          "redacted": 0
+        },
+        "targets_and_images": [
+          [
+            10,
+            9
+          ]
+        ]
+      },
+      "occ_segments": 1,
+      "occ_ends": [
+        "assistant"
+      ],
+      "occ_errors": {},
+      "occ_readback": true
+    },
+    "image_budget": {
+      "journal_sha256": "16fa80683b5651f842f7fa7ba850b226b4fecde6559ebfa29b2040afc222fe0e",
+      "image_hashes_sha256": "214b2494b6fe2a557da44a40c89cbd377cd5c48bab4b3a3e59a6b9141f7e9584",
+      "first_nine_sha256": "944fd5cc992874b4fbf118f868e451ff7e8806ec89b5192197cdce0cb6b1b239",
+      "requests_sha256": "55010aa050ac6adee69502241612ead2fe36855e26a6e7d49dd890804fa0f255",
+      "requests_matched": 10,
+      "visible_images": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        4
+      ],
+      "edit_targets": [
+        "ecea459d",
+        "4b4ec31b",
+        "d8c6a978",
+        "d9a50c43",
+        "c76ce787"
+      ],
+      "replacement_sha256": "7637052cb34b7254447475864d1717b154e48f148b7aca0d79f6e7f58b8a0ead",
+      "reason": "image_budget",
+      "missing_edit_rejected": true,
+      "k3": {
+        "whole": {
+          "full_tokens": 1165,
+          "supervision_tokens": 503,
+          "assistant_turns": 10,
+          "missing_thinking_turns": 0,
+          "image_tokens": 36,
+          "images": 9,
+          "redacted": 0
+        },
+        "targets_and_images": [
+          [
+            9,
+            9
+          ],
+          [
+            1,
+            4
+          ]
+        ]
+      },
+      "occ_segments": 2,
+      "occ_ends": [
+        "tool",
+        "assistant"
+      ],
+      "occ_errors": {
+        "conversation_not_ending_on_assistant": 1
+      },
+      "occ_readback": false
+    }
   }
 }
