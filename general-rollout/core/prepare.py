@@ -225,7 +225,10 @@ def prepare_one(
 
 
 def prepare(root):
+    from backends import abra
+
     config = read(root / "config.json")
+    abra.resource_options(config)
     schedule = read(root / "schedule.json")
     order = schedule["order"]
     overrides = config.get("backends", {})

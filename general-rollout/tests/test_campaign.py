@@ -473,6 +473,54 @@ class CampaignAccountScope(unittest.TestCase):
                 )
                 self.assertEqual(watch.blockers({}), ["other"])
 
+    def test_dind_resources_frozen_across_shards(self):
+        from core import campaign
+        from core.files import freeze, sha, write
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cfg = dict(
+                commit="a" * 40,
+                control="teacher",
+                teachers=dict(teacher=dict(provider={})),
+                judge={},
+                scoring={},
+                solve_timeout_sec=60,
+                resources=dict(cpuMillis=6000, memoryMiB=16384),
+                resources_by_dataset=dict(tool=dict(ephemeralStorageGiB=160)),
+            )
+            freeze(root / "allocation.json", {})
+            freeze(root / "experiment.sha256", sha(encoded(cfg)))
+            freeze(root / "build.json", {})
+            freeze(root / "images/before.json", {})
+            with (
+                patch.object(campaign, "experiment", return_value={"config": cfg}),
+                patch.object(campaign, "private", return_value=root),
+                patch.object(campaign, "job_list", return_value=[]),
+                patch.object(campaign, "source_version", return_value="b" * 40),
+                patch.object(campaign.build, "version", return_value=cfg["commit"]),
+                patch.object(campaign.build, "verified", return_value="image"),
+                patch.object(campaign.abra, "cli", return_value={"revision": "v"}),
+                patch.object(campaign.abra, "preflight", return_value={}),
+                patch("core.grade.quota") as quota,
+            ):
+                quota.return_value.paused.return_value = False
+                campaign.control(root, None, None)
+                shard = dict(teacher="teacher")
+                config = campaign.config_for(root, shard)
+                self.assertEqual(
+                    campaign.abra.resources(config, "tool"),
+                    dict(cfg["resources"], ephemeralStorageGiB=160),
+                )
+                self.assertEqual(
+                    campaign.abra.resources(config, "other"), cfg["resources"]
+                )
+                config["resources_by_dataset"]["tool"]["ephemeralStorageGiB"] = 50
+                write(root / "runtime.json", encoded(config), replace=True)
+                with self.assertRaises(ValueError):
+                    campaign.config_for(root, shard)
+
     def test_exclusive_blocks_unowned_run(self):
         from core import campaign
         from unittest.mock import patch

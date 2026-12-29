@@ -132,6 +132,7 @@ def current_policy(root):
 def initialize(root, index_path, config_path):
     campaign.name_ok(root.name)
     cfg = read(config_path)
+    abra.resource_options(cfg)
     require(
         cfg.get("purpose") == "native"
         and re.fullmatch("[a-f0-9]{64}", cfg.get("source_manifest_sha256", ""))
@@ -385,6 +386,7 @@ def prepare_round(root, round_num, *, build_file=None):
         direct_dispatch=True,
         independent_tool_runs=cfg.get("independent_tool_runs", True),
         reuse_build_sha256=cfg["reuse_build_sha256"],
+        **abra.resource_options(cfg),
     )
     if "image_repositories" in cfg:
         round_cfg["image_repositories"] = cfg["image_repositories"]

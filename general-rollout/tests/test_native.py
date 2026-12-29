@@ -181,6 +181,8 @@ class NativeModeTests(unittest.TestCase):
         write(index_path, encoded(index_doc))
         cfg = dict(
             name="t33-test",
+            resources=dict(ephemeralStorageGiB=100),
+            resources_by_dataset={"deepmath": dict(ephemeralStorageGiB=160)},
             purpose="native",
             source_manifest_sha256="9" * 64,
             index_sha256=sha(index_path.read_bytes()),
@@ -313,6 +315,12 @@ class NativeModeTests(unittest.TestCase):
                 self.assertEqual(r2_info["rows"], 3)
                 self.assertEqual(r2_info["pass_policy"], "hard_gates")
                 r2_dir = native.round_dir(root, 2)
+                for directory in (r1_dir, r2_dir):
+                    frozen = campaign.experiment(directory)["config"]
+                    self.assertEqual(frozen["resources"], cfg["resources"])
+                    self.assertEqual(
+                        frozen["resources_by_dataset"], cfg["resources_by_dataset"]
+                    )
                 r2_batch = r2_dir / f"{r2_dir.name}-main"
                 r2_idx = read(self.private / "campaigns" / r2_dir.name / "index.json")
                 self.assertEqual([r["id"] for r in r2_idx["rows"]], ["q2", "q3", "q4"])

@@ -113,6 +113,72 @@ class Gateway(unittest.TestCase):
         self.assertFalse(resources_ok({**exp, "cpuMillis": 2000}, exp))
         self.assertFalse(resources_ok({**exp, "gpu": 1}, exp))
 
+        requested = dict(exp, ephemeralStorageGiB=100)
+        self.assertTrue(resources_ok(requested, requested))
+        self.assertFalse(resources_ok(exp, requested))
+        for disk in (50, 100.0, "100", True, None):
+            self.assertFalse(
+                resources_ok(dict(exp, ephemeralStorageGiB=disk), requested)
+            )
+        self.assertFalse(resources_ok(dict(requested, gpu=1), requested))
+
+    def test_dind_resource_overrides(self):
+        # Existing requests, including their JSON field order, keep their digest.
+        original = dict(memoryMiB=8192, cpuMillis=2000)
+        self.assertEqual(abra.resources({}, "x"), abra.VM)
+        cfg = dict(
+            resources=original, resources_by_dataset={"x": dict(ephemeralStorageGiB=15)}
+        )
+        self.assertEqual(list(abra.resources(cfg, "y").items()), list(original.items()))
+        self.assertEqual(
+            abra.resources(cfg, "x"), dict(original, ephemeralStorageGiB=15)
+        )
+        self.assertNotIn("ephemeralStorageGiB", original)
+        cfg = dict(
+            resources=dict(ephemeralStorageGiB=100),
+            resources_by_dataset={"x": original, "y": dict(ephemeralStorageGiB=256)},
+        )
+        self.assertEqual(
+            abra.resources(cfg, "x"), dict(original, ephemeralStorageGiB=100)
+        )
+        self.assertEqual(
+            abra.resources(cfg, "y"), dict(abra.VM, ephemeralStorageGiB=256)
+        )
+        self.assertEqual(
+            abra.resources(cfg, "z"), dict(abra.VM, ephemeralStorageGiB=100)
+        )
+
+    def test_resource_validation_before_prepare(self):
+        from core.errors import RolloutError
+        from core.files import encoded
+        from core.prepare import prepare
+
+        invalid = [
+            None,
+            {},
+            [],
+            {"cpuMillis": 2000},
+            {"memoryMiB": 8192},
+            dict(abra.VM, cpuMillis=249),
+            dict(abra.VM, memoryMiB=65537),
+            dict(abra.VM, ephemeralStorageGB=50),
+            *(dict(ephemeralStorageGiB=n) for n in (14, 257, 50.0, True, "50", None)),
+        ]
+        for spec in invalid:
+            with (
+                self.subTest(spec=spec),
+                self.assertRaisesRegex(RolloutError, "field=resources"),
+            ):
+                abra.resources(dict(resources=spec), "test")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for invalid_map in ([], None, {"later": dict(ephemeralStorageGiB=0)}):
+                (root / "config.json").write_bytes(
+                    encoded(dict(resources_by_dataset=invalid_map))
+                )
+                with self.assertRaisesRegex(RolloutError, "field=resources"):
+                    prepare(root)
+
     def test_single_turn_1m_context(self):
         from backends.audit import check_params, fingerprint
 

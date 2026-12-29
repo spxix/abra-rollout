@@ -197,6 +197,7 @@ def plan(cfg, index):
 def initialize(root, index_path, config):
     name_ok(root.name)
     cfg = read(config)
+    abra.resource_options(cfg)
     require(re.fullmatch("[a-f0-9]{40}", cfg["commit"]))
     raw = index_path.read_bytes()
     require(sha(raw) == cfg["index_sha256"])
@@ -303,6 +304,7 @@ def control(root, worktree, upstream):
     commit = build.version(worktree, upstream, cfg["commit"], repo)
     source = source_version()
     base = read(BASE / "configs/config.json")
+    base.update(abra.resource_options(cfg))
     base.update(
         commit=commit,
         revision=abra.cli("profile", "--json")["revision"],
@@ -458,7 +460,8 @@ def config_for(root, shard):
     cfg = experiment(root)["config"]
     runtime = read(root / "runtime.json")
     require(
-        runtime["monitor_inventory"] is exclusive_account(root, cfg)
+        abra.resource_options(runtime) == abra.resource_options(cfg)
+        and runtime["monitor_inventory"] is exclusive_account(root, cfg)
         and runtime["campaign"] == read(root / "experiment.sha256")
         and runtime["commit"] == cfg["commit"]
         and runtime.get("direct_dispatch", False) is cfg.get("direct_dispatch", False)

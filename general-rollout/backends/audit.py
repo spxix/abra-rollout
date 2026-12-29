@@ -136,7 +136,7 @@ def check_users(a, spec):
 
 def resources_ok(actual, expected):
     if not isinstance(actual, dict) or not all(
-        actual.get(k) == v for k, v in expected.items()
+        type(actual.get(k)) is int and actual[k] == v for k, v in expected.items()
     ):
         return False
     extra = actual.keys() - expected.keys()

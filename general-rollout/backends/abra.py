@@ -9,6 +9,7 @@ from configs.service import (
     model_config,
     private_text,
 )
+from core.errors import RolloutError
 from core.files import encoded, freeze, read, sha
 from core.quota import exhausted, payment_required
 from core.dispatch import external_runs
@@ -17,6 +18,11 @@ from . import platform
 
 OFFLINE = "http://127.0.0.1:1/v1"
 VM = dict(cpuMillis=4000, memoryMiB=12288)
+RESOURCE_LIMITS = {
+    "cpuMillis": (250, 16000),
+    "memoryMiB": (256, 65536),
+    "ephemeralStorageGiB": (15, 256),
+}
 
 
 def now():
@@ -190,11 +196,38 @@ def entry(c, schedule, dataset, *, tools=False):
     return model
 
 
+def _check_resources(spec):
+    # CPU and memory remain a pair. Disk can be set independently.
+    if not isinstance(spec, dict) or spec.keys() not in (
+        VM.keys(),
+        {"ephemeralStorageGiB"},
+        RESOURCE_LIMITS.keys(),
+    ):
+        raise RolloutError("invalid_config", "preflight", field="resources")
+    for key, value in spec.items():
+        low, high = RESOURCE_LIMITS[key]
+        if type(value) is not int or not low <= value <= high:
+            raise RolloutError("invalid_config", "preflight", field="resources")
+
+
+def resource_options(c):
+    """Validate the whole configuration before reserving work."""
+    by_dataset = c.get("resources_by_dataset", {})
+    if not isinstance(by_dataset, dict):
+        raise RolloutError("invalid_config", "preflight", field="resources")
+    _check_resources(c.get("resources", VM))
+    for spec in by_dataset.values():
+        _check_resources(spec)
+    return {k: c[k] for k in ("resources", "resources_by_dataset") if k in c}
+
+
 def resources(c, dataset):
-    vm = c.get("resources_by_dataset", {}).get(dataset, c.get("resources", VM))
-    require(
-        vm.keys() == VM.keys() and all(type(v) is int and v > 0 for v in vm.values())
-    )
+    options = resource_options(c)
+    # Highest priority first preserves the serialized key order of old requests.
+    vm = dict(options.get("resources_by_dataset", {}).get(dataset, {}))
+    for defaults in (options.get("resources", {}), VM):
+        for key, value in defaults.items():
+            vm.setdefault(key, value)
     return vm
 
 

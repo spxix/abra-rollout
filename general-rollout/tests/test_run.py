@@ -83,6 +83,37 @@ class Run(unittest.TestCase):
         ledger.check(self.root, BASE, dependencies(cases), cases)
         self.rows = ledger.manifest(self.root, BASE)
 
+    def test_storage_is_bound_to_dind_solve_and_verify(self):
+        cfg = dict(
+            self.c,
+            resources=dict(ephemeralStorageGiB=100),
+            resources_by_dataset={"test": dict(ephemeralStorageGiB=160)},
+        )
+        for backend, verify in (
+            ("local", False),
+            ("fc", False),
+            ("dind", False),
+            ("dind", True),
+        ):
+            folder = self.root / (backend + str(verify))
+            spec = dict(
+                self.spec, execution_env=backend, mode="verify" if verify else "solve"
+            )
+            path = folder / "task_spec.json"
+            freeze(path, spec)
+            inputs = {"sample": (folder, {path.name: sha(path.read_bytes())})}
+            with patch.object(abra, "private_text", return_value="fixture"):
+                body = json.loads(
+                    abra.payload(cfg, {}, self.clear, "test", backend, inputs, verify)
+                )
+            if backend == "dind":
+                self.assertTrue(body["config"]["dind"])
+                self.assertEqual(
+                    body["config"]["resources"], dict(abra.VM, ephemeralStorageGiB=160)
+                )
+            else:
+                self.assertNotIn("resources", body["config"])
+
     def test_offline_transport_is_configuration_only(self):
         spec = dict(self.spec, mode="verify", verification="tests")
         profile = dict(agentConfig=dict(model=dict(baseUrl=abra.OFFLINE)))
