@@ -7,10 +7,11 @@ import re
 import stat
 import uuid
 from pathlib import Path
+from configs.workspace import store
 from urllib.parse import urlsplit, urlunsplit
 
 HERE = Path(__file__).resolve().parent
-PRIVATE = HERE.parents[1] / ".private"
+PRIVATE = store(".private")
 PUBLIC_SERVICE = "deepseek-v41-flash-1017-public"
 MODEL = "deepseek-v4.1-flash-1017"
 GATEWAY = "ds_flash_1214_gateway"

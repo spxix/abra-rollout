@@ -169,7 +169,7 @@ def batch(spec, folder, root):
                             "policy": policy,
                             "stop": r["termination"],
                             "compact": len(cuts),
-                            "turns": r["k3"]["assistant_turns"],
+                            "turns": training.counts(r)["assistant_turns"],
                             "tool_errors": sum(flags),
                             "segments": seq,
                         }

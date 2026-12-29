@@ -490,6 +490,24 @@ class Run(unittest.TestCase):
         with patch("core.grade.record_score", record):
             self.pipeline(False)
 
+    def test_default_full_concurrency_without_pilot(self):
+        self.c.update(slots=4, min_batch=1)
+        write(self.root / "config.json", encoded(self.c), replace=True)
+        old = read(self.root / "manifest.json")
+        for name in ("manifest.json", "manifest.sha256"):
+            (self.root / name).unlink()
+        ledger.check(
+            self.root,
+            BASE,
+            dependencies(["gpqa_diamond"]),
+            {"gpqa_diamond": {"1": old["cases"][0]["inputs"]}},
+        )
+        self.rows = ledger.manifest(self.root, BASE)
+        submitted = {}
+        self.pipeline(False, full_concurrency_out=submitted)
+        self.assertEqual(len(submitted), 1)
+        self.assertEqual(len(next(iter(submitted.values()))["ids"]), 2)
+
     def test_isolated_pilot(self):
         self.c["mode"] = "sample"
         write(self.root / "config.json", encoded(self.c), replace=True)
@@ -504,8 +522,8 @@ class Run(unittest.TestCase):
         )
         self.pipeline(True)
 
-    def pipeline(self, isolate):
-        submitted = {}
+    def pipeline(self, isolate, *, full_concurrency_out=None):
+        submitted = {} if full_concurrency_out is None else full_concurrency_out
         inventories = []
         original = ctl.validate
 
@@ -566,7 +584,7 @@ class Run(unittest.TestCase):
                     reasoning_effort="max",
                 ).items()
             }
-            return encoded(
+            row = json.dumps(
                 dict(
                     execution="exe_x",
                     receipt=receipt,
@@ -589,7 +607,11 @@ class Run(unittest.TestCase):
                     stops=["stop"],
                     tool_events=0,
                 )
-            )
+            ).encode()
+            import gzip
+
+            count = len(json.loads(args[1])) if len(args) > 1 else 1
+            return gzip.compress(b"\n".join([row] * count))
 
         deadline = time.monotonic() + 5
 
@@ -625,6 +647,10 @@ class Run(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         reconcile.retire(self.root, metrics)
                     delete.assert_not_called()
+                return
+            if full_concurrency_out is not None:
+                ctl.run(self.root)
+                reconcile.retire(self.root, {"gpqa_diamond": {"score": (0, 1)}})
                 return
             ctl.run(self.root, pilot="gpqa_diamond")
             self.assertEqual(len(submitted), 1)

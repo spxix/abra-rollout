@@ -47,14 +47,14 @@ def check(ok):
         raise ValueError("post-rollout evidence mismatch")
 
 
-def policy(judge):
+def policy(judge, tokenizer=None):
     fields = {k: judge[k] for k in ("service", "model", "quota")}
     if "model_profile" in judge:
         fields["model_profile"] = judge["model_profile"]
     return {
         "version": VERSION,
         "judge": fields,
-        "reader": training.version(),
+        "reader": training.version(tokenizer),
         "code": sha(Path(__file__).read_bytes()),
         "scan": sha(Path(post_scan.__file__).read_bytes()),
     }
@@ -129,7 +129,11 @@ def fetch(folder, judge, body, mode):
         prefix = folder / "attempts" / identity
         start = {"time": time.time(), "mode": mode, "request": digest}
         if headers:
-            start.update(stream=True, wire_sha256=sha(wire), digest_session_id=headers[DIGEST_HEADER])
+            start.update(
+                stream=True,
+                wire_sha256=sha(wire),
+                digest_session_id=headers[DIGEST_HEADER],
+            )
         freeze(prefix.with_suffix(".start"), start)
         state = {"status": "invalid"}
         try:
@@ -405,7 +409,7 @@ def screen(folder, version, ordered, *, offline=False):
             teacher=row["teacher"],
             item=row["item"],
             projection_sha256=row["projection_sha256"],
-            tokens=row["k3"]["supervision_tokens"],
+            tokens=training.counts(row)["supervision_tokens"],
             action="DROP" if result["reasons"] else "KEEP",
             confirmed=outcome,
             **result,

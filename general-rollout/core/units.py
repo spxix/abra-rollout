@@ -84,9 +84,9 @@ def approve(root, unit, case, evidence, *, advance=False):
 
 
 def candidates(
-    root, units, progress, blocked, validated=(), denied=(), *, direct=False
+    root, units, progress, blocked, validated=(), denied=(), *, direct=True
 ):
-    """Try every waiting pilot before filling validated units in frozen order."""
+    """Fill ready units up to available capacity by default; gate on single-sample pilots only when direct=False."""
     pilots, bulk, status = [], [], {}
     for unit, samples in units.items():
         b = samples[0].dataset

@@ -70,7 +70,7 @@ def model():
     )
 
 
-def measure(row):
+def measure(row, *, details=False):
     from PIL import Image
 
     ref, tok, vision = model()
@@ -120,6 +120,11 @@ def measure(row):
     spans = [(x, y) for x, y, m in zip(starts, ends, mask, strict=True) if not m]
     check(all(x < y and c in ids[x:y] for x, y in spans))
     return {
+        **(
+            {"spans": [list(pair) for pair in spans], "image_tokens": sum(costs)}
+            if details
+            else {}
+        ),
         "full_tokens": len(ids),
         "supervision_tokens": sum(y - x for x, y in spans),
         "turns": len(spans),

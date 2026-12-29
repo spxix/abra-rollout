@@ -2,12 +2,13 @@
 
 import os, sys, subprocess, json
 from pathlib import Path
+from configs.workspace import store
 from benchmarks import adapter
 from core.files import encoded, read, sha, write
 from core.ledger import Sample
 
 BASE = Path(__file__).resolve().parents[1]
-PRIVATE = BASE.parent / ".data/processed/general-rollout"
+PRIVATE = store(".data") / "processed/general-rollout"
 SOURCES = BASE.parent / ".data/raw/general-rollout"
 ENVS = BASE.parent / ".local/general-rollout"
 
@@ -16,9 +17,12 @@ def dependencies(order, backends=None):
     yield BASE / "rollout"
     yield from (BASE / "core").glob("*.py")
     yield BASE / "configs/service.py"
+    yield BASE / "configs/workspace.py"
     yield BASE / "configs/pools.json"
     yield from (BASE / "training").glob("*.py")
     yield BASE / "training/tokenizer.json"
+    for name in ("__init__", "ingest", "measure"):
+        yield BASE / "training/occ" / (name + ".py")
     yield from (BASE / "backends").glob("*.py")
     if "fc" in (backends or {}).values():
         yield from (BASE / "backends/fc").glob("*.py")

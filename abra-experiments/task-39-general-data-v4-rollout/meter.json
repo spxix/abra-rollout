@@ -1,0 +1,61 @@
+{
+  "boundary": [
+    {
+      "flash": 400000,
+      "legacy": 400069,
+      "selected": true
+    },
+    {
+      "flash": 400001,
+      "legacy": 400070,
+      "selected": false
+    },
+    {
+      "flash": 160034,
+      "legacy": 480104,
+      "selected": true
+    },
+    {
+      "flash": 414134,
+      "legacy": 106703,
+      "selected": false
+    }
+  ],
+  "image": {
+    "assistant_turns": 2,
+    "full_tokens": 241,
+    "image_tokens": 197,
+    "images": 1,
+    "missing_thinking_turns": 0,
+    "redacted": 0,
+    "supervision_tokens": 8,
+    "thought": 2
+  },
+  "spans": [
+    [
+      229,
+      233
+    ],
+    [
+      237,
+      241
+    ]
+  ],
+  "version": {
+    "abi": "ceb9ccd6aaa1223b1345827064142aaf9d35a1786ac44c3277bf0a72ff32ea49",
+    "assets": {
+      "chat_template.jinja": "fdcec095c496ddd4f7bf5272d906814a2f59c781a9a5075feefa6eae337b9910",
+      "encoding/encoding.py": "bd194ea0bb5f65f0ceb16d9c7264edcc78e7abfee39b3722d943813626c5487f",
+      "inference/config.json": "2e84f45cf1dac8c7fcbb200e96667d4b913275690668ed496f24c7747207a809",
+      "inference/image_processor.py": "a7879f4e2459d35f23f6aa61d6eaa8d287e8a7c501bfe304864237b18ed2efe6",
+      "tokenizer.json": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b"
+    },
+    "code": {
+      "flash.py": "42d95f5fbfa5a75f9d7a23c235f9d6f68a700e445710b255ee11148bfe3a44ab",
+      "occ/ingest.py": "0dace45905cd57d51a3d711ec43ca21d7f1d8425660d85de3f5346fcbf39fd2c",
+      "occ/measure.py": "57c8962e36d45aaa323e560daedb8bd25cfbffe6847e3d7e52cfdae8e117e18c",
+      "reader.py": "3c22c310f6165a659f70cb0bcb3b179c781d7ff65a1b76fec282a427080865c2"
+    },
+    "model": "deepseek-v4.1-flash-1214"
+  }
+}

@@ -15,6 +15,7 @@ from backends import analysis_host
 from core.files import encoded, freeze, read, sha
 from training import HERE, bundle
 from training.occ import PIN, check, compact, ingest, line, upstream, verdict
+from training import counts as token_counts
 from training.reader import digest, fingerprint, project as project_rows
 from training.segments import split as split_segments
 from training.segments import validate_pairing
@@ -412,7 +413,7 @@ def screen_structural(folder, ordered, *, offline=False, fetcher=None, workers=4
                         projection_sha256=h,
                         source_sha256=row["source_sha256"],
                         item=row["item"],
-                        tokens=row["k3"]["supervision_tokens"],
+                        tokens=token_counts(row)["supervision_tokens"],
                         action="DROP",
                         errors={detail: 1},
                         reasons=[f"OCC_STRUCTURAL:{detail}"],
@@ -435,7 +436,7 @@ def screen_structural(folder, ordered, *, offline=False, fetcher=None, workers=4
                     "policy": STRUCTURAL_VERSION,
                     "stop": row.get("termination") or "stop",
                     "compact": len(cuts),
-                    "turns": row["k3"]["assistant_turns"],
+                    "turns": token_counts(row)["assistant_turns"],
                     "tool_errors": sum(flags),
                 }
                 checked = _validate_projected(whole, tools, parts, info=info)
@@ -445,7 +446,7 @@ def screen_structural(folder, ordered, *, offline=False, fetcher=None, workers=4
                     projection_sha256=h,
                     source_sha256=row["source_sha256"],
                     item=row["item"],
-                    tokens=row["k3"]["supervision_tokens"],
+                    tokens=token_counts(row)["supervision_tokens"],
                     action="KEEP" if checked["ok"] else "DROP",
                     errors=checked["errors"],
                     reasons=checked["reasons"],
@@ -606,7 +607,7 @@ def screen_quality(
             sample_sha256=row["sample_sha256"],
             projection_sha256=h,
             item=row["item"],
-            tokens=row["k3"]["supervision_tokens"],
+            tokens=token_counts(row)["supervision_tokens"],
             signals=ctx["checks"],
             action=action,
             verdict_action=verdict_action,

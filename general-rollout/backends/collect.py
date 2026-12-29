@@ -585,6 +585,24 @@ def collect_attempt(c, signals):
             context_estimates=context_estimates(rows),
             http_attempts=http_attempts(rows),
         )
+        if c["spec"].get("instance_id", "").startswith("v4-"):
+            # Bind each observed tool result to its requested parameters and original turn.
+            received = {m["toolCallId"]: m for m in msgs if m["role"] == "toolResult"}
+            audit = []
+            for turn, m in enumerate(assistants):
+                for part in m.get("content") or []:
+                    if not isinstance(part, dict) or part.get("type") != "toolCall":
+                        continue
+                    reply = received.get(part["id"])
+                    if reply is None:
+                        continue
+                    require(reply["toolName"] == part["name"])
+                    audit.append(dict(
+                        turn=turn, name=part["name"], args=part["arguments"],
+                        error=bool(reply.get("isError")),
+                        result=sha(visible(reply).strip().encode()),
+                    ))
+            result["tool_audit"] = audit
         last_answer = result["answer"]
         if c["spec"].get("followups"):
             dialogue = [

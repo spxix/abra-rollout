@@ -297,7 +297,7 @@ def run(root, pilot=None, limit=None):
     managed = "campaign" in c
     denied = set()
     validated = set(schedule.get("validated_units", {}))
-    direct = managed and c.get("direct_dispatch") is True
+    direct = c.get("direct_dispatch") is not False and not pilot
     if managed:
         campaign.verify_batch(root, c, schedule)
         if validated:
@@ -386,7 +386,8 @@ def run(root, pilot=None, limit=None):
             remove(s)
             progress.isolate(s, problem)
             if (
-                not grouped
+                pilot
+                and not grouped
                 and not problem.get("verifier_failure")
                 and not progress.count[s.dataset]
                 and progress.attempts[s.dataset] >= 3
@@ -861,7 +862,12 @@ def run(root, pilot=None, limit=None):
                         blocked.add(b)
                         continue
                 isolated = progress.journal.isolated[b]
-                groups.append((b, ready, ok, count > isolated and not ok, count))
+                if pilot:
+                    groups.append(
+                        (b, ready, ok, count > isolated and not ok, count)
+                    )
+                else:
+                    groups.append((b, ready, True, False, count))
             unit_status = {}
             if grouped:
                 groups, unit_status = units.candidates(

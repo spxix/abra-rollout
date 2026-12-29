@@ -24,14 +24,15 @@ class Direct(unittest.TestCase):
             waiting={k: set(v) for k, v in groups.items()}, quarantine=set(), scores={}
         )
 
-        def choose(direct):
+        def choose(direct=None):
+            kw = {} if direct is None else {"direct": direct}
             ready, status = units.candidates(
-                self.root, groups, progress, set(), direct=direct
+                self.root, groups, progress, set(), **kw
             )
             return dispatch.allocate(ready, 128)
 
         self.assertEqual([len(v) for k, v in choose(False)], [1, 1])
-        first = choose(True)
+        first = choose()
         self.assertEqual([len(v) for k, v in first], [113, 15])
         for k, v in first:
             progress.waiting[k].difference_update(v)

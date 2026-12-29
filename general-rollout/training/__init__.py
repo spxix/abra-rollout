@@ -45,7 +45,19 @@ with tempfile.TemporaryDirectory() as folder:
 """
 
 
-def version():
+def counts(row):
+    if "flash1214" in row:
+        return row["flash1214"]
+    return row["k3"]
+
+
+def version(tokenizer=None):
+    if tokenizer is not None:
+        from . import flash
+
+        if tokenizer != flash.MODEL:
+            raise ValueError("unknown training tokenizer")
+        return flash.version()
     return dict(
         projection=LOCK["projection"],
         tokenizer=sha(encoded(LOCK)),
@@ -132,6 +144,10 @@ def verify_index(path, expected):
     if sha(raw) != expected:
         raise ValueError("training delivery drift")
     rows = [json.loads(x) for x in raw.splitlines()]
+    if rows and "flash1214" in rows[0]:
+        from .flash import verify
+
+        return verify(rows, expected)
     if any(r["version"] != version() for r in rows):
         raise ValueError("training reader version")
 

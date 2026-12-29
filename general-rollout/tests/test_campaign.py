@@ -553,7 +553,7 @@ class CampaignAccountScope(unittest.TestCase):
 
 
 class InventoryGuard(unittest.TestCase):
-    def test_only_shared_local_without_mutation(self):
+    def test_shared_local_and_dind_without_mutation(self):
         from core.campaign import check_inventory
 
         def check(name="collie", jobs=(), exclusive=False, reuse=True, **base):
@@ -568,11 +568,12 @@ class InventoryGuard(unittest.TestCase):
             )
 
         check()
+        check(name="finqa")
         for options in [
             dict(jobs=[1]),
             dict(exclusive=True),
             dict(reuse=False),
-            dict(name="finqa"),
+            dict(name="finqa",jobs=[1]),
             dict(backends={"collie": "fc"}),
         ]:
             with self.assertRaises(ValueError):

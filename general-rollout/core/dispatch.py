@@ -1,4 +1,4 @@
-"""Choose ready samples in caller order, including while another pilot awaits grading."""
+"""Choose ready samples up to full available capacity in caller order (single-sample only on explicit pilot)."""
 
 import json
 
@@ -57,7 +57,9 @@ def external_runs(out, config, own, runs):
 
 def allocate(groups, free):
     chosen = []
-    for name, pending, validated, checking, attempts in groups:
+    for group in groups:
+        name, pending, *pilot_state = group
+        validated, checking, attempts = pilot_state or (True, False, 0)
         if free <= 0:
             break
         if not validated and (checking or attempts >= 3):

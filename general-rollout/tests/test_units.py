@@ -58,14 +58,18 @@ class Units(unittest.TestCase):
         )
         return path
 
-    def select(self):
-        groups, states = units.candidates(self.root, self.groups, self.progress, set())
+    def select(self, *, direct=False):
+        groups, states = units.candidates(
+            self.root, self.groups, self.progress, set(), direct=direct
+        )
         return [
             s for _, group in dispatch(groups, [], (8, 1, 9), 0, 0)[0] for s in group
         ], states
 
     def test_pilot_gate_and_order(self):
         a, b, c, d, e, f = self.samples
+        # Default (direct=True) dispatches full available concurrency without 1-sample readiness gate.
+        self.assertEqual(self.select(direct=True)[0], [a, b, c, d, e, f])
         self.assertEqual(self.select()[0], [a, d])
         path = self.evidence(a)
         self.assertEqual(self.select()[0], [d])
@@ -132,6 +136,7 @@ class Units(unittest.TestCase):
             units.CAPACITY,
             service="test",
             quota="test",
+            direct_dispatch=False,
             isolation_mode="sample",
             min_batch=1,
             max_batch=4,
@@ -232,6 +237,7 @@ class Units(unittest.TestCase):
             service=service,
             quota=quota,
             campaign="fixture",
+            direct_dispatch=False,
             isolation_mode="sample",
             min_batch=1,
             max_batch=4,

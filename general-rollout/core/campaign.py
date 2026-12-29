@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import json, os, re, subprocess
 import fcntl
 
+from training import counts as token_counts
 from backends import abra
 from backends.abra import require
 from backends.audit import fixed_transport
@@ -220,7 +221,9 @@ def initialize(root, index_path, config):
     if cfg["training"]:
         from training import occ_gate, post_rollout
 
-        protocol["post_rollout"] = post_rollout.policy(cfg["judge"])
+        protocol["post_rollout"] = post_rollout.policy(
+            cfg["judge"], cfg.get("training_tokenizer")
+        )
         pass_policy = cfg.get("pass_policy", "occ_ready")
         require(pass_policy in occ_gate.PASS_POLICIES)
         protocol["pass_policy"] = pass_policy
@@ -278,14 +281,16 @@ def exclusive_account(root, cfg):
 def check_inventory(before, jobs, protocol, base, *, exclusive, reuse):
     if not before["sandboxes"]:
         return
-    # A local-only campaign reusing a built image has no FC or image mutations.
-    # A non-exclusive native DinD/local campaign likewise makes zero FC sandbox/template mutations.
+    # Shared collections using prebuilt images on DinD/local make no FC mutations.
     # Keep the entire inventory for readback, including unrelated active tenants.
     from benchmarks import adapter
 
     is_native = (protocol.get("config") or {}).get("purpose") == "native"
     require(reuse and not exclusive and not base.get("backends"))
-    allowed = ("local", "dind") if is_native else ("local",)
+    shared_collection = (protocol.get("config") or {}).get(
+        "purpose", "collection"
+    ) == "collection"
+    allowed = ("local", "dind") if is_native or shared_collection else ("local",)
     if not is_native:
         require(not jobs)
     for shard in protocol["shards"].values():
@@ -314,6 +319,8 @@ def control(root, worktree, upstream):
         base.update(
             harness=repo, image=None, lite_defaults=build.lite_defaults(worktree)
         )
+    if "training_tokenizer" in cfg:
+        base["training_tokenizer"] = cfg["training_tokenizer"]
     c = dict(base, **cfg["teachers"][cfg["control"]]["provider"])
     configure(c)
     clear = abra.preflight(c)
@@ -360,6 +367,8 @@ def control(root, worktree, upstream):
         ),
     )
     freeze(root / "default/config.json", c)
+    if "reuse_build_sha256" in cfg:
+        require(sha((root / "build.json").read_bytes()) == cfg["reuse_build_sha256"])
     if cfg.get("direct_dispatch") is True:
         require(
             sha((root / "build.json").read_bytes()) == cfg["reuse_build_sha256"]
@@ -544,7 +553,7 @@ def ready_for_approval(shard, row):
         and row["http"]["answer"]
         and row["archive_verified"]
         and row["replay_verified"]
-        and row["k3"].get("full_tokens", 0) > 0
+        and token_counts(row).get("full_tokens", 0) > 0
         and t["unpaired"] == 0
         and not t.get("thinking_mismatch")
         and (
@@ -698,7 +707,7 @@ def certify(batch):
                     artifact_ok=row["archive_verified"],
                     score_ok=row["replay_verified"],
                     trajectory_ok=not row["trace"]["unpaired"]
-                    and row["k3"]["full_tokens"] > 0,
+                    and token_counts(row)["full_tokens"] > 0,
                 ),
             )
             units.approve(batch, row["item"], s.case, evidence)
@@ -715,11 +724,15 @@ def deliver(root, *, rescreen=False, offline=False, pass_policy=None):
     folder = root / "post-rollout" / post_rollout.VERSION
     if rescreen or version or (folder / "protocol.json").exists():
         require(p["config"]["training"])
-        active = post_rollout.policy(p["config"]["judge"])
+        active = post_rollout.policy(
+            p["config"]["judge"], p["config"].get("training_tokenizer")
+        )
         require(version is None or version == active)
         version = active
     require(not offline or version)
-    active_policy = pass_policy or p.get("pass_policy") or p["config"].get("pass_policy")
+    active_policy = (
+        pass_policy or p.get("pass_policy") or p["config"].get("pass_policy")
+    )
     if active_policy is None and (root / "pass-policy.json").is_file():
         active_policy = read(root / "pass-policy.json")["pass_policy"]
     if active_policy is not None:
@@ -789,7 +802,7 @@ def deliver(root, *, rescreen=False, offline=False, pass_policy=None):
         require(
             summary["rows"] == expected_rows
             and summary["supervision_tokens"]
-            == sum(r["k3"]["supervision_tokens"] for _, _, r in ordered)
+            == sum(token_counts(r)["supervision_tokens"] for _, _, r in ordered)
         )
         summary["post_rollout"] = dict(
             version=version["version"],

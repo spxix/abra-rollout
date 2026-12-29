@@ -14,7 +14,9 @@ from .prepare import BASE, PRIVATE
 
 
 def select(row):
-    t, k = row["trace"], row["k3"]
+    from training import counts
+
+    t, k = row["trace"], counts(row)
     n = k.get("full_tokens")
     return dict(
         complete=bool(row["complete"] and not t.get("error_turns")),
@@ -359,6 +361,11 @@ def assess(root, cache, training_units, *, historical=False):
             qpath = root / "quarantine" / s.path / "incident.json"
             abra.require(qpath.is_file())
             quarantined_missing[s] = read(qpath)
+    if c.get("training_tokenizer") is not None:
+        from training import version
+        from training.flash import counts as measure
+
+        version(c["training_tokenizer"])
     stamps = dict(measure(sources, cache / "counts")) if sources else {}
 
     def review(s):
