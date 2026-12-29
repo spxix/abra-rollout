@@ -1,0 +1,1219 @@
+{
+  "batch": "vendor-cmeng-202612-tierA-w1bc",
+  "registry": "acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com",
+  "archive_rel": "traj2task/vendor-cmeng-202612-tierA-all/tasks.zip",
+  "archive_sha256": "0f6427404508ea50397a94e8a6cdef1de6f5cfa9667d59c42c9d753f7914d0fe",
+  "task_count": 110,
+  "cases": {
+    "aecoswat-budget-power-42dc34a8": {
+      "folder": "aecoswat-budget-power-42dc34a8/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "ai-optimizer-conformance-20260912": {
+      "folder": "ai-optimizer-conformance-20260912/",
+      "profile": "polyglot_all",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "polyglot-all-v2",
+        "digest": "sha256:24034f4dea443f87e6b609c46e3e023ddfe7326665d721957c675fca99eeb09e"
+      },
+      "primary_stack": "rust",
+      "sub_tier": "TierA"
+    },
+    "arena-hard-compare-student-20260912": {
+      "folder": "arena-hard-compare-student-20260912/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "asgiref-local-8d65d80e": {
+      "folder": "asgiref-local-8d65d80e/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "ats-wbc-robot-client-67725b44": {
+      "folder": "ats-wbc-robot-client-67725b44/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "automedia-campaign-040d43ed": {
+      "folder": "automedia-campaign-040d43ed/",
+      "profile": "polyglot_all",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "polyglot-all-v2",
+        "digest": "sha256:24034f4dea443f87e6b609c46e3e023ddfe7326665d721957c675fca99eeb09e"
+      },
+      "primary_stack": "go",
+      "sub_tier": "TierA"
+    },
+    "automedia-campaign-1922feff": {
+      "folder": "automedia-campaign-1922feff/",
+      "profile": "polyglot_all",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "polyglot-all-v2",
+        "digest": "sha256:24034f4dea443f87e6b609c46e3e023ddfe7326665d721957c675fca99eeb09e"
+      },
+      "primary_stack": "go",
+      "sub_tier": "TierA"
+    },
+    "automedia-cloud-uploads-0a3b5e68": {
+      "folder": "automedia-cloud-uploads-0a3b5e68/",
+      "profile": "polyglot_all",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "polyglot-all-v2",
+        "digest": "sha256:24034f4dea443f87e6b609c46e3e023ddfe7326665d721957c675fca99eeb09e"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "automedia-dedup-0c2a84e0": {
+      "folder": "automedia-dedup-0c2a84e0/",
+      "profile": "polyglot_all",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "polyglot-all-v2",
+        "digest": "sha256:24034f4dea443f87e6b609c46e3e023ddfe7326665d721957c675fca99eeb09e"
+      },
+      "primary_stack": "go",
+      "sub_tier": "TierA"
+    },
+    "automedia-importexport-18093115": {
+      "folder": "automedia-importexport-18093115/",
+      "profile": "polyglot_all",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "polyglot-all-v2",
+        "digest": "sha256:24034f4dea443f87e6b609c46e3e023ddfe7326665d721957c675fca99eeb09e"
+      },
+      "primary_stack": "go",
+      "sub_tier": "TierA"
+    },
+    "automedia-migrate-07b770b3": {
+      "folder": "automedia-migrate-07b770b3/",
+      "profile": "polyglot_all",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "polyglot-all-v2",
+        "digest": "sha256:24034f4dea443f87e6b609c46e3e023ddfe7326665d721957c675fca99eeb09e"
+      },
+      "primary_stack": "go",
+      "sub_tier": "TierA"
+    },
+    "automedia-router-00bbc1ea": {
+      "folder": "automedia-router-00bbc1ea/",
+      "profile": "polyglot_all",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "polyglot-all-v2",
+        "digest": "sha256:24034f4dea443f87e6b609c46e3e023ddfe7326665d721957c675fca99eeb09e"
+      },
+      "primary_stack": "go",
+      "sub_tier": "TierA"
+    },
+    "automedia-scheduler-30b4f491": {
+      "folder": "automedia-scheduler-30b4f491/",
+      "profile": "polyglot_all",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "polyglot-all-v2",
+        "digest": "sha256:24034f4dea443f87e6b609c46e3e023ddfe7326665d721957c675fca99eeb09e"
+      },
+      "primary_stack": "go",
+      "sub_tier": "TierA"
+    },
+    "automedia-worker-handlers-0903362b": {
+      "folder": "automedia-worker-handlers-0903362b/",
+      "profile": "polyglot_all",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "polyglot-all-v2",
+        "digest": "sha256:24034f4dea443f87e6b609c46e3e023ddfe7326665d721957c675fca99eeb09e"
+      },
+      "primary_stack": "go",
+      "sub_tier": "TierA"
+    },
+    "autoquant-baseline-eager-20260912": {
+      "folder": "autoquant-baseline-eager-20260912/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "bd-equity-77808737": {
+      "folder": "bd-equity-77808737/",
+      "profile": "polyglot_all",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "polyglot-all-v2",
+        "digest": "sha256:24034f4dea443f87e6b609c46e3e023ddfe7326665d721957c675fca99eeb09e"
+      },
+      "primary_stack": "go",
+      "sub_tier": "TierA"
+    },
+    "bravo-proxy-86fa26df": {
+      "folder": "bravo-proxy-86fa26df/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "celery-like-worker-132a71dc": {
+      "folder": "celery-like-worker-132a71dc/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "ciam-ui-common-4b805f43": {
+      "folder": "ciam-ui-common-4b805f43/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "claude-probe-roman-47c7b1ef": {
+      "folder": "claude-probe-roman-47c7b1ef/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "client-menu-registry-207f4634": {
+      "folder": "client-menu-registry-207f4634/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "cliproxyapi-restore-baseline-19167754": {
+      "folder": "cliproxyapi-restore-baseline-19167754/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "compression-gran-receipt-envelope-71f3191f": {
+      "folder": "compression-gran-receipt-envelope-71f3191f/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "contentbridge-dev-f4c4efbf": {
+      "folder": "contentbridge-dev-f4c4efbf/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "cross-llm-client-21187ac8": {
+      "folder": "cross-llm-client-21187ac8/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "demo-write-spec-9827a79d": {
+      "folder": "demo-write-spec-9827a79d/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "device-device-fault-77686f51": {
+      "folder": "device-device-fault-77686f51/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "doki-monorepo-check-dynamic-18247db4": {
+      "folder": "doki-monorepo-check-dynamic-18247db4/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "doki-monorepo-check-dynamic-3440005e": {
+      "folder": "doki-monorepo-check-dynamic-3440005e/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "doki-monorepo-check-dynamic-476186e2": {
+      "folder": "doki-monorepo-check-dynamic-476186e2/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "doki-monorepo-prettier-config-27dba6b3": {
+      "folder": "doki-monorepo-prettier-config-27dba6b3/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "doki-monorepo-prettier-config-78bf1aea": {
+      "folder": "doki-monorepo-prettier-config-78bf1aea/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "doki-monorepo-prettier-config-ca796b6a": {
+      "folder": "doki-monorepo-prettier-config-ca796b6a/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "doki-monorepo-prettier-config-cfea2eb6": {
+      "folder": "doki-monorepo-prettier-config-cfea2eb6/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "doki-monorepo-prettier-config-dabf2b04": {
+      "folder": "doki-monorepo-prettier-config-dabf2b04/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "doki-monorepo-prettier-config-f73031dc": {
+      "folder": "doki-monorepo-prettier-config-f73031dc/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "dws-bsk-graph-store-66608535": {
+      "folder": "dws-bsk-graph-store-66608535/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "e2e-demo-vitest-config-09ec20d3": {
+      "folder": "e2e-demo-vitest-config-09ec20d3/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "electric-develop-permission-979d46ea": {
+      "folder": "electric-develop-permission-979d46ea/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "experiment-run-20260912": {
+      "folder": "experiment-run-20260912/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "finance-agent-verify-jxp-78973989": {
+      "folder": "finance-agent-verify-jxp-78973989/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "finance-agent-verify-jxp-d1626a33": {
+      "folder": "finance-agent-verify-jxp-d1626a33/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "frontend-react-patch-view-45f760cd": {
+      "folder": "frontend-react-patch-view-45f760cd/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "g12-acceptor-review-checkout-95077127": {
+      "folder": "g12-acceptor-review-checkout-95077127/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "gsm8k-final-number-b7dae147": {
+      "folder": "gsm8k-final-number-b7dae147/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "gt4-rust-src-lib-4d48e5f4": {
+      "folder": "gt4-rust-src-lib-4d48e5f4/",
+      "profile": "polyglot_all",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "polyglot-all-v2",
+        "digest": "sha256:24034f4dea443f87e6b609c46e3e023ddfe7326665d721957c675fca99eeb09e"
+      },
+      "primary_stack": "rust",
+      "sub_tier": "TierA"
+    },
+    "httpx-like-request-model-dc815602": {
+      "folder": "httpx-like-request-model-dc815602/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "hudi-nativeio-hudi-schema-752f6a17": {
+      "folder": "hudi-nativeio-hudi-schema-752f6a17/",
+      "profile": "polyglot_all",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "polyglot-all-v2",
+        "digest": "sha256:24034f4dea443f87e6b609c46e3e023ddfe7326665d721957c675fca99eeb09e"
+      },
+      "primary_stack": "rust",
+      "sub_tier": "TierA"
+    },
+    "hudi-rust-hudi-schema-71414fd3": {
+      "folder": "hudi-rust-hudi-schema-71414fd3/",
+      "profile": "polyglot_all",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "polyglot-all-v2",
+        "digest": "sha256:24034f4dea443f87e6b609c46e3e023ddfe7326665d721957c675fca99eeb09e"
+      },
+      "primary_stack": "rust",
+      "sub_tier": "TierA"
+    },
+    "hz-pc-tencent-video-2d485874": {
+      "folder": "hz-pc-tencent-video-2d485874/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "ifeval-round5-grpo-20260912": {
+      "folder": "ifeval-round5-grpo-20260912/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "itsdangerous-lik-tokens-c273aa48": {
+      "folder": "itsdangerous-lik-tokens-c273aa48/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "jsonschema-like-best-147f88d3": {
+      "folder": "jsonschema-like-best-147f88d3/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "jsonschema-like-unevaluated-a504f1ba": {
+      "folder": "jsonschema-like-unevaluated-a504f1ba/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "kb-data-dev-local-0f7ab12f": {
+      "folder": "kb-data-dev-local-0f7ab12f/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "legacy-governanc-seed-data-3ebb931f": {
+      "folder": "legacy-governanc-seed-data-3ebb931f/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "lx-qilexuan-commissionstats-20260912": {
+      "folder": "lx-qilexuan-commissionstats-20260912/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "meicang-strategy-strategy-first-eb78a797": {
+      "folder": "meicang-strategy-strategy-first-eb78a797/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "mgsm-mgsm-init-20260912": {
+      "folder": "mgsm-mgsm-init-20260912/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "miniapp-ship-backups-8ed0572d": {
+      "folder": "miniapp-ship-backups-8ed0572d/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "bash",
+      "sub_tier": "TierA"
+    },
+    "mmcontextir-third-party-1e01723b": {
+      "folder": "mmcontextir-third-party-1e01723b/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "mmmlu-probe-mmmlu-20260912": {
+      "folder": "mmmlu-probe-mmmlu-20260912/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "mmstar-mmstar-readings-20260912": {
+      "folder": "mmstar-mmstar-readings-20260912/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "models-build-8475071b": {
+      "folder": "models-build-8475071b/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "modi-coworker-run-d1dbd22d": {
+      "folder": "modi-coworker-run-d1dbd22d/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "naked-k-ae9fa359": {
+      "folder": "naked-k-ae9fa359/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "okr-soma-objective-stage-f8af0166": {
+      "folder": "okr-soma-objective-stage-f8af0166/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "oxygenerator-dispatcher-66b27249": {
+      "folder": "oxygenerator-dispatcher-66b27249/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "oxygenerator-opcall-31621101": {
+      "folder": "oxygenerator-opcall-31621101/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "palestra-workspace-5fdba235": {
+      "folder": "palestra-workspace-5fdba235/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "pathspec-util-b4003c30": {
+      "folder": "pathspec-util-b4003c30/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "pb-exp-plot-overall-20260912": {
+      "folder": "pb-exp-plot-overall-20260912/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "proj-crop-fa40eb17": {
+      "folder": "proj-crop-fa40eb17/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "proj-data-345c7efd": {
+      "folder": "proj-data-345c7efd/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "proj-evaluate-47e4a9e9": {
+      "folder": "proj-evaluate-47e4a9e9/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "proj-evaluate-81b787ae": {
+      "folder": "proj-evaluate-81b787ae/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "proj-fsm-c1f6ad97": {
+      "folder": "proj-fsm-c1f6ad97/",
+      "profile": "polyglot_all",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "polyglot-all-v2",
+        "digest": "sha256:24034f4dea443f87e6b609c46e3e023ddfe7326665d721957c675fca99eeb09e"
+      },
+      "primary_stack": "go",
+      "sub_tier": "TierA"
+    },
+    "proj-is-valid-44e854a3": {
+      "folder": "proj-is-valid-44e854a3/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "cpp",
+      "sub_tier": "TierA"
+    },
+    "proj-schema-audit-ec337e92": {
+      "folder": "proj-schema-audit-ec337e92/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "project-prodkit-prodkit-init-c41aafc2": {
+      "folder": "project-prodkit-prodkit-init-c41aafc2/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "qwqnt-snowluma-sync-7010c1cf": {
+      "folder": "qwqnt-snowluma-sync-7010c1cf/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "rebuild-pdf-dispatch-book-0cb15621": {
+      "folder": "rebuild-pdf-dispatch-book-0cb15621/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "redis-like-replay-83437a6a": {
+      "folder": "redis-like-replay-83437a6a/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "sdw-aiko-updatestore-96a1f44a": {
+      "folder": "sdw-aiko-updatestore-96a1f44a/",
+      "profile": "polyglot_all",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "polyglot-all-v2",
+        "digest": "sha256:24034f4dea443f87e6b609c46e3e023ddfe7326665d721957c675fca99eeb09e"
+      },
+      "primary_stack": "polyglot:nodejs+rust",
+      "sub_tier": "TierA"
+    },
+    "session-app-main-c323248c": {
+      "folder": "session-app-main-c323248c/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "short-drama-tunnel-check-00c6d0d0": {
+      "folder": "short-drama-tunnel-check-00c6d0d0/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "solve-parse-codex-c79fefd8": {
+      "folder": "solve-parse-codex-c79fefd8/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "speedtest-map-render-99c9f83a": {
+      "folder": "speedtest-map-render-99c9f83a/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "stock-analysis-verify-tdx-98ddbc27": {
+      "folder": "stock-analysis-verify-tdx-98ddbc27/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "stock-research-v8-score-d79024ac": {
+      "folder": "stock-research-v8-score-d79024ac/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "storefront-ports-fce983f7": {
+      "folder": "storefront-ports-fce983f7/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "study-consolidation-me-bd3d8c9c": {
+      "folder": "study-consolidation-me-bd3d8c9c/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "study-manager-type-cbb822d9": {
+      "folder": "study-manager-type-cbb822d9/",
+      "profile": "polyglot_all",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "polyglot-all-v2",
+        "digest": "sha256:24034f4dea443f87e6b609c46e3e023ddfe7326665d721957c675fca99eeb09e"
+      },
+      "primary_stack": "go",
+      "sub_tier": "TierA"
+    },
+    "svrf-gen-batch-triple-c442f43d": {
+      "folder": "svrf-gen-batch-triple-c442f43d/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "tars-tdop-craftprocesses-4b074f21": {
+      "folder": "tars-tdop-craftprocesses-4b074f21/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "tars-tdop-productionmonito-1314854f": {
+      "folder": "tars-tdop-productionmonito-1314854f/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "tars-tdop-summarytheme-823424e7": {
+      "folder": "tars-tdop-summarytheme-823424e7/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "taskaicode-dev-usedelegatedrun-fb1f02f0": {
+      "folder": "taskaicode-dev-usedelegatedrun-fb1f02f0/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "tornado-like-headers-0c94b32e": {
+      "folder": "tornado-like-headers-0c94b32e/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "vibe-coding-archlint-init-4104c3b0": {
+      "folder": "vibe-coding-archlint-init-4104c3b0/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "vibe-coding-contractx-init-f0c1db39": {
+      "folder": "vibe-coding-contractx-init-f0c1db39/",
+      "profile": "py_core",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "py-core-v2",
+        "digest": "sha256:3936beb5b3d9ae465253e4cea4268e8eb58a5fa9700175a20cef99f1f82b0545"
+      },
+      "primary_stack": "python",
+      "sub_tier": "TierA"
+    },
+    "vk-anthropoage-paidreportsectio-31082ee4": {
+      "folder": "vk-anthropoage-paidreportsectio-31082ee4/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "vue-leaflet-src-index-26cd0f09": {
+      "folder": "vue-leaflet-src-index-26cd0f09/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "water-contentscript-3901c3a7": {
+      "folder": "water-contentscript-3901c3a7/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "web-page-0e3e1abb": {
+      "folder": "web-page-0e3e1abb/",
+      "profile": "polyglot_all",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "polyglot-all-v2",
+        "digest": "sha256:24034f4dea443f87e6b609c46e3e023ddfe7326665d721957c675fca99eeb09e"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "web-shot-all-9443c401": {
+      "folder": "web-shot-all-9443c401/",
+      "profile": "polyglot_all",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "polyglot-all-v2",
+        "digest": "sha256:24034f4dea443f87e6b609c46e3e023ddfe7326665d721957c675fca99eeb09e"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "web-theme-overrides-13936b93": {
+      "folder": "web-theme-overrides-13936b93/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "webnovel-writer-health-d5cc80ce": {
+      "folder": "webnovel-writer-health-d5cc80ce/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "yunlonggu-scenic-extract-companio-97ed0061": {
+      "folder": "yunlonggu-scenic-extract-companio-97ed0061/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    },
+    "zulip-mobile-jest-config-1037f43e": {
+      "folder": "zulip-mobile-jest-config-1037f43e/",
+      "profile": "node_py",
+      "image": {
+        "repo": "spx-sandbox/traj2task-base",
+        "tag": "node-py-v2",
+        "digest": "sha256:a16248badb119c96a3d9649e99c2bc572279cbf6c18d1d2196d59c0cdcd3ce62"
+      },
+      "primary_stack": "nodejs",
+      "sub_tier": "TierA"
+    }
+  }
+}
