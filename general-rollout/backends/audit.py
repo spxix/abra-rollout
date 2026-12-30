@@ -78,7 +78,7 @@ def check_params(params, entry, output_limit=None, context_tokens=None, *, lite=
             or sampling.keys() & extra.keys()
         )
     )
-    if entry.get("id") == "google/gemini-4-carbon":
+    if compat.get("thinkingFormat") == "openrouter":
         require(
             "response_format" not in params
             and params.get("n", fingerprint(1)) == fingerprint(1)
@@ -320,8 +320,12 @@ def audit(a, spec, inputs, profile, entry, url, clear, allowed, resources=VM):
 
 
 def audit_wire(wire, entry, allowed, skipped=(), estimates=None):
+    compat = entry.get("compat", {})
+    required = compat.get("requiresReasoningContentOnAssistantMessages", False)
+    text_fields = ("reasoning_content", "reasoning", "reasoning_text")
     history = []
     previous = []
+    lite = False
     requests = 0
     route = {}
     http = []
@@ -329,26 +333,22 @@ def audit_wire(wire, entry, allowed, skipped=(), estimates=None):
         if kind == "abra.request":
             requests += 1
             require(bool(data["tools"]) == bool(allowed))
+            lite = data.get("harness") == "abralite"
             route = check_params(
                 data["params"],
                 entry,
                 data.get("output_limit"),
                 estimates[requests - 1] if estimates else None,
-                lite=data.get("harness") == "abralite",
+                lite=lite,
             )
-            if entry.get("id") == "google/gemini-4-carbon" or entry.get(
-                "compat", {}
-            ).get("requiresReasoningContentOnAssistantMessages"):
-                replay = previous
-                if data.get("harness") == "abralite" and entry["id"] == "google/gemini-4-carbon":
-                    # Carbon returns a text mirror alongside the signed details.
-                    # Pi sends the details alone, in the original assistant order.
-                    replay = [
-                        {"reasoning_details": item["reasoning_details"]}
-                        if set(item) == {"reasoning", "reasoning_details"} else item
-                        for item in previous
-                    ]
-                require(data["replay"] == replay)
+            if required or compat.get("thinkingFormat") == "openrouter":
+                require(data["replay"] == previous)
+            elif lite and any("reasoning_details" in item for item in previous):
+                # Check only structured turns on routes without a text replay contract.
+                require(len(data["replay"]) == len(previous))
+                for expected, sent in zip(previous, data["replay"]):
+                    if "reasoning_details" in expected:
+                        require(sent == expected)
         elif kind == "abra.compaction":
             require(
                 data == sorted(set(data)) and all(0 <= i < len(history) for i in data)
@@ -371,14 +371,26 @@ def audit_wire(wire, entry, allowed, skipped=(), estimates=None):
                 require(not data.get("finish_reason"))
                 history.append(None)
                 continue
-            previous.append(
-                data.get("reasoning")
-                or (
-                    {}
-                    if entry.get("id") == "google/gemini-4-carbon"
-                    else {"reasoning_content": fingerprint("")}
+            raw = data.get("reasoning") or {}
+            if lite:
+                # Pi prefers the first nonempty text field. Signed details replace
+                # the text mirror, except for a standalone thought signature.
+                key = next(
+                    (k for k in text_fields if k in raw and raw[k] != fingerprint("")),
+                    None,
                 )
-            )
+                replay = {key: raw[key]} if key else {}
+                if "reasoning_details" in raw:
+                    replay = {"reasoning_details": raw["reasoning_details"]}
+                    if data.get("thoughtSignaturesOnly") and key:
+                        replay["reasoning_content"] = raw[key]
+                if required:
+                    replay.setdefault("reasoning_content", fingerprint(""))
+            else:
+                replay = raw or (
+                    {"reasoning_content": fingerprint("")} if required else {}
+                )
+            previous.append(replay)
             history.append(previous[-1])
         elif kind == "abra.http":
             http.append(data["status"])

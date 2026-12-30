@@ -30,6 +30,11 @@ Object.assign(DockerGuest.prototype,{
       if (hasProjectInstructions && path==='/app/AGENTS.md') return 'Fixture project instructions';
       return readFile(path.startsWith('/app/') ? new URL('.'+path,import.meta.url) : path);
     };
+    this.files.page=async (path,line,count)=>{
+      const bytes=await this.files.read(path);
+      if(line===1) return bytes.subarray(0,count);
+      return Buffer.from(bytes.toString().split('\\n').slice(line-1).join('\\n')).subarray(0,count);
+    };
     this.files.makeDir=async path=>mkdir(path,{recursive:true});
     this.files.write=async (path,data)=>writeFile(path,data);
     return {user:'1001',path:'/bin',cwd};
@@ -125,13 +130,17 @@ def check_tool_images(path, rows, requests, gated, folded):
     for i, row in enumerate(results, 1):
         msg = row["message"]
         assert not msg["isError"] and msg["toolName"] == "read" and msg["toolCallId"] == f"call{i}"
-        [image] = msg["content"]
+        [caption, image] = msg["content"]
+        assert caption == dict(type="text", text="Read image file [image/png]")
         assert image["type"] == "image" and image["mimeType"] == "image/png"
         assert base64.b64decode(image["data"], validate=True) == raw[i - 1]
 
     log = root / "micro.jsonl"
     assert log.exists() == folded and not gated["info"]["compact"]
-    omitted = [f"[Previous image omitted; source path: /app/{i}.png]" for i in range(1, 6)]
+    omitted = [
+        f"Read image file [image/png]\n[Previous image omitted; source path: /app/{i}.png]"
+        for i in range(1, 6)
+    ]
     if folded:
         [event] = map(json.loads, log.read_text().splitlines())
         assert (
@@ -158,7 +167,7 @@ def check_tool_images(path, rows, requests, gated, folded):
         replaced = omitted if folded and n == 9 else []
         assert images == urls[len(replaced) : n]
         assert [m["content"] for m in ms if m["role"] == "tool"] == (
-            replaced + ["(see attached image)"] * (n - len(replaced))
+            replaced + ["Read image file [image/png]"] * (n - len(replaced))
         )
         counts.append(len(images))
     assert gated["ok"] == (not folded) and gated["segments"] == (2 if folded else 1)
@@ -200,7 +209,7 @@ def check_tool_images(path, rows, requests, gated, folded):
     )
 
 
-def run(root, mode, pi_prompt=False):
+def run(root, mode, pi_prompt=False, model_id="fixture"):
     pictures = mode in ("tool_image", "image_budget")
     tools = pictures or mode in ("tools", "fold", "compact", "guard")
     files = {"instruction.md": b"check"}
@@ -214,7 +223,9 @@ def run(root, mode, pi_prompt=False):
         prompt_sha256=sha(files["instruction.md"]),
         timeout_sec=60,
     )
-    if not pi_prompt:
+    if pi_prompt:
+        del spec["tools"]  # Exercise the four native defaults.
+    else:
         files["system_prompt.md"] = b"Exact fixture"
         spec["system_prompt_sha256"] = sha(files["system_prompt.md"])
     if tools:
@@ -297,7 +308,11 @@ def run(root, mode, pi_prompt=False):
                 turn += 1
                 if pi_prompt:
                     prompt = ms[0]["content"]
-                    assert prompt.startswith("You are an expert coding assistant")
+                    assert prompt.startswith("You are an expert coding assistant.")
+                    assert "operating inside pi" not in prompt and "coding agent harness" not in prompt
+                    assert {n for n in names if not n.startswith("subagent")} == {
+                        "read", "bash", "edit", "write"
+                    }
                     assert ms[0] == requests[0]["messages"][0]
                     assert "<docs>" not in prompt and "PI_*" not in prompt
                     assert prompt.count("## Session Working Memory") == 1
@@ -380,7 +395,7 @@ def run(root, mode, pi_prompt=False):
                 id="test",
                 object="chat.completion.chunk",
                 created=1,
-                model="fixture",
+                model=model_id,
                 choices=[
                     dict(
                         index=0,
@@ -390,22 +405,30 @@ def run(root, mode, pi_prompt=False):
                 ],
                 usage=dict(prompt_tokens=tokens, completion_tokens=10, total_tokens=tokens + 10),
             )
+            if pi_prompt and mode == "tools" and not child and turn == 1:
+                delta["reasoning_details"] = [
+                    {"type": "reasoning.text", "text": "checked "},
+                    {"type": "reasoning.text", "text": "1"},
+                ]
+                body["usage"]["cost"] = 0.125
             self.wfile.write(("data: " + json.dumps(body) + "\n\ndata: [DONE]\n\n").encode())
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     model = dict(
-        id="fixture",
+        id=model_id,
         provider="openai-compatible",
         apiKey="offline",
         baseUrl=f"http://127.0.0.1:{server.server_port}/v1",
     )
     entry = dict(
-        id="fixture",
+        id=model_id,
         reasoning=True,
         thinkingLevelMap=dict(max="high"),
         compat=dict(requiresReasoningContentOnAssistantMessages=True),
     )
+    if model_id == "google/gemini-4-carbon":
+        entry["compat"] = dict(thinkingFormat="openrouter", maxTokensField="max_tokens")
     if mode != "closed":
         entry.update(contextWindow=128000, maxTokens=16384)
     if mode == "image" or pictures:
@@ -514,6 +537,18 @@ def run(root, mode, pi_prompt=False):
         assert [v for _, v in restored] == [
             r for r in requests if ("delegated subagent" in str(r["messages"][0])) == child
         ]
+        if pi_prompt and mode == "tools" and not child:
+            from backends.audit import audit_wire, fingerprint
+
+            first = next(x["data"] for x in rows if x.get("customType") == "abra.response")
+            details = [{"type": "reasoning.text", "text": "checked 1"}]
+            assert requests[0]["model"] == model_id
+            assert first["cost"] == 0.125
+            assert first["reasoning"]["reasoning_details"] == fingerprint(details)
+            replay = next(m for m in requests[1]["messages"] if m["role"] == "assistant")
+            assert replay["reasoning_details"] == details
+            wire = [(x["customType"], x["data"]) for x in rows if x.get("customType")]
+            audit_wire(wire, entry, requests[0]["tools"])
         if pictures:
             assert not child and not summaries and len(requests) == 10
             proof = check_tool_images(p, rows, requests, gated, mode == "image_budget")
@@ -601,5 +636,7 @@ if __name__ == "__main__":
         modes = modes[1:] or supported
         assert set(modes) <= set(supported)
     for mode in modes:
-        with tempfile.TemporaryDirectory() as folder:
-            run(Path(folder), mode, pi_prompt)
+        ids = ["fixture", "google/gemini-4-carbon"] if pi_prompt and mode == "tools" else ["fixture"]
+        for model_id in ids:
+            with tempfile.TemporaryDirectory() as folder:
+                run(Path(folder), mode, pi_prompt, model_id)

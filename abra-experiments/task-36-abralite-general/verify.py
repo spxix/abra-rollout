@@ -63,7 +63,8 @@ def inspect_case(out, case):
     r = a["receipt"]
     src = a["source"]
     require(src["verified"] and a["ready_matches"] and not a["ready_conflict"])
-    model = abra.entry(c, {}, case, tools=bool(spec["tools"]))
+    allowed = spec.get("tools", ["read", "bash", "edit", "write"])
+    model = abra.entry(c, {}, case, tools=bool(allowed))
     (installed,) = [
         m for m in profile["agentConfig"]["harnessSettings"]["models"] if m["id"] == model["id"]
     ]
@@ -95,14 +96,20 @@ def inspect_case(out, case):
         model,
         url,
         meta["clear"],
-        spec["tools"],
+        allowed,
         abra.resources(c, case),
     )
     require(
         r["stop_reason"] == "stop"
-        and r["runtime"]["memory"] == r["runtime"]["spill"] == bool(spec["tools"])
+        and r["runtime"]["spill"] == bool(allowed)
+        and r["runtime"]["memory"] == (case in ("isolation", "context"))
     )
-    expected = {"local": '["21", "42"]', "isolation": "pear-628", "context": "orchard-479"}
+    expected = {
+        "local": '["21", "42"]',
+        "isolation": "pear-628",
+        "context": "orchard-479",
+        "spill": "20000",
+    }
     evidence = dict(
         exact_answer=a["answer_sha256"] == sha(expected[case].encode()),
         inputs_sha256=sha(encoded(meta["files"])),
@@ -124,6 +131,9 @@ def inspect_case(out, case):
     if case == "local":
         require(len(a["assistants"]) == 2 and not a["tool_events"])
     else:
+        if "solve_user" in spec:
+            require(r["context_identity"] == spec["solve_user"] == r["solve_user"])
+            evidence.update(context_identity=r["context_identity"], outer_uid=r["uid"])
         require(
             r["context_verified"]
             and r["kill_ok"]
@@ -167,28 +177,48 @@ def inspect_case(out, case):
     require(reader.fingerprint([whole, tools]) == h)
     require(whole[0]["role"] == "system")
     prompt = whole[0]["content"]
+    calls = [call["function"] for m in whole for call in m.get("tool_calls", [])]
+
+    def check_page(path, line, text):
+        matches = [
+            call["id"]
+            for m in whole
+            for call in m.get("tool_calls", [])
+            if call["function"]["name"] == "read"
+            and path in call["function"]["arguments"]["path"]
+            and call["function"]["arguments"].get("offset") == line
+            and call["function"]["arguments"].get("limit") == 1
+        ]
+        require(
+            any(
+                m["role"] == "tool"
+                and m["tool_call_id"] in matches
+                and str(m["content"]).splitlines()[0] == text
+                for m in whole
+            )
+        )
+
     if "system_prompt_sha256" in spec:
         system = (root / "inputs/system_prompt.md").read_text()
         require(sha(system.encode()) == spec["system_prompt_sha256"])
-        if case == "local":
-            require(not tools and prompt == system)
+        if not r["runtime"]["memory"]:
+            require(prompt == system)
         else:
             require(prompt.startswith(system + "\n\n## Session Working Memory"))
     else:
         require(case == "isolation" and prompt.startswith("You are an expert coding assistant"))
         require("<docs>" not in prompt and "PI_*" not in prompt)
+        if "tools" not in spec:
+            require(prompt.startswith("You are an expert coding assistant."))
+            require("operating inside pi" not in prompt and "coding agent harness" not in prompt)
+            require({call["name"] for call in calls} == set(allowed))
+            check_page("/tmp/paged", 3, "page-628")
+            evidence.update(default_tools=True, unbranded=True, paged_offset=3, paged_min_mib=65)
         require(prompt.count("## Session Working Memory") == 1)
         bash = next(t["function"] for t in tools if t["function"]["name"] == "bash")
         timeout = bash["parameters"]["properties"]["timeout"]["description"]
         require(all(s in timeout for s in ("600 seconds", "shorter or longer", "deadline")))
-        require(
-            any(
-                call["function"]["name"] == "bash"
-                and call["function"]["arguments"].get("timeout") == 60
-                for m in whole
-                for call in m.get("tool_calls", [])
-            )
-        )
+        require(any(c["name"] == "bash" and c["arguments"].get("timeout") == 60 for c in calls))
         previews = [
             str(m["content"])
             for m in whole
@@ -199,8 +229,11 @@ def inspect_case(out, case):
         evidence.update(
             pi_prompt=True, bash_default_s=600, bash_override_s=60, long_line_bytes=60000
         )
-    if case != "local":
-        require({x["function"]["name"] for x in tools} == set(spec["tools"]))
+    require({x["function"]["name"] for x in tools} == set(allowed))
+    if case == "spill":
+        check_page("/spill/", 20000, "20000")
+        evidence.update(spill_only=True, paged_offset=20000)
+    if r["runtime"]["memory"]:
         index = re.search(r"`(/workspace/work/\.abra-[^`]+/memory)/INDEX.md`", whole[0]["content"])
         require(index)
         evidence["memory_sha256"] = sha(index[1].encode())
@@ -262,8 +295,10 @@ def inspect_case(out, case):
                 for call in m.get("tool_calls", [])
             )
         )
+        evidence.update(pinned_memory=True)
+    if case in ("context", "spill"):
         spill = b"".join(b"%d\n" % n for n in range(1, 20001))
-        evidence.update(pinned_memory=True, spill_bytes=len(spill), spill_sha256=sha(spill))
+        evidence.update(spill_bytes=len(spill), spill_sha256=sha(spill))
     targets = sum(
         m["role"] == "assistant" and not m.get("mask")
         for row in map(json.loads, gated["raw"].splitlines())

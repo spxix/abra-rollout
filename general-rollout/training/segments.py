@@ -73,8 +73,8 @@ def lite_split(rows, original, tools, trace):
     targets = [i for i, m in enumerate(original) if m["role"] == "assistant"]
     check(len(targets) == trace["requests"] == trace["turns"])
     requests = (v for kind, v in lite_requests(rows) if kind == "answer")
-    # Pi serializes image-only tool results as placeholders plus one user
-    # attachment per group. K3 keeps the images on their original tool calls.
+    # Pi sends tool text (or an image placeholder) plus a grouped user attachment.
+    # K3 keeps both the caption and images on the original tool call.
     images = {}
     empty_results = set()
     turn = 0
@@ -83,10 +83,12 @@ def lite_split(rows, original, tools, trace):
             turn += 1
         elif m["role"] == "tool" and m["content"] == "":
             empty_results.add((turn, m["tool_call_id"]))
-        elif m["role"] == "tool" and m["content"] and all(
-            b["type"] == "image_url" for b in blocks(m)
-        ):
-            images[turn, m["tool_call_id"]] = m["content"]
+        elif m["role"] == "tool" and pictures(m):
+            text = "\n".join(b["text"] for b in blocks(m) if b["type"] == "text")
+            images[turn, m["tool_call_id"]] = (
+                text or "(see attached image)",
+                m["content"],
+            )
     parts = []
     stats = Counter(compactions=trace["compactions"])
     history = []
@@ -107,7 +109,6 @@ def lite_split(rows, original, tools, trace):
         attached = []
         retained_from = n - sum(m["role"] == "assistant" for m in request["messages"])
         turn = retained_from
-        carbon = request.get("model") == "google/gemini-4-carbon"
         for msg in request["messages"]:
             m = dict(msg)
             if attached and m["role"] != "tool":
@@ -119,17 +120,17 @@ def lite_split(rows, original, tools, trace):
                 turn += 1
                 m["content"] = m["content"] or ""
                 fields = ("reasoning_content", "reasoning", "reasoning_text")
-                thought = next((m[k] for k in fields if k in m), "")
-                # Pi replays Carbon's signed details without the text mirror.
+                thought = next((m[k] for k in fields if m.get(k)), "")
+                # Pi can replay signed details without the text mirror.
                 # Decode the wire itself so genuinely changed text still splits.
-                if carbon and m.get("reasoning_details"):
+                if m.get("reasoning_details"):
                     blocks_sent = m["reasoning_details"]
                     check(isinstance(blocks_sent, list))
                     text = "".join(
                         b["text"] for b in blocks_sent if b["type"] == "reasoning.text"
                     )
                     if text:
-                        check(all(m[k] == text for k in fields if k in m))
+                        check(all(m[k] in ("", text) for k in fields if k in m))
                         thought = text
                 m["reasoning_content"] = thought
                 for k in ("reasoning", "reasoning_text", "reasoning_details"):
@@ -150,9 +151,9 @@ def lite_split(rows, original, tools, trace):
             elif m["role"] == "tool":
                 m.setdefault("name", names[m["tool_call_id"]])
                 key = turn, m["tool_call_id"]
-                if m["content"] == "(see attached image)" and key in images:
-                    m["content"] = images[key]
-                    attached.extend(m["content"])
+                if key in images and m["content"] == images[key][0]:
+                    m["content"] = images[key][1]
+                    attached.extend(b for b in blocks(m) if b["type"] == "image_url")
                 elif m["content"] == "(no tool output)" and key in empty_results:
                     # Pi serializes an empty text result using this placeholder.
                     m["content"] = ""

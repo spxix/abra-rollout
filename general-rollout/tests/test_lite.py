@@ -164,18 +164,72 @@ class LiteTests(unittest.TestCase):
 
         attached = dict(role="user", content=[label, *images])
         self.assertEqual(split([attached]), [(whole, 0, 0, 2)])
+        wire[-1]["content"] = "Read image file [image/png]"
+        results[-1]["content"].insert(0, dict(type="text", text=wire[-1]["content"]))
+        self.assertEqual(split([attached]), [(whole, 0, 0, 2)])
         for extra in ([], [dict(attached, content=[label, *reversed(images)])]):
             with self.assertRaisesRegex(ValueError, "trajectory integrity"):
                 split(extra)
 
-    def test_carbon_detail_replay_and_empty_tool_roundtrip(self):
+    def test_structured_replay_is_checked_across_model_ids_and_compaction(self):
+        from backends import audit
+
+        digest = audit.fingerprint
+        text = digest("checked")
+        details = digest([dict(type="reasoning.text", text="checked")])
+        for model, compat in [
+            ("google/gemini-4-carbon", dict(thinkingFormat="openrouter")),
+            ("alias", {}),
+            ("other", dict(requiresReasoningContentOnAssistantMessages=True)),
+        ]:
+            entry = dict(
+                id=model, compat=compat, thinkingLevelMap=dict(max="high"), maxTokens=10
+            )
+            params = dict(model=model, stream=True, max_completion_tokens=10)
+            if "thinkingFormat" in compat:
+                params.update(reasoning=dict(effort="high"))
+            else:
+                params.update(reasoning_effort="high")
+            request = dict(
+                harness="abralite",
+                tools=0,
+                output_limit=10,
+                params={k: digest(v) for k, v in params.items()},
+                replay=[],
+            )
+            for signature in (False, True):
+                replay = dict(reasoning_details=details)
+                if signature or compat.get(
+                    "requiresReasoningContentOnAssistantMessages"
+                ):
+                    replay["reasoning_content"] = text if signature else digest("")
+                response = dict(
+                    reasoning=dict(reasoning=text, reasoning_details=details),
+                    thoughtSignaturesOnly=signature,
+                )
+                wire = [
+                    ("abra.request", request),
+                    ("abra.response", response),
+                    ("abra.compaction", [0]),
+                    ("abra.request", dict(request, replay=[replay])),
+                    ("abra.http", dict(status=200)),
+                ]
+                audit.audit_wire(wire, entry, [])
+                replay["reasoning_details"] = digest([])
+                with self.assertRaises(ValueError):
+                    audit.audit_wire(wire, entry, [])
+
+    def test_detail_replay_and_empty_tool_roundtrip(self):
         from training import segments
 
         user = dict(role="user", content="fixture")
         tools = [dict(type="function", function=dict(name="bash"))]
         call = dict(id="a", type="function", function=dict(name="bash", arguments={}))
         assistant = dict(
-            role="assistant", reasoning_content="part one", content="", tool_calls=[call]
+            role="assistant",
+            reasoning_content="part one",
+            content="",
+            tool_calls=[call],
         )
         tool = dict(role="tool", name="bash", tool_call_id="a", content="")
         answer = dict(role="assistant", reasoning_content="checked", content="done")
@@ -185,7 +239,12 @@ class LiteTests(unittest.TestCase):
             {"type": "reasoning.text", "text": "one"},
         ]
 
-        def split(result="(no tool output)", history=details, **extra):
+        def split(
+            result="(no tool output)",
+            history=details,
+            model="google/gemini-4-carbon",
+            **extra,
+        ):
             replay = dict(
                 role="assistant",
                 content=None,
@@ -194,7 +253,7 @@ class LiteTests(unittest.TestCase):
                 **extra,
             )
             requests = [
-                ("answer", dict(model="google/gemini-4-carbon", messages=ms, tools=tools))
+                ("answer", dict(model=model, messages=ms, tools=tools))
                 for ms in ([user], [user, replay, dict(tool, content=result)])
             ]
             with patch.object(segments, "lite_requests", return_value=requests):
@@ -203,6 +262,13 @@ class LiteTests(unittest.TestCase):
                 )[0]
 
         self.assertEqual(split(), [(whole, 0, 0, 2)])
+        self.assertEqual(split(model="alias", reasoning_content=""), [(whole, 0, 0, 2)])
+        self.assertEqual(
+            split(
+                model="alias", history=[], reasoning="part one", reasoning_content=""
+            ),
+            [(whole, 0, 0, 2)],
+        )
         self.assertEqual(len(split(history=details[:1])), 2)
         self.assertEqual(len(split(history=[])), 2)
         self.assertEqual(len(split(result="edited")), 2)
