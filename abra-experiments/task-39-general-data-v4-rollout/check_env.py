@@ -6,7 +6,7 @@ from sources import ROOT, POOL, read
 from core import assets, pool
 from core.files import sha
 from backends.abra import require
-from benchmarks.v4_envfactory import bridge, material
+from benchmarks.envfactory_rl import bridge, material
 from isolate import file_key
 
 sys.path.insert(0, str(Path(bridge.__file__).parent))
@@ -82,7 +82,7 @@ if __name__ == "__main__":
         contextlib.redirect_stderr(sink),
     ):
         for raw in pool.records(
-            "v4_envfactory", assets.binding("v4_envfactory")["pool_index"]
+            "envfactory_rl", assets.binding("envfactory_rl")["pool_index"]
         ):
             try:
                 results.append(exercise(json.loads(raw)))

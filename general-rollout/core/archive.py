@@ -79,6 +79,8 @@ def capture(root, rec, item, q=None):
         request = dict(
             root=analysis_host.sessions(config),
             index_only=indexed,
+            audit_tools=kind == "answer"
+            and hasattr(adapter(s.dataset)[0], "observations"),
             quota_pattern=EXHAUSTED if kind == "answer" else None,
             spec=spec,
             files=meta["files"],
@@ -289,9 +291,12 @@ def supplement(root, sample, proof, a):
     path = root / sample.path / "window.json"
     if path.exists():
         evidence = read(path)
-        abra.require("context_estimates" not in a and evidence["archive"] == proof["archive_sha256"]
-                     and evidence["wire"] == sha(encoded(a["wire"]))
-                     and evidence["source"] == sha(encoded(a["source"])))
+        abra.require(
+            "context_estimates" not in a
+            and evidence["archive"] == proof["archive_sha256"]
+            and evidence["wire"] == sha(encoded(a["wire"]))
+            and evidence["source"] == sha(encoded(a["source"]))
+        )
         a["context_estimates"] = evidence["estimates"]
 
 
@@ -460,6 +465,7 @@ def read_source(root, s, proof, archived):
         files=meta["files"],
         index_only=True,
         read_answer=True,
+        audit_tools=hasattr(adapter(s.dataset)[0], "observations"),
         skip_files=True,
     )
     current = _archives.call(request, fetch)

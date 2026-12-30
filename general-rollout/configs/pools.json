@@ -294,37 +294,45 @@
       "source_sha256": "3c35e2d1872e61e4bbf8675853b505b4f2f917227d9d0628f19ffa272281b00a",
       "audit_sha256": "00c92945507c23a2c22ca2832fd74e3261b9830f5545f97d272d321a3c72df01"
     },
-    "v4_mathv4": {
+    "nemotron_sft_math_v4": {
       "sha256": "7542c6c2451fa952e2086dcc71cee948915a0648a38c43ab11cc5b07e4c8b7eb",
       "index_sha256": "7ce38ff0047589e730eceb3291580ee1a0cb3e5914659d2f49470e2a45006c22",
       "count": 800,
       "bytes": 806421,
-      "source_sha256": "6b3c996345450cbab9ba23251260b5879a885f247916a96bf1c2791cd20d57da",
+      "source_sha256": "72715d9f011cd7729e27bcc6faf4d07727f4e2ae6a46da17d7a61225afa44aa2",
       "audit_sha256": "8fd077e26ecddf7fb2ed324f5b3e52aaa08322236c63348ae123a2e7521178a8"
     },
-    "v4_poly": {
+    "polymath": {
       "sha256": "3f4670756856a8929ef5dd70168716f9d6c90722291113ea073ebb8138307fc8",
       "index_sha256": "994b21656eb25a59dc290bc667c71b61f88532cb3369e24b9557e24d02ee2c32",
       "count": 800,
       "bytes": 3574025,
-      "source_sha256": "4251dc8b2a81b60155cac69a19c59255000aad22956604edbd487e41cccf110a",
+      "source_sha256": "2ba3fe331b8e25edd2772f9ae729aaf544ecd69c52c4c7832ee05d14cfaad7aa",
       "audit_sha256": "000e477ed42acab519093c69500f43a8b8f462f41ab1f71dc09e24b4ea216bf9"
     },
-    "v4_sci266": {
+    "cisco_rl_reasoning": {
       "sha256": "6bffc4927b52de088433ae1ae341611bf74b8392dec771ed52db5f5f0326ea5f",
       "index_sha256": "3ceb38b7f08a871b93f245d4ad1b5079417d06dc61db7121cb1475dfa65107d4",
       "count": 600,
       "bytes": 4977437,
-      "source_sha256": "93380ccc17d8fc8361f0dfeb9e88fe7d5ab8744bedd0900396d4e907f9b45961",
+      "source_sha256": "0d6660d0ff4ab43b0f1e6e7d25571dfe2f1605e0818798ac9396a997ccfeeaf3",
       "audit_sha256": "c90cb8841013a87b6efca5c8cb171de8836d041fecde554cd2cfd65254bc5b29"
     },
-    "v4_envfactory": {
+    "envfactory_rl": {
       "sha256": "4558fb5a9dcd94a1e97acf55ca4f0356e0c04c87f292327fe945b5255d28ab9f",
       "index_sha256": "7c2498882eb1bb2161d58eb1417f0d434971815102db2687e2dde62c24c7665f",
       "count": 250,
       "bytes": 18713398,
-      "source_sha256": "c94fb025a2391d64fc935ca5386ceb6a9e934b689afbc19a146b6a56a96cb149",
+      "source_sha256": "b90f5ef81c9f0c6dc921c9c340820737af1f0105c7c541ffda31c7c0af5576a3",
       "audit_sha256": "39febee6f5aac7c9d4570acdea9cb71812f50c3ae2bd1a427e87673a427f98a4"
+    },
+    "spark_234k": {
+      "sha256": "c707716cef855b4c0cc0eb4a4e3bb939cfb63607a4ab125e8fa56a0514954f2f",
+      "index_sha256": "532b3617b2abf35bcdf85e36923311e5b9c31db8e42c1cc0e9a79cf1816627e1",
+      "count": 600,
+      "bytes": 8198060,
+      "source_sha256": "a71820d55acc7c303f38dda8e7c00ca6e8bd61a660d1d64d99efdbeb94441412",
+      "audit_sha256": "1709d21688785c97b5b4a876d22562f7f7ea0e7fe305b0fb12f4226449c5a2e0"
     }
   },
   "corpus": {
@@ -381,10 +389,11 @@
     "nemotron": "6e91a4cebeab6393732bf5b5a5862837f61bb64b2176e0269f3a132ddb10be73",
     "feature": "ff9619a9657ea1f6b2c561020c23753b0fdcc9a9ccdff8377954816d0fd81e69",
     "traj2task": "00c92945507c23a2c22ca2832fd74e3261b9830f5545f97d272d321a3c72df01",
-    "v4_mathv4": "8fd077e26ecddf7fb2ed324f5b3e52aaa08322236c63348ae123a2e7521178a8",
-    "v4_poly": "000e477ed42acab519093c69500f43a8b8f462f41ab1f71dc09e24b4ea216bf9",
-    "v4_sci266": "c90cb8841013a87b6efca5c8cb171de8836d041fecde554cd2cfd65254bc5b29",
-    "v4_envfactory": "39febee6f5aac7c9d4570acdea9cb71812f50c3ae2bd1a427e87673a427f98a4"
+    "nemotron_sft_math_v4": "8fd077e26ecddf7fb2ed324f5b3e52aaa08322236c63348ae123a2e7521178a8",
+    "polymath": "000e477ed42acab519093c69500f43a8b8f462f41ab1f71dc09e24b4ea216bf9",
+    "cisco_rl_reasoning": "c90cb8841013a87b6efca5c8cb171de8836d041fecde554cd2cfd65254bc5b29",
+    "envfactory_rl": "39febee6f5aac7c9d4570acdea9cb71812f50c3ae2bd1a427e87673a427f98a4",
+    "spark_234k": "1709d21688785c97b5b4a876d22562f7f7ea0e7fe305b0fb12f4226449c5a2e0"
   },
   "public": {
     "arxivmath": {

@@ -585,7 +585,7 @@ def collect_attempt(c, signals):
             context_estimates=context_estimates(rows),
             http_attempts=http_attempts(rows),
         )
-        if c["spec"].get("instance_id", "").startswith("v4-"):
+        if c.get("audit_tools"):
             # Bind each observed tool result to its requested parameters and original turn.
             received = {m["toolCallId"]: m for m in msgs if m["role"] == "toolResult"}
             audit = []

@@ -11,8 +11,8 @@ allow_internet = False
 dependencies = (
     "_closed.py",
     "_llm_judge.py",
-    "v4_envfactory/bridge.py",
-    "v4_envfactory/replay.py",
+    "envfactory_rl/bridge.py",
+    "envfactory_rl/replay.py",
 )
 
 

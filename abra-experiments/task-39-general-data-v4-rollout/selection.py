@@ -14,6 +14,14 @@ BASE = ROOT / "general-rollout"
 ORDER = dict(
     mathv4="02", poly="03", sci266="04", spark="05", envfactory="06", researcher="07"
 )
+DATASETS = {
+    "mathv4": "nemotron_sft_math_v4",
+    "poly": "polymath",
+    "sci266": "cisco_rl_reasoning",
+    "envfactory": "envfactory_rl",
+    "spark": "spark_234k",
+    "researcher": "openresearcher",
+}
 RISK = re.compile(
     r"\b(?:cryptanaly\w*|cryptograph\w* (?:attack|break)|ecdlp|discrete logarithm problem|"
     r"rsa (?:attack|key recovery|modulus)|collision attack|password crack\w*|malware evasion|"
@@ -32,7 +40,7 @@ def safe(prompt, *materials):
 class Selection:
     def __init__(self, name):
         self.name = name
-        self.ds = "v4_" + name
+        self.ds = DATASETS[name]
         self.run = "t39-" + ORDER[name] + "-" + name
         self.seen = {
             tuple(x["input_key"])
@@ -48,7 +56,8 @@ class Selection:
         prompt = row["prompt"]
         ident = str(row["source_id"])
         cid = digest(self.name + "\n" + ident)[:24]
-        if self.name in ("envfactory", "researcher"):
+        # Preserve the already frozen EnvFactory case IDs.
+        if self.name == "envfactory":
             cid = "v4-" + cid
         if not prompt.strip() or not safe(prompt, *original, *materials):
             self.c["safety_or_empty"] += 1
