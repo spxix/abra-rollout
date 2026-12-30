@@ -112,7 +112,13 @@ def audit(root):
     owners = controller.owners(root, records, frozen)
     costs = recovery.counts(records)
     history = defaultdict(list)
-    states, failures, isolated = Counter(), Counter(), Counter()
+    states, failures, isolated, resolved = Counter(), Counter(), Counter(), Counter()
+    final = None
+    if (root / "evaluation.json").exists() and (root / "decisions.sha256").exists():
+        from . import decisions
+
+        final = decisions.effective(root, frozen)
+        require(final is not None)
     for rid, rec in records.items():
         if rec["kind"] != "answer":
             continue
@@ -161,6 +167,10 @@ def audit(root):
             states["returned_" + result["termination"] if result else "in_flight"] += 1
         if incident.exists():
             reason = category(read(incident)["incident"], result)
+            if final and final[s]["result"] is not None:
+                require(final[s]["replay_verified"] and final[s]["archive_verified"])
+                resolved[reason] += 1
+                continue
             if (
                 reason in ("audit", "answer_audit")
                 and len(runs) == recovery.MAX_ATTEMPTS
@@ -196,6 +206,7 @@ def audit(root):
         "failures": failures,
         "replacements": states,
         "isolated": isolated,
+        "resolved_by_replay": resolved,
         "commit": read(binding)["source_commit"]
         if binding.exists()
         else manifest["config"].get("source_commit"),

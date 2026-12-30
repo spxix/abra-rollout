@@ -350,16 +350,15 @@ def groups(catalog=None):
             require(final is not None)
         require(delivered is None or selected is not None)
         indicators = {}
-        analysis = OUT / "behavior" / (root.name + ".json")
-        if analysis.is_file():
-            import inspect
-            from behavior import evidence
+        from behavior import version_id
 
+        analysis = OUT / "behavior" / version_id() / (root.name + ".json")
+        if analysis.is_file():
             checks = read(analysis)
             require(
                 final
                 and checks["seal"] == read(b / "decisions.sha256")
-                and checks["source"] == digest(inspect.getsource(evidence).encode())
+                and checks["source"] == version_id()
             )
             indicators = checks["entries"]
         cohorts = {}

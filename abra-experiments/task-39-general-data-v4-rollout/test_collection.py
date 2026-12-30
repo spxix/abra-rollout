@@ -10,6 +10,26 @@ from core.files import encoded, sha
 
 
 class Controls(unittest.TestCase):
+    def test_exchanging_tools_requires_same_outputs_and_effects(self):
+        from behavior import commute
+
+        events = [dict(turn=1, error=False, name=k, args={}) for k in ("left", "right")]
+
+        def run(mode, actions):
+            order = [a["name"] for a in actions]
+            if mode == "drift" and order[0] == "right":
+                raise ValueError("replay drift")
+            outputs = [
+                dict(ok=True, name=name, value=i if mode == "result" else 1)
+                for i, name in enumerate(order)
+            ]
+            return (order if mode == "state" else sorted(order)), outputs
+
+        self.assertTrue(commute("independent", events, [(0, 1)], run))
+        for mode in ("drift", "result", "state"):
+            self.assertFalse(commute(mode, events, [(0, 1)], run))
+        self.assertFalse(commute("independent", events[:1] * 2, [(0, 1)], run))
+
     def test_evidence_order_and_distinct_sources(self):
         from behavior import evidence
 

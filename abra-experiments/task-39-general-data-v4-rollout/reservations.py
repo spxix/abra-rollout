@@ -339,6 +339,8 @@ def attempts():
             dict(a["failures"]),
             dict(a["replacements"]),
             dict(a["isolated"]),
+            "replayed",
+            dict(a["resolved_by_replay"]),
             flush=True,
         )
     plan = sum(COUNTS.values())

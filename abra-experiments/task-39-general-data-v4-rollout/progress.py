@@ -31,6 +31,14 @@ def batch_status(batch, detail, timing):
         scored=s["scored"],
         isolated=s["quarantined"],
     )
+    if (batch / "evaluation.json").is_file():
+        evaluation = read(batch / "evaluation.json")
+        assert evaluation["planned"] == current["planned"]
+        assert current["scored"] <= evaluation["exported"] <= current["planned"]
+        current["replayed"] = evaluation["exported"] - current["scored"]
+        current["scored"] = evaluation["exported"]
+        current["isolated"] = current["planned"] - current["scored"]
+        alerts = ["certified"]
     if detail or alerts or current["held"] or current["isolated"] or current["scored"]:
         print(
             batch.parent.name,

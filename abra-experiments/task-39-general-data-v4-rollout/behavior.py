@@ -2,6 +2,7 @@
 
 from collections import Counter
 import inspect
+from pathlib import Path
 import json
 import shlex
 from itertools import batched
@@ -14,7 +15,7 @@ from training import bundle
 
 
 def evidence(rows, item):
-    """Only return measurable events. No text or tool arguments leave the host."""
+    """Only return flags and call positions. No text or tool arguments leave the host."""
     import json
     import re
     from itertools import combinations
@@ -62,6 +63,8 @@ def evidence(rows, item):
             turns.append(m)
     pages, clues, values = set(), {}, {}
     multi = linked = chain = numeric = False
+    pos = -1
+    pairs = []
     for i, m in enumerate(turns):
         used = numbers(visible(m))
         cited = [p for p, ns in values.items() if ns & used]
@@ -73,6 +76,7 @@ def evidence(rows, item):
         for c in m.get("content") or []:
             if not isinstance(c, dict) or c.get("type") != "toolCall":
                 continue
+            pos += 1
             text = replies.get(c["id"], "").strip()
             if not text:
                 continue
@@ -87,7 +91,7 @@ def evidence(rows, item):
                 ):
                     continue
                 key = json.dumps([name, args], sort_keys=True, ensure_ascii=False)
-                actions.append((key, leaves(result)))
+                actions.append((key, leaves(result), pos))
                 continue
             if name in ("search", "browser_search"):
                 query = terms(args.get("query", ""))
@@ -116,7 +120,7 @@ def evidence(rows, item):
                 values.setdefault(url, set()).update(numbers(text))
         if len(actions) > 1:
             later = "\n".join(visible(a) for a in turns[i + 1 :])
-            for (x, xvalues), (y, yvalues) in combinations(actions, 2):
+            for (x, xvalues, a), (y, yvalues, b) in combinations(actions, 2):
                 if x == y:
                     continue
                 multi = True
@@ -124,12 +128,88 @@ def evidence(rows, item):
                     v in later and v not in x + y for v in xvalues - yvalues
                 ) and any(v in later and v not in x + y for v in yvalues - xvalues):
                     linked = True
+                    pairs.append([a, b])
     return dict(
+        pairs=pairs,
         pages_2=len(pages) >= 2,
         page_query_page=chain,
         cross_numbers=numeric,
         same_turn=multi,
         returned_values_used=linked,
+    )
+
+
+def commute(config, events, pairs, run):
+    """Exchange two distinct calls in the same assistant turn, never model outputs."""
+    good = [e for e in events if not e["error"]]
+    state, original = run(config, good)
+    for left, right in pairs:
+        a, b = events[left], events[right]
+        require(a["turn"] == b["turn"] and not a["error"] and not b["error"])
+        if a["name"] == b["name"] and a["args"] == b["args"]:
+            continue
+        first = sum(not e["error"] for e in events[:left])
+        last = sum(not e["error"] for e in events[:right])
+        if not original[first]["ok"] or not original[last]["ok"]:
+            continue
+        ordered = good.copy()
+        ordered[first], ordered[last] = ordered[last], ordered[first]
+        try:
+            after, replayed = run(config, ordered)
+        except ValueError as err:
+            if str(err) == "replay drift":
+                continue
+            raise
+        replayed[first], replayed[last] = replayed[last], replayed[first]
+        if state == after and original == replayed:
+            return True
+    return False
+
+
+def independent(batch, s, pairs):
+    import os, subprocess
+    from core import archive
+    from benchmarks import envfactory_rl as env
+
+    if not pairs:
+        return False
+    proof = read(batch / s.path / "answer.json")["artifacts"]
+    path = (
+        archive.packet(batch, s, "answer") / proof["identity"]["run"] / "archive.json"
+    )
+    require(sha(path.read_bytes()) == proof["archive_sha256"])
+    a = read(path)
+    require(len(a["calls"]) == len(a["tool_audit"]))
+    ref = read(archive.material(batch, s) / "reference.json")
+    code = (
+        inspect.getsource(commute)
+        + """
+import json,sys
+from replay import run
+def require(x):
+    if not x:raise ValueError()
+print(int(commute(*json.load(sys.stdin),run)))
+"""
+    )
+    p = subprocess.run(
+        [env.LOCAL / "dr-env/bin/python", "-B", "-c", code],
+        cwd=Path(env.__file__).parent,
+        env=dict(os.environ, PYTHONHASHSEED="0", PYTHONPATH=""),
+        input=encoded([ref["scenario"], a["tool_audit"], pairs]),
+        timeout=90,
+        capture_output=True,
+    )
+    require(p.returncode == 0 and p.stdout.strip() in (b"0", b"1"))
+    return p.stdout.strip() == b"1"
+
+
+def version_id():
+    return sha(
+        (
+            inspect.getsource(evidence)
+            + inspect.getsource(commute)
+            + inspect.getsource(independent)
+        ).encode()
     )
 
 
@@ -163,7 +243,8 @@ def audit(name):
     final = decisions.effective(batch, rows)
     require(final and (batch / "evaluation.json").exists())
     analysis_host.configure(read(batch / "config.json"))
-    version = sha(inspect.getsource(evidence).encode())
+    version = version_id()
+    samples = {v["sample_sha256"]: s for s, v in final.items()}
     work = []
     for s, row in final.items():
         path = batch / s.path / "answer.json"
@@ -181,11 +262,14 @@ def audit(name):
         cache = OUT / "behavior" / (sha(encoded([version, inputs])) + ".json")
         if not cache.exists():
             freeze(cache, scan(inputs))
-        for (key, _, _), data in zip(group, read(cache), strict=True):
+        for (key, _, item), data in zip(group, read(cache), strict=True):
+            pairs = data.pop("pairs")
+            if item == "envfactory_rl":
+                data["commuting_results_used"] = independent(batch, samples[key], pairs)
             require(all(type(v) is bool for v in data.values()))
             entries[key] = data
     require(len(entries) == len(work))
-    path = OUT / "behavior" / (name + ".json")
+    path = OUT / "behavior" / version / (name + ".json")
     freeze(
         path,
         dict(source=version, seal=read(batch / "decisions.sha256"), entries=entries),

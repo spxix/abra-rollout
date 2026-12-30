@@ -393,6 +393,27 @@ class Recovery(unittest.TestCase):
             (1, 2, 1, 2, 3, 1),
         )
         self.assertEqual(current["replacements"], {"in_flight": 1})
+        s = ledger.Sample(**sample, index=2)
+        freeze(
+            root / s.path / "answer.json",
+            dict(termination="stop", identity={"run": rid}),
+        )
+        freeze(
+            root / "quarantine" / s.path / "incident.json",
+            {"incident": dict(error="ValueError", stage="grade")},
+        )
+        self.assertEqual(accounting.audit(root)["isolated"], {"grading": 1})
+        freeze(root / "evaluation.json", {})
+        freeze(root / "decisions.sha256", "sealed")
+        row = dict(result={"score": 0}, replay_verified=True, archive_verified=True)
+        with patch("core.decisions.effective", return_value={s: row}):
+            certified = accounting.audit(root)
+            self.assertFalse(certified["isolated"])
+            self.assertEqual(certified["resolved_by_replay"], {"grading": 1})
+            row["archive_verified"] = False
+            with self.assertRaises(ValueError):
+                accounting.audit(root)
+        (root / "evaluation.json").unlink()
         write(path, encoded(dict(repeat, endpoint_sha256="drift")), replace=True)
         with self.assertRaises(ValueError):
             accounting.audit(root)
