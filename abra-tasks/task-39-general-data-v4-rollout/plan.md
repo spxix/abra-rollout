@@ -130,6 +130,15 @@
 
 **Nemotron 历史重判。** [203 份归档逐条离线回放一致](../../abra-experiments/task-39-general-data-v4-rollout/t39-02-mathv4/nemo-replay.json)。197 份有效答案全部按 NeMo-Skills 处理，123 对、62 错、11 待复核、1 份裁判格式异常。已判定答案正确率为 123/185（66.49%）。原 61 份参考解析异常中 35 对、24 错、2 待复核。新旧都有二值结论的 124 份中 83 份一致（66.94%），37 份由错转对、4 份由对转错。其余 6 份原始归档没有交付有效回答，另按故障恢复流程处理。重判本身未调用 Carbon，原始分组不计后续补采结果。
 
+**PolyMath 全批。** 800 题中 783 题有有效回答。按 Math-Verify 0.9.0 判对 279 题，判错 504 题，未发生末答提取失败、参考解析异常或验证器故障。固定分母满分率 34.88%，有效回答正确率 35.63%。切换前唯一归档为待判，[重放](../../abra-experiments/task-39-general-data-v4-rollout/t39-03-poly/replay.json)判错。32 题发生补采，15 题恢复交付，其中 9 题满分，4 条通过筛选。17 题在尝试上限内仍无交付。
+
+| PolyMath 分组 | 固定题数 | 无交付 | 正确 / 已判定 | 可计量 | 思考均值 | 超过 40K | 通过整轨筛选 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 原方案已派 | 18 | 0 | 10 / 18 | 16 | 16,707.1 | 0 / 16 | 9 |
+| 随机抽样 | 782 | 17 | 269 / 765 | 740 | 11,810.9 | 3 / 740 | 255 |
+
+PolyMath 15 条满分原轨含错误轮次，保留评分，未通过训练基础资格。其余 264 条全部通过[结构校验](../../abra-experiments/task-39-general-data-v4-rollout/t39-03-poly/occ-gate/structural-report.json)、[整轨审阅](../../abra-experiments/task-39-general-data-v4-rollout/t39-03-poly/post-rollout/whole-v1.1/report.json)和离线回读。整轨 4,836,592 tokens，有效监督 4,798,499 tokens。其中 1 条思考超过 40K。632 个作答 Run 与构建 Run 均已通过[资源核销](../../abra-experiments/task-39-general-data-v4-rollout/t39-03-poly/resources.json)，未执行云端删除。[抽样分布](../../abra-experiments/task-39-general-data-v4-rollout/poly.json)按发布方分支统计，覆盖组合 297、几何 212、数论 149、代数 71、逻辑与谜题 36、微积分 21、不等式 8、其他 6 题。[Nemotron](../../abra-experiments/task-39-general-data-v4-rollout/mathv4.json)仅有来源和子集标记，AoPS 227、Math StackExchange 573，CoT 775、TIR 25，未按题面推测数学分支。
+
 **EnvFactory 全批。** 250 题均有原始回答，249 题有判分，176 题满分，1 题裁判格式异常。沙盒在每次工具调用后将状态写入 JSON，数字键转换为字符串后按字符顺序排序。[回放修复](../../abra-experiments/task-39-general-data-v4-rollout/t39-06-envfactory/tool-replay.json)（`fad25e5`）复现同样的读写顺序，逐次核验 3 条受影响轨迹共 62 次调用的返回摘要和终态，补齐缺失判分。三条均判对并入选，未重采。已封存的有效判断优先于调度结束时的历史异常数，保留原异常证据。
 
 [整轨筛选](../../abra-experiments/task-39-general-data-v4-rollout/t39-06-envfactory/post-rollout/whole-v1.1/report.json)和离线回读通过 168 条，整轨 1,421,426 tokens，有效监督 411,157 tokens。[资源核销](../../abra-experiments/task-39-general-data-v4-rollout/t39-06-envfactory/resources.json)已通过。201 题出现同轮多项不同的有效调用。164 题中至少一对调用在互换后返回摘要、执行结果和终态均不变，且后续助手消息分别复用了两边独有、未在参数中出现的至少四字符返回值。其中 112 题满分、105 条通过整轨筛选。复用证据统计包含思考和末答，未覆盖改写或纯计算后才使用的结果。
