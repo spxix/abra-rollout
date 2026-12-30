@@ -21,21 +21,21 @@ Lite 首次迁移在原仓库 `wndai/general` 完成，首版验收提交为 [eb
 
 | 验收项 | 冻结版本 |
 |---|---|
-| 当前 Lite 提交 | [`a01a0588fd805f8e295cc1c104e314a9282fe54f`](https://github.com/spxix/AbraLite/commit/a01a0588fd805f8e295cc1c104e314a9282fe54f) |
-| 当前 Lite 构建 | `acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com/spx-sandbox/abralite@sha256:5ae167179eed59a0908350a4f3f76f4dc7685110a6b3a685d897ee4d23ba5a60` |
-| 构建回执 | Run `9bb0cb80-719a-48f6-b530-05dd9cffe6fc`，`build.json` SHA-256 为 `3f8a9bfdeca4546fb3d7fbc72a87b15907e6e570bf780ee2c24fd1c54a0c7838` |
+| 当前 Lite 提交 | [`c3532280db9ecc7c5e259faed59a33feb907f58c`](https://github.com/spxix/AbraLite/commit/c3532280db9ecc7c5e259faed59a33feb907f58c) |
+| 当前 Lite 构建 | `acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com/spx-sandbox/abralite@sha256:558c22f070bc854e92e84272fb98035384521d9096594d85d8a4c1f24617895c` |
+| 构建回执 | Run `f4b099e4-802f-4ec8-8a5c-dab2e949cce8`，`build.json` SHA-256 为 `fe1e2fc4730cadf36687b9ad45e501f4e78445b0e710750aae76b83135820e15` |
 
-默认模式、General 双轮闭卷和两项 DinD 均使用同一镜像并通过执行验收。[本次验收证据](../../abra-experiments/task-36-abralite-general/a01a0588fd/evidence.json)记录镜像、运行身份和逐项检查结果。[历史验收证据](../../abra-experiments/task-36-abralite-general/evidence.json)保留上一版构建与图片折叠回读结果。
+[本次验收证据](../../abra-experiments/task-36-abralite-general/c3532280db/evidence.json)记录镜像、运行身份和逐项检查结果。保留 [a01a058 验收](../../abra-experiments/task-36-abralite-general/a01a0588fd/evidence.json)和[首版验收及图片折叠证据](../../abra-experiments/task-36-abralite-general/evidence.json)。
 
 ## 会话与任务执行
 
 **Lite 负责会话。** 复用 [ACP 入口](https://github.com/spxix/AbraLite/blob/795abf30e0ae4e435435dcb0decbdecb6c707c16/acp/main.ts) 的 Agent 循环、模型请求、思考回传、重试和终止处理。默认生物模式保持原样。general 显式选择原生扩展和任务提示，隔离默认生物资源及同名内置工具。沿用上游开关，缺少独立开关时只补必要控制。压缩与 Microcompact 共用扩展，分别核实启停效果。Time Guard 为发送提醒主动中断作答时，续答沿用原沙盒和原截止时间。只有整题作答最终结束后，才可封存产物、执行验证和回收沙盒。
 
-**任务协议决定权限。** Local 沿用[闭卷限制](../../general-rollout/core/prepare.py)，只提供规定的文本、图片和用户轮次，不注入工具、记忆指南、提醒或额外交互。DinD 按任务声明启用工具，保留自定义工具的参数约束。仅在协议允许时启用子代理，复用 Lite 的预算与权限控制，子会话重载资源后仍受父授权和本次委派范围限制。
+**任务协议决定权限。** Local 沿用[闭卷限制](../../general-rollout/core/prepare.py)，只提供规定的文本、图片和用户轮次，不注入工具、记忆指南、提醒或额外交互。DinD 默认注册 `read`、`bash`、`edit`、`write`。任务声明进一步收窄权限，自定义工具保留独立的参数约束。仅在协议允许时启用子代理，复用 Lite 的预算与权限控制，子会话重载资源后仍受父授权和本次委派范围限制。
 
 **DinD 复用已有实现。** 同事的扩展固定启用四个工具并自行创建容器。优先复用其中的 Pi 工具委托、命令输出流和上下文目录映射。工具选择、容器创建与回收统一由现有 general 管理，避免重复注册或启动。保留附件摘要、镜像、执行用户、网络和资源校验，失败时禁止回落外层执行。
 
-- **Memory 与 Spill。** 按任务实际授权的文件访问能力启用。仅在可读写记忆时，才在自定义提示中保留 [Lite 记忆指南](https://github.com/spxix/AbraLite/blob/795abf30e0ae4e435435dcb0decbdecb6c707c16/acp/memory-prompt.ts)。旧 general 的 Bash 会提前截短输出，复用同事向 Pi 传递完整输出流的做法，由 Lite 生成预览并落盘。BrowseComp 等无文件访问能力的自定义工具任务不注入记忆指南，不将工具结果替换为无法回读的文件引用，也不额外开放工具。
+- **Memory 与 Spill。** 按任务实际授权的文件访问能力启用。仅在可读写记忆时，才在自定义提示中保留 [Lite 记忆指南](https://github.com/spxix/AbraLite/blob/795abf30e0ae4e435435dcb0decbdecb6c707c16/acp/memory-prompt.ts)。Bash 向 Pi 传递完整输出流，由 Lite 生成预览并落盘。跨 UID 时先核验挂载路径与随机探针，再在新会话目录按属组分别赋予外层读取记忆、内层读取落盘输出的权限。作答进程沿用指定身份。BrowseComp 等无文件访问能力的自定义工具任务不注入记忆指南，不将工具结果替换为无法回读的文件引用，也不额外开放工具。
 - [现有挂载检查](https://github.com/spxix/AbraNext/blob/dfed971a449e83620d13d2982086f9894b70b789/packages/pi/abra-core/general/dind.ts)仅允许 Docker 卷。按[平台挂载约定](../../docs/dind.md)只为当前样本的上下文目录允许同路径绑定，核对真实路径和读写权限，隔离输入、凭据及验证材料。补丁和文件导出排除内部内容。
 - 多轮与子任务结束后封存回答、补丁、文件和执行回执，再按原协议引入验证材料。验证阶段不调用模型。判分环境异常只重放已核验的作答产物。
 
@@ -83,8 +83,21 @@ Lite 首次迁移在原仓库 `wndai/general` 完成，首版验收提交为 [eb
 
 Lite 本地检查通过，Node 248 项通过、1 项跳过，Python 97 项通过、12 项跳过。编排侧相关单元测试 91 项通过。[回环验收](../../abra-experiments/task-36-abralite-general/README.md#本机复现)覆盖 11 组原有场景及 4 组默认 Pi 场景，核对工具、压缩、折叠、只读子会话和时间提醒后的实际请求。
 
-### 云端接入验收
+### a01a058 云端接入验收
 
-`abra-rollout` 的 `main` 基线为 `d368241526ee20bc7a0a61588c6b112735e173fc`。[验收脚本](../../abra-experiments/task-36-abralite-general/README.md#eval-pre-验收与回读)使用 CLI 0.1.21、`eval-pre` 账号 `rollout-01` 和 `ds_flash_1214_gateway_rollout` 的 DeepSeek 1214。实查模板版本为 `f328217135248226`，清除 31 个普通变量及 24 个私密变量。构建前全账号 63,544 个 Run 无在途。云效第 334 次构建完成，镜像 OCI 标签与完整提交 SHA 一致，默认模式回答正确。
+`abra-rollout` 的 `main` 基线为 `d368241526ee20bc7a0a61588c6b112735e173fc`。[验收脚本](../../abra-experiments/task-36-abralite-general/README.md#eval-pre-验收与回读)使用 CLI 0.1.21、`eval-pre` 账号 `rollout-01` 和 `ds_flash_1214_gateway_rollout` 的 DeepSeek 1214。实查模板版本为 `f328217135248226`，清除 31 个普通变量及 24 个私密变量。构建前全账号 63,544 个 Run 无在途。编排侧验收提交为 [b41e205](https://github.com/spxix/abra-rollout/commit/b41e2053bb23599b0354c30fd8405c517cfa440f)。云效第 334 次构建完成，镜像 OCI 标签与完整提交 SHA 一致，默认模式回答正确。
 
 构建后复用三条合成样本。Local 核对闭卷双轮回答，DinD 隔离用例以默认 Pi 提示核对 Bash 默认值、单次覆盖和 60,000 字节单行预览，长上下文用例以自定义提示核对压缩后的记忆索引与全文取回。三项并发，各采一次，执行验收全部通过。四个 Run 均已完成清理，长上下文样本的训练格式限制见[验收报告](report.md#eval-pre-实测)。Task-39 和 Task-40 的原脚本及冻结实验仍引用 `eb3fd81`。
+
+## 2026-12-30 四工具与跨 UID 验收
+
+| 仓库 | 分支 | 本轮基线 | 已推送实现 |
+|---|---|---|---|
+| `/SPXvePFS/users/wndai/AbraLite` | `wndai/general` | `a01a0588fd805f8e295cc1c104e314a9282fe54f` | [c3532280db9ecc7c5e259faed59a33feb907f58c](https://github.com/spxix/AbraLite/commit/c3532280db9ecc7c5e259faed59a33feb907f58c) |
+| `/SPXvePFS/users/wndai/abra-rollout` | `main` | `b41e2053bb23599b0354c30fd8405c517cfa440f` | [a80085a9b07f81ca16133354313afde46700aa9a](https://github.com/spxix/abra-rollout/commit/a80085a9b07f81ca16133354313afde46700aa9a) |
+
+复核现有评测配方，未发现单独授权 `ls`、`find`、`grep` 的任务。移除这三种内置工具，保留有 Bash 权限时的同名命令。按同事桥接方式复用四个 Pi 工具。原生读取接口只接收路径，大文本在内层按行定位并按字节限流，普通文本和图片沿用原生结果结构。图片统一由 Pi 在进入历史时处理。
+
+用回环服务核对不同模型的思考和费用字段、真实出站请求、原轨还原与图片附件顺序。再按[验收入口](../../abra-experiments/task-36-abralite-general/README.md#eval-pre-验收与回读)运行默认模式、Local 闭卷和三项 DinD。外层 UID 固定为 1001，内层使用 1000 和 10001。独立核对实际身份、挂载探针、压缩后记忆和落盘全文、只启用落盘的限制，以及 65 MiB 文件指定行。保留原有结构校验和历史批次冻结配置。
+
+本轮沿用 CLI 0.1.21、`eval-pre` 的 `rollout-01` 账号和模板 `f328217135248226`，提交前全量核对 63,548 个 Run，未发现占用。云效 337 构建通过，增量复核后可用 128 个槽位，四项并发各占一个。三项 DinD 外层各用 4 核、12 GiB，内层各限 2 核、4 GiB，关闭联网。四项执行均通过，训练回读限制与核销结果见[报告](report.md)。
