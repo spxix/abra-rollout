@@ -61,7 +61,7 @@ SWE 全库对照沿用 [Task-29 的失败后改测规则](../../abra-experiments
 
 ## 实施记录
 
-仓库 `/SPXvePFS/users/wndai/abra-rollout`，分支 `main`，规划基线 `989aba2b03c99461c6e28d3ec7e075c4a23ec57f`，上游校验器固定为 `68b0da5cd9fcd488d65aabf39b34880812ae8f24`。本次提交以远端主分支 `e2d0b9ef3f1cb04f733af53cb609d3e6c2ce524a` 为基线，只包含 Task-38 相关变更。实现及输入以[摘要清单](../../abra-experiments/task-38-general-data-v3-1-resampling/bindings.json)锁定。
+仓库 `/SPXvePFS/users/wndai/abra-rollout`，分支 `main`，规划基线 `989aba2b03c99461c6e28d3ec7e075c4a23ec57f`，上游校验器固定为 `68b0da5cd9fcd488d65aabf39b34880812ae8f24`。本次提交以远端主分支 `e2d0b9ef3f1cb04f733af53cb609d3e6c2ce524a` 为基线，只包含 Task-38 相关变更。源码与配方已推送至 [main 分支提交 `bd1b2646a1d478670856e6dbe09edf9a2c95c63b`](https://github.com/spxix/abra-rollout/commit/bd1b2646a1d478670856e6dbe09edf9a2c95c63b)。实现及输入以[摘要清单](../../abra-experiments/task-38-general-data-v3-1-resampling/bindings.json)锁定。
 
 2026-12-29 完成本地修订。2026-12-30 按用户要求用修订结果覆盖未发布的初稿。配方、合版、资产清单和报告统一使用 `general_2026_12_29_v3_1`。受限目录 `.data/processed/task-38-general-data-v3-1-resampling/history/2026-12-29-v3.1/` 保留初稿筛选证据。父版和 V3 未修改。
 
