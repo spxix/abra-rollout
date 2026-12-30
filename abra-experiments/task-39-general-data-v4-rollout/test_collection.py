@@ -11,6 +11,37 @@ from benchmarks import _carbon_closed as grader
 
 
 class Controls(unittest.TestCase):
+    def test_scoped_ordinals_preserve_content_checks(self):
+        import selection
+
+        blocked = {"17", "envfactory_rl:18"}
+        keys = {isolate.iso.identity(value) for value in blocked}
+        keys.update(isolate.keys("evaluation prompt"))
+
+        def match(rows):
+            return [(None, False, "restricted" in materials) for _, materials in rows]
+
+        with (
+            TemporaryDirectory() as tmp,
+            patch.object(selection, "POOL", Path(tmp)),
+            patch.object(selection, "collected", return_value=False),
+            patch.object(isolate, "evalkeys", return_value=keys),
+            patch.object(isolate, "match", return_value=match),
+        ):
+            for source in ("envfactory", "poly", "researcher"):
+                pool = selection.Selection(source)
+                row = dict(prompt="standalone question", source_id="17")
+                with self.assertRaises(ValueError):
+                    pool.screen(row)
+                row["source_id"] = pool.ds + ":17"
+                self.assertFalse(pool.screen(dict(row, prompt="evaluation prompt")))
+                self.assertFalse(pool.screen(row, original=["evaluation prompt"]))
+                self.assertFalse(pool.screen(row, materials=["restricted"]))
+                self.assertTrue(pool.screen(row))
+                self.assertFalse(pool.screen(dict(row, source_id=pool.ds + ":19")))
+                other = dict(prompt="different item", source_id=pool.ds + ":18")
+                self.assertEqual(bool(pool.screen(other)), source != "envfactory")
+
     def test_reservation(self):
         with (
             TemporaryDirectory() as tmp,
