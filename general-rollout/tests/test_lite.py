@@ -168,6 +168,49 @@ class LiteTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "trajectory integrity"):
                 split(extra)
 
+    def test_carbon_detail_replay_and_empty_tool_roundtrip(self):
+        from training import segments
+
+        user = dict(role="user", content="fixture")
+        tools = [dict(type="function", function=dict(name="bash"))]
+        call = dict(id="a", type="function", function=dict(name="bash", arguments={}))
+        assistant = dict(
+            role="assistant", reasoning_content="part one", content="", tool_calls=[call]
+        )
+        tool = dict(role="tool", name="bash", tool_call_id="a", content="")
+        answer = dict(role="assistant", reasoning_content="checked", content="done")
+        whole = [user, assistant, tool, answer]
+        details = [
+            {"type": "reasoning.text", "text": "part "},
+            {"type": "reasoning.text", "text": "one"},
+        ]
+
+        def split(result="(no tool output)", history=details, **extra):
+            replay = dict(
+                role="assistant",
+                content=None,
+                reasoning_details=history,
+                tool_calls=[dict(call, function=dict(name="bash", arguments="{}"))],
+                **extra,
+            )
+            requests = [
+                ("answer", dict(model="google/gemini-4-carbon", messages=ms, tools=tools))
+                for ms in ([user], [user, replay, dict(tool, content=result)])
+            ]
+            with patch.object(segments, "lite_requests", return_value=requests):
+                return segments.lite_split(
+                    [], whole, tools, dict(requests=2, turns=2, compactions=0)
+                )[0]
+
+        self.assertEqual(split(), [(whole, 0, 0, 2)])
+        self.assertEqual(len(split(history=details[:1])), 2)
+        self.assertEqual(len(split(history=[])), 2)
+        self.assertEqual(len(split(result="edited")), 2)
+        with self.assertRaisesRegex(ValueError, "trajectory integrity"):
+            split(reasoning_content="other")
+        tool["content"] = "original"
+        self.assertEqual(len(split()), 2)
+
     def test_tool_change_starts_at_new_request(self):
         from training import segments, occ_gate
         from training.reader import fingerprint

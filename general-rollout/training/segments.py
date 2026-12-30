@@ -76,10 +76,13 @@ def lite_split(rows, original, tools, trace):
     # Pi serializes image-only tool results as placeholders plus one user
     # attachment per group. K3 keeps the images on their original tool calls.
     images = {}
+    empty_results = set()
     turn = 0
     for m in original:
         if m["role"] == "assistant":
             turn += 1
+        elif m["role"] == "tool" and m["content"] == "":
+            empty_results.add((turn, m["tool_call_id"]))
         elif m["role"] == "tool" and m["content"] and all(
             b["type"] == "image_url" for b in blocks(m)
         ):
@@ -104,6 +107,7 @@ def lite_split(rows, original, tools, trace):
         attached = []
         retained_from = n - sum(m["role"] == "assistant" for m in request["messages"])
         turn = retained_from
+        carbon = request.get("model") == "google/gemini-4-carbon"
         for msg in request["messages"]:
             m = dict(msg)
             if attached and m["role"] != "tool":
@@ -114,14 +118,20 @@ def lite_split(rows, original, tools, trace):
             if m["role"] == "assistant":
                 turn += 1
                 m["content"] = m["content"] or ""
-                m["reasoning_content"] = next(
-                    (
-                        m[k]
-                        for k in ("reasoning_content", "reasoning", "reasoning_text")
-                        if k in m
-                    ),
-                    "",
-                )
+                fields = ("reasoning_content", "reasoning", "reasoning_text")
+                thought = next((m[k] for k in fields if k in m), "")
+                # Pi replays Carbon's signed details without the text mirror.
+                # Decode the wire itself so genuinely changed text still splits.
+                if carbon and m.get("reasoning_details"):
+                    blocks_sent = m["reasoning_details"]
+                    check(isinstance(blocks_sent, list))
+                    text = "".join(
+                        b["text"] for b in blocks_sent if b["type"] == "reasoning.text"
+                    )
+                    if text:
+                        check(all(m[k] == text for k in fields if k in m))
+                        thought = text
+                m["reasoning_content"] = thought
                 for k in ("reasoning", "reasoning_text", "reasoning_details"):
                     m.pop(k, None)
                 if "tool_calls" in m:
@@ -143,6 +153,9 @@ def lite_split(rows, original, tools, trace):
                 if m["content"] == "(see attached image)" and key in images:
                     m["content"] = images[key]
                     attached.extend(m["content"])
+                elif m["content"] == "(no tool output)" and key in empty_results:
+                    # Pi serializes an empty text result using this placeholder.
+                    m["content"] = ""
             elif (
                 m["role"] == "user"
                 and any(v["role"] == "assistant" for v in visible)

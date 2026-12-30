@@ -172,7 +172,10 @@ def finish():
             link.symlink_to(destination, target_is_directory=True)
         abra.require(link.resolve() == destination)
         if not (EXP / "training.json").exists():
-            execute(BATCH, ["report", "review", "deliver"])
+            execute(BATCH, ["report", "review"])
+            with ledger.locked(EXP):
+                print(abra.now(), "deliver", EXP.name, flush=True)
+                campaign.deliver(EXP, pass_policy="post_rollout")
         freeze(EXP / "occ.json", config())
         for action, options in [
             ("deliver", ["--config", str(EXP / "occ.json"), "--judge-workers", "32"]),

@@ -398,10 +398,13 @@ def screen_structural(folder, ordered, *, offline=False, fetcher=None, workers=4
             refs = [(r["projection_sha256"], src) for _, _, r, src in grp]
             return grp, fetch(refs)
 
-        with ThreadPoolExecutor(max(1, min(workers, len(groups)))) as pool:
-            fetched = list(pool.map(fetch_group, groups))
+        def fetched():
+            # Save each validated group before waiting on later transfers. A
+            # failed read can resume from the per-sample structural evidence.
+            with ThreadPoolExecutor(max(1, min(workers, len(groups)))) as pool:
+                yield from pool.map(fetch_group, groups)
 
-        for grp, results in fetched:
+        for grp, results in fetched():
             for (batch, s, row, _src), (h, payload) in zip(grp, results, strict=True):
                 check(h == row["projection_sha256"])
                 key = row["sample_sha256"]
