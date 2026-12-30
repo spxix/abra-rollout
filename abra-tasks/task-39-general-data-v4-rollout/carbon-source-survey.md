@@ -25,7 +25,7 @@
 
 ## 工具题库存
 
-[EnvFactory 回放检查](../../abra-experiments/task-39-general-data-v4-rollout/envfactory.json)逐条用锁定工具与初态执行原始目标调用，98 条初态不能加载，7 条缺少目标工具，291 条目标调用失败，567 条所得状态与官方终态不符，另排安全 3 和评测材料 2。桥接器允许官方模块的离线操作，禁用外网。抽中 250 题均通过正例及缺失调用检查，189 题带历史上下文，685 次参考调用，68 题有状态变化。与上一次预约有 27 个题号重复，桥接文件更新后完整输入重合为零。[OpenResearcher 抽样摘要](../../abra-experiments/task-39-general-data-v4-rollout/researcher-draw.json)可独立重放，不读发布方检索轨迹、访问域名或调用计数。
+[EnvFactory 回放检查](../../abra-experiments/task-39-general-data-v4-rollout/envfactory.json)逐条用锁定工具与初态执行原始目标调用，98 条初态不能加载，7 条缺少目标工具，291 条目标调用失败，567 条所得状态与官方终态不符，另排安全 3 和评测材料 2。桥接器允许官方模块的离线操作，禁用外网。抽中 250 题均通过正例及缺失调用检查，189 题带历史上下文，685 次参考调用，68 题有状态变化。与上一次预约有 27 个题号重复，桥接文件更新后完整输入重合为零。[OpenResearcher 抽样摘要](../../abra-experiments/task-39-general-data-v4-rollout/researcher-draw.json)可独立重放，不读发布方检索轨迹、访问域名或调用计数。[官方语料核验](../../abra-experiments/task-39-general-data-v4-rollout/search-image.json)覆盖 98 个分片，14,878,084 页中剔除评测重叠 9,052 页，Lucene 回读 14,869,032 页。
 
 ## 科学题分层抽样
 
@@ -53,7 +53,7 @@
 
 ## 预约与去重
 
-**[全局额度复核](../../abra-experiments/task-39-general-data-v4-rollout/balance/capacity-uniform-3627.json)通过。** [科学两批](../../abra-experiments/task-39-general-data-v4-rollout/science-release.json)、[EnvFactory](../../abra-experiments/task-39-general-data-v4-rollout/envfactory-release.json)和 [PolyMath](../../abra-experiments/task-39-general-data-v4-rollout/poly-release.json) 修正题池时均为零派发。后续数学重抽和 [EnvFactory 全库存重抽](../../abra-experiments/task-39-general-data-v4-rollout/uniform-release.json)均原额替换，索引、共享预约和调度登记同步。已登记 3,627 题，OpenResearcher 1,000 题已选待环境就绪。全部 4,627 个输入互异。服务故障补采按原样本回填，作答尝试数独立于题量统计。已有有效回答时只重放判分。
+**[全局额度复核](../../abra-experiments/task-39-general-data-v4-rollout/balance/capacity-4627.json)通过。** [科学两批](../../abra-experiments/task-39-general-data-v4-rollout/science-release.json)、[EnvFactory](../../abra-experiments/task-39-general-data-v4-rollout/envfactory-release.json)和 [PolyMath](../../abra-experiments/task-39-general-data-v4-rollout/poly-release.json) 修正题池时均为零派发。后续数学重抽和 [EnvFactory 全库存重抽](../../abra-experiments/task-39-general-data-v4-rollout/uniform-release.json)均原额替换，索引、共享预约和调度登记同步。OpenResearcher 的 1,000 题已完成冻结和调度登记。全部 4,627 个输入互异，余量 373 题。服务故障补采按原样本回填，作答尝试数独立于题量统计。已有有效回答时只重放判分。
 
 **[六个新增来源的题号核查](../../abra-experiments/task-39-general-data-v4-rollout/identifier-current.json)。** EnvFactory 和 PolyMath 分别采用 `envfactory_rl:<题号>` 和 `polymath:<题号>`。原先建池时裸数字误排 90 和 154 个候选，修正后六库按带来源标识检查均无题号交叉误命中。OpenResearcher 与 SPARK 已区分来源，Nemotron 和 Cisco 使用非纯数字标识。来源名只限定题号匹配范围，完整题面、原题、变体和材料继续跨来源检查。
 

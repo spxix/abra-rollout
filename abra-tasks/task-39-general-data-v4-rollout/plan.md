@@ -88,7 +88,7 @@
 
 ## 执行进展
 
-**本轮 4,627 个输入互异，登记 3,627 题，OpenResearcher 已抽取 1,000 题。** [全局核验](../../abra-experiments/task-39-general-data-v4-rollout/balance/capacity-uniform-3627.json)按索引计独立题，等额替换和原地补采均不另占题额。2026-12-30 11:16 UTC 预检时 eval-pre 无在途，FC 无在用沙盒。核对登录 owner、远端提交、构建 Run、镜像标签，清除 31 个普通变量及 24 个私密变量。11:19:40 首次整批预留 256 槽，11:58:45 [DR 全部提交](../../abra-experiments/task-39-general-data-v4-rollout/t39-01-dr/dispatch.json)，原始 261 个 Run 含 577 个不同输入。11:58:50 数学开始补位。平台 queued 与实际生成可并存，按[进度快照](../../abra-experiments/task-39-general-data-v4-rollout/progress.py)分列运行、保留、未确认和空闲情况。
+**八个来源的 4,627 个输入互异，已全部登记，余量 373 题。** [全局核验](../../abra-experiments/task-39-general-data-v4-rollout/balance/capacity-4627.json)按索引计独立题，等额替换和原地补采均不另占题额。2026-12-30 11:16 UTC 预检时 eval-pre 无在途，FC 无在用沙盒。核对登录 owner、远端提交、构建 Run、镜像标签，清除 31 个普通变量及 24 个私密变量。11:19:40 首次整批预留 256 槽，11:58:45 [DR 全部提交](../../abra-experiments/task-39-general-data-v4-rollout/t39-01-dr/dispatch.json)，原始 261 个 Run 含 577 个不同输入。11:58:50 数学开始补位。平台 queued 与实际生成可并存，按[进度快照](../../abra-experiments/task-39-general-data-v4-rollout/progress.py)分列运行、保留、未确认和空闲情况。
 
 | 批次 | 判分与题池冻结提交 | 运行依据 |
 |---|---|---|
@@ -97,8 +97,9 @@
 | PolyMath | `10f8e7a9ee7e1927278e74842f627d73f4c8052e` | [原题池与替换摘要](../../abra-experiments/task-39-general-data-v4-rollout/t39-03-poly/redraw.json) |
 | Cisco、SPARK | `0a298a43f888cb587fb86e90f7674bdfda498488` | [题型与量表核验](../../abra-experiments/task-39-general-data-v4-rollout/science-grading.json)，两来源按种子重放，题集和顺序一致，零补位 |
 | EnvFactory | `5e1ae95d1849d1f37ede1dc314d11fa277591a25` | [工具回放](../../abra-experiments/task-39-general-data-v4-rollout/envfactory.json)，250 题预检通过 |
+| OpenResearcher | `9eca14241299f0d7dbe784e2a14bc2b05ab9cab7` | [抽样与冻结](../../abra-experiments/task-39-general-data-v4-rollout/researcher.json)，[1,000 题预检](../../abra-experiments/task-39-general-data-v4-rollout/t39-07-researcher/offline.json)通过 |
 
-本地 main 的选题与协议实现为 `5e1ae95`，通用故障恢复、裁判退避与额度核算为 `cde5bad04dcc53785d3d12227dcb6fe5b5ece199`。各批保留原 manifest，在对应冻结提交之上独立检出通用恢复代码，跨请求中断识别纳入 `c0ca271288fa4a705b0424cec80bd518ec915fe8`。[六批运行版本与摘要](../../abra-experiments/task-39-general-data-v4-rollout/balance/recovery-deployment.json)已与 main 逐文件核对，切换前 653 份回执、原题池索引和有效作答与判分的绑定均通过校验。2026-12-30 13:46 UTC 已按原题补派 14 次，含 DR 的 4 次 HTTP 503、Nemotron 的 4 次 HTTP 503 与 6 次流式中断。旧任务清理的 558 个 Run 不恢复，1,413 份历史实采摘要只用于训练去重。[交付配置](../../abra-experiments/task-39-general-data-v4-rollout/occ_config.yaml)仅覆盖本轮七批。
+本地 main 的选题与协议实现为 `5e1ae95`，通用故障恢复、裁判退避与额度核算为 `cde5bad04dcc53785d3d12227dcb6fe5b5ece199`。各批保留原 manifest，在对应冻结提交之上独立检出通用恢复代码，跨请求中断识别纳入 `c0ca271288fa4a705b0424cec80bd518ec915fe8`。[六批运行版本与摘要](../../abra-experiments/task-39-general-data-v4-rollout/balance/recovery-deployment.json)已与 main 逐文件核对，切换前 653 份回执、原题池索引和有效作答与判分的绑定均通过校验。OpenResearcher 直接冻结同版恢复逻辑。2026-12-30 14:06 UTC 已按原题补派 29 次，含 DR 的 5 次 HTTP 503、Nemotron 的 5 次 HTTP 503 与 19 次流式中断。旧任务清理的 558 个 Run 不恢复，1,413 份历史实采摘要只用于训练去重。[交付配置](../../abra-experiments/task-39-general-data-v4-rollout/occ_config.yaml)仅覆盖本轮七批。
 
 [恢复测试](../../general-rollout/tests/test_recovery.py)覆盖服务故障、已有回答和截断保护、重启、上限、重复计数、裁判错误分流及异常原轨计量。通用编排、运行和诊断回归 77 项通过，任务离线测试 20 项通过。结算时只取当前样本对应的活动作答和同版本计量，异常助手轮缺失结束标记时不补造 token 数。用[额度审计](../../abra-experiments/task-39-general-data-v4-rollout/reservations.py)的 attempts 入口按题池核对原预约，调用[通用核账](../../general-rollout/core/accounting.py)（`11dfe9a410a4e4c5a49cf60e53358b7a5f31b899`）校验原始与补采回执、输入与端点摘要、失败证据及每题唯一活动记录。按作答待核、争议、裁判格式、传输和验证器故障分列隔离项。用[判分审计](../../abra-experiments/task-39-general-data-v4-rollout/scoring_audit.py)的 groups 入口按来源、题型和抽样分组统计有效结果。补采另占实际服务用量。
 
@@ -106,4 +107,4 @@
 
 **Nemotron 历史重判。** [203 份归档逐条离线回放一致](../../abra-experiments/task-39-general-data-v4-rollout/t39-02-mathv4/nemo-replay.json)。197 份有效答案全部按 NeMo-Skills 处理，123 对、62 错、11 待复核、1 份裁判格式异常。已判定答案正确率为 123/185（66.49%）。原 61 份参考解析异常中 35 对、24 错、2 待复核。新旧都有二值结论的 124 份中 83 份一致（66.94%），37 份由错转对、4 份由对转错。其余 6 份原始归档没有交付有效回答，另按故障恢复流程处理。重判本身未调用 Carbon，原始分组不计后续补采结果。
 
-**OpenResearcher 正在接入。** 分析机已完成全部 98 个官方语料分片的摘要与评测隔离检查。14,878,084 页中排除重叠 9,052 页，余下 14,869,032 页按[官方后端](https://github.com/TIGER-AI-Lab/OpenResearcher/blob/785fd6ba5fcbc068daa4a2f07bbe0964f2983c86/backend.py)构建 CPU Lucene BM25 索引，文档数已回读一致。未使用 GPU 或稠密索引。保留搜索、打开网页和页内查找，工具名句点按 Lite 约束改为下划线。沿用官方摘录、引用格式、判分模板和解析器，单题内维护分页和链接编号。三项工具、翻页、无效链接、判分正反例与答案隔离离线检查已通过。环境就绪并核验镜像与临时盘后直接入队。
+**OpenResearcher 已入队。** 分析机已完成全部 98 个官方语料分片的摘要与评测隔离检查。14,878,084 页中排除重叠 9,052 页，余下 14,869,032 页按[官方后端](https://github.com/TIGER-AI-Lab/OpenResearcher/blob/785fd6ba5fcbc068daa4a2f07bbe0964f2983c86/backend.py)构建 CPU Lucene BM25 索引，文档数已回读一致。未使用 GPU 或稠密索引。保留搜索、打开网页和页内查找，工具名句点按 Lite 约束改为下划线。沿用官方摘录、引用格式、判分模板和解析器，单题内维护分页和链接编号。三项工具、翻页、无效链接、判分正反例与答案隔离离线检查已通过。[检索镜像](../../abra-experiments/task-39-general-data-v4-rollout/search-image.json)按[原始构建回执](../../abra-experiments/task-39-general-data-v4-rollout/search-build/receipt.json)核对私有仓库摘要与镜像层，临时盘为 70 GiB。14:06 UTC 完成入队，按共享上限等待补位。此时 DR 与 Nemotron 已分别提交全部 577 和 800 个独立题，PolyMath 继续补位。
