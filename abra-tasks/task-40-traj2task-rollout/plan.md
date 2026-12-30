@@ -62,6 +62,8 @@
 
 **分段与结构校验。** 从上述复判版本派生本地提交 `ddafe122388d86efa7c0c7d627a3e60d9f6d479c`，在同一工作树执行筛选与 OCC 验收。[分段程序](../../general-rollout/training/segments.py)按请求中实际发送的 `reasoning_details` 文本比对 Carbon 历史思考，按工具 ID 与轮次还原 Pi 对空结果的占位表示，真实上下文变化仍切段。旧版的 24 条诊断记录单独保留，771 条候选均用新版本检查。按组落盘，受限消息与工具数据只保存在 `.data/processed/task-40-traj2task-rollout/`。Lite 回放、采集、整轨筛选、分段、OCC 与异常复判相关的 72 项测试通过。
 
-**本地验收完成。** 765 条通过结构检查，619 条通过整轨筛选和[索引回读](../../abra-experiments/task-40-traj2task-rollout/t40-traj2task/training.json)。原轨质量审计确认淘汰 104 条、隔离争议 43 条。最终资产 [`traj2task_unified_202612_2026_12_30_v1`](../../../general-rollout-traj/datasets/traj2task_unified_202612_2026_12_30_v1/README.md) 共 472 条、472 段、21,245,005 个有效监督 tokens。2026-12-30 08:56 UTC 通过 OCC 离线全量回读。[验收程序](../../abra-experiments/task-40-traj2task-rollout/evidence.py)复核原轨指纹、筛选集合、目录登记、逐轮监督与分层合计，结果见[验收汇总](../../abra-experiments/task-40-traj2task-rollout/acceptance.json)和[交付报告](report.md)。
+**本地验收完成。** 765 条通过结构检查，619 条通过整轨筛选和[索引回读](../../abra-experiments/task-40-traj2task-rollout/t40-traj2task/training.json)。原轨质量审计确认淘汰 104 条、隔离争议 43 条。最终资产 [`traj2task_2026_12_30_v1`](../../../general-rollout-traj/datasets/traj2task_2026_12_30_v1/README.md) 共 472 条、472 段、21,245,005 个有效监督 tokens。2026-12-30 08:56 UTC 通过 OCC 离线全量回读。[验收程序](../../abra-experiments/task-40-traj2task-rollout/evidence.py)复核原轨指纹、筛选集合、目录登记、逐轮监督与分层合计，结果见[验收汇总](../../abra-experiments/task-40-traj2task-rollout/acceptance.json)和[交付报告](report.md)。
 
-**资源已核销。** 2026-12-30 09:05 UTC [平台清单](../../abra-experiments/task-40-traj2task-rollout/t40-traj2task/resources.json)确认作答与复用构建均为终态，在途及资源占用为零。未合版，未上传 OSS，未发送飞书卡片。
+**资源已核销。** 2026-12-30 09:05 UTC [平台清单](../../abra-experiments/task-40-traj2task-rollout/t40-traj2task/resources.json)确认作答与复用构建均为终态，在途及资源占用为零。
+
+**OSS 已归档。** 按用户确认的名称 `traj2task_2026_12_30_v1` 登记独立资产，保留冻结输入的原始批次标签和筛选结果。2026-12-30 11:18 UTC 按资产 ID `occ_c955586c3561aab8` 完成[远端回读](../../abra-experiments/task-40-traj2task-rollout/archive.json)，3 个文件的相对路径、字节数及 MD5 均与本地一致。未合版，未发送飞书卡片。

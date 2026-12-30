@@ -24,11 +24,15 @@ VERSION = "2026-12-30-v1"
 
 
 def config():
+    # The archived capture label is part of each input signature. Public data
+    # IDs and README titles follow the current source name independently.
+    capture = EXP / "occ.json"
+    label = read(capture)["items"][NAME] if capture.is_file() else SOURCES[NAME]
     return dict(
         version=VERSION,
         root=str(ROOT.parent / "general-rollout-traj"),
         campaigns=[str(EXP)],
-        items={NAME: dict(name=SOURCES[NAME]["name"], category="SWE 软件工程")},
+        items={NAME: dict(name=label["name"], category="SWE 软件工程")},
         raw="eval-pre AgenticFS，按 Task-40 的 Run、Session、Task 回执定位原件。",
     )
 

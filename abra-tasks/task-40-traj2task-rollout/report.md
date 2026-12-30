@@ -4,9 +4,9 @@
 
 | 基础资产 | 原轨 | 分段 | 整轨 tokens | 有效监督 tokens | 验收 |
 |---|---:|---:|---:|---:|---|
-| [`traj2task_unified_202612_2026_12_30_v1`](../../../general-rollout-traj/datasets/traj2task_unified_202612_2026_12_30_v1/README.md) | 472 | 472 | 31,543,846 | 21,245,005 | 本地全量通过 |
+| [`traj2task_2026_12_30_v1`](../../../general-rollout-traj/datasets/traj2task_2026_12_30_v1/README.md) | 472 | 472 | 31,543,846 | 21,245,005 | 本地验收及 OSS 回读通过 |
 
-[登记清单](../../../general-rollout-traj/reports/assets.json)和[验收汇总](../../abra-experiments/task-40-traj2task-rollout/acceptance.json)按上述数据 ID 定位。仅交付独立基础资产，未合版、未上传 OSS、未发飞书卡片。另有 **11 道判分未决题**和 **43 条质量未决轨迹**，均未进入训练文件。
+[登记清单](../../../general-rollout-traj/reports/assets.json)和[验收汇总](../../abra-experiments/task-40-traj2task-rollout/acceptance.json)按上述数据 ID 定位。[OSS 归档回执](../../abra-experiments/task-40-traj2task-rollout/archive.json)对应资产 `occ_c955586c3561aab8`，3 个文件合计 115,620,563 字节，均通过远端逐文件校验。未合版，未发飞书卡片。另有 **11 道判分未决题**和 **43 条质量未决轨迹**，均未进入训练文件。
 
 ## 采集与判分
 
@@ -46,7 +46,7 @@
 
 ## 数据构成与取舍
 
-本版只含 SWE 软件工程类别下的 Traj2Task Unified 202612，类别与来源均占 100%。以下各表独立回加到 1,178 题和 472 条入选原轨。每条对应一段，入选率分母为各组原始题数，未决列只计判分未决，监督占比分母为 21,245,005。
+本版只含 SWE 软件工程类别下的 Traj2Task，类别与来源均占 100%。以下各表独立回加到 1,178 题和 472 条入选原轨。每条对应一段，入选率分母为各组原始题数，未决列只计判分未决，监督占比分母为 21,245,005。
 
 ### 测试分层与初态
 
@@ -121,7 +121,7 @@ TierB1 原生测试贡献最多，占监督量的 56.37%。TierA 入选率最高
 
 [OCC 配置](../../abra-experiments/task-40-traj2task-rollout/t40-traj2task/occ.json)指向独立版本 `2026-12-30-v1`。按[交付手册](../../docs/trajectory-delivery.md)完成离线全量校验，再按原题顺序关联冻结台账、判分记录、筛选决定、转换目录和登记指纹。472 道题、原轨、段 ID 和编码摘要均唯一。13,975 次工具调用全部配对，其中记录了 892 次工具错误。8,331 个助手轮各监督一次，原轨与交付文件的编码摘要和监督量逐条一致。无压缩分段、缺失思考或图像引用。
 
-交付目录 SHA-256 为 `5618ecf05a5010f2773a583ea545b529b32c820da77c53f87f27f92fc2806013`。JSONL、题号清单和验收索引的摘要见[验收汇总](../../abra-experiments/task-40-traj2task-rollout/acceptance.json)。受限目录 `.data/processed/task-40-traj2task-rollout/occ/catalog/2026-12-30-v1/` 保留逐轨、排除与未决索引。切分训练与验证集时按题分组。
+交付目录 SHA-256 为 `7a89d7dc155b90b82dad1838d20ab84c8177f0e9b04d717e54e92c08abb23e60`。JSONL、题号清单和验收索引的摘要见[验收汇总](../../abra-experiments/task-40-traj2task-rollout/acceptance.json)。受限目录 `.data/processed/task-40-traj2task-rollout/occ/catalog/2026-12-30-v1/` 保留逐轨、排除与未决索引。切分训练与验证集时按题分组。
 
 ### 判分和行为抽查
 
