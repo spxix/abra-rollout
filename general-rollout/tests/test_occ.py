@@ -425,6 +425,35 @@ class Sampling(unittest.TestCase):
             ],
         }
 
+    def test_frozen_membership(self):
+        from training.occ.mix import member
+
+        for (version, item), group in self.pool.items():
+            for t in group:
+                t.update(version=version, asset=item, sha256=digest(t["id"].encode()))
+        a, b = self.pool["v", "a"], self.pool["v", "b"]
+        rows = [member(a[1]), member(b[2])]
+        raw = b"".join(map(line, rows))
+        self.cfg.update(total=2, shortage="error", frozen={"sha256": digest(raw)})
+        for s in self.cfg["sources"]:
+            s["mode"] = "frozen"
+            del s["weight"]
+        chosen, stats = plan(self.cfg, self.pool, manifest=raw)
+        self.assertEqual({t["id"] for t in chosen}, {"a1", "b2"})
+        self.assertEqual(stats["totals"]["segments"], 4)
+        with self.assertRaises(ValueError):
+            plan(self.cfg, self.pool, manifest=line(member(a[0])) + line(rows[1]))
+        for wrong in [
+            rows[0],
+            dict(rows[1], version="foreign"),
+            dict(rows[1], asset="a"),
+            dict(rows[1], sha256="tampered"),
+        ]:
+            altered = line(rows[0]) + line(wrong)
+            self.cfg["frozen"]["sha256"] = digest(altered)
+            with self.assertRaises(ValueError):
+                plan(self.cfg, self.pool, manifest=altered)
+
     def test_shortage(self):
         self.cfg["total"] = 8
         self.assertEqual(
@@ -641,6 +670,23 @@ class AssetManagement(unittest.TestCase):
             self.assertEqual(publish.push(self.folder, self.row), self.receipt)
             push.assert_called_once()
             verify_receipt.assert_called_once_with({}, self.receipt)
+
+    def test_card_copy_is_independent_of_archive_description(self):
+        from training.occ import publish
+
+        row = {**self.row, **self.receipt}
+        original = row["description"]
+        self.assertEqual(
+            publish.card(row)["zh_cn"]["content"][-1][0]["text"], f"介绍：{original}"
+        )
+        row["card_description"] = "新" * 50
+        self.assertEqual(
+            publish.card(row)["zh_cn"]["content"][-1][0]["text"], "介绍：" + "新" * 50
+        )
+        self.assertEqual(row["description"], original)
+        for invalid in ("", "新" * 51, "多\n行", None):
+            with self.assertRaises(ValueError):
+                publish.card({**row, "card_description": invalid})
 
     def test_transport_contracts_offline(self):
         import json
