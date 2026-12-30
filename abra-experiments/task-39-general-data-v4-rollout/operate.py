@@ -90,6 +90,10 @@ def configuration(root, names):
         resources=dict(cpuMillis=4000, memoryMiB=12288, ephemeralStorageGiB=50),
         reuse_build_sha256=digest,
     )
+    if order == ["openresearcher"]:
+        # DinD retains both downloaded layers and their unpacked contents on the ACS disk.
+        proof = read(HERE / "search-image.json")
+        cfg["resources"]["ephemeralStorageGiB"] = proof["disk_gib"]
     freeze(collection, cfg)
     write(root / "build.json", pin.read_bytes())
     require(sha(root / "build.json") == digest)
@@ -192,6 +196,7 @@ def prepare_campaign(root, names):
                 and data["commit"] == cfg["commit"]
                 and data["config"]["agentConfig"] == clear
                 and data["samplesPerCase"] == 1
+                and (not tools or data["config"]["resources"] == cfg["resources"])
                 and data["episodeTimeoutS"] == 12000
                 and data["deadlineS"] >= 15600
                 and (

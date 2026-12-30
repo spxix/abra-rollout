@@ -19,7 +19,7 @@
 | Cisco RL Reasoning | 600 | 全学科闭卷作答。可验证题核对数值、符号、单位或结论，附评分细则的题逐项判定 |
 | SPARK-234K | 600 | 闭卷回答科研问题，按给定条件、证据、关键推断和最终结论复核，接受成立的等价解法 |
 | EnvFactory-RL | 250 | 每题重置工具环境，按对话进度开放工具，核对调用参数、返回、目标状态和末答。独立调用允许换序 |
-| OpenResearcher | 1,000 | 从 6,102 道问答选题，接入[官方离线语料及索引](https://huggingface.co/datasets/OpenResearcher/OpenResearcher-Corpus/tree/8367703babe6e080899a48782f365c284c32b668)。按参考答案判分，回查检索证据。隐藏原轨及证据标签 |
+| OpenResearcher | 1,000 | 从 6,102 道问答选题，用 Lucene BM25 检索[全量官方离线语料](https://huggingface.co/datasets/OpenResearcher/OpenResearcher-Corpus/tree/8367703babe6e080899a48782f365c284c32b668)。按参考答案判分，回查检索证据。隐藏原轨及证据标签 |
 | **合计** | **4,627** | **闭卷 2,800 题，工具环境 1,827 题。余下 373 题不自动增派** |
 
 科学对齐 [HLE-Diamond 的知识与推理分区](../../abra-experiments/task-37-general-data-v3-review/strata_analysis.json#L70)，优先专业判断、多步推导、辨析假设与证据。不得因学科、评分形式或缺少历史长解剔除题目。模型通过率和参考解长度仅作难度参考。记录实际覆盖，来源不足时如实列缺口。
@@ -38,7 +38,7 @@
 | 外层 | `/SPXvePFS/users/wndai/AbraLite` 的 `wndai/general`，派生基线 `a01a0588fd805f8e295cc1c104e314a9282fe54f`。本轮所有新批次在提交顶层指定 `repo=abralite`、`commit=c3532280db9ecc7c5e259faed59a33feb907f58c`，直接复用 [Task-36 构建回执](../../abra-experiments/task-36-abralite-general/c3532280db/build.json) |
 | 教师 | `google/gemini-4-carbon`，high，服务默认采样，单题时限 10,800 秒。核对实际请求预算与思考回传 |
 | 闭卷 | Local，关闭工具。上下文 400,000 tokens，输出上限 262,144 tokens |
-| 多轮 | DinD，4 核、12 GiB 内存、50 GiB 临时盘，仅开放任务工具。上下文 360,000 tokens，单次输出上限 65,536，压缩预留 32,768，沿用默认压缩策略 |
+| 多轮 | DinD，4 核、12 GiB 内存、默认 50 GiB 临时盘，OpenResearcher 另计压缩与解压层占用，仅开放任务工具。上下文 360,000 tokens，单次输出上限 65,536，压缩预留 32,768，沿用默认压缩策略 |
 | 判分 | 确定性验证优先。需语义判定时沿用独立 `deepseek-v4.1-flash-1214` 裁判，minimal、温度 0、上限 32,768 tokens |
 | 共享上限 | 沿用[已配置额度](../../abra-experiments/task-29-general-rollout/t29-b02/checks/config.json)，作答 256、独立验证 32、裁判 32、沙盒合计 288。按实时可用容量补满 |
 
@@ -66,7 +66,7 @@
 
 ## 执行进展
 
-**2026-12-30 11:43 UTC，7 个来源已登记 3,627 / 4,627 题。** eval-pre 在 11:16 全量扫描无在途、FC 无在用沙盒。CLI 0.1.21、Node 24.22.3，登录 owner 与模板匹配，清除 31 个普通变量及 24 个私密变量。已核对远端提交、构建 Run、镜像 OCI 标签与 DR 离线镜像摘要。作答与裁判额度无暂停记录。历史 558 个 Run 已于 11:04 核销，1,413 份历史实采摘要仅用于去重。
+**2026-12-30 11:54 UTC，7 个来源已登记 3,627 / 4,627 题。** eval-pre 在 11:16 全量扫描无在途、FC 无在用沙盒。CLI 0.1.21、Node 24.22.3，登录 owner 与模板匹配，清除 31 个普通变量及 24 个私密变量。已核对远端提交、构建 Run、镜像 OCI 标签与 DR 离线镜像摘要。作答与裁判额度无暂停记录。历史 558 个 Run 已于 11:04 核销，1,413 份历史实采摘要仅用于去重。
 
 | 本地 main 冻结提交及干净检出 | 批次 | 题数与依据 |
 |---|---|---|
@@ -79,6 +79,8 @@
 
 主目录按数据集名组织适配器，工具审计按适配器需求启用。已冻结批次沿用其提交中的目录和题池标识，未重建索引或重提已采题。
 
-**OpenResearcher 正在接入。** 已核验全部 6,102 题的三个分片。按[官方后端](https://github.com/TIGER-AI-Lab/OpenResearcher/blob/785fd6ba5fcbc068daa4a2f07bbe0964f2983c86/backend.py)的 BM25 路径在分析机处理 98 个语料分片，逐片校验摘要、隔离评测重合材料，再构建 Lucene 索引。保留来源工具参数与引用格式，原始检索轨迹只供选题。
+**OpenResearcher 正在接入。** 已核验全部 6,102 题的三个分片。按[官方后端](https://github.com/TIGER-AI-Lab/OpenResearcher/blob/785fd6ba5fcbc068daa4a2f07bbe0964f2983c86/backend.py)的 BM25 路径在分析机处理 98 个语料分片，逐片校验摘要、隔离评测重合材料，再构建 Lucene 索引。已选出的 1,000 题均有原始跨站读页和读页后再次检索记录。题号按来源标识，评测题面、变体和材料仍跨来源比对。仅用 CPU，不下载或部署稠密索引。
 
-11:19:40 首次整批预留 256 个槽，64 个 Run 均已确认。平台分题状态在实际生成期间仍可能显示 queued。按[沙盒与请求记录](../../abra-experiments/task-39-general-data-v4-rollout/t39-01-dr/t39-01-dr-carbon/activity.json)核对可观测作答，按[调度状态](../../abra-experiments/task-39-general-data-v4-rollout/t39-01-dr/t39-01-dr-carbon/status.json)核对预留与判分。11:43 预留作答 256 题，已判分 194 题，隔离 0 题。首个抽查 Run `f2a7e5fd-2ee3-4523-8746-e71a50956c59` 的一份作答正常结束，5 次工具调用均无报错。各批在主工作区同名目录保存回执和冻结配置，通过 [balance](../../abra-experiments/task-39-general-data-v4-rollout/balance/history.jsonl) 共享上限。闭卷采用原始题面，先计算明确数值的精确有理数关系，再由[独立裁判](../../general-rollout/benchmarks/_carbon_closed.py)核对完整解法和评分条件。采集结果用于筛选，未采用外榜多采样协议。
+搜索、打开网页和页内查找使用来源工具参数，工具名中的句点按 Lite 约束改为下划线。沿用官方摘录、引用格式、判分模板和解析器，浏览器分页与链接编号在单题内维护。离线合成样例已验证三项工具、翻页、无效链接、判分正反例与答案隔离。按镜像实际层大小核算 [ACS 临时盘](../../docs/resources-config.md)，评测语料和其他题源不会随镜像进入访客环境。
+
+11:19:40 首次整批预留 256 个槽，64 个 Run 均已确认。平台分题状态在实际生成期间仍可能显示 queued。按[沙盒与请求记录](../../abra-experiments/task-39-general-data-v4-rollout/t39-01-dr/t39-01-dr-carbon/activity.json)核对可观测作答，按[调度状态](../../abra-experiments/task-39-general-data-v4-rollout/t39-01-dr/t39-01-dr-carbon/status.json)核对预留与判分。11:54 Web 513 题已全部派发，Finance 已派发 36 题。合计预留作答 256 题、已判分 288 题、隔离 0 题。首个抽查 Run `f2a7e5fd-2ee3-4523-8746-e71a50956c59` 的一份作答正常结束，5 次工具调用均无报错。各批在主工作区同名目录保存回执和冻结配置，通过 [balance](../../abra-experiments/task-39-general-data-v4-rollout/balance/history.jsonl) 共享上限。闭卷采用原始题面，先计算明确数值的精确有理数关系，再由[独立裁判](../../general-rollout/benchmarks/_carbon_closed.py)核对完整解法和评分条件。采集结果用于筛选，未采用外榜多采样协议。
