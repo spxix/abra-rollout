@@ -10,6 +10,24 @@ from core.files import encoded, sha
 
 
 class Controls(unittest.TestCase):
+    def test_screened_and_delivered_are_separate_stages(self):
+        from collections import Counter
+        from scoring_audit import retention
+
+        raw = Counter(correct=1, over_40k=1)
+        measurement = {"full_tokens": 44000, "supervision_tokens": 43000}
+        retention(raw, measurement, {"compactions": 1}, True, False)
+        self.assertEqual(raw["correct_over_40k"], 1)
+        self.assertEqual(raw["screened_compressed"], 1)
+        self.assertEqual(raw["screened_supervision_tokens"], 43000)
+        self.assertEqual(raw["delivered"], 0)
+        unknown = Counter()
+        retention(unknown, None, None, None, None)
+        self.assertFalse(unknown)
+        for resolved, kept, exported in ((0, True, True), (1, False, True)):
+            with self.assertRaises(ValueError):
+                retention(Counter(correct=resolved), measurement, {}, kept, exported)
+
     def test_scoped_ordinals_preserve_content_checks(self):
         import selection
 

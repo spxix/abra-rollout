@@ -190,9 +190,66 @@ def main(name, mode="scoring"):
     save(root / ("nemo-replay.json" if nemo else "replay.json"), stats)
 
 
-def groups():
+def screened(root):
+    """Read the verified whole-trajectory index, keyed by the original question."""
+    import json
+
+    if not (root / "training.json").exists():
+        return None
+    info = read(root / "training.json")
+    index = prepare.PRIVATE / "experiments" / root.name / "exports" / info["file"]
+    require(sha(index) == info["sha256"])
+    rows = {}
+    with index.open("rb") as f:
+        for line in f:
+            row = json.loads(line)
+            require(
+                all(
+                    row[k]
+                    for k in (
+                        "complete",
+                        "selected",
+                        "archive_verified",
+                        "replay_verified",
+                    )
+                )
+                and row["score"] == 1
+            )
+            rows[row["case_sha256"]] = (row["projection_sha256"], row["source_sha256"])
+    require(len(rows) == info["rows"])
+    return rows
+
+
+def retention(c, stamp, src, screened_in, delivered):
+    """A missing measurement or an unfinished gate is never a negative observation."""
+    if stamp:
+        c["supervision_tokens"] = stamp["supervision_tokens"]
+        c["full_tokens"] = stamp["full_tokens"]
+    if src and src.get("compactions"):
+        c["compressed"] = 1
+    if screened_in is not None:
+        c["screened"] = int(screened_in)
+    if delivered is not None:
+        require(not delivered or screened_in)
+        c["delivered"] = int(delivered)
+    for stage in ("correct", "screened", "delivered"):
+        if not c[stage]:
+            continue
+        if stage != "correct":
+            require(stamp and c["correct"] == 1)
+        for field in (
+            "compressed",
+            "over_40k",
+            "science_range",
+            "turns_15",
+            "supervision_tokens",
+        ):
+            c[stage + "_" + field] = c[field]
+
+
+def groups(catalog=None):
     from collections import defaultdict
-    from core import assets, pool, controller
+    from core import assets, pool, controller, recovery
     from core.files import write
     from sources import POOL
     from training import flash
@@ -203,15 +260,25 @@ def groups():
     metrics = defaultdict(list)
     failures = defaultdict(Counter)
     version = flash.version()
+    delivered = None
+    if catalog:
+        catalog = Path(catalog)
+        summary = read(catalog / "summary.json")
+        require(summary["hashes"]["tracks.jsonl"] == sha(catalog / "tracks.jsonl"))
+        delivered = {}
+        with (catalog / "tracks.jsonl").open("rb") as f:
+            for line in f:
+                t = json.loads(line)
+                k = (t["batch"], t["question"])
+                require(k not in delivered)
+                delivered[k] = t["id"]
+        require(len(delivered) == summary["after"]["totals"]["tracks"])
     for root in sorted(p.parent for p in HERE.glob("t39-*/admission.json")):
         key = root.name.split("-")[-1]
         b = root / (root.name + "-carbon")
-        attempts = {
-            ledger.Sample(**i["sample"])
-            for r in controller.receipts(b).values()
-            if r["kind"] == "answer"
-            for i in r["inputs"].values()
-        }
+        attempts = recovery.counts(controller.receipts(b))
+        selected = screened(root)
+        require(delivered is None or selected is not None)
         cohorts = {}
         fields = {}
         if key in ("poly", "mathv4"):
@@ -226,6 +293,8 @@ def groups():
             sub = sample.path
             idx = r["item"] if key == "dr" else key
             labels = [idx]
+            if attempts[sample] > 1:
+                labels.append(idx + "/retried")
             if cohorts:
                 labels.append(idx + "/" + cohorts[sample.case])
             if fields:
@@ -234,10 +303,12 @@ def groups():
                 if key == "sci266":
                     labels.append(idx + "/" + kind)
             c = Counter(planned=1, submitted=int(sample in attempts))
+            c["attempts"] = attempts[sample]
             answer = b / sub / "answer.json"
             score = b / sub / "score.json"
             q = b / "quarantine" / sub / "incident.json"
             stamp = None
+            src = None
             issue = None
             if answer.exists():
                 proof = read(answer)["artifacts"]
@@ -311,12 +382,28 @@ def groups():
                     c["answer_incident"] = 1
                 else:
                     c["grading_incident"] = 1
+            kept = exported = None
+            if selected is not None:
+                match = selected.pop(digest(sample.case.encode()), None)
+                kept = match is not None
+                if kept:
+                    require(
+                        stamp
+                        and match == (data["projection_sha256"], data["source_sha256"])
+                    )
+                if delivered is not None:
+                    original = delivered.pop((root.name, sample.case), None)
+                    exported = original is not None
+                    require(not exported or (kept and match[0] == original))
+            retention(c, stamp, src, kept, exported)
             for name in labels:
                 counts[name].update(c)
                 if stamp:
                     metrics[name].append(stamp["thought"])
                 if issue:
                     failures[name][issue] += 1
+        require(not selected)
+    require(not delivered)
     for name, c in counts.items():
         if c["metered"]:
             import statistics
@@ -344,14 +431,14 @@ def groups():
                 ),
             )
     write(
-        HERE / "balance/scoring.json",
+        HERE / ("balance/retention.json" if catalog else "balance/scoring.json"),
         encoded(dict(at=now(), observed=counts, issues=failures, tokenizer=version)),
         replace=True,
     )
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["groups"]:
-        groups()
+    if sys.argv[1:2] == ["groups"]:
+        groups(*sys.argv[2:])
     else:
         main(*sys.argv[1:])
