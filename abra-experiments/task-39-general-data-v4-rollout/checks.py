@@ -1,45 +1,32 @@
-"""Synthetic negative controls for collection gates and evidence scoring."""
+"""Offline checks for input isolation and verified AbraLite builds."""
 
-import json, unittest, sys
-from sources import HERE
-from isolate import family, keys, windows
-from benchmarks.v4_musique import grade, normalize
-from benchmarks.v4_musique.reader import answer
-from core.files import sha
-from core import campaign, build
+import json
+import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+import operate
+from sources import HERE
+from isolate import input_key, windows
+from core import build
 
 
 class Controls(unittest.TestCase):
-    def test_pages(self):
-        pages = [dict(id=i, title=str(i), text="test") for i in range(20)]
-        self.assertEqual(len(answer(pages, "search", dict(query="test"))["results"]), 5)
-        self.assertNotEqual(
-            answer(pages, "search", dict(query="test")),
-            answer(pages, "search", dict(query="test", offset=5)),
-        )
-        self.assertIn("error", answer(pages, "read_page", dict(id="../test")))
-        hashes = {str(i): sha(json.dumps(p).encode()) for i, p in enumerate(pages)}
-        ref = dict(hashes=hashes, answers=["The xy", "X-Y"], support=[1, 3, 5])
-        audit = [
-            dict(name="read_page", args=dict(id=i), result=hashes[str(i)], error=False)
-            for i in [1, 3, 5]
-        ]
+    def test_exact_input(self):
+        files = {"pages.json": "a"}
+        original = input_key("Calculate 2 + 3", files)
+        self.assertEqual(original, input_key("Calculate 2 + 3", dict(files)))
+        self.assertNotEqual(original, input_key("Calculate 2 + 4", files))
+        self.assertNotEqual(original, input_key("Calculate 2 + 3", {"pages.json": "b"}))
 
-        def score(audit, sp=[5, 1, 3], text="xy"):
-            a = dict(answer=json.dumps(dict(answer=text, support=sp)), tool_audit=audit)
-            return grade(ref, a, None, src=None, lock=None)["score"]
+    def test_empty_scheduler(self):
+        import share
 
-        self.assertEqual(score(audit), 1)
-        self.assertEqual(score(audit[:-1]), 0)
-        self.assertEqual(score(audit, [1, 3]), 0)
-        self.assertEqual(score([dict(audit[0], result="wrong"), *audit[1:]]), 0)
-        self.assertEqual(score(audit, text="x"), 0)
+        with TemporaryDirectory() as tmp, patch.object(share, "HERE", Path(tmp)):
+            self.assertEqual(share.enrolled(), [])
 
     def test_contamination(self):
-        self.assertEqual(
-            family("Solve for $x$: 12x + 26"), family("SOLVE for x: 45x + 42")
-        )
         a = "a quick brown animal jumps over a wooden fence and hides under the nearest tree"
         self.assertFalse(set(windows(a)).isdisjoint(windows("Part 3. " + a.upper())))
         self.assertFalse(
@@ -49,15 +36,48 @@ class Controls(unittest.TestCase):
         )
 
     def test_reuse(self):
-        dest = HERE.parent / "task-36-abralite-general/eb3fd812e5"
-        sha = "eb3fd812e5328b5016725fd8948f62ab79bb9513"
-        self.assertTrue(
-            build.verified(dest, sha, "abralite").endswith(
-                "eb8edfe95d4974a3f4bb467458b44d82ea69ef9f546e648620b22ab582a1fd10"
-            )
+        dest = HERE.parent / "task-36-abralite-general/c3532280db"
+        commit = "c3532280db9ecc7c5e259faed59a33feb907f58c"
+        with TemporaryDirectory() as tmp:
+            pin, actual, digest = operate.verified_pin(Path(tmp))
+        self.assertEqual(pin, dest / "build.json")
+        self.assertEqual(actual, commit)
+        self.assertEqual(
+            digest, "fe1e2fc4730cadf36687b9ad45e501f4e78445b0e710750aae76b83135820e15"
+        )
+        self.assertEqual(
+            build.verified(dest, commit, "abralite"),
+            "acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com/spx-sandbox/"
+            "abralite@sha256:558c22f070bc854e92e84272fb98035384521d9096594d85d8a4c1f24617895c",
         )
         with self.assertRaises(ValueError):
             build.verified(dest, "0" * 40, "abralite")
+
+    def test_receipt_drift(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pin = root / "build.json"
+            pin.write_bytes(operate.PIN.read_bytes() + b"\n")
+            (root / "evidence.json").write_bytes(
+                operate.PIN.with_name("evidence.json").read_bytes()
+            )
+            with patch.object(operate, "PIN", pin), self.assertRaises(ValueError):
+                operate.verified_pin(root)
+
+    def test_frozen_collection_keeps_its_build(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pin = root / "build.json"
+            commit = "a" * 40
+            pin.write_text(json.dumps(dict(operate.read(operate.PIN), commit=commit)))
+            digest = operate.sha(pin)
+            (root / "collection.json").write_text(
+                json.dumps(dict(commit=commit, reuse_build_sha256=digest))
+            )
+            self.assertEqual(operate.verified_pin(root), (pin, commit, digest))
+            pin.write_bytes(operate.PIN.read_bytes())
+            with self.assertRaises(ValueError):
+                operate.verified_pin(root)
 
 
 if __name__ == "__main__":

@@ -2,7 +2,6 @@
 
 import threading
 from operate import *
-from pool import BUDGET
 
 LIMITS = read(CFG)["limits"]
 require(
@@ -18,18 +17,11 @@ require(
 
 
 def enrolled():
-    roots = {p.parent for p in HERE.glob("t39-*/admission.json")} | {
-        HERE / "t39-musique"
-    }
+    roots = {p.parent for p in HERE.glob("t39-*/admission.json")}
     for path in HERE.glob("t39-*/allocation.json"):
         if path.parent not in roots:
             require(allocation.totals(read(path)) == allocation.ZERO)
-
-    def priority(root):
-        order = read(root / "collection.json")["order"]
-        return (min(list(BUDGET).index(ds[3:]) for ds in order), root.name)
-
-    return sorted(roots, key=priority)
+    return sorted(roots, key=lambda root: root.name)
 
 
 def balance():

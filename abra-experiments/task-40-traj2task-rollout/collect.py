@@ -173,15 +173,23 @@ def configuration():
         digest(BUILD)
         == "0a150c99738d8ce82023a18badcdf8653ddd13ecde57a70b2e4bcd5e6390299a"
     )
-    cfg = read(
-        HERE.parent / "task-39-general-data-v4-rollout/t39-retrieval/collection.json"
+    # Task-40 shares the Carbon service settings with the general training recipe.
+    base = read(HERE.parent / "task-29-general-rollout/t29-b02/checks/config.json")
+    teacher = base["teachers"]["gemini"]["provider"].copy()
+    cfg = dict(
+        purpose=base["purpose"],
+        commit=read(BUILD)["commit"],
+        harness="abralite",
+        control=base["control"],
+        teachers=dict(gemini=dict(provider=teacher)),
+        judge=dict(base["judge"], shared_workers=base["limits"]["judge_workers"]),
+        limits=base["limits"],
+        scoring=base["scoring"],
+        solve_timeout_sec=base["solve_timeout_sec"],
+        pass_policy="post_rollout",
+        training_tokenizer=MODEL,
+        reuse_build_sha256=digest(BUILD),
     )
-    teacher = cfg["teachers"]["gemini"]["provider"]
-    teacher.pop("single_turn_context_window")
-    teacher.pop("single_turn_max_tokens")
-    # The source collection's Memory policy does not apply to a new collection.
-    settings = teacher.pop("lite_settings", {})
-    require(isinstance(settings, dict) and set(settings) <= {"memory"})
     require(
         teacher
         == dict(

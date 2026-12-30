@@ -1,4 +1,4 @@
-"""Operate one frozen collection at a time. All task campaigns share the original reservation store."""
+"""Prepare frozen Carbon batches from explicit training indexes."""
 
 import json, os, sys, subprocess, time, traceback, urllib.parse
 from pathlib import Path
@@ -13,11 +13,31 @@ from benchmarks import adapter
 
 require = abra.require
 LITE = ROOT.parent / "AbraLite"
-PIN = HERE.parent / "task-36-abralite-general/eb3fd812e5/build.json"
+LITE_COMMIT = "c3532280db9ecc7c5e259faed59a33feb907f58c"
+PIN = HERE.parent / "task-36-abralite-general" / LITE_COMMIT[:10] / "build.json"
 CFG = HERE.parent / "task-29-general-rollout/t29-b02/checks/config.json"
 
 
+def verified_pin(root):
+    """New collections use Task-36 evidence. Frozen collections keep their own receipt."""
+    collection = root / "collection.json"
+    frozen = read(collection) if collection.is_file() else None
+    if frozen and frozen["commit"] != LITE_COMMIT:
+        pin = root / "build.json"
+        commit, digest = frozen["commit"], frozen["reuse_build_sha256"]
+    else:
+        pin = PIN
+        commit = LITE_COMMIT
+        evidence = read(pin.with_name("evidence.json"))
+        digest = evidence["build_sha256"]
+        require(read(pin) == evidence["build"])
+    require(sha(pin) == digest)
+    build.verified(pin.parent, commit, "abralite")
+    return pin, commit, digest
+
+
 def configuration(root, names):
+    pin, commit, digest = verified_pin(root)
     old = read(CFG)
     teacher = old["teachers"]["gemini"]["provider"]
     require(
@@ -40,23 +60,15 @@ def configuration(root, names):
         pinned = read(collection)["teachers"]["gemini"]["provider"]
         if "memory" in pinned.get("lite_settings", {}):
             teacher["lite_settings"] = dict(memory=pinned["lite_settings"]["memory"])
-    sets = [read(POOL / (n + ".json")) for n in names]
-    order = ["v4_musique" if n == "musique_extra" else "v4_" + n for n in names]
-    ledger_rows = []
-    cat = read(assets.CATALOG)
-    refs = dict(blacklist=cat["blacklist_sha256"], active=cat["audit_sha256"])
-    for n, s, ds in zip(names, sets, order, strict=True):
-        require(sha(HERE / (n + ".json")) == s["audit"] == cat["sources"][ds])
-        refs[ds] = s["audit"]
-        ledger_rows.extend(
-            {k: v for k, v in row.items() if k != "families"} for row in s["rows"]
-        )
     idx = POOL / (root.name + ".index")
-    freeze(idx, dict(sources=refs, rows=ledger_rows))
+    index = read(idx)
+    assets.check_index(index)
+    order = list(dict.fromkeys(row["item"] for row in index["rows"]))
+    require(order and (not names or list(names) == order))
     cfg = dict(
         name=root.name,
         purpose="collection",
-        commit=read(PIN)["commit"],
+        commit=commit,
         harness="abralite",
         index_sha256=sha(idx),
         order=order,
@@ -75,9 +87,11 @@ def configuration(root, names):
         pass_policy="post_rollout",
         training_tokenizer=MODEL,
         resources=dict(cpuMillis=4000, memoryMiB=12288, ephemeralStorageGiB=50),
-        reuse_build_sha256=sha(PIN),
+        reuse_build_sha256=digest,
     )
     freeze(collection, cfg)
+    write(root / "build.json", pin.read_bytes())
+    require(sha(root / "build.json") == digest)
     return idx, cfg
 
 
@@ -87,9 +101,7 @@ def prepare_campaign(root, names):
         idx, cfg = configuration(root, names)
         result = campaign.initialize(root, idx, root / "collection.json")
         require(result["images"] == 0 and result["rows"] > 0)
-        write(root / "build.json", PIN.read_bytes())
-        require(sha(root / "build.json") == cfg["reuse_build_sha256"])
-        b = read(PIN)
+        b = read(root / "build.json")
         profile = abra.cli("profile", "--run", b["run"], "--json")
         require(profile["image"] == b["image"])
         acr = api.ACR()
@@ -97,7 +109,7 @@ def prepare_campaign(root, names):
         require(
             conf["config"]["Labels"]["org.opencontainers.image.revision"] == b["commit"]
         )
-        for ds in cfg["order"]:
+        for ds in dict.fromkeys(row["dataset"] for row in read(idx)["rows"]):
             _, lock, kind = adapter(ds)
             if kind == "dind":
                 img = lock["image"]
@@ -201,7 +213,7 @@ def prepare_campaign(root, names):
             dict(
                 **m,
                 checked=checks,
-                build_sha256=sha(PIN),
+                build_sha256=cfg["reuse_build_sha256"],
                 tokenizer=c["training_tokenizer"],
                 profile=c["revision"],
                 source=c["source_commit"],
@@ -213,7 +225,12 @@ def prepare_campaign(root, names):
 
 def active(owned):
     # Scan all additions since the latest full account scan and refresh outstanding UUIDs.
-    snapshot = read(sorted(OUT.glob("account-*.json"))[-1])
+    snapshots = sorted(OUT.glob("account-*.json"))
+    if not snapshots:
+        from capacity import census
+        census()
+        snapshots = sorted(OUT.glob("account-*.json"))
+    snapshot = read(snapshots[-1])
     head = snapshot["head"]
     page = "runs"
     pages = set()
@@ -260,40 +277,6 @@ def active(owned):
         return sum(pool.map(check, live - owned), Counter())
 
 
-def grant(root, batch):
-    # Ordinary shared campaigns reserve their own receipts. Queueing is platform-managed.
-    limits = allocation.bound_for(root)["limits"]
-    counts = active(set(controller.receipts(batch)))
-    stamp = dict(at=abra.now(), external=counts, grant=limits)
-    with (root / "capacity.jsonl").open("ab") as f:
-        f.write(json.dumps(stamp).encode() + b"\n")
-    allocation.grant(root, {batch.name: limits})
-    return limits["slots"]
-
-
-def run(root):
-    batch = root / (root.name + "-carbon")
-    with ledger.locked(HERE / "operations"), ledger.locked(batch):
-        checked = read(root / "offline.json")
-        require(
-            checked["manifest"] == read(batch / "manifest.sha256")
-            and (
-                read(batch / "operational-update.json")["source_commit"]
-                if (batch / "operational-update.json").exists()
-                else checked["source"]
-            )
-            == campaign.source_version()
-        )
-        c = read(batch / "config.json")
-        abra.preflight(c)
-        require(
-            not grade.quota(c).paused()
-            and not grade.quota(read(batch / "schedule.json")["judge"]).paused()
-        )
-        grant(root, batch)
-        controller.run(batch)
-
-
 if __name__ == "__main__":
     action, name, *names = sys.argv[1:]
     root = HERE / campaign.name_ok(name)
@@ -301,7 +284,8 @@ if __name__ == "__main__":
         if action == "prepare":
             prepare_campaign(root, names)
         elif action == "run":
-            run(root)
+            from share import start
+            start(root)
         else:
             raise ValueError
     except Exception as exc:
