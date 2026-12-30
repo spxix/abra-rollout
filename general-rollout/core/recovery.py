@@ -37,6 +37,72 @@ def digest(path):
     return sha(path.read_bytes())
 
 
+def delivery_error(rows, events):
+    """Executed beside the verified journal. No free-form error text leaves the host."""
+    import re
+
+    if any(e["type"] in ("answer", "run.completed") for e in events) or not any(
+        e["type"] == "run.failed" for e in events
+    ):
+        return False
+    messages = [
+        r["message"]
+        for r in rows
+        if (r.get("message") or {}).get("role") == "assistant"
+    ]
+    if (
+        not messages
+        or messages[-1].get("stopReason") != "error"
+        or messages[-1].get("content") != []
+    ):
+        return False
+    msg = (messages[-1].get("errorMessage") or "").lower()
+    if re.search(
+        r"quota|context length|content.filter|safety|refusal|billing|payment required|invalid.request|unauthorized",
+        msg,
+    ):
+        return False
+    return bool(
+        re.search(
+            r"econnreset|epipe|etimedout|connection (?:reset|closed|aborted)|socket hang up|unexpected eof|network error|stream (?:closed|interrupted|terminated)|service unavailable|server overloaded",
+            msg,
+        )
+        or (
+            "stream" in msg
+            and "upstream" in msg
+            and ("server" in msg or "service" in msg)
+        )
+    )
+
+
+def verified_interruption(source):
+    if not source or not source.get("verified"):
+        return False
+    import inspect, shlex
+    from backends.analysis_host import ssh
+    from training import bundle
+
+    code = (
+        inspect.getsource(delivery_error)
+        + """
+import base64,io,json,sys,tempfile,zipfile
+with tempfile.TemporaryDirectory() as folder:
+    with zipfile.ZipFile(io.BytesIO(base64.b64decode(sys.stdin.buffer.readline()))) as z:
+        z.extractall(folder)
+    sys.path.insert(0,folder)
+    import reader
+    print(int(delivery_error(*reader.source_rows(json.load(sys.stdin)))))
+"""
+    )
+    raw = ssh(
+        "umask 077; python3 -B -c " + shlex.quote(code),
+        bundle(screen=True).encode() + b"\n" + encoded(source),
+        timeout=90,
+    )
+    require(raw.strip() in (b"0", b"1"))
+    return raw.strip() == b"1"
+
+
 def cause(a, files, item):
     """A failed Run or an HTTP code alone never authorizes a new generation."""
     if (
@@ -65,7 +131,7 @@ def cause(a, files, item):
             return "http_" + str(last[-1])
         if last[-1] is None:
             return "no_headers"
-        if last[-1] == 200 and any(v in TRANSIENT for v in last[:-1]):
+        if last[-1] == 200 and verified_interruption(a.get("source")):
             return "stream_interrupted"
     if a["assistants"] and a["assistants"][-1].get("empty_transport"):
         return "network"
@@ -287,7 +353,13 @@ def version(root, base):
         p: digest(base / p) for p, h in m["versions"].items() if digest(base / p) != h
     }
     require(
-        set(changed) <= {"core/ledger.py", "core/controller.py", "training/flash.py"}
+        set(changed)
+        <= {
+            "core/ledger.py",
+            "core/controller.py",
+            "core/recovery.py",
+            "training/flash.py",
+        }
     )
     changed["core/recovery.py"] = digest(base / "core/recovery.py")
     return dict(

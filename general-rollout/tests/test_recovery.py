@@ -34,7 +34,9 @@ class Recovery(unittest.TestCase):
             self.assertIsNone(recovery.cause(archive(code), {}, failed))
         data = archive()
         data["http_attempts"].append(dict(call=1, status=200))
-        self.assertEqual(recovery.cause(data, {}, failed), "stream_interrupted")
+        self.assertIsNone(recovery.cause(data, {}, failed))
+        with patch.object(recovery, "verified_interruption", return_value=True):
+            self.assertEqual(recovery.cause(data, {}, failed), "stream_interrupted")
         for change in (
             dict(answer="wrong"),
             dict(answer="I refuse."),
@@ -55,6 +57,26 @@ class Recovery(unittest.TestCase):
             )
         self.assertIsNone(recovery.cause(data, {"answer": b"patch"}, failed))
         self.assertIsNone(recovery.cause(data, {}, dict(state="completed")))
+
+    def test_stream_error(self):
+        msg = dict(
+            role="assistant",
+            stopReason="error",
+            content=[],
+            errorMessage="model upstream service stream server error",
+        )
+        rows = [dict(message=msg)]
+        events = [dict(type="run.failed")]
+        self.assertTrue(recovery.delivery_error(rows, events))
+        msg["content"] = ["partial"]
+        self.assertFalse(recovery.delivery_error(rows, events))
+        msg["content"] = []
+        for reason in ("quota", "safety", "refusal", "invalid request", "unknown"):
+            msg["errorMessage"] = reason
+            self.assertFalse(recovery.delivery_error(rows, events))
+        msg["errorMessage"] = "connection reset"
+        self.assertFalse(recovery.delivery_error(rows, events + [dict(type="answer")]))
+        self.assertTrue(recovery.delivery_error(rows, events))
 
     def setUp(self):
         tmp = TemporaryDirectory()
