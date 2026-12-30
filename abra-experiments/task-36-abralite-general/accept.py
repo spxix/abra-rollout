@@ -58,7 +58,7 @@ def main(action, commit):
         commit=commit,
         image=None,
         lite_defaults=build.lite_defaults(LITE),
-        revision="71d359eb6460681a",
+        revision="f328217135248226",
     )
     if action == "build":
         preflight(c, 1)

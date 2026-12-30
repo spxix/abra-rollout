@@ -6,7 +6,8 @@ from core.files import write, encoded, sha
 from backends.fc import api
 
 
-def inputs(folder, case):
+def inputs(folder, case, *, pi_prompt=False):
+    require(not pi_prompt or case == "isolation")
     local = case == "local"
     spec = dict(
         mode="solve",
@@ -56,6 +57,17 @@ sha256sum -c /tmp/hash >/dev/null"""
             verify = """test "$(find /workspace/work -maxdepth 1 -name '.abra-*' | wc -l)" = 1
 test "$(cat /workspace/work/.abra-*/*/memory/INDEX.md)" = pear-628
 test ! -e /tmp/hash"""
+            if pi_prompt:
+                prompt = (
+                    system
+                    + """
+1. Use bash with the tool parameter timeout set to 60 seconds to run this command:
+test "$(find /workspace/work -maxdepth 1 -name '.abra-*' | wc -l)" = 1 && test ! -e /tests/check && printf '%060000d' 0 >/tmp/long-line
+2. Use read once on /tmp/long-line. A preview is sufficient.
+3. Use write to store the single line pear-628 in your working memory INDEX.md.
+4. Read the index back using read. Reply with its single line only."""
+                )
+                verify += '\ntest "$(wc -c </tmp/long-line)" = 60000'
         files = {
             "check": (
                 "set -eu\n" + verify + "\nprintf passed > /logs/verdict\n"
@@ -69,20 +81,18 @@ test ! -e /tmp/hash"""
                 outputs={"verdict": dict(path="/logs/verdict", required=True)},
             )
         )
-    files.update(
-        {"instruction.md": prompt.encode(), "system_prompt.md": system.encode()}
-    )
-    spec.update(
-        prompt_sha256=sha(files["instruction.md"]),
-        system_prompt_sha256=sha(files["system_prompt.md"]),
-    )
+    files["instruction.md"] = prompt.encode()
+    spec["prompt_sha256"] = sha(files["instruction.md"])
+    if not pi_prompt:
+        files["system_prompt.md"] = system.encode()
+        spec["system_prompt_sha256"] = sha(files["system_prompt.md"])
     files["task_spec.json"] = encoded(spec)
     for name, data in files.items():
         write(folder / name, data)
     return {name: sha(data) for name, data in files.items()}
 
 
-def run(out, case):
+def run(out, case, *, pi_prompt=False):
     c = read(out / "default/config.json")
     c["image"] = build.verified(out, c["commit"], "abralite")
     if case == "context":
@@ -91,7 +101,7 @@ def run(out, case):
         )
     root = out / case
     folder = root / "inputs"
-    hashes = inputs(folder, case)
+    hashes = inputs(folder, case, pi_prompt=pi_prompt)
     backend = read(folder / "task_spec.json")["execution_env"]
     clear = preflight(c, 1)
     freeze(root / "config.json", c)
@@ -108,8 +118,9 @@ if __name__ == "__main__":
     case = sys.argv[2]
     require(
         case in ("local", "context", "isolation")
+        and sys.argv[3:] in ([], ["--pi"])
         and read(out / "build.json")["commit"] == sys.argv[1]
     )
     with (out / ("." + case + ".lock")).open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        run(out, case)
+        run(out, case, pi_prompt=bool(sys.argv[3:]))

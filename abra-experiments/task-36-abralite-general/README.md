@@ -1,6 +1,6 @@
 # Task-36 接入验收
 
-仅使用自造算术、图文、记忆和工具样本。[结果](../../abra-tasks/task-36-abralite-general/report.md)与[脱敏证据](evidence.json)按提交和 Run ID 定位。原始投影、模型输出和摘要留在对应 owner 的受限会话。脚本只用于接入验收，不参与正式任务派发。
+仅使用自造算术、图文、记忆和工具样本。[结果](../../abra-tasks/task-36-abralite-general/report.md)与[新版验收证据](a01a0588fd/evidence.json)按提交和 Run ID 定位。原始投影、模型输出和摘要留在对应 owner 的受限会话。脚本只用于接入验收，不参与正式任务派发。
 
 ## 本机复现
 
@@ -35,12 +35,14 @@ python -B "$T/check.py"
 ```bash
 python -B "$T/accept.py" build "$SHA"
 python -B "$T/cases.py" "$SHA" local
-python -B "$T/cases.py" "$SHA" isolation
+python -B "$T/cases.py" "$SHA" isolation --pi
 python -B "$T/cases.py" "$SHA" context
 python -B "$T/verify.py" "$SHA" local isolation context
 ```
 
-构建通过后，三个样本各占一个槽位，可并发。首条核验默认模式、回答、镜像与 OCI 标签。每次提交前按目录加锁，冻结输入和带 UUID 的回执。原目录重入按回执查询，状态不明先查原 UUID。只复查已有结果时直接运行 [verify.py](verify.py)，需要本机冻结回执、分析机读权限和锁定的 K3 资产。本次 Local 回读使用 `f5471bf3865948d6bd9f9d6e883176a8e3386c32`，两项 DinD 使用 `eb3fd812e5328b5016725fd8948f62ab79bb9513`。回读只产生摘要，OCC 临时分段写入内存文件系统并在校验后释放。
+构建对照核验默认模式、回答、镜像与 OCI 标签。构建通过后，三个样本各占一个槽位，可并发。每次提交前按目录加锁，冻结输入和带 UUID 的回执。原目录重入按回执查询，状态不明先查原 UUID。只复查已有结果时直接运行 [verify.py](verify.py)，需要本机冻结回执、分析机读权限和锁定的 K3 资产。回读只产生摘要，OCC 临时分段写入内存文件系统并在校验后释放。
+
+隔离用例加 `--pi` 时省略自定义系统提示，核对默认 Pi 提示、记忆指南、Bash 默认秒数与单次覆盖，以及超长单行预览。长上下文用例保留自定义系统提示，检查压缩后记忆与落盘全文能否读回。复查旧版时沿用冻结输入。2026-12-28 的 Local 使用 `f5471bf3865948d6bd9f9d6e883176a8e3386c32`，两项 DinD 使用 `eb3fd812e5328b5016725fd8948f62ab79bb9513`，隔离用例未加 `--pi`。
 
 ## 上游同步
 

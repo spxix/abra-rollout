@@ -165,12 +165,41 @@ def inspect_case(out, case):
     parts, tools = data["parts"], data["tools"]
     whole = occ_gate._whole_from_parts(parts)
     require(reader.fingerprint([whole, tools]) == h)
-    system = (root / "inputs/system_prompt.md").read_text()
     require(whole[0]["role"] == "system")
-    if case == "local":
-        require(not tools and whole[0]["content"] == system)
+    prompt = whole[0]["content"]
+    if "system_prompt_sha256" in spec:
+        system = (root / "inputs/system_prompt.md").read_text()
+        require(sha(system.encode()) == spec["system_prompt_sha256"])
+        if case == "local":
+            require(not tools and prompt == system)
+        else:
+            require(prompt.startswith(system + "\n\n## Session Working Memory"))
     else:
-        require(whole[0]["content"].startswith(system + "\n\n## Session Working Memory"))
+        require(case == "isolation" and prompt.startswith("You are an expert coding assistant"))
+        require("<docs>" not in prompt and "PI_*" not in prompt)
+        require(prompt.count("## Session Working Memory") == 1)
+        bash = next(t["function"] for t in tools if t["function"]["name"] == "bash")
+        timeout = bash["parameters"]["properties"]["timeout"]["description"]
+        require(all(s in timeout for s in ("600 seconds", "shorter or longer", "deadline")))
+        require(
+            any(
+                call["function"]["name"] == "bash"
+                and call["function"]["arguments"].get("timeout") == 60
+                for m in whole
+                for call in m.get("tool_calls", [])
+            )
+        )
+        previews = [
+            str(m["content"])
+            for m in whole
+            if m["role"] == "tool" and m["name"] == "read" and "60000 bytes" in str(m["content"])
+        ]
+        require(len(previews) == 1 and "Continue reading at offset 1" not in previews[0])
+        require("Use bash to inspect smaller slices" in previews[0])
+        evidence.update(
+            pi_prompt=True, bash_default_s=600, bash_override_s=60, long_line_bytes=60000
+        )
+    if case != "local":
         require({x["function"]["name"] for x in tools} == set(spec["tools"]))
         index = re.search(r"`(/workspace/work/\.abra-[^`]+/memory)/INDEX.md`", whole[0]["content"])
         require(index)

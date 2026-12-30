@@ -1,0 +1,435 @@
+{
+  "environment": "eval-pre",
+  "owner": "rollout-01",
+  "model": "deepseek-v4.1-flash-1214",
+  "base": "eb3fd812e5328b5016725fd8948f62ab79bb9513",
+  "build": {
+    "commit": "a01a0588fd805f8e295cc1c104e314a9282fe54f",
+    "image": "acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com/spx-sandbox/abralite@sha256:5ae167179eed59a0908350a4f3f76f4dc7685110a6b3a685d897ee4d23ba5a60",
+    "harness": "abralite",
+    "platform": "linux/amd64",
+    "run": "9bb0cb80-719a-48f6-b530-05dd9cffe6fc",
+    "session": "ses_01MB34M35V5E382NPC0M84Q1PV",
+    "task": "run_01MB34M3736AGAYN0P6V0KQ8FG",
+    "answer_verified": true
+  },
+  "build_sha256": "3f8a9bfdeca4546fb3d7fbc72a87b15907e6e570bf780ee2c24fd1c54a0c7838",
+  "occ_revision": "68b0da5cd9fcd488d65aabf39b34880812ae8f24",
+  "preflight": {
+    "platform": "eval-pre",
+    "cli": "0.1.21",
+    "base_rollout": "d368241526ee20bc7a0a61588c6b112735e173fc",
+    "owner": "bcc019e4-1701-49ef-a291-87a51b5ea189",
+    "harness": "abralite",
+    "commit": "a01a0588fd805f8e295cc1c104e314a9282fe54f",
+    "service": "ds_flash_1214_gateway_rollout",
+    "model": "deepseek-v4.1-flash-1214",
+    "template_revision": "f328217135248226",
+    "inventory": {
+      "start": "2026-12-30T09:10:31.028736+00:00",
+      "end": "2026-12-30T09:13:47.880514+00:00",
+      "rows": 63544,
+      "nonterminal": 0
+    },
+    "build": {
+      "run": "9bb0cb80-719a-48f6-b530-05dd9cffe6fc",
+      "requested": 1,
+      "active": 0,
+      "slots": 128,
+      "episodeTimeoutS": 900,
+      "deadlineS": 4500,
+      "clear": {
+        "env": 31,
+        "secretEnv": 24
+      },
+      "ci": 334,
+      "resources": {
+        "cpuMillis": 2000,
+        "memoryMiB": 4096
+      }
+    },
+    "scripts": {
+      "accept.py": "3b0a54b2b024f8bd61535b28fdfaf99ff59cfd71caf85a0fcd01e3449b16fc6e",
+      "cases.py": "8d2e7638304f175128d039a1dd8ea9c9255625637735bc5791b1d67cfc830013",
+      "verify.py": "2b93f594676344d6d93152564954e064d6f26c412b555d89dba4187c2c5fb18a",
+      "check.py": "922dc357048158309b85cfb336be0089c7efea609da85f2131240d46890d1b1a"
+    }
+  },
+  "capacity": {
+    "at": "2026-12-30T09:32:02.960077+00:00",
+    "since_run": "9bb0cb80-719a-48f6-b530-05dd9cffe6fc",
+    "recent": 50,
+    "active": 0,
+    "slots": 128,
+    "requested": 3,
+    "template_revision": "f328217135248226",
+    "cleared": 55,
+    "image": "acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com/spx-sandbox/abralite@sha256:5ae167179eed59a0908350a4f3f76f4dc7685110a6b3a685d897ee4d23ba5a60"
+  },
+  "runs": [
+    {
+      "started": "2026-12-30T09:13:53.849Z",
+      "run": "9bb0cb80-719a-48f6-b530-05dd9cffe6fc",
+      "payload_sha256": "716988b9fec362bf8c6471af64e6d6f723587d75c9459d4ded0d4da757d2051f",
+      "receipt_sha256": "e62357c12555d6801184a9bb4f758f834ff0bbe1e2feff99896c2c706084fa64",
+      "status": "COMPLETED",
+      "cleanup": "completed",
+      "template_state": "deleted",
+      "resources": {
+        "cpuMillis": 2000,
+        "memoryMiB": 4096
+      },
+      "model_calls": 1,
+      "model_errors": 0,
+      "id": "arithmetic",
+      "sample": 1,
+      "state": "completed",
+      "taskId": "run_01MB34M3736AGAYN0P6V0KQ8FG",
+      "sessionId": "ses_01MB34M35V5E382NPC0M84Q1PV",
+      "revision": "ed215d761263ce4f",
+      "sandbox": "v2",
+      "template": "rollout-d366382be1669c81",
+      "flow": 334
+    },
+    {
+      "started": "2026-12-30T09:32:05.789Z",
+      "run": "6b9c0f0a-63d2-452a-884e-cbbda02479f5",
+      "payload_sha256": "fd441872491ff6c84e8ec3e05ff7734fa86eadaf55da0cc861f38bd4048da064",
+      "receipt_sha256": "dd8b7f8e70d24251a83fe6bb4007b7fc7d675d405608c83704f7deabf9cc44ec",
+      "status": "COMPLETED",
+      "cleanup": "completed",
+      "template_state": "deleted",
+      "resources": {
+        "cpuMillis": 2000,
+        "memoryMiB": 4096
+      },
+      "model_calls": 2,
+      "model_errors": 0,
+      "id": "local",
+      "sample": 1,
+      "state": "completed",
+      "taskId": "run_01MB34Q059XNJEQVEMBKT81Z33",
+      "sessionId": "ses_01MB34PVYCQN352JMJBDBPR027",
+      "revision": "ed215d761263ce4f",
+      "sandbox": "v2",
+      "template": "rollout-93bf266071926dbf"
+    },
+    {
+      "started": "2026-12-30T09:32:07.687Z",
+      "run": "6cc61e27-87e2-49f6-8798-abee3139659a",
+      "payload_sha256": "fc6a54caf67ac493ddbca0342df9be95f0db2ea8ad3176c466c37f0ca4e6ab1f",
+      "receipt_sha256": "c92d3c8b978afecae217268f1f2fb8ac065cb629632a5d45b8c1bcedb9dcf40c",
+      "status": "COMPLETED",
+      "cleanup": "completed",
+      "template_state": "deleted",
+      "resources": {
+        "cpuMillis": 4000,
+        "memoryMiB": 12288,
+        "ephemeralStorageGiB": 50
+      },
+      "model_calls": 5,
+      "model_errors": 0,
+      "id": "isolation",
+      "sample": 1,
+      "state": "completed",
+      "taskId": "run_01MB34Q0XMBWAZDENEGTB67KM0",
+      "sessionId": "ses_01MB34PWJZ0Z5JME0WR298M5SY",
+      "revision": "c214e051cf23018d",
+      "sandbox": "v2",
+      "template": "rollout-874aa37a59b3bbd3"
+    },
+    {
+      "started": "2026-12-30T09:32:07.821Z",
+      "run": "a480204e-e841-4b95-be0f-7c81426aae9a",
+      "payload_sha256": "ea9e3244817ed1cff76cae87493f2959d951c3a6811f2b15564654a251888ad1",
+      "receipt_sha256": "a471c61fe30506cae6fc450a621417655e11ceda1dda473921145a2e42327922",
+      "status": "COMPLETED",
+      "cleanup": "completed",
+      "template_state": "deleted",
+      "resources": {
+        "cpuMillis": 4000,
+        "memoryMiB": 12288,
+        "ephemeralStorageGiB": 50
+      },
+      "model_calls": 14,
+      "model_errors": 0,
+      "id": "context",
+      "sample": 1,
+      "state": "completed",
+      "taskId": "run_01MB34Q52QHS47AJVCNR4HRSWX",
+      "sessionId": "ses_01MB34Q2MMXYZAB5J6CWSSERYY",
+      "revision": "c214e051cf23018d",
+      "sandbox": "v2",
+      "template": "rollout-d1ff56ec2cff1302"
+    }
+  ],
+  "checked": "2026-12-30T09:35:49.498184+00:00",
+  "cases": {
+    "local": {
+      "exact_answer": true,
+      "inputs_sha256": "79332611808becbd76092814edbd3230f7fb81759582613fdd4df928353a936e",
+      "payload_sha256": "fd441872491ff6c84e8ec3e05ff7734fa86eadaf55da0cc861f38bd4048da064",
+      "run": "6b9c0f0a-63d2-452a-884e-cbbda02479f5",
+      "sessionId": "ses_01MB34PVYCQN352JMJBDBPR027",
+      "taskId": "run_01MB34Q059XNJEQVEMBKT81Z33",
+      "executionId": null,
+      "commit": "a01a0588fd805f8e295cc1c104e314a9282fe54f",
+      "image": "acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com/spx-sandbox/abralite@sha256:5ae167179eed59a0908350a4f3f76f4dc7685110a6b3a685d897ee4d23ba5a60",
+      "revision": "ed215d761263ce4f",
+      "runtime": {
+        "contextWindow": 360000,
+        "maxTokens": 65536,
+        "memory": false,
+        "spill": false
+      },
+      "reserveTokens": 32768,
+      "stop": "stop",
+      "source_sha256": "3a3cf3ce9ba32524cc6bf1bc222857ae8bbec2dbee633f09eb355d5f0c341369",
+      "answer_sha256": "2fa8472c7237a93a7d13cdcbe668b056bbd6659984ebb3dbb9d12c8b8cb6fab0",
+      "http_attempts": 2,
+      "tools": [],
+      "compactions": 0,
+      "projection": "93fbffcbd7eddf4f9ff4070c169c099fd719708a6137fab7959236fbbae3dbed",
+      "targets": 2,
+      "trace": {
+        "requests": 2,
+        "responses": 2,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 2,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0,
+        "lite": 1,
+        "answer_requests": 2
+      },
+      "k3_readback": {
+        "tokens": 206,
+        "images": 0,
+        "labels": 66
+      },
+      "occ": {
+        "ok": true,
+        "segments": 1,
+        "errors": {},
+        "sha256": "eccb36e296553062599d2d90856026030d3358c3ebaa645cb835337f48a57533"
+      }
+    },
+    "isolation": {
+      "exact_answer": true,
+      "inputs_sha256": "d23d9096d7e9c4f33e413c6aceba84d8879b2619885cb8c529b897056bb4ad4a",
+      "payload_sha256": "fc6a54caf67ac493ddbca0342df9be95f0db2ea8ad3176c466c37f0ca4e6ab1f",
+      "run": "6cc61e27-87e2-49f6-8798-abee3139659a",
+      "sessionId": "ses_01MB34PWJZ0Z5JME0WR298M5SY",
+      "taskId": "run_01MB34Q0XMBWAZDENEGTB67KM0",
+      "executionId": null,
+      "commit": "a01a0588fd805f8e295cc1c104e314a9282fe54f",
+      "image": "acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com/spx-sandbox/abralite@sha256:5ae167179eed59a0908350a4f3f76f4dc7685110a6b3a685d897ee4d23ba5a60",
+      "revision": "c214e051cf23018d",
+      "runtime": {
+        "contextWindow": 360000,
+        "maxTokens": 65536,
+        "memory": true,
+        "spill": true
+      },
+      "reserveTokens": 32768,
+      "stop": "stop",
+      "source_sha256": "1c66c9fbf4744fe05e6324b335c6031e954e4abc9957068e52a9b3658ccf9fe0",
+      "answer_sha256": "843da665cdebfa13d25f5beef04f0f860ee648b9465fe048f846aefabb3b5ba4",
+      "http_attempts": 5,
+      "tools": [
+        "bash",
+        "read",
+        "write"
+      ],
+      "compactions": 0,
+      "sandbox": "a054351b1f11a082d96959beca6198dc10e6c276fff5fc4aef394b53000da78d",
+      "bind_source_remapped": true,
+      "solve_user": "1001:1001",
+      "verify_user": "root",
+      "inner_image": "acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com/spx-sandbox/deepcoder-rllm@sha256:cb1a8a046f0f4b9487d4c1ad1ec7d7b747222083deb84b63cb84c32826f20fb1",
+      "archive_verified": true,
+      "kill_ok": true,
+      "verdict_sha256": "284d1e8c4918248233df17642bbb940c001e1fa856c18aab86ba6dbe7813eb13",
+      "context_verified": true,
+      "pi_prompt": true,
+      "bash_default_s": 600,
+      "bash_override_s": 60,
+      "long_line_bytes": 60000,
+      "memory_sha256": "3863d1ad9aa689249b850487e2e5831cbc4a32fcb097284ae5b58718800f3e27",
+      "projection": "221e227e153cba86cc83912e430b3ff448bd360596a3c0409da13e37db2f4d3f",
+      "targets": 5,
+      "trace": {
+        "requests": 5,
+        "responses": 5,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 5,
+        "redacted": 0,
+        "missing": 1,
+        "normal_missing": 1,
+        "thinking_mismatch": 0,
+        "calls": 4,
+        "python_calls": 0,
+        "tool_errors": 0,
+        "last_tool_error": 0,
+        "lite": 1,
+        "answer_requests": 5
+      },
+      "k3_readback": {
+        "tokens": 4256,
+        "images": 0,
+        "labels": 636
+      },
+      "occ": {
+        "ok": true,
+        "segments": 1,
+        "errors": {},
+        "sha256": "54570770f019238b88a5f22443c21fb83b7f20578368e6fe62a09e6a4eba522d"
+      }
+    },
+    "context": {
+      "exact_answer": true,
+      "inputs_sha256": "25491b2a2ab111331bb851ce94a1e2bcff4e81c458ae3d7cfc155f80f669a159",
+      "payload_sha256": "ea9e3244817ed1cff76cae87493f2959d951c3a6811f2b15564654a251888ad1",
+      "run": "a480204e-e841-4b95-be0f-7c81426aae9a",
+      "sessionId": "ses_01MB34Q2MMXYZAB5J6CWSSERYY",
+      "taskId": "run_01MB34Q52QHS47AJVCNR4HRSWX",
+      "executionId": null,
+      "commit": "a01a0588fd805f8e295cc1c104e314a9282fe54f",
+      "image": "acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com/spx-sandbox/abralite@sha256:5ae167179eed59a0908350a4f3f76f4dc7685110a6b3a685d897ee4d23ba5a60",
+      "revision": "c214e051cf23018d",
+      "runtime": {
+        "contextWindow": 40000,
+        "maxTokens": 4096,
+        "memory": true,
+        "spill": true
+      },
+      "reserveTokens": 16384,
+      "stop": "stop",
+      "source_sha256": "b5cc64d87b0292d58e141c60a68eb8f7850eb59049661bf27e61015e7a7d1edc",
+      "answer_sha256": "444afe074109457389d9c04f8718a94c4a6def20c5d113ce1f5f8cd1b262ba46",
+      "http_attempts": 12,
+      "tools": [
+        "bash",
+        "read",
+        "write"
+      ],
+      "compactions": 2,
+      "sandbox": "cfe07c5d73c21699cafc4e47fa0fa497b4c14cf66edd4e18b0536305fb063340",
+      "bind_source_remapped": true,
+      "solve_user": "1001:1001",
+      "verify_user": "root",
+      "inner_image": "acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com/spx-sandbox/deepcoder-rllm@sha256:cb1a8a046f0f4b9487d4c1ad1ec7d7b747222083deb84b63cb84c32826f20fb1",
+      "archive_verified": true,
+      "kill_ok": true,
+      "verdict_sha256": "284d1e8c4918248233df17642bbb940c001e1fa856c18aab86ba6dbe7813eb13",
+      "context_verified": true,
+      "memory_sha256": "3cb25f5b20334dbc3dc1958e16d0bef6bab6754cca1fcdf876108854d00ee3c0",
+      "pinned_memory": true,
+      "spill_bytes": 108894,
+      "spill_sha256": "f6351f5ead9a700e34275480b3856ea738122a7c57bdeb744a631251c069587a",
+      "projection": "10a331d598edbfa161a7f576ce947bb85ab5a53c08d33a7f641bd88e8c101bee",
+      "targets": 12,
+      "trace": {
+        "requests": 12,
+        "responses": 12,
+        "missing_usage": 0,
+        "unpaired": 0,
+        "turns": 12,
+        "redacted": 0,
+        "missing": 0,
+        "normal_missing": 0,
+        "thinking_mismatch": 0,
+        "calls": 11,
+        "python_calls": 0,
+        "tool_errors": 0,
+        "last_tool_error": 0,
+        "compactions": 2,
+        "lite": 1,
+        "answer_requests": 12,
+        "summary_requests": 2
+      },
+      "k3_readback": {
+        "tokens": 37242,
+        "images": 0,
+        "labels": 2404
+      },
+      "occ": {
+        "ok": false,
+        "segments": 3,
+        "errors": {
+          "conversation_not_ending_on_assistant": 2
+        },
+        "sha256": "3bb511249a4e6b1722723112c394cace8dca35ac770b1947d6ba2fa66d0f18df"
+      }
+    }
+  },
+  "request_checks": {
+    "local": {
+      "answers": 2,
+      "summaries": 0,
+      "unique_systems": 1,
+      "memory_counts": [
+        0
+      ],
+      "pi_docs": false,
+      "bash_descriptions": 0,
+      "bash_correct": true,
+      "preview_reads": 0,
+      "explicit_60": 0,
+      "compaction_paths": [],
+      "pinned_turns": [],
+      "missing_thinking_turns": []
+    },
+    "isolation": {
+      "answers": 5,
+      "summaries": 0,
+      "unique_systems": 1,
+      "memory_counts": [
+        1
+      ],
+      "pi_docs": false,
+      "bash_descriptions": 5,
+      "bash_correct": true,
+      "preview_reads": 1,
+      "explicit_60": 1,
+      "compaction_paths": [],
+      "pinned_turns": [],
+      "missing_thinking_turns": [
+        5
+      ]
+    },
+    "context": {
+      "answers": 12,
+      "summaries": 2,
+      "unique_systems": 1,
+      "memory_counts": [
+        1
+      ],
+      "pi_docs": false,
+      "bash_descriptions": 12,
+      "bash_correct": true,
+      "preview_reads": 0,
+      "explicit_60": 0,
+      "compaction_paths": [
+        "warm_max",
+        "warm_max"
+      ],
+      "pinned_turns": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "missing_thinking_turns": []
+    }
+  },
+  "local_tests": {
+    "rollout": 91,
+    "acp_custom_scenarios": 11,
+    "acp_pi_scenarios": 4
+  }
+}

@@ -13,7 +13,7 @@
 | `/SPXvePFS/users/wndai/.codex/worktrees/task-28-next-data-integration/AbraNext` | `codex/task-28-next-data-integration`，复用 [dfed971a 的 general](https://github.com/spxix/AbraNext/tree/dfed971a449e83620d13d2982086f9894b70b789/packages/pi/abra-core/general) 和现有测试，[本地同树证明](../../abra-experiments/task-28-next-data-integration/gateway/history.json) |
 | `/SPXvePFS/users/wndai/abra-rollout` | `main`，开发基线 `bcca980c3740970fd8a43f9872ccd2d78110d4ea`。沿用 [general-rollout](../../general-rollout/README.md) 的调度、判分和数据交付流程 |
 
-Lite 在原仓库 `wndai/general` 开发，已推送 [eb3fd812e5328b5016725fd8948f62ab79bb9513](https://github.com/spxix/AbraLite/commit/eb3fd812e5328b5016725fd8948f62ab79bb9513)。复核同事分支及 AbraNext 本地同树提交 `41d9432f4976e9dd39f33bdd6d149004f0352dd5`，复用任务协议、沙盒生命周期、产物导出与测试。保留一个容器管理入口，移植同事的完整输出流和同路径挂载方法。
+Lite 首次迁移在原仓库 `wndai/general` 完成，首版验收提交为 [eb3fd812e5328b5016725fd8948f62ab79bb9513](https://github.com/spxix/AbraLite/commit/eb3fd812e5328b5016725fd8948f62ab79bb9513)。复核同事分支及 AbraNext 本地同树提交 `41d9432f4976e9dd39f33bdd6d149004f0352dd5`，复用任务协议、沙盒生命周期、产物导出与测试。保留一个容器管理入口，移植同事的完整输出流和同路径挂载方法。
 
 编排仓库 `main` 的[实现提交](https://github.com/spxix/abra-rollout/commit/5ae0e84b201154ac4ddbdac2c1db4f4785dd76f8)为 `5ae0e84b201154ac4ddbdac2c1db4f4785dd76f8`，验收记录见 [281f50f](https://github.com/spxix/abra-rollout/commit/281f50f54b85f62543448fd05ca77e1f8b8d65f8)。
 
@@ -21,11 +21,11 @@ Lite 在原仓库 `wndai/general` 开发，已推送 [eb3fd812e5328b5016725fd894
 
 | 验收项 | 冻结版本 |
 |---|---|
-| 当前 Lite 构建 | `acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com/spx-sandbox/abralite@sha256:eb8edfe95d4974a3f4bb467458b44d82ea69ef9f546e648620b22ab582a1fd10` |
-| 构建回执 | Run `887fb968-8c61-42ef-bf38-7140b965699c`，`build.json` SHA-256 为 `0a150c99738d8ce82023a18badcdf8653ddd13ecde57a70b2e4bcd5e6390299a` |
-| Local 首次有效作答 | 父提交 `f5471bf3865948d6bd9f9d6e883176a8e3386c32`，镜像摘要 `sha256:0a1b10dc0eb06bed5d0c55e875695f1889e3fd9123ddb291b6950bb618299bf8` |
+| 当前 Lite 提交 | [`a01a0588fd805f8e295cc1c104e314a9282fe54f`](https://github.com/spxix/AbraLite/commit/a01a0588fd805f8e295cc1c104e314a9282fe54f) |
+| 当前 Lite 构建 | `acr-spx-cnsh-registry-vpc.cn-shanghai.cr.aliyuncs.com/spx-sandbox/abralite@sha256:5ae167179eed59a0908350a4f3f76f4dc7685110a6b3a685d897ee4d23ba5a60` |
+| 构建回执 | Run `9bb0cb80-719a-48f6-b530-05dd9cffe6fc`，`build.json` SHA-256 为 `3f8a9bfdeca4546fb3d7fbc72a87b15907e6e570bf780ee2c24fd1c54a0c7838` |
 
-当前构建通过默认模式与 DinD 验收。父提交之后只改动 DinD 挂载核验和对应测试。各次构建、镜像与真实样本见[脱敏证据](../../abra-experiments/task-36-abralite-general/evidence.json)。
+默认模式、General 双轮闭卷和两项 DinD 均使用同一镜像并通过执行验收。[本次验收证据](../../abra-experiments/task-36-abralite-general/a01a0588fd/evidence.json)记录镜像、运行身份和逐项检查结果。[历史验收证据](../../abra-experiments/task-36-abralite-general/evidence.json)保留上一版构建与图片折叠回读结果。
 
 ## 会话与任务执行
 
@@ -81,4 +81,10 @@ Lite 在原仓库 `wndai/general` 开发，已推送 [eb3fd812e5328b5016725fd894
 
 `/SPXvePFS/users/wndai/abra-rollout` 的 `main` 从 `ddafe122388d86efa7c0c7d627a3e60d9f6d479c` 更新至 [df85b246b7c975f91e99374d7e1484f52e03cf81](https://github.com/spxix/abra-rollout/commit/df85b246b7c975f91e99374d7e1484f52e03cf81)。[Task-39](../../abra-experiments/task-39-general-data-v4-rollout/operate.py) 与 [Task-40](../../abra-experiments/task-40-traj2task-rollout/collect.py) 新建实验时沿用 [Lite 按工具权限启用记忆的默认策略](../../general-rollout/README.md#abralite-运行配置)。六种工具配置的合成请求与基线相比仅移除了记忆覆盖，六个已有批次保留冻结值。
 
-Lite 本地检查通过，Node 248 项通过、1 项跳过，Python 97 项通过、12 项跳过。编排侧 33 项单元测试通过。[回环验收](../../abra-experiments/task-36-abralite-general/README.md#本机复现)覆盖闭卷、自定义提示与默认 Pi 提示，核对工具、压缩、折叠、只读子会话和时间提醒后的实际请求。新提交尚未在 `eval-pre` 构建或验收，两套实验脚本仍引用已验收的 `eb3fd81` 构建。
+Lite 本地检查通过，Node 248 项通过、1 项跳过，Python 97 项通过、12 项跳过。编排侧相关单元测试 91 项通过。[回环验收](../../abra-experiments/task-36-abralite-general/README.md#本机复现)覆盖 11 组原有场景及 4 组默认 Pi 场景，核对工具、压缩、折叠、只读子会话和时间提醒后的实际请求。
+
+### 云端接入验收
+
+`abra-rollout` 的 `main` 基线为 `d368241526ee20bc7a0a61588c6b112735e173fc`。[验收脚本](../../abra-experiments/task-36-abralite-general/README.md#eval-pre-验收与回读)使用 CLI 0.1.21、`eval-pre` 账号 `rollout-01` 和 `ds_flash_1214_gateway_rollout` 的 DeepSeek 1214。实查模板版本为 `f328217135248226`，清除 31 个普通变量及 24 个私密变量。构建前全账号 63,544 个 Run 无在途。云效第 334 次构建完成，镜像 OCI 标签与完整提交 SHA 一致，默认模式回答正确。
+
+构建后复用三条合成样本。Local 核对闭卷双轮回答，DinD 隔离用例以默认 Pi 提示核对 Bash 默认值、单次覆盖和 60,000 字节单行预览，长上下文用例以自定义提示核对压缩后的记忆索引与全文取回。三项并发，各采一次，执行验收全部通过。四个 Run 均已完成清理，长上下文样本的训练格式限制见[验收报告](report.md#eval-pre-实测)。Task-39 和 Task-40 的原脚本及冻结实验仍引用 `eb3fd81`。
