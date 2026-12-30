@@ -90,5 +90,73 @@ class Controls(unittest.TestCase):
                 )
 
 
+class ScienceSampling(unittest.TestCase):
+    def test_proportions_use_original_inventory(self):
+        from science import within, hamilton, SUBJECTS
+
+        self.assertEqual([sum(r[i] for r in SUBJECTS) for i in (2, 4)], [600, 600])
+        self.assertEqual(
+            hamilton({"rubric": 2087, "verifiable": 925}, 180),
+            {"rubric": 125, "verifiable": 55},
+        )
+        self.assertEqual(
+            hamilton({"rubric": 664, "verifiable": 23}, 220),
+            {"rubric": 213, "verifiable": 7},
+        )
+        expected, actual = within(
+            {"rubric": 80, "verifiable": 20}, {"rubric": 21, "verifiable": 20}, 25
+        )
+        self.assertEqual(expected, {"rubric": 20, "verifiable": 5})
+        self.assertEqual(expected, actual)
+
+    def test_substitution_only_after_local_supply(self):
+        from science import distribute
+
+        def plan(m):
+            return distribute(
+                [10, 10],
+                [
+                    ({"rubric": 40, "verifiable": 10}, {"rubric": 4, "verifiable": m}),
+                    ({"instruction": 40}, {"instruction": 12}),
+                ],
+            )
+
+        a, b = plan(7)
+        self.assertEqual(a["actual"], {"rubric": 4, "verifiable": 6})
+        self.assertEqual(b["incoming"], 0)
+        a, b = plan(3)
+        self.assertEqual((a["outgoing"], b["incoming"], a["shortage"]), (2, 2, 1))
+        self.assertEqual(b["actual"]["instruction"], 12)
+
+    def test_subject_quotas_and_seed(self):
+        from science import sample, SUBJECTS, SOURCES
+
+        def data(name, at):
+            groups = []
+            for row in SUBJECTS:
+                domain = row[at]
+                if not domain:
+                    continue
+                for kind in ("rubric", "verifiable") if at == 1 else ("instruction",):
+                    groups.append(
+                        dict(
+                            domain=domain,
+                            format=kind,
+                            counts=dict(raw=240, eligible=240),
+                            population=[
+                                [n, (name, domain, kind, n)] for n in range(240)
+                            ],
+                        )
+                    )
+            return {"groups": groups}
+
+        stats = {k: data(k, i) for k, i in zip(SOURCES, [1, 3])}
+        first, table = sample(stats)
+        self.assertEqual((first, table), sample(stats))
+        for k, i in zip(SOURCES, [2, 4]):
+            self.assertEqual(len(set(x[1] for x in first[k])), 600)
+            self.assertEqual([r["sampled"] for r in table[k]], [r[i] for r in SUBJECTS])
+
+
 if __name__ == "__main__":
     unittest.main()

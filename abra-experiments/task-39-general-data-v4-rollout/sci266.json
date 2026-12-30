@@ -2,8 +2,8 @@
   "checks": {},
   "evaluation": "18ef559fe66dec407fc4168c119198e9e827f80377606d9255b7684d0fc2d2cf",
   "history": "b28ec61372f2294e1940e73d073f7195e0fe857ee4e8101046312e1251389ccc",
-  "index_sha256": "3ceb38b7f08a871b93f245d4ad1b5079417d06dc61db7121cb1475dfa65107d4",
-  "pool_sha256": "6bffc4927b52de088433ae1ae341611bf74b8392dec771ed52db5f5f0326ea5f",
+  "index_sha256": "d70f429246d459fdd36e56763399248b906f49066133d48d14d1d3aaf76e5502",
+  "pool_sha256": "f19cd3032fd78a3c6dd859d2e2399f314a089f1fa6b9430b0b180ee03f55303d",
   "selection": 600,
   "source": {
     "created": "2026-11-09T17:51:12.000Z",
@@ -15,19 +15,394 @@
     "revision": "b4539b997dcbeb49cfcbcbdbf5148bedc1a05b04"
   },
   "summary": {
-    "domains": {
-      "biology": 1,
-      "chemistry": 221,
-      "materials_science": 3,
-      "math": 1,
-      "multidisciplinary": 14,
-      "nanoscience": 1,
-      "physics": 359
-    },
+    "allocation": "raw format shares, largest remainder",
+    "eligible": 4717,
+    "eligible_unsubmitted_overlap": 599,
     "formats": {
-      "rubric": 586,
-      "verifiable": 14
+      "rubric": {
+        "adjustment": 0,
+        "allocated": 394,
+        "eligible": 2824,
+        "raw": 2833,
+        "sampled": 394
+      },
+      "verifiable": {
+        "adjustment": 0,
+        "allocated": 206,
+        "eligible": 1893,
+        "raw": 1895,
+        "sampled": 206
+      }
     },
-    "total": 4728
+    "inventory_sha256": "5095c8d5d27ed161e919b434eed273a49564e780dfd7c42789b50d102f48edcc",
+    "order_sha256": "e8e3dcd09843b280266f7f4afea6bc477b429f12bab2831b895126ffbd0f36dc",
+    "random": "Python random.Random, independent source streams, publisher row order, sample without replacement, then shuffle",
+    "raw": 4728,
+    "reservations_sha256": "801828c3b00e6c03ba58c9bdfb7a9c458b5557a50f8b62ae57cc97a159b21c4b",
+    "sampled": 600,
+    "seed": 39,
+    "set_sha256": "fe3d27421c4cf4c975e272f02e1338654e658b42b135f59e16a44eec0b8d61cb",
+    "subjects": [
+      {
+        "cross_source_in": 0,
+        "cross_source_out": 0,
+        "domain": "physics",
+        "eligible": 3011,
+        "formats": {
+          "rubric": {
+            "adjustment": 0,
+            "allocated": 125,
+            "eligible": 2087,
+            "excluded": {},
+            "raw": 2087,
+            "sampled": 125
+          },
+          "verifiable": {
+            "adjustment": 0,
+            "allocated": 55,
+            "eligible": 924,
+            "excluded": {
+              "eval_prompt": 1
+            },
+            "raw": 925,
+            "sampled": 55
+          }
+        },
+        "raw": 3012,
+        "requested": 180,
+        "sampled": 180,
+        "shortage": 0,
+        "subject": "物理"
+      },
+      {
+        "cross_source_in": 0,
+        "cross_source_out": 0,
+        "domain": "chemistry",
+        "eligible": 677,
+        "formats": {
+          "rubric": {
+            "adjustment": 0,
+            "allocated": 213,
+            "eligible": 655,
+            "excluded": {
+              "safety": 9
+            },
+            "raw": 664,
+            "sampled": 213
+          },
+          "verifiable": {
+            "adjustment": 0,
+            "allocated": 7,
+            "eligible": 22,
+            "excluded": {
+              "safety": 1
+            },
+            "raw": 23,
+            "sampled": 7
+          }
+        },
+        "raw": 687,
+        "requested": 220,
+        "sampled": 220,
+        "shortage": 0,
+        "subject": "化学"
+      },
+      {
+        "cross_source_in": 0,
+        "cross_source_out": 0,
+        "domain": "biology",
+        "eligible": 1,
+        "formats": {
+          "rubric": {
+            "adjustment": 0,
+            "allocated": 1,
+            "eligible": 1,
+            "excluded": {},
+            "raw": 1,
+            "sampled": 1
+          },
+          "verifiable": {
+            "adjustment": 0,
+            "allocated": 0,
+            "eligible": 0,
+            "excluded": {},
+            "raw": 0,
+            "sampled": 0
+          }
+        },
+        "raw": 1,
+        "requested": 1,
+        "sampled": 1,
+        "shortage": 0,
+        "subject": "生命科学"
+      },
+      {
+        "cross_source_in": 0,
+        "cross_source_out": 0,
+        "domain": null,
+        "eligible": 0,
+        "formats": {
+          "rubric": {
+            "adjustment": 0,
+            "allocated": 0,
+            "eligible": 0,
+            "excluded": {},
+            "raw": 0,
+            "sampled": 0
+          },
+          "verifiable": {
+            "adjustment": 0,
+            "allocated": 0,
+            "eligible": 0,
+            "excluded": {},
+            "raw": 0,
+            "sampled": 0
+          }
+        },
+        "raw": 0,
+        "requested": 0,
+        "sampled": 0,
+        "shortage": 0,
+        "subject": "医学与健康"
+      },
+      {
+        "cross_source_in": 0,
+        "cross_source_out": 0,
+        "domain": "math",
+        "eligible": 942,
+        "formats": {
+          "rubric": {
+            "adjustment": 0,
+            "allocated": 0,
+            "eligible": 0,
+            "excluded": {},
+            "raw": 0,
+            "sampled": 0
+          },
+          "verifiable": {
+            "adjustment": 0,
+            "allocated": 140,
+            "eligible": 942,
+            "excluded": {},
+            "raw": 942,
+            "sampled": 140
+          }
+        },
+        "raw": 942,
+        "requested": 140,
+        "sampled": 140,
+        "shortage": 0,
+        "subject": "数学与计算机"
+      },
+      {
+        "cross_source_in": 0,
+        "cross_source_out": 0,
+        "domain": null,
+        "eligible": 0,
+        "formats": {
+          "rubric": {
+            "adjustment": 0,
+            "allocated": 0,
+            "eligible": 0,
+            "excluded": {},
+            "raw": 0,
+            "sampled": 0
+          },
+          "verifiable": {
+            "adjustment": 0,
+            "allocated": 0,
+            "eligible": 0,
+            "excluded": {},
+            "raw": 0,
+            "sampled": 0
+          }
+        },
+        "raw": 0,
+        "requested": 0,
+        "sampled": 0,
+        "shortage": 0,
+        "subject": "工程与制造"
+      },
+      {
+        "cross_source_in": 0,
+        "cross_source_out": 0,
+        "domain": "materials_science",
+        "eligible": 23,
+        "formats": {
+          "rubric": {
+            "adjustment": 0,
+            "allocated": 16,
+            "eligible": 23,
+            "excluded": {},
+            "raw": 23,
+            "sampled": 16
+          },
+          "verifiable": {
+            "adjustment": 0,
+            "allocated": 0,
+            "eligible": 0,
+            "excluded": {},
+            "raw": 0,
+            "sampled": 0
+          }
+        },
+        "raw": 23,
+        "requested": 16,
+        "sampled": 16,
+        "shortage": 0,
+        "subject": "材料科学"
+      },
+      {
+        "cross_source_in": 0,
+        "cross_source_out": 0,
+        "domain": null,
+        "eligible": 0,
+        "formats": {
+          "rubric": {
+            "adjustment": 0,
+            "allocated": 0,
+            "eligible": 0,
+            "excluded": {},
+            "raw": 0,
+            "sampled": 0
+          },
+          "verifiable": {
+            "adjustment": 0,
+            "allocated": 0,
+            "eligible": 0,
+            "excluded": {},
+            "raw": 0,
+            "sampled": 0
+          }
+        },
+        "raw": 0,
+        "requested": 0,
+        "sampled": 0,
+        "shortage": 0,
+        "subject": "地球与大气科学"
+      },
+      {
+        "cross_source_in": 0,
+        "cross_source_out": 0,
+        "domain": null,
+        "eligible": 0,
+        "formats": {
+          "rubric": {
+            "adjustment": 0,
+            "allocated": 0,
+            "eligible": 0,
+            "excluded": {},
+            "raw": 0,
+            "sampled": 0
+          },
+          "verifiable": {
+            "adjustment": 0,
+            "allocated": 0,
+            "eligible": 0,
+            "excluded": {},
+            "raw": 0,
+            "sampled": 0
+          }
+        },
+        "raw": 0,
+        "requested": 0,
+        "sampled": 0,
+        "shortage": 0,
+        "subject": "天文与空间科学"
+      },
+      {
+        "cross_source_in": 0,
+        "cross_source_out": 0,
+        "domain": "multidisciplinary",
+        "eligible": 46,
+        "formats": {
+          "rubric": {
+            "adjustment": 0,
+            "allocated": 28,
+            "eligible": 42,
+            "excluded": {},
+            "raw": 42,
+            "sampled": 28
+          },
+          "verifiable": {
+            "adjustment": 0,
+            "allocated": 3,
+            "eligible": 4,
+            "excluded": {},
+            "raw": 4,
+            "sampled": 3
+          }
+        },
+        "raw": 46,
+        "requested": 31,
+        "sampled": 31,
+        "shortage": 0,
+        "subject": "跨学科"
+      },
+      {
+        "cross_source_in": 0,
+        "cross_source_out": 0,
+        "domain": null,
+        "eligible": 0,
+        "formats": {
+          "rubric": {
+            "adjustment": 0,
+            "allocated": 0,
+            "eligible": 0,
+            "excluded": {},
+            "raw": 0,
+            "sampled": 0
+          },
+          "verifiable": {
+            "adjustment": 0,
+            "allocated": 0,
+            "eligible": 0,
+            "excluded": {},
+            "raw": 0,
+            "sampled": 0
+          }
+        },
+        "raw": 0,
+        "requested": 0,
+        "sampled": 0,
+        "shortage": 0,
+        "subject": "能源与动力"
+      },
+      {
+        "cross_source_in": 0,
+        "cross_source_out": 0,
+        "domain": "nanoscience",
+        "eligible": 17,
+        "formats": {
+          "rubric": {
+            "adjustment": 0,
+            "allocated": 11,
+            "eligible": 16,
+            "excluded": {},
+            "raw": 16,
+            "sampled": 11
+          },
+          "verifiable": {
+            "adjustment": 0,
+            "allocated": 1,
+            "eligible": 1,
+            "excluded": {},
+            "raw": 1,
+            "sampled": 1
+          }
+        },
+        "raw": 17,
+        "requested": 12,
+        "sampled": 12,
+        "shortage": 0,
+        "subject": "纳米科学"
+      }
+    ],
+    "substitution": {
+      "cross_source_in": 0,
+      "cross_source_out": 0,
+      "shortage": 0
+    },
+    "unsubmitted_overlap": 114
   }
 }

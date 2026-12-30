@@ -52,13 +52,13 @@ class Selection:
         self.rows = []
         self.meta = []
 
-    def add(self, row, original=(), materials=(), files=None):
+    def screen(self, row, original=(), materials=(), files=None):
         prompt = row["prompt"]
         ident = str(row["source_id"])
+        require(
+            not ident.isdecimal()
+        )  # Numeric ordinals require the publisher namespace.
         cid = digest(self.name + "\n" + ident)[:24]
-        # Preserve the already frozen EnvFactory case IDs.
-        if self.name == "envfactory":
-            cid = "v4-" + cid
         if not prompt.strip() or not safe(prompt, *original, *materials):
             self.c["safety_or_empty"] += 1
             return False
@@ -75,6 +75,13 @@ class Selection:
             self.c[reason] += 1
             return False
         self.seen.add(key)
+        return cid, key
+
+    def add(self, row, original=(), materials=(), files=None):
+        accepted = self.screen(row, original, materials, files)
+        if not accepted:
+            return False
+        cid, key = accepted
         data = dict(row, id=cid)
         raw = (
             json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))

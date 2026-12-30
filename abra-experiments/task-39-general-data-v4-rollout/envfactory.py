@@ -103,7 +103,11 @@ def build(entry):
             break
     reference = dict(expected=expected, targets=goals, reference_calls=log)
     return dict(
-        prompt=prompt, tools=tools, scenario=config, source_id=i, reference=reference
+        prompt=prompt,
+        tools=tools,
+        scenario=config,
+        source_id=f"envfactory_rl:{i}",
+        reference=reference,
     ), pairs
 
 
