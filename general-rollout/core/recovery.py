@@ -372,14 +372,63 @@ def pending(root):
         commit(root, plan)
 
 
+def isolated_trigger(root, s, rec, cid):
+    """Classify a trigger without releasing it or changing its run ownership."""
+    folder = root / "runs" / rec["run_id"]
+    incident = root / "quarantine" / s.path / "incident.json"
+    answer = root / s.path / "answer.json"
+    if not incident.exists() or not answer.exists():
+        return None
+    row = read(incident)
+    doc = read(answer)
+    proof = doc["artifacts"]
+    ident = doc["identity"]
+    if not (
+        row["incident"]["stage"] == "grade"
+        and row["sample"] == doc["sample"] == vars(s)
+        and ident == proof["identity"]
+        and ident["run"] == rec["run_id"]
+        and proof["stop"] == doc["termination"]
+        and proof == read(folder / (cid + ".validated.json"))
+        and not (answer.parent / "score.json").exists()
+    ):
+        return None
+    if row["incident"]["error"] == "JudgeExhausted" and proof["stop"] in (
+        "stop",
+        "end_turn",
+    ):
+        kind = "judge_format"
+    elif (
+        proof["stop"] == "error"
+        and proof["platform"] == "failed"
+        and not (folder / "settled.json").exists()
+    ):
+        (item,) = [x for x in read(folder / "observed.json")["cases"] if x["id"] == cid]
+        if not (
+            item.get("finished")
+            and item["sessionId"] == ident["session"]
+            and item["taskId"] == ident["task"]
+        ):
+            return None
+        a, files = grade.original(root, s, proof, "answer")
+        kind = cause(a, files, item)
+        if not kind:
+            return None
+    else:
+        return None
+    return dict(
+        issue=kind, run=ident["run"], incident=digest(incident), answer=digest(answer)
+    )
+
+
 def resume_verified_retries(root, waiting, used, records, attempts):
-    """A terminal outage at the attempt ceiling cannot block other verified retries."""
+    """Only restore proven retries after every trigger has an independent explanation."""
     for hold in (root / "answer-holds").glob("*"):
         queue = waiting[hold.name]
         if not queue or any(not 0 < attempts[s] < MAX_ATTEMPTS for s in queue):
             continue
-        # A manual release, a fresh question or a mixed/unknown trigger stays held.
-        proven = set()
+        # A manual release, a fresh question or an unknown trigger stays held.
+        proven = {}
         for rid, rec in records.items():
             if rec["kind"] != "answer":
                 continue
@@ -398,22 +447,34 @@ def resume_verified_retries(root, waiting, used, records, attempts):
                         and info["sha256"]
                         == digest(path.with_name(cid + ".infra.json"))
                     ):
-                        proven.add(s)
-        if proven != queue.keys():
+                        proven[s] = info["sha256"]
+        if proven.keys() != queue.keys():
             continue
         trigger = read(hold)["trigger"]
-        evidence = []
+        evidence, other = [], []
         for item in trigger["isolated"]:
             s = ledger.Sample(**item)
             rid = used.get(("answer", s))
-            if not rid or attempts[s] != MAX_ATTEMPTS or s.dataset != hold.name:
+            if s.dataset != hold.name:
+                break
+            if not rid and s in proven:
+                other.append(dict(released=proven[s]))
+                continue
+            if not rid:
                 break
             (cid,) = [
                 k for k, v in records[rid]["inputs"].items() if v["sample"] == item
             ]
             path = root / "runs" / rid / (cid + ".exhausted.json")
-            if not path.exists():
-                break
+            if attempts[s] != MAX_ATTEMPTS or not path.exists():
+                try:
+                    detail = isolated_trigger(root, s, records[rid], cid)
+                except (OSError, RuntimeError, ValueError, KeyError, IndexError):
+                    detail = None
+                if not detail:
+                    break
+                other.append(detail)
+                continue
             incident = root / "quarantine" / s.path / "incident.json"
             proof = read(path)
             require(
@@ -426,10 +487,10 @@ def resume_verified_retries(root, waiting, used, records, attempts):
             )
             evidence.append(digest(path))
         else:
-            require(len(evidence) >= trigger["threshold"] > 0)
+            require(len(evidence) + len(other) >= trigger["threshold"] > 0)
             freeze(
                 root / "recovery" / (digest(hold) + ".hold.json"),
-                dict(hold=read(hold), exhausted=evidence),
+                dict(hold=read(hold), exhausted=evidence, verified=other),
             )
             hold.unlink()
 

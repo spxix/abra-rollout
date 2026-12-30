@@ -450,6 +450,53 @@ class Recovery(unittest.TestCase):
                 accounting.category(problem, {"termination": "error"}), expected
             )
 
+    def test_active_sibling_does_not_release_a_failed_case(self):
+        from core.files import encoded, write
+
+        (self.r / "settled.json").unlink()
+        state = read(self.r / "observed.json")
+        state["status"] = "RUNNING"
+        state["cases"][0]["finished"] = True
+        write(self.r / "observed.json", encoded(state), replace=True)
+        q = self.b / "quarantine" / self.s.path / "incident.json"
+        row = read(q)
+        row["incident"]["error"] = "ValueError"
+        write(q, encoded(row), replace=True)
+        with patch("core.grade.original", return_value=(archive(), {})):
+            self.assertEqual(
+                recovery.isolated_trigger(self.b, self.s, self.rec, "id")["issue"],
+                "http_503",
+            )
+            self.assertEqual(self.collect(), [])
+        with patch(
+            "core.grade.original", return_value=(dict(archive(), answer="valid"), {})
+        ):
+            self.assertIsNone(recovery.isolated_trigger(self.b, self.s, self.rec, "id"))
+        self.assertEqual(self.used, {("answer", self.s): "first"})
+        self.assertFalse((self.r / "id.released.json").exists())
+
+    def test_judge_format_trigger_does_not_requeue_answer(self):
+        from core.files import encoded, write
+
+        q = self.b / "quarantine" / self.s.path / "incident.json"
+        row = read(q)
+        row["incident"]["error"] = "JudgeExhausted"
+        write(q, encoded(row), replace=True)
+        p = self.b / self.s.path / "answer.json"
+        doc = read(p)
+        doc["termination"] = doc["artifacts"]["stop"] = "stop"
+        doc["artifacts"]["platform"] = "completed"
+        write(p, encoded(doc), replace=True)
+        write(self.r / "id.validated.json", encoded(doc["artifacts"]), replace=True)
+        self.assertEqual(
+            recovery.isolated_trigger(self.b, self.s, self.rec, "id")["issue"],
+            "judge_format",
+        )
+        self.assertEqual(self.collect(), [])
+        row["incident"]["error"] = "unknown"
+        write(q, encoded(row), replace=True)
+        self.assertIsNone(recovery.isolated_trigger(self.b, self.s, self.rec, "id"))
+
     def test_exhausted_hold_only_restores_eligible_retries(self):
         from core.files import sha, encoded
         import copy
