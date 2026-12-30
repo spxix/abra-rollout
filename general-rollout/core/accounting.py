@@ -3,6 +3,7 @@
 import json
 import sys
 from collections import Counter, defaultdict
+from datetime import datetime
 from pathlib import Path
 
 from backends.abra import require
@@ -53,6 +54,43 @@ def validate_release(folder, cid, sample):
             and recovery.digest(folder / "receipt.json") == item["receipt"]
         )
     return item["failure"]
+
+
+def answer_concurrency(roots):
+    """Count from durable reservation through answer completion, including retry Runs."""
+    events = []
+    totals = Counter()
+    for root in roots:
+        for rid, rec in controller.receipts(root).items():
+            if rec["kind"] != "answer":
+                continue
+            start = datetime.fromisoformat(rec["prepared"]).timestamp()
+            for cid in rec["inputs"]:
+                events.append((start, 1))
+                totals["submitted"] += 1
+                path = root / "runs" / rid / (cid + ".archive.json")
+                if not path.exists():
+                    totals["unreturned"] += 1
+                    continue
+                proof = read(path)
+                require(proof["identity"]["run"] == rid)
+                end = (
+                    proof.get("observation", {})
+                    .get("receipt", {})
+                    .get("answer_finished_ms")
+                )
+                if not end:
+                    totals["missing_end"] += 1
+                    continue
+                require(end / 1000 >= start)
+                events.append((end / 1000, -1))
+                totals["finished"] += 1
+    peak = active = 0
+    for _, delta in sorted(events):
+        active += delta
+        peak = max(peak, active)
+    require(active == totals["unreturned"] + totals["missing_end"])
+    return {**totals, "peak": peak, "open": active}
 
 
 def audit(root):

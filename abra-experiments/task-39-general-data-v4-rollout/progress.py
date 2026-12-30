@@ -110,8 +110,10 @@ def main():
     args = cli.parse_args()
     print(datetime.now(timezone.utc).isoformat(timespec="seconds"))
     total = Counter()
+    batches = []
     for p in sorted(HERE.glob("t39-*/admission.json")):
         b = p.parent / (p.parent.name + "-carbon")
+        batches.append(b)
         if (b / "status.json").exists():
             total.update(batch_status(b, args.detail, args.timing))
     print(
@@ -120,6 +122,10 @@ def main():
         "corpus files",
         len(list((RAW / "corpus/data").glob("*.parquet"))),
     )
+    if args.timing:
+        from core.accounting import answer_concurrency
+
+        print("receipt through answer end", answer_concurrency(batches))
     charged = read(HERE / "balance/current.json")
     cap = Counter()
     for v in charged.values():

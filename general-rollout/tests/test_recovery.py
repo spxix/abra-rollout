@@ -320,6 +320,42 @@ class Recovery(unittest.TestCase):
         with self.assertRaises(ValueError):
             accounting.audit(root)
 
+    def test_concurrency_with_unconfirmed_and_repeated_samples(self):
+        first, second = self.b / "old", self.b / "later"
+        freeze(
+            first / "runs/r/x.archive.json",
+            {
+                "identity": {"run": "r"},
+                "observation": {"receipt": {"answer_finished_ms": 2000}},
+            },
+        )
+        freeze(first / "runs/r/z.archive.json", {"identity": {"run": "r"}})
+        one = {
+            "kind": "answer",
+            "prepared": "1970-01-01T00:00:01+00:00",
+            "inputs": {"x": {}, "z": {}},
+        }
+        two = {
+            "kind": "answer",
+            "prepared": "1970-01-01T00:00:02+00:00",
+            "inputs": {"x": {}},
+        }
+        with patch(
+            "core.controller.receipts",
+            side_effect=[{"r": one}, {"b": two, "v": {"kind": "verify"}}],
+        ):
+            self.assertEqual(
+                accounting.answer_concurrency([first, second]),
+                {
+                    "submitted": 3,
+                    "finished": 1,
+                    "unreturned": 1,
+                    "missing_end": 1,
+                    "peak": 2,
+                    "open": 2,
+                },
+            )
+
     def test_incident_categories(self):
         for tag, error, expected in [
             ("science_review", "InconclusiveVerifier", "review"),
