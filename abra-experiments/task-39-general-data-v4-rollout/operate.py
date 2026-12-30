@@ -10,6 +10,7 @@ from core.files import encoded, freeze, write
 from core.dispatch import TERMINAL
 from training.occ import MODEL
 from benchmarks import adapter
+from isolate import check_training, file_key
 
 require = abra.require
 LITE = ROOT.parent / "AbraLite"
@@ -99,7 +100,7 @@ def prepare_campaign(root, names):
     require(prepare.PRIVATE == ROOT / ".data/processed/general-rollout")
     with ledger.locked(root):
         idx, cfg = configuration(root, names)
-        result = campaign.initialize(root, idx, root / "collection.json")
+        result = campaign.initialize(root, idx, root / "collection.json", check_training=check_training)
         require(result["images"] == 0 and result["rows"] > 0)
         b = read(root / "build.json")
         profile = abra.cli("profile", "--run", b["run"], "--json")
@@ -132,8 +133,10 @@ def prepare_campaign(root, names):
         teacher = cfg["teachers"]["gemini"]["provider"]
         memory = teacher.get("lite_settings", {}).get("memory")
         checks = {}
+        expected = {(r["dataset"], r["id"]): tuple(r["input_key"]) for r in read(idx)["rows"]}
         for sample, meta in ledger.manifest(batch, prepare.BASE).items():
             ds = sample.dataset
+            require(file_key(meta["files"]) == expected[ds, sample.case])
             folder = (
                 prepare.PRIVATE
                 / "experiments"

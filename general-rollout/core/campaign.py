@@ -84,7 +84,7 @@ def reservation_lock():
         yield
 
 
-def reserve_index(root, cfg, index, raw):
+def reserve_index(root, cfg, index, raw, *, check_training=None):
     """Check again under a shared lock so a previously generated index cannot double-book."""
     dest = private(root)
     purpose = cfg.get("purpose", "collection")
@@ -107,7 +107,10 @@ def reserve_index(root, cfg, index, raw):
             else:
                 require(purpose == "collection")
             return
-        if purpose == "collection" and cfg["training"]:
+        if check_training is not None:
+            require(purpose == "collection" and cfg["training"])
+            check_training(root, cfg, index)
+        elif purpose == "collection" and cfg["training"]:
             training = set(cfg["training"])
             requested = defaultdict(set)
             for r in index["rows"]:
@@ -195,7 +198,7 @@ def plan(cfg, index):
     return shards
 
 
-def initialize(root, index_path, config):
+def initialize(root, index_path, config, *, check_training=None):
     name_ok(root.name)
     cfg = read(config)
     abra.resource_options(cfg)
@@ -227,7 +230,7 @@ def initialize(root, index_path, config):
         pass_policy = cfg.get("pass_policy", "occ_ready")
         require(pass_policy in occ_gate.PASS_POLICIES)
         protocol["pass_policy"] = pass_policy
-    reserve_index(root, cfg, index, raw)
+    reserve_index(root, cfg, index, raw, check_training=check_training)
     freeze(dest / "images.json", jobs)
     freeze(root / "experiment.json", protocol)
     freeze(root / "experiment.sha256", sha(encoded(protocol)))
