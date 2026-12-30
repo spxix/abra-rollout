@@ -206,6 +206,20 @@ def evidence_path(root, s, row):
     return root / s.path / "answer.json"
 
 
+def check_inputs(root, s, meta, submitted, *, retry):
+    """Check the actual answer receipt, including FC's immutable template binding."""
+    require(submitted["sample"] == vars(s) and submitted["backend"] == meta["backend"])
+    files = dict(meta["files"])
+    if meta["backend"] == "fc":
+        from .controller import fc_spec
+        from .files import declared
+
+        files["task_spec.json"] = sha(fc_spec(root, s, meta, submitting=retry))
+        if retry:
+            declared(archive.inputs(root, s, "answer", "fc"), files)
+    require(submitted["files"] == files)
+
+
 def classify(root, s, rec, meta, attempt):
     folder = root / "runs" / rec["run_id"]
     answer = root / s.path / "answer.json"
@@ -244,9 +258,8 @@ def classify(root, s, rec, meta, attempt):
         )
     ident = proof["identity"]
     require(ident["run"] == rec["run_id"] and rec["kind"] == "answer")
-    require(
-        problem["sample"] == vars(s) and rec["inputs"][cid]["files"] == meta["files"]
-    )
+    require(problem["sample"] == vars(s))
+    check_inputs(root, s, meta, rec["inputs"][cid], retry=True)
     if any(
         (root / s.path / p).exists()
         for p in (

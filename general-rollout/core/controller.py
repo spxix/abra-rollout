@@ -205,6 +205,18 @@ def templates(root, rows, dataset):
     return originals
 
 
+def fc_spec(root, s, row, *, submitting):
+    """Reproduce the sole dispatch-time substitution from the frozen FC input."""
+    m = read(root / "resources" / s.dataset / "templates.json")
+    item = m["items"][row["image"]["tag"]]
+    if submitting:
+        abra.require(item["ready"] and m["state"] == "ready")
+    abra.require(item["source"] == row["image"]["digest"] and item["template_id"])
+    spec = (material(root, s) / "inputs/task_spec.json").read_bytes()
+    abra.require(sha(spec) == row["files"]["task_spec.json"])
+    return encoded(dict(json.loads(spec), template_id=item["template_id"]))
+
+
 def request(root, rows, group, kind, c, schedule, clear):
     inputs = {}
     metadata = {}
@@ -217,17 +229,8 @@ def request(root, rows, group, kind, c, schedule, clear):
         if kind == "answer":
             hashes = dict(rows[s]["files"])
             if backend == "fc":
-                m = read(root / "resources" / name / "templates.json")
-                item = m["items"][rows[s]["image"]["tag"]]
-                require(
-                    item["ready"]
-                    and m["state"] == "ready"
-                    and item["source"] == rows[s]["image"]["digest"]
-                )
                 source = material(root, s) / "inputs"
-                spec = (source / "task_spec.json").read_bytes()
-                require(sha(spec) == hashes["task_spec.json"])
-                bound = encoded(dict(json.loads(spec), template_id=item["template_id"]))
+                bound = fc_spec(root, s, rows[s], submitting=True)
                 hashes["task_spec.json"] = sha(bound)
                 for filename in hashes:
                     target = dest / filename

@@ -131,17 +131,7 @@ def audit(root):
         )
         for cid, v in rec["inputs"].items():
             sample = ledger.Sample(**v["sample"])
-            files = frozen[sample]["files"]
-            # FC replaces the template binding in task_spec at dispatch. It must
-            # still be identical between attempts of the same sample.
-            require(
-                v["files"].keys() == files.keys()
-                and all(
-                    h == v["files"][k]
-                    or (v["backend"] == "fc" and k == "task_spec.json")
-                    for k, h in files.items()
-                )
-            )
+            recovery.check_inputs(root, sample, frozen[sample], v, retry=False)
             folder = root / "runs" / rid
             history[sample].append((rec["prepared"], rid, sha(encoded(v))))
             if (folder / (cid + ".released.json")).exists():

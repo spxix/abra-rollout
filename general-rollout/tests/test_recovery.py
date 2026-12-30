@@ -26,6 +26,51 @@ def archive(status=503):
 
 
 class Recovery(unittest.TestCase):
+    def test_fc_recovery_uses_actual_frozen_binding(self):
+        from core.files import encoded, sha, write
+
+        b, s = self.b, self.s
+        source = b / "material"
+        spec = {"execution_env": "fc", "instance_id": "frozen"}
+        freeze(source / "inputs/task_spec.json", spec)
+        meta = self.rows[s] = dict(
+            backend="fc",
+            image=dict(tag="tag", digest="image"),
+            files={"task_spec.json": sha(encoded(spec))},
+        )
+        path = b / "resources" / s.dataset / "templates.json"
+        item = dict(source="image", template_id="original", ready=True)
+        templates = dict(state="ready", items={"tag": item})
+        freeze(path, templates)
+        with (
+            patch("core.controller.material", return_value=source),
+            patch("core.archive.material", return_value=source),
+            patch("core.controller.abra.payload", return_value=b""),
+        ):
+            inputs, _ = controller.request(b, self.rows, [s], "answer", {}, {}, [])
+            (submitted,) = inputs.values()
+            self.rec["inputs"]["id"] = submitted
+            write(self.r / "receipt.json", encoded(self.rec), replace=True)
+            self.assertNotEqual(submitted["files"], meta["files"])
+            recovery.check_inputs(b, s, meta, submitted, retry=False)
+            for field, changed in (("template_id", "other"), ("source", "other")):
+                new = dict(templates, items={"tag": dict(item, **{field: changed})})
+                write(path, encoded(new), replace=True)
+                with self.assertRaises(ValueError):
+                    recovery.check_inputs(b, s, meta, submitted, retry=False)
+                self.assertEqual(self.collect(), [])
+            write(path, encoded(dict(templates, state="retired")), replace=True)
+            recovery.check_inputs(b, s, meta, submitted, retry=False)
+            self.assertEqual(self.collect(), [])
+            write(path, encoded(templates), replace=True)
+            bound = source / "bound-inputs/task_spec.json"
+            saved = bound.read_bytes()
+            write(bound, encoded(spec), replace=True)
+            self.assertEqual(self.collect(), [])
+            write(bound, saved, replace=True)
+            self.assertEqual(self.collect(), [s])
+            self.assertEqual(read(self.r / "receipt.json"), self.rec)
+
     def test_dind_pull_timeout_preserves_failed_archive(self):
         from core.files import encoded, sha, write
 
