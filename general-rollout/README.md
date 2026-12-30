@@ -114,7 +114,11 @@ SWE-rebench 和 TMax 在 `prepare` 和 `run` 时也会加载云 SDK。使用上�
 
 在教师的 `provider.lite_settings` 下只写需要覆盖的项。窗口、输出上限和压缩预留分别用正整数 `contextWindow`、`maxTokens`、`reserveTokens`。布尔开关为 `compaction`、`microcompact`、`warm_cache`、`fallback`、`spill`、`memory`、`time_guard`。不要带入旧的 `compact_threshold`。旧的显式 `single_turn_*` 只影响无工具题，不能与同名义的 Lite 参数重复。
 
-工具及 `enable_subagent` 在题目协议中授权。闭卷禁用工具、记忆和提醒。工具结果落盘要求可读文件，记忆还要求可写。训练审计在原会话核对每次发送的请求，按实际历史和工具变化分段。摘要保留在原轨，OCC 只监督作答。同步与验证步骤见 [Task-36 接入验收](../abra-experiments/task-36-abralite-general/README.md)。
+题目协议决定工具及子代理权限。闭卷禁用工具、记忆和提醒。工具结果落盘要求能回读文件。
+
+**新实验默认省略 `provider.lite_settings.memory`。** Lite 按每题的工具权限决定是否启用会话记忆。普通任务有 `bash` 或同时有 `read` 和 `write` 时默认开启，闭卷、Guest 自定义工具和缺少文件读写能力的任务关闭。仅在实验需要时显式覆盖，设为 `true` 也不会增加权限。复用旧实验配置创建新实验时移除旧的记忆开关，接续原实验时保留冻结值。默认配置的提交环境不应包含 `ABRA_MEMORY_ENABLED`，实际启用状态见[归档核验](core/archive.py#L390)中的 `receipt.runtime.memory`。
+
+训练审计在原会话核对每次发送的请求，按实际历史和工具变化分段。摘要保留在原轨，OCC 只监督作答。同步与验证步骤见 [Task-36 接入验收](../abra-experiments/task-36-abralite-general/README.md)。
 
 ## 跨批采集入口
 

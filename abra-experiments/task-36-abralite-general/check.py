@@ -24,10 +24,12 @@ channel('abra:log').subscribe(event=>{
 });
 Object.assign(DockerGuest.prototype,{
   async start(_image,cwd,_limits,_net,_expected,dir){
-    this.files.exists=async()=>false;
+    this.files.exists=async path=>hasProjectInstructions && path==='/app/AGENTS.md';
     this.commands.run=async cmd=>({stdout:cmd.includes('overcommit_memory')?'1':'/bin'});
-    this.files.read=async path=>readFile(path.startsWith('/app/')
-      ? new URL('.'+path,import.meta.url) : path);
+    this.files.read=async path=>{
+      if (hasProjectInstructions && path==='/app/AGENTS.md') return 'Fixture project instructions';
+      return readFile(path.startsWith('/app/') ? new URL('.'+path,import.meta.url) : path);
+    };
     this.files.makeDir=async path=>mkdir(path,{recursive:true});
     this.files.write=async (path,data)=>writeFile(path,data);
     return {user:'1001',path:'/bin',cwd};
@@ -198,10 +200,10 @@ def check_tool_images(path, rows, requests, gated, folded):
     )
 
 
-def run(root, mode):
+def run(root, mode, pi_prompt=False):
     pictures = mode in ("tool_image", "image_budget")
     tools = pictures or mode in ("tools", "fold", "compact", "guard")
-    files = {"instruction.md": b"check", "system_prompt.md": b"Exact fixture"}
+    files = {"instruction.md": b"check"}
     spec = dict(
         mode="solve",
         execution_env="dind" if tools else "local",
@@ -210,9 +212,11 @@ def run(root, mode):
         cwd="/app" if tools else "/workspace/work",
         artifact_mode="final_message",
         prompt_sha256=sha(files["instruction.md"]),
-        system_prompt_sha256=sha(files["system_prompt.md"]),
         timeout_sec=60,
     )
+    if not pi_prompt:
+        files["system_prompt.md"] = b"Exact fixture"
+        spec["system_prompt_sha256"] = sha(files["system_prompt.md"])
     if tools:
         spec.update(
             image="example.org/task@sha256:" + "a" * 64,
@@ -287,10 +291,23 @@ def run(root, mode):
                 )
             elif child:
                 assert names == ["read"], names
+                assert "## Session Working Memory" not in ms[0]["content"]
                 delta.update(content="child result")
             else:
                 turn += 1
-                assert str(ms[0]["content"]).startswith("Exact fixture")
+                if pi_prompt:
+                    prompt = ms[0]["content"]
+                    assert prompt.startswith("You are an expert coding assistant")
+                    assert ms[0] == requests[0]["messages"][0]
+                    assert "<docs>" not in prompt and "PI_*" not in prompt
+                    assert prompt.count("## Session Working Memory") == 1
+                    assert prompt.count("Fixture project instructions") == 1
+                    assert prompt.index("## Session Working Memory") < prompt.index("<project_context>")
+                    bash = request["tools"][names.index("bash")]["function"]
+                    timeout = bash["parameters"]["properties"]["timeout"]["description"]
+                    assert all(s in timeout for s in ("600 seconds", "shorter or longer", "deadline"))
+                else:
+                    assert str(ms[0]["content"]).startswith("Exact fixture")
                 if mode == "guard":
                     if turn == 1:
                         time.sleep(7)
@@ -413,7 +430,10 @@ def run(root, mode):
         env.update(ABRA_TIME_GUARD="1", ABRA_MEMORY_ENABLED="1", ABRA_TOOL_SPILL_ENABLED="1")
     config = dict(schemaVersion=1, model=model, harnessSettings=dict(models=[entry]))
     stub = root / "transport.mjs"
-    stub.write_text(STUB.replace("'./packages/", "'" + LITE.as_uri() + "/packages/"))
+    stub.write_text(
+        f"const hasProjectInstructions = {json.dumps(pi_prompt)};\n"
+        + STUB.replace("'./packages/", "'" + LITE.as_uri() + "/packages/")
+    )
     args = [
         "node",
         *(["--import", str(stub)] if tools else []),
@@ -557,10 +577,12 @@ def run(root, mode):
     assert turn == {"closed": 2, "guard": 2, "image": 1}.get(mode, 10 if pictures else 7)
     if mode in ("compact", "dialogue"):
         assert any("structured handoff" in str(r) for r in requests)
+    if pi_prompt and mode == "compact":
+        assert any("<pinned-memory-index " in str(r) and "anchor" in str(r) for r in requests)
 
 
 if __name__ == "__main__":
-    for mode in sys.argv[1:] or [
+    modes = sys.argv[1:] or [
         "closed",
         "image",
         "tool_image",
@@ -572,6 +594,12 @@ if __name__ == "__main__":
         "fallback",
         "no_fallback",
         "guard",
-    ]:
+    ]
+    pi_prompt = modes[0] == "--pi"
+    if pi_prompt:
+        supported = ["tools", "compact", "fold", "guard"]
+        modes = modes[1:] or supported
+        assert set(modes) <= set(supported)
+    for mode in modes:
         with tempfile.TemporaryDirectory() as folder:
-            run(Path(folder), mode)
+            run(Path(folder), mode, pi_prompt)

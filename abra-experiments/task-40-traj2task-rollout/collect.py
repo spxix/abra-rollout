@@ -179,6 +179,9 @@ def configuration():
     teacher = cfg["teachers"]["gemini"]["provider"]
     teacher.pop("single_turn_context_window")
     teacher.pop("single_turn_max_tokens")
+    # The source collection's Memory policy does not apply to a new collection.
+    settings = teacher.pop("lite_settings", {})
+    require(isinstance(settings, dict) and set(settings) <= {"memory"})
     require(
         teacher
         == dict(
@@ -186,9 +189,13 @@ def configuration():
             model="google/gemini-4-carbon",
             quota="gemini-4-carbon-infron",
             thinking_level="high",
-            lite_settings=dict(memory=False),
         )
     )
+    collection = EXP / "collection.json"
+    if collection.is_file():
+        pinned = read(collection)["teachers"]["gemini"]["provider"]
+        if "memory" in pinned.get("lite_settings", {}):
+            teacher["lite_settings"] = dict(memory=pinned["lite_settings"]["memory"])
     require(
         cfg["commit"] == read(BUILD)["commit"]
         and cfg["reuse_build_sha256"] == digest(BUILD)
@@ -227,7 +234,7 @@ def configuration():
         dict(name=BATCH.name, require_thinking=True)
     ]
     cfg["resources"] = dict(cpuMillis=4000, memoryMiB=12288, ephemeralStorageGiB=100)
-    freeze(EXP / "collection.json", cfg)
+    freeze(collection, cfg)
     return cfg
 
 
@@ -288,6 +295,8 @@ def prepare_collection():
             == cfg["judge"]["endpoint_sha256"]
         )
         require(not any(grade.quota(route).paused() for route in (c, cfg["judge"])))
+        teacher = cfg["teachers"]["gemini"]["provider"]
+        memory = teacher.get("lite_settings", {}).get("memory")
         modes = collections.Counter()
         rows = ledger.manifest(BATCH, prepare.BASE)
         require([s.case for s in rows] == [x["task_slug"] for x in meta])
@@ -374,7 +383,11 @@ def prepare_collection():
             require(
                 payload["episodeTimeoutS"] == 12300 and payload["deadlineS"] == 15900
             )
-            require(payload["env"]["ABRA_MEMORY_ENABLED"] == "0")
+            require(
+                "ABRA_MEMORY_ENABLED" not in payload["env"]
+                if memory is None
+                else payload["env"].get("ABRA_MEMORY_ENABLED") == str(int(memory))
+            )
             model = json.loads(payload["env"]["ABRA_MODELS_JSON"])["providers"][
                 c["service"]
             ]["models"][0]

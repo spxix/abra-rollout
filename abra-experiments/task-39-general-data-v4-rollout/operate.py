@@ -33,8 +33,13 @@ def configuration(root, names):
     teacher.update(
         single_turn_context_window=400000,
         single_turn_max_tokens=262144,
-        lite_settings=dict(memory=False),
     )
+    # Only replay an override frozen by this collection, never set one for a new run.
+    collection = root / "collection.json"
+    if collection.is_file():
+        pinned = read(collection)["teachers"]["gemini"]["provider"]
+        if "memory" in pinned.get("lite_settings", {}):
+            teacher["lite_settings"] = dict(memory=pinned["lite_settings"]["memory"])
     sets = [read(POOL / (n + ".json")) for n in names]
     order = ["v4_musique" if n == "musique_extra" else "v4_" + n for n in names]
     ledger_rows = []
@@ -72,7 +77,7 @@ def configuration(root, names):
         resources=dict(cpuMillis=4000, memoryMiB=12288, ephemeralStorageGiB=50),
         reuse_build_sha256=sha(PIN),
     )
-    freeze(root / "collection.json", cfg)
+    freeze(collection, cfg)
     return idx, cfg
 
 
@@ -112,6 +117,8 @@ def prepare_campaign(root, names):
             c["lite_defaults"]
             == dict(contextWindow=360000, maxTokens=65536, reserveTokens=32768)
         )
+        teacher = cfg["teachers"]["gemini"]["provider"]
+        memory = teacher.get("lite_settings", {}).get("memory")
         checks = {}
         for sample, meta in ledger.manifest(batch, prepare.BASE).items():
             ds = sample.dataset
@@ -172,7 +179,11 @@ def prepare_campaign(root, names):
                 and data["samplesPerCase"] == 1
                 and data["episodeTimeoutS"] == 12000
                 and data["deadlineS"] >= 15600
-                and data["env"]["ABRA_MEMORY_ENABLED"] == "0"
+                and (
+                    "ABRA_MEMORY_ENABLED" not in data["env"]
+                    if memory is None
+                    else data["env"].get("ABRA_MEMORY_ENABLED") == str(int(memory))
+                )
             )
             model = abra.entry(c, schedule, ds, tools=tools)
             require(
