@@ -298,6 +298,28 @@ def retire(root, metrics):
             == allocation.ZERO
         )
     observed_at = abra.now()
+    def pending_without_answer(s, run_id):
+        path = root / "quarantine" / s.path / "incident.json"
+        require(
+            final is not None
+            and final[s]["state"] == "audited_pending"
+            and path.exists()
+        )
+        if rows[s]["backend"] == "local":
+            return
+        # DinD may be retired without a patch only when its original receipt
+        # proves cleanup and the missing export was independently reconciled.
+        from benchmarks.traj2task.replay import missing_export
+
+        require(
+            s.dataset == "traj2task"
+            and rows[s]["backend"] == "dind"
+            and run_id == active["answer", s]
+            and not (root / s.path / "answer.json").exists()
+            and final[s]["review"].get("run") == run_id
+            and final[s]["review"] == missing_export(root, s, read(path)["incident"])
+        )
+
     for rid, r in recs.items():
         folder = root / "runs" / rid
         require(states.get(rid) in TERMINAL and (folder / "settled.json").exists())
@@ -307,22 +329,12 @@ def retire(root, metrics):
                 or (folder / (cid + ".released.json")).exists()
             ):
                 s = ledger.Sample(**r["inputs"][cid]["sample"])
-                require(
-                    final is not None
-                    and rows[s]["backend"] == "local"
-                    and final[s]["state"] == "audited_pending"
-                    and (root / "quarantine" / s.path / "incident.json").exists()
-                )
+                pending_without_answer(s, rid)
 
     def verify_settlement(s):
         ans_path = root / s.path / "answer.json"
         if not ans_path.exists():
-            require(
-                final is not None
-                and rows[s]["backend"] == "local"
-                and final[s]["state"] == "audited_pending"
-                and (root / "quarantine" / s.path / "incident.json").exists()
-            )
+            pending_without_answer(s, active.get(("answer", s)))
             return
         answer = read(ans_path)
         require(active["answer", s] == answer["identity"]["run"])

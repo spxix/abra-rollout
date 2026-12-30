@@ -67,6 +67,10 @@ def independent(root, s, meta, proof, measurement):
         )
         return adjudicate(archive.material(root, s), raw, files, meta["reference"])
     finishes = [v.get("finish_reason") for k, v in raw["wire"] if k == "abra.response"]
+    if s.dataset == "traj2task" and finishes[-1:] == ["content_filter"] and files:
+        from benchmarks.traj2task.replay import filtered
+
+        return filtered(raw, files, proof, finishes, measurement)
     if proof["stop"] == "error" and not raw["ready_matches"] and not files:
         if finishes[-1:] == ["content_filter"]:
             if len(finishes) == 1:
@@ -161,6 +165,13 @@ def resolve(root, s, meta, measurement, unit, c, schedule):
         and a["receipt"]["stop_reason"] == proof["stop"]
     )
     entry = abra.entry(c, schedule, s.dataset, tools=abra.agentic(spec))
+    if abra.harness(c) == "abralite":
+        # Lite multi-turn profiles inherit the built-in limits. Apply the same
+        # defaults and runtime checks used by archive.validate before wire replay.
+        expected = c["lite_defaults"] | abra.lite_settings(c, abra.agentic(spec))
+        for key in ("contextWindow", "maxTokens"):
+            abra.require(a["receipt"]["runtime"][key] == expected[key])
+            entry[key] = expected[key]
     archive.supplement(root, s, proof, a)
     audit_wire(
         a["wire"],
@@ -212,12 +223,20 @@ def resolve(root, s, meta, measurement, unit, c, schedule):
     try:
         if "incident.json" in links:
             incident = read(root / "quarantine" / s.path / "incident.json")
-            abra.require(
-                incident["sample"] == vars(s)
-                and incident["incident"]["stage"] == "grade"
-                and "score.json" not in links
-            )
-            if s.dataset == "workplace" or proof["stop"] == "error":
+            abra.require(incident["sample"] == vars(s) and "score.json" not in links)
+            info = incident["incident"]
+            if s.dataset == "traj2task" and info["stage"] == "audit":
+                # archive.validate has now written the fully verified proof.
+                abra.require(
+                    info["target"] == identity["run"] + "/" + cid
+                    and proof["platform"] == "completed"
+                    and proof["stop"] == "stop" and a["ready_matches"]
+                )
+                result = replay.recorded_score(root, s, meta)
+                detail = dict(recovered="profile_audit", additional_generation=0)
+            elif info["stage"] != "grade":
+                raise ValueError("unresolved collection incident")
+            elif s.dataset == "workplace" or proof["stop"] == "error":
                 result, detail = independent(root, s, meta, proof, measurement)
             else:
                 result = replay.recorded_score(root, s, meta)
@@ -366,7 +385,14 @@ def assess(root, cache, training_units, *, historical=False):
         from training.flash import counts as measure
 
         version(c["training_tokenizer"])
-    stamps = dict(measure(sources, cache / "counts")) if sources else {}
+    stamps = {}
+    if c.get("training_tokenizer") and "traj2task" in training_units:
+        from benchmarks.traj2task.replay import interrupted
+
+        stamps.update(interrupted(root, sources))
+    remaining = {s: src for s, src in sources.items() if s not in stamps}
+    if remaining:
+        stamps.update(measure(remaining, cache / "counts"))
 
     def review(s):
         import traceback
@@ -386,16 +412,17 @@ def assess(root, cache, training_units, *, historical=False):
                 )
             elif s in quarantined_missing:
                 detail = quarantined_missing[s].get("incident", {})
+                reason = dict(
+                    issue=f"quarantined_{detail.get('stage', 'unknown')}",
+                    error=detail.get("error"),
+                    verifier_failure=detail.get("verifier_failure"),
+                )
+                if s.dataset == "traj2task" and detail.get("stage") == "archive":
+                    from benchmarks.traj2task.replay import missing_export
+
+                    reason = missing_export(root, s, detail)
                 row = _pending_row(
-                    root,
-                    s,
-                    unit,
-                    c,
-                    dict(
-                        issue=f"quarantined_{detail.get('stage', 'unknown')}",
-                        error=detail.get("error"),
-                        verifier_failure=detail.get("verifier_failure"),
-                    ),
+                    root, s, unit, c, reason,
                 )
             elif path.exists():
                 row = read(path)
