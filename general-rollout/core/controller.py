@@ -20,6 +20,31 @@ from .quota import EXHAUSTED, QuotaPaused, exhausted, payment_required
 from .workers import pools
 
 MAX_UNACCEPTED_RETRIES = 2
+CASE_ENDS = {"completed", "failed", "canceled", "cancelled", "timed_out"}
+
+
+def case_finished(item, terminal):
+    return item.get("state") in CASE_ENDS and (terminal or bool(item.get("stats")))
+
+
+def previously_finished(folder, cid, backend, observed):
+    """Do not reclaim a released slot on a failed poll while audit is pending."""
+    row = observed.get(cid, {})
+    if row.get("state") not in CASE_ENDS:
+        return False
+    if row.get("finished") is True and backend != "fc":
+        return True
+    # FC stays charged until capture. Old snapshots didn't record the stats flag.
+    path = folder / (cid + ".archive.json")
+    if not path.is_file():
+        return False
+    proof = read(path)
+    identity = proof["identity"]
+    return (
+        identity["run"] == folder.name and proof["platform"] == row["state"]
+        and bool(row.get("sessionId")) and row["sessionId"] == identity["session"]
+        and bool(row.get("taskId")) and row["taskId"] == identity["task"]
+    )
 
 
 def judge_backoff(root, sample, exc):
@@ -606,7 +631,7 @@ def run(root, pilot=None, limit=None):
                                         "taskId",
                                         "executionId",
                                     )
-                                } | recovery.failure_code(x)
+                                } | recovery.failure_code(x) | {"finished": case_finished(x, terminal)}
                                 for x in items
                             ],
                         ),
@@ -660,11 +685,16 @@ def run(root, pilot=None, limit=None):
                                 payload,
                                 q,
                             )
+                    last = folder / "observed.json"
+                    observed = (
+                        {item["id"]: item for item in read(last)["cases"]}
+                        if last.exists() else {}
+                    )
                     for cid, m in r["inputs"].items():
                         if any(
                             (folder / (cid + suffix)).exists()
                             for suffix in (".released.json", ".validated.json")
-                        ):
+                        ) or previously_finished(folder, cid, m["backend"], observed):
                             continue
                         retained[kind] += 1
                         reserved_runs.add(rid)
@@ -689,13 +719,7 @@ def run(root, pilot=None, limit=None):
                     states_by_lane[kind][state] += 1
                     if state == "unknown":
                         unobserved += 1
-                    done = state in (
-                        "completed",
-                        "failed",
-                        "canceled",
-                        "cancelled",
-                        "timed_out",
-                    ) and (terminal or item.get("stats"))
+                    done = case_finished(item, terminal)
                     proof = folder / (cid + ".archive.json")
                     if not done or (m["backend"] == "fc" and not proof.exists()):
                         retained[kind] += 1

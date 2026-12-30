@@ -186,6 +186,29 @@ class Recovery(unittest.TestCase):
         self.assertEqual(self.collect(), [])
         self.assertTrue((self.b / self.s.path / "answer.json").exists())
 
+    def test_failed_poll_preserves_terminal_capacity(self):
+        item = {"state": "failed", "sessionId": "session", "taskId": "task"}
+        self.assertFalse(controller.case_finished(item, False))
+        self.assertTrue(controller.case_finished(item, True))
+        self.assertTrue(
+            controller.case_finished({**item, "stats": {"runMs": 8}}, False)
+        )
+        self.assertFalse(controller.case_finished({"state": "queued"}, True))
+        prior = {"id": item}
+        released = controller.previously_finished
+        self.assertFalse(released(self.r, "id", "local", prior))
+        item["finished"] = True
+        self.assertTrue(released(self.r, "id", "local", prior))
+        self.assertFalse(released(self.r, "sibling", "local", prior))
+        self.assertFalse(released(self.r, "id", "fc", prior))
+        freeze(self.r / "id.archive.json", read(self.r / "id.validated.json"))
+        self.assertTrue(released(self.r, "id", "fc", prior))
+        del item["finished"]
+        self.assertTrue(released(self.r, "id", "local", prior))
+        item["taskId"] = "different"
+        self.assertFalse(released(self.r, "id", "local", prior))
+        self.assertFalse(released(self.r, "id", "local", {}))
+
     def test_judge_backoff(self):
         self.assertFalse(
             controller.judge_backoff(
