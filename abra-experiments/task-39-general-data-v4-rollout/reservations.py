@@ -185,7 +185,23 @@ def verify():
             if name not in names:
                 for rec in receipts.values():
                     if name in rec["unchanged"]:
-                        require(sha(p) == rec["unchanged"][name])
+                        expected = rec["unchanged"][name]
+                        if name == "t39-02-mathv4" and (base / "scoring.json").exists():
+                            update = read(base / "scoring.json")
+                            require(expected == update["old_index"])
+                            old = (
+                                OUT
+                                / "scoring-history"
+                                / name
+                                / (POOL / (name + ".index")).relative_to(ROOT)
+                            )
+                            require(sha(old) == expected)
+                            removed = {
+                                tuple(r["input_key"]) for r in read(old)["rows"]
+                            } - {tuple(r["input_key"]) for r in rows}
+                            require(len(removed) == 1)
+                            expected = update["new_index"]
+                        require(sha(p) == expected)
             if name in names:
                 ds = DATASETS[names[name]]
                 require(
@@ -239,13 +255,14 @@ def verify():
                 for k, r in receipts.items()
             },
         )
-        interim = HERE / "balance/capacity-3627.json"
+        interim = HERE / "balance/capacity-math-3627.json"
+        result["replacements"]["proof_only"] = dict(released=1, replacement=1)
         if not pending and interim.exists():
             require(
                 read(interim)["planned_inputs_sha256"]
                 == result["planned_inputs_sha256"]
             )
-        path = HERE / "balance" / ("capacity-" + str(len(inputs)) + ".json")
+        path = interim if pending else HERE / "balance/capacity-4627.json"
         if not path.exists():
             save(path, result)
         else:

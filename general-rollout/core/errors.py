@@ -10,7 +10,9 @@ class InconclusiveVerifier(ValueError):
     def __init__(self, tag):
         if tag not in {"test_collection_error", "test_patch_conflict", "missing_official_files", "invalid_test_results",
                        "inconsistent_test_counts", "no_test_execution", "test_target_mismatch",
-                       "inconsistent_publisher_verdict", "malformed_publisher_evidence"}:
+                       "inconsistent_publisher_verdict", "malformed_publisher_evidence",
+                       "math_reference", "math_runtime", "math_timeout",
+                       "science_review", "science_format", "science_rubric"}:
             raise ValueError("unknown publisher verifier tag")
         self.tag = tag
         super().__init__(tag)

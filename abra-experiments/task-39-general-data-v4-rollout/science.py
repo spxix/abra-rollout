@@ -76,6 +76,8 @@ def shared_inputs(*, archived=False):
     indices = set()
     for k in ("t39-01-dr", "t39-02-mathv4", "t39-03-poly", "t39-06-envfactory"):
         path = POOL / (k + ".index")
+        if archived and k == "t39-02-mathv4" and (HERE / k / "scoring.json").exists():
+            path = OUT / "scoring-history" / k / ".data/pools" / HERE.name / path.name
         if archived and k in ("t39-03-poly", "t39-06-envfactory"):
             path = (
                 OUT

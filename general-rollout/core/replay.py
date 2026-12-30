@@ -4,6 +4,7 @@ import tempfile
 from pathlib import Path
 from backends.abra import require as need
 from core import grade
+from core.errors import InconclusiveVerifier
 from core.archive import material
 from core.files import sha, read, encoded
 
@@ -57,7 +58,7 @@ def recorded_judge(batch, s, ref, answer, *, folder=None):
             except QuotaPaused:
                 # The next recorded call is allowed only if the protocol needed it.
                 need(i + 1 < n)
-            except (JudgeExhausted, TransportExhausted):
+            except (JudgeExhausted, TransportExhausted, InconclusiveVerifier):
                 need(i + 1 == n)
                 need(
                     all(sha((folder / k).read_bytes()) == v for k, v in before.items())

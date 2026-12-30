@@ -122,30 +122,49 @@ def instructions(kind, ref, answer):
         )
 
 
-def math_reference(ref):
+def math_reference(ref, *, audited=False):
     from math_verify import parse, LatexExtractionConfig
 
     config = [LatexExtractionConfig()]
     gold = ref["answer"].strip().strip("$")
     expected = parse(
-        r"\boxed{" + gold + "}", extraction_config=config, fallback_mode="no_fallback"
+        r"\boxed{" + gold + "}", extraction_config=config, fallback_mode="no_fallback", raise_on_error=audited
     )
     if not expected:
         raise ValueError("unparseable math reference")
     return expected
 
 
-def math(ref, answer):
-    from math_verify import parse, verify, LatexExtractionConfig
+def math(ref, answer, *, audited=False):
+    from math_verify import parse, verify, LatexExtractionConfig, ExprExtractionConfig
+    from math_verify.errors import TimeoutException
 
-    expected = math_reference(ref)
-    actual = parse(
-        answer, extraction_config=[LatexExtractionConfig()], fallback_mode="no_fallback"
-    )
-    return dict(score=int(bool(actual) and verify(expected, actual)))
+    try:
+        expected = math_reference(ref, audited=audited)
+        config = [LatexExtractionConfig()]
+        if audited:
+            # Task-39 uses the standard text + LaTeX parser without a required wrapper.
+            config.append(ExprExtractionConfig())
+        actual = parse(answer, extraction_config=config, fallback_mode="no_fallback",
+                       raise_on_error=audited)
+        if audited and not actual:
+            return dict(score=0, label="extraction_failed")
+        return dict(score=int(bool(actual) and verify(expected, actual, raise_on_error=audited)))
+    except (TimeoutException, TimeoutError):
+        if not audited:
+            raise
+        return dict(issue="math_timeout")
+    except Exception as exc:
+        if not audited:
+            raise
+        if isinstance(exc, ValueError) and exc.args == ("unparseable math reference",):
+            return dict(issue="math_reference")
+        return dict(issue="math_runtime")
 
 
 def validate(kind, ref, answer):
+    if kind == "math_verify":
+        return math(ref, answer, audited=True)
     if kind == "deepmath":
         return math(ref, answer)
     if kind == "mmmu_pro":

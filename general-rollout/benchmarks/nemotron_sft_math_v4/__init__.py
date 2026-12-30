@@ -1,7 +1,3 @@
-from .._carbon_closed import (
-    clean_answer as clean_answer,
-    dependencies as dependencies,
-    judge_payload as judge_payload,
-    prepare as prepare,
-    verdict_with_reference as verdict_with_reference,
-)
+from .._pool import prepare_pool as prepare
+from .._closed import clean_answer as clean_answer
+from .._math_verify import dependencies as dependencies, score_answer as score_answer

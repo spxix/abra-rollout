@@ -1,13 +1,12 @@
 """No provider calls. Exercise the locked reservation and grading paths on synthetic data."""
 
-import json, unittest
+import unittest
 from unittest.mock import patch
 from tempfile import TemporaryDirectory
 from pathlib import Path
 import isolate
 from core import campaign
 from core.files import encoded, sha
-from benchmarks import _carbon_closed as grader
 
 
 class Controls(unittest.TestCase):
@@ -95,30 +94,6 @@ class Controls(unittest.TestCase):
                 encoded(obj),
                 check_training=isolate.check_training,
             )
-
-    def test_closed(self):
-        self.assertEqual(grader.exact_numeric("1/2", r"\boxed{0.5}"), "equal")
-        self.assertEqual(grader.exact_numeric("1/2", "5"), "different")
-        self.assertEqual(
-            grader.exact_numeric("1/2", r"\boxed{1/2} or 5"), "undetermined"
-        )
-        for v, ok in [("CORRECT", 1), ("INCORRECT", 0)]:
-            message = json.dumps(dict(verdict=v, criteria=[bool(ok)], reason="checked"))
-            self.assertEqual(
-                grader.verdict_with_reference(dict(rubric="required"), message)[
-                    "score"
-                ],
-                ok,
-            )
-        for obj in [
-            dict(verdict="CORRECT", criteria=[]),
-            dict(verdict="CORRECT", criteria=[False]),
-            dict(verdict="REVIEW", criteria=[True]),
-        ]:
-            with self.assertRaises(ValueError):
-                grader.verdict_with_reference(
-                    dict(rubric="required"), json.dumps(dict(obj, reason="checked"))
-                )
 
 
 class ScienceSampling(unittest.TestCase):

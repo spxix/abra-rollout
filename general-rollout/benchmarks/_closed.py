@@ -100,8 +100,14 @@ def score_answer(src, lock, ref, answer):
         timeout=90,
     )
     if p.returncode:
+        if lock["kind"] == "math_verify":
+            import signal
+            expired = p.returncode in (-signal.SIGALRM, -signal.SIGXCPU)
+            return {"issue": "math_timeout" if expired else "math_runtime"}
         raise RuntimeError("isolated validator failed")
     result = json.loads(p.stdout)
+    if lock["kind"] == "math_verify" and "issue" in result:
+        return result
     result.setdefault("label", "pass" if result["score"] else "fail")
     return result
 

@@ -7,6 +7,7 @@ from configs.service import DIGEST_HEADER, gateway_headers
 
 from benchmarks import adapter
 from core.ledger import locked
+from core.errors import InconclusiveVerifier
 import http.client
 
 SESSION = uuid.uuid4().hex
@@ -314,6 +315,8 @@ def _judge(folder, b, ref, answer, model, provider, paused, stop):
             if with_reference is not None:
                 return with_reference(ref, outcome["content"])
             return verdict(b, outcome["content"])
+        except InconclusiveVerifier:
+            raise
         except (ValueError, KeyError, TypeError, AttributeError):
             if replies == 3:
                 break
