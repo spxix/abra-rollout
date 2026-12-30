@@ -18,17 +18,21 @@
 | PolyMath | 800 | 从竞赛题中选高难题，闭卷作答。对照原始条件、参考解和等价答案判分 |
 | Cisco RL Reasoning | 600 | 全学科闭卷作答。可验证题核对数值、符号、单位或结论，附评分细则的题逐项判定 |
 | SPARK-234K | 600 | 闭卷回答科研问题，按给定条件、证据、关键推断和最终结论复核，接受成立的等价解法 |
-| EnvFactory-RL | 250 | 每题重置工具环境，按对话进度开放工具，核对调用参数、返回、目标状态和末答。独立调用允许换序 |
+| EnvFactory-RL | 250 | 按官方 RL 单决策轮重置到当前状态，保留已有上下文和当前轮工具，允许多步调用。核对参数、返回、终态和末答，独立调用允许换序，不重建其他决策轮 |
 | OpenResearcher | 1,000 | 从 6,102 道问答选题，用 Lucene BM25 检索[全量官方离线语料](https://huggingface.co/datasets/OpenResearcher/OpenResearcher-Corpus/tree/8367703babe6e080899a48782f365c284c32b668)。按参考答案判分，回查检索证据。隐藏原轨及证据标签 |
 | **合计** | **4,627** | **闭卷 2,800 题，工具环境 1,827 题。余下 373 题不自动增派** |
 
-科学对齐 [HLE-Diamond 的知识与推理分区](../../abra-experiments/task-37-general-data-v3-review/strata_analysis.json#L70)，优先专业判断、多步推导、辨析假设与证据。不得因学科、评分形式或缺少历史长解剔除题目。模型通过率和参考解长度仅作难度参考。记录实际覆盖，来源不足时如实列缺口。
+**科学题按[十二学科配额](carbon-source-survey.md#科学题分层抽样)随机抽样。** [抽样程序](../../abra-experiments/task-39-general-data-v4-rollout/science.py)逐条检查原始训练集的安全、材料完整性、Carbon 实采与当前任务防重、评测隔离。按发布方原始行序建立合格库存。Cisco 学科内以原始 `rubric` 和 `verifiable` 数量计算比例，按最大余数法取整，同余数时量表题优先。SPARK 按官方学科直接抽取。两库分别用种子 39，按表中学科顺序、量表题后接可验证题的顺序不放回抽样，在来源内打乱派发顺序。若题型不足，先在本来源同学科补，再由另一来源同学科补，仍不足时才记缺口及原因。
+
+**替换与复核。** 在[共享预约锁和调度锁](../../abra-experiments/task-39-general-data-v4-rollout/reservations.py)下核对派发记录、实际输入、批次归属和已占资源。仅撤销零派发批次，释放旧索引和调度登记，重新开放仅预留未实采的题。按完整原始库存记录分层数量、排除原因、补位及最终题集摘要，重放种子核对题集和顺序。新批次预检核对每题的输入摘要、冻结配置和队列来源，最后按全部活动预约与未登记配额对账。
+
+知识与推理划分以 [HLE-Diamond](../../abra-experiments/task-37-general-data-v3-review/strata_analysis.json#L70) 为参照。采后分学科和来源报告知识与推理覆盖、实际思考长度、正确率和最终训练留存率。评分题型只决定判分方式。科学抽样不使用难度分或模型选题。
 
 ## 建池与隔离
 
 - **来源与输入。** 按来源名锁定版本及预算，核实训练授权、划分和文件摘要。固定题序并按来源不放回抽取。只向模型提供题目和协议允许的材料及工具。答案、评分细则、示范轨迹和目标调用留在判分侧。受限材料按仓库规范保存在 `.data/`，清单仅记录摘要与计数。
 - **训练去重。** 建池和提交共用同一判据。对照历史 Carbon 实采及本轮跨源记录，仅在完整题目和模型可见输入均相同时判重。仅入池、未实际采集或仅其他模型作答的题可用。当前在途与待确认记录持锁占位，防止并发重提。离线回归覆盖完全重复、输入不同、跨模型可用和重启幂等，并复核 [Carbon 历史实采](../task-16-general-rollout/report.md#L108) Web 508/1,021、Finance 36/100。
-- **评测隔离。** 复用[独立评测检查](../../abra-experiments/task-39-general-data-v4-rollout/isolate.py)对照全部评测版本，检查来源标识、题面、变体、参考材料、检索库和工具可见数据。严格隔离命中项及相关证据，未决项单列。评测匹配规则只用于防污染。
+- **评测隔离。** 复用[独立评测检查](../../abra-experiments/task-39-general-data-v4-rollout/isolate.py)对照全部评测版本，数字题号必须带来源名称。跨库检查题面、原题、变体、参考材料、检索库和工具可见数据。严格隔离命中项及相关证据，未决项单列。评测匹配规则只用于防污染。
 
 ## 运行配置
 
@@ -66,18 +70,20 @@
 
 ## 执行进展
 
-**2026-12-30 11:59 UTC，7 个来源已登记 3,627 / 4,627 题。** eval-pre 在 11:16 全量扫描无在途、FC 无在用沙盒。CLI 0.1.21、Node 24.22.3，登录 owner 与模板匹配，清除 31 个普通变量及 24 个私密变量。已核对远端提交、构建 Run、镜像 OCI 标签与 DR 离线镜像摘要。作答与裁判额度无暂停记录。历史 558 个 Run 已于 11:04 核销，1,413 份历史实采摘要仅用于去重。
+**2026-12-30 12:15 UTC，六个批次已登记，共 3,627 题。** eval-pre 在 11:16 全量扫描无在途、FC 无在用沙盒。CLI 0.1.21、Node 24.22.3，登录 owner 与模板匹配，清除 31 个普通变量及 24 个私密变量。已核对远端提交、构建 Run、镜像 OCI 标签与 DR 离线镜像摘要。作答与裁判额度无暂停记录。历史 558 个 Run 已于 11:04 核销，1,413 份历史实采摘要仅用于去重。
 
 | 本地 main 冻结提交及干净检出 | 批次 | 题数与依据 |
 |---|---|---|
 | `170e685551c2563c21406d56c48ac7c77a8291e7`，`.local/t39-dr` | [t39-01-dr](../../abra-experiments/task-39-general-data-v4-rollout/t39-01-dr/offline.json) | Web 513、Finance 64。[历史对照](../../abra-experiments/task-39-general-data-v4-rollout/dr.json)恢复 26 + 32 题 |
 | `e2d0b9ef3f1cb04f733af53cb609d3e6c2ce524a`，`.local/t39-closed` | [t39-02-mathv4](../../abra-experiments/task-39-general-data-v4-rollout/t39-02-mathv4/offline.json) | [Nemotron](../../abra-experiments/task-39-general-data-v4-rollout/mathv4.json) 扫描 12 片共 545,431 条，按来源解答完整性与推理长度排序，取 800 题 |
-| 同上 | [t39-03-poly](../../abra-experiments/task-39-general-data-v4-rollout/t39-03-poly/offline.json) | [PolyMath](../../abra-experiments/task-39-general-data-v4-rollout/poly.json) normal 子集 800 题，有原题与原解，来源两组模型通过率均为零 |
-| 同上 | [t39-04-sci266](../../abra-experiments/task-39-general-data-v4-rollout/t39-04-sci266/offline.json) | [Cisco](../../abra-experiments/task-39-general-data-v4-rollout/sci266.json) 七学科共 600 题，586 道量表题、14 道可验证题 |
-| `14b68e52ad2c159ecf1417914e099a33c3ba7196`，`.local/t39-spark` | [t39-05-spark](../../abra-experiments/task-39-general-data-v4-rollout/t39-05-spark/offline.json) | [SPARK](../../abra-experiments/task-39-general-data-v4-rollout/spark.json) 从 234,377 题选取 600 题，覆盖 10 个学科 |
-| `aa91a6164645c8be58bc041c9d6850bf255a7f83`，`.local/t39-env` | [t39-06-envfactory](../../abra-experiments/task-39-general-data-v4-rollout/t39-06-envfactory/offline.json) | [EnvFactory](../../abra-experiments/task-39-general-data-v4-rollout/envfactory.json) 250 题均完成初始状态重置及正反例回放，其中 171 题含历史对话。使用当前轮工具，名称分隔符按 Lite 接口转义 |
+| `15f57bebef160c2fd86af53b76b747e7a0c31d54`，`.local/t39-replacement` | [t39-03-poly](../../abra-experiments/task-39-general-data-v4-rollout/t39-03-poly/offline.json) | [PolyMath](../../abra-experiments/task-39-general-data-v4-rollout/poly.json) normal 子集 800 题，有原题与原解，来源两组模型通过率均为零 |
+| 同上 | [t39-04-sci266](../../abra-experiments/task-39-general-data-v4-rollout/t39-04-sci266/offline.json) | [Cisco](../../abra-experiments/task-39-general-data-v4-rollout/sci266.json) 原始 4,728 题，合格 4,717 题，量表 394 题、可验证 206 题 |
+| 同上 | [t39-05-spark](../../abra-experiments/task-39-general-data-v4-rollout/t39-05-spark/offline.json) | [SPARK](../../abra-experiments/task-39-general-data-v4-rollout/spark.json) 原始 234,377 题，合格 233,614 题，十个学科共 600 题 |
+| 同上 | [t39-06-envfactory](../../abra-experiments/task-39-general-data-v4-rollout/t39-06-envfactory/offline.json) | [EnvFactory](../../abra-experiments/task-39-general-data-v4-rollout/envfactory.json) 250 题均完成初始状态重置及正反例回放，其中 163 题含历史对话。共回放 1,224 次参考调用，54 题有状态变化。使用当前轮工具，名称分隔符按 Lite 接口转义 |
 
-[进度查询](../../abra-experiments/task-39-general-data-v4-rollout/progress.py)读取各批快照和总额度，可按来源核对派发、判分和原轨计量。[交付配置](../../abra-experiments/task-39-general-data-v4-rollout/occ_config.yaml)按启动日记为 `2026-12-30-v4`，仅包含本轮七批。主目录按数据集名组织适配器，工具审计按适配器需求启用。已冻结批次沿用其提交中的目录和题池标识，未重建索引或重提已采题。
+[进度查询](../../abra-experiments/task-39-general-data-v4-rollout/progress.py)读取各批快照和总额度，可按来源核对派发、判分和原轨计量。[交付配置](../../abra-experiments/task-39-general-data-v4-rollout/occ_config.yaml)按启动日记为 `2026-12-30-v4`，仅包含本轮七批。主目录按数据集名组织适配器，工具审计按适配器需求启用。其余批次继续使用各自的冻结提交和题池。
+
+**[等额替换与额度核验](../../abra-experiments/task-39-general-data-v4-rollout/balance/capacity-3627.json)。** 四个旧池均为零派发，撤销 2,250 题后等额登记。DR 和 Nemotron 的题集摘要未变。科学两库按种子 39 重放一致，十二学科无补位、无缺口。仅预约过的题按相同规则参选，Cisco 和 SPARK 分别与旧池重合 114 和 2 题。[题号核查](../../abra-experiments/task-39-general-data-v4-rollout/identifier-audit.json)确认 EnvFactory 和 PolyMath 重选后分别保留 188 和 670 个原输入，PolyMath 仍拦截 15 个评测题面命中。四批逐题预检通过，进入正式队列，按可用槽位补位。加上 OpenResearcher 的已选输入，全局共 4,627 题，余量 373 题。
 
 **OpenResearcher 正在接入。** 已核验全部 6,102 题的三个分片。按[官方后端](https://github.com/TIGER-AI-Lab/OpenResearcher/blob/785fd6ba5fcbc068daa4a2f07bbe0964f2983c86/backend.py)的 BM25 路径在分析机处理 98 个语料分片，逐片校验摘要、隔离评测重合材料，再构建 Lucene 索引。已选出的 1,000 题均有原始跨站读页和读页后再次检索记录。题号按来源标识，评测题面、变体和材料仍跨来源比对。仅用 CPU，不下载或部署稠密索引。
 
