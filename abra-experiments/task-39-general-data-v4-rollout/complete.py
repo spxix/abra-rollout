@@ -127,7 +127,14 @@ def execute(b, actions):
                 r'File "[^"]*/([\w.\-]+)", line (\d+)',
                 result.stderr.decode(errors="replace"),
             )
-            print("failed", result.returncode, locations[-12:], flush=True)
+            lines = re.findall(
+                r"^([A-Za-z]{1,50}) ([a-zA-Z_0-9]+(?:[.]py)?):([0-9]+)$",
+                result.stderr.decode(errors="replace"),
+                re.M,
+            )
+            print(
+                "failed", result.returncode, locations[-12:] or lines[-1:], flush=True
+            )
             sys.exit(1)
         print("ok", action, flush=True)
 
