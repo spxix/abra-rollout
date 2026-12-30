@@ -349,6 +349,19 @@ def groups(catalog=None):
             )
             require(final is not None)
         require(delivered is None or selected is not None)
+        indicators = {}
+        analysis = OUT / "behavior" / (root.name + ".json")
+        if analysis.is_file():
+            import inspect
+            from behavior import evidence
+
+            checks = read(analysis)
+            require(
+                final
+                and checks["seal"] == read(b / "decisions.sha256")
+                and checks["source"] == digest(inspect.getsource(evidence).encode())
+            )
+            indicators = checks["entries"]
         cohorts = {}
         fields = {}
         if key in ("poly", "mathv4"):
@@ -363,6 +376,11 @@ def groups(catalog=None):
             sub = sample.path
             idx = r["item"] if key == "dr" else key
             labels = [idx]
+            if indicators:
+                flags = indicators.pop(final[sample]["sample_sha256"], None)
+                if flags is not None:
+                    labels.append(idx + "/behavior/measured")
+                    labels.extend(idx + "/behavior/" + k for k, v in flags.items() if v)
             if attempts[sample] > 1:
                 labels.append(idx + "/retried")
             if cohorts:
@@ -478,7 +496,7 @@ def groups(catalog=None):
                     metrics[name].append(stamp["thought"])
                 if issue:
                     failures[name][issue] += 1
-        require(not selected)
+        require(not selected and not indicators)
     require(not delivered)
     for name, c in counts.items():
         if c["metered"]:
@@ -486,7 +504,7 @@ def groups(catalog=None):
 
             c["mean_thought"] = round(statistics.mean(metrics[name]), 1)
             c["median_thought"] = statistics.median(metrics[name])
-        if "/subject/" not in name:
+        if "/subject/" not in name and "/behavior/" not in name:
             print(
                 name,
                 *(

@@ -10,6 +10,35 @@ from core.files import encoded, sha
 
 
 class Controls(unittest.TestCase):
+    def test_evidence_order_and_distinct_sources(self):
+        from behavior import evidence
+
+        rows = []
+
+        def tool(name, args, text):
+            n = str(len(rows))
+            call = dict(id=n, type="toolCall", name=name, arguments=args)
+            rows.extend(
+                [
+                    dict(message=dict(role="assistant", content=[call])),
+                    dict(message=dict(role="toolResult", toolCallId=n, content=text)),
+                ]
+            )
+
+        tool("webterminal", {"command": "browse https://a.invalid"}, "Demand 5,112")
+        tool("search", {"query": "Demand"}, "new page")
+        tool(
+            "webterminal",
+            {"command": "browse https://a.invalid#anchor"},
+            "Demand 4,105",
+        )
+        self.assertFalse(evidence(rows, "web")["page_query_page"])
+        tool("webterminal", {"command": "browse https://b.invalid"}, "Supply 3,216")
+        self.assertFalse(evidence(rows, "web")["cross_numbers"])
+        rows.append(dict(message=dict(role="assistant", content="5112 minus 3216")))
+        flags = evidence(rows, "web")
+        self.assertTrue(flags["cross_numbers"] and flags["page_query_page"])
+
     def test_envfactory_round_trips_numeric_keys_between_calls(self):
         import importlib
         import json
