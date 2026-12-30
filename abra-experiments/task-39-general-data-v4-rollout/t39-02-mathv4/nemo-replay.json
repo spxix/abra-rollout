@@ -1,0 +1,41 @@
+{
+  "additional_carbon_calls": 0,
+  "agree": 83,
+  "archived": 203,
+  "audit": "de0bcc4e1bf528aa073f21bb0a2888fc2a648b2ab331f33ade20fbb5b4769028",
+  "binary": 185,
+  "changed": 41,
+  "comparable": 124,
+  "manifest": "5b92f4a69c03e4cfc84c5d1fd0fc139b8c21f5b576883ca78b1cad5ebed7d60f",
+  "negative_changes": 4,
+  "no_delivery_503": 6,
+  "outcomes": {
+    "CORRECT": 123,
+    "INCORRECT": 62,
+    "JudgeExhausted": 1,
+    "answer_error": 6,
+    "nemotron_review": 11
+  },
+  "positive_changes": 37,
+  "protocol": "c2e1a025308296b80219aa432c89ce3bebeacb1ae90f34f17fb86559e5c0d91e",
+  "reference_recheck": {
+    "CORRECT": 35,
+    "INCORRECT": 24,
+    "nemotron_review": 2
+  },
+  "replayed": 203,
+  "review": 11,
+  "transitions": {
+    "fail->CORRECT": 37,
+    "fail->INCORRECT": 34,
+    "fail->JudgeExhausted": 1,
+    "fail->nemotron_review": 9,
+    "math_reference->CORRECT": 35,
+    "math_reference->INCORRECT": 24,
+    "math_reference->nemotron_review": 2,
+    "pass->CORRECT": 49,
+    "pass->INCORRECT": 4,
+    "pending->CORRECT": 2,
+    "unresolved->answer_error": 6
+  }
+}

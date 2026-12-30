@@ -12,19 +12,43 @@ from backends.abra import require
 from core.files import encoded, sha as digest
 
 
-def main(name):
+def main(name, mode="scoring"):
+    nemo = mode == "nemo"
+    require(mode in ("nemo", "scoring") and (not nemo or name == "t39-02-mathv4"))
     root = HERE / name
     batch = root / (name + "-carbon")
-    info = read(root / "scoring.json")
+    info = read(root / (mode + ".json"))
     analysis_host.configure(read(root / "runtime.json"))
     rows = ledger.manifest(batch, prepare.BASE)
-    require(read(root / "offline.json")["source"] == campaign.source_version())
-    old = OUT / "scoring-history" / name
+    upgrade = batch / "recovery-update.json"
+    require(
+        (
+            read(upgrade)["source_commit"]
+            if upgrade.exists()
+            else read(root / "offline.json")["source"]
+        )
+        == campaign.source_version()
+    )
+    old = OUT / (mode + "-history") / name
+    judge = (
+        OUT / "nemo-history" / name / "prior-judge"
+        if (root / "nemo.json").exists()
+        else prepare.PRIVATE / "experiments" / batch.name
+    )
     data = read(old / "evidence.json")
+    retired = {sha(p): p for p in batch.glob("runs/*/*.superseded.json")}
+    for file, h in data["fixed"].items():
+        path = batch / file
+        if h in retired:
+            require(
+                path.name == "answer.json"
+                and read(retired[h])["artifacts"]["stop"] == "error"
+            )
+        else:
+            require(sha(path) == h)
     for section, folder in [
-        ("fixed", batch),
         ("evidence", old),
-        ("judge", prepare.PRIVATE / "experiments" / batch.name),
+        ("judge", judge),
     ]:
         require(all(sha(folder / file) == h for file, h in data[section].items()))
     cases = {
@@ -39,10 +63,30 @@ def main(name):
         before = (
             read(prior)["result"]["label"]
             if prior.exists()
-            else "unresolved"
+            else (
+                read(q)["incident"].get("verifier_failure", "unresolved")
+                if nemo
+                else "unresolved"
+            )
             if q.exists()
             else "pending"
         )
+        h = data["fixed"][str(rel / "answer.json")]
+        if h in retired:
+            from core import grade, recovery
+
+            p = retired[h]
+            old_record = read(p)
+            release = read(p.with_name(p.name.replace(".superseded.", ".released.")))
+            require(
+                release["answer"] == h
+                and release["sample"] == old_record["sample"] == vars(s)
+            )
+            a, files = grade.original(batch, s, old_record["artifacts"], "answer")
+            require(
+                recovery.cause(a, files, dict(state="failed")) == release["failure"]
+            )
+            return before, "answer_error", digest(encoded([str(rel), "ValueError"]))
         f = batch / rel / "score.json"
         if f.is_file():
             observed = read(f)["result"]
@@ -53,14 +97,36 @@ def main(name):
             repeat = replay.recorded_score(batch, s, rows[s])
         except InconclusiveVerifier as err:
             repeat = err.tag
-        except ValueError:
-            proof = read(batch / rel / "answer.json")["artifacts"]
-            require(proof["stop"] == "error")
-            repeat = "ValueError"
+        except Exception as exc:
+            from benchmarks._llm_judge import JudgeExhausted, TransportExhausted
+
+            if isinstance(exc, (JudgeExhausted, TransportExhausted)):
+                repeat = type(exc).__name__
+            elif type(exc) is ValueError:
+                from core import archive
+
+                proof = read(batch / rel / "answer.json")["artifacts"]
+                require(proof["stop"] == "error")
+                source = read(
+                    archive.packet(batch, s, "answer")
+                    / proof["identity"]["run"]
+                    / "archive.json"
+                )
+                require(
+                    not source["ready_matches"]
+                    and any(r.get("status") == 503 for r in source["http_attempts"])
+                )
+                repeat = "ValueError"
+            else:
+                raise
         require(observed == repeat)
         if isinstance(observed, dict):
             require(
-                observed.get("validator") == "math-verify-0.9.0"
+                (
+                    observed.get("protocol") == info["protocol"]
+                    if nemo
+                    else observed.get("validator") == "math-verify-0.9.0"
+                )
                 or observed["label"]
                 in ("empty", "content_filter", "length", "timeout", "step_limit")
             )
@@ -88,13 +154,204 @@ def main(name):
             }
         ),
         manifest=read(batch / "manifest.sha256"),
-        protocol=sha(root / "scoring.json"),
+        protocol=sha(root / (mode + ".json")),
         audit=digest(encoded(reviewed)),
         additional_carbon_calls=0,
     )
+    if nemo:
+        require(
+            info["old_index"] == info["new_index"]
+            and info["protocol"] == "nemo-skills-math-b123c1ac"
+        )
+        results = Counter(b for a, b, _ in reviewed)
+        binary = {"CORRECT", "INCORRECT"}
+        common = [
+            (a, b)
+            for a, b, _ in reviewed
+            if a in ("pass", "fail", "extraction_failed") and b in binary
+        ]
+        down = sum(a == "pass" and b == "INCORRECT" for a, b in common)
+        up = sum(a != "pass" and b == "CORRECT" for a, b in common)
+        recovered = Counter(b for a, b, _ in reviewed if a == "math_reference")
+        stats.update(
+            outcomes=results,
+            comparable=len(common),
+            positive_changes=up,
+            negative_changes=down,
+            changed=down + up,
+            agree=len(common) - up - down,
+            reference_recheck=recovered,
+            binary=sum(results[b] for b in binary),
+            review=results["nemotron_review"],
+            no_delivery_503=results["answer_error"],
+        )
+        require(sum(recovered.values()) == info["prior_failures"]["math_reference"])
     print(name, stats, flush=True)
-    save(root / "replay.json", stats)
+    save(root / ("nemo-replay.json" if nemo else "replay.json"), stats)
+
+
+def groups():
+    from collections import defaultdict
+    from core import assets, pool, controller
+    from core.files import write
+    from sources import POOL
+    from training import flash
+    from backends.abra import now
+    import json
+
+    counts = defaultdict(Counter)
+    metrics = defaultdict(list)
+    failures = defaultdict(Counter)
+    version = flash.version()
+    for root in sorted(p.parent for p in HERE.glob("t39-*/admission.json")):
+        key = root.name.split("-")[-1]
+        b = root / (root.name + "-carbon")
+        attempts = {
+            ledger.Sample(**i["sample"])
+            for r in controller.receipts(b).values()
+            if r["kind"] == "answer"
+            for i in r["inputs"].values()
+        }
+        cohorts = {}
+        fields = {}
+        if key in ("poly", "mathv4"):
+            cohorts = read(OUT / "math-draw" / key / "cohorts.json")["cohorts"]
+        elif key in ("sci266", "spark"):
+            ds = "cisco_rl_reasoning" if key == "sci266" else "spark_234k"
+            for raw in pool.records(ds, assets.binding(ds)["pool_index"]):
+                row = json.loads(raw)
+                fields[row["id"]] = (row["domain"], row["format"])
+        for r in read(POOL / (root.name + ".index"))["rows"]:
+            sample = ledger.Sample(r["dataset"], r["id"], 1)
+            sub = sample.path
+            idx = r["item"] if key == "dr" else key
+            labels = [idx]
+            if cohorts:
+                labels.append(idx + "/" + cohorts[sample.case])
+            if fields:
+                domain, kind = fields[sample.case]
+                labels.append(idx + "/subject/" + domain)
+                if key == "sci266":
+                    labels.append(idx + "/" + kind)
+            c = Counter(planned=1, submitted=int(sample in attempts))
+            answer = b / sub / "answer.json"
+            score = b / sub / "score.json"
+            q = b / "quarantine" / sub / "incident.json"
+            stamp = None
+            issue = None
+            if answer.exists():
+                proof = read(answer)["artifacts"]
+                c["archived"] = 1
+                if proof["stop"] in ("stop", "end_turn"):
+                    c["normal_stop"] = 1
+                src = proof.get("source")
+                path = b / "checks/counts" / (digest(encoded([version, src])) + ".json")
+                if path.exists() and proof["stop"] != "error":
+                    data = read(path)
+                    require(
+                        data["version"] == version
+                        and data["source_sha256"] == digest(encoded(src))
+                    )
+                    stamp = data.get("flash1214")
+                    if stamp:
+                        c["metered"] = 1
+                        t = stamp["thought"]
+                        c["thought_tokens"] = t
+                        c["over_40k"] = int(t > 40000)
+                        c["science_range"] = int(30000 <= t <= 80000)
+                        c["turns_15"] = int(stamp["assistant_turns"] >= 15)
+            if score.exists():
+                record = read(score)
+                require(
+                    record["answer_sha256"] == sha(answer)
+                    and record["sample"] == vars(sample)
+                )
+                result = record["result"]
+                if result["label"] not in (
+                    "empty",
+                    "timeout",
+                    "length",
+                    "step_limit",
+                    "content_filter",
+                ):
+                    if key == "mathv4":
+                        require(result["protocol"] == "nemo-skills-math-b123c1ac")
+                    if key == "poly":
+                        require(result["validator"] == "math-verify-0.9.0")
+                    if key == "sci266":
+                        require(
+                            result["protocol"]
+                            == (
+                                "hle-science-v1"
+                                if kind == "verifiable"
+                                else "cisco-rubric-v1"
+                            )
+                        )
+                    if key == "spark":
+                        require(result["protocol"] == "spark-semantic-v1")
+                c["scored"] = 1
+                c["correct"] = int(result["score"] == 1)
+                c["extraction_failed"] = int(result["label"] == "extraction_failed")
+            elif q.exists():
+                info = read(q)["incident"]
+                issue = info.get("verifier_failure", info["error"])
+                if issue in (
+                    "science_review",
+                    "science_format",
+                    "science_rubric",
+                    "nemotron_review",
+                    "nemotron_reference",
+                ):
+                    c["review"] = 1
+                elif (
+                    not answer.exists()
+                    or proof["stop"] == "error"
+                    or info["stage"] != "grade"
+                ):
+                    c["answer_incident"] = 1
+                else:
+                    c["grading_incident"] = 1
+            for name in labels:
+                counts[name].update(c)
+                if stamp:
+                    metrics[name].append(stamp["thought"])
+                if issue:
+                    failures[name][issue] += 1
+    for name, c in counts.items():
+        if c["metered"]:
+            import statistics
+
+            c["mean_thought"] = round(statistics.mean(metrics[name]), 1)
+            c["median_thought"] = statistics.median(metrics[name])
+        if "/subject/" not in name:
+            print(
+                name,
+                *(
+                    c[k]
+                    for k in [
+                        "planned",
+                        "submitted",
+                        "archived",
+                        "scored",
+                        "correct",
+                        "review",
+                        "grading_incident",
+                        "answer_incident",
+                        "metered",
+                        "mean_thought",
+                        "over_40k",
+                    ]
+                ),
+            )
+    write(
+        HERE / "balance/scoring.json",
+        encoded(dict(at=now(), observed=counts, issues=failures, tokenizer=version)),
+        replace=True,
+    )
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if sys.argv[1:] == ["groups"]:
+        groups()
+    else:
+        main(*sys.argv[1:])

@@ -309,5 +309,119 @@ def verify():
         )
 
 
+def attempts():
+    """Read actual receipt history separately from reserved question capacity."""
+    from core import controller, recovery
+    from collections import Counter, defaultdict
+
+    snapshot = {}
+    for root in sorted(p.parent for p in HERE.glob("t39-*/admission.json")):
+        b = root / (root.name + "-carbon")
+        rows = read(POOL / (root.name + ".index"))["rows"]
+        manifest = read(b / "manifest.json")
+        require(len(rows) == COUNTS[root.name])
+        frozen = {
+            ledger.Sample(x["dataset"], x["case"], 1): x["inputs"]
+            for x in manifest["cases"]
+        }
+        require(
+            {(s.dataset, s.case) for s in frozen}
+            == {(r["dataset"], r["id"]) for r in rows}
+        )
+        records = controller.receipts(b)
+        owners = controller.owners(b, records, frozen)
+        costs = recovery.counts(records)
+        history = defaultdict(list)
+        states = Counter()
+        failures = Counter()
+        for rid, rec in records.items():
+            if rec["kind"] != "answer":
+                continue
+            require(rec["endpoint_sha256"] == read(b / "answer-endpoint.sha256"))
+            require(
+                all(
+                    rec[k] == manifest["config"][k]
+                    for k in ("commit", "owner", "tenant", "image", "revision")
+                )
+            )
+            for cid, v in rec["inputs"].items():
+                sample = ledger.Sample(**v["sample"])
+                require(sample in frozen and v["files"] == frozen[sample]["files"])
+                folder = b / "runs" / rid
+                history[sample].append((rec["prepared"], rid, digest(encoded(v))))
+                release = folder / (cid + ".released.json")
+                if release.exists():
+                    a = read(release)
+                    require(
+                        a["sample"] == vars(sample)
+                        and a["run"] == rid
+                        and a["no_valid_answer"]
+                        and a["infra_confirmed"]
+                    )
+                    require(
+                        sha(folder / (cid + ".superseded.json")) == a["answer"]
+                        and sha(folder / (cid + ".quarantine.json")) == a["incident"]
+                    )
+                    require(
+                        sha(folder / "receipt.json") == a["receipt"]
+                        and sha(b / a["proof"]) == a["sha256"]
+                    )
+                    failures[a["failure"]] += 1
+        for s, runs in history.items():
+            require(
+                len(runs) == costs[s] <= recovery.MAX_ATTEMPTS
+                and len({h for _, _, h in runs}) == 1
+            )
+            current = owners.get(("answer", s))
+            if current is None:
+                states["waiting"] += 1
+                continue
+            require(sorted(runs)[-1][1] == current)
+            if len(runs) == 1:
+                continue
+            answer = b / s.path / "answer.json"
+            if not answer.exists():
+                states["in_flight"] += 1
+            else:
+                result = read(answer)
+                require(result["identity"]["run"] == current)
+                states["returned_" + result["termination"]] += 1
+        require(
+            len(costs) <= len(rows)
+            and sum(costs.values())
+            == len(costs) + sum(failures.values()) - states["waiting"]
+        )
+        snapshot[root.name] = dict(
+            unique=len(costs),
+            attempts=sum(costs.values()),
+            repeats=sum(costs.values()) - len(costs),
+            failures=failures,
+            replacements=states,
+            commit=read(b / "recovery-update.json")["source_commit"]
+            if (b / "recovery-update.json").exists()
+            else manifest["config"]["source_commit"],
+            receipts=digest(
+                encoded(
+                    sorted((rid, digest(encoded(rec))) for rid, rec in records.items())
+                )
+            ),
+        )
+        print(
+            root.name,
+            len(costs),
+            sum(costs.values()),
+            dict(failures),
+            dict(states),
+            flush=True,
+        )
+    plan = sum(COUNTS.values())
+    require(plan == 4627 and 5000 - plan == 373)
+    write(
+        HERE / "balance/attempts.json",
+        encoded(dict(at=now(), batches=snapshot, planned=plan, remaining=5000 - plan)),
+        replace=True,
+    )
+
+
 if __name__ == "__main__":
-    dict(release=release, verify=verify)[sys.argv[1]](*sys.argv[2:])
+    dict(release=release, verify=verify, attempts=attempts)[sys.argv[1]](*sys.argv[2:])

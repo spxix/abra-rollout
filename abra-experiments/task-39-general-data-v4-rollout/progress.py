@@ -51,16 +51,32 @@ def batch_status(batch, detail, timing):
             alerts,
         )
     if detail:
-        print(" attempts", {k: v["attempts"] for k, v in s["unit_status"].items()})
+        print(
+            " question owners",
+            {k: v["attempts"] for k, v in s["unit_status"].items()},
+            "unique",
+            s.get("unique_questions"),
+            "attempts",
+            s.get("answer_attempts"),
+            "retries",
+            s.get("repeat_attempts"),
+        )
         scores = Counter(
             read(p)["result"].get("label")
             for p in batch.glob("*/*/sample_1/score.json")
         )
-        counts = [
-            r["flash1214"]
-            for p in (batch / "checks/counts").glob("**/*.json")
-            if (r := read(p)).get("flash1214")
-        ]
+        from training.flash import version
+        from core.files import encoded, sha
+
+        v = version()
+        counts = []
+        for f in batch.glob("*/*/sample_*/answer.json"):
+            src = read(f)["artifacts"].get("source")
+            if not src:
+                continue
+            p = batch / "checks/counts" / (sha(encoded([v, src])) + ".json")
+            if p.exists() and (stamp := read(p)).get("flash1214"):
+                counts.append(stamp["flash1214"])
         if scores or counts:
             print(
                 " labels",

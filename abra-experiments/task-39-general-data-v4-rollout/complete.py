@@ -12,8 +12,8 @@ def counts(b):
     upstream()
     while True:
         sources = {}
-        for path in b.glob("runs/*/*.validated.json"):
-            proof = read(path)
+        for path in b.glob("*/*/sample_*/answer.json"):
+            proof = read(path)["artifacts"]
             if proof.get("source", {}).get("verified"):
                 sources[proof["identity"]["task"]] = proof["source"]
         items = list(sources.items())

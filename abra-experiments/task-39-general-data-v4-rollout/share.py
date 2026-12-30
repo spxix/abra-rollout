@@ -127,7 +127,9 @@ def start(root):
         offline = read(root / "offline.json")
         require(
             (
-                read(batch / "operational-update.json")["source_commit"]
+                read(batch / "recovery-update.json")["source_commit"]
+                if (batch / "recovery-update.json").exists()
+                else read(batch / "operational-update.json")["source_commit"]
                 if (batch / "operational-update.json").exists()
                 else offline["source"]
             )

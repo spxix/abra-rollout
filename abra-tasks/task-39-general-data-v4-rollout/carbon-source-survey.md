@@ -1,17 +1,31 @@
 # Task-39　Carbon V4 采集清单
 
-**八个来源计划单采 4,627 题，5,000 题上限内预留 373 题。** 科学 1,200 题按[固定学科配额](#科学题分层抽样)重新抽样，其他六个来源共 3,427 题，配额不变。批次冻结、派发与验收进展见[采集计划](plan.md#执行进展)。
+**八个来源共 4,627 题，独立额度余 373 题。** 下表按实际建池代码、冻结索引与调度回执核对。抽样均用 Python 随机种子 39、不放回，保留已派发题及首份作答。多步检索、并行工具、长思考和自验均为采后分析目标。版本链接锁定发布方数据，判分与批次身份见[采集计划](plan.md)。
 
-| 方向 | 数据集 | 题量 | 选题依据 | 采集安排 |
-|---|---|---:|---|---|
-| 深度检索 | [DR Tulu 2 Web][drweb] | 513 | 2026 年新题，25.8 万篇网页。多步搜索、排除同名干扰、交叉查证 | 513 题已派发，含恢复的 26 题 |
-| 跨文档计算 | [DR Tulu 2 Finance][drfin] | 64 | 2026 年新题，3,939 份申报及配套材料。跨期核对表格、脚注与单位并复算 | 64 题已派发，含恢复的 32 题 |
-| 数学 | [Nemotron-SFT-Math-v4][math4] | 800 | 2025 年题库收录的竞赛及论坛题，2026 年配强模型长解。优先多步探索与自验 | 12 个分片已核，冻结 800 题 |
-| 数学 | [PolyMath][poly] | 800 | 2026 年整理的竞赛题。优先有竞赛原件、两组模型均未解出的难题 | 按来源题号重选，冻结 800 题 |
-| 科学 | [Cisco RL Reasoning][sci266] | 600 | 2026 年论文衍生题。按学科和评分题型分层抽样 | 已按配额冻结，量表与可验证答案分别判分 |
-| 科学 | [SPARK-234K][spark] | 600 | 2026 年论文衍生题。按学科抽样，覆盖 10 个学科 | 已按配额冻结，核对科研证据、推断和结论 |
-| 工具调用 | [EnvFactory-RL][envfactory] | 250 | 官方 RL 单决策轮，保留历史上下文和多步工具调用 | 按来源题号重选 250 题，其中 163 题含历史对话 |
-| 深度检索 | [OpenResearcher][researcher] | 1,000 | 2025 年 MiroVerse 问答，2026 年配检索轨迹。优先多步发现线索、跨站核验 | 全量官方语料、Lucene BM25 和官方判分器 |
+| 数据集 | 目标 | 完整库存与选题审计 | 有效判分 |
+|---|---:|---|---|
+| [DR Tulu 2 Web][drweb] | 513 | 1,021 减 Carbon 实采 508，剩余全收，恢复跨模型误占的 26 题 | 官方检索问答模板 |
+| [DR Tulu 2 Finance][drfin] | 64 | 100 减 Carbon 实采 36，剩余全收，恢复 32 题。Web 先派只影响派发顺序 | 官方金融模板 |
+| [Nemotron-SFT-Math-v4][math4] | 800 | 全部 545,431 条，通过检查 94,709 个独立候选，再扣同轮 PolyMath 重合 11。保留已派 323，随机补 477 | NVIDIA NeMo-Skills 数学裁判 |
+| [PolyMath][poly] | 800 | normal 5,897 题，合格 5,812，官方指标优先层 3,233。保留已派 18，随机补 782 | Math-Verify 0.9.0 |
+| [Cisco RL Reasoning][sci266] | 600 | 4,728 中合格 4,717。学科与题型分层，最大余数法 | HLE 206、官方量表 394 |
+| [SPARK-234K][spark] | 600 | 234,377 中合格 233,614。按学科随机抽取 | 对照官方解答做语义等价验证 |
+| [EnvFactory-RL][envfactory] | 250 | 全量 3,092 中合格 2,124，零派发时等额重抽。无工具次数、并行调用或状态变化要求 | 官方单决策轮，回放工具、终态和末答 |
+| [OpenResearcher][researcher] | 1,000 | 3 片共 6,102 题，安全排除 1，从 6,101 题随机抽取。选题只读题号、题面、参考答案 | 全量隔离语料上的 Lucene BM25，官方问答判分器 |
+
+## 数学题库存与抽样
+
+[数学重抽](../../abra-experiments/task-39-general-data-v4-rollout/closed.py)按发布方分片与行序遍历，按实际输入保留首个合格记录。没有分片上限、来源比例、数学分支配额、长度或答案格式偏好。[持锁快照](../../abra-experiments/task-39-general-data-v4-rollout/math-hold.json)保留已完成、在途、排队和提交未确认项。先抽 PolyMath，再按实际输入消除跨源重复。旧池仅预约未采的题仍可入选。
+
+- [Nemotron 库存与分布](../../abra-experiments/task-39-general-data-v4-rollout/mathv4.json)按行计，安全相关排除 86 + 8，纯证明 71，已锁定输入 1,052，重复输入或 Carbon 历史实采 449,026，评测题面 450、材料 29。新旧重合 324 题，其中未派发重合 1 题。最终 Math StackExchange 573、AoPS 227，CoT 775、TIR 25。题库没有可用于本轮统计的统一数学分支标签。
+- [PolyMath 库存与分布](../../abra-experiments/task-39-general-data-v4-rollout/poly.json)扣除锁定 19、重复或实采 27、评测题面 35、材料 4。OSS 20B Medium 零通过率 4,359 题中有两条实际作答 4,332 题、一条 20 题、缺失 7 题。仅前两类参与零通过优先，原题原解完整且未转换 3,289，合格 3,233。补抽中 775 题有两条记录，7 题有一条。Gemini 3 Flash Low 全库为零，未用于区分。新旧重合 221，含未派发 203。最终组合 297、几何 212、数论 149、代数 71、逻辑与谜题 36、微积分 21、不等式 8、其他 6。
+- [原池 1,600 题核查](../../abra-experiments/task-39-general-data-v4-rollout/math-scope.json)结合任务义务与答案类型，识别 Nemotron 纯证明 1 题，派发前已等额替换，PolyMath 0 题。证明关键词或解析失败均不能单独排除。保留需要推导才能得出独立答案的题。新池已按原始分片逐题核对原问与完整末答。
+
+[NVIDIA 技术报告第 26 页](https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3-Ultra-Technical-Report.pdf#page=26)给出的 545,431 条是 DeepSeek-V4-Pro High 生成、GPT-OSS-120B 对照参考答案验证的轨迹。Task-39 用 [NeMo-Skills 数学模板](https://github.com/NVIDIA-NeMo/Skills/blob/b123c1ac994f105a0624c099725229bfd1fd19d8/nemo_skills/prompt/config/judge/math.yaml)和独立 deepseek-v4.1-flash-1214 对全部 Nemotron 有效回答核对末答。发布方未在该页指定模板提交。本轮固定版及与发布方的差异见[判分协议](plan.md#独立判分协议)。PolyMath 的符号验证不参与 Nemotron 判分、筛题或留存。
+
+## 工具题库存
+
+[EnvFactory 回放检查](../../abra-experiments/task-39-general-data-v4-rollout/envfactory.json)逐条用锁定工具与初态执行原始目标调用，98 条初态不能加载，7 条缺少目标工具，291 条目标调用失败，567 条所得状态与官方终态不符，另排安全 3 和评测材料 2。桥接器允许官方模块的离线操作，禁用外网。抽中 250 题均通过正例及缺失调用检查，189 题带历史上下文，685 次参考调用，68 题有状态变化。与上一次预约有 27 个题号重复，桥接文件更新后完整输入重合为零。[OpenResearcher 抽样摘要](../../abra-experiments/task-39-general-data-v4-rollout/researcher-draw.json)可独立重放，不读发布方检索轨迹、访问域名或调用计数。
 
 ## 科学题分层抽样
 
@@ -39,9 +53,9 @@
 
 ## 预约与去重
 
-**[全局额度复核](../../abra-experiments/task-39-general-data-v4-rollout/balance/capacity-3627.json)通过。** [科学两批](../../abra-experiments/task-39-general-data-v4-rollout/science-release.json)、[EnvFactory](../../abra-experiments/task-39-general-data-v4-rollout/envfactory-release.json)和 [PolyMath](../../abra-experiments/task-39-general-data-v4-rollout/poly-release.json) 的旧池均未派发。共享预约、题池索引和调度登记已分别等额替换 1,200、250、800 题，旧池中仅预约的题仍可入选。当前登记 3,627 题，另有 OpenResearcher 1,000 题待检索环境就绪。全部 4,627 个输入互异。
+**[全局额度复核](../../abra-experiments/task-39-general-data-v4-rollout/balance/capacity-uniform-3627.json)通过。** [科学两批](../../abra-experiments/task-39-general-data-v4-rollout/science-release.json)、[EnvFactory](../../abra-experiments/task-39-general-data-v4-rollout/envfactory-release.json)和 [PolyMath](../../abra-experiments/task-39-general-data-v4-rollout/poly-release.json) 修正题池时均为零派发。后续数学重抽和 [EnvFactory 全库存重抽](../../abra-experiments/task-39-general-data-v4-rollout/uniform-release.json)均原额替换，索引、共享预约和调度登记同步。已登记 3,627 题，OpenResearcher 1,000 题已选待环境就绪。全部 4,627 个输入互异。服务故障补采按原样本回填，作答尝试数独立于题量统计。已有有效回答时只重放判分。
 
-**[六个新增来源的题号核查](../../abra-experiments/task-39-general-data-v4-rollout/identifier-audit.json)。** EnvFactory 和 PolyMath 分别采用 `envfactory_rl:<题号>` 和 `polymath:<题号>`。原先建池时裸数字误排 90 和 154 个候选，重选后分别更换 62 和 130 个输入。OpenResearcher 与 SPARK 已区分来源，Nemotron 和 Cisco 使用非纯数字标识。来源名只限定题号匹配范围，完整题面、原题、变体和材料继续跨来源检查。
+**[六个新增来源的题号核查](../../abra-experiments/task-39-general-data-v4-rollout/identifier-current.json)。** EnvFactory 和 PolyMath 分别采用 `envfactory_rl:<题号>` 和 `polymath:<题号>`。原先建池时裸数字误排 90 和 154 个候选，修正后六库按带来源标识检查均无题号交叉误命中。OpenResearcher 与 SPARK 已区分来源，Nemotron 和 Cisco 使用非纯数字标识。来源名只限定题号匹配范围，完整题面、原题、变体和材料继续跨来源检查。
 
 **训练去重只看 Carbon 实采的完整题目和实际输入，评测隔离保持严格。** [Carbon 已采](../task-16-general-rollout/report.md#L108) Web 508/1,021 题、Finance 36/100 题。[本轮预约检查](../../abra-experiments/task-39-general-data-v4-rollout/isolate.py)按模型和实际输入核对，已放行此前只由其他模型作答的 58 题。
 
