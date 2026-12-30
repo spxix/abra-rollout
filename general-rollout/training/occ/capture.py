@@ -18,6 +18,7 @@ import training
 from training.reader import digest, fingerprint
 
 from . import PIN, ROOT, check, line, private, read, save, sha
+from .naming import SOURCES
 
 BOOT = """
 import base64, gzip, io, json, sys, tempfile, zipfile
@@ -132,6 +133,10 @@ def batch(spec, folder, root):
                         and len(cuts) == r["source"]["compactions"]
                     )
                     label = spec["items"][r["item"]]
+                    # Verify the original collection key above and only rename the release item.
+                    item = label.get("source_key", r["item"])
+                    if "source_key" in label:
+                        check(SOURCES[item]["name"] == label["name"])
                     seq = []
                     for i, (ms, lo, start, end, *override) in enumerate(parts):
                         offered = override[0] if override else tools
@@ -161,7 +166,7 @@ def batch(spec, folder, root):
                     meta.append(
                         {
                             "source": {"id": h},
-                            "item": r["item"],
+                            "item": item,
                             "name": label["name"],
                             "category": label["category"],
                             "question": cases[r["case_sha256"]]["id"],

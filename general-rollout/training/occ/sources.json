@@ -19,6 +19,11 @@
     "scope": "原始 train 图表问答，含人工与增强题。",
     "source": "https://huggingface.co/datasets/ahmed-masry/ChartQA/tree/af8b6f5c08c95085271561c2a3f9d15f2b5a9031"
   },
+  "cisco_rl_reasoning": {
+    "name": "Cisco RL Reasoning",
+    "scope": "七个学科的开放科学推理题和可验证题。",
+    "source": "https://huggingface.co/datasets/fdtn-ai/sci-synthetic-data/tree/b4539b997dcbeb49cfcbcbdbf5148bedc1a05b04"
+  },
   "collie": {
     "name": "COLLIE v1",
     "scope": "英文单轮指令，覆盖句、段、篇结构约束。",
@@ -53,6 +58,11 @@
     "name": "DR Tulu2 Web",
     "scope": "web 题集的 questions.jsonl。",
     "source": "https://huggingface.co/datasets/allenai/dr-tulu2-web/tree/3107632776b7d985ca7c575223912aab5617a290"
+  },
+  "envfactory_rl": {
+    "name": "EnvFactory-RL",
+    "scope": "带原始历史对话和初始环境的当前轮任务，按工具返回和末态核验。",
+    "source": "https://huggingface.co/datasets/LARK-Lab/EnvFactory-RL/tree/963ec0607c016b7fafbd81570987daaf8d571153"
   },
   "feature": {
     "name": "FeatureBench v1.1 Full",
@@ -119,10 +129,20 @@
     "scope": "instruction_following.jsonl 指令遵从任务。",
     "source": "https://huggingface.co/datasets/nvidia/Nemotron-RL-instruction_following/tree/bcdec57a62a1c817dfc7d1796efd6838b4a173e1"
   },
+  "nemotron_sft_math_v4": {
+    "name": "Nemotron-SFT-Math-v4",
+    "scope": "全量 12 个训练分片中的高难数学题，按已冻结的标准答案与解题证据判分。",
+    "source": "https://huggingface.co/datasets/nvidia/Nemotron-SFT-Math-v4/tree/6ff59db36a066c3382c1febb8d0b4a87d14320c6"
+  },
   "office_rl": {
     "name": "OfficeRL 500 Synth Doc Word PowerPoint",
     "scope": "synth-doc 中的 Word 和 PowerPoint 文档任务。",
     "source": "https://huggingface.co/datasets/baidu-frontier-research/OfficeRL-500/tree/f6af880165628ee53ff3423dd45af20b043c3e23"
+  },
+  "openresearcher": {
+    "name": "OpenResearcher",
+    "scope": "seed_42 问答，基于全量官方语料进行评测隔离后使用 Lucene BM25 离线检索。",
+    "source": "https://huggingface.co/datasets/OpenResearcher/OpenResearcher-Dataset/tree/1edca18c5d7c9c105762da4f3c5c2b83855b3c6e"
   },
   "openthoughts": {
     "name": "OpenThoughts Agent v1 RL",
@@ -138,6 +158,11 @@
     "name": "PhysReason Full Medium Difficult",
     "scope": "PhysReason-full 的 medium、difficult 层，含文本与图文题。",
     "source": "https://huggingface.co/datasets/zhibei1204/PhysReason/tree/b63b7fa6e6bc99563038cafb1e136b060da2f91d"
+  },
+  "polymath": {
+    "name": "PolyMath",
+    "scope": "normal 训练集中的竞赛题。",
+    "source": "https://huggingface.co/datasets/AIMO-Corpus/PolyMath/tree/22e85180acdc366c18df90701fac7f70c1307dfb"
   },
   "sand_math": {
     "name": "SAND MATH Train 500",
@@ -173,6 +198,11 @@
     "name": "SWE-smith Python",
     "scope": "2025 论文版 train，Python 仓库的 Procedural 和 LM Rewrite 注错子集。",
     "source": "https://huggingface.co/datasets/SWE-bench/SWE-smith/tree/699b53400d3855206a0fbf3ff4beaf1a52f4f232"
+  },
+  "spark_234k": {
+    "name": "SPARK-234K",
+    "scope": "训练集全部十个学科，按原始科研问题及参考解判分。",
+    "source": "https://huggingface.co/datasets/OpenDataArena/Spark-234K/tree/9cbf7513c53bdb8d0074906d7db92edeb97aa706"
   },
   "swe_gym": {
     "name": "SWE-Gym Verified",

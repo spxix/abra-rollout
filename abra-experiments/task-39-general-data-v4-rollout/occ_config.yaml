@@ -1,0 +1,39 @@
+version: 2026-12-30-v4
+campaigns:
+- abra-experiments/task-39-general-data-v4-rollout/t39-01-dr
+- abra-experiments/task-39-general-data-v4-rollout/t39-02-mathv4
+- abra-experiments/task-39-general-data-v4-rollout/t39-03-poly
+- abra-experiments/task-39-general-data-v4-rollout/t39-04-sci266
+- abra-experiments/task-39-general-data-v4-rollout/t39-05-spark
+- abra-experiments/task-39-general-data-v4-rollout/t39-06-envfactory
+- abra-experiments/task-39-general-data-v4-rollout/t39-07-researcher
+raw: eval-pre AgenticFS（Task-39，rollout-01，按采集索引中的 Run、Session 和 Task 定位）
+items:
+  dr_tulu2_web:
+    name: DR Tulu2 Web
+    category: 检索
+  dr_tulu2_finance:
+    name: DR Tulu2 Finance
+    category: 跨文档计算
+  v4_mathv4:
+    name: Nemotron-SFT-Math-v4
+    category: 数学
+    source_key: nemotron_sft_math_v4
+  v4_poly:
+    name: PolyMath
+    category: 数学
+    source_key: polymath
+  v4_sci266:
+    name: Cisco RL Reasoning
+    category: 科学
+    source_key: cisco_rl_reasoning
+  spark_234k:
+    name: SPARK-234K
+    category: 科学
+  v4_envfactory:
+    name: EnvFactory-RL
+    category: 工具调用
+    source_key: envfactory_rl
+  openresearcher:
+    name: OpenResearcher
+    category: 检索
