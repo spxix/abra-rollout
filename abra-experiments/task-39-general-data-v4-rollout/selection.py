@@ -48,6 +48,8 @@ class Selection:
         prompt = row["prompt"]
         ident = str(row["source_id"])
         cid = digest(self.name + "\n" + ident)[:24]
+        if self.name in ("envfactory", "researcher"):
+            cid = "v4-" + cid
         if not prompt.strip() or not safe(prompt, *original, *materials):
             self.c["safety_or_empty"] += 1
             return False
