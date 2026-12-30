@@ -48,8 +48,13 @@ def validate_release(folder, cid, sample):
             proof == folder / (cid + ".infra.json")
             and dict(read(proof), proof=item["proof"], sha256=item["sha256"]) == item
         )
+        prior = (
+            recovery.evidence_path(root, sample, item)
+            if item["failure"] == "image_pull_timeout"
+            else folder / (cid + ".superseded.json")
+        )
         require(
-            recovery.digest(folder / (cid + ".superseded.json")) == item["answer"]
+            recovery.digest(prior) == item["answer"]
             and recovery.digest(folder / (cid + ".quarantine.json")) == item["incident"]
             and recovery.digest(folder / "receipt.json") == item["receipt"]
         )
@@ -156,7 +161,10 @@ def audit(root):
             states["returned_" + result["termination"] if result else "in_flight"] += 1
         if incident.exists():
             reason = category(read(incident)["incident"], result)
-            if reason == "answer_audit" and len(runs) == recovery.MAX_ATTEMPTS:
+            if (
+                reason in ("audit", "answer_audit")
+                and len(runs) == recovery.MAX_ATTEMPTS
+            ):
                 (cid,) = [
                     k
                     for k, v in records[current]["inputs"].items()
@@ -169,7 +177,8 @@ def audit(root):
                         proof["run"] == current
                         and proof["sample"] == vars(s)
                         and proof["incident"] == recovery.digest(incident)
-                        and proof["answer"] == recovery.digest(answer)
+                        and proof["answer"]
+                        == recovery.digest(recovery.evidence_path(root, s, proof))
                     )
                     reason = "answer_attempts_exhausted"
             isolated[reason] += 1

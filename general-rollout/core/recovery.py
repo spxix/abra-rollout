@@ -149,36 +149,103 @@ def counts(records):
     )
 
 
+def pull_failure(a, files, proof, item, spec):
+    """Lite may fail while pulling DinD, before a guest or any model request exists."""
+    r = a["receipt"]
+    start, end = r.get("pull_started_ms"), r.get("answer_finished_ms")
+    if not (
+        item["state"] == proof["platform"] == "failed"
+        and spec.get("execution_env") == r.get("execution_env") == "dind"
+        and r.get("kill_ok") is True
+        and r.get("status") == "finished"
+        and r.get("stop_reason") == proof["stop"] == "unknown"
+        and type(start) is int
+        and type(end) is int
+        and end - start >= 600_000
+        and not any(
+            r.get(k)
+            for k in (
+                "pull_finished_ms",
+                "network",
+                "started_ms",
+                "budget_exhausted",
+                "step_limit_reached",
+                "required_artifact",
+                "archive_verified",
+            )
+        )
+        and all(
+            r.get(k) and r[k] == spec.get(k)
+            for k in ("image", "instance_id", "prompt_sha256")
+        )
+        and r.get("system_prompt_sha256") == spec.get("system_prompt_sha256")
+        and proof["usage"].get("calls") == 0
+        and not files
+        and not proof["files"]
+        and not a["answer"]
+        and not any(
+            a[k]
+            for k in (
+                "ready_matches",
+                "ready_conflict",
+                "wire",
+                "stops",
+                "assistants",
+                "http_attempts",
+                "calls",
+            )
+        )
+    ):
+        return None
+    return "image_pull_timeout"
+
+
+def evidence_path(root, s, row):
+    if row["failure"] == "image_pull_timeout":
+        return root / "runs" / row["run"] / (row["id"] + ".archive.json")
+    return root / s.path / "answer.json"
+
+
 def classify(root, s, rec, meta, attempt):
     folder = root / "runs" / rec["run_id"]
     answer = root / s.path / "answer.json"
     incident = root / "quarantine" / s.path / "incident.json"
-    if (
-        not answer.exists()
-        or not incident.exists()
-        or not (folder / "settled.json").exists()
-    ):
+    if not incident.exists() or not (folder / "settled.json").exists():
         return None
     problem = read(incident)
-    if problem["incident"]["stage"] != "grade" or problem["incident"].get(
-        "verifier_failure"
-    ):
+    stage = problem["incident"]["stage"]
+    if stage not in ("grade", "audit") or problem["incident"].get("verifier_failure"):
         return None
-    doc = read(answer)
-    proof = doc["artifacts"]
-    if proof["stop"] != "error" or proof["platform"] != "failed":
-        return None
-    ident = doc["identity"]
-    require(
-        problem["sample"] == doc["sample"] == vars(s)
-        and ident == proof["identity"]
-        and doc["termination"] == "error"
-    )
-    require(ident["run"] == rec["run_id"] and rec["kind"] == "answer")
     (cid,) = [cid for cid, r in rec["inputs"].items() if r["sample"] == vars(s)]
+    validated = folder / (cid + ".validated.json")
+    if stage == "audit":
+        if answer.exists() or validated.exists() or meta["backend"] != "dind":
+            return None
+        require(
+            problem["incident"]["key"]
+            == ["audit", rec["run_id"] + "/" + cid, s.dataset]
+        )
+        answer = folder / (cid + ".archive.json")
+        proof = read(answer)
+        if proof["stop"] != "unknown" or proof["platform"] != "failed":
+            return None
+    else:
+        if not answer.exists():
+            return None
+        doc = read(answer)
+        proof = doc["artifacts"]
+        if proof["stop"] != "error" or proof["platform"] != "failed":
+            return None
+        require(
+            doc["sample"] == vars(s)
+            and doc["identity"] == proof["identity"]
+            and doc["termination"] == "error"
+            and read(validated) == proof
+        )
+    ident = proof["identity"]
+    require(ident["run"] == rec["run_id"] and rec["kind"] == "answer")
     require(
-        rec["inputs"][cid]["files"] == meta["files"]
-        and read(folder / (cid + ".validated.json")) == proof
+        problem["sample"] == vars(s) and rec["inputs"][cid]["files"] == meta["files"]
     )
     if any(
         (root / s.path / p).exists()
@@ -198,7 +265,12 @@ def classify(root, s, rec, meta, attempt):
     (item,) = [x for x in state["cases"] if x["id"] == cid]
     require(item["sessionId"] == ident["session"] and item["taskId"] == ident["task"])
     a, files = grade.original(root, s, proof, "answer")
-    why = cause(a, files, item)
+    if stage == "audit":
+        spec = archive.inputs(root, s, "answer", "dind") / "task_spec.json"
+        require(digest(spec) == meta["files"]["task_spec.json"])
+        why = pull_failure(a, files, proof, item, read(spec))
+    else:
+        why = cause(a, files, item)
     if not why:
         return None
     return dict(
@@ -264,15 +336,22 @@ def commit(root, plan):
     )
     dest = folder / (cid + ".infra.json")
     freeze(dest, row)
-    keep = {
-        answer: (folder / (cid + ".superseded.json"), row["answer"]),
-        incident: (folder / (cid + ".quarantine.json"), row["incident"]),
-    }
+    keep = {incident: (folder / (cid + ".quarantine.json"), row["incident"])}
+    if row["failure"] == "image_pull_timeout":
+        require(
+            not answer.exists() and not (folder / (cid + ".validated.json")).exists()
+        )
+        require(digest(evidence_path(root, s, row)) == row["answer"])
+    else:
+        keep[answer] = (folder / (cid + ".superseded.json"), row["answer"])
     hold = root / "answer-holds" / s.dataset
     if hold.exists() and read(hold)["sample"] == vars(s):
         keep[hold] = (folder / (cid + ".hold.json"), digest(hold))
     for path in (root / "incidents").glob("*.json"):
-        if read(path).get("key") == ["grade", str(s.path)]:
+        if read(path).get("key") in (
+            ["grade", str(s.path)],
+            ["audit", rid + "/" + cid, s.dataset],
+        ):
             keep[path] = (folder / (cid + ".incidents") / path.name, digest(path))
     for path, (prior, h) in keep.items():
         if path.exists():
@@ -343,7 +422,7 @@ def resume_verified_retries(root, waiting, used, records, attempts):
                 and proof["attempt"] == MAX_ATTEMPTS
                 and proof["infra_confirmed"]
                 and proof["incident"] == digest(incident)
-                and proof["answer"] == digest(root / s.path / "answer.json")
+                and proof["answer"] == digest(evidence_path(root, s, proof))
             )
             evidence.append(digest(path))
         else:

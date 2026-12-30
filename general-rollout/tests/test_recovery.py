@@ -26,6 +26,87 @@ def archive(status=503):
 
 
 class Recovery(unittest.TestCase):
+    def test_dind_pull_timeout_preserves_failed_archive(self):
+        from core.files import encoded, sha, write
+
+        b, r, s = self.b, self.r, self.s
+        spec = dict(
+            execution_env="dind", image="pinned", instance_id="i", prompt_sha256="p"
+        )
+        inputs = b / "input"
+        freeze(inputs / "task_spec.json", spec)
+        meta = dict(backend="dind", files={"task_spec.json": sha(encoded(spec))})
+        self.rows[s] = meta
+        self.rec["inputs"]["id"].update(meta)
+        write(r / "receipt.json", encoded(self.rec), replace=True)
+        proof = dict(
+            read(r / "id.validated.json"), stop="unknown", usage={"calls": 0}, files={}
+        )
+        freeze(r / "id.archive.json", proof)
+        (r / "id.validated.json").unlink()
+        (b / s.path / "answer.json").unlink()
+        q = b / "quarantine" / s.path / "incident.json"
+        row = read(q)
+        row["incident"] = dict(stage="audit", key=["audit", "first/id", "source"])
+        write(q, encoded(row), replace=True)
+        receipt = dict(
+            spec,
+            pull_started_ms=1,
+            answer_finished_ms=600001,
+            kill_ok=True,
+            status="finished",
+            stop_reason="unknown",
+        )
+        a = dict(
+            archive(),
+            receipt=receipt,
+            calls=[],
+            wire=[],
+            http_attempts=[],
+            assistants=[],
+        )
+        for forbidden in (
+            {"pull_finished_ms": 5},
+            {"network": "none"},
+            {"kill_ok": False},
+            {"answer_finished_ms": 600000},
+            {"image": "other"},
+        ):
+            self.assertIsNone(
+                recovery.pull_failure(
+                    dict(a, receipt=receipt | forbidden),
+                    {},
+                    proof,
+                    {"state": "failed"},
+                    spec,
+                )
+            )
+        for forbidden in (
+            {"answer": "already answered"},
+            {"wire": [1]},
+            {"assistants": [{}]},
+            {"http_attempts": [{}]},
+        ):
+            self.assertIsNone(
+                recovery.pull_failure(
+                    a | forbidden, {}, proof, {"state": "failed"}, spec
+                )
+            )
+        with (
+            patch("core.archive.inputs", return_value=inputs),
+            patch("core.grade.original", return_value=(a, {})),
+        ):
+            self.assertEqual(
+                recovery.recover(
+                    b, self.rows, self.recs, self.used, self.progress, set(), {}
+                ),
+                [s],
+            )
+        self.assertEqual(read(r / "id.archive.json"), proof)
+        self.assertFalse((b / s.path / "answer.json").exists())
+        self.assertEqual(accounting.validate_release(r, "id", s), "image_pull_timeout")
+        self.assertEqual(self.progress.take("source", 2), [s])
+
     def test_cause(self):
         failed = {"state": "failed"}
         for code in (408, 429, 500, 502, 503, 504, None):
