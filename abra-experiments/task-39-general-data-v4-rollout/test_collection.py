@@ -10,6 +10,29 @@ from core.files import encoded, sha
 
 
 class Controls(unittest.TestCase):
+    def test_envfactory_round_trips_numeric_keys_between_calls(self):
+        import importlib
+        import json
+        import sys
+        from benchmarks.envfactory_rl import bridge
+
+        with patch.dict(sys.modules, {"bridge": bridge}):
+            replay = importlib.import_module("benchmarks.envfactory_rl.replay")
+
+        def step(code, state, short, args):
+            # invoke has converted the integer keys to text, in numeric order.
+            saved = json.loads(bridge.encode({2: "two", 10: "ten"}))
+            return bridge.encode(list(state)), saved, True
+
+        event = dict(name="mock__lookup", args={})
+        cfg = dict(initial={"mock": {}}, servers={"mock": ""})
+        expected = sha(bridge.encode(["10", "2"]).encode())
+        with patch.object(replay, "invoke", step):
+            _, log = replay.run(cfg, [event, dict(event, error=False, result=expected)])
+            self.assertEqual(log[-1]["result"], ["10", "2"])
+            with self.assertRaises(ValueError):
+                replay.run(cfg, [event, dict(event, error=False, result=sha(b"[]"))])
+
     def test_screened_and_delivered_are_separate_stages(self):
         from collections import Counter
         from scoring_audit import retention

@@ -1,4 +1,4 @@
-"""Check regrades from immutable archived originals, never access an online judge."""
+"""Audit regrades offline. Only recover-tools can submit a missing independent verdict."""
 
 from pathlib import Path
 import sys
@@ -190,6 +190,68 @@ def main(name, mode="scoring"):
     save(root / ("nemo-replay.json" if nemo else "replay.json"), stats)
 
 
+def recover_tools():
+    """Resume from before the missing judge stage, retaining the original incident."""
+    from core import grade, allocation
+    from share import review_lease
+
+    root = HERE / "t39-06-envfactory"
+    b = root / (root.name + "-carbon")
+    script = "benchmarks/envfactory_rl/replay.py"
+    with ledger.locked(b):
+        require(not (b / "decisions.json").exists())
+        require(allocation.totals(read(root / "allocation.json")) == allocation.ZERO)
+        rows = ledger.manifest(b, prepare.BASE, archived=True)
+        versions = read(b / "manifest.json")["versions"]
+        require(
+            versions[script]
+            == "eab614a3e41317d9dac7829f1ff652d8a04e4d9f814e1a8a33ce6078dd81b8b1"
+        )
+        require(
+            sha(prepare.BASE / script)
+            == "60557cccae951a08d52e3a5ab04cc23d8a3c9d0a369b181e09a2d807c759c2b9"
+        )
+        require(
+            all(
+                sha(prepare.BASE / p) == h
+                for p, h in versions.items()
+                if p.startswith("benchmarks/") and p != script
+            )
+        )
+        analysis_host.configure(read(b / "config.json"))
+        targets = {}
+        for path in b.glob("quarantine/*/*/sample_*/incident.json"):
+            q = read(path)
+            incident = q["incident"]
+            if incident["stage"] != "grade" or incident["error"] != "ValueError":
+                continue
+            require(["__init__.py", 73] in incident["locations"])
+            s = ledger.Sample(**q["sample"])
+            a = b / s.path / "answer.json"
+            require(
+                read(a)["termination"] == "stop"
+                and not (a.parent / "score.json").exists()
+            )
+            targets[s] = [sha(path), sha(a)]
+        require(targets)
+        with review_lease():
+            for s in targets:
+                verdict = grade.evaluate(b, s, rows[s], verify=grade.verification)
+                require(verdict == replay.recorded_score(b, s, rows[s]))
+                targets[s].append(digest(encoded(verdict)))
+        summary = dict(
+            runtime=campaign.source_version(),
+            before=versions[script],
+            after=sha(prepare.BASE / script),
+            manifest=read(b / "manifest.sha256"),
+            count=len(targets),
+            verified=digest(encoded(sorted(targets.values()))),
+            additional_generations=0,
+        )
+        save(root / "tool-replay.json", summary)
+        print("verified", len(targets))
+
+
 def screened(root):
     """Read the verified whole-trajectory index, keyed by the original question."""
     import json
@@ -249,7 +311,7 @@ def retention(c, stamp, src, screened_in, delivered):
 
 def groups(catalog=None):
     from collections import defaultdict
-    from core import assets, pool, controller, recovery
+    from core import assets, pool, controller, recovery, decisions
     from core.files import write
     from sources import POOL
     from training import flash
@@ -278,6 +340,12 @@ def groups(catalog=None):
         b = root / (root.name + "-carbon")
         attempts = recovery.counts(controller.receipts(b))
         selected = screened(root)
+        final = None
+        if (b / "evaluation.json").is_file():
+            final = decisions.effective(
+                b, ledger.manifest(b, prepare.BASE, archived=True)
+            )
+            require(final is not None)
         require(delivered is None or selected is not None)
         cohorts = {}
         fields = {}
@@ -338,6 +406,8 @@ def groups(catalog=None):
                     and record["sample"] == vars(sample)
                 )
                 result = record["result"]
+                if final:
+                    require(final[sample]["result"] == result)
                 if result["label"] not in (
                     "empty",
                     "timeout",
@@ -363,6 +433,10 @@ def groups(catalog=None):
                 c["scored"] = 1
                 c["correct"] = int(result["score"] == 1)
                 c["extraction_failed"] = int(result["label"] == "extraction_failed")
+            elif final and final[sample]["result"] is not None:
+                require(q.exists() and final[sample]["replay_verified"])
+                c["scored"] = c["recovered_grading"] = 1
+                c["correct"] = int(final[sample]["score"] == 1)
             elif q.exists():
                 info = read(q)["incident"]
                 issue = info.get("verifier_failure", info["error"])
@@ -438,7 +512,9 @@ def groups(catalog=None):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["groups"]:
+    if sys.argv[1:] == ["recover-tools"]:
+        recover_tools()
+    elif sys.argv[1:2] == ["groups"]:
         groups(*sys.argv[2:])
     else:
         main(*sys.argv[1:])

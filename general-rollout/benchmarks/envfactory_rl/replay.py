@@ -12,6 +12,9 @@ def run(config, actions):
         out, states[name], passed = invoke(
             config["servers"][name], states[name], short, event["args"]
         )
+        # bridge.main persists the entire state between calls. Integer keys
+        # returned by the server have become strings and now sort lexically.
+        states = json.loads(encode(states))
         if (
             "result" in event
             and not event["error"]
