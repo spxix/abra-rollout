@@ -1,0 +1,84 @@
+{
+  "data_id": "general_2026_12_29_v3_1",
+  "original_selection": "c8205b8cc211465a7e72a97b75e08fa88f313607c067ef3d46d95c59d158a017",
+  "revised_selection": "9c4b78e3bac6a198178927a8eaef98fa40b26119660c67538854a3704598159b",
+  "original_decisions": "3c16da2bad567b28a0df7acab54a85765271c61f7f8fab8a83d55d17d3b0a775",
+  "revised_decisions": "921b5e3768439d4e670285f73fed94519b67b38c382a7315ae890a2080d2ac54",
+  "swe": {
+    "previous_priority": 119,
+    "new_priority": 103,
+    "removed": {
+      "n": 16,
+      "sup": 878827
+    },
+    "by_source": {
+      "swe_gym": 10,
+      "swe_rebench": 4,
+      "smith": 2
+    },
+    "by_earlier_review": {
+      "judge": 8,
+      "confirmation": 8
+    },
+    "later_test_error": {
+      "n": 11,
+      "sup": 608274
+    },
+    "same_turn_edit": {
+      "n": 5,
+      "sup": 270553
+    },
+    "by_new_tier": {
+      "3": 6,
+      "2": 10
+    }
+  },
+  "terminal": {
+    "demoted_4_to_3": 35,
+    "membership_changes": 0,
+    "v3": {
+      "recovery": {
+        "previous": 158,
+        "corrected": 124
+      },
+      "exact": {
+        "previous": 55,
+        "corrected": 26
+      },
+      "checked_last": {
+        "previous": 457,
+        "corrected": 457
+      }
+    },
+    "v31": {
+      "recovery": {
+        "previous": 258,
+        "corrected": 210
+      },
+      "exact": {
+        "previous": 75,
+        "corrected": 37
+      },
+      "checked_last": {
+        "previous": 647,
+        "corrected": 647
+      }
+    }
+  },
+  "supervision": {
+    "original": {
+      "v3": 80016673,
+      "kept": 67447549,
+      "combined": 73476863,
+      "retention_percent": 84.29,
+      "relative_size_percent": 91.83
+    },
+    "revised": {
+      "v3": 80016673,
+      "kept": 66713705,
+      "combined": 72598036,
+      "retention_percent": 83.37,
+      "relative_size_percent": 90.73
+    }
+  }
+}

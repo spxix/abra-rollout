@@ -54,7 +54,36 @@ def quota(records, unit, goal, seed, oversample):
     return result
 
 
-def select(recipe, pools):
+def frozen_selection(recipe, pools, manifest):
+    """Bind exact members to validated parents. Never fall back to a quota."""
+    check(recipe["shortage"] == "error" and not recipe.get("oversample"))
+    check(digest(manifest) == recipe["frozen"]["sha256"])
+    wanted = {}
+    for raw in manifest.splitlines():
+        row = json.loads(raw)
+        check(row["id"] not in wanted)
+        wanted[row["id"]] = row
+    chosen = {}
+    for src in recipe["sources"]:
+        key = (src["version"], src["item"])
+        check(key not in chosen and not src.get("oversample"))
+        check(src["mode"] in ("frozen", "exclude") and pools[key])
+        take = []
+        for t in pools[key]:
+            if t["id"] in wanted:
+                check(wanted.pop(t["id"]) == member(t))
+                take.append(t)
+        check(bool(take) == (src["mode"] == "frozen"))
+        chosen[key] = sum(cost(t, recipe["unit"]) for t in take), take
+    check(not wanted and sum(goal for goal, _ in chosen.values()) == recipe["total"])
+    return chosen
+
+
+def member(track):
+    return {key: track[key] for key in ("id", "version", "asset", "sha256")}
+
+
+def select(recipe, pools, *, manifest=None):
     check(recipe["sources"] and recipe.get("oversample", False) in (False, True))
     unit = recipe["unit"]
     total = recipe["total"]
@@ -63,6 +92,10 @@ def select(recipe, pools):
     check(unit in UNITS and type(total) is int and total > 0 and type(seed) is int)
     check(shortage in ("error", "cap", "redistribute"))
     check(type(recipe.get("oversample", False)) is bool)
+    if "frozen" in recipe:
+        check(manifest is not None)
+        return frozen_selection(recipe, pools, manifest)
+    check(manifest is None)
     allocated = {}
     weights = {}
     limits = {}
@@ -172,8 +205,8 @@ def duplicate(t, n):
     return copy_t
 
 
-def plan(recipe, pools):
-    choices = select(recipe, pools)
+def plan(recipe, pools, *, manifest=None):
+    choices = select(recipe, pools, manifest=manifest)
     stats = []
     selected = []
     counts = Counter()
@@ -238,7 +271,13 @@ def prepare(root, recipe_path):
         and name not in {x["version"] for x in recipe["sources"]}
     )
     pools, parents = version_inputs(root, recipe)
-    tracks, stats = plan(recipe, pools)
+    manifest = None
+    if "frozen" in recipe:
+        check(
+            recipe["frozen"]["parents"] == {k: v["receipt"] for k, v in parents.items()}
+        )
+        manifest = (root / "selection.jsonl").read_bytes()
+    tracks, stats = plan(recipe, pools, manifest=manifest)
     stats["sources"] = {
         r["data_id"]: r["selected"]
         for r in stats["sampling"]

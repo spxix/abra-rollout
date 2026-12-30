@@ -118,20 +118,19 @@ def card(row):
     check(row["asset_id"] and row["oss_uri"])
     archive(dict(row), row)
     name = row["data_id"]
+    description = row.get("card_description", row["description"])
+    check(isinstance(description, str) and 0 < len(description) <= 50)
     title = f"[Data Card] {name}"
     body = [
         f"数据id：{name}",
         f"原始数据路径：{row['raw_path']}",
         f"occ数据路径：{row['oss_uri']}",
-        f"介绍：{row['description']}",
+        f"介绍：{description}",
     ]
     check(
         all(len(x.splitlines()) == 1 and "\n" not in x and "\r" not in x for x in body)
     )
-    check(
-        0 < len(row["description"]) <= 50
-        and re.fullmatch(r"[^:\r\n]+: /.+", row["raw_path"])
-    )
+    check(re.fullmatch(r"[^:\r\n]+: /.+", row["raw_path"]))
     return {
         "zh_cn": {
             "title": title,

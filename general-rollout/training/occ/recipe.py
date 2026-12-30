@@ -20,6 +20,11 @@ def document(name, recipe, statistics):
     stats = json.loads(statistics)
     check(name == stats["data_id"] and digest(recipe) == stats["recipe_sha256"])
     totals = stats["totals"]
+    selection = (
+        "在工作目录中提供与配方摘要一致的受限入选清单 `selection.jsonl`。逐项核对父版、原轨与内容摘要，按清单取整轨，不放回。最终按种子和原轨 ID 混排。"
+        if any(r["mode"] == "frozen" for r in stats["sampling"])
+        else "先结算固定用量，再按权重分配余量。需要下采样时按种子和原轨 ID 的哈希排序，取累计量最接近目标的前缀，等距取较短前缀。最终以独立排序键混排。过采样设置以配方为准。"
+    )
     lines = [
         f"# {name} · 混合训练数据",
         "",
@@ -44,7 +49,7 @@ def document(name, recipe, statistics):
             "",
             "## 复现",
             "",
-            f"目标 {stats['target']:,}（单位 `{stats['unit']}`），随机种子 {stats['seed']}，供给不足策略 `{stats['shortage']}`。先结算固定用量，再按权重分配余量。需要下采样时按种子和原轨 ID 的哈希排序，取累计量最接近目标的前缀，等距取较短前缀。最终以独立排序键混排。过采样设置以配方为准。",
+            f"目标 {stats['target']:,}（单位 `{stats['unit']}`），随机种子 {stats['seed']}，供给不足策略 `{stats['shortage']}`。{selection}",
             "",
             "用下方命令将配方与统计提取到训练目录之外。复现时准备相同版本的基础资产及其受限索引，使用新工作目录和独立输出位置。原始统计仅作对照，重建的统计由混合命令生成。",
             "",
