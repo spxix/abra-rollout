@@ -155,7 +155,24 @@ def audit(root):
         if len(runs) > 1:
             states["returned_" + result["termination"] if result else "in_flight"] += 1
         if incident.exists():
-            isolated[category(read(incident)["incident"], result)] += 1
+            reason = category(read(incident)["incident"], result)
+            if reason == "answer_audit" and len(runs) == recovery.MAX_ATTEMPTS:
+                (cid,) = [
+                    k
+                    for k, v in records[current]["inputs"].items()
+                    if v["sample"] == vars(s)
+                ]
+                exhausted = root / "runs" / current / (cid + ".exhausted.json")
+                if exhausted.exists():
+                    proof = read(exhausted)
+                    require(
+                        proof["run"] == current
+                        and proof["sample"] == vars(s)
+                        and proof["incident"] == recovery.digest(incident)
+                        and proof["answer"] == recovery.digest(answer)
+                    )
+                    reason = "answer_attempts_exhausted"
+            isolated[reason] += 1
     require(
         sum(costs.values()) == len(costs) + sum(failures.values()) - states["waiting"]
     )

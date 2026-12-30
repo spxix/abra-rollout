@@ -369,6 +369,47 @@ class Recovery(unittest.TestCase):
                 accounting.category(problem, {"termination": "error"}), expected
             )
 
+    def test_exhausted_hold_only_restores_eligible_retries(self):
+        from core.files import sha, encoded
+        import copy
+
+        for rid in ("before", "previous"):
+            self.recs[rid] = dict(self.rec, run_id=rid)
+        self.assertEqual(self.collect(), [])
+        self.assertTrue((self.r / "id.exhausted.json").exists())
+        self.assertFalse((self.r / "id.released.json").exists())
+        hold = self.b / "answer-holds/source"
+        self.assertTrue(hold.is_file())
+        other = ledger.Sample("source", "retry", 1)
+        rec = copy.deepcopy(self.rec)
+        rec["run_id"] = "another"
+        rec["inputs"]["id"]["sample"] = vars(other)
+        self.recs["another"] = rec
+        folder = self.b / "runs/another"
+        proof = {
+            "attempt": 1,
+            "infra_confirmed": True,
+            "no_valid_answer": True,
+            "sample": vars(other),
+        }
+        waiting = self.progress.waiting["source"]
+        waiting[other] = None
+        self.assertEqual(self.collect(), [])
+        self.assertTrue(hold.is_file())
+        freeze(folder / "id.infra.json", proof)
+        freeze(folder / "id.released.json", dict(proof, sha256=sha(encoded(proof))))
+        fresh = ledger.Sample("source", "fresh", 1)
+        waiting[fresh] = None
+        self.assertEqual(self.collect(), [])
+        self.assertTrue(hold.is_file())
+        del waiting[fresh]
+        self.assertEqual(self.collect(), [])
+        self.assertFalse(hold.exists())
+        self.assertEqual(len(list((self.b / "recovery").glob("*.hold.json"))), 1)
+        self.assertEqual(self.progress.take("source", 5), [other])
+        self.assertIn(self.s, self.progress.quarantine)
+        self.assertEqual(self.used, {("answer", self.s): "first"})
+
     def test_post_rollout_migration(self):
         from core import campaign
         from core.files import sha, encoded

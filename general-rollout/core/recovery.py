@@ -293,6 +293,68 @@ def pending(root):
         commit(root, plan)
 
 
+def resume_verified_retries(root, waiting, used, records, attempts):
+    """A terminal outage at the attempt ceiling cannot block other verified retries."""
+    for hold in (root / "answer-holds").glob("*"):
+        queue = waiting[hold.name]
+        if not queue or any(not 0 < attempts[s] < MAX_ATTEMPTS for s in queue):
+            continue
+        # A manual release, a fresh question or a mixed/unknown trigger stays held.
+        proven = set()
+        for rid, rec in records.items():
+            if rec["kind"] != "answer":
+                continue
+            for cid, meta in rec["inputs"].items():
+                s = ledger.Sample(**meta["sample"])
+                if s not in queue:
+                    continue
+                path = root / "runs" / rid / (cid + ".released.json")
+                if path.exists():
+                    info = read(path)
+                    if (
+                        info.get("attempt") == attempts[s]
+                        and info.get("sample") == vars(s)
+                        and info.get("infra_confirmed") is True
+                        and info.get("no_valid_answer") is True
+                        and info["sha256"]
+                        == digest(path.with_name(cid + ".infra.json"))
+                    ):
+                        proven.add(s)
+        if proven != queue.keys():
+            continue
+        trigger = read(hold)["trigger"]
+        evidence = []
+        for item in trigger["isolated"]:
+            s = ledger.Sample(**item)
+            rid = used.get(("answer", s))
+            if not rid or attempts[s] != MAX_ATTEMPTS or s.dataset != hold.name:
+                break
+            (cid,) = [
+                k for k, v in records[rid]["inputs"].items() if v["sample"] == item
+            ]
+            path = root / "runs" / rid / (cid + ".exhausted.json")
+            if not path.exists():
+                break
+            incident = root / "quarantine" / s.path / "incident.json"
+            proof = read(path)
+            require(
+                proof["sample"] == item
+                and proof["run"] == rid
+                and proof["attempt"] == MAX_ATTEMPTS
+                and proof["infra_confirmed"]
+                and proof["incident"] == digest(incident)
+                and proof["answer"] == digest(root / s.path / "answer.json")
+            )
+            evidence.append(digest(path))
+        else:
+            require(len(evidence) >= trigger["threshold"] > 0)
+            freeze(
+                root / "recovery" / (digest(hold) + ".hold.json"),
+                dict(hold=read(hold), exhausted=evidence),
+            )
+            hold.unlink()
+
+
 def recover(root, rows, records, used, progress, checked, config):
     """Check each terminal failure once. Reuse the ordinary pending queue and capacity."""
     released = []
@@ -303,9 +365,6 @@ def recover(root, rows, records, used, progress, checked, config):
             continue
         if attempts is None:
             attempts = counts(records)
-        if attempts[s] >= MAX_ATTEMPTS:
-            checked.add((s, rid))
-            continue
         try:
             row = classify(root, s, records[rid], rows[s], attempts[s])
         except (OSError, RuntimeError, ValueError, KeyError, IndexError) as exc:
@@ -320,6 +379,10 @@ def recover(root, rows, records, used, progress, checked, config):
             continue
         checked.add((s, rid))
         if row is None:
+            continue
+        require(0 < attempts[s] <= MAX_ATTEMPTS)
+        if attempts[s] == MAX_ATTEMPTS:
+            freeze(root / "runs" / rid / (row["id"] + ".exhausted.json"), row)
             continue
         plan = root / "recovery" / (sha(encoded(row)) + ".pending")
         freeze(plan, row)
@@ -340,6 +403,10 @@ def recover(root, rows, records, used, progress, checked, config):
         progress.scores = journal.scores
         progress.count = journal.count
         progress.quarantine = journal.quarantine
+    if any((root / "answer-holds").glob("*")):
+        resume_verified_retries(
+            root, progress.waiting, used, records, attempts or counts(records)
+        )
     return released
 
 
