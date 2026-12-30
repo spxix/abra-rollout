@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from core import controller, ledger, recovery
+from core import accounting, controller, ledger, recovery
 from core.errors import InconclusiveVerifier
 from core.files import freeze, read
 from core.progress import Progress
@@ -13,60 +13,60 @@ from training import flash
 
 
 def archive(status=503):
-    return dict(
-        answer="",
-        ready_matches=False,
-        ready_conflict=False,
-        stops=[],
-        assistants=[dict(stopReason="error")],
-        receipt=dict(stop_reason="error"),
-        wire=[("abra.response", dict(finish_reason=None))],
-        http_attempts=[dict(status=status, call=1)],
-    )
+    return {
+        "answer": "",
+        "ready_matches": False,
+        "ready_conflict": False,
+        "stops": [],
+        "assistants": [{"stopReason": "error"}],
+        "receipt": {"stop_reason": "error"},
+        "wire": [("abra.response", {"finish_reason": None})],
+        "http_attempts": [{"status": status, "call": 1}],
+    }
 
 
 class Recovery(unittest.TestCase):
     def test_cause(self):
-        failed = dict(state="failed")
+        failed = {"state": "failed"}
         for code in (408, 429, 500, 502, 503, 504, None):
             self.assertTrue(recovery.cause(archive(code), {}, failed))
         for code in (200, 401, 403, 400):
             self.assertIsNone(recovery.cause(archive(code), {}, failed))
         data = archive()
-        data["http_attempts"].append(dict(call=1, status=200))
+        data["http_attempts"].append({"call": 1, "status": 200})
         self.assertIsNone(recovery.cause(data, {}, failed))
         with patch.object(recovery, "verified_interruption", return_value=True):
             self.assertEqual(recovery.cause(data, {}, failed), "stream_interrupted")
         for change in (
-            dict(answer="wrong"),
-            dict(answer="I refuse."),
-            dict(ready_conflict=True),
-            dict(ready_matches=True),
-            dict(stops=["length"]),
-            dict(receipt=dict(stop_reason="length")),
-            dict(receipt=dict(stop_reason="error", budget_exhausted=True)),
+            {"answer": "wrong"},
+            {"answer": "I refuse."},
+            {"ready_conflict": True},
+            {"ready_matches": True},
+            {"stops": ["length"]},
+            {"receipt": {"stop_reason": "length"}},
+            {"receipt": {"stop_reason": "error", "budget_exhausted": True}},
         ):
             self.assertIsNone(recovery.cause(dict(data, **change), {}, failed))
         for reason in ("stop", "content_filter", "length", "refusal", "max_tokens"):
             self.assertIsNone(
                 recovery.cause(
-                    dict(data, wire=[("abra.response", dict(finish_reason=reason))]),
+                    dict(data, wire=[("abra.response", {"finish_reason": reason})]),
                     {},
                     failed,
                 )
             )
         self.assertIsNone(recovery.cause(data, {"answer": b"patch"}, failed))
-        self.assertIsNone(recovery.cause(data, {}, dict(state="completed")))
+        self.assertIsNone(recovery.cause(data, {}, {"state": "completed"}))
 
     def test_stream_error(self):
-        msg = dict(
-            role="assistant",
-            stopReason="error",
-            content=[],
-            errorMessage="model upstream service stream server error",
-        )
-        rows = [dict(message=msg)]
-        events = [dict(type="run.failed")]
+        msg = {
+            "role": "assistant",
+            "stopReason": "error",
+            "content": [],
+            "errorMessage": "model upstream service stream server error",
+        }
+        rows = [{"message": msg}]
+        events = [{"type": "run.failed"}]
         self.assertTrue(recovery.delivery_error(rows, events))
         msg["content"] = ["partial"]
         self.assertFalse(recovery.delivery_error(rows, events))
@@ -75,7 +75,7 @@ class Recovery(unittest.TestCase):
             msg["errorMessage"] = reason
             self.assertFalse(recovery.delivery_error(rows, events))
         msg["errorMessage"] = "connection reset"
-        self.assertFalse(recovery.delivery_error(rows, events + [dict(type="answer")]))
+        self.assertFalse(recovery.delivery_error(rows, events + [{"type": "answer"}]))
         self.assertTrue(recovery.delivery_error(rows, events))
 
     def setUp(self):
@@ -85,41 +85,54 @@ class Recovery(unittest.TestCase):
         self.s = s = ledger.Sample("source", "case", 1)
         self.r = r = b / "runs" / "first"
         freeze(b / "manifest.sha256", "frozen")
-        ident = dict(run="first", session="session", task="task", execution="execution")
-        proof = dict(
-            identity=ident, platform="failed", stop="error", archive_sha256="hash"
-        )
+        ident = {
+            "run": "first",
+            "session": "session",
+            "task": "task",
+            "execution": "execution",
+        }
+        proof = {
+            "identity": ident,
+            "platform": "failed",
+            "stop": "error",
+            "archive_sha256": "hash",
+        }
         ledger.record_answer(b, s, ident, proof, "error")
         freeze(r / "id.validated.json", proof)
         freeze(
             r / "observed.json",
-            dict(
-                status="COMPLETED",
-                cases=[
-                    dict(id="id", state="failed", sessionId="session", taskId="task")
+            {
+                "status": "COMPLETED",
+                "cases": [
+                    {
+                        "id": "id",
+                        "state": "failed",
+                        "sessionId": "session",
+                        "taskId": "task",
+                    }
                 ],
-            ),
+            },
         )
         freeze(r / "settled.json", {})
-        self.rec = rec = dict(
-            run_id="first",
-            kind="answer",
-            inputs={"id": dict(sample=vars(s), files={}, backend="local")},
-        )
+        self.rec = rec = {
+            "run_id": "first",
+            "kind": "answer",
+            "inputs": {"id": {"sample": vars(s), "files": {}, "backend": "local"}},
+        }
         freeze(r / "receipt.json", rec)
-        self.rows = {s: dict(backend="local", files={})}
+        self.rows = {s: {"backend": "local", "files": {}}}
         self.recs = {"first": rec}
         self.used = controller.owners(b, self.recs, self.rows)
-        self.schedule = dict(order=["source"])
+        self.schedule = {"order": ["source"]}
         self.progress = Progress(
             b,
             self.rows,
             self.schedule,
             self.recs,
             self.used,
-            dict(isolation_threshold=1),
+            {"isolation_threshold": 1},
         )
-        self.progress.isolate(s, dict(stage="grade", key=["grade", str(s.path)]))
+        self.progress.isolate(s, {"stage": "grade", "key": ["grade", str(s.path)]})
 
     def collect(self):
         with patch("core.grade.original", return_value=(archive(), {})):
@@ -151,9 +164,11 @@ class Recovery(unittest.TestCase):
         self.assertIn(self.s, restart.unfinished)
 
     def test_restart_interrupted_release(self):
-        with patch("core.recovery.commit", side_effect=OSError):
-            with self.assertRaises(OSError):
-                self.collect()
+        with (
+            patch("core.recovery.commit", side_effect=OSError),
+            self.assertRaises(OSError),
+        ):
+            self.collect()
         recovery.pending(self.b)
         recovery.pending(self.b)
         self.assertEqual(controller.owners(self.b, self.recs, self.rows), {})
@@ -167,7 +182,7 @@ class Recovery(unittest.TestCase):
             self.recs[rid] = dict(self.rec, run_id=rid)
         self.assertEqual(self.collect(), [])
         self.recs = {"first": self.rec}
-        freeze(self.b / self.s.path / "score.json", dict(result={"score": 0}))
+        freeze(self.b / self.s.path / "score.json", {"result": {"score": 0}})
         self.assertEqual(self.collect(), [])
         self.assertTrue((self.b / self.s.path / "answer.json").exists())
 
@@ -188,11 +203,112 @@ class Recovery(unittest.TestCase):
             RuntimeError("retryable judge transport failure"),
         ):
             self.assertTrue(controller.judge_backoff(self.b, self.s, e))
-        self.assertEqual(recovery.failure_code(dict(failure=dict(code="unknown"))), {})
+        self.assertEqual(recovery.failure_code({"failure": {"code": "unknown"}}), {})
         self.assertEqual(
-            recovery.failure_code(dict(failure=dict(code="network_error"))),
+            recovery.failure_code({"failure": {"code": "network_error"}}),
             {"failure_code": "network_error"},
         )
+
+    def test_accounting(self):
+        import uuid
+
+        from core.files import encoded, sha, write
+
+        root = self.b / "multi"
+        config = {
+            "owner": "owner",
+            "tenant": "tenant",
+            "commit": "sha",
+            "image": "image",
+            "revision": "rev",
+        }
+        meta = {"backend": "local", "files": {}}
+        sample = {"dataset": "dataset", "case": "case"}
+        manifest = {"config": config, "cases": [dict(**sample, inputs=meta, count=2)]}
+        freeze(root / "manifest.json", manifest)
+        freeze(root / "manifest.sha256", sha(encoded(manifest)))
+        freeze(root / "answer-endpoint.sha256", "url")
+        rid = str(uuid.uuid4())
+        folder = root / "runs" / rid
+        rec = dict(
+            **config,
+            run_id=rid,
+            kind="answer",
+            prepared="01",
+            experiment=root.name,
+            endpoint_sha256="url",
+            ids=["a", "b"],
+            inputs={
+                k: dict(**meta, sample=dict(**sample, index=i))
+                for i, k in enumerate(["a", "b"], 1)
+            },
+        )
+        freeze(folder / "receipt.json", rec)
+        proof = {
+            "id": "a",
+            "run": rid,
+            "sample": rec["inputs"]["a"]["sample"],
+            "failure": "http_503",
+            "infra_confirmed": True,
+            "no_valid_answer": True,
+            "receipt": sha(encoded(rec)),
+            "manifest": sha(encoded(manifest)),
+            "answer": sha(encoded({})),
+            "incident": sha(encoded({})),
+        }
+        freeze(folder / "a.infra.json", proof)
+        freeze(folder / "a.superseded.json", {})
+        freeze(folder / "a.quarantine.json", {})
+        freeze(
+            folder / "a.released.json",
+            dict(
+                proof,
+                proof=str((folder / "a.infra.json").relative_to(root)),
+                sha256=sha(encoded(proof)),
+            ),
+        )
+        old = accounting.audit(root)
+        self.assertEqual(old["replacements"], {"waiting": 1})
+        self.assertEqual(old["repeat_attempts"], 0)
+        rid2 = str(uuid.uuid4())
+        path = root / "runs" / rid2 / "receipt.json"
+        repeat = dict(
+            rec, run_id=rid2, prepared="02", ids=["a"], inputs={"a": rec["inputs"]["a"]}
+        )
+        freeze(path, repeat)
+        current = accounting.audit(root)
+        self.assertEqual(
+            (
+                current["planned_questions"],
+                current["planned_samples"],
+                current["unique_questions"],
+                current["unique_samples"],
+                current["answer_attempts"],
+                current["repeat_attempts"],
+            ),
+            (1, 2, 1, 2, 3, 1),
+        )
+        self.assertEqual(current["replacements"], {"in_flight": 1})
+        write(path, encoded(dict(repeat, endpoint_sha256="drift")), replace=True)
+        with self.assertRaises(ValueError):
+            accounting.audit(root)
+        write(path, encoded(repeat), replace=True)
+        write(folder / "a.superseded.json", encoded("drift"), replace=True)
+        with self.assertRaises(ValueError):
+            accounting.audit(root)
+
+    def test_incident_categories(self):
+        for tag, error, expected in [
+            ("science_review", "InconclusiveVerifier", "review"),
+            ("math_reference", "InconclusiveVerifier", "math_reference"),
+            (None, "JudgeExhausted", "judge_format"),
+            (None, "TransportExhausted", "judge_transport"),
+            (None, "ValueError", "answer_audit"),
+        ]:
+            problem = {"stage": "grade", "verifier_failure": tag, "error": error}
+            self.assertEqual(
+                accounting.category(problem, {"termination": "error"}), expected
+            )
 
     def test_counts(self):
         with (
@@ -200,10 +316,10 @@ class Recovery(unittest.TestCase):
             patch.object(flash, "measure", side_effect=ValueError),
         ):
             self.assertEqual(
-                flash.original([], [], dict(turns=1, error_turns=1))["flash1214"], {}
+                flash.original([], [], {"turns": 1, "error_turns": 1})["flash1214"], {}
             )
             with self.assertRaises(ValueError):
-                flash.original([], [], dict(turns=1))
+                flash.original([], [], {"turns": 1})
 
 
 if __name__ == "__main__":
