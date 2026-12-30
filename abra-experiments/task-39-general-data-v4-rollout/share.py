@@ -1,5 +1,7 @@
 """Move released grants between frozen campaigns; each controller retains its own ledger lock."""
 
+from contextlib import contextmanager
+import fcntl
 import threading
 from operate import *
 
@@ -24,6 +26,40 @@ def enrolled():
     return sorted(roots, key=lambda root: root.name)
 
 
+REVIEW_WORKERS = 16
+SCHEDULER = sha(Path(__file__))
+
+
+def review_active():
+    with (HERE / "balance/review.lock").open("a") as file:
+        try:
+            fcntl.flock(file, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return True
+        return False
+
+
+@contextmanager
+def review_lease():
+    """Keep the grant through child exit, including a lost parent process."""
+    with (HERE / "balance/review.lock").open("a") as lease:
+        fcntl.flock(lease, fcntl.LOCK_EX)
+        for root in enrolled():
+            batch = root / (root.name + "-carbon")
+            if not (batch / "evaluation.json").is_file():
+                require(
+                    read(HERE / "balance" / (root.name + ".scheduler")) == SCHEDULER
+                )
+        while True:
+            try:
+                if balance() == REVIEW_WORKERS:
+                    break
+            except BlockingIOError:
+                pass
+            time.sleep(2)
+        yield (lease.fileno(),)
+
+
 def balance():
     with ledger.locked(HERE / "balance"):
         roots = enrolled()
@@ -31,6 +67,8 @@ def balance():
         requested = {}
         free = LIMITS.copy()
         unallocated = LIMITS.copy()
+        review = REVIEW_WORKERS if review_active() else 0
+        unallocated["judge_workers"] -= review
         deferred = []
         for root in roots:
             name = root.name + "-carbon"
@@ -70,6 +108,8 @@ def balance():
                 desired[k] = min(n, unallocated[k])
                 unallocated[k] -= desired[k]
             requested[root] = desired
+        # Reserve review capacity only after previous grants are acknowledged.
+        free["judge_workers"] = max(0, free["judge_workers"] - review)
         if deferred:
             for k in ("verification_slots", "judge_workers"):
                 requested[deferred[0]][k] += unallocated[k]
@@ -92,6 +132,12 @@ def balance():
             root.name: allocation.totals(read(root / "allocation.json"))
             for root in roots
         }
+        available = LIMITS["judge_workers"] - sum(
+            a["judge_workers"] for a in actual.values()
+        )
+        granted = review if review <= available else 0
+        if granted:
+            actual["review"] = dict(allocation.ZERO, judge_workers=granted)
         require(all(sum(a[k] for a in actual.values()) <= n for k, n in LIMITS.items()))
         path = HERE / "balance/current.json"
         if not path.exists() or read(path) != actual:
@@ -100,6 +146,8 @@ def balance():
                 log.write(
                     json.dumps(dict(at=abra.now(), charged=actual)).encode() + b"\n"
                 )
+
+        return granted
 
 
 def rebalance(stop):
@@ -166,6 +214,11 @@ def start(root):
                 break
             except BlockingIOError:
                 time.sleep(0.2)
+        write(
+            HERE / "balance" / (root.name + ".scheduler"),
+            encoded(SCHEDULER),
+            replace=True,
+        )
         stop = threading.Event()
         thread = threading.Thread(target=rebalance, args=(stop,), daemon=True)
         thread.start()

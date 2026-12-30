@@ -26,6 +26,60 @@ class Controls(unittest.TestCase):
         with TemporaryDirectory() as tmp, patch.object(share, "HERE", Path(tmp)):
             self.assertEqual(share.enrolled(), [])
 
+    def test_review_grant_waits_for_release(self):
+        import share
+        import fcntl
+        from core import allocation
+        from core.files import freeze, read
+
+        with TemporaryDirectory() as tmp, patch.object(share, "HERE", Path(tmp)):
+            root = Path(tmp) / "t39-example"
+            batch = root / (root.name + "-carbon")
+            freeze(root / "offline.json", {"rows": 800})
+            freeze(root / "admission.json", {})
+            allocation.init(root, [batch.name], share.LIMITS)
+            share.balance()
+            before = allocation.acquire(batch)
+            self.assertEqual(before["judge_workers"], 32)
+            with (Path(tmp) / "balance/review.lock").open("a") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                self.assertEqual(share.balance(), 0)
+                target = read(root / "allocation.json")[batch.name]["target"]
+                self.assertEqual(target["slots"], 256)
+                self.assertEqual(target["judge_workers"], 16)
+
+                def apply(grant, n):
+                    return allocation.acquire(
+                        batch,
+                        {
+                            "applied_capacity": grant,
+                            "reserved": {},
+                            "judge_reserved": n,
+                            "shared_service": False,
+                        },
+                    )
+
+                after = apply(before, 22)
+                self.assertEqual(share.balance(), 0)
+                apply(after, 14)
+                self.assertEqual(share.balance(), 16)
+                total = read(Path(tmp) / "balance/current.json")
+                self.assertEqual(
+                    sum(row["judge_workers"] for row in total.values()), 32
+                )
+            self.assertFalse(share.review_active())
+            share.balance()
+            self.assertEqual(
+                read(root / "allocation.json")[batch.name]["target"], before
+            )
+            with self.assertRaises(FileNotFoundError), share.review_lease():
+                self.fail("old scheduler admitted")
+            freeze(Path(tmp) / "balance" / (root.name + ".scheduler"), share.SCHEDULER)
+            with share.review_lease() as fds:
+                self.assertEqual(len(fds), 1)
+                self.assertTrue(share.review_active())
+            self.assertFalse(share.review_active())
+
     def test_contamination(self):
         a = "a quick brown animal jumps over a wooden fence and hides under the nearest tree"
         self.assertFalse(set(windows(a)).isdisjoint(windows("Part 3. " + a.upper())))
