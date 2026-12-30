@@ -1,0 +1,29 @@
+{
+  "version": "occ-structural-v1",
+  "pin": "68b0da5cd9fcd488d65aabf39b34880812ae8f24",
+  "planned": 577,
+  "eligible": 512,
+  "kept": 511,
+  "dropped": 1,
+  "supervision_tokens": 6742513,
+  "dropped_tokens": 122733,
+  "reasons": {
+    "OCC_STRUCTURAL:conversation_not_ending_on_assistant": 1
+  },
+  "by_item": {
+    "dr_tulu2_finance": {
+      "planned": 64,
+      "eligible": 60,
+      "KEEP": 60,
+      "supervision_tokens": 990742
+    },
+    "dr_tulu2_web": {
+      "planned": 513,
+      "eligible": 452,
+      "KEEP": 451,
+      "supervision_tokens": 5751771,
+      "DROP": 1
+    }
+  },
+  "decisions_sha256": "3e2afc988486a282621317af2b891ce83958ee703657f4d154710a62a16470f7"
+}
