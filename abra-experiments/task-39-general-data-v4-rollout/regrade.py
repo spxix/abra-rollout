@@ -26,19 +26,29 @@ from core.files import encoded, write, sha as digest
 from contextlib import ExitStack
 
 
-def inspect(root):
+def inspect(root, redraw=False, nemo=False):
     name = root.name
     b = root / (name + "-carbon")
     index = (
         (OUT / "math-scope/index.json")
-        if name == "t39-02-mathv4"
+        if name == "t39-02-mathv4" and not nemo
         else POOL / (name + ".index")
     )
+    if redraw:
+        key = name.split("-")[-1]
+        index = OUT / "math-draw" / key / "index.json"
     prior = read(b / "manifest.json")
     order = prior["schedule"]["order"]
     (ds,) = order
     mod = adapter(ds)[0]
-    if name in ("t39-02-mathv4", "t39-03-poly"):
+    if nemo:
+        require(name == "t39-02-mathv4" and not redraw)
+        require(
+            mod.PROTOCOL.startswith("nemo-skills-math-")
+            and not hasattr(mod, "score_answer")
+        )
+        mod.template()
+    elif name in ("t39-02-mathv4", "t39-03-poly"):
         require(hasattr(mod, "score_answer") and not hasattr(mod, "judge_payload"))
     else:
         require(
@@ -67,7 +77,12 @@ def inspect(root):
         binding=assets.binding(ds),
         share=runtime.get("share_material", False),
     )
-    changes = 1 if name == "t39-02-mathv4" else 0
+    changes = 1 if name == "t39-02-mathv4" and not nemo else 0
+    if redraw:
+        snap = read(OUT / "math-draw" / (key + ".snapshot"))
+        require(snap["meta"]["manifest"] == read(b / "manifest.sha256"))
+        require(snap["meta"]["index"] == sha(POOL / (name + ".index")))
+        changes = len(old) - read(OUT / "math-draw" / key / "audit.json")["overlap"]
     require(len(meta) == len(old) == len(ids) == len(doc["rows"]))
     require(
         len(set(old) - set(meta)) == changes
@@ -105,12 +120,18 @@ def inspect(root):
     return b, index, doc, meta, ds, version, cfg, shard, runtime
 
 
-def switch(root, checked):
+def switch(root, checked, redraw=False, nemo=False):
     b, index, doc, meta, ds, version, cfg, shards, runtime = checked
-    backup = OUT / "scoring-history" / root.name
+    backup = (
+        OUT
+        / ("nemo-history" if nemo else "draw-history" if redraw else "scoring-history")
+        / root.name
+    )
     backup.mkdir(mode=0o700, parents=True, exist_ok=True)
     secure(backup)
-    proof = root / "scoring.json"
+    proof = root / (
+        "nemo.json" if nemo else "redraw.json" if redraw else "scoring.json"
+    )
     ledger_index = campaign.private(root) / "index.json"
     shared = POOL / (root.name + ".index")
     with ExitStack() as stack:
@@ -141,7 +162,23 @@ def switch(root, checked):
         scores = list(b.glob("*/*/sample_*/score.json"))
         incidents = list((b / "quarantine").glob("*/*/sample_*/incident.json"))
         require(all(read(f)["incident"]["stage"] == "grade" for f in incidents))
-        require(not list((b / "holds").glob("*")))
+        if redraw:
+            require(read(b / "holds" / ds)["reason"] == "math_redraw")
+            snap = read(OUT / "math-draw" / (root.name.split("-")[-1] + ".snapshot"))
+            require(
+                snap["receipts"]
+                == {rid: sha(b / "runs" / rid / "receipt.json") for rid in receipts}
+            )
+            require(
+                used
+                == {
+                    r["id"]
+                    for r, keep in zip(snap["rows"], snap["marked"], strict=True)
+                    if keep
+                }
+            )
+        else:
+            require(not list((b / "holds").glob("*")))
         history = [
             *scores,
             *incidents,
@@ -154,6 +191,19 @@ def switch(root, checked):
             for x in ("progress.jsonl", "checkpoint.json", "pause-controller")
             if (b / x).exists()
         )
+        if redraw:
+            # Keep all valid Math-Verify settlements and their exact journal positions.
+            history = [b / "holds" / ds, b / "pause-controller"]
+            if (b / "checkpoint.json").exists():
+                history.append(b / "checkpoint.json")
+            require(
+                all(
+                    read(path)["result"].get("validator") == "math-verify-0.9.0"
+                    or read(path)["result"]["label"]
+                    in ("length", "content_filter", "empty", "timeout", "step_limit")
+                    for path in scores
+                )
+            )
         changed = [
             root / f
             for f in (
@@ -199,6 +249,15 @@ def switch(root, checked):
             for f in sorted(private.glob("*/*/sample_*/judge/*"))
             if f.is_file()
         }
+        if nemo:
+            # First generation used the same per-sample directory for a different LLM prompt.
+            # Preserve its complete journal privately before opening the new one.
+            previous = read(OUT / "scoring-history" / root.name / "evidence.json")
+            require(judge == previous["judge"] and sha(shared) == sha(index))
+            for file, expected in judge.items():
+                target = backup / "prior-judge" / file
+                write(target, (private / file).read_bytes())
+                require(sha(target) == expected)
         before = read(root / "offline.json")
         record = dict(
             old=before,
@@ -216,6 +275,19 @@ def switch(root, checked):
             receipts_answers_sha256=digest(encoded(fixed)),
             judge_sha256=digest(encoded(judge)),
         )
+        if nemo:
+            mod = adapter(ds)[0]
+            record.update(
+                protocol=mod.PROTOCOL,
+                template_sha256=mod.TEMPLATE,
+                upstream=mod.COMMIT,
+                prior_failures=dict(
+                    Counter(
+                        read(f)["incident"].get("verifier_failure", "other")
+                        for f in incidents
+                    )
+                ),
+            )
         save(
             backup / "evidence.json",
             dict(evidence=evidence, fixed=fixed, judge=judge, record=record),
@@ -268,10 +340,16 @@ def switch(root, checked):
                 dict(read(root / "admission.json"), offline=sha(root / "offline.json")),
             )
             require(ledger_index in set(campaign.indexes()))
+            if nemo:
+                for file in judge:
+                    (private / file).unlink()
             for path in history:
                 path.unlink()
             save(proof, dict(record, at=abra.now(), manifest=after["manifest"]))
         except BaseException:
+            if nemo:
+                for file in judge:
+                    write(private / file, (backup / "prior-judge" / file).read_bytes())
             for f in [*changed, *history]:
                 write(f, (backup / f.relative_to(ROOT)).read_bytes(), replace=True)
             raise
@@ -290,9 +368,14 @@ def switch(root, checked):
 if __name__ == "__main__":
     root = HERE / campaign.name_ok(sys.argv[1])
     try:
-        if not (root / "scoring.json").exists():
-            checks = inspect(root)
-            if sys.argv[2:] == ["inspect"]:
+        redraw = "redraw" in sys.argv[2:]
+        nemo = "nemo" in sys.argv[2:]
+        if not (
+            root
+            / ("nemo.json" if nemo else "redraw.json" if redraw else "scoring.json")
+        ).exists():
+            checks = inspect(root, redraw, nemo)
+            if "inspect" in sys.argv[2:]:
                 sys.exit()
             batch = checks[0]
             if not (batch / "pause-controller").exists():
@@ -304,7 +387,7 @@ if __name__ == "__main__":
                     break
                 except BlockingIOError:
                     time.sleep(0.5)
-            switch(root, checks)
+            switch(root, checks, redraw, nemo)
         from share import start
 
         start(root)

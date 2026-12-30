@@ -25,7 +25,7 @@ def audit():
         )
         paths, src = files(key, pattern, n)
         if key == "envfactory":
-            ids = map(str, range(read(HERE / "envfactory.json")["summary"]["total"]))
+            ids = map(str, range(read(HERE / "envfactory.json")["summary"]["raw"]))
         elif key == "spark":
             ids = (
                 "spark-train-" + str(i)
@@ -83,7 +83,7 @@ def audit():
             )
         checks[name] = details
         print(name, details, flush=True)
-    save(HERE / "identifier-audit.json", checks)
+    save(HERE / "identifier-current.json", checks)
 
 
 if __name__ == "__main__":

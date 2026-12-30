@@ -1,12 +1,77 @@
 {
-  "checks": {
-    "eval_prompt": 2,
-    "same_input": 250
+  "algorithm": "Python random.Random(39).sample, publisher row order",
+  "breakdown": {
+    "AoPS": 96439,
+    "Math StackExchange": 448992,
+    "cot": 285516,
+    "objective_answer_task": 93347,
+    "objective_inspect": 234,
+    "objective_mixed_objective": 1128,
+    "tier_0": 94709,
+    "tir": 259915
+  },
+  "candidate_count": 94698,
+  "counts": {
+    "already_reserved_input": 1052,
+    "eligible": 94709,
+    "eval_doc": 29,
+    "eval_prompt": 450,
+    "proof_only": 71,
+    "raw": 545431,
+    "safety": 86,
+    "safety_or_empty": 8,
+    "same_input": 449026
+  },
+  "cross_pool_overlap": 11,
+  "distribution": {
+    "all": {
+      "branch_or_subset": {
+        "cot": 775,
+        "tir": 25
+      },
+      "source": {
+        "AoPS": 227,
+        "Math StackExchange": 573
+      }
+    },
+    "random": {
+      "branch_or_subset": {
+        "cot": 454,
+        "tir": 23
+      },
+      "source": {
+        "AoPS": 95,
+        "Math StackExchange": 382
+      }
+    },
+    "submitted": {
+      "branch_or_subset": {
+        "cot": 321,
+        "tir": 2
+      },
+      "source": {
+        "AoPS": 132,
+        "Math StackExchange": 191
+      }
+    }
   },
   "evaluation": "18ef559fe66dec407fc4168c119198e9e827f80377606d9255b7684d0fc2d2cf",
   "history": "b28ec61372f2294e1940e73d073f7195e0fe857ee4e8101046312e1251389ccc",
-  "index_sha256": "ca3092c2fad422f8ef8e6bedced6c5faae414b4bd7f1a9a4887e28860cb48ae3",
-  "pool_sha256": "6908ce7c7d71ee089df7ae06e6c49a12c7b986fce52cb457a27dba8ffd81f588",
+  "index_sha256": "05afb433f49ddb7d91546e9e95c948bf137901cfa275a145e1269255ebd3ee24",
+  "input_sha256": "3afd8df713256bd990c4dc6aa2abe6505b195b0e5f53a534b5d2634bf137a206",
+  "objective_checks": {
+    "answer_task": 466,
+    "inspect": 3,
+    "mixed_objective": 8
+  },
+  "overlap": 324,
+  "pool_sha256": "7e69f31373683fe253c14a4e8e322fb4f18e8e9c7ecd059b032c0436ec600f45",
+  "population": "855b1ac4695e5184c16f2de17ab516ef9f746ec12f4bbe97af579b2dd1a4bb99",
+  "prior_index": "4957eb24794e50a7963fc845159c09efb69758a571f679d06393d5b0c3c325b1",
+  "reserved": "d3ff0743bc71bccb050693f4c0d7c614d81c6fd9c3ae52a8864e418929fcf8b7",
+  "sampled": 477,
+  "sampled_order": "4becad4851ead3fb5690070cc5b0778920c801eb12184a8d5bfb88d58f4fd0bb",
+  "seed": 39,
   "selection": 800,
   "source": {
     "files": {
@@ -30,19 +95,6 @@
     "repo": "nvidia/Nemotron-SFT-Math-v4",
     "revision": "6ff59db36a066c3382c1febb8d0b4a87d14320c6"
   },
-  "summary": {
-    "proof_replacements": 1,
-    "shards": {
-      "train-00000-of-00012.parquet": 146,
-      "train-00001-of-00012.parquet": 154,
-      "train-00002-of-00012.parquet": 94,
-      "train-00003-of-00012.parquet": 83,
-      "train-00004-of-00012.parquet": 94,
-      "train-00005-of-00012.parquet": 94,
-      "train-00006-of-00012.parquet": 81,
-      "train-00007-of-00012.parquet": 49,
-      "train-00008-of-00012.parquet": 5
-    },
-    "total": 545431
-  }
+  "submitted": 323,
+  "waiting_overlap": 1
 }

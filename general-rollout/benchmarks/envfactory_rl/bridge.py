@@ -4,6 +4,7 @@ from pathlib import Path
 from functools import lru_cache
 from types import SimpleNamespace
 import pydantic
+from urllib.parse import quote
 
 BASE=Path(__file__).parent
 
@@ -24,6 +25,15 @@ def compile_server(code):
     # Source is the pinned publisher module. Neither task data nor model text is code.
     tree=ast.parse(code)
     supported={'typing','pydantic','uuid','time','re','datetime','random','copy','math','hashlib','base64','difflib','mcp.server.fastmcp'}
+    supported.update({"glob", "platform", "tempfile"})
+    # Some official modules include online tools alongside offline state operations.
+    # Never import a network client on either the host or in the guest.
+    tree.body = [
+        node for node in tree.body
+        if not (isinstance(node, ast.Import) and len(node.names) == 1
+                and node.names[0].name in {"requests", "httpx"}
+                and not node.names[0].asname)
+    ]
     for node in ast.walk(tree):
         if isinstance(node,ast.ImportFrom) and node.module not in supported:
             raise ValueError('unsupported module')
@@ -35,8 +45,13 @@ def compile_server(code):
     return compile(tree,'envfactory.py','exec',dont_inherit=True)
 
 
-def server(code):
-    space=dict(FastMCP=Registry,__name__='envfactory')
+def server(code, offline=None):
+    def unavailable(*args, **kwargs):
+        if offline is not None:
+            offline.append(True)
+        raise ConnectionError("network is disabled")
+    client = SimpleNamespace(get=unavailable, utils=SimpleNamespace(quote=quote))
+    space=dict(FastMCP=Registry,__name__='envfactory',requests=client,httpx=client)
     exec(compile_server(code),space)
     return space['mcp'].funcs
 
@@ -55,7 +70,8 @@ def encode(data):
 
 def invoke(code,state,short,args):
     if short in ('load_scenario','save_scenario'):raise ValueError('private method')
-    fs=server(code)
+    offline = []
+    fs=server(code, offline)
     fs['load_scenario'](copy.deepcopy(state))
     if short not in fs:raise ValueError('unknown tool')
     initial=random.getstate()
@@ -65,6 +81,8 @@ def invoke(code,state,short,args):
         uuid.uuid4=lambda:uuid.UUID(int=random.getrandbits(128),version=4)
         try:
             out=fs[short](**copy.deepcopy(args))
+            if offline:
+                raise ConnectionError("network is disabled")
             updated=fs['save_scenario']()
             return encode(out),json.loads(encode(updated)),True
         except Exception as exc:

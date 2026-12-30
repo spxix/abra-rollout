@@ -21,7 +21,7 @@ class Math(unittest.TestCase):
         self.assertEqual(objective("Find a counterexample.", "unparsed"), "answer_task")
 
     def test_equivalence(self):
-        for ds in ["nemotron_sft_math_v4", "polymath"]:
+        for ds in ["polymath"]:
             mod, lock, _ = adapter(ds)
             self.assertFalse(hasattr(mod, "judge_payload"))
             self.assertEqual(
@@ -40,6 +40,74 @@ class Math(unittest.TestCase):
             self.assertEqual((r["label"], r["score"]), (label, int(label == "pass")))
         with self.assertRaisesRegex(InconclusiveVerifier, "math_reference"):
             _math_verify.score_answer(None, {}, dict(answer=""), "1")
+
+    def test_nemo(self):
+        from benchmarks import _llm_judge as judge
+        from core.files import encoded, sha, write
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+
+        ds = "nemotron_sft_math_v4"
+        mod = adapter(ds)[0]
+        self.assertFalse(hasattr(mod, "score_answer"))
+        ref = dict(
+            question="Find all x with {x} positive.",
+            answer="1, 2 if a>0; no solutions otherwise",
+        )
+        answer = "If a>0: {2,1}. Otherwise none."
+        req = judge.judge_payload(ds, ref, answer, "m")
+        self.assertTrue(
+            req["messages"][-1]["content"].endswith(
+                "Problem: "
+                + ref["question"]
+                + "\nPredicted answer: "
+                + answer
+                + "\nExpected answer: "
+                + ref["answer"]
+            )
+        )
+        self.assertEqual(
+            (req["temperature"], req["reasoning_effort"], req["max_completion_tokens"]),
+            (0, "minimal", 32768),
+        )
+        for invalid in (
+            "Yes",
+            "Reasoning: x\nJudgement: Yes\nJudgement: No",
+            "Reasoning: \nJudgement: No",
+            "Judgement: Yes",
+        ):
+            with self.assertRaises(ValueError):
+                mod.verdict(invalid)
+        with self.assertRaisesRegex(InconclusiveVerifier, "nemotron_reference"):
+            mod.judge_payload(dict(ref, answer=""), answer, "m")
+        for labels, expected in [
+            (["Yes"], 1),
+            (["invalid", "No"], 0),
+            (["REVIEW"], InconclusiveVerifier),
+            (["invalid"] * 3, judge.JudgeExhausted),
+            (["http"] * 3, judge.TransportExhausted),
+        ]:
+            with TemporaryDirectory() as tmp:
+                folder = Path(tmp)
+                for i, label in enumerate(labels):
+                    write(folder / f"{i}.request", sha(encoded(req)).encode())
+                    data = (
+                        dict(http=503)
+                        if label == "http"
+                        else dict(
+                            model="m",
+                            finish="stop",
+                            content="Reasoning: Check cases.\nJudgement: " + label,
+                        )
+                    )
+                    write(folder / f"{i}.json", encoded(data))
+                args = (folder, ds, ref, answer, "m", {}, lambda: True, None)
+                if isinstance(expected, int):
+                    self.assertEqual(judge.judge(*args)["score"], expected)
+                else:
+                    with self.assertRaises(expected):
+                        judge.judge(*args)
+                self.assertFalse((folder / f"{len(labels)}.request").exists())
 
     def test_error(self):
         for exc, tag in [

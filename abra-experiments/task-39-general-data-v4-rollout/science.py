@@ -76,6 +76,25 @@ def shared_inputs(*, archived=False):
     indices = set()
     for k in ("t39-01-dr", "t39-02-mathv4", "t39-03-poly", "t39-06-envfactory"):
         path = POOL / (k + ".index")
+        if (
+            not archived
+            and k in {"t39-02-mathv4", "t39-03-poly"}
+            and (HERE / k / "redraw.json").exists()
+        ):
+            path = (
+                OUT
+                / ("scoring-history" if k == "t39-02-mathv4" else "draw-history")
+                / k
+                / ".data/pools"
+                / HERE.name
+                / path.name
+            )
+        if (
+            not archived
+            and k == "t39-06-envfactory"
+            and (HERE / "uniform-release.json").exists()
+        ):
+            path = OUT / "superseded-uniform" / ".data/pools" / HERE.name / path.name
         if archived and k == "t39-02-mathv4" and (HERE / k / "scoring.json").exists():
             path = OUT / "scoring-history" / k / ".data/pools" / HERE.name / path.name
         if archived and k in ("t39-03-poly", "t39-06-envfactory"):

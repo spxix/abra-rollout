@@ -12,6 +12,7 @@ from share import balance
 GROUPS = {
     "science": ("sci266", "spark"),
     "envfactory": ("envfactory",),
+    "uniform": ("envfactory",),
     "poly": ("poly",),
 }
 COUNTS = {
@@ -182,26 +183,47 @@ def verify():
                 read(base / "offline.json")["manifest"]
                 == read(base / (name + "-carbon") / "manifest.sha256")
             )
-            if name not in names:
-                for rec in receipts.values():
-                    if name in rec["unchanged"]:
-                        expected = rec["unchanged"][name]
-                        if name == "t39-02-mathv4" and (base / "scoring.json").exists():
-                            update = read(base / "scoring.json")
-                            require(expected == update["old_index"])
-                            old = (
-                                OUT
-                                / "scoring-history"
-                                / name
-                                / (POOL / (name + ".index")).relative_to(ROOT)
-                            )
-                            require(sha(old) == expected)
-                            removed = {
-                                tuple(r["input_key"]) for r in read(old)["rows"]
-                            } - {tuple(r["input_key"]) for r in rows}
-                            require(len(removed) == 1)
-                            expected = update["new_index"]
-                        require(sha(p) == expected)
+            if name in {"t39-02-mathv4", "t39-03-poly"}:
+                key = name.split("-")[-1]
+                change = read(base / "redraw.json")
+                snapshot = read(OUT / "math-draw" / (key + ".snapshot"))
+                prior = (
+                    OUT
+                    / "draw-history"
+                    / name
+                    / ".data/pools"
+                    / HERE.name
+                    / (name + ".index")
+                )
+                require(
+                    sha(prior) == snapshot["meta"]["index"] == change["old_index"]
+                    and sha(p) == change["new_index"]
+                )
+                require(read(prior)["rows"] == snapshot["rows"])
+                require(change["used"] == sum(snapshot["marked"]))
+                require(
+                    all(
+                        previous == current
+                        for previous, current, used in zip(
+                            snapshot["rows"], rows, snapshot["marked"], strict=True
+                        )
+                        if used
+                    )
+                )
+                require(
+                    all(
+                        sha(base / (name + "-carbon") / "runs" / rid / "receipt.json")
+                        == h
+                        for rid, h in snapshot["receipts"].items()
+                    )
+                )
+                require(read(HERE / (key + ".json"))["submitted"] == change["used"])
+            elif name == "t39-01-dr":
+                require(
+                    all(sha(p) == rec["unchanged"][name] for rec in receipts.values())
+                )
+            if name in receipts["uniform"]["unchanged"]:
+                require(sha(p) == receipts["uniform"]["unchanged"][name])
             if name in names:
                 ds = DATASETS[names[name]]
                 require(
@@ -228,7 +250,11 @@ def verify():
         if pending:
             from researcher import select
 
-            selection, _, _ = select()
+            selection, _, stats = select()
+            require(
+                stats["order_sha256"]
+                == read(HERE / "researcher-draw.json")["order_sha256"]
+            )
             final.update(tuple(r["input_key"]) for r in selection.meta)
         total = len(inputs) + sum(pending.values())
         require(len(final) == total)
@@ -255,8 +281,12 @@ def verify():
                 for k, r in receipts.items()
             },
         )
-        interim = HERE / "balance/capacity-math-3627.json"
+        interim = HERE / "balance/capacity-uniform-3627.json"
         result["replacements"]["proof_only"] = dict(released=1, replacement=1)
+        for key, r in read(HERE / "math-hold.json").items():
+            result["replacements"]["uniform_" + key] = dict(
+                released=r["pending"], replacement=r["pending"]
+            )
         if not pending and interim.exists():
             require(
                 read(interim)["planned_inputs_sha256"]

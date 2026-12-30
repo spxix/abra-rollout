@@ -12,6 +12,7 @@ class InconclusiveVerifier(ValueError):
                        "inconsistent_test_counts", "no_test_execution", "test_target_mismatch",
                        "inconsistent_publisher_verdict", "malformed_publisher_evidence",
                        "math_reference", "math_runtime", "math_timeout",
+                       "nemotron_reference", "nemotron_review",
                        "science_review", "science_format", "science_rubric"}:
             raise ValueError("unknown publisher verifier tag")
         self.tag = tag

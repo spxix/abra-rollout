@@ -295,28 +295,20 @@
       "audit_sha256": "00c92945507c23a2c22ca2832fd74e3261b9830f5545f97d272d321a3c72df01"
     },
     "nemotron_sft_math_v4": {
-      "audit_sha256": "d14b4546f596eef9c81967367e1694ff0d5e57514ecc5e8a60738f5b4928cc84",
-      "bytes": 807464,
+      "audit_sha256": "67ae1f763d5703ff86350636d552aa4b5ca152c4722e018bba1dfce92f598223",
+      "bytes": 716466,
       "count": 800,
-      "index_sha256": "ca3092c2fad422f8ef8e6bedced6c5faae414b4bd7f1a9a4887e28860cb48ae3",
-      "sha256": "6908ce7c7d71ee089df7ae06e6c49a12c7b986fce52cb457a27dba8ffd81f588",
-      "source_sha256": "e90e402713a7ed363da34583e928a4451ff043fee0438f9c28bc6147efbc07be"
-    },
-    "envfactory_rl": {
-      "sha256": "956b40444a7c6c230e9888d57787c4ab1f5da7b5617ad597b0bab41ca6b75729",
-      "index_sha256": "a85daefd337b29487580538d95e1cbb1eb34b52f4bc13ddb611226e01198ce1d",
-      "count": 250,
-      "bytes": 19605052,
-      "source_sha256": "5ceaa369efd56714e8ca8f72553986f3b2e8d6c83252f7ce04d46cd8164cda9b",
-      "audit_sha256": "7eb92a0cd5e3837d4388e5a7ad396fb5c83a82769e601cbd4e100039ae2af00d"
+      "index_sha256": "05afb433f49ddb7d91546e9e95c948bf137901cfa275a145e1269255ebd3ee24",
+      "sha256": "7e69f31373683fe253c14a4e8e322fb4f18e8e9c7ecd059b032c0436ec600f45",
+      "source_sha256": "b5713c86db238060ef70592613955bd2f1719b5ff0662536565bfba647485429"
     },
     "polymath": {
-      "sha256": "da200d251412307cda198e6da14bfaece90761ac56a902c511fec257b11acc2b",
-      "index_sha256": "bd234837d1b5ee3e713ed39f9fd66444ab5c496182d1fbdce29b535a51623d9d",
+      "audit_sha256": "66c4c07ac271f4ae8f09c38933d86975c2e31ded7ac8264c336f146705d481d9",
+      "bytes": 2698560,
       "count": 800,
-      "bytes": 3703651,
-      "source_sha256": "8df2d97e36829bf75193603bbe4b0ba914c19242999a95b217c44f779d8be448",
-      "audit_sha256": "16392d97ddd919b214da293ff3d5b1176d56df8d2af36a82fb1aedb0e1793e78"
+      "index_sha256": "c41fb34c311cd14984ebac012b674c0eb04dea6f4be92c301d8d3731ac2a7ed1",
+      "sha256": "f56e152a22c32c7654d617f5c607220861d1cc52f2c3101e43e406b58c326767",
+      "source_sha256": "de92b07cc5af16dd0c2aa98fa0766bbac79e009b074c66d8adf57252425bf64d"
     },
     "cisco_rl_reasoning": {
       "sha256": "f19cd3032fd78a3c6dd859d2e2399f314a089f1fa6b9430b0b180ee03f55303d",
@@ -333,6 +325,14 @@
       "bytes": 6998997,
       "source_sha256": "794db3da654a467ea28810997d841412274b36ff8e0501f721e0f307dda0c22e",
       "audit_sha256": "4e611a57906ee1e0415d48fc48d8e6d08fde6f59834e10abba2cf4f0553163a1"
+    },
+    "envfactory_rl": {
+      "sha256": "53feb137e9feba6309f2f1a586f653febe3d686d6ef3c0b419241d6d52982e01",
+      "index_sha256": "df232a9131698d7b66ada5f99d8da98a10cdd8a19253527213fea07bc5713319",
+      "count": 250,
+      "bytes": 15849853,
+      "source_sha256": "f386afec0958839452fd36fc716b020ab34914849557d96a9fe1cbb567748b2b",
+      "audit_sha256": "487e3626e5ac3ffca5f9c8bcb82bb4fcb6c4568faa7aafd6bd78d292b252694f"
     }
   },
   "corpus": {
@@ -389,11 +389,11 @@
     "nemotron": "6e91a4cebeab6393732bf5b5a5862837f61bb64b2176e0269f3a132ddb10be73",
     "feature": "ff9619a9657ea1f6b2c561020c23753b0fdcc9a9ccdff8377954816d0fd81e69",
     "traj2task": "00c92945507c23a2c22ca2832fd74e3261b9830f5545f97d272d321a3c72df01",
-    "nemotron_sft_math_v4": "d14b4546f596eef9c81967367e1694ff0d5e57514ecc5e8a60738f5b4928cc84",
-    "envfactory_rl": "7eb92a0cd5e3837d4388e5a7ad396fb5c83a82769e601cbd4e100039ae2af00d",
-    "polymath": "16392d97ddd919b214da293ff3d5b1176d56df8d2af36a82fb1aedb0e1793e78",
+    "nemotron_sft_math_v4": "67ae1f763d5703ff86350636d552aa4b5ca152c4722e018bba1dfce92f598223",
+    "polymath": "66c4c07ac271f4ae8f09c38933d86975c2e31ded7ac8264c336f146705d481d9",
     "cisco_rl_reasoning": "eb63341a0f594a2971e236140bc81f78b1b2022486720a3aa2950ee3ab139209",
-    "spark_234k": "4e611a57906ee1e0415d48fc48d8e6d08fde6f59834e10abba2cf4f0553163a1"
+    "spark_234k": "4e611a57906ee1e0415d48fc48d8e6d08fde6f59834e10abba2cf4f0553163a1",
+    "envfactory_rl": "487e3626e5ac3ffca5f9c8bcb82bb4fcb6c4568faa7aafd6bd78d292b252694f"
   },
   "public": {
     "arxivmath": {

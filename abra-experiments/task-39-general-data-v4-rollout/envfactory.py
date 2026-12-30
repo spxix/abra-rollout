@@ -1,15 +1,15 @@
 """Freeze one turn and its current tools from each selected EnvFactory RL episode."""
 
-from sources import ROOT, RAW, read, sha
+from sources import ROOT, OUT, HERE, read
 from selection import Selection
 from rank import files
-from isolate import digest
+import random
 from core.files import sha as hashbytes
 from backends.abra import require
 from benchmarks.envfactory_rl import material, bridge
 from collections import Counter
 from functools import lru_cache
-import json, sys, re, subprocess, ijson, copy, contextlib, os
+import json, sys, re, subprocess, ijson, contextlib, os
 from pathlib import Path
 
 sys.path.insert(0, str(Path(bridge.__file__).parent))
@@ -36,23 +36,8 @@ def load(name):
     return text, defs
 
 
-def priority(entry):
-    _, i, tasks = entry
-    reads = [
-        t
-        for t in tasks
-        if re.search(
-            r"-(get|search|list|find|query|check|view|read|show|lookup|fetch)",
-            t["name"],
-            re.I,
-        )
-    ]
-    return (
-        len({t["name"].partition("-")[0] for t in reads}),
-        len(reads),
-        len(tasks),
-        digest("39:" + str(i)),
-    )
+class Unavailable(ValueError):
+    pass
 
 
 def build(entry):
@@ -85,22 +70,13 @@ def build(entry):
         )
         for t in gt
     ]
-    require(all(t["name"] in {u["name"] for u in tools} for t in goals))
+    if any(t["name"] not in {u["name"] for u in tools} for t in goals):
+        raise Unavailable("missing_target_tool")
     expected, log = run(config, goals)
-    require(all(e["ok"] for e in log))
-    require(expected == {k: final[k] for k in servers})
-    # A pair counts as independent only when it also yields the same results in reverse.
-    pairs = 0
-    for j in range(len(goals) - 1):
-        if goals[j] == goals[j + 1]:
-            continue
-        swap = goals.copy()
-        swap[j], swap[j + 1] = swap[j + 1], swap[j]
-        end, other = run(config, swap)
-        other[j], other[j + 1] = other[j + 1], other[j]
-        if expected == end and other == log:
-            pairs += 1
-            break
+    if not all(t["ok"] for t in log):
+        raise Unavailable("reference_call_failed")
+    if expected != {k: final[k] for k in servers}:
+        raise Unavailable("reference_state_mismatch")
     reference = dict(expected=expected, targets=goals, reference_calls=log)
     return dict(
         prompt=prompt,
@@ -108,7 +84,7 @@ def build(entry):
         scenario=config,
         source_id=f"envfactory_rl:{i}",
         reference=reference,
-    ), pairs
+    )
 
 
 def main():
@@ -124,60 +100,79 @@ def main():
         )
     )
     src.update(tool_commit=PIN, tools_repo="LARK-AI-Lab/EnvFactory")
-    with path[0].open("rb") as f:
-        import heapq
 
-        # Index by source offset and rank without retaining whole environment states.
-        scores = [
-            (priority((None, i, json.loads(e["reward_model"]["ground_truth"]))), i)
-            for i, e in enumerate(ijson.items(f, "item"))
-        ]
-    sel = Selection("envfactory")
-    stats = Counter(total=len(scores))
-    selected = []
-    deferred = []
-    for offset in range(0, len(scores), 400):
-        idx = dict(
-            (i, rank) for rank, i in sorted(scores, reverse=True)[offset : offset + 400]
-        )
+    def records():
         with path[0].open("rb") as f:
-            entries = [
-                (e, i, json.loads(e["reward_model"]["ground_truth"]))
-                for i, e in enumerate(ijson.items(f, "item"))
-                if i in idx
-            ]
-        with open(os.devnull, "w") as sink:
-            for e in sorted(entries, key=priority, reverse=True):
-                try:
-                    with (
-                        contextlib.redirect_stdout(sink),
-                        contextlib.redirect_stderr(sink),
-                    ):
-                        row, pairs = build(e)
-                except Exception as ex:
-                    stats["replay_" + type(ex).__name__] += 1
-                    continue
-                if not pairs:
-                    deferred.append(e[1])
-                    continue
-                data = material(row)[0]
-                if sel.add(
-                    row,
-                    materials=[
-                        json.dumps(row["scenario"]["initial"]),
-                        json.dumps(row["tools"]),
-                    ],
-                    files={k: hashbytes(v) for k, v in data.items()},
-                ):
-                    stats["independent"] += 1
-                    stats["conversation_prefix"] += len(json.loads(e[0]["prompt"])) > 1
-                    selected.append(e[1])
-                if len(selected) == 250:
-                    break
-        print(offset, len(selected), dict(stats), flush=True)
-        if len(selected) == 250:
-            break
-    require(len(selected) == 250)
+            for i, e in enumerate(ijson.items(f, "item")):
+                yield i, e
+
+    def render(e, i):
+        with (
+            open(os.devnull, "w") as sink,
+            contextlib.redirect_stdout(sink),
+            contextlib.redirect_stderr(sink),
+        ):
+            row = build((e, i, json.loads(e["reward_model"]["ground_truth"])))
+        data = material(row)[0]
+        return row, dict(
+            materials=[
+                json.dumps(row["scenario"]["initial"]),
+                json.dumps(row["tools"]),
+            ],
+            files={k: hashbytes(v) for k, v in data.items()},
+        )
+
+    sel = Selection("envfactory")
+    stats = Counter()
+    eligible = []
+    for i, e in records():
+        stats["raw"] += 1
+        try:
+            row, args = render(e, i)
+        except Unavailable as exc:
+            stats[str(exc)] += 1
+            continue
+        except bridge.pydantic.ValidationError:
+            stats["invalid_scenario"] += 1
+            continue
+        matched = sel.screen(row, **args)
+        if matched:
+            eligible.append((i, matched))
+        if i % 500 == 0:
+            print(i, len(eligible), flush=True)
+    require(
+        stats["raw"] == 3092
+        and sum(stats.values()) - stats["raw"] + sum(sel.c.values()) + len(eligible)
+        == stats["raw"]
+    )
+    draw = random.Random(39).sample(eligible, 250)
+    by_id = dict(draw)
+    selected = {}
+    for i, e in records():
+        if i in by_id:
+            selected[i] = render(e, i)
+            stats["conversation_prefix"] += len(json.loads(e["prompt"])) > 1
+    for i, (_, key) in draw:
+        sel.seen.remove(key)
+        row, args = selected.pop(i)
+        require(sel.add(row, **args) and sel.meta[-1]["input_key"] == key)
+    prior = (
+        OUT / "superseded-uniform" / ".data/pools" / HERE.name / (sel.run + ".index")
+    )
+    before = {tuple(x["input_key"]) for x in read(prior)["rows"]}
+    from core.files import encoded
+
+    stats.update(
+        dict(
+            eligible=len(eligible),
+            seed=39,
+            overlap=sum(key in before for _, (_, key) in draw),
+        )
+    )
+    stats["eligible_sha256"] = hashbytes(encoded(eligible))
+    stats["order_sha256"] = hashbytes(encoded(draw))
+    print({**stats, "exclusions": dict(sel.c)}, flush=True)
+    require(len(sel.rows) == 250)
     image = read(ROOT / "general-rollout/benchmarks/dr_tulu2/source.json")["image"]
     sel.seal(src, dict(stats), dict(image=image))
 

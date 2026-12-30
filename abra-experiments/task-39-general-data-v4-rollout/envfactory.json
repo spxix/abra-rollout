@@ -1,9 +1,12 @@
 {
-  "checks": {},
+  "checks": {
+    "eval_doc": 2,
+    "safety_or_empty": 3
+  },
   "evaluation": "18ef559fe66dec407fc4168c119198e9e827f80377606d9255b7684d0fc2d2cf",
   "history": "b28ec61372f2294e1940e73d073f7195e0fe857ee4e8101046312e1251389ccc",
-  "index_sha256": "a85daefd337b29487580538d95e1cbb1eb34b52f4bc13ddb611226e01198ce1d",
-  "pool_sha256": "956b40444a7c6c230e9888d57787c4ab1f5da7b5617ad597b0bab41ca6b75729",
+  "index_sha256": "df232a9131698d7b66ada5f99d8da98a10cdd8a19253527213fea07bc5713319",
+  "pool_sha256": "53feb137e9feba6309f2f1a586f653febe3d686d6ef3c0b419241d6d52982e01",
   "selection": 250,
   "source": {
     "created": "2026-05-19T08:18:13.000Z",
@@ -17,10 +20,16 @@
     "tools_repo": "LARK-AI-Lab/EnvFactory"
   },
   "summary": {
-    "conversation_prefix": 163,
-    "independent": 250,
-    "replay_ValidationError": 26,
-    "replay_ValueError": 122,
-    "total": 3092
+    "conversation_prefix": 189,
+    "eligible": 2124,
+    "eligible_sha256": "54a94e3123654241c13adacae7f3bc00f87540b711fd06545aec90270eb40aba",
+    "invalid_scenario": 98,
+    "missing_target_tool": 7,
+    "order_sha256": "c4b4db20d1659d6b9788044a1028318799243dec2cc0e8e848a222b3200b515c",
+    "overlap": 0,
+    "raw": 3092,
+    "reference_call_failed": 291,
+    "reference_state_mismatch": 567,
+    "seed": 39
   }
 }

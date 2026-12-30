@@ -1,13 +1,12 @@
-"""Verify all tool mounts and replay positive, swapped and missing calls without model requests."""
+"""Verify all tool mounts and replay positive and missing calls without model requests."""
 
 import contextlib, sys, json, os, collections
 from pathlib import Path
-from sources import ROOT, POOL, read
+from sources import ROOT
 from core import assets, pool
 from core.files import sha
 from backends.abra import require
 from benchmarks.envfactory_rl import bridge, material
-from isolate import file_key
 
 sys.path.insert(0, str(Path(bridge.__file__).parent))
 from replay import run, check
@@ -56,20 +55,8 @@ def exercise(row):
         and good["calls_ok"]
         and good["observed"] == ref["reference_calls"]
     )
-    require(not check(ref, [])["calls_ok"])
-    for j in range(len(ev) - 1):
-        if ev[j] == ev[j + 1]:
-            continue
-        reordered = ev.copy()
-        reordered[j], reordered[j + 1] = reordered[j + 1], reordered[j]
-        try:
-            z = check(ref, reordered)
-            if z["state_ok"] and z["calls_ok"]:
-                break
-        except ValueError:
-            pass
-    else:
-        raise ValueError("independent pair missing")
+    if ev:
+        require(not check(ref, [])["calls_ok"])
     return len(files["tools.json"]), len(log), bool(end != ref["scenario"]["initial"])
 
 

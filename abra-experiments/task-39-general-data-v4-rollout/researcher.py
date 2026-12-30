@@ -1,83 +1,65 @@
-"""Prefer repeated search after reading and confirmation across independent hosts."""
+"""Uniform sampling over the complete isolated OpenResearcher question release."""
 
-import re, sys
-from collections import Counter
+import sys, random
+from sources import HERE, read, save, sha
 from rank import files, scan
-from sources import OUT, HERE, save, read, sha
 from selection import Selection
-from isolate import digest
-from backends.abra import require
-from core.files import sha as content_sha
+from core.files import encoded, sha as content_sha
 from benchmarks import openresearcher as adapter
-
-HOST = re.compile(r"https?://(?:www\.)?([\w.-]+)", re.I)
-PRIORITY = OUT / "researcher.rank"
-
-
-def evidence(messages):
-    seen = set()
-    opens = 0
-    discoveries = 0
-    after = False
-    for m in messages:
-        if m["role"] == "assistant" and m.get("recipient") == "browser.search":
-            discoveries += int(after)
-            after = False
-        if m["role"] == "tool" and m.get("name") == "browser.open":
-            hosts = HOST.findall(str(m["content"]))
-            if hosts:
-                opens += 1
-                after = True
-                seen.add(hosts[0].casefold())
-    return [min(discoveries, len(seen)), len(seen), discoveries, opens]
-
-
-def rank():
-    paths, src = files("researcher", "seed_42/*.parquet", 3)
-    rows = []
-    for _, __, r in scan(paths):
-        rows.append(dict(id=r["qid"], key=evidence(r["messages"])))
-    require(len(rows) == len({r["id"] for r in rows}) == 6102)
-    rows.sort(key=lambda x: (x["key"], digest("39:" + str(x["id"]))), reverse=True)
-    save(PRIORITY, dict(source=src, rows=rows))
-    print(
-        "ranked",
-        len(rows),
-        sum(row["key"][0] > 0 for row in rows),
-        sha(PRIORITY),
-        flush=True,
-    )
+from backends.abra import require
 
 
 def select():
     paths, src = files("researcher", "seed_42/*.parquet", 3)
-    ranking = read(PRIORITY)
-    require(src == ranking["source"])
-    data = {r["qid"]: r for _, __, r in scan(paths, ["qid", "question", "answer"])}
     selected = Selection("researcher")
-    c = Counter()
-    for item in ranking["rows"]:
-        r = data[item["id"]]
+    candidates = []
+    ids = set()
+    incomplete = 0
+    for _, _, r in scan(paths, ["qid", "question", "answer"]):
+        require(r["qid"] not in ids)
+        ids.add(r["qid"])
+        if not (r["question"] or "").strip() or not (r["answer"] or "").strip():
+            incomplete += 1
+            continue
         row = dict(
             prompt=r["question"],
             source_id="openresearcher:" + str(r["qid"]),
             reference=dict(answer=r["answer"]),
         )
         rendered = adapter.material(row)[0]
-        if selected.add(row, files={k: content_sha(b) for k, b in rendered.items()}):
-            c["followup_search"] += int(item["key"][2] > 0)
-            c["multiple_hosts"] += int(item["key"][1] > 1)
-        if len(selected.rows) == 1000:
-            break
+        inputs = {k: content_sha(b) for k, b in rendered.items()}
+        ok = selected.screen(row, files=inputs)
+        if ok:
+            candidates.append((row, inputs, ok))
+    require(
+        len(ids) == 6102
+        and len(ids) == len(candidates) + sum(selected.c.values()) + incomplete
+    )
+    eligible = content_sha(encoded([c[2] for c in candidates]))
+    sample = random.Random(39).sample(candidates, 1000)
+    stats = dict(
+        raw=len(ids),
+        incomplete=incomplete,
+        excluded=dict(selected.c),
+        eligible=len(candidates),
+        seed=39,
+        eligible_sha256=eligible,
+        order_sha256=content_sha(encoded([c[2] for c in sample])),
+    )
+    for row, inputs, (cid, key) in sample:
+        selected.seen.remove(key)
+        require(selected.add(row, files=inputs) and selected.meta[-1]["id"] == cid)
     require(len(selected.rows) == 1000)
-    return selected, src, dict(c, rank_sha256=sha(PRIORITY), eligible_input=len(data))
+    return selected, src, stats
 
 
 def main(action):
-    if action == "rank":
-        return rank()
     sel, source, stats = select()
     print(len(sel.rows), stats, sel.c, flush=True)
+    save(
+        HERE / "researcher-draw.json",
+        dict(source=source, **stats, selected=len(sel.rows)),
+    )
     if action == "seal":
         proof = HERE / "search-image.json"
         image = read(proof)
