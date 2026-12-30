@@ -1,0 +1,59 @@
+{
+  "name": "t40-traj2task",
+  "purpose": "collection",
+  "commit": "eb3fd812e5328b5016725fd8948f62ab79bb9513",
+  "harness": "abralite",
+  "index_sha256": "c75e8aead0e35953354c70a6f978fee8d08e02b65b03e5ce06a2858d873e8a4f",
+  "order": [
+    "traj2task"
+  ],
+  "training": [
+    "traj2task"
+  ],
+  "control": "gemini",
+  "teachers": {
+    "gemini": {
+      "provider": {
+        "service": "gemini-4-carbon-infron",
+        "model": "google/gemini-4-carbon",
+        "quota": "gemini-4-carbon-infron",
+        "thinking_level": "high",
+        "lite_settings": {
+          "memory": false
+        }
+      },
+      "batches": [
+        {
+          "name": "t40-traj2task-carbon",
+          "require_thinking": true
+        }
+      ]
+    }
+  },
+  "judge": {
+    "service": "ds_flash_1214_gateway",
+    "model": "deepseek-v4.1-flash-1214",
+    "quota": "ds_flash_1214_gateway",
+    "shared_workers": 32,
+    "endpoint_sha256": "b7e839ffffb4f7bfb239335ccf0add199eef9318f791f9406d005972bb46fb0a"
+  },
+  "limits": {
+    "slots": 256,
+    "verification_slots": 32,
+    "judge_workers": 32,
+    "service_slots": 0,
+    "sandbox_slots": 288
+  },
+  "scoring": {
+    "require_complete": true
+  },
+  "solve_timeout_sec": 10800,
+  "pass_policy": "post_rollout",
+  "training_tokenizer": "deepseek-v4.1-flash-1214",
+  "resources": {
+    "cpuMillis": 4000,
+    "memoryMiB": 12288,
+    "ephemeralStorageGiB": 100
+  },
+  "reuse_build_sha256": "0a150c99738d8ce82023a18badcdf8653ddd13ecde57a70b2e4bcd5e6390299a"
+}
