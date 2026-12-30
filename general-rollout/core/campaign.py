@@ -718,11 +718,39 @@ def certify(batch):
     return exported
 
 
+def validate_review_reader(root, shards, frozen, active):
+    """Allow only the audited Flash fix for unmeasurable failed assistant turns."""
+    from copy import deepcopy
+
+    old = "42d95f5fbfa5a75f9d7a23c235f9d6f68a700e445710b255ee11148bfe3a44ab"
+    new = "feb1d5a4bb672603c36c0d3dc4ef8893092ec238c5f9e2ce2041411c36b373df"
+    expected = deepcopy(frozen)
+    hashes = expected["reader"]["code"]
+    require(hashes["flash.py"] == old)
+    hashes["flash.py"] = new
+    require(expected == active and shards)
+    changes = {}
+    for name in shards:
+        batch = root / name_ok(name)
+        manifest = read(batch / "manifest.json")
+        update = read(batch / "recovery-update.json")
+        require(
+            sha((batch / "manifest.json").read_bytes())
+            == read(batch / "manifest.sha256")
+            == update["manifest"]
+            and manifest["versions"]["training/flash.py"] == old
+            and update["versions"]["training/flash.py"] == new
+        )
+        changes[name] = sha(encoded(update))
+    return dict(before=sha(encoded(frozen)), after=sha(encoded(active)), updates=changes)
+
+
 def deliver(root, *, rescreen=False, offline=False, pass_policy=None):
     from training import occ_gate, post_rollout, verify_index
     from backends import analysis_host
 
     p = experiment(root)
+    reader_update = None
     version = p.get("post_rollout")
     folder = root / "post-rollout" / post_rollout.VERSION
     if rescreen or version or (folder / "protocol.json").exists():
@@ -730,7 +758,8 @@ def deliver(root, *, rescreen=False, offline=False, pass_policy=None):
         active = post_rollout.policy(
             p["config"]["judge"], p["config"].get("training_tokenizer")
         )
-        require(version is None or version == active)
+        if version is not None and version != active:
+            reader_update = validate_review_reader(root, p["shards"], version, active)
         version = active
     require(not offline or version)
     active_policy = (
@@ -758,6 +787,10 @@ def deliver(root, *, rescreen=False, offline=False, pass_policy=None):
         for r in json.loads(data)["rows"]
     ]
     require(not found)
+    if reader_update is not None:
+        require(all(not row.get("selected") or row["version"] == version["reader"]
+                    for _, _, row in ordered))
+        freeze(folder / "reader-update.json", reader_update)
     output = root
     occ_struct_report = None
     occ_qual_report = None

@@ -369,6 +369,38 @@ class Recovery(unittest.TestCase):
                 accounting.category(problem, {"termination": "error"}), expected
             )
 
+    def test_post_rollout_migration(self):
+        from core import campaign
+        from core.files import sha, encoded
+
+        old = "42d95f5fbfa5a75f9d7a23c235f9d6f68a700e445710b255ee11148bfe3a44ab"
+        new = "feb1d5a4bb672603c36c0d3dc4ef8893092ec238c5f9e2ce2041411c36b373df"
+        frozen = {"judge": "independent", "reader": {"code": {"flash.py": old}}}
+        active = {"judge": "independent", "reader": {"code": {"flash.py": new}}}
+        b = self.b / "batch"
+        manifest = {"versions": {"training/flash.py": old}}
+        freeze(b / "manifest.json", manifest)
+        freeze(b / "manifest.sha256", sha(encoded(manifest)))
+        validate = campaign.validate_review_reader
+        with self.assertRaises(FileNotFoundError):
+            validate(self.b, ["batch"], frozen, active)
+        freeze(
+            b / "recovery-update.json",
+            {
+                "manifest": sha(encoded(manifest)),
+                "versions": {"training/flash.py": new},
+            },
+        )
+        binding = validate(self.b, ["batch"], frozen, active)
+        self.assertEqual(binding["before"], sha(encoded(frozen)))
+        self.assertEqual(binding["after"], sha(encoded(active)))
+        for change in (
+            {"judge": "other"},
+            {"reader": {"code": {"flash.py": "arbitrary"}}},
+        ):
+            with self.assertRaises(ValueError):
+                validate(self.b, ["batch"], frozen, {**active, **change})
+
     def test_counts(self):
         with (
             patch.object(flash, "project", return_value={}),
