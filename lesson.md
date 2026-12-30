@@ -2,6 +2,8 @@
 
 ## 模型配置与多轮思考回传
 
+**AbraLite 回放 Carbon 时，按请求里的 `reasoning_details` 还原历史思考。** Pi 回传的是分块文本，直接取 `reasoning_content` 会把正常工具往返误切成多段，上一段随即触发 OCC 的末轮角色检查。先核对请求与响应摘要，再按顺序拼接实际回传的 `reasoning.text`。空工具结果只在轮次、调用 ID 和原始空值一致时识别 Pi 的占位符。缺图或真实历史改写仍须切段，逐段校验。[Task-40 核查](abra-tasks/task-40-traj2task-rollout/report.md#整轨筛选与质量审计)和[回归测试](general-rollout/tests/test_lite.py)覆盖这两类情况。
+
 **核对 Time Guard 续答时的实际系统提示。** Pi 1.0.0 中断后清除本轮提示配置，提醒触发的自定义消息会跳过 `before_agent_start`。在 general 的请求上下文中恢复原任务提示，比较中断前后的系统消息和工具，并确认续答结束后才回收原容器。见 [Task-36 的 guard 用例](abra-experiments/task-36-abralite-general/check.py)。
 
 **单轮闭卷评测优先采用 256K 输出上限（`general_eval_v2`），不建议高并发直接放开到 1M。** [Task-34](abra-tasks/task-34-deepseek-1214-11source1226/plan.md) 主批以单轮 1M 上下文（`contextWindow=1,000,000`、`maxTokens=1,000,000`）启动实测表明：① 输出落于 `128K–256K` 的 93 题回收 18 个满分（`apex 2/2`、`arxivmath 9/12`、`hle_diamond 6/74`、`mmmu_pro 1/2`），吃满有效涨分；② 超过 `256K` 仅 21 题（`arxivmath 4`、`hle_diamond 17`），仅 3 题答对，几乎零收益；③ 512 路高并发叠加长尾 1M 死循环推高推理节点 KV Cache 压力，在 `07:25–07:42 UTC` 诱发集中 SSE 中途断流（单分钟最高 39 次，140 题 4 轮重试耗尽），降至 256 路与补测子批 256K + 96 路后均实现零断流隔离。后续标准横向评测默认复用 [eval-recipes/general_eval_v2/](eval-recipes/general_eval_v2/README.md)（单轮 256K、多轮保持 320K / 64K）。

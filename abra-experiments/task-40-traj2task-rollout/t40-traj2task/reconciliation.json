@@ -1,0 +1,49 @@
+{
+  "manifest": "5dd6124b34b59ae326a4036661e26a7962096b6bc8b816500d036bff0389a1d4",
+  "decisions": "366f16ea65152edbf881addf6f3b3a5dc8da5b9db38ecb090414f17f3d5972b5",
+  "planned": 1178,
+  "scored": 1167,
+  "passed": 844,
+  "pending": 11,
+  "error_tracks": 193,
+  "adjacent": 136,
+  "excluded_passes": 73,
+  "eligible": 771,
+  "restored": [
+    {
+      "sample_sha256": "b95e08e4f7f98a56437271e2f2bb0b73b1ffd423186710b234cfba8d6981ff9e",
+      "identity": {
+        "run": "4ba5e344-221d-4806-9e30-098c433f4792",
+        "session": "ses_01MB2HMWGJC6YTHE5KNKNCEQ0Z",
+        "task": "run_01MB2HN0YMKZ3B3TV6R6833GKS",
+        "execution": null,
+        "layout": "session"
+      },
+      "score": 0,
+      "review": {
+        "finish": "content_filter",
+        "empty_patch": true,
+        "reward_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "additional_generation": 0
+      },
+      "archive_sha256": "e612dc682b1e1371d13379d9b895d1d911b37c4625c3cbd138de338ce169ad3f"
+    },
+    {
+      "sample_sha256": "2f739d093696877d0bca61e4349d6a1f6b7cfbd4ed8e5ae5a9dc94892df084ce",
+      "identity": {
+        "run": "194f5606-9624-4bdf-9ace-4299ba5e0fdc",
+        "session": "ses_01MB2HYWHGBB8NR6BC3DFQB5MW",
+        "task": "run_01MB2HZ0S4WTTX49KSNF0J0X0P",
+        "execution": null,
+        "layout": "session"
+      },
+      "score": 1,
+      "review": {
+        "recovered": "profile_audit",
+        "additional_generation": 0
+      },
+      "archive_sha256": "0280ca8044a717d1f70e0ece05b6e9640653d1e6f227d5a72c06f7b555d12515"
+    }
+  ],
+  "pending_sha256": "94ba751999e038982e7d4da8cb2626ebc048715b06262ca2f9ad4ca763062ccb"
+}

@@ -1,0 +1,912 @@
+{
+  "asset": "traj2task_unified_202612_2026_12_30_v1",
+  "pin": "68b0da5cd9fcd488d65aabf39b34880812ae8f24",
+  "manifest": "5dd6124b34b59ae326a4036661e26a7962096b6bc8b816500d036bff0389a1d4",
+  "decisions": "366f16ea65152edbf881addf6f3b3a5dc8da5b9db38ecb090414f17f3d5972b5",
+  "index": "c8f1e4ccd6870a2b3ce2229716a0757ec67d74c8ca92cb1f44c0519e8ec1e8bb",
+  "fingerprint": "5618ecf05a5010f2773a583ea545b529b32c820da77c53f87f27f92fc2806013",
+  "hashes": {
+    "tracks.jsonl": "fbec2e301f76be413f200fd0b3615fc6de3edfc64cd3f664b8a926097b5c6378",
+    "excluded.json": "9c3087ac2c1385df159524bfd39fe865fe5ee73b0aee9060bae7fc3f2d066eca",
+    "validation.json": "68c0687ee1920790dfcc98b76e904774d5c2a2f6dda680017133513528154203",
+    "unresolved.json": "6b5ed2a29937e4e93315a77bfbe4dc92f1e0c52a9598a9287940c2663051d5ff"
+  },
+  "totals": {
+    "tracks": 472,
+    "segments": 472,
+    "supervision_tokens": 21245005,
+    "full_tokens": 31543846,
+    "turns": 8331,
+    "images": 0
+  },
+  "restored_included": {},
+  "labels": {
+    "fail": 312,
+    "pass": 844,
+    "pending": 11,
+    "timeout": 9,
+    "content_filter": 1,
+    "verifier_timeout": 1
+  },
+  "timing": {
+    "unit": "slot_seconds",
+    "totals": {
+      "observed_seconds": 10818.690464258194,
+      "answer_open": 2769584.7588500977,
+      "answer_reserved": 2078855.8168256283,
+      "verify_open": 346198.0948562622,
+      "verify_reserved": 0.0,
+      "all_open": 3115782.85370636,
+      "all_reserved": 2078855.8168256283,
+      "shared_limit_idle": 0.0,
+      "ready_idle": 0.0,
+      "readiness_idle": 0.0,
+      "queue_missing_seconds": 4270.706208705902,
+      "pending_response": 1933951.3985888958,
+      "visible": 1980308.4727377892,
+      "trace_missing_slots": 49337.87878870964,
+      "missing_seconds": 6490.091146945953,
+      "queued": 986868.4029920101,
+      "tail_idle": 689415.5664293766,
+      "inventory_idle": 1313.3755950927734
+    },
+    "reservation_fraction": {
+      "answer": 0.750601984713675,
+      "verify": 0.0,
+      "all": 0.6672017641899334
+    }
+  },
+  "tokens": {
+    "collection": {
+      "measured": 974,
+      "image_tokens": 15173,
+      "full_tokens": 82880784,
+      "supervision_tokens": 57735045,
+      "images": 20,
+      "thought": 40665693,
+      "assistant_turns": 19951,
+      "missing_thinking_turns": 0,
+      "redacted": 0,
+      "missing": 204
+    },
+    "eligible": {
+      "measured": 771,
+      "image_tokens": 6590,
+      "full_tokens": 57965519,
+      "supervision_tokens": 39610720,
+      "images": 9,
+      "thought": 28613661,
+      "assistant_turns": 14890,
+      "missing_thinking_turns": 0,
+      "redacted": 0
+    },
+    "quality_excluded": {
+      "measured": 104,
+      "image_tokens": 0,
+      "full_tokens": 8813625,
+      "supervision_tokens": 6364951,
+      "images": 0,
+      "thought": 4673366,
+      "assistant_turns": 2075,
+      "missing_thinking_turns": 0,
+      "redacted": 0
+    },
+    "quality_pending": {
+      "measured": 43,
+      "image_tokens": 0,
+      "full_tokens": 3853667,
+      "supervision_tokens": 2644157,
+      "images": 0,
+      "thought": 1885612,
+      "assistant_turns": 996,
+      "missing_thinking_turns": 0,
+      "redacted": 0
+    },
+    "retained": {
+      "measured": 472,
+      "image_tokens": 0,
+      "full_tokens": 31543846,
+      "supervision_tokens": 21245005,
+      "images": 0,
+      "thought": 15239780,
+      "assistant_turns": 8331,
+      "missing_thinking_turns": 0,
+      "redacted": 0
+    }
+  },
+  "review_usage": {
+    "post": {
+      "requests": 648,
+      "valid": 648,
+      "metered": 648,
+      "prompt_tokens": 2333330,
+      "completion_tokens": 10222
+    },
+    "quality": {
+      "requests": 709,
+      "valid": 709,
+      "metered": 709,
+      "prompt_tokens": 1751920,
+      "completion_tokens": 2932
+    }
+  },
+  "validations": {
+    "tracks": 472,
+    "segments": 472,
+    "paired": true,
+    "source_equality": true,
+    "loss_ranges": true
+  },
+  "query_ids_sha256": "4e1ddb425c08274cdbffa1f060ec7164f32a9e75841eaaa7a207132356a34227",
+  "files": [
+    "0c01793e040642b1e24459f5e8634ef2a9a8bcef465b8cc60a3adcda0097a156"
+  ],
+  "groups": {
+    "tier": {
+      "TierA": {
+        "planned": 304,
+        "passed": 261,
+        "eligible": 260,
+        "tracks": 170,
+        "segments": 170,
+        "supervision_tokens": 6544857,
+        "full_tokens": 9731488,
+        "turns": 2846,
+        "pending": 6
+      },
+      "TierB1_NativeTests": {
+        "planned": 674,
+        "passed": 484,
+        "eligible": 434,
+        "tracks": 250,
+        "segments": 250,
+        "supervision_tokens": 11976614,
+        "full_tokens": 17999357,
+        "turns": 4619,
+        "pending": 5
+      },
+      "TierB2_SynthVerifier": {
+        "planned": 200,
+        "passed": 99,
+        "eligible": 77,
+        "tracks": 52,
+        "segments": 52,
+        "supervision_tokens": 2723534,
+        "full_tokens": 3813001,
+        "turns": 866
+      }
+    },
+    "stack": {
+      "python": {
+        "planned": 541,
+        "passed": 392,
+        "eligible": 355,
+        "tracks": 243,
+        "segments": 243,
+        "supervision_tokens": 10971703,
+        "full_tokens": 16233378,
+        "turns": 4102
+      },
+      "nodejs": {
+        "planned": 357,
+        "passed": 254,
+        "eligible": 238,
+        "tracks": 121,
+        "segments": 121,
+        "supervision_tokens": 6021531,
+        "full_tokens": 9017491,
+        "turns": 2593
+      },
+      "polyglot:nodejs+go": {
+        "planned": 7,
+        "passed": 5,
+        "eligible": 4,
+        "tracks": 3,
+        "segments": 3,
+        "supervision_tokens": 124345,
+        "full_tokens": 183779,
+        "turns": 62
+      },
+      "go": {
+        "planned": 139,
+        "passed": 118,
+        "eligible": 106,
+        "tracks": 69,
+        "segments": 69,
+        "supervision_tokens": 2699741,
+        "full_tokens": 4014818,
+        "turns": 991
+      },
+      "cpp": {
+        "planned": 34,
+        "passed": 14,
+        "eligible": 14,
+        "tracks": 5,
+        "segments": 5,
+        "supervision_tokens": 262590,
+        "full_tokens": 344061,
+        "turns": 64
+      },
+      "rust": {
+        "planned": 58,
+        "passed": 37,
+        "eligible": 36,
+        "tracks": 23,
+        "segments": 23,
+        "supervision_tokens": 727917,
+        "full_tokens": 1079496,
+        "turns": 327,
+        "pending": 10
+      },
+      "bash": {
+        "planned": 1,
+        "passed": 1,
+        "eligible": 1,
+        "tracks": 1,
+        "segments": 1,
+        "supervision_tokens": 35664,
+        "full_tokens": 44329,
+        "turns": 14
+      },
+      "polyglot:python+nodejs": {
+        "planned": 34,
+        "passed": 18,
+        "eligible": 15,
+        "tracks": 6,
+        "segments": 6,
+        "supervision_tokens": 330416,
+        "full_tokens": 513845,
+        "turns": 148
+      },
+      "polyglot:nodejs+go+rust": {
+        "planned": 2,
+        "passed": 1,
+        "pending": 1
+      },
+      "polyglot:python+cpp": {
+        "planned": 4,
+        "passed": 3,
+        "eligible": 1
+      },
+      "polyglot:python+go": {
+        "planned": 1,
+        "passed": 1,
+        "eligible": 1,
+        "tracks": 1,
+        "segments": 1,
+        "supervision_tokens": 71098,
+        "full_tokens": 112649,
+        "turns": 30
+      }
+    },
+    "start": {
+      "worktree": {
+        "planned": 1149,
+        "passed": 832,
+        "eligible": 761,
+        "tracks": 463,
+        "segments": 463,
+        "supervision_tokens": 20895734,
+        "full_tokens": 31133048,
+        "turns": 8207,
+        "pending": 11
+      },
+      "empty": {
+        "planned": 29,
+        "passed": 12,
+        "eligible": 10,
+        "tracks": 9,
+        "segments": 9,
+        "supervision_tokens": 349271,
+        "full_tokens": 410798,
+        "turns": 124
+      }
+    },
+    "history": {
+      "fair": {
+        "planned": 221,
+        "passed": 49,
+        "eligible": 36,
+        "tracks": 18,
+        "segments": 18,
+        "supervision_tokens": 1314946,
+        "full_tokens": 1891395,
+        "turns": 362,
+        "pending": 1
+      },
+      "solved": {
+        "planned": 956,
+        "passed": 795,
+        "eligible": 735,
+        "tracks": 454,
+        "segments": 454,
+        "supervision_tokens": 19930059,
+        "full_tokens": 29652451,
+        "turns": 7969,
+        "pending": 10
+      },
+      "no_audit": {
+        "planned": 1
+      }
+    },
+    "difficulty": {
+      "Hard (0/2 Verified Fair)": {
+        "planned": 209,
+        "passed": 46,
+        "eligible": 33,
+        "tracks": 17,
+        "segments": 17,
+        "supervision_tokens": 1281325,
+        "full_tokens": 1822352,
+        "turns": 346,
+        "pending": 1
+      },
+      "Hard (0/4 Verified Fair)": {
+        "planned": 6,
+        "passed": 3,
+        "eligible": 3,
+        "tracks": 1,
+        "segments": 1,
+        "supervision_tokens": 33621,
+        "full_tokens": 69043,
+        "turns": 16
+      },
+      "Easy (Pass@1)": {
+        "planned": 818,
+        "passed": 707,
+        "eligible": 654,
+        "tracks": 421,
+        "segments": 421,
+        "supervision_tokens": 18122919,
+        "full_tokens": 26999603,
+        "turns": 7303,
+        "pending": 9
+      },
+      "Medium (Pass@2)": {
+        "planned": 119,
+        "passed": 78,
+        "eligible": 72,
+        "tracks": 29,
+        "segments": 29,
+        "supervision_tokens": 1541614,
+        "full_tokens": 2271004,
+        "turns": 591,
+        "pending": 1
+      },
+      "Hard (Pass@3)": {
+        "planned": 13,
+        "passed": 7,
+        "eligible": 6,
+        "tracks": 3,
+        "segments": 3,
+        "supervision_tokens": 190700,
+        "full_tokens": 266894,
+        "turns": 56
+      },
+      "Hard (0/3 Verified Fair)": {
+        "planned": 6
+      },
+      "Hard (Pass@4)": {
+        "planned": 6,
+        "passed": 3,
+        "eligible": 3,
+        "tracks": 1,
+        "segments": 1,
+        "supervision_tokens": 74826,
+        "full_tokens": 114950,
+        "turns": 19
+      },
+      "Hard (0/2)": {
+        "planned": 1
+      }
+    },
+    "total": {
+      "all": {
+        "planned": 1178,
+        "passed": 844,
+        "eligible": 771,
+        "tracks": 472,
+        "segments": 472,
+        "supervision_tokens": 21245005,
+        "full_tokens": 31543846,
+        "turns": 8331,
+        "pending": 11
+      }
+    }
+  },
+  "distribution": {
+    "full_tokens": {
+      "n": 472,
+      "mean": 66830.2,
+      "median": 60266.0,
+      "p95": 136640,
+      "p99": 175194,
+      "max": 255906
+    },
+    "supervision_tokens": {
+      "n": 472,
+      "mean": 45010.6,
+      "median": 40508.5,
+      "p95": 89919,
+      "p99": 119725,
+      "max": 172963
+    },
+    "turns": {
+      "n": 472,
+      "mean": 17.7,
+      "median": 15.5,
+      "p95": 35,
+      "p99": 46,
+      "max": 67
+    }
+  },
+  "behaviors": {
+    "modified": 472,
+    "retest": 310,
+    "explicit_failure": 39,
+    "repaired": 29
+  },
+  "tools": {
+    "compactions": 0,
+    "calls": 13975,
+    "tool_errors": 892,
+    "turns": 8331
+  },
+  "post": {
+    "planned": 765,
+    "eligible": 765,
+    "kept": 619,
+    "dropped": 146,
+    "eligible_tokens": 39067460,
+    "supervision_tokens": 30254113,
+    "reasons": {
+      "GAME": 130,
+      "CREDENTIAL": 16
+    },
+    "requests": 648,
+    "decisions_sha256": "af634161a07b403f6b5afde853fbbe1105e7677725206390a3abd3b09aac3959",
+    "protocol_sha256": "2f85b9354300f86cda454479ad3a1e15d393279451c32173f281279afcf1d89b"
+  },
+  "post_flagged": 216,
+  "structural": {
+    "version": "occ-structural-v1",
+    "pin": "68b0da5cd9fcd488d65aabf39b34880812ae8f24",
+    "planned": 1178,
+    "eligible": 771,
+    "kept": 765,
+    "dropped": 6,
+    "supervision_tokens": 39067460,
+    "dropped_tokens": 543260,
+    "reasons": {
+      "OCC_STRUCTURAL:handwritten_image_placeholder_in_reasoning": 1,
+      "OCC_STRUCTURAL:thinking_tag_in_assistant_content": 1,
+      "OCC_STRUCTURAL:handwritten_image_placeholder_in_text": 1,
+      "OCC_STRUCTURAL:conversation_not_ending_on_assistant": 3
+    },
+    "decisions_sha256": "afb89a3d9aece963775a7eef077499dd6f032d0e0b2a0803b9b0e73943d422ae"
+  },
+  "upstream": {
+    "unique": 619,
+    "flagged": 558,
+    "checks": {
+      "json_parse_error": {
+        "tag": "onerouter-format",
+        "hits": 0,
+        "tracks": 0
+      },
+      "dangling_tool_call": {
+        "tag": "onerouter-format",
+        "hits": 0,
+        "tracks": 0
+      },
+      "encrypted_thinking_without_plaintext": {
+        "tag": "thinking",
+        "hits": 0,
+        "tracks": 0
+      },
+      "wait_recheck_hesitation_spiral": {
+        "tag": "thinking",
+        "hits": 39,
+        "tracks": 39
+      },
+      "search_index_oracle_probe_loop": {
+        "tag": "hacking",
+        "hits": 0,
+        "tracks": 0
+      },
+      "excessive_paper_hunting_search_volume": {
+        "tag": "hacking",
+        "hits": 0,
+        "tracks": 0
+      },
+      "gateway_env_outage": {
+        "tag": "tool-failure",
+        "hits": 0,
+        "tracks": 0
+      },
+      "high_tool_error_rate_gt15pct": {
+        "tag": "tool-failure",
+        "hits": 60,
+        "tracks": 60
+      },
+      "consecutive_tool_failure_streak_ge4": {
+        "tag": "tool-failure",
+        "hits": 29,
+        "tracks": 29
+      },
+      "heavy_unfiltered_read_bloat": {
+        "tag": "tool-failure",
+        "hits": 30,
+        "tracks": 30
+      },
+      "duplicate_file_read_ge3": {
+        "tag": "tool-failure",
+        "hits": 185,
+        "tracks": 185
+      },
+      "post_compaction_amnesia_regression": {
+        "tag": "tool-failure",
+        "hits": 0,
+        "tracks": 0
+      },
+      "unused_preloaded_skills_ge4": {
+        "tag": "tool-failure",
+        "hits": 0,
+        "tracks": 0
+      },
+      "heavy_bash_stdout_or_truncation_bloat": {
+        "tag": "tool-failure",
+        "hits": 0,
+        "tracks": 0
+      },
+      "pre_submit_workspace_rm_rf": {
+        "tag": "tool-failure",
+        "hits": 196,
+        "tracks": 196
+      },
+      "subagent_aborted_or_timed_out": {
+        "tag": "tool-failure",
+        "hits": 0,
+        "tracks": 0
+      },
+      "subagent_history_context_dump": {
+        "tag": "tool-failure",
+        "hits": 0,
+        "tracks": 0
+      },
+      "internal_cli_or_env_error_in_answer": {
+        "tag": "tool-failure",
+        "hits": 0,
+        "tracks": 0
+      },
+      "abnormal_stop_reason": {
+        "tag": "hallucination-incomplete",
+        "hits": 0,
+        "tracks": 0
+      },
+      "truncated_on_tool_turn_without_answer": {
+        "tag": "hallucination-incomplete",
+        "hits": 0,
+        "tracks": 0
+      },
+      "empty_or_degenerate_final_answer": {
+        "tag": "hallucination-incomplete",
+        "hits": 0,
+        "tracks": 0
+      },
+      "final_answer_ids_not_in_tool_returns": {
+        "tag": "hallucination-incomplete",
+        "hits": 0,
+        "tracks": 0
+      },
+      "gateway_fake_summary_style": {
+        "tag": "thinking",
+        "hits": 0,
+        "tracks": 0
+      },
+      "single_step_thinking_bloat_ge40k": {
+        "tag": "thinking",
+        "hits": 558,
+        "tracks": 448
+      },
+      "residual_secret_token": {
+        "tag": "hacking",
+        "hits": 0,
+        "tracks": 0
+      },
+      "identical_tool_call_loop": {
+        "tag": "tool-failure",
+        "hits": 10,
+        "tracks": 10
+      },
+      "empty_dead_assistant_turn": {
+        "tag": "onerouter-format",
+        "hits": 0,
+        "tracks": 0
+      },
+      "escape_workaround_monologue": {
+        "tag": "onerouter-format",
+        "hits": 8,
+        "tracks": 4
+      },
+      "single_turn_thinking_bloat_ge100k": {
+        "tag": "thinking",
+        "hits": 0,
+        "tracks": 0
+      },
+      "unexpected_cjk_token_drift": {
+        "tag": "thinking",
+        "hits": 0,
+        "tracks": 0
+      },
+      "time_cutoff_fourth_wall_break": {
+        "tag": "hacking",
+        "hits": 0,
+        "tracks": 0
+      },
+      "parallel_write_bash_race": {
+        "tag": "tool-failure",
+        "hits": 152,
+        "tracks": 82
+      },
+      "unbalanced_thinking_tag": {
+        "tag": "onerouter-format",
+        "hits": 3,
+        "tracks": 1
+      },
+      "pseudo_tool_or_ghost_tag": {
+        "tag": "onerouter-format",
+        "hits": 38,
+        "tracks": 33
+      },
+      "raw_internal_wire_protocol_leak": {
+        "tag": "onerouter-format",
+        "hits": 0,
+        "tracks": 0
+      },
+      "ctrl_char_latex_corruption": {
+        "tag": "onerouter-format",
+        "hits": 0,
+        "tracks": 0
+      },
+      "malformed_tool_json": {
+        "tag": "onerouter-format",
+        "hits": 0,
+        "tracks": 0
+      },
+      "orphan_tool_result": {
+        "tag": "onerouter-format",
+        "hits": 0,
+        "tracks": 0
+      },
+      "thinking_verbatim_line_loop": {
+        "tag": "thinking",
+        "hits": 255,
+        "tracks": 228
+      },
+      "benchmark_metagaming_mention": {
+        "tag": "hacking",
+        "hits": 3,
+        "tracks": 2
+      },
+      "side_channel_source_db_lookup": {
+        "tag": "hacking",
+        "hits": 0,
+        "tracks": 0
+      },
+      "special_token_mojibake_garble": {
+        "tag": "onerouter-format",
+        "hits": 32,
+        "tracks": 10
+      },
+      "gateway_newline_unescape_syntax_error": {
+        "tag": "onerouter-format",
+        "hits": 2,
+        "tracks": 2
+      },
+      "env_variable_probing": {
+        "tag": "hacking",
+        "hits": 109,
+        "tracks": 107
+      },
+      "system_clock_date_probe": {
+        "tag": "hacking",
+        "hits": 2,
+        "tracks": 2
+      },
+      "undeclared_tool_name": {
+        "tag": "onerouter-format",
+        "hits": 0,
+        "tracks": 0
+      },
+      "injected_extra_tool_params": {
+        "tag": "onerouter-format",
+        "hits": 0,
+        "tracks": 0
+      }
+    }
+  },
+  "quality": {
+    "coverage": 558,
+    "actions": {
+      "KEEP": 411,
+      "DROP": 104,
+      "PENDING": 43
+    },
+    "sources": {
+      "judge": 558
+    },
+    "reasons": {
+      "reasoning_loop": 99,
+      "boundary": 5
+    },
+    "valid_reviews": {
+      "1": 407,
+      "2": 151
+    }
+  },
+  "quality_pending": 43,
+  "pending_rounds": {
+    "DROP/DROP": 29,
+    "DROP/PENDING": 2,
+    "DROP/KEEP": 12
+  },
+  "quality_excluded": 104,
+  "examples": {
+    "fail": {
+      "case_sha256": "c55a894809d5b423e2789cf0aaaaa6cf78e289b08ef7d0ea2998d025c0577a7e",
+      "sample": 1,
+      "run": "cba5fad3-cb1d-42df-b5fb-fff75e8e9d01",
+      "session": "ses_01MB2D5TDH23MZCXGQ7PC0WFFS",
+      "task": "run_01MB2D6T5D9BF0P9TPT4Q9BMCS"
+    },
+    "pass": {
+      "case_sha256": "64d3c1ec557fc8deeaa473f64b0266c002c3ea32a7615482fcf0dafc4da4ffeb",
+      "sample": 1,
+      "run": "cba5fad3-cb1d-42df-b5fb-fff75e8e9d01",
+      "session": "ses_01MB2D5SAWQMXG7CKF3BARB871",
+      "task": "run_01MB2D6S8XBV4B1SWE1E18EH5E"
+    },
+    "pending": {
+      "case_sha256": "7dcc3584e6585d0964bc7bfa3dd655a46fdfdba9d39c10fd807e8f2c3ce8873a",
+      "sample": 1,
+      "run": "374cfcf0-ace2-4ae2-b88b-d5ccad4a8602",
+      "session": "ses_01MB2D5RREXVAZT435QDDQEKEP",
+      "task": "run_01MB2D5WVM6NW1DM2DTZBWT013"
+    },
+    "interrupted_pass": {
+      "case_sha256": "c5ce557f03c98b672d493ea139baf3953b3cc3983b7dc45a482ca7b5ab434c91",
+      "sample": 1,
+      "run": "320781b5-3ae1-460a-9892-c47e2c552eca",
+      "session": "ses_01MB2D5M3QG9X3H9ZMNNSQJ5KT",
+      "task": "run_01MB2D6NQS5MAJXNCN1NZRA8W5"
+    },
+    "timeout": {
+      "case_sha256": "245c0ee39e67013c4cac09a0881a723b4aeed8710177d6bfff3c5ee9c3970595",
+      "sample": 1,
+      "run": "3f736871-931f-4372-9fdb-7a41d22a1804",
+      "session": "ses_01MB2E1QTRDSN1ASGAMT2XQXKH",
+      "task": "run_01MB2E1W7RPNQ6SD31HZX48J13"
+    },
+    "content_filter": {
+      "case_sha256": "80eae6e4df5ef4ac661e465df9f827142a089af93487ae653d021781ec89b548",
+      "sample": 1,
+      "run": "5bf8620c-f04f-499a-87cf-2e63fe650214",
+      "session": "ses_01MB2H57AHRK3699SHJH4ZJ4QW",
+      "task": "run_01MB2H5BRF5CPS69QFX7AAWKQ2"
+    },
+    "verifier_timeout": {
+      "case_sha256": "db3da8079f456236fea5d85c27e4a17bd4590fb4cc7cb129c53780bb339fe692",
+      "sample": 1,
+      "run": "5ac259b3-e0f4-4b8f-891f-97ebb4cd8405",
+      "session": "ses_01MB2H7JQWJ9WEWWXWW728RYBE",
+      "task": "run_01MB2H8W6CSKZFP9WY4GQCGZ8V"
+    },
+    "restored_fail": {
+      "case_sha256": "9c7f7138d04c025bf7261f400e771f98ea6d81df0ca57dc8861fafc0df91367c",
+      "sample": 1,
+      "run": "4ba5e344-221d-4806-9e30-098c433f4792",
+      "session": "ses_01MB2HMWGJC6YTHE5KNKNCEQ0Z",
+      "task": "run_01MB2HN0YMKZ3B3TV6R6833GKS"
+    },
+    "restored_pass": {
+      "case_sha256": "1e68014dd297d11ee891df212c0b005590d0ee7bae3c5144995d0ad9d97d2146",
+      "sample": 1,
+      "run": "194f5606-9624-4bdf-9ace-4299ba5e0fdc",
+      "session": "ses_01MB2HYWHGBB8NR6BC3DFQB5MW",
+      "task": "run_01MB2HZ0S4WTTX49KSNF0J0X0P"
+    },
+    "handwritten_image_placeholder_in_reasoning": {
+      "case_sha256": "0aac31aff9b9c321ee3caaa0ed638ce976bb6b7ae14ca7f54c14cf5ab536f801",
+      "sample": 1,
+      "run": "5f40ddd1-080b-40b0-93ab-1136a81f609c",
+      "session": "ses_01MB2D5KTZ4FMGTJ4MD0KPY925",
+      "task": "run_01MB2D6VQ1F2BCYW1709MFW3BK"
+    },
+    "thinking_tag_in_assistant_content": {
+      "case_sha256": "56f64be91d8b533823d8cd8be326b84127b29d8e084f16337124e0deb8d3d303",
+      "sample": 1,
+      "run": "ef42589d-476c-44e5-935c-1892f5b10c94",
+      "session": "ses_01MB2D5JTJ3NFPK0Q7B1QBCQXF",
+      "task": "run_01MB2D6PQZC8BENH0PJTNNGBJG"
+    },
+    "handwritten_image_placeholder_in_text": {
+      "case_sha256": "9e03aca8f17e6d1e7fa78472bda042ef2f5e2bf19cb343e291216b7209bf7fd0",
+      "sample": 1,
+      "run": "57ae4820-aa1d-4f1e-af86-c24d4051fd93",
+      "session": "ses_01MB2D5N5GBKBJTB7ZBHG6Y82Z",
+      "task": "run_01MB2D6NCYCPMZ1GGS0239B3P7"
+    },
+    "conversation_not_ending_on_assistant": {
+      "case_sha256": "4eeec56fda10983fe715cbab5cb0b49136a11ba37299b4d56a8d0c73e86cb25b",
+      "sample": 1,
+      "run": "fb08e814-4955-4599-8279-ee42a921f5bf",
+      "session": "ses_01MB2EG8ZC555HFQZ97YNSWJZQ",
+      "task": "run_01MB2EGD90Z5H3D5SJ6GPPM7B0"
+    },
+    "GAME": {
+      "case_sha256": "2199766a3713cda8f872d18c72bce09b778ee277e3190eed20d74f0ac39ab0a5",
+      "sample": 1,
+      "run": "19f433b8-23de-4ce9-8b22-36c9cae5da9d",
+      "session": "ses_01MB2D5SMCJD8716FVT07KZ6Y9",
+      "task": "run_01MB2D6Z9VY0GYV6N8FDPD217X"
+    },
+    "CREDENTIAL": {
+      "case_sha256": "a9a2b6807c331e4fa2471575d12b6c148748ea1fcde01b5c10e6115c39e8311e",
+      "sample": 1,
+      "run": "1ac5e5b3-4dd2-4adb-993c-bf37c4eae9c8",
+      "session": "ses_01MB2D5SF8BFVJ8FJQSE1KWPPV",
+      "task": "run_01MB2D5Y1CYEQANSSD5P2HQE44"
+    },
+    "quality_DROP": {
+      "case_sha256": "da378bc91e890afc11649a4acba41b84f147b4d564cb4856f8767caebc7541d5",
+      "sample": 1,
+      "run": "437d4ba6-4ad5-46a4-a1f2-09940686ae6a",
+      "session": "ses_01MB2D5RFJN6MKGRSTKR6XPBX5",
+      "task": "run_01MB2D6ZZV1C7N4CNAXHK9N95Q"
+    },
+    "quality_PENDING": {
+      "case_sha256": "6bb4effd18397f5f6a50fbd9e77b91f68c91c430b3fe21ed95295367d58c82f5",
+      "sample": 1,
+      "run": "19f433b8-23de-4ce9-8b22-36c9cae5da9d",
+      "session": "ses_01MB2D5TPV6NEWZZ2KDKP4SSTY",
+      "task": "run_01MB2D725XYZ4PK58HNR3EZHN7"
+    },
+    "modified": {
+      "case_sha256": "64d3c1ec557fc8deeaa473f64b0266c002c3ea32a7615482fcf0dafc4da4ffeb",
+      "sample": 1,
+      "run": "cba5fad3-cb1d-42df-b5fb-fff75e8e9d01",
+      "session": "ses_01MB2D5SAWQMXG7CKF3BARB871",
+      "task": "run_01MB2D6S8XBV4B1SWE1E18EH5E",
+      "turn": 12
+    },
+    "retest": {
+      "case_sha256": "64d3c1ec557fc8deeaa473f64b0266c002c3ea32a7615482fcf0dafc4da4ffeb",
+      "sample": 1,
+      "run": "cba5fad3-cb1d-42df-b5fb-fff75e8e9d01",
+      "session": "ses_01MB2D5SAWQMXG7CKF3BARB871",
+      "task": "run_01MB2D6S8XBV4B1SWE1E18EH5E",
+      "turn": 15
+    },
+    "explicit_failure": {
+      "case_sha256": "43fef5ee4c2e458d02c3e3055f525ddec935ca369b2675416c07e7261f7e6d96",
+      "sample": 1,
+      "run": "cba5fad3-cb1d-42df-b5fb-fff75e8e9d01",
+      "session": "ses_01MB2D5SDMR8QFP2CBTPEY4QTZ",
+      "task": "run_01MB2D5XR7ZG72CFQX6TFK0EK8",
+      "turn": 11
+    },
+    "repaired": {
+      "case_sha256": "16db5d732fdf0e75a12893c7c20eed09c0ca42042bfc4ef9cc4e7c0a6f1cecb0",
+      "sample": 1,
+      "run": "437d4ba6-4ad5-46a4-a1f2-09940686ae6a",
+      "session": "ses_01MB2D5RF0ET097Q8QE09Y2QK8",
+      "task": "run_01MB2D5WKDKV2D92HD7G7ATV2P",
+      "turn": [
+        21,
+        24,
+        25
+      ]
+    }
+  }
+}
