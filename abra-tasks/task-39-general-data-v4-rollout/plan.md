@@ -66,7 +66,7 @@
 
 ## 执行进展
 
-**2026-12-30 11:54 UTC，7 个来源已登记 3,627 / 4,627 题。** eval-pre 在 11:16 全量扫描无在途、FC 无在用沙盒。CLI 0.1.21、Node 24.22.3，登录 owner 与模板匹配，清除 31 个普通变量及 24 个私密变量。已核对远端提交、构建 Run、镜像 OCI 标签与 DR 离线镜像摘要。作答与裁判额度无暂停记录。历史 558 个 Run 已于 11:04 核销，1,413 份历史实采摘要仅用于去重。
+**2026-12-30 11:59 UTC，7 个来源已登记 3,627 / 4,627 题。** eval-pre 在 11:16 全量扫描无在途、FC 无在用沙盒。CLI 0.1.21、Node 24.22.3，登录 owner 与模板匹配，清除 31 个普通变量及 24 个私密变量。已核对远端提交、构建 Run、镜像 OCI 标签与 DR 离线镜像摘要。作答与裁判额度无暂停记录。历史 558 个 Run 已于 11:04 核销，1,413 份历史实采摘要仅用于去重。
 
 | 本地 main 冻结提交及干净检出 | 批次 | 题数与依据 |
 |---|---|---|
@@ -77,10 +77,12 @@
 | `14b68e52ad2c159ecf1417914e099a33c3ba7196`，`.local/t39-spark` | [t39-05-spark](../../abra-experiments/task-39-general-data-v4-rollout/t39-05-spark/offline.json) | [SPARK](../../abra-experiments/task-39-general-data-v4-rollout/spark.json) 从 234,377 题选取 600 题，覆盖 10 个学科 |
 | `aa91a6164645c8be58bc041c9d6850bf255a7f83`，`.local/t39-env` | [t39-06-envfactory](../../abra-experiments/task-39-general-data-v4-rollout/t39-06-envfactory/offline.json) | [EnvFactory](../../abra-experiments/task-39-general-data-v4-rollout/envfactory.json) 250 题均完成初始状态重置及正反例回放，其中 171 题含历史对话。使用当前轮工具，名称分隔符按 Lite 接口转义 |
 
-主目录按数据集名组织适配器，工具审计按适配器需求启用。已冻结批次沿用其提交中的目录和题池标识，未重建索引或重提已采题。
+[进度查询](../../abra-experiments/task-39-general-data-v4-rollout/progress.py)读取各批快照和总额度，可按来源核对派发、判分和原轨计量。[交付配置](../../abra-experiments/task-39-general-data-v4-rollout/occ_config.yaml)按启动日记为 `2026-12-30-v4`，仅包含本轮七批。主目录按数据集名组织适配器，工具审计按适配器需求启用。已冻结批次沿用其提交中的目录和题池标识，未重建索引或重提已采题。
 
 **OpenResearcher 正在接入。** 已核验全部 6,102 题的三个分片。按[官方后端](https://github.com/TIGER-AI-Lab/OpenResearcher/blob/785fd6ba5fcbc068daa4a2f07bbe0964f2983c86/backend.py)的 BM25 路径在分析机处理 98 个语料分片，逐片校验摘要、隔离评测重合材料，再构建 Lucene 索引。已选出的 1,000 题均有原始跨站读页和读页后再次检索记录。题号按来源标识，评测题面、变体和材料仍跨来源比对。仅用 CPU，不下载或部署稠密索引。
 
 搜索、打开网页和页内查找使用来源工具参数，工具名中的句点按 Lite 约束改为下划线。沿用官方摘录、引用格式、判分模板和解析器，浏览器分页与链接编号在单题内维护。离线合成样例已验证三项工具、翻页、无效链接、判分正反例与答案隔离。按镜像实际层大小核算 [ACS 临时盘](../../docs/resources-config.md)，评测语料和其他题源不会随镜像进入访客环境。
 
-11:19:40 首次整批预留 256 个槽，64 个 Run 均已确认。平台分题状态在实际生成期间仍可能显示 queued。按[沙盒与请求记录](../../abra-experiments/task-39-general-data-v4-rollout/t39-01-dr/t39-01-dr-carbon/activity.json)核对可观测作答，按[调度状态](../../abra-experiments/task-39-general-data-v4-rollout/t39-01-dr/t39-01-dr-carbon/status.json)核对预留与判分。11:54 Web 513 题已全部派发，Finance 已派发 36 题。合计预留作答 256 题、已判分 288 题、隔离 0 题。首个抽查 Run `f2a7e5fd-2ee3-4523-8746-e71a50956c59` 的一份作答正常结束，5 次工具调用均无报错。各批在主工作区同名目录保存回执和冻结配置，通过 [balance](../../abra-experiments/task-39-general-data-v4-rollout/balance/history.jsonl) 共享上限。闭卷采用原始题面，先计算明确数值的精确有理数关系，再由[独立裁判](../../general-rollout/benchmarks/_carbon_closed.py)核对完整解法和评分条件。采集结果用于筛选，未采用外榜多采样协议。
+11:19:40 首次整批预留 256 个槽，64 个 Run 均已确认。平台分题状态在实际生成期间仍可能显示 queued。按[沙盒与请求记录](../../abra-experiments/task-39-general-data-v4-rollout/t39-01-dr/t39-01-dr-carbon/activity.json)核对可观测作答，按[调度状态](../../abra-experiments/task-39-general-data-v4-rollout/t39-01-dr/t39-01-dr-carbon/status.json)核对预留与判分。11:58:45 [DR 最后一份回执](../../abra-experiments/task-39-general-data-v4-rollout/t39-01-dr/dispatch.json)落盘，共 261 个已观测 Run，577 个不同输入与题池逐一相符。11:58:50 Nemotron 接续补位。11:59:30 DR 与 Nemotron 分别预留 252 和 4 个作答槽，DR 已判分 324 题，隔离 0 题。
+
+首个抽查 Run `f2a7e5fd-2ee3-4523-8746-e71a50956c59` 的一份作答正常结束，5 次工具调用均无报错。各批在主工作区同名目录保存回执和冻结配置，通过 [balance](../../abra-experiments/task-39-general-data-v4-rollout/balance/history.jsonl) 共享上限。闭卷采用原始题面，先计算明确数值的精确有理数关系，再由[独立裁判](../../general-rollout/benchmarks/_carbon_closed.py)核对完整解法和评分条件。采集结果用于筛选，未采用外榜多采样协议。
