@@ -74,3 +74,11 @@ Lite 在原仓库 `wndai/general` 开发，已推送 [eb3fd812e5328b5016725fd894
 - 复用固定版本的 OCC 结构检查。历史折叠和压缩若使上一段止于工具反馈，保留整轨与请求证据，按现行格式隔离，不补造助手轮。复查入口见[验收脚本](../../abra-experiments/task-36-abralite-general/README.md)。
 - 2026-12-28 只读核对 `origin/rollout-bio-kd` 的 [869d8994a073a96b92641e105cfcdc7b31f893a1](https://github.com/spxix/AbraLite/commit/869d8994a073a96b92641e105cfcdc7b31f893a1)，相对 v6.0 领先 8 个提交。与本方重叠的是 `Dockerfile` 和 `extensions/subagent.ts`。下次升级须复核镜像依赖与路径、子代理超时收尾和权限交集，重测顺序执行及图片折叠阈值。未合并上游。后续按[同步步骤](../../abra-experiments/task-36-abralite-general/README.md#上游同步)选择候选。
 - 2026-12-29，`abra-rollout` 的 `main` 从 `5d1402ad8e454f3948868329aaddcd3b9116e4ec` 更新至 [`a557ae7`](https://github.com/spxix/abra-rollout/commit/a557ae7970a69c7bb099cc92ebd695c209876525)，支持[显式设置 DinD 临时盘](../../general-rollout/README.md#沙箱资源与提交参数)。84 项离线测试通过，21 组未配置临时盘的请求与基线逐字节一致。自定义容量仅做 CLI 0.1.21 本地预检。
+
+## 2026-12-30 General 提示词与记忆配置
+
+`/SPXvePFS/users/wndai/AbraLite` 的 `wndai/general` 从 `eb3fd812e5328b5016725fd8948f62ab79bb9513` 更新至 [a01a0588fd805f8e295cc1c104e314a9282fe54f](https://github.com/spxix/AbraLite/commit/a01a0588fd805f8e295cc1c104e314a9282fe54f)。General 从 Pi 默认提示中移除沙盒外的 SDK 文档及环境变量说明，按权限附加记忆指南，再加载题目提供的项目说明。Bash 参数说明列出会话默认秒数、单次覆盖方式和整题截止限制。读取超长单行时返回预览，避免重复请求同一偏移量。
+
+`/SPXvePFS/users/wndai/abra-rollout` 的 `main` 从 `ddafe122388d86efa7c0c7d627a3e60d9f6d479c` 更新至 [df85b246b7c975f91e99374d7e1484f52e03cf81](https://github.com/spxix/abra-rollout/commit/df85b246b7c975f91e99374d7e1484f52e03cf81)。[Task-39](../../abra-experiments/task-39-general-data-v4-rollout/operate.py) 与 [Task-40](../../abra-experiments/task-40-traj2task-rollout/collect.py) 新建实验时沿用 [Lite 按工具权限启用记忆的默认策略](../../general-rollout/README.md#abralite-运行配置)。六种工具配置的合成请求与基线相比仅移除了记忆覆盖，六个已有批次保留冻结值。
+
+Lite 本地检查通过，Node 248 项通过、1 项跳过，Python 97 项通过、12 项跳过。编排侧 33 项单元测试通过。[回环验收](../../abra-experiments/task-36-abralite-general/README.md#本机复现)覆盖闭卷、自定义提示与默认 Pi 提示，核对工具、压缩、折叠、只读子会话和时间提醒后的实际请求。新提交尚未在 `eval-pre` 构建或验收，两套实验脚本仍引用已验收的 `eb3fd81` 构建。
