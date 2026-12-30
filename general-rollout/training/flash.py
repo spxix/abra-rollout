@@ -55,7 +55,14 @@ def original(ms, tools, trace):
         segment=0,
     )
     row = project(ms, tools, meta, dict(question=h, item="", batch="", policy=""))
-    info = measure(row, details=True)
+    try:
+        info = measure(row, details=True)
+    except ValueError:
+        # A failed assistant turn can lack a closing token. Never reconstruct
+        # a span or supply a zero token count for a malformed projection.
+        if trace.get("error_turns"):
+            return result
+        raise
     result.update(spans=info.pop("spans"), token_sha256=info.pop("digest"))
     info.update(
         assistant_turns=info.pop("turns"),

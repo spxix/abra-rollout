@@ -22,6 +22,18 @@ from .workers import pools
 MAX_UNACCEPTED_RETRIES = 2
 
 
+def judge_backoff(root, sample, exc):
+    # Reference disputes and failures before a teacher delivered an answer
+    # are local audit outcomes. Neither signals pressure on the judge.
+    from benchmarks._llm_judge import JudgeExhausted, TransportExhausted
+
+    if isinstance(exc, (InconclusiveVerifier, JudgeExhausted)):
+        return False
+    return isinstance(exc, (TransportExhausted, ConnectionError, TimeoutError)) or (
+        type(exc) is RuntimeError and str(exc) == "retryable judge transport failure"
+    )
+
+
 def recover_unaccepted(
     root, c, rec, data, q, *, max_retries=MAX_UNACCEPTED_RETRIES
 ):
@@ -337,6 +349,9 @@ def run(root, pilot=None, limit=None):
                 for k in ("owner", "tenant", "commit", "image", "revision")
             )
         )
+    from . import recovery
+    recovery.pending(root)
+    recovered_checks = set()
     used = owners(root, recs, rows)
     progress = Progress(root, rows, schedule, recs, used, c)
     merge = Merge(c)
@@ -493,7 +508,7 @@ def run(root, pilot=None, limit=None):
                             sample = by_path[key[1]]
                         if key[0] == "grade" and hasattr(
                             modules[sample.dataset], "judge_payload"
-                        ):
+                        ) and judge_backoff(root, sample, exc):
                             backoff_until = time.monotonic() + 90
                         if (
                             failures[key] >= 3
@@ -591,7 +606,7 @@ def run(root, pilot=None, limit=None):
                                         "taskId",
                                         "executionId",
                                     )
-                                }
+                                } | recovery.failure_code(x)
                                 for x in items
                             ],
                         ),
@@ -740,6 +755,12 @@ def run(root, pilot=None, limit=None):
                     max(0, sum(retained.values()) - len(sessions)),
                 )
                 last_activity = time.monotonic()
+            if sample_mode and not pilot and not q.paused() and progress.quarantine:
+                for recovered in recovery.recover(root,rows,recs,used,progress,recovered_checks,c):
+                    key = ("grade", str(recovered.path))
+                    failures.pop(key, None)
+                    retry.pop(key, None)
+                    event(root, "requeue", dataset=recovered.dataset, lane="answer", count=1)
             scored = progress.scores
             pending = []
             grading_backlog = collections.Counter()
@@ -1018,7 +1039,12 @@ def run(root, pilot=None, limit=None):
                 if any(waiting.values())
                 else "tail"
             )
+            submitted = recovery.counts(recs)
             snapshot = dict(
+                unique_samples=len(submitted),
+                unique_questions=len({(s.dataset,s.case) for s in submitted}),
+                answer_attempts=sum(submitted.values()),
+                repeat_attempts=sum(submitted.values())-len(submitted),
                 trace=trace,
                 idle_reason=idle_reason,
                 at=abra.now(),

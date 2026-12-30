@@ -128,6 +128,16 @@ def manifest(root, base, *, historical=False, archived=False):
         raise RolloutError("protocol_drift", "manifest", field="schedule")
     # Capacity changes and wire-audit fixes can coexist with unfinished dispatch.
     # Keep the original manifest, inputs, receipts and dispatcher immutable.
+    recovery_update = root / "recovery-update.json"
+    if recovery_update.exists() and not (historical or archived):
+        from . import recovery
+        binding=read(recovery_update)
+        expected=recovery.version(root,base)
+        if any(binding[k]!=v for k,v in expected.items()) or any(
+            sha((root/"runs"/rid/"receipt.json").read_bytes())!=h for rid,h in binding["receipts"].items()
+        ):
+            raise ValueError("recovery runtime drift")
+        historical=True
     change = root / "operational-update.json"
     if change.exists() and not (historical or archived):
         from . import campaign, allocation
