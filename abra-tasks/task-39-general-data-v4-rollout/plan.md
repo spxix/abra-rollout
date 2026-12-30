@@ -107,7 +107,7 @@
 
 **补采上限与切换。** [六批控制器升级核对](../../abra-experiments/task-39-general-data-v4-rollout/balance/recovery-ceilings.json)对应通用提交 `b08c32e3627f61a9f2ee24ed1a77a88ef79c3631`。DR 已结束。其余批次共保留切换前 1,765 份回执，逐级核对历次切换摘要、冻结输入和有效结果。Nemotron 原暂停由 5 道补采耗尽的题触发，核实后其余 11 道原题恢复补采。19:29 UTC 从所有批次的 3,553 次作答回执还原峰值 256，3,297 次已结束。Nemotron 105 题、Cisco 1 题已到三次上限，仍无交付，保留题额和原分母，不再派发。整批独立题额仍为 4,627。
 
-**隔离与恢复。** [通用补采](../../general-rollout/core/recovery.py)的 `a6b1e02` 增加 DinD 拉取超时分类。启动失败必须同时核实冻结镜像和输入、拉取时限、零模型请求、无交付和清理成功。原始失败记录留在原 Run，不能构造通过审计的回答。控制器 `56919ad` 增加跨题故障分流。20:33 UTC Cisco 在保留 504 份回执后恢复待补采的 8 题。触发暂停的 5 条记录包括 3 条补采耗尽、1 条独立裁判格式异常和 1 条同 Run 仍有其他任务进行的已证实中断。最后一项保留所有权至该 Run 终态。
+**隔离与恢复。** [两次切换摘要](../../abra-experiments/task-39-general-data-v4-rollout/balance/recovery-incidents.json)绑定原有回执和冻结版本。[通用补采](../../general-rollout/core/recovery.py)的 `a6b1e02` 增加 DinD 拉取超时分类。启动失败必须同时核实冻结镜像和输入、拉取时限、零模型请求、无交付和清理成功。原始失败记录留在原 Run，不能构造通过审计的回答。控制器 `56919ad` 增加跨题故障分流。20:33 UTC Cisco 在保留 504 份回执后恢复待补采的 8 题。触发暂停的 5 条记录包括 3 条补采耗尽、1 条独立裁判格式异常和 1 条同 Run 仍有其他任务进行的已证实中断。最后一项保留所有权至该 Run 终态。
 
 **裁判降速实测。** Nemotron 在 13:45:45 UTC 发生裁判传输故障，13:45:49 上限降至 1，已启动的两个请求正常继续。13:46:27 出现的待复核结果未延长降速。13:47:22 上限恢复至分配的 14，13 个请求在途。证据保存在该批次 events.jsonl 的并发快照与 incidents 记录中。
 
@@ -117,6 +117,15 @@
 
 **DR 实测。** 17:16 UTC 前完成 577 题判分与回放。Web 467/513 满分，Finance 62/64 满分。6 道失去交付的题原地补采，3 道满分、3 道耗尽作答预算计零。512 条通过基础资格，[结构校验](../../abra-experiments/task-39-general-data-v4-rollout/t39-01-dr/occ-gate/structural-report.json)排除 1 条末轮非助手消息的 Web 轨迹，Web 451 条、Finance 60 条进入[整轨审阅](../../abra-experiments/task-39-general-data-v4-rollout/t39-01-dr/post-rollout/whole-v1.1/report.json)。排除 15 条，含 2 条复核未决。Web 436 条、Finance 60 条通过离线回读，共 496 条，整轨 28,368,071 tokens，有效监督 5,819,055 tokens。其中 3 道补采满分题全部通过筛选。266 个作答 Run 及构建 Run 已通过[资源核销](../../abra-experiments/task-39-general-data-v4-rollout/t39-01-dr/resources.json)，FC 在用实例为零，未调用云端删除。最终留存以 OCC 资产验收为准。
 
+**Nemotron 全批。** 800 题中 682 题有效交付，489 对、146 错、45 待复核、2 条裁判格式异常。固定分母满分率 61.13%，二值判定中的正确率 77.01%。135 题发生补采，17 题取得有效回答，118 题到达尝试上限仍无交付。20:57 UTC 前通过[结构校验](../../abra-experiments/task-39-general-data-v4-rollout/t39-02-mathv4/occ-gate/structural-report.json)、[整轨筛选](../../abra-experiments/task-39-general-data-v4-rollout/t39-02-mathv4/post-rollout/whole-v1.1/report.json)与离线回读 469 条，整轨 5,552,456 tokens，有效监督 5,502,748 tokens。最终留存见 OCC 验收。
+
+| Nemotron 分组 | 固定题数 | 无交付 | 正确 / 已判定 | 待复核 / 裁判异常 | 可计量 | 思考均值 | 超过 40K | 通过整轨筛选 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 原方案已派 | 323 | 104 | 129 / 203 | 15 / 1 | 179 | 24,346.6 | 7 / 179 | 112 |
+| 随机抽样 | 477 | 14 | 360 / 432 | 30 / 1 | 456 | 6,900.2 | 0 / 456 | 357 |
+
+思考长度只统计原轨可计量的有效回答。两组的无交付率和长度缺测率差异明显，不能按可计量样本直接外推全体难度。7 条超过 40K 的轨迹中，3 条满分并通过整轨筛选。
+
 **Nemotron 历史重判。** [203 份归档逐条离线回放一致](../../abra-experiments/task-39-general-data-v4-rollout/t39-02-mathv4/nemo-replay.json)。197 份有效答案全部按 NeMo-Skills 处理，123 对、62 错、11 待复核、1 份裁判格式异常。已判定答案正确率为 123/185（66.49%）。原 61 份参考解析异常中 35 对、24 错、2 待复核。新旧都有二值结论的 124 份中 83 份一致（66.94%），37 份由错转对、4 份由对转错。其余 6 份原始归档没有交付有效回答，另按故障恢复流程处理。重判本身未调用 Carbon，原始分组不计后续补采结果。
 
-**OpenResearcher 已入队。** 分析机已完成全部 98 个官方语料分片的摘要与评测隔离检查。14,878,084 页中排除重叠 9,052 页，余下 14,869,032 页按[官方后端](https://github.com/TIGER-AI-Lab/OpenResearcher/blob/785fd6ba5fcbc068daa4a2f07bbe0964f2983c86/backend.py)构建 CPU Lucene BM25 索引，文档数已回读一致。未使用 GPU 或稠密索引。保留搜索、打开网页和页内查找，工具名句点按 Lite 约束改为下划线。沿用官方摘录、引用格式、判分模板和解析器，单题内维护分页和链接编号。三项工具、翻页、无效链接、判分正反例与答案隔离离线检查已通过。[检索镜像](../../abra-experiments/task-39-general-data-v4-rollout/search-image.json)按[原始构建回执](../../abra-experiments/task-39-general-data-v4-rollout/search-build/receipt.json)核对私有仓库摘要与镜像层，临时盘为 70 GiB。14:06 UTC 完成入队。20:38 UTC 已提交 127 题，其中 126 题在拉取 25.70 GB 镜像的 600 秒时限处失败，尚未请求 Carbon。另 1 题用时 596 秒完成拉取。仅该来源出现集中故障，暂按 32 个作答槽持续恢复，保留原模型、环境、冻结输入与题额。
+**OpenResearcher 已入队。** 分析机已完成全部 98 个官方语料分片的摘要与评测隔离检查。14,878,084 页中排除重叠 9,052 页，余下 14,869,032 页按[官方后端](https://github.com/TIGER-AI-Lab/OpenResearcher/blob/785fd6ba5fcbc068daa4a2f07bbe0964f2983c86/backend.py)构建 CPU Lucene BM25 索引，文档数已回读一致。未使用 GPU 或稠密索引。保留搜索、打开网页和页内查找，工具名句点按 Lite 约束改为下划线。沿用官方摘录、引用格式、判分模板和解析器，单题内维护分页和链接编号。三项工具、翻页、无效链接、判分正反例与答案隔离离线检查已通过。[检索镜像](../../abra-experiments/task-39-general-data-v4-rollout/search-image.json)按[原始构建回执](../../abra-experiments/task-39-general-data-v4-rollout/search-build/receipt.json)核对私有仓库摘要与镜像层，临时盘为 70 GiB。14:06 UTC 完成入队。20:38 UTC 已提交 127 题，其中 126 题在拉取 25.70 GB 镜像的 600 秒时限处失败，尚未请求 Carbon。另 1 题用时 596 秒完成拉取。该题已正常交付并判对。该来源降至 32 个作答槽后，另有 38 次原地补采在相同位置超时，仍无模型调用。已隔离新增提交，保留原环境、镜像和题额，其余来源照常收集。

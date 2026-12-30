@@ -342,8 +342,10 @@ def groups(catalog=None):
         selected = screened(root)
         final = None
         if (b / "evaluation.json").is_file():
+            # Historical adapter keys may no longer exist on main. Verify against
+            # the exact source tree recorded at freeze, including the old names.
             final = decisions.effective(
-                b, ledger.manifest(b, prepare.BASE, archived=True)
+                b, ledger.manifest(b, prepare.BASE, historical=True, archived=True)
             )
             require(final is not None)
         require(delivered is None or selected is not None)
