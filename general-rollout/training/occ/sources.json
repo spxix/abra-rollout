@@ -199,6 +199,11 @@
     "scope": "Harbor train 包，按 v1.1 metadata 选用 filtered 子集并排除已知验证缺陷。",
     "source": "https://huggingface.co/datasets/TMaxxx/tmax-13k-v1.1-harbor/tree/5305c26042bf4c312fe24cb1b6e3191a0057040a"
   },
+  "traj2task": {
+    "name": "Traj2Task Unified 202612",
+    "scope": "unified-202612-final 终筛代码任务，覆盖 Python、Node.js、Go、Rust、C++、Shell 和混合技术栈，按禁网容器内的隐藏测试判分。",
+    "source": "https://github.com/spxix/abra-rollout/blob/625634b57a1a2c7548b528a2c3893321951b32e7/general-rollout/benchmarks/traj2task/__init__.py"
+  },
   "workplace": {
     "name": "Nemotron RL Agent Workplace Assistant",
     "scope": "train 与 validation 的应用工具任务。",
