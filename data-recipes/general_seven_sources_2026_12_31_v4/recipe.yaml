@@ -1,0 +1,32 @@
+name: General Seven Sources
+data_id: general_seven_sources_2026_12_31_v4
+version: 2026-12-31-v4
+unit: supervision_tokens
+total: 22397050
+seed: 39
+shortage: error
+oversample: false
+catalogs:
+  2026-12-30-v4: .data/processed/task-39-general-data-v4-rollout/occ-certified/catalog
+sources:
+- data_id: cisco_rl_reasoning_2026_12_30_v4
+  version: 2026-12-30-v4
+  mode: all
+- data_id: dr_tulu2_finance_2026_12_30_v4
+  version: 2026-12-30-v4
+  mode: all
+- data_id: dr_tulu2_web_2026_12_30_v4
+  version: 2026-12-30-v4
+  mode: all
+- data_id: envfactory_rl_2026_12_30_v4
+  version: 2026-12-30-v4
+  mode: all
+- data_id: nemotron_sft_math_v4_2026_12_30_v4
+  version: 2026-12-30-v4
+  mode: all
+- data_id: polymath_2026_12_30_v4
+  version: 2026-12-30-v4
+  mode: all
+- data_id: spark_234k_2026_12_30_v4
+  version: 2026-12-30-v4
+  mode: all

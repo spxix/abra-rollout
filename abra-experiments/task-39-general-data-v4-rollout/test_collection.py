@@ -100,6 +100,20 @@ class Controls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 retention(Counter(correct=resolved), measurement, {}, kept, exported)
 
+    def test_catalog_matches_only_imported_batches(self):
+        from scoring_audit import delivery_scope
+
+        roots = [Path("/first"), Path("/later")]
+        version = "2026-12-30-v4"
+        catalog = Path("/work/catalog") / version
+        config = dict(campaigns=["/first"], version=version)
+        with patch("scoring_audit.read", return_value=config):
+            self.assertEqual(delivery_scope(catalog, roots), {roots[0]})
+            for names in ([], ["/first", "/first"], ["/other"]):
+                config["campaigns"] = names
+                with self.assertRaises(ValueError):
+                    delivery_scope(catalog, roots)
+
     def test_scoped_ordinals_preserve_content_checks(self):
         import selection
 

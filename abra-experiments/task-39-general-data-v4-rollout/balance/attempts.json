@@ -1,0 +1,152 @@
+{
+  "at": "2026-12-31T01:39:58.689252+00:00",
+  "batches": {
+    "t39-01-dr": {
+      "planned_questions": 577,
+      "planned_samples": 577,
+      "unique_questions": 577,
+      "unique_samples": 577,
+      "answer_attempts": 583,
+      "repeat_attempts": 6,
+      "failures": {
+        "http_503": 6
+      },
+      "replacements": {
+        "returned_aborted": 3,
+        "returned_stop": 3
+      },
+      "isolated": {},
+      "resolved_by_replay": {},
+      "commit": "09f8719a9bbe13a4f2c086930c018ba042dce564",
+      "receipts": "6cb570bc803a20cb2e5c86e4f50433a7624496cab249067919a17ee18879187b"
+    },
+    "t39-02-mathv4": {
+      "planned_questions": 800,
+      "planned_samples": 800,
+      "unique_questions": 800,
+      "unique_samples": 800,
+      "answer_attempts": 1059,
+      "repeat_attempts": 259,
+      "failures": {
+        "stream_interrupted": 253,
+        "http_503": 6
+      },
+      "replacements": {
+        "returned_error": 118,
+        "returned_stop": 17
+      },
+      "isolated": {
+        "answer_attempts_exhausted": 118,
+        "review": 45,
+        "judge_format": 2
+      },
+      "resolved_by_replay": {},
+      "commit": "6f5f4b647f58a97d7e51e4a82bdc15691e492bd1",
+      "receipts": "0d0d4db58fa3bbbcc796be0f40faee6fc761ae4fe89e47e8d868d5aa85e506aa"
+    },
+    "t39-03-poly": {
+      "planned_questions": 800,
+      "planned_samples": 800,
+      "unique_questions": 800,
+      "unique_samples": 800,
+      "answer_attempts": 854,
+      "repeat_attempts": 54,
+      "failures": {
+        "stream_interrupted": 54
+      },
+      "replacements": {
+        "returned_error": 17,
+        "returned_stop": 15
+      },
+      "isolated": {
+        "answer_attempts_exhausted": 17
+      },
+      "resolved_by_replay": {},
+      "commit": "2e8a9ffc96228bd1126a6ef0f3987697f4732f2c",
+      "receipts": "83096e887125697670a5b11829e88c6c83eb4e318d3eeffb4844053e17560b43"
+    },
+    "t39-04-sci266": {
+      "planned_questions": 600,
+      "planned_samples": 600,
+      "unique_questions": 600,
+      "unique_samples": 600,
+      "answer_attempts": 791,
+      "repeat_attempts": 191,
+      "failures": {
+        "stream_interrupted": 191
+      },
+      "replacements": {
+        "returned_error": 87,
+        "returned_stop": 13
+      },
+      "isolated": {
+        "answer_attempts_exhausted": 87,
+        "review": 2,
+        "judge_format": 2
+      },
+      "resolved_by_replay": {},
+      "commit": "d2c812aff33b0498e86b8aeb6f376cc7a7d2ba90",
+      "receipts": "9cb0d6f1f593cf03e97ee0d7a306965804b41775357c427214bfc965b05cfe47"
+    },
+    "t39-05-spark": {
+      "planned_questions": 600,
+      "planned_samples": 600,
+      "unique_questions": 600,
+      "unique_samples": 600,
+      "answer_attempts": 610,
+      "repeat_attempts": 10,
+      "failures": {
+        "stream_interrupted": 10
+      },
+      "replacements": {
+        "returned_error": 4,
+        "returned_stop": 2
+      },
+      "isolated": {
+        "review": 71,
+        "answer_attempts_exhausted": 4
+      },
+      "resolved_by_replay": {},
+      "commit": "66b21573706fa118c9f035e1ff43b4dd912e6592",
+      "receipts": "4da925ee4ef99c5691b976ea300ca7d34f5eec61936115ef63b36c9b0d4f9fbf"
+    },
+    "t39-06-envfactory": {
+      "planned_questions": 250,
+      "planned_samples": 250,
+      "unique_questions": 250,
+      "unique_samples": 250,
+      "answer_attempts": 250,
+      "repeat_attempts": 0,
+      "failures": {},
+      "replacements": {},
+      "isolated": {
+        "judge_format": 1
+      },
+      "resolved_by_replay": {
+        "grading": 3
+      },
+      "commit": "13a2b515b530d1d39f73315dceb794a6f92043b4",
+      "receipts": "2ab2103330c2aa7c9ce1dafe68a7c78097b2001aead8997012c07b175bf192a0"
+    },
+    "t39-07-researcher": {
+      "planned_questions": 1000,
+      "planned_samples": 1000,
+      "unique_questions": 127,
+      "unique_samples": 127,
+      "answer_attempts": 165,
+      "repeat_attempts": 38,
+      "failures": {
+        "image_pull_timeout": 164
+      },
+      "replacements": {
+        "waiting": 126
+      },
+      "isolated": {},
+      "resolved_by_replay": {},
+      "commit": "b09de5cd3192d98ce0bcd04cc4af57fcaf440855",
+      "receipts": "699e7f66402be5c1a5767cf6a048df6c8058963a8736ef907a3de2774d4c35eb"
+    }
+  },
+  "planned": 4627,
+  "remaining": 373
+}

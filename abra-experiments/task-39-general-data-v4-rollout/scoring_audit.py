@@ -309,6 +309,15 @@ def retention(c, stamp, src, screened_in, delivered):
             c[stage + "_" + field] = c[field]
 
 
+def delivery_scope(catalog, roots):
+    """Keep batches outside a verified OCC snapshot out of its retention denominator."""
+    config = read(catalog.parent.parent / "config.json")
+    paths = [ROOT / path for path in config["campaigns"]]
+    require(config["version"] == catalog.name and paths)
+    require(len(paths) == len(set(paths)) and set(paths) <= set(roots))
+    return set(paths)
+
+
 def groups(catalog=None):
     from collections import defaultdict
     from core import assets, pool, controller, recovery, decisions
@@ -323,10 +332,20 @@ def groups(catalog=None):
     failures = defaultdict(Counter)
     version = flash.version()
     delivered = None
+    examples = {}
+    scope = set()
+    candidates = 0
+    roots = sorted(p.parent for p in HERE.glob("t39-*/admission.json"))
+    coverage = {}
     if catalog:
         catalog = Path(catalog)
         summary = read(catalog / "summary.json")
-        require(summary["hashes"]["tracks.jsonl"] == sha(catalog / "tracks.jsonl"))
+        scope = delivery_scope(catalog, roots)
+        require(all(sha(catalog / k) == h for k, h in summary["hashes"].items()))
+        coverage = dict(
+            campaigns=sorted(p.name for p in scope),
+            catalog_sha256=sha(catalog / "summary.json"),
+        )
         delivered = {}
         with (catalog / "tracks.jsonl").open("rb") as f:
             for line in f:
@@ -335,7 +354,7 @@ def groups(catalog=None):
                 require(k not in delivered)
                 delivered[k] = t["id"]
         require(len(delivered) == summary["after"]["totals"]["tracks"])
-    for root in sorted(p.parent for p in HERE.glob("t39-*/admission.json")):
+    for root in roots:
         key = root.name.split("-")[-1]
         b = root / (root.name + "-carbon")
         attempts = recovery.counts(controller.receipts(b))
@@ -348,7 +367,10 @@ def groups(catalog=None):
                 b, ledger.manifest(b, prepare.BASE, historical=True, archived=True)
             )
             require(final is not None)
-        require(delivered is None or selected is not None)
+        included = delivered is not None and root in scope
+        if included:
+            require(selected is not None and final is not None)
+            candidates += len(selected)
         indicators = {}
         from behavior import version_id
 
@@ -484,10 +506,43 @@ def groups(catalog=None):
                         stamp
                         and match == (data["projection_sha256"], data["source_sha256"])
                     )
-                if delivered is not None:
+                if included:
                     original = delivered.pop((root.name, sample.case), None)
                     exported = original is not None
                     require(not exported or (kept and match[0] == original))
+                    row = final[sample]
+                    require(
+                        row["archive_verified"] and row["identity"] == proof["identity"]
+                    )
+                    if c["scored"]:
+                        require(row["replay_verified"])
+                    column = next(
+                        field
+                        for field in (
+                            "correct",
+                            "scored",
+                            "review",
+                            "grading_incident",
+                            "answer_incident",
+                        )
+                        if c[field]
+                    )
+                    label = idx + "/" + kind if key == "sci266" else idx
+                    if column == "scored":
+                        column = "not_full_credit"
+                    evidence = dict(
+                        case_sha256=digest(sample.case.encode()),
+                        sample=sample.index,
+                        identity={
+                            k: row["identity"][k] for k in ("run", "session", "task")
+                        },
+                        archive_sha256=proof["archive_sha256"],
+                        answer_sha256=sha(answer),
+                        delivered=exported,
+                    )
+                    examples.setdefault(label + "/" + column, evidence)
+                    if exported and c["attempts"] > 1:
+                        examples.setdefault(label + "/recovered", evidence)
             retention(c, stamp, src, kept, exported)
             for name in labels:
                 counts[name].update(c)
@@ -497,6 +552,9 @@ def groups(catalog=None):
                     failures[name][issue] += 1
         require(not selected and not indicators)
     require(not delivered)
+    if catalog:
+        require(candidates == summary["before"]["totals"]["tracks"])
+        coverage["examples"] = examples
     for name, c in counts.items():
         if c["metered"]:
             import statistics
@@ -525,7 +583,15 @@ def groups(catalog=None):
             )
     write(
         HERE / ("balance/retention.json" if catalog else "balance/scoring.json"),
-        encoded(dict(at=now(), observed=counts, issues=failures, tokenizer=version)),
+        encoded(
+            dict(
+                at=now(),
+                observed=counts,
+                issues=failures,
+                tokenizer=version,
+                **coverage,
+            )
+        ),
         replace=True,
     )
 

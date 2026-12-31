@@ -1,6 +1,6 @@
 # Task-39　Carbon V4 接入与采集计划
 
-**本轮已正式启动，DR Tulu 2 优先派发，已就绪来源持续补位。** 共 4,627 题，单题单采。按[任务目标](brief.md)执行，[采集清单](carbon-source-survey.md)列出各数据集的固定版本。
+**七源合版已通过本地全量验收，OpenResearcher 因镜像拉取超时独立停派。** 见[交付报告](report.md)与[合版概览](summary.html)。 共 4,627 题，单题单采。按[任务目标](brief.md)执行，[采集清单](carbon-source-survey.md)列出各数据集的固定版本。
 
 ## 开跑顺序
 
@@ -40,7 +40,7 @@
 
 **Cisco。** 以[发布方 format](https://huggingface.co/datasets/fdtn-ai/sci-synthetic-data/blob/b4539b997dcbeb49cfcbcbdbf5148bedc1a05b04/rl-reasoning/README.md)区分。可验证题复用 [HLE-Diamond 提取与裁判模板](https://github.com/centerforaisafety/hle/blob/22ed3074b1e7b134bcbc09028d0ba320839b0655/hle_eval/run_judge_results.py)，增加数值、单位与量纲、精度、条件、全部子问和明确要求的推导检查。接受等价单位、表达与解法，不另行启动数学验证。量表题参考 [FrontierScience-Research](https://openai.com/index/frontierscience/) 逐项判分，完整输入 Cisco 原始编号、权重与规则。解析出 394 套、共 2,336 项，每套总分 10。当前细则各项取零或该项满分，程序核对数量、唯一编号集合、分值、逐项说明和总分。保留逐项得分和原始总分，仅 10 分通过，区别于 FrontierScience 的 7 分线。量表解析失败独立复核，禁止用整体结论代替。
 
-**SPARK。** 按[论文 v1](https://arxiv.org/html/2608.30214v1)独立作答与参考解语义等价验证。使用已有 Carbon 末答，由 DeepSeek 覆盖全部 600 题。论文数据一致性实验使用 Gemini 3.1 Pro、GPT-OSS-120B 及抽样验证。核对科学结论、关键事实、必要推导、适用条件和全部子问题。接受等价结论和替代推导，实质性推理错误不可通过。不自建量表，不要求复述全部参考过程。
+**SPARK。** 按[论文 v1](https://arxiv.org/html/2608.30214v1)独立作答与参考解语义等价验证。使用已有 Carbon 末答，由 DeepSeek 判定 600 题中已交付的回答。论文数据一致性实验使用 Gemini 3.1 Pro、GPT-OSS-120B 及抽样验证。核对科学结论、关键事实、必要推导、适用条件和全部子问题。接受等价结论和替代推导，实质性推理错误不可通过。不自建量表，不要求复述全部参考过程。
 
 **异常与重判。** 实质歧义、参考争议或可靠证据冲突进入待复核，REVIEW 即终止。无效结构或遗漏评分项最多取得三次裁判输出，传输异常按独立上限重试，耗尽后隔离。所有旧评分证据和请求摘要留在受限版本档案。[切换程序](../../abra-experiments/task-39-general-data-v4-rollout/regrade.py)持锁重建有效评分登记，核对全部旧输入、回执和归档摘要。只重放回答，禁止旧结果混入验收、统计、筛选或 OCC。Cisco 与 SPARK 切换时已采均为 0，PolyMath 已归档 1 份，已重判。Nemotron 切换至 NeMo-Skills 时 396 题已提交，203 份归档中 53 判对、81 判错、61 份参考解析异常、另有 6 份其他隔离与 2 份待判。对全部有效回答按新协议重新判分，逐项核对[切换证据](../../abra-experiments/task-39-general-data-v4-rollout/t39-02-mathv4/nemo.json)和离线重放。无有效作答的故障按下述恢复流程处理。
 
@@ -88,6 +88,14 @@
 
 ## 执行进展
 
+**2026-12-31 01:40 UTC。** [全局回读](../../abra-experiments/task-39-general-data-v4-rollout/balance/readback.json)确认 4,312 次作答提交均已结束，零在途。七源 3,627 题完成判分或异常核验。合计 279 题原地补采，50 题恢复正常回答，3 题耗尽预算，226 题到达三次上限仍无交付。12 条补采轨迹进入本地交付。OpenResearcher 单列，保留 1 题有效作答、126 题待补采和 873 题未派发。未改冻结输入。
+
+**科学题验收。** Cisco 可验证题判定 148、满分 145、入选 106，量表题判定 361、满分 224、入选 211。SPARK 判定 525、满分 510、入选 497。三类共 73 题待复核、2 题裁判结构异常、91 题补采耗尽。28 条满分原轨含错误轮次。其余 851 条通过整轨审核，814 条通过 OCC 验收。[Cisco 结算](../../abra-experiments/task-39-general-data-v4-rollout/t39-04-sci266/resources.json)及 [SPARK 结算](../../abra-experiments/task-39-general-data-v4-rollout/t39-05-spark/resources.json)未调用云端删除。
+
+**七源本地交付。** 从完整配置中取已验收的前六批及其七个来源，版本保持 2026-12-30-v4。受限工作目录为 `.data/processed/task-39-general-data-v4-rollout/occ-certified/`，实际导入配置为该目录下的 accepted.yaml。按交付手册运行 OCC 导入、逐轨审阅、计量、基础验收、[七源配方](../../data-recipes/general_seven_sources_2026_12_31_v4/recipe.yaml)合版与离线回读。用判分审计的 groups 入口读取该目录下 catalog/2026-12-30-v4，只统计已导入批次的留存。[页面生成器](../../abra-experiments/task-39-general-data-v4-rollout/render.py)校验本地资产、采样和验收摘要后重建页面。后续全量合版另用完整配置和独立目录，沿用现有七源的有效审阅证据、内容和回执，避免重复裁判或覆盖本次交付。
+
+**通用版本。** main 上的 `54b1cc5` 使核账以已验收的回放结果为准，保留原异常分类。`c0a59bb` 统一 FC 模板绑定在派发、补采与离线核账时的校验。此次采集只使用 Local 和 DinD，FC 绑定回归用合成记录验证。各批次实际启用的控制器见下方切换证据。
+
 **八个来源的 4,627 个输入互异，已全部登记，余量 373 题。** [全局核验](../../abra-experiments/task-39-general-data-v4-rollout/balance/capacity-4627.json)按索引计独立题，等额替换和原地补采均不另占题额。2026-12-30 11:16 UTC 预检时 eval-pre 无在途，FC 无在用沙盒。核对登录 owner、远端提交、构建 Run、镜像标签，清除 31 个普通变量及 24 个私密变量。11:19:40 首次整批预留 256 槽，11:58:45 [DR 全部提交](../../abra-experiments/task-39-general-data-v4-rollout/t39-01-dr/dispatch.json)，原始 261 个 Run 含 577 个不同输入。11:58:50 数学开始补位。平台 queued 与实际生成可并存，按[进度快照](../../abra-experiments/task-39-general-data-v4-rollout/progress.py)分列运行、保留、未确认和空闲情况。
 
 | 批次 | 判分与题池冻结提交 | 运行依据 |
@@ -101,7 +109,7 @@
 
 本地 main 的选题与协议实现为 `5e1ae95`，通用故障恢复、裁判退避与额度核算为 `cde5bad04dcc53785d3d12227dcb6fe5b5ece199`。各批保留原 manifest，在对应冻结提交之上独立检出通用恢复代码，跨请求中断识别纳入 `c0ca271288fa4a705b0424cec80bd518ec915fe8`。[六批运行版本与摘要](../../abra-experiments/task-39-general-data-v4-rollout/balance/recovery-deployment.json)已与 main 逐文件核对，切换前 653 份回执、原题池索引和有效作答与判分的绑定均通过校验。OpenResearcher 直接冻结同版恢复逻辑。2026-12-30 15:01 UTC 已按原题补派 125 次，含 DR 的 6 次 HTTP 503、Nemotron 的 5 次 HTTP 503 与 114 次流式中断。另有 Cisco 7 次中断已恢复至原队列。旧任务清理的 558 个 Run 不恢复，1,413 份历史实采摘要只用于训练去重。[交付配置](../../abra-experiments/task-39-general-data-v4-rollout/occ_config.yaml)仅覆盖本轮七批。
 
-[恢复测试](../../general-rollout/tests/test_recovery.py)覆盖服务故障、已有回答和截断保护、重启、上限、重复计数、裁判错误分流、FC 模板绑定和异常原轨计量。通用编排、运行和诊断回归 85 项通过，任务离线测试 25 项通过。结算时只取当前样本对应的活动作答和同版本计量，异常助手轮缺失结束标记时不补造 token 数。用[额度审计](../../abra-experiments/task-39-general-data-v4-rollout/reservations.py)的 attempts 入口按题池核对原预约，调用[通用核账](../../general-rollout/core/accounting.py)（`11dfe9a410a4e4c5a49cf60e53358b7a5f31b899`）校验原始与补采回执、输入与端点摘要、失败证据及每题唯一活动记录。按作答待核、争议、裁判格式、传输和验证器故障分列隔离项。用[判分审计](../../abra-experiments/task-39-general-data-v4-rollout/scoring_audit.py)的 groups 入口按来源、题型、抽样和补采分组统计有效结果。按原题摘要关联整轨筛选索引，核对生效作答的原件和轨迹摘要。交付后再核对 OCC 目录与实际入选成员。计量缺失单列，未完成筛选的组不报告留存率。补采另占实际服务用量。
+[恢复测试](../../general-rollout/tests/test_recovery.py)覆盖服务故障、已有回答和截断保护、重启、上限、重复计数、裁判错误分流、FC 模板绑定和异常原轨计量。通用编排、运行和诊断回归 85 项通过，任务离线测试 26 项、OCC 回归 28 项通过。结算时只取当前样本对应的活动作答和同版本计量，异常助手轮缺失结束标记时不补造 token 数。用[额度审计](../../abra-experiments/task-39-general-data-v4-rollout/reservations.py)的 attempts 入口按题池核对原预约，调用[通用核账](../../general-rollout/core/accounting.py)（`11dfe9a410a4e4c5a49cf60e53358b7a5f31b899`）校验原始与补采回执、输入与端点摘要、失败证据及每题唯一活动记录。按作答待核、争议、裁判格式、传输和验证器故障分列隔离项。用[判分审计](../../abra-experiments/task-39-general-data-v4-rollout/scoring_audit.py)的 groups 入口按来源、题型、抽样和补采分组统计有效结果。按原题摘要关联整轨筛选索引，核对生效作答的原件和轨迹摘要。交付后再核对 OCC 目录与实际入选成员。计量缺失单列，未完成筛选的组不报告留存率。补采另占实际服务用量。
 
 **占槽核对。** [七批运行版本](../../abra-experiments/task-39-general-data-v4-rollout/balance/capacity-deployment.json)已同步 `2f1ca8a563d4ec43f8e3ecea6a3a216e0766ac35`，1,120 份原回执通过核验。查询故障时已确认结束的作答不重复占槽，FC 仍等归档，未确认的提交保留槽位。14:32:43 至 14:32:55 UTC 的跨批快照曾将一条已归档作答重复计入，显示 257。该窗口没有提交，原始快照保留。15:02 UTC 使用进度脚本的 `--timing` 从回执预留起至作答结束逐次核对，1,906 次提交中 1,650 次已结束，256 次未返回，未返回或结束时间缺失均保留，峰值为 256。
 
