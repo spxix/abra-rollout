@@ -1,6 +1,6 @@
 # Task-39　Carbon V4 接入与采集计划
 
-**按用户要求暂停全部 Carbon 派发、补采及重试，等待明确恢复通知。** 七源合版已通过本地全量验收，OpenResearcher 仍受镜像拉取超时影响。见[交付报告](report.md)与[合版概览](summary.html)。共 4,627 题，单题单采。按[任务目标](brief.md)执行，[采集清单](carbon-source-survey.md)列出各数据集的固定版本。
+**按用户要求暂停全部 Carbon 派发、补采及重试，等待明确恢复通知。** V4 合版已通过本地全量验收，OpenResearcher 仍受镜像拉取超时影响。见[交付报告](report.md)与[合版概览](summary.html)。共 4,627 题，单题单采。按[任务目标](brief.md)执行，[采集清单](carbon-source-survey.md)列出各数据集的固定版本。
 
 ## 开跑顺序
 
@@ -90,11 +90,11 @@
 
 **2026-12-31 04:21 UTC 暂停核验。** 七批均保留 `pause-controller`，OpenResearcher 控制器于 04:18 UTC 进入暂停状态，后续处理的等待进程已停止。[暂停记录](../../abra-experiments/task-39-general-data-v4-rollout/balance/user-pause.json)核对了已结算六批的回执和 OpenResearcher 全部 85 个 Run 的平台终态，Task-39 零在途。冻结输入、历史回执、有效作答、判分与预约不变。收到恢复通知后先核对运行和资源，独立处理 OpenResearcher 的镜像故障。
 
-**2026-12-31 01:40 UTC。** [全局回读](../../abra-experiments/task-39-general-data-v4-rollout/balance/readback.json)确认 4,312 次作答提交均已结束，零在途。七源 3,627 题完成判分或异常核验。合计 279 题原地补采，50 题恢复正常回答，3 题耗尽预算，226 题到达三次上限仍无交付。12 条补采轨迹进入本地交付。OpenResearcher 单列，保留 1 题有效作答、126 题待补采和 873 题未派发。未改冻结输入。
+**2026-12-31 01:40 UTC。** [全局回读](../../abra-experiments/task-39-general-data-v4-rollout/balance/readback.json)确认 4,312 次作答提交均已结束，零在途。已结算的 3,627 题完成判分或异常核验。合计 279 题原地补采，50 题恢复正常回答，3 题耗尽预算，226 题到达三次上限仍无交付。12 条补采轨迹进入本地交付。OpenResearcher 单列，保留 1 题有效作答、126 题待补采和 873 题未派发。未改冻结输入。
 
 **科学题验收。** Cisco 可验证题判定 148、满分 145、入选 106，量表题判定 361、满分 224、入选 211。SPARK 判定 525、满分 510、入选 497。三类共 73 题待复核、2 题裁判结构异常、91 题补采耗尽。28 条满分原轨含错误轮次。其余 851 条通过整轨审核，814 条通过 OCC 验收。[Cisco 结算](../../abra-experiments/task-39-general-data-v4-rollout/t39-04-sci266/resources.json)及 [SPARK 结算](../../abra-experiments/task-39-general-data-v4-rollout/t39-05-spark/resources.json)未调用云端删除。
 
-**七源本地交付。** 从完整配置中取已验收的前六批及其七个来源，版本保持 2026-12-30-v4。受限工作目录为 `.data/processed/task-39-general-data-v4-rollout/occ-certified/`，实际导入配置为该目录下的 accepted.yaml。按交付手册运行 OCC 导入、逐轨审阅、计量、基础验收、[七源配方](../../data-recipes/general_seven_sources_2026_12_31_v4/recipe.yaml)合版与离线回读。用判分审计的 groups 入口读取该目录下 catalog/2026-12-30-v4，只统计已导入批次的留存。[页面生成器](../../abra-experiments/task-39-general-data-v4-rollout/render.py)校验本地资产、采样和验收摘要后重建页面。后续全量合版另用完整配置和独立目录，沿用现有七源的有效审阅证据、内容和回执，避免重复裁判或覆盖本次交付。
+**V4 本地交付。** 从完整配置中取已验收的前六批，基础版本为 2026-12-30-v4，合版数据 ID 为 `general_2026_12_31_v4`。受限工作目录为 `.data/processed/task-39-general-data-v4-rollout/occ-certified/`，实际导入配置为该目录下的 accepted.yaml。按交付手册运行 OCC 导入、逐轨审阅、计量、基础验收、[V4 配方](../../data-recipes/general_2026_12_31_v4/recipe.yaml)合版与离线回读。用判分审计的 groups 入口读取该目录下 catalog/2026-12-30-v4，只统计已导入批次的留存。[页面生成器](../../abra-experiments/task-39-general-data-v4-rollout/render.py)校验本地资产、采样和验收摘要后重建页面。后续全量合版另用完整配置和独立目录，沿用现有基础资产的有效审阅证据、内容和回执，避免重复裁判或覆盖本次交付。
 
 **通用版本。** main 上的 `54b1cc5` 使核账以已验收的回放结果为准，保留原异常分类。`c0a59bb` 统一 FC 模板绑定在派发、补采与离线核账时的校验。此次采集只使用 Local 和 DinD，FC 绑定回归用合成记录验证。各批次实际启用的控制器见下方切换证据。
 

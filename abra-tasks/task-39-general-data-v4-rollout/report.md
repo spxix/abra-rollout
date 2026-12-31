@@ -1,15 +1,15 @@
-# Task-39　Carbon V4 七源交付与故障恢复
+# Task-39　Carbon V4 交付与故障恢复
 
-**七个来源已完成本地交付，保留 2,130 条独立原轨，提供 22,397,050 个有效监督 tokens。** 七源固定分母 3,627 题，训练留存率 58.73%。OpenResearcher 1,000 题单列，已判对 1 题，另 999 题未完成。全程保留 4,627 题计划，5,000 题额度仍余 373 题。
+**V4 已完成本地交付，保留 2,130 条独立原轨，提供 22,397,050 个有效监督 tokens。** 已结算批次的固定分母为 3,627 题，训练留存率 58.73%。OpenResearcher 1,000 题单列，已判对 1 题，另 999 题未完成。全程保留 4,627 题计划，5,000 题额度仍余 373 题。
 
 | 本地版本 | 覆盖 | 原轨 | 分段 | 整轨 tokens | 有效监督 tokens | 状态 |
 |---|---|---:|---:|---:|---:|---|
 | 2026-12-30-v4 | 7 份基础资产 | 2,130 | 2,130 | 42,778,406 | 22,397,050 | 逐份回读通过 |
-| `general_seven_sources_2026_12_31_v4` | 7 份基础资产全收 | 2,130 | 2,130 | 42,778,406 | 22,397,050 | 合版回读通过 |
+| `general_2026_12_31_v4` | 7 份基础资产全收 | 2,130 | 2,130 | 42,778,406 | 22,397,050 | 合版回读通过 |
 
-[训练数据概览](summary.html) · [配方](../../data-recipes/general_seven_sources_2026_12_31_v4/recipe.yaml) · [合版统计](../../data-recipes/general_seven_sources_2026_12_31_v4/statistics.json) · [回读摘要](../../abra-experiments/task-39-general-data-v4-rollout/checks/occ/verified.json) · [逐来源选题审计](carbon-source-survey.md)
+[训练数据概览](summary.html) · [配方](../../data-recipes/general_2026_12_31_v4/recipe.yaml) · [合版统计](../../data-recipes/general_2026_12_31_v4/statistics.json) · [回读摘要](../../abra-experiments/task-39-general-data-v4-rollout/checks/occ/verified.json) · [逐来源选题审计](carbon-source-survey.md)
 
-训练目录位于工作区同级的 `general-rollout-traj/mixtures/general_seven_sources_2026_12_31_v4`。按文件名顺序读取全部 OCC JSONL。两行数据为同一批原轨，合版按种子 39 混排，未过采样，未混入历史数据。未上传 OSS 或发卡。八源合版暂缺 OpenResearcher。
+训练目录位于工作区同级的 `general-rollout-traj/mixtures/general_2026_12_31_v4`。按文件名顺序读取全部 OCC JSONL。两行数据为同一批原轨，合版按种子 39 混排，未过采样，未混入历史数据。未上传 OSS 或发卡。本版不含 OpenResearcher。
 
 ## 目标行为与 V3.1 对照
 
@@ -40,7 +40,7 @@ Web 的 132 条长程示范中，131 条在打开页面后搜索了新线索并�
 | Cisco | 600 | 509 | 369 | 140 | 2 | 2 | 87 | 61.50% | 72.50% |
 | SPARK | 600 | 525 | 510 | 15 | 71 | 0 | 4 | 85.00% | 97.14% |
 | EnvFactory | 250 | 249 | 176 | 73 | 0 | 1 | 0 | 70.40% | 70.68% |
-| 七源 | 3,627 | 3,278 | 2,352 | 926 | 118 | 5 | 226 | 64.85% | 71.75% |
+| 已结算合计 | 3,627 | 3,278 | 2,352 | 926 | 118 | 5 | 226 | 64.85% | 71.75% |
 
 [判分与留存明细](../../abra-experiments/task-39-general-data-v4-rollout/balance/retention.json)的 examples 按来源、科学题型和结论逐列抽查。使用题号摘要、采样序号、Run、Session、Task 与归档哈希定位。有效结论与已验证原件及判分重放一致。EnvFactory 3 份历史工具回放错误按原始顺序复原封存，三题均满分，历史错误单列。5 份判分异常均为裁判结构校验耗尽。
 
@@ -101,7 +101,7 @@ PolyMath 使用 [Math-Verify 0.9.0 和 SymPy 1.14.0](../../general-rollout/bench
 | SPARK | 6 | 10 | 2 | 0 | 4 | 2 | 1 |
 | 合计 | 279 | 520 | 50 | 3 | 226 | 31 | 12 |
 
-七源共 4,147 次提交。补采中 50 题正常返回，3 题预算耗尽计零，另有 226 题连续三次无交付。12 条来自补采的轨迹全部以原题身份入选，未增加独立题额。失败原件与活动结果按 Run 分开保存，核账见[回执审计](../../abra-experiments/task-39-general-data-v4-rollout/balance/attempts.json)。[平台核对](../../abra-experiments/task-39-general-data-v4-rollout/balance/readback.json)截至 2026-12-31 01:40 UTC，共 4,312 次提交全部结束，作答并发峰值 256，未确认和在途均为零。六个已验收批次资源结算通过，未调用云端删除。
+已结算批次共 4,147 次提交。补采中 50 题正常返回，3 题预算耗尽计零，另有 226 题连续三次无交付。12 条来自补采的轨迹全部以原题身份入选，未增加独立题额。失败原件与活动结果按 Run 分开保存，核账见[回执审计](../../abra-experiments/task-39-general-data-v4-rollout/balance/attempts.json)。[平台核对](../../abra-experiments/task-39-general-data-v4-rollout/balance/readback.json)截至 2026-12-31 01:40 UTC，共 4,312 次提交全部结束，作答并发峰值 256，未确认和在途均为零。六个已验收批次资源结算通过，未调用云端删除。
 
 **OpenResearcher 仍缺 999 题。** 127 道独立题、165 次提交中只有 1 题成功交付且判对。另 164 次在容器镜像拉取 600 秒处失败，均未调用 Carbon。降至 32 并发后故障仍持续。固定 Lite 提交和原镜像绑定保持不变，126 题等待原地补采，其中 38 题已尝试两次。873 题未提交。该来源独立停派。保留原始结果、全部回执、全量 Lucene BM25 与三工具环境，详见[镜像及语料证据](../../abra-experiments/task-39-general-data-v4-rollout/search-image.json)。
 
@@ -120,7 +120,7 @@ PolyMath 使用 [Math-Verify 0.9.0 和 SymPy 1.14.0](../../general-rollout/bench
 
 满分中 80 条原轨含错误轮次，未通过基础资格。结构校验排除 1 条末轮非助手的 Web 轨迹。whole-v1.1 审阅排除 13 条投机行为、8 条盲猜网址和 2 条未决。候选随后按完整原轨执行上游检查，判定命中风险的 325 条经 446 次有效质量审阅放行 207 条、淘汰 104 条、未决 14 条。淘汰原因为推理循环 74、摘要代替执行 15、协议损坏 13、边界问题 2。未决单列，未纳入资产。
 
-按同版 Flash 分词器计量，七源筛前可计量 3,252 题，合计 41,096,552 个监督 tokens。另 375 题无有效计量，含未交付与错误轮次等情况。整轨筛选后有 25,753,570 个监督 tokens，OCC 最终保留 54.50% 的筛前可计量监督量。
+按同版 Flash 分词器计量，已结算批次筛前可计量 3,252 题，合计 41,096,552 个监督 tokens。另 375 题无有效计量，含未交付与错误轮次等情况。整轨筛选后有 25,753,570 个监督 tokens，OCC 最终保留 54.50% 的筛前可计量监督量。
 
 ## 合版组成和验收
 

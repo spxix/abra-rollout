@@ -12,7 +12,7 @@ from training.occ.release import S, summarize
 
 HERE = Path(__file__).resolve().parent
 WORK = ROOT / ".data/processed" / HERE.name / "occ-certified"
-RECIPE = ROOT / "data-recipes/general_seven_sources_2026_12_31_v4"
+RECIPE = ROOT / "data-recipes/general_2026_12_31_v4"
 DOC = ROOT / "abra-tasks" / HERE.name
 CHECKS = HERE / "checks/occ"
 sys.path[:0] = [
