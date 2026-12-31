@@ -1,6 +1,6 @@
 # Task-39　Carbon V4 通用训练轨迹采集
 
-**用 Gemini 4 Carbon 从 [8 个来源](carbon-source-survey.md)单采 4,627 道新题，补足 [V3.1](../task-38-general-data-v3-1-resampling/report.md) 稀缺的正确推理和工具使用示范。** 本轮独立核算，5,000 题为上限，余下 373 题不预分配。本轮单独交付，历史轨迹不混入。
+**用 Gemini 4 Carbon 从 [8 个来源](carbon-source-survey.md)单采 4,627 道新题，补足 [V3.1](../task-38-general-data-v3-1-resampling/report.md) 稀缺的正确推理和工具使用示范。** 本轮独立核算，5,000 题为上限，余下 373 题不预分配。V4 单独交付，不混入历史轨迹。另将 V3.1 和 V4 全部入选轨迹混排为 V5，保留两版原件，仅将 V5 合版归档至 OSS 并提供数据卡。
 
 ## 目标能力
 

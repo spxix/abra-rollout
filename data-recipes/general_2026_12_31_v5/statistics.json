@@ -1,0 +1,1473 @@
+{
+  "totals": {
+    "tracks": 13711,
+    "segments": 13711,
+    "supervision_tokens": 94995086,
+    "full_tokens": 187514074,
+    "turns": 57500,
+    "images": 1332
+  },
+  "categories": {
+    "SWE": {
+      "tracks": 382,
+      "segments": 382,
+      "supervision_tokens": 14245355,
+      "full_tokens": 44052983,
+      "turns": 13577,
+      "images": 8
+    },
+    "办公": {
+      "tracks": 1171,
+      "segments": 1171,
+      "supervision_tokens": 4824500,
+      "full_tokens": 18460219,
+      "turns": 6800,
+      "images": 0
+    },
+    "工具调用": {
+      "tracks": 139,
+      "segments": 139,
+      "supervision_tokens": 348861,
+      "full_tokens": 1208235,
+      "turns": 459,
+      "images": 0
+    },
+    "指令与对话": {
+      "tracks": 1575,
+      "segments": 1575,
+      "supervision_tokens": 7237504,
+      "full_tokens": 7552339,
+      "turns": 2639,
+      "images": 0
+    },
+    "数学": {
+      "tracks": 3466,
+      "segments": 3466,
+      "supervision_tokens": 21827251,
+      "full_tokens": 22384832,
+      "turns": 3466,
+      "images": 986
+    },
+    "检索": {
+      "tracks": 858,
+      "segments": 858,
+      "supervision_tokens": 8457431,
+      "full_tokens": 44031308,
+      "turns": 10815,
+      "images": 0
+    },
+    "科学": {
+      "tracks": 4265,
+      "segments": 4265,
+      "supervision_tokens": 20946093,
+      "full_tokens": 23492401,
+      "turns": 9450,
+      "images": 309
+    },
+    "算法编程": {
+      "tracks": 817,
+      "segments": 817,
+      "supervision_tokens": 5712788,
+      "full_tokens": 6074006,
+      "turns": 817,
+      "images": 0
+    },
+    "终端操作": {
+      "tracks": 981,
+      "segments": 981,
+      "supervision_tokens": 10504286,
+      "full_tokens": 16197927,
+      "turns": 8796,
+      "images": 29
+    },
+    "跨文档计算": {
+      "tracks": 57,
+      "segments": 57,
+      "supervision_tokens": 891017,
+      "full_tokens": 4059824,
+      "turns": 681,
+      "images": 0
+    }
+  },
+  "sources": {
+    "appworld_0_2_0_train_2026_12_23_v2": {
+      "tracks": 66,
+      "segments": 66,
+      "supervision_tokens": 320881,
+      "full_tokens": 2150018,
+      "turns": 626,
+      "images": 0
+    },
+    "bigcodebench_v0_1_0_hf_complete_python_2026_12_23_v2": {
+      "tracks": 132,
+      "segments": 132,
+      "supervision_tokens": 1479138,
+      "full_tokens": 1523864,
+      "turns": 132,
+      "images": 0
+    },
+    "collie_v1_2026_12_23_v2": {
+      "tracks": 581,
+      "segments": 581,
+      "supervision_tokens": 946141,
+      "full_tokens": 997120,
+      "turns": 581,
+      "images": 0
+    },
+    "code_contests_plus_5x_hq_cpp_2026_12_23_v2": {
+      "tracks": 165,
+      "segments": 165,
+      "supervision_tokens": 1139658,
+      "full_tokens": 1218899,
+      "turns": 165,
+      "images": 0
+    },
+    "featurebench_v1_1_full_2026_12_23_v2": {
+      "tracks": 3,
+      "segments": 3,
+      "supervision_tokens": 233035,
+      "full_tokens": 573965,
+      "turns": 191,
+      "images": 0
+    },
+    "geometry3k_2026_12_23_v2": {
+      "tracks": 986,
+      "segments": 986,
+      "supervision_tokens": 1739503,
+      "full_tokens": 2002236,
+      "turns": 986,
+      "images": 986
+    },
+    "kodcode_v1_algorithm_data_structure_python_2026_12_23_v2": {
+      "tracks": 208,
+      "segments": 208,
+      "supervision_tokens": 1202839,
+      "full_tokens": 1286754,
+      "turns": 208,
+      "images": 0
+    },
+    "terminal_lego_15k_v1_1_2026_12_23_v2": {
+      "tracks": 217,
+      "segments": 217,
+      "supervision_tokens": 1872821,
+      "full_tokens": 2774141,
+      "turns": 1554,
+      "images": 0
+    },
+    "mathconstruct_2026_12_23_v2": {
+      "tracks": 574,
+      "segments": 574,
+      "supervision_tokens": 5026770,
+      "full_tokens": 5116435,
+      "turns": 574,
+      "images": 0
+    },
+    "classicalmechanicsv1_2026_12_23_v2": {
+      "tracks": 846,
+      "segments": 846,
+      "supervision_tokens": 1326083,
+      "full_tokens": 1750318,
+      "turns": 2027,
+      "images": 0
+    },
+    "multi_if_chinese_2026_12_23_v2": {
+      "tracks": 91,
+      "segments": 91,
+      "supervision_tokens": 778685,
+      "full_tokens": 819152,
+      "turns": 273,
+      "images": 0
+    },
+    "nemotron_terminal_synthetic_tasks_skill_based_2026_12_23_v2": {
+      "tracks": 120,
+      "segments": 120,
+      "supervision_tokens": 2322129,
+      "full_tokens": 3091175,
+      "turns": 855,
+      "images": 0
+    },
+    "officerl_500_synth_doc_word_powerpoint_2026_12_23_v2": {
+      "tracks": 90,
+      "segments": 90,
+      "supervision_tokens": 2334469,
+      "full_tokens": 6369894,
+      "turns": 1822,
+      "images": 0
+    },
+    "openthoughts_agent_v1_rl_2026_12_23_v2": {
+      "tracks": 149,
+      "segments": 149,
+      "supervision_tokens": 309775,
+      "full_tokens": 540299,
+      "turns": 747,
+      "images": 0
+    },
+    "physreason_full_medium_difficult_2026_12_23_v2": {
+      "tracks": 352,
+      "segments": 352,
+      "supervision_tokens": 2662382,
+      "full_tokens": 2837054,
+      "turns": 352,
+      "images": 309
+    },
+    "sand_math_train_500_2026_12_23_v2": {
+      "tracks": 257,
+      "segments": 257,
+      "supervision_tokens": 1538259,
+      "full_tokens": 1563982,
+      "turns": 257,
+      "images": 0
+    },
+    "scienceworld_1_2_3_train_2026_12_23_v2": {
+      "tracks": 418,
+      "segments": 418,
+      "supervision_tokens": 1619807,
+      "full_tokens": 2798183,
+      "turns": 4066,
+      "images": 0
+    },
+    "sequor_everything_2026_12_23_v2": {
+      "tracks": 18,
+      "segments": 18,
+      "supervision_tokens": 1853510,
+      "full_tokens": 1902344,
+      "turns": 900,
+      "images": 0
+    },
+    "sheetcopilot_2026_12_23_v2": {
+      "tracks": 32,
+      "segments": 32,
+      "supervision_tokens": 298540,
+      "full_tokens": 825924,
+      "turns": 401,
+      "images": 0
+    },
+    "swe_smith_python_2026_12_23_v2": {
+      "tracks": 159,
+      "segments": 159,
+      "supervision_tokens": 4184858,
+      "full_tokens": 13704257,
+      "turns": 4716,
+      "images": 0
+    },
+    "swe_gym_verified_2026_12_23_v2": {
+      "tracks": 49,
+      "segments": 49,
+      "supervision_tokens": 3302178,
+      "full_tokens": 8147144,
+      "turns": 2811,
+      "images": 0
+    },
+    "arena_human_preference_140k_2026_12_16_v1_1": {
+      "tracks": 135,
+      "segments": 135,
+      "supervision_tokens": 546312,
+      "full_tokens": 569971,
+      "turns": 135,
+      "images": 0
+    },
+    "deepcoder_preview_dataset_python_2026_12_16_v1_1": {
+      "tracks": 312,
+      "segments": 312,
+      "supervision_tokens": 1891153,
+      "full_tokens": 2044489,
+      "turns": 312,
+      "images": 0
+    },
+    "deepmath_103k_2026_12_16_v1_1": {
+      "tracks": 934,
+      "segments": 934,
+      "supervision_tokens": 3776690,
+      "full_tokens": 3870869,
+      "turns": 934,
+      "images": 0
+    },
+    "dr_tulu2_finance_2026_12_16_v1_1": {
+      "tracks": 34,
+      "segments": 34,
+      "supervision_tokens": 593374,
+      "full_tokens": 2484130,
+      "turns": 405,
+      "images": 0
+    },
+    "dr_tulu2_web_2026_12_16_v1_1": {
+      "tracks": 419,
+      "segments": 419,
+      "supervision_tokens": 4270582,
+      "full_tokens": 21972030,
+      "turns": 5428,
+      "images": 0
+    },
+    "if_multi_constraints_upto5_2026_12_16_v1_1": {
+      "tracks": 349,
+      "segments": 349,
+      "supervision_tokens": 1444017,
+      "full_tokens": 1523594,
+      "turns": 349,
+      "images": 0
+    },
+    "nemotron_rl_instruction_following_2026_12_16_v1_1": {
+      "tracks": 401,
+      "segments": 401,
+      "supervision_tokens": 1668839,
+      "full_tokens": 1740158,
+      "turns": 401,
+      "images": 0
+    },
+    "nemotron_rl_science_v1_so_openq_no_tools_2026_12_16_v1_1": {
+      "tracks": 1003,
+      "segments": 1003,
+      "supervision_tokens": 3536841,
+      "full_tokens": 3640898,
+      "turns": 1003,
+      "images": 0
+    },
+    "nemotron_rl_science_v1_so_openq_python_2026_12_16_v1_1": {
+      "tracks": 832,
+      "segments": 832,
+      "supervision_tokens": 3983312,
+      "full_tokens": 4362059,
+      "turns": 1188,
+      "images": 0
+    },
+    "swe_rebench_v2_1_multilingual_2026_12_16_v1_1": {
+      "tracks": 171,
+      "segments": 171,
+      "supervision_tokens": 6525284,
+      "full_tokens": 21627617,
+      "turns": 5859,
+      "images": 8
+    },
+    "tmax_13k_v1_1_harbor_filtered_2026_12_16_v1_1": {
+      "tracks": 495,
+      "segments": 495,
+      "supervision_tokens": 5999561,
+      "full_tokens": 9792312,
+      "turns": 5640,
+      "images": 29
+    },
+    "nemotron_rl_agent_workplace_assistant_2026_12_16_v1_1": {
+      "tracks": 983,
+      "segments": 983,
+      "supervision_tokens": 1870610,
+      "full_tokens": 9114383,
+      "turns": 3951,
+      "images": 0
+    },
+    "cisco_rl_reasoning_2026_12_30_v4": {
+      "tracks": 317,
+      "segments": 317,
+      "supervision_tokens": 5229520,
+      "full_tokens": 5339166,
+      "turns": 317,
+      "images": 0
+    },
+    "dr_tulu2_finance_2026_12_30_v4": {
+      "tracks": 57,
+      "segments": 57,
+      "supervision_tokens": 891017,
+      "full_tokens": 4059824,
+      "turns": 681,
+      "images": 0
+    },
+    "dr_tulu2_web_2026_12_30_v4": {
+      "tracks": 405,
+      "segments": 405,
+      "supervision_tokens": 3593475,
+      "full_tokens": 19575148,
+      "turns": 4982,
+      "images": 0
+    },
+    "envfactory_rl_2026_12_30_v4": {
+      "tracks": 139,
+      "segments": 139,
+      "supervision_tokens": 348861,
+      "full_tokens": 1208235,
+      "turns": 459,
+      "images": 0
+    },
+    "nemotron_sft_math_v4_2026_12_30_v4": {
+      "tracks": 453,
+      "segments": 453,
+      "supervision_tokens": 5008092,
+      "full_tokens": 5055545,
+      "turns": 453,
+      "images": 0
+    },
+    "polymath_2026_12_30_v4": {
+      "tracks": 262,
+      "segments": 262,
+      "supervision_tokens": 4737937,
+      "full_tokens": 4775765,
+      "turns": 262,
+      "images": 0
+    },
+    "spark_234k_2026_12_30_v4": {
+      "tracks": 497,
+      "segments": 497,
+      "supervision_tokens": 2588148,
+      "full_tokens": 2764723,
+      "turns": 497,
+      "images": 0
+    }
+  },
+  "sampling": [
+    {
+      "version": "2026-12-23-v2",
+      "mode": "frozen",
+      "data_id": "appworld_0_2_0_train_2026_12_23_v2",
+      "available": {
+        "tracks": 66,
+        "segments": 66,
+        "supervision_tokens": 320881,
+        "full_tokens": 2150018,
+        "turns": 626,
+        "images": 0
+      },
+      "target": 320881,
+      "target_ratio": 0.003377869461584571,
+      "selected": {
+        "tracks": 66,
+        "segments": 66,
+        "supervision_tokens": 320881,
+        "full_tokens": 2150018,
+        "turns": 626,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.003377869461584571,
+      "supervision_share": 0.003377869461584571
+    },
+    {
+      "version": "2026-12-23-v2",
+      "mode": "frozen",
+      "data_id": "bigcodebench_v0_1_0_hf_complete_python_2026_12_23_v2",
+      "available": {
+        "tracks": 132,
+        "segments": 132,
+        "supervision_tokens": 1479138,
+        "full_tokens": 1523864,
+        "turns": 132,
+        "images": 0
+      },
+      "target": 1479138,
+      "target_ratio": 0.01557067909807461,
+      "selected": {
+        "tracks": 132,
+        "segments": 132,
+        "supervision_tokens": 1479138,
+        "full_tokens": 1523864,
+        "turns": 132,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.01557067909807461,
+      "supervision_share": 0.01557067909807461
+    },
+    {
+      "version": "2026-12-23-v2",
+      "mode": "frozen",
+      "data_id": "collie_v1_2026_12_23_v2",
+      "available": {
+        "tracks": 581,
+        "segments": 581,
+        "supervision_tokens": 946141,
+        "full_tokens": 997120,
+        "turns": 581,
+        "images": 0
+      },
+      "target": 946141,
+      "target_ratio": 0.009959894135997729,
+      "selected": {
+        "tracks": 581,
+        "segments": 581,
+        "supervision_tokens": 946141,
+        "full_tokens": 997120,
+        "turns": 581,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.009959894135997729,
+      "supervision_share": 0.009959894135997729
+    },
+    {
+      "version": "2026-12-23-v2",
+      "mode": "frozen",
+      "data_id": "code_contests_plus_5x_hq_cpp_2026_12_23_v2",
+      "available": {
+        "tracks": 165,
+        "segments": 165,
+        "supervision_tokens": 1139658,
+        "full_tokens": 1218899,
+        "turns": 165,
+        "images": 0
+      },
+      "target": 1139658,
+      "target_ratio": 0.011997020561674105,
+      "selected": {
+        "tracks": 165,
+        "segments": 165,
+        "supervision_tokens": 1139658,
+        "full_tokens": 1218899,
+        "turns": 165,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.011997020561674105,
+      "supervision_share": 0.011997020561674105
+    },
+    {
+      "version": "2026-12-23-v2",
+      "mode": "frozen",
+      "data_id": "featurebench_v1_1_full_2026_12_23_v2",
+      "available": {
+        "tracks": 3,
+        "segments": 3,
+        "supervision_tokens": 233035,
+        "full_tokens": 573965,
+        "turns": 191,
+        "images": 0
+      },
+      "target": 233035,
+      "target_ratio": 0.0024531268912162466,
+      "selected": {
+        "tracks": 3,
+        "segments": 3,
+        "supervision_tokens": 233035,
+        "full_tokens": 573965,
+        "turns": 191,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.0024531268912162466,
+      "supervision_share": 0.0024531268912162466
+    },
+    {
+      "version": "2026-12-23-v2",
+      "mode": "frozen",
+      "data_id": "geometry3k_2026_12_23_v2",
+      "available": {
+        "tracks": 986,
+        "segments": 986,
+        "supervision_tokens": 1739503,
+        "full_tokens": 2002236,
+        "turns": 986,
+        "images": 986
+      },
+      "target": 1739503,
+      "target_ratio": 0.018311505081431263,
+      "selected": {
+        "tracks": 986,
+        "segments": 986,
+        "supervision_tokens": 1739503,
+        "full_tokens": 2002236,
+        "turns": 986,
+        "images": 986
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.018311505081431263,
+      "supervision_share": 0.018311505081431263
+    },
+    {
+      "version": "2026-12-23-v2",
+      "mode": "frozen",
+      "data_id": "kodcode_v1_algorithm_data_structure_python_2026_12_23_v2",
+      "available": {
+        "tracks": 208,
+        "segments": 208,
+        "supervision_tokens": 1202839,
+        "full_tokens": 1286754,
+        "turns": 208,
+        "images": 0
+      },
+      "target": 1202839,
+      "target_ratio": 0.01266211812261531,
+      "selected": {
+        "tracks": 208,
+        "segments": 208,
+        "supervision_tokens": 1202839,
+        "full_tokens": 1286754,
+        "turns": 208,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.01266211812261531,
+      "supervision_share": 0.01266211812261531
+    },
+    {
+      "version": "2026-12-23-v2",
+      "mode": "frozen",
+      "data_id": "terminal_lego_15k_v1_1_2026_12_23_v2",
+      "available": {
+        "tracks": 268,
+        "segments": 268,
+        "supervision_tokens": 2473535,
+        "full_tokens": 3690714,
+        "turns": 2007,
+        "images": 0
+      },
+      "target": 1872821,
+      "target_ratio": 0.019714925043596464,
+      "selected": {
+        "tracks": 217,
+        "segments": 217,
+        "supervision_tokens": 1872821,
+        "full_tokens": 2774141,
+        "turns": 1554,
+        "images": 0
+      },
+      "rate": 0.8097014925373134,
+      "actual_ratio": 0.019714925043596464,
+      "supervision_share": 0.019714925043596464
+    },
+    {
+      "version": "2026-12-23-v2",
+      "mode": "frozen",
+      "data_id": "mathconstruct_2026_12_23_v2",
+      "available": {
+        "tracks": 574,
+        "segments": 574,
+        "supervision_tokens": 5026770,
+        "full_tokens": 5116435,
+        "turns": 574,
+        "images": 0
+      },
+      "target": 5026770,
+      "target_ratio": 0.05291610557624002,
+      "selected": {
+        "tracks": 574,
+        "segments": 574,
+        "supervision_tokens": 5026770,
+        "full_tokens": 5116435,
+        "turns": 574,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.05291610557624002,
+      "supervision_share": 0.05291610557624002
+    },
+    {
+      "version": "2026-12-23-v2",
+      "mode": "frozen",
+      "data_id": "classicalmechanicsv1_2026_12_23_v2",
+      "available": {
+        "tracks": 846,
+        "segments": 846,
+        "supervision_tokens": 1326083,
+        "full_tokens": 1750318,
+        "turns": 2027,
+        "images": 0
+      },
+      "target": 1326083,
+      "target_ratio": 0.013959490494066187,
+      "selected": {
+        "tracks": 846,
+        "segments": 846,
+        "supervision_tokens": 1326083,
+        "full_tokens": 1750318,
+        "turns": 2027,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.013959490494066187,
+      "supervision_share": 0.013959490494066187
+    },
+    {
+      "version": "2026-12-23-v2",
+      "mode": "frozen",
+      "data_id": "multi_if_chinese_2026_12_23_v2",
+      "available": {
+        "tracks": 91,
+        "segments": 91,
+        "supervision_tokens": 778685,
+        "full_tokens": 819152,
+        "turns": 273,
+        "images": 0
+      },
+      "target": 778685,
+      "target_ratio": 0.008197108216734495,
+      "selected": {
+        "tracks": 91,
+        "segments": 91,
+        "supervision_tokens": 778685,
+        "full_tokens": 819152,
+        "turns": 273,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.008197108216734495,
+      "supervision_share": 0.008197108216734495
+    },
+    {
+      "version": "2026-12-23-v2",
+      "mode": "frozen",
+      "data_id": "nemotron_terminal_synthetic_tasks_skill_based_2026_12_23_v2",
+      "available": {
+        "tracks": 132,
+        "segments": 132,
+        "supervision_tokens": 2535023,
+        "full_tokens": 3385352,
+        "turns": 938,
+        "images": 0
+      },
+      "target": 2322129,
+      "target_ratio": 0.024444727593593632,
+      "selected": {
+        "tracks": 120,
+        "segments": 120,
+        "supervision_tokens": 2322129,
+        "full_tokens": 3091175,
+        "turns": 855,
+        "images": 0
+      },
+      "rate": 0.9090909090909091,
+      "actual_ratio": 0.024444727593593632,
+      "supervision_share": 0.024444727593593632
+    },
+    {
+      "version": "2026-12-23-v2",
+      "mode": "frozen",
+      "data_id": "officerl_500_synth_doc_word_powerpoint_2026_12_23_v2",
+      "available": {
+        "tracks": 90,
+        "segments": 90,
+        "supervision_tokens": 2334469,
+        "full_tokens": 6369894,
+        "turns": 1822,
+        "images": 0
+      },
+      "target": 2334469,
+      "target_ratio": 0.02457462904975948,
+      "selected": {
+        "tracks": 90,
+        "segments": 90,
+        "supervision_tokens": 2334469,
+        "full_tokens": 6369894,
+        "turns": 1822,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.02457462904975948,
+      "supervision_share": 0.02457462904975948
+    },
+    {
+      "version": "2026-12-23-v2",
+      "mode": "frozen",
+      "data_id": "openthoughts_agent_v1_rl_2026_12_23_v2",
+      "available": {
+        "tracks": 186,
+        "segments": 186,
+        "supervision_tokens": 410653,
+        "full_tokens": 716877,
+        "turns": 953,
+        "images": 0
+      },
+      "target": 309775,
+      "target_ratio": 0.003260958151035307,
+      "selected": {
+        "tracks": 149,
+        "segments": 149,
+        "supervision_tokens": 309775,
+        "full_tokens": 540299,
+        "turns": 747,
+        "images": 0
+      },
+      "rate": 0.8010752688172043,
+      "actual_ratio": 0.003260958151035307,
+      "supervision_share": 0.003260958151035307
+    },
+    {
+      "version": "2026-12-23-v2",
+      "mode": "frozen",
+      "data_id": "physreason_full_medium_difficult_2026_12_23_v2",
+      "available": {
+        "tracks": 352,
+        "segments": 352,
+        "supervision_tokens": 2662382,
+        "full_tokens": 2837054,
+        "turns": 352,
+        "images": 309
+      },
+      "target": 2662382,
+      "target_ratio": 0.028026523393010035,
+      "selected": {
+        "tracks": 352,
+        "segments": 352,
+        "supervision_tokens": 2662382,
+        "full_tokens": 2837054,
+        "turns": 352,
+        "images": 309
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.028026523393010035,
+      "supervision_share": 0.028026523393010035
+    },
+    {
+      "version": "2026-12-23-v2",
+      "mode": "frozen",
+      "data_id": "sand_math_train_500_2026_12_23_v2",
+      "available": {
+        "tracks": 257,
+        "segments": 257,
+        "supervision_tokens": 1538259,
+        "full_tokens": 1563982,
+        "turns": 257,
+        "images": 0
+      },
+      "target": 1538259,
+      "target_ratio": 0.016193037606176807,
+      "selected": {
+        "tracks": 257,
+        "segments": 257,
+        "supervision_tokens": 1538259,
+        "full_tokens": 1563982,
+        "turns": 257,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.016193037606176807,
+      "supervision_share": 0.016193037606176807
+    },
+    {
+      "version": "2026-12-23-v2",
+      "mode": "frozen",
+      "data_id": "scienceworld_1_2_3_train_2026_12_23_v2",
+      "available": {
+        "tracks": 418,
+        "segments": 418,
+        "supervision_tokens": 1619807,
+        "full_tokens": 2798183,
+        "turns": 4066,
+        "images": 0
+      },
+      "target": 1619807,
+      "target_ratio": 0.017051482010343146,
+      "selected": {
+        "tracks": 418,
+        "segments": 418,
+        "supervision_tokens": 1619807,
+        "full_tokens": 2798183,
+        "turns": 4066,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.017051482010343146,
+      "supervision_share": 0.017051482010343146
+    },
+    {
+      "version": "2026-12-23-v2",
+      "mode": "frozen",
+      "data_id": "sequor_everything_2026_12_23_v2",
+      "available": {
+        "tracks": 18,
+        "segments": 18,
+        "supervision_tokens": 1853510,
+        "full_tokens": 1902344,
+        "turns": 900,
+        "images": 0
+      },
+      "target": 1853510,
+      "target_ratio": 0.01951164084424325,
+      "selected": {
+        "tracks": 18,
+        "segments": 18,
+        "supervision_tokens": 1853510,
+        "full_tokens": 1902344,
+        "turns": 900,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.01951164084424325,
+      "supervision_share": 0.01951164084424325
+    },
+    {
+      "version": "2026-12-23-v2",
+      "mode": "frozen",
+      "data_id": "sheetcopilot_2026_12_23_v2",
+      "available": {
+        "tracks": 32,
+        "segments": 32,
+        "supervision_tokens": 298540,
+        "full_tokens": 825924,
+        "turns": 401,
+        "images": 0
+      },
+      "target": 298540,
+      "target_ratio": 0.003142688875506676,
+      "selected": {
+        "tracks": 32,
+        "segments": 32,
+        "supervision_tokens": 298540,
+        "full_tokens": 825924,
+        "turns": 401,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.003142688875506676,
+      "supervision_share": 0.003142688875506676
+    },
+    {
+      "version": "2026-12-23-v2",
+      "mode": "frozen",
+      "data_id": "swe_smith_python_2026_12_23_v2",
+      "available": {
+        "tracks": 185,
+        "segments": 185,
+        "supervision_tokens": 5075150,
+        "full_tokens": 16222609,
+        "turns": 5641,
+        "images": 0
+      },
+      "target": 4184858,
+      "target_ratio": 0.04405341556299028,
+      "selected": {
+        "tracks": 159,
+        "segments": 159,
+        "supervision_tokens": 4184858,
+        "full_tokens": 13704257,
+        "turns": 4716,
+        "images": 0
+      },
+      "rate": 0.8594594594594595,
+      "actual_ratio": 0.04405341556299028,
+      "supervision_share": 0.04405341556299028
+    },
+    {
+      "version": "2026-12-23-v2",
+      "mode": "frozen",
+      "data_id": "swe_gym_verified_2026_12_23_v2",
+      "available": {
+        "tracks": 103,
+        "segments": 103,
+        "supervision_tokens": 6363329,
+        "full_tokens": 16582683,
+        "turns": 5705,
+        "images": 0
+      },
+      "target": 3302178,
+      "target_ratio": 0.0347615665088192,
+      "selected": {
+        "tracks": 49,
+        "segments": 49,
+        "supervision_tokens": 3302178,
+        "full_tokens": 8147144,
+        "turns": 2811,
+        "images": 0
+      },
+      "rate": 0.47572815533980584,
+      "actual_ratio": 0.0347615665088192,
+      "supervision_share": 0.0347615665088192
+    },
+    {
+      "version": "2026-12-16-v1.1",
+      "mode": "frozen",
+      "data_id": "arena_human_preference_140k_2026_12_16_v1_1",
+      "available": {
+        "tracks": 135,
+        "segments": 135,
+        "supervision_tokens": 546312,
+        "full_tokens": 569971,
+        "turns": 135,
+        "images": 0
+      },
+      "target": 546312,
+      "target_ratio": 0.005750950107040274,
+      "selected": {
+        "tracks": 135,
+        "segments": 135,
+        "supervision_tokens": 546312,
+        "full_tokens": 569971,
+        "turns": 135,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.005750950107040274,
+      "supervision_share": 0.005750950107040274
+    },
+    {
+      "version": "2026-12-16-v1.1",
+      "mode": "frozen",
+      "data_id": "deepcoder_preview_dataset_python_2026_12_16_v1_1",
+      "available": {
+        "tracks": 313,
+        "segments": 313,
+        "supervision_tokens": 1896918,
+        "full_tokens": 2050850,
+        "turns": 313,
+        "images": 0
+      },
+      "target": 1891153,
+      "target_ratio": 0.019907903446710916,
+      "selected": {
+        "tracks": 312,
+        "segments": 312,
+        "supervision_tokens": 1891153,
+        "full_tokens": 2044489,
+        "turns": 312,
+        "images": 0
+      },
+      "rate": 0.9968051118210862,
+      "actual_ratio": 0.019907903446710916,
+      "supervision_share": 0.019907903446710916
+    },
+    {
+      "version": "2026-12-16-v1.1",
+      "mode": "frozen",
+      "data_id": "deepmath_103k_2026_12_16_v1_1",
+      "available": {
+        "tracks": 934,
+        "segments": 934,
+        "supervision_tokens": 3776690,
+        "full_tokens": 3870869,
+        "turns": 934,
+        "images": 0
+      },
+      "target": 3776690,
+      "target_ratio": 0.03975668804594798,
+      "selected": {
+        "tracks": 934,
+        "segments": 934,
+        "supervision_tokens": 3776690,
+        "full_tokens": 3870869,
+        "turns": 934,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.03975668804594798,
+      "supervision_share": 0.03975668804594798
+    },
+    {
+      "version": "2026-12-16-v1.1",
+      "mode": "frozen",
+      "data_id": "dr_tulu2_finance_2026_12_16_v1_1",
+      "available": {
+        "tracks": 34,
+        "segments": 34,
+        "supervision_tokens": 593374,
+        "full_tokens": 2484130,
+        "turns": 405,
+        "images": 0
+      },
+      "target": 593374,
+      "target_ratio": 0.006246365206722377,
+      "selected": {
+        "tracks": 34,
+        "segments": 34,
+        "supervision_tokens": 593374,
+        "full_tokens": 2484130,
+        "turns": 405,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.006246365206722377,
+      "supervision_share": 0.006246365206722377
+    },
+    {
+      "version": "2026-12-16-v1.1",
+      "mode": "frozen",
+      "data_id": "dr_tulu2_web_2026_12_16_v1_1",
+      "available": {
+        "tracks": 419,
+        "segments": 419,
+        "supervision_tokens": 4270582,
+        "full_tokens": 21972030,
+        "turns": 5428,
+        "images": 0
+      },
+      "target": 4270582,
+      "target_ratio": 0.044955820135791025,
+      "selected": {
+        "tracks": 419,
+        "segments": 419,
+        "supervision_tokens": 4270582,
+        "full_tokens": 21972030,
+        "turns": 5428,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.044955820135791025,
+      "supervision_share": 0.044955820135791025
+    },
+    {
+      "version": "2026-12-16-v1.1",
+      "mode": "frozen",
+      "data_id": "if_multi_constraints_upto5_2026_12_16_v1_1",
+      "available": {
+        "tracks": 349,
+        "segments": 349,
+        "supervision_tokens": 1444017,
+        "full_tokens": 1523594,
+        "turns": 349,
+        "images": 0
+      },
+      "target": 1444017,
+      "target_ratio": 0.01520096523729659,
+      "selected": {
+        "tracks": 349,
+        "segments": 349,
+        "supervision_tokens": 1444017,
+        "full_tokens": 1523594,
+        "turns": 349,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.01520096523729659,
+      "supervision_share": 0.01520096523729659
+    },
+    {
+      "version": "2026-12-16-v1.1",
+      "mode": "frozen",
+      "data_id": "nemotron_rl_instruction_following_2026_12_16_v1_1",
+      "available": {
+        "tracks": 401,
+        "segments": 401,
+        "supervision_tokens": 1668839,
+        "full_tokens": 1740158,
+        "turns": 401,
+        "images": 0
+      },
+      "target": 1668839,
+      "target_ratio": 0.01756763502482644,
+      "selected": {
+        "tracks": 401,
+        "segments": 401,
+        "supervision_tokens": 1668839,
+        "full_tokens": 1740158,
+        "turns": 401,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.01756763502482644,
+      "supervision_share": 0.01756763502482644
+    },
+    {
+      "version": "2026-12-16-v1.1",
+      "mode": "frozen",
+      "data_id": "nemotron_rl_science_v1_so_openq_no_tools_2026_12_16_v1_1",
+      "available": {
+        "tracks": 1003,
+        "segments": 1003,
+        "supervision_tokens": 3536841,
+        "full_tokens": 3640898,
+        "turns": 1003,
+        "images": 0
+      },
+      "target": 3536841,
+      "target_ratio": 0.037231831128612274,
+      "selected": {
+        "tracks": 1003,
+        "segments": 1003,
+        "supervision_tokens": 3536841,
+        "full_tokens": 3640898,
+        "turns": 1003,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.037231831128612274,
+      "supervision_share": 0.037231831128612274
+    },
+    {
+      "version": "2026-12-16-v1.1",
+      "mode": "frozen",
+      "data_id": "nemotron_rl_science_v1_so_openq_python_2026_12_16_v1_1",
+      "available": {
+        "tracks": 832,
+        "segments": 832,
+        "supervision_tokens": 3983312,
+        "full_tokens": 4362059,
+        "turns": 1188,
+        "images": 0
+      },
+      "target": 3983312,
+      "target_ratio": 0.04193176897592366,
+      "selected": {
+        "tracks": 832,
+        "segments": 832,
+        "supervision_tokens": 3983312,
+        "full_tokens": 4362059,
+        "turns": 1188,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.04193176897592366,
+      "supervision_share": 0.04193176897592366
+    },
+    {
+      "version": "2026-12-16-v1.1",
+      "mode": "frozen",
+      "data_id": "swe_rebench_v2_1_multilingual_2026_12_16_v1_1",
+      "available": {
+        "tracks": 332,
+        "segments": 332,
+        "supervision_tokens": 13436755,
+        "full_tokens": 43041353,
+        "turns": 11355,
+        "images": 8
+      },
+      "target": 6525284,
+      "target_ratio": 0.06869075311958768,
+      "selected": {
+        "tracks": 171,
+        "segments": 171,
+        "supervision_tokens": 6525284,
+        "full_tokens": 21627617,
+        "turns": 5859,
+        "images": 8
+      },
+      "rate": 0.5150602409638554,
+      "actual_ratio": 0.06869075311958768,
+      "supervision_share": 0.06869075311958768
+    },
+    {
+      "version": "2026-12-16-v1.1",
+      "mode": "frozen",
+      "data_id": "tmax_13k_v1_1_harbor_filtered_2026_12_16_v1_1",
+      "available": {
+        "tracks": 915,
+        "segments": 915,
+        "supervision_tokens": 11906069,
+        "full_tokens": 19564444,
+        "turns": 10745,
+        "images": 79
+      },
+      "target": 5999561,
+      "target_ratio": 0.06315654053937064,
+      "selected": {
+        "tracks": 495,
+        "segments": 495,
+        "supervision_tokens": 5999561,
+        "full_tokens": 9792312,
+        "turns": 5640,
+        "images": 29
+      },
+      "rate": 0.5409836065573771,
+      "actual_ratio": 0.06315654053937064,
+      "supervision_share": 0.06315654053937064
+    },
+    {
+      "version": "2026-12-16-v1.1",
+      "mode": "frozen",
+      "data_id": "nemotron_rl_agent_workplace_assistant_2026_12_16_v1_1",
+      "available": {
+        "tracks": 983,
+        "segments": 983,
+        "supervision_tokens": 1870610,
+        "full_tokens": 9114383,
+        "turns": 3951,
+        "images": 0
+      },
+      "target": 1870610,
+      "target_ratio": 0.019691650155461725,
+      "selected": {
+        "tracks": 983,
+        "segments": 983,
+        "supervision_tokens": 1870610,
+        "full_tokens": 9114383,
+        "turns": 3951,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.019691650155461725,
+      "supervision_share": 0.019691650155461725
+    },
+    {
+      "version": "2026-12-30-v4",
+      "mode": "frozen",
+      "data_id": "cisco_rl_reasoning_2026_12_30_v4",
+      "available": {
+        "tracks": 317,
+        "segments": 317,
+        "supervision_tokens": 5229520,
+        "full_tokens": 5339166,
+        "turns": 317,
+        "images": 0
+      },
+      "target": 5229520,
+      "target_ratio": 0.055050426503114064,
+      "selected": {
+        "tracks": 317,
+        "segments": 317,
+        "supervision_tokens": 5229520,
+        "full_tokens": 5339166,
+        "turns": 317,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.055050426503114064,
+      "supervision_share": 0.055050426503114064
+    },
+    {
+      "version": "2026-12-30-v4",
+      "mode": "frozen",
+      "data_id": "dr_tulu2_finance_2026_12_30_v4",
+      "available": {
+        "tracks": 57,
+        "segments": 57,
+        "supervision_tokens": 891017,
+        "full_tokens": 4059824,
+        "turns": 681,
+        "images": 0
+      },
+      "target": 891017,
+      "target_ratio": 0.009379611488535312,
+      "selected": {
+        "tracks": 57,
+        "segments": 57,
+        "supervision_tokens": 891017,
+        "full_tokens": 4059824,
+        "turns": 681,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.009379611488535312,
+      "supervision_share": 0.009379611488535312
+    },
+    {
+      "version": "2026-12-30-v4",
+      "mode": "frozen",
+      "data_id": "dr_tulu2_web_2026_12_30_v4",
+      "available": {
+        "tracks": 405,
+        "segments": 405,
+        "supervision_tokens": 3593475,
+        "full_tokens": 19575148,
+        "turns": 4982,
+        "images": 0
+      },
+      "target": 3593475,
+      "target_ratio": 0.037828009335135505,
+      "selected": {
+        "tracks": 405,
+        "segments": 405,
+        "supervision_tokens": 3593475,
+        "full_tokens": 19575148,
+        "turns": 4982,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.037828009335135505,
+      "supervision_share": 0.037828009335135505
+    },
+    {
+      "version": "2026-12-30-v4",
+      "mode": "frozen",
+      "data_id": "envfactory_rl_2026_12_30_v4",
+      "available": {
+        "tracks": 139,
+        "segments": 139,
+        "supervision_tokens": 348861,
+        "full_tokens": 1208235,
+        "turns": 459,
+        "images": 0
+      },
+      "target": 348861,
+      "target_ratio": 0.003672411012923342,
+      "selected": {
+        "tracks": 139,
+        "segments": 139,
+        "supervision_tokens": 348861,
+        "full_tokens": 1208235,
+        "turns": 459,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.003672411012923342,
+      "supervision_share": 0.003672411012923342
+    },
+    {
+      "version": "2026-12-30-v4",
+      "mode": "frozen",
+      "data_id": "nemotron_sft_math_v4_2026_12_30_v4",
+      "available": {
+        "tracks": 453,
+        "segments": 453,
+        "supervision_tokens": 5008092,
+        "full_tokens": 5055545,
+        "turns": 453,
+        "images": 0
+      },
+      "target": 5008092,
+      "target_ratio": 0.052719484879459974,
+      "selected": {
+        "tracks": 453,
+        "segments": 453,
+        "supervision_tokens": 5008092,
+        "full_tokens": 5055545,
+        "turns": 453,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.052719484879459974,
+      "supervision_share": 0.052719484879459974
+    },
+    {
+      "version": "2026-12-30-v4",
+      "mode": "frozen",
+      "data_id": "polymath_2026_12_30_v4",
+      "available": {
+        "tracks": 262,
+        "segments": 262,
+        "supervision_tokens": 4737937,
+        "full_tokens": 4775765,
+        "turns": 262,
+        "images": 0
+      },
+      "target": 4737937,
+      "target_ratio": 0.049875600933715666,
+      "selected": {
+        "tracks": 262,
+        "segments": 262,
+        "supervision_tokens": 4737937,
+        "full_tokens": 4775765,
+        "turns": 262,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.049875600933715666,
+      "supervision_share": 0.049875600933715666
+    },
+    {
+      "version": "2026-12-30-v4",
+      "mode": "frozen",
+      "data_id": "spark_234k_2026_12_30_v4",
+      "available": {
+        "tracks": 497,
+        "segments": 497,
+        "supervision_tokens": 2588148,
+        "full_tokens": 2764723,
+        "turns": 497,
+        "images": 0
+      },
+      "target": 2588148,
+      "target_ratio": 0.02724507244511574,
+      "selected": {
+        "tracks": 497,
+        "segments": 497,
+        "supervision_tokens": 2588148,
+        "full_tokens": 2764723,
+        "turns": 497,
+        "images": 0
+      },
+      "rate": 1.0,
+      "actual_ratio": 0.02724507244511574,
+      "supervision_share": 0.02724507244511574
+    }
+  ],
+  "unique_tracks": 13711,
+  "data_id": "general_2026_12_31_v5",
+  "version": "2026-12-31-v5",
+  "unit": "supervision_tokens",
+  "target": 94995086,
+  "seed": 39,
+  "oversample": false,
+  "shortage": "error",
+  "model": "deepseek-v4.1-flash-1214",
+  "pin": "68b0da5cd9fcd488d65aabf39b34880812ae8f24",
+  "recipe_sha256": "59e8c0a03ace174f06082f823bad53d2aa92e620af00c849274cf673966c6f4a",
+  "parents": {
+    "2026-12-23-v2": "c77e70713c46b27f3b8a8a4d18f5ec63ed006473e5dda5b95c42361914762913",
+    "2026-12-16-v1.1": "c111b2d5e1773cd5171b4b02af49f2de3be6e7795c6d97a46bee6c0abd9298f4",
+    "2026-12-30-v4": "f4c97f63baff2eb823a941bcd899ea7cc74e69662c7d2d2f6471ce15aa3406c8"
+  },
+  "sample_sha256": "ed3a1e74c4cd164926f7f369094c0baa1bcc8687e83261687faba591a46b0cf8"
+}

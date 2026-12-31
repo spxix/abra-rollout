@@ -1,0 +1,82 @@
+{
+  "index": "ed3a1e74c4cd164926f7f369094c0baa1bcc8687e83261687faba591a46b0cf8",
+  "totals": {
+    "tracks": 13711,
+    "segments": 13711,
+    "supervision_tokens": 94995086,
+    "full_tokens": 187514074,
+    "turns": 57500,
+    "images": 1332
+  },
+  "lengths": {
+    "full": {
+      "mean": 13676.17781343447,
+      "median": 4619,
+      "p95": 63906,
+      "p99": 142915,
+      "max": 287091
+    },
+    "supervised": {
+      "mean": 6928.384946393407,
+      "median": 3039,
+      "p95": 26934,
+      "p99": 54954,
+      "max": 159864
+    },
+    "segment": {
+      "mean": 13676.17781343447,
+      "median": 4619,
+      "p95": 63906,
+      "p99": 142915,
+      "max": 287091
+    }
+  },
+  "bins": [
+    {
+      "segments": 3157,
+      "supervision_tokens": 3502061
+    },
+    {
+      "segments": 3229,
+      "supervision_tokens": 8427878
+    },
+    {
+      "segments": 3027,
+      "supervision_tokens": 12602481
+    },
+    {
+      "segments": 1782,
+      "supervision_tokens": 14221611
+    },
+    {
+      "segments": 1167,
+      "supervision_tokens": 18861690
+    },
+    {
+      "segments": 685,
+      "supervision_tokens": 13352297
+    },
+    {
+      "segments": 478,
+      "supervision_tokens": 13309073
+    },
+    {
+      "segments": 179,
+      "supervision_tokens": 10030752
+    },
+    {
+      "segments": 7,
+      "supervision_tokens": 687243
+    }
+  ],
+  "upper_inclusive": [
+    2048,
+    4096,
+    8192,
+    16384,
+    32768,
+    65536,
+    131072,
+    262144
+  ]
+}

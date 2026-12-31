@@ -1,0 +1,297 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>通用合版数据</title><style>
+:root{color-scheme:light;--ink:#172c38;--muted:#536b77;--stroke:#dce4e6;--blue:#3568a0}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7f8;color:var(--ink);font:15px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1280px;margin:auto;padding:32px 26px 54px}
+header,section{background:#fff;border:1px solid var(--stroke);border-radius:14px;padding:24px 30px}
+section{margin-top:18px}
+h1,h2,p{margin:0}
+h1{font-size:28px;line-height:1.3;margin:6px 0 12px}
+h2{font-size:19px}
+small,footer{color:var(--muted);font-size:13px}
+.identity,.lookup{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;justify-content:space-between}
+.identity{margin-bottom:12px}
+.identity h1{margin:0}
+.identity .copy{color:#155f58;background:#edf7f5;padding:5px 9px;border-radius:5px}
+.identity .copy:before{content:"数据 ID";font:600 12px system-ui;white-space:nowrap}
+.copy{display:inline-flex;align-items:center;gap:7px;min-width:0;max-width:100%;padding:0;border:0;text-align:left;background:none;color:var(--muted);cursor:pointer}
+code{font:normal 12.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;user-select:all}
+.copy svg{flex:none;width:15px;height:15px}
+.copy:hover,.copy:focus-visible{color:#15509b;text-decoration:underline;text-underline-offset:3px}
+.copy:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.copy.done{color:#08745e}
+.copy.done svg{display:none}
+.copy.done:after{content:"已复制";font:500 12px system-ui;white-space:nowrap}
+.lookup{justify-content:start;gap:10px;margin-bottom:14px}
+.lookup input{font:inherit;font-size:14px;max-width:100%;width:320px;border:1px solid #b5c7d2;border-radius:7px;padding:7px 10px;background:#fbfcfd;color:var(--ink)}
+.lookup output{color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+section[id],tbody[id]{scroll-margin-top:12px}
+.label{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{text-align:right;padding:9px 6px;vertical-align:middle;overflow-wrap:anywhere}
+thead th{color:var(--muted);font-weight:500;font-size:13px}
+tbody th{text-align:left;font-weight:550}
+th:first-child{text-align:left;width:34%;padding-left:0}
+th:nth-child(2){width:22%}
+th:nth-child(3){width:30%}
+th:last-child,td:last-child{width:14%;padding-right:0;font-weight:650}
+tr{border-bottom:1px solid var(--stroke);break-inside:avoid}
+tbody:last-child tr:last-child{border:0}
+tbody tr:hover{background:#f7fafb}
+.bar{height:9px;background:#edf2f6;border-radius:2px;overflow:hidden;display:block}
+.bar i{display:block;width:var(--width);height:100%;background:var(--blue);border-radius:2px}
+.group th{font-size:13px;background:#eef4f8;padding:8px 10px;color:#355975;width:auto;text-align:left;font-weight:600}
+.group th a{color:inherit;text-decoration:none}
+.group th a:hover{text-decoration:underline}
+a{color:inherit;text-underline-offset:4px;text-decoration-color:#a7c2c9}
+small{font-weight:400}
+footer{padding-top:16px}
+.note{font-size:14px;color:var(--muted);margin:9px 0 12px}
+nav{display:flex;gap:22px;font-size:14px;margin-top:16px}
+nav a{color:var(--blue)}
+h3{font-size:16px;margin:22px 0 8px}
+.totals{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:19px}
+.totals span{color:var(--muted);font-size:13px;border-left:2px solid #c5d9e6;padding-left:12px}
+.totals b{display:block;color:var(--ink);font-size:23px;font-weight:600}
+.totals span:last-child{border-color:#198374}
+.share th:first-child{width:25%}
+.share th:nth-child(2){width:9%}
+.share th:nth-child(3),.share th:nth-child(4){width:12%}
+.share th:nth-child(5){width:15%}
+.share th:nth-child(6){width:16%}
+.share th:last-child{width:11%}
+.share .group th{width:auto}
+.share .group th:first-child{padding-left:10px}
+.source-name{display:block;line-height:1.4;margin-bottom:3px}
+.card-title{display:flex;align-items:center}
+.card-title code{user-select:text}
+.card-title .prefix{white-space:nowrap}
+.card-title .copy{padding:3px 0}
+@media(min-width:701px){
+ #datasets thead th:first-child{width:47%}
+ #datasets thead th:nth-child(2){width:7%}
+ #datasets thead th:nth-child(3),#datasets thead th:nth-child(4){width:9%}
+ #datasets thead th:nth-child(5){width:11%}
+ #datasets thead th:nth-child(6){width:9%}
+ #datasets thead th:last-child{width:8%}
+ #datasets tbody th[scope=row]{padding:12px 14px 12px 0}
+}
+@media(min-width:701px) and (max-width:1070px){
+ #datasets .share th:nth-child(6),#datasets .share td:nth-child(6),#datasets .axis{display:none}
+ #datasets thead th:first-child{width:41%}
+ #datasets thead th:nth-child(2){width:9%}
+ #datasets thead th:nth-child(3),#datasets thead th:nth-child(4){width:12%}
+ #datasets thead th:nth-child(5){width:15%}
+ #datasets thead th:last-child{width:11%}
+}
+table.stats th{width:16%}
+.stats th:first-child{width:20%}
+.stats td:last-child,.stats th:last-child{font-weight:500}
+.bins th:first-child{width:23%}
+.bins th:nth-child(2),.bins th:nth-child(3),.bins th:last-child{width:17%}
+.bins tfoot{background:#f2f6f7;font-weight:600}
+.bins tfoot th{text-align:left}
+.bins td:last-child,.bins td:nth-child(3){background:linear-gradient(to right,var(--fill) var(--pct),transparent var(--pct)) no-repeat left bottom/100% 3px;background-clip:padding-box}
+.bins td:nth-child(3){--fill:var(--blue)}
+.bins td:last-child{--fill:#198374}
+@media(max-width:600px){
+ .bins thead{display:none}
+ .bins,.bins tbody,.bins tfoot{display:block}
+ .bins tr{display:grid;grid-template-columns:34% 25% 41%;align-items:center;padding:7px 0}
+ .bins tr th:first-child{grid-row:1/3;width:auto}
+ .bins td,.bins th{font-size:13px;padding:5px 0}.bins td:nth-child(3),.bins td:last-child{background-origin:padding-box}
+ .bins td:before{content:attr(data-label);display:block;color:var(--muted);font-size:11px;font-weight:400}
+ .bins td:nth-child(4){grid-column:3;grid-row:1}
+ .bins td:last-child{width:auto}
+}
+.plot-row{display:grid;grid-template-columns:110px 1fr 175px;gap:16px;align-items:center;padding:8px 0;break-inside:avoid}
+.plot-row b{font-weight:500}
+.plot-row em{text-align:right;font-style:normal}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;color:var(--muted);font-size:13px}
+.legend small{margin-left:auto}
+.plot-row span{display:block;height:7px;background:var(--blue);border-radius:2px}
+.plot-row span+span{margin-top:3px;background:#198374}
+.legend span:before{content:"";display:inline-block;width:13px;height:8px;margin-right:6px;border-radius:1px;background:var(--blue)}
+.legend span+span:before{background:#198374}
+@media(max-width:870px){
+ .share th:nth-child(6),.share td:nth-child(6),.axis{display:none}
+ .totals b{font-size:18px}
+ .share th:nth-child(3),.share th:nth-child(4){width:14%}
+ .share th:last-child{width:13%}
+ .share th:nth-child(5){width:17%}
+ th,td{padding:8px 3px}
+}
+@media(max-width:700px){
+ body{font-size:14px}
+ main{padding:14px 10px 24px}
+ header,section{padding:18px 14px;border-radius:10px}
+ h1{font-size:23px}h2{font-size:17px}
+ .totals{grid-template-columns:1fr 1fr;gap:9px}
+ nav{gap:14px;font-size:13px}
+ .share,.share tbody,.share .group,.share .group th{display:block}
+ .share .group th:first-child{width:100%}
+ .share thead{display:none}
+ .share tbody tr:not(.group){display:grid;grid-template-columns:1.1fr 1fr 1fr;align-items:center;padding:11px 0 10px;gap:4px 2px}
+ .share tbody tr:not(.group) th{grid-column:1/3;grid-row:1;width:auto;font-weight:600;padding:0}
+ .share td{display:block;width:auto;text-align:left;padding:0}
+ .share td:last-child{grid-row:1;grid-column:3;text-align:right;font-size:16px;width:auto}
+ .lookup input{width:100%;font-size:16px}
+ #datasets .share tbody tr:not(.group) th{grid-column:1/-1;min-width:0}
+ #datasets .share td:last-child{grid-row:2;justify-self:end}
+ #datasets .share td:nth-child(5){grid-column:1/3}
+ #datasets .share td:nth-child(5):after{content:""}
+ .identity{align-items:start;flex-direction:column}
+ .identity .copy{flex-wrap:wrap}
+ .card-title .copy{width:100%;justify-content:space-between;min-height:34px}
+ .card-title code{font-size:12px}
+ .share td:nth-child(5){grid-column:1/4;grid-row:2}
+ .share td:nth-child(5):before{content:"有效监督 ";font-size:12px;color:var(--muted)}
+ .share td:nth-child(5):after{content:" tokens";font-size:12px;color:var(--muted)}
+ .share td:nth-child(2),.share td:nth-child(3),.share td:nth-child(4){grid-row:3;font-size:13px}
+ .share td[data-label]:before{content:attr(data-label);display:block;color:var(--muted);font-size:12px}
+ .stats,.stats tbody{display:block}
+ .stats thead{display:none}
+ .stats tr{display:grid;grid-template-columns:repeat(3,1fr);padding:10px 0;gap:8px}
+ table.stats tr th:first-child{width:auto;grid-row:1;grid-column:1/-1;font-size:14px;font-weight:600;padding:0}
+ table.stats td,table.stats td:last-child{width:auto;font-size:13px;text-align:left;padding:0}
+ table.stats td:before{content:attr(data-label);display:block;color:var(--muted);font-size:12px}
+ .legend small{margin-left:0}
+ .plot-row{grid-template-columns:1fr auto;gap:5px}
+ .plot-row div{grid-row:2;grid-column:1/3}
+ .note{font-size:13px}
+}
+@media print{main{padding:0}body{background:white}header,section{border:none;padding:0}h2,.group,thead{break-after:avoid}.bar{print-color-adjust:exact}.lookup,.copy svg,.copy.done:after{display:none}}
+</style></head><body><main>
+<header id="top"><div class="identity"><h1>通用合版数据</h1><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID general_2026_12_31_v5"><code><span class="data-id">general<wbr>_2026_12_31_v5</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></div>
+<p>全库覆盖 10 个分类、40 个数据集。各分类与数据集占比均以全库有效监督量为分母，长度单位为 tokens。</p>
+<div class="totals"><span>原轨数<b>13,711</b></span><span>分段数<b>13,711</b></span><span>整轨 tokens<b>187,514,074</b></span><span>有效监督 tokens<b>94,995,086</b></span></div>
+<nav aria-label="页内导航"><a href="#categories">分类占比</a><a href="#datasets">数据集占比</a><a href="#lengths">长度分布</a></nav>
+</header>
+<section id="categories"><div class="label"><h2>分类占比</h2><small class="axis">条形刻度　0 至 25%</small></div><table class="share" aria-label="分类占比"><thead><tr><th scope="col">分类</th><th scope="col">原轨数</th><th scope="col">整轨均长</th><th scope="col">条均监督</th><th scope="col">监督 tokens</th><th scope="col" aria-label="占比图"></th><th scope="col">全库占比</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#category-0">数学</a></th><td data-label="原轨数">3,466</td><td data-label="整轨均长">6,458</td><td data-label="条均监督">6,298</td><td>21,827,251</td><td aria-hidden="true"><span class="bar"><i style="--width:91.908969%"></i></span></td><td>22.98%</td></tr>
+<tr><th scope="row"><a href="#category-1">科学</a></th><td data-label="原轨数">4,265</td><td data-label="整轨均长">5,508</td><td data-label="条均监督">4,911</td><td>20,946,093</td><td aria-hidden="true"><span class="bar"><i style="--width:88.198638%"></i></span></td><td>22.05%</td></tr>
+<tr><th scope="row"><a href="#category-2">SWE</a></th><td data-label="原轨数">382</td><td data-label="整轨均长">115,322</td><td data-label="条均监督">37,292</td><td>14,245,355</td><td aria-hidden="true"><span class="bar"><i style="--width:59.983545%"></i></span></td><td>15.00%</td></tr>
+<tr><th scope="row"><a href="#category-3">终端操作</a></th><td data-label="原轨数">981</td><td data-label="整轨均长">16,512</td><td data-label="条均监督">10,708</td><td>10,504,286</td><td aria-hidden="true"><span class="bar"><i style="--width:44.230861%"></i></span></td><td>11.06%</td></tr>
+<tr><th scope="row"><a href="#category-4">检索</a></th><td data-label="原轨数">824</td><td data-label="整轨均长">50,421</td><td data-label="条均监督">9,544</td><td>7,864,057</td><td aria-hidden="true"><span class="bar"><i style="--width:33.113532%"></i></span></td><td>8.28%</td></tr>
+<tr><th scope="row"><a href="#category-5">指令与对话</a></th><td data-label="原轨数">1,575</td><td data-label="整轨均长">4,795</td><td data-label="条均监督">4,595</td><td>7,237,504</td><td aria-hidden="true"><span class="bar"><i style="--width:30.475277%"></i></span></td><td>7.62%</td></tr>
+<tr><th scope="row"><a href="#category-6">算法编程</a></th><td data-label="原轨数">817</td><td data-label="整轨均长">7,435</td><td data-label="条均监督">6,992</td><td>5,712,788</td><td aria-hidden="true"><span class="bar"><i style="--width:24.055088%"></i></span></td><td>6.01%</td></tr>
+<tr><th scope="row"><a href="#category-7">办公</a></th><td data-label="原轨数">1,171</td><td data-label="整轨均长">15,764</td><td data-label="条均监督">4,120</td><td>4,824,500</td><td aria-hidden="true"><span class="bar"><i style="--width:20.314735%"></i></span></td><td>5.08%</td></tr>
+<tr><th scope="row"><a href="#category-8">跨文档计算</a></th><td data-label="原轨数">91</td><td data-label="整轨均长">71,912</td><td data-label="条均监督">16,312</td><td>1,484,391</td><td aria-hidden="true"><span class="bar"><i style="--width:6.250391%"></i></span></td><td>1.56%</td></tr>
+<tr><th scope="row"><a href="#category-9">EnvFactory 多步工具任务</a></th><td data-label="原轨数">139</td><td data-label="整轨均长">8,692</td><td data-label="条均监督">2,510</td><td>348,861</td><td aria-hidden="true"><span class="bar"><i style="--width:1.468964%"></i></span></td><td>0.37%</td></tr>
+</tbody></table></section>
+<section id="datasets"><div class="label"><h2>数据集占比</h2><small class="axis">条形刻度　0 至 25%</small></div><div class="lookup" hidden><input type="search" aria-label="搜索数据集或 Data Card" placeholder="搜索数据集或 Data Card" autocomplete="off"><output aria-live="polite"></output></div><table class="share" aria-label="数据集占比"><thead><tr><th scope="col">数据集与 Data Card</th><th scope="col">原轨数</th><th scope="col">整轨均长</th><th scope="col">条均监督</th><th scope="col">监督 tokens</th><th scope="col" aria-label="占比图"></th><th scope="col">全库占比</th></tr></thead>
+<tbody id="category-0"><tr class="group"><th scope="rowgroup" colspan="7"><a href="#top">数学　·　<span class="group-size" data-total="6">6</span> 个数据集</a></th></tr>
+<tr><th scope="row"><span class="source-name">MathConstruct</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID mathconstruct_2026_12_23_v2"><code><span class="prefix">[Data Card] </span><span class="data-id">mathconstruct<wbr>_2026_12_23_v2</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">574</td><td data-label="整轨均长">8,914</td><td data-label="条均监督">8,757</td><td>5,026,770</td><td aria-hidden="true"><span class="bar"><i style="--width:21.166442%"></i></span></td><td>5.29%</td></tr>
+<tr><th scope="row"><span class="source-name">Nemotron-SFT-Math-v4</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID nemotron_sft_math_v4_2026_12_30_v4"><code><span class="prefix">[Data Card] </span><span class="data-id">nemotron_<wbr>sft_<wbr>math_<wbr>v4<wbr>_2026_12_30_v4</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">453</td><td data-label="整轨均长">11,160</td><td data-label="条均监督">11,055</td><td>5,008,092</td><td aria-hidden="true"><span class="bar"><i style="--width:21.087794%"></i></span></td><td>5.27%</td></tr>
+<tr><th scope="row"><span class="source-name">PolyMath</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID polymath_2026_12_30_v4"><code><span class="prefix">[Data Card] </span><span class="data-id">polymath<wbr>_2026_12_30_v4</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">262</td><td data-label="整轨均长">18,228</td><td data-label="条均监督">18,084</td><td>4,737,937</td><td aria-hidden="true"><span class="bar"><i style="--width:19.950240%"></i></span></td><td>4.99%</td></tr>
+<tr><th scope="row"><span class="source-name">DeepMath 103K</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID deepmath_103k_2026_12_16_v1_1"><code><span class="prefix">[Data Card] </span><span class="data-id">deepmath_<wbr>103k<wbr>_2026_12_16_v1_1</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">934</td><td data-label="整轨均长">4,144</td><td data-label="条均监督">4,044</td><td>3,776,690</td><td aria-hidden="true"><span class="bar"><i style="--width:15.902675%"></i></span></td><td>3.98%</td></tr>
+<tr><th scope="row"><span class="source-name">Geometry3K</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID geometry3k_2026_12_23_v2"><code><span class="prefix">[Data Card] </span><span class="data-id">geometry3k<wbr>_2026_12_23_v2</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">986</td><td data-label="整轨均长">2,031</td><td data-label="条均监督">1,764</td><td>1,739,503</td><td aria-hidden="true"><span class="bar"><i style="--width:7.324602%"></i></span></td><td>1.83%</td></tr>
+<tr><th scope="row"><span class="source-name">SAND MATH Train 500</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID sand_math_train_500_2026_12_23_v2"><code><span class="prefix">[Data Card] </span><span class="data-id">sand_<wbr>math_<wbr>train_<wbr>500<wbr>_2026_12_23_v2</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">257</td><td data-label="整轨均长">6,086</td><td data-label="条均监督">5,985</td><td>1,538,259</td><td aria-hidden="true"><span class="bar"><i style="--width:6.477215%"></i></span></td><td>1.62%</td></tr>
+</tbody>
+<tbody id="category-1"><tr class="group"><th scope="rowgroup" colspan="7"><a href="#top">科学　·　<span class="group-size" data-total="7">7</span> 个数据集</a></th></tr>
+<tr><th scope="row"><span class="source-name">Cisco RL Reasoning</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID cisco_rl_reasoning_2026_12_30_v4"><code><span class="prefix">[Data Card] </span><span class="data-id">cisco_<wbr>rl_<wbr>reasoning<wbr>_2026_12_30_v4</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">317</td><td data-label="整轨均长">16,843</td><td data-label="条均监督">16,497</td><td>5,229,520</td><td aria-hidden="true"><span class="bar"><i style="--width:22.020171%"></i></span></td><td>5.51%</td></tr>
+<tr><th scope="row"><span class="source-name">Nemotron RL Science v1 SO OpenQ Python</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID nemotron_rl_science_v1_so_openq_python_2026_12_16_v1_1"><code><span class="prefix">[Data Card] </span><span class="data-id">nemotron_<wbr>rl_<wbr>science_<wbr>v1_<wbr>so_<wbr>openq_<wbr>python<wbr>_2026_12_16_v1_1</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">832</td><td data-label="整轨均长">5,243</td><td data-label="条均监督">4,788</td><td>3,983,312</td><td aria-hidden="true"><span class="bar"><i style="--width:16.772708%"></i></span></td><td>4.19%</td></tr>
+<tr><th scope="row"><span class="source-name">Nemotron RL Science v1 SO OpenQ No Tools</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID nemotron_rl_science_v1_so_openq_no_tools_2026_12_16_v1_1"><code><span class="prefix">[Data Card] </span><span class="data-id">nemotron_<wbr>rl_<wbr>science_<wbr>v1_<wbr>so_<wbr>openq_<wbr>no_<wbr>tools<wbr>_2026_12_16_v1_1</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">1,003</td><td data-label="整轨均长">3,630</td><td data-label="条均监督">3,526</td><td>3,536,841</td><td aria-hidden="true"><span class="bar"><i style="--width:14.892732%"></i></span></td><td>3.72%</td></tr>
+<tr><th scope="row"><span class="source-name">PhysReason Full Medium Difficult</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID physreason_full_medium_difficult_2026_12_23_v2"><code><span class="prefix">[Data Card] </span><span class="data-id">physreason_<wbr>full_<wbr>medium_<wbr>difficult<wbr>_2026_12_23_v2</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">352</td><td data-label="整轨均长">8,060</td><td data-label="条均监督">7,564</td><td>2,662,382</td><td aria-hidden="true"><span class="bar"><i style="--width:11.210609%"></i></span></td><td>2.80%</td></tr>
+<tr><th scope="row"><span class="source-name">SPARK-234K</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID spark_234k_2026_12_30_v4"><code><span class="prefix">[Data Card] </span><span class="data-id">spark_<wbr>234k<wbr>_2026_12_30_v4</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">497</td><td data-label="整轨均长">5,563</td><td data-label="条均监督">5,208</td><td>2,588,148</td><td aria-hidden="true"><span class="bar"><i style="--width:10.898029%"></i></span></td><td>2.72%</td></tr>
+<tr><th scope="row"><span class="source-name">ScienceWorld 1.2.3 Train</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID scienceworld_1_2_3_train_2026_12_23_v2"><code><span class="prefix">[Data Card] </span><span class="data-id">scienceworld_<wbr>1_<wbr>2_<wbr>3_<wbr>train<wbr>_2026_12_23_v2</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">418</td><td data-label="整轨均长">6,694</td><td data-label="条均监督">3,875</td><td>1,619,807</td><td aria-hidden="true"><span class="bar"><i style="--width:6.820593%"></i></span></td><td>1.71%</td></tr>
+<tr><th scope="row"><span class="source-name">ClassicalMechanicsV1</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID classicalmechanicsv1_2026_12_23_v2"><code><span class="prefix">[Data Card] </span><span class="data-id">classicalmechanicsv1<wbr>_2026_12_23_v2</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">846</td><td data-label="整轨均长">2,069</td><td data-label="条均监督">1,567</td><td>1,326,083</td><td aria-hidden="true"><span class="bar"><i style="--width:5.583796%"></i></span></td><td>1.40%</td></tr>
+</tbody>
+<tbody id="category-2"><tr class="group"><th scope="rowgroup" colspan="7"><a href="#top">SWE　·　<span class="group-size" data-total="4">4</span> 个数据集</a></th></tr>
+<tr><th scope="row"><span class="source-name">SWE-rebench V2.1 Multilingual</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID swe_rebench_v2_1_multilingual_2026_12_16_v1_1"><code><span class="prefix">[Data Card] </span><span class="data-id">swe_<wbr>rebench_<wbr>v2_<wbr>1_<wbr>multilingual<wbr>_2026_12_16_v1_1</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">171</td><td data-label="整轨均长">126,477</td><td data-label="条均监督">38,160</td><td>6,525,284</td><td aria-hidden="true"><span class="bar"><i style="--width:27.476301%"></i></span></td><td>6.87%</td></tr>
+<tr><th scope="row"><span class="source-name">SWE-smith Python</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID swe_smith_python_2026_12_23_v2"><code><span class="prefix">[Data Card] </span><span class="data-id">swe_<wbr>smith_<wbr>python<wbr>_2026_12_23_v2</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">159</td><td data-label="整轨均长">86,190</td><td data-label="条均监督">26,320</td><td>4,184,858</td><td aria-hidden="true"><span class="bar"><i style="--width:17.621366%"></i></span></td><td>4.41%</td></tr>
+<tr><th scope="row"><span class="source-name">SWE-Gym Verified</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID swe_gym_verified_2026_12_23_v2"><code><span class="prefix">[Data Card] </span><span class="data-id">swe_<wbr>gym_<wbr>verified<wbr>_2026_12_23_v2</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">49</td><td data-label="整轨均长">166,268</td><td data-label="条均监督">67,391</td><td>3,302,178</td><td aria-hidden="true"><span class="bar"><i style="--width:13.904627%"></i></span></td><td>3.48%</td></tr>
+<tr><th scope="row"><span class="source-name">FeatureBench v1.1 Full</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID featurebench_v1_1_full_2026_12_23_v2"><code><span class="prefix">[Data Card] </span><span class="data-id">featurebench_<wbr>v1_<wbr>1_<wbr>full<wbr>_2026_12_23_v2</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">3</td><td data-label="整轨均长">191,322</td><td data-label="条均监督">77,678</td><td>233,035</td><td aria-hidden="true"><span class="bar"><i style="--width:0.981251%"></i></span></td><td>0.25%</td></tr>
+</tbody>
+<tbody id="category-3"><tr class="group"><th scope="rowgroup" colspan="7"><a href="#top">终端操作　·　<span class="group-size" data-total="4">4</span> 个数据集</a></th></tr>
+<tr><th scope="row"><span class="source-name">TMax 13K v1.1 Harbor Filtered</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID tmax_13k_v1_1_harbor_filtered_2026_12_16_v1_1"><code><span class="prefix">[Data Card] </span><span class="data-id">tmax_<wbr>13k_<wbr>v1_<wbr>1_<wbr>harbor_<wbr>filtered<wbr>_2026_12_16_v1_1</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">495</td><td data-label="整轨均长">19,782</td><td data-label="条均监督">12,120</td><td>5,999,561</td><td aria-hidden="true"><span class="bar"><i style="--width:25.262616%"></i></span></td><td>6.32%</td></tr>
+<tr><th scope="row"><span class="source-name">Nemotron Terminal Synthetic Tasks Skill Based</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID nemotron_terminal_synthetic_tasks_skill_based_2026_12_23_v2"><code><span class="prefix">[Data Card] </span><span class="data-id">nemotron_<wbr>terminal_<wbr>synthetic_<wbr>tasks_<wbr>skill_<wbr>based<wbr>_2026_12_23_v2</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">120</td><td data-label="整轨均长">25,760</td><td data-label="条均监督">19,351</td><td>2,322,129</td><td aria-hidden="true"><span class="bar"><i style="--width:9.777891%"></i></span></td><td>2.44%</td></tr>
+<tr><th scope="row"><span class="source-name">Terminal Lego 15K v1.1</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID terminal_lego_15k_v1_1_2026_12_23_v2"><code><span class="prefix">[Data Card] </span><span class="data-id">terminal_<wbr>lego_<wbr>15k_<wbr>v1_<wbr>1<wbr>_2026_12_23_v2</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">217</td><td data-label="整轨均长">12,784</td><td data-label="条均监督">8,631</td><td>1,872,821</td><td aria-hidden="true"><span class="bar"><i style="--width:7.885970%"></i></span></td><td>1.97%</td></tr>
+<tr><th scope="row"><span class="source-name">OpenThoughts Agent v1 RL</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID openthoughts_agent_v1_rl_2026_12_23_v2"><code><span class="prefix">[Data Card] </span><span class="data-id">openthoughts_<wbr>agent_<wbr>v1_<wbr>rl<wbr>_2026_12_23_v2</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">149</td><td data-label="整轨均长">3,626</td><td data-label="条均监督">2,079</td><td>309,775</td><td aria-hidden="true"><span class="bar"><i style="--width:1.304383%"></i></span></td><td>0.33%</td></tr>
+</tbody>
+<tbody id="category-4"><tr class="group"><th scope="rowgroup" colspan="7"><a href="#top">检索　·　<span class="group-size" data-total="2">2</span> 个数据集</a></th></tr>
+<tr><th scope="row"><span class="source-name">DR Tulu2 Web</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID dr_tulu2_web_2026_12_16_v1_1"><code><span class="prefix">[Data Card] </span><span class="data-id">dr_<wbr>tulu2_<wbr>web<wbr>_2026_12_16_v1_1</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">419</td><td data-label="整轨均长">52,439</td><td data-label="条均监督">10,192</td><td>4,270,582</td><td aria-hidden="true"><span class="bar"><i style="--width:17.982328%"></i></span></td><td>4.50%</td></tr>
+<tr><th scope="row"><span class="source-name">DR Tulu2 Web</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID dr_tulu2_web_2026_12_30_v4"><code><span class="prefix">[Data Card] </span><span class="data-id">dr_<wbr>tulu2_<wbr>web<wbr>_2026_12_30_v4</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">405</td><td data-label="整轨均长">48,334</td><td data-label="条均监督">8,873</td><td>3,593,475</td><td aria-hidden="true"><span class="bar"><i style="--width:15.131204%"></i></span></td><td>3.78%</td></tr>
+</tbody>
+<tbody id="category-5"><tr class="group"><th scope="rowgroup" colspan="7"><a href="#top">指令与对话　·　<span class="group-size" data-total="6">6</span> 个数据集</a></th></tr>
+<tr><th scope="row"><span class="source-name">SEQUOR Everything</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID sequor_everything_2026_12_23_v2"><code><span class="prefix">[Data Card] </span><span class="data-id">sequor_<wbr>everything<wbr>_2026_12_23_v2</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">18</td><td data-label="整轨均长">105,686</td><td data-label="条均监督">102,973</td><td>1,853,510</td><td aria-hidden="true"><span class="bar"><i style="--width:7.804656%"></i></span></td><td>1.95%</td></tr>
+<tr><th scope="row"><span class="source-name">Nemotron RL Instruction Following</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID nemotron_rl_instruction_following_2026_12_16_v1_1"><code><span class="prefix">[Data Card] </span><span class="data-id">nemotron_<wbr>rl_<wbr>instruction_<wbr>following<wbr>_2026_12_16_v1_1</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">401</td><td data-label="整轨均长">4,340</td><td data-label="条均监督">4,162</td><td>1,668,839</td><td aria-hidden="true"><span class="bar"><i style="--width:7.027054%"></i></span></td><td>1.76%</td></tr>
+<tr><th scope="row"><span class="source-name">IF Multi Constraints Upto5</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID if_multi_constraints_upto5_2026_12_16_v1_1"><code><span class="prefix">[Data Card] </span><span class="data-id">if_<wbr>multi_<wbr>constraints_<wbr>upto5<wbr>_2026_12_16_v1_1</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">349</td><td data-label="整轨均长">4,366</td><td data-label="条均监督">4,138</td><td>1,444,017</td><td aria-hidden="true"><span class="bar"><i style="--width:6.080386%"></i></span></td><td>1.52%</td></tr>
+<tr><th scope="row"><span class="source-name">COLLIE v1</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID collie_v1_2026_12_23_v2"><code><span class="prefix">[Data Card] </span><span class="data-id">collie_<wbr>v1<wbr>_2026_12_23_v2</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">581</td><td data-label="整轨均长">1,716</td><td data-label="条均监督">1,628</td><td>946,141</td><td aria-hidden="true"><span class="bar"><i style="--width:3.983958%"></i></span></td><td>1.00%</td></tr>
+<tr><th scope="row"><span class="source-name">Multi-IF Chinese</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID multi_if_chinese_2026_12_23_v2"><code><span class="prefix">[Data Card] </span><span class="data-id">multi_<wbr>if_<wbr>chinese<wbr>_2026_12_23_v2</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">91</td><td data-label="整轨均长">9,002</td><td data-label="条均监督">8,557</td><td>778,685</td><td aria-hidden="true"><span class="bar"><i style="--width:3.278843%"></i></span></td><td>0.82%</td></tr>
+<tr><th scope="row"><span class="source-name">Arena Human Preference 140K</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID arena_human_preference_140k_2026_12_16_v1_1"><code><span class="prefix">[Data Card] </span><span class="data-id">arena_<wbr>human_<wbr>preference_<wbr>140k<wbr>_2026_12_16_v1_1</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">135</td><td data-label="整轨均长">4,222</td><td data-label="条均监督">4,047</td><td>546,312</td><td aria-hidden="true"><span class="bar"><i style="--width:2.300380%"></i></span></td><td>0.58%</td></tr>
+</tbody>
+<tbody id="category-6"><tr class="group"><th scope="rowgroup" colspan="7"><a href="#top">算法编程　·　<span class="group-size" data-total="4">4</span> 个数据集</a></th></tr>
+<tr><th scope="row"><span class="source-name">DeepCoder Preview Dataset Python</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID deepcoder_preview_dataset_python_2026_12_16_v1_1"><code><span class="prefix">[Data Card] </span><span class="data-id">deepcoder_<wbr>preview_<wbr>dataset_<wbr>python<wbr>_2026_12_16_v1_1</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">312</td><td data-label="整轨均长">6,553</td><td data-label="条均监督">6,061</td><td>1,891,153</td><td aria-hidden="true"><span class="bar"><i style="--width:7.963161%"></i></span></td><td>1.99%</td></tr>
+<tr><th scope="row"><span class="source-name">BigCodeBench v0.1.0 HF Complete Python</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID bigcodebench_v0_1_0_hf_complete_python_2026_12_23_v2"><code><span class="prefix">[Data Card] </span><span class="data-id">bigcodebench_<wbr>v0_<wbr>1_<wbr>0_<wbr>hf_<wbr>complete_<wbr>python<wbr>_2026_12_23_v2</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">132</td><td data-label="整轨均长">11,544</td><td data-label="条均监督">11,206</td><td>1,479,138</td><td aria-hidden="true"><span class="bar"><i style="--width:6.228272%"></i></span></td><td>1.56%</td></tr>
+<tr><th scope="row"><span class="source-name">KodCode V1 Algorithm Data Structure Python</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID kodcode_v1_algorithm_data_structure_python_2026_12_23_v2"><code><span class="prefix">[Data Card] </span><span class="data-id">kodcode_<wbr>v1_<wbr>algorithm_<wbr>data_<wbr>structure_<wbr>python<wbr>_2026_12_23_v2</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">208</td><td data-label="整轨均长">6,186</td><td data-label="条均监督">5,783</td><td>1,202,839</td><td aria-hidden="true"><span class="bar"><i style="--width:5.064847%"></i></span></td><td>1.27%</td></tr>
+<tr><th scope="row"><span class="source-name">Code Contests Plus 5x HQ CPP</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID code_contests_plus_5x_hq_cpp_2026_12_23_v2"><code><span class="prefix">[Data Card] </span><span class="data-id">code_<wbr>contests_<wbr>plus_<wbr>5x_<wbr>hq_<wbr>cpp<wbr>_2026_12_23_v2</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">165</td><td data-label="整轨均长">7,387</td><td data-label="条均监督">6,907</td><td>1,139,658</td><td aria-hidden="true"><span class="bar"><i style="--width:4.798808%"></i></span></td><td>1.20%</td></tr>
+</tbody>
+<tbody id="category-7"><tr class="group"><th scope="rowgroup" colspan="7"><a href="#top">办公　·　<span class="group-size" data-total="4">4</span> 个数据集</a></th></tr>
+<tr><th scope="row"><span class="source-name">OfficeRL 500 Synth Doc Word PowerPoint</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID officerl_500_synth_doc_word_powerpoint_2026_12_23_v2"><code><span class="prefix">[Data Card] </span><span class="data-id">officerl_<wbr>500_<wbr>synth_<wbr>doc_<wbr>word_<wbr>powerpoint<wbr>_2026_12_23_v2</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">90</td><td data-label="整轨均长">70,777</td><td data-label="条均监督">25,939</td><td>2,334,469</td><td aria-hidden="true"><span class="bar"><i style="--width:9.829852%"></i></span></td><td>2.46%</td></tr>
+<tr><th scope="row"><span class="source-name">Nemotron RL Agent Workplace Assistant</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID nemotron_rl_agent_workplace_assistant_2026_12_16_v1_1"><code><span class="prefix">[Data Card] </span><span class="data-id">nemotron_<wbr>rl_<wbr>agent_<wbr>workplace_<wbr>assistant<wbr>_2026_12_16_v1_1</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">983</td><td data-label="整轨均长">9,272</td><td data-label="条均监督">1,903</td><td>1,870,610</td><td aria-hidden="true"><span class="bar"><i style="--width:7.876660%"></i></span></td><td>1.97%</td></tr>
+<tr><th scope="row"><span class="source-name">AppWorld 0.2.0 Train</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID appworld_0_2_0_train_2026_12_23_v2"><code><span class="prefix">[Data Card] </span><span class="data-id">appworld_<wbr>0_<wbr>2_<wbr>0_<wbr>train<wbr>_2026_12_23_v2</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">66</td><td data-label="整轨均长">32,576</td><td data-label="条均监督">4,862</td><td>320,881</td><td aria-hidden="true"><span class="bar"><i style="--width:1.351148%"></i></span></td><td>0.34%</td></tr>
+<tr><th scope="row"><span class="source-name">SheetCopilot</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID sheetcopilot_2026_12_23_v2"><code><span class="prefix">[Data Card] </span><span class="data-id">sheetcopilot<wbr>_2026_12_23_v2</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">32</td><td data-label="整轨均长">25,810</td><td data-label="条均监督">9,329</td><td>298,540</td><td aria-hidden="true"><span class="bar"><i style="--width:1.257076%"></i></span></td><td>0.31%</td></tr>
+</tbody>
+<tbody id="category-8"><tr class="group"><th scope="rowgroup" colspan="7"><a href="#top">跨文档计算　·　<span class="group-size" data-total="2">2</span> 个数据集</a></th></tr>
+<tr><th scope="row"><span class="source-name">DR Tulu2 Finance</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID dr_tulu2_finance_2026_12_30_v4"><code><span class="prefix">[Data Card] </span><span class="data-id">dr_<wbr>tulu2_<wbr>finance<wbr>_2026_12_30_v4</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">57</td><td data-label="整轨均长">71,225</td><td data-label="条均监督">15,632</td><td>891,017</td><td aria-hidden="true"><span class="bar"><i style="--width:3.751845%"></i></span></td><td>0.94%</td></tr>
+<tr><th scope="row"><span class="source-name">DR Tulu2 Finance</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID dr_tulu2_finance_2026_12_16_v1_1"><code><span class="prefix">[Data Card] </span><span class="data-id">dr_<wbr>tulu2_<wbr>finance<wbr>_2026_12_16_v1_1</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">34</td><td data-label="整轨均长">73,063</td><td data-label="条均监督">17,452</td><td>593,374</td><td aria-hidden="true"><span class="bar"><i style="--width:2.498546%"></i></span></td><td>0.62%</td></tr>
+</tbody>
+<tbody id="category-9"><tr class="group"><th scope="rowgroup" colspan="7"><a href="#top">EnvFactory 多步工具任务　·　<span class="group-size" data-total="1">1</span> 个数据集</a></th></tr>
+<tr><th scope="row"><span class="source-name">EnvFactory-RL</span><span class="card-title"><button class="copy" type="button" title="复制数据 ID" aria-label="复制数据 ID envfactory_rl_2026_12_30_v4"><code><span class="prefix">[Data Card] </span><span class="data-id">envfactory_<wbr>rl<wbr>_2026_12_30_v4</span></code><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 3V2H2v8h1"/></svg></button></span></th><td data-label="原轨数">139</td><td data-label="整轨均长">8,692</td><td data-label="条均监督">2,510</td><td>348,861</td><td aria-hidden="true"><span class="bar"><i style="--width:1.468964%"></i></span></td><td>0.37%</td></tr>
+</tbody>
+</table></section>
+<section id="lengths"><h2>轨迹与分段长度</h2><p class="note">全页使用 <code>deepseek-v4.1-flash-1214</code> 的分词器统计 tokens。整轨长度合计同一原轨的全部分段，含输入、工具反馈和重放历史。有效监督只计参与损失计算的助手输出。</p><table class="stats" aria-label="长度分布"><thead><tr><th>指标</th><th>平均</th><th>中位数</th><th>P95</th><th>P99</th><th>最长</th></tr></thead><tbody><tr><th scope="row">整轨长度</th><td data-label="平均">13,676</td><td data-label="中位数">4,619</td><td data-label="P95">63,906</td><td data-label="P99">142,915</td><td data-label="最长">287,091</td></tr><tr><th scope="row">有效监督</th><td data-label="平均">6,928</td><td data-label="中位数">3,039</td><td data-label="P95">26,934</td><td data-label="P99">54,954</td><td data-label="最长">159,864</td></tr><tr><th scope="row">分段长度</th><td data-label="平均">13,676</td><td data-label="中位数">4,619</td><td data-label="P95">63,906</td><td data-label="P99">142,915</td><td data-label="最长">287,091</td></tr></tbody></table><div id="segment-bins"><h3>训练段长度分布</h3><p class="note">按每段的完整输入和输出长度分组。1K 为 1,024 tokens，区间含上限、不含下限。段数占比按全库训练段数计算，监督占比按全库有效监督量计算。</p><table class="bins" aria-label="训练段长度分布"><thead><tr><th>长度区间</th><th>段数</th><th>段数占比</th><th>有效监督 tokens</th><th>监督占比</th></tr></thead><tbody><tr><th scope="row">≤ 2K</th><td data-label="段数">3,157</td><td data-label="段数占比" style="--pct:23.02531%">23.03%</td><td data-label="有效监督">3,502,061</td><td data-label="监督占比" style="--pct:3.68657%">3.69%</td></tr><tr><th scope="row">2K–4K</th><td data-label="段数">3,229</td><td data-label="段数占比" style="--pct:23.55043%">23.55%</td><td data-label="有效监督">8,427,878</td><td data-label="监督占比" style="--pct:8.87191%">8.87%</td></tr><tr><th scope="row">4K–8K</th><td data-label="段数">3,027</td><td data-label="段数占比" style="--pct:22.07716%">22.08%</td><td data-label="有效监督">12,602,481</td><td data-label="监督占比" style="--pct:13.26646%">13.27%</td></tr><tr><th scope="row">8K–16K</th><td data-label="段数">1,782</td><td data-label="段数占比" style="--pct:12.99686%">13.00%</td><td data-label="有效监督">14,221,611</td><td data-label="监督占比" style="--pct:14.97089%">14.97%</td></tr><tr><th scope="row">16K–32K</th><td data-label="段数">1,167</td><td data-label="段数占比" style="--pct:8.51141%">8.51%</td><td data-label="有效监督">18,861,690</td><td data-label="监督占比" style="--pct:19.85544%">19.86%</td></tr><tr><th scope="row">32K–64K</th><td data-label="段数">685</td><td data-label="段数占比" style="--pct:4.99599%">5.00%</td><td data-label="有效监督">13,352,297</td><td data-label="监督占比" style="--pct:14.05578%">14.06%</td></tr><tr><th scope="row">64K–128K</th><td data-label="段数">478</td><td data-label="段数占比" style="--pct:3.48625%">3.49%</td><td data-label="有效监督">13,309,073</td><td data-label="监督占比" style="--pct:14.01028%">14.01%</td></tr><tr><th scope="row">128K–256K</th><td data-label="段数">179</td><td data-label="段数占比" style="--pct:1.30552%">1.31%</td><td data-label="有效监督">10,030,752</td><td data-label="监督占比" style="--pct:10.55923%">10.56%</td></tr><tr><th scope="row">> 256K</th><td data-label="段数">7</td><td data-label="段数占比" style="--pct:0.05105%">0.05%</td><td data-label="有效监督">687,243</td><td data-label="监督占比" style="--pct:0.72345%">0.72%</td></tr></tbody><tfoot><tr><th scope="row">合计</th><td data-label="段数">13,711</td><td data-label="段数占比" style="--pct:100.00000%">100.00%</td><td data-label="有效监督">94,995,086</td><td data-label="监督占比" style="--pct:100.00000%">100.00%</td></tr></tfoot></table></div><h3>各分类每条原轨的平均长度</h3><div class="legend"><span>整轨均长</span><span>平均有效监督量</span><small>0 至 120,000 tokens</small></div><div class="plot"><div class="plot-row"><b>数学</b><div><span style="width:5.382004%"></span><span style="width:5.247945%"></span></div><em>6,458 / 6,298</em></div><div class="plot-row"><b>科学</b><div><span style="width:4.590153%"></span><span style="width:4.092632%"></span></div><em>5,508 / 4,911</em></div><div class="plot-row"><b>SWE</b><div><span style="width:96.101621%"></span><span style="width:31.076254%"></span></div><em>115,322 / 37,292</em></div><div class="plot-row"><b>终端操作</b><div><span style="width:13.759707%"></span><span style="width:8.923111%"></span></div><em>16,512 / 10,708</em></div><div class="plot-row"><b>检索</b><div><span style="width:42.017777%"></span><span style="width:7.953132%"></span></div><em>50,421 / 9,544</em></div><div class="plot-row"><b>指令与对话</b><div><span style="width:3.995947%"></span><span style="width:3.829367%"></span></div><em>4,795 / 4,595</em></div><div class="plot-row"><b>算法编程</b><div><span style="width:6.195437%"></span><span style="width:5.826997%"></span></div><em>7,435 / 6,992</em></div><div class="plot-row"><b>办公</b><div><span style="width:13.137076%"></span><span style="width:3.433319%"></span></div><em>15,764 / 4,120</em></div><div class="plot-row"><b>跨文档计算</b><div><span style="width:59.926319%"></span><span style="width:13.593324%"></span></div><em>71,912 / 16,312</em></div><div class="plot-row"><b>EnvFactory 多步工具任务</b><div><span style="width:7.243615%"></span><span style="width:2.091493%"></span></div><em>8,692 / 2,510</em></div></div></section>
+<footer>每个助手轮只计一次监督。合计按未取整的 token 数计算，分项百分比四舍五入后相加可能略有差异。</footer></main>
+
+<script>
+const lookup = document.querySelector('.lookup');
+const search = lookup.querySelector('input');
+const groups = document.querySelectorAll('#datasets tbody');
+function filterCards(){
+  const query = search.value.toLowerCase().trim();
+  let found = 0;
+  for(const group of groups){
+    let count = 0;
+    for(const row of group.querySelectorAll('tr:not(.group)')){
+      row.hidden = !row.querySelector('th').textContent.toLowerCase().includes(query);
+      if(!row.hidden) count++;
+    }
+    group.hidden = !count;
+    const size = group.querySelector('.group-size');
+    size.textContent = query ? count + ' / ' + size.dataset.total : size.dataset.total;
+    found += count;
+  }
+  lookup.querySelector('output').textContent = query
+    ? (found ? '匹配 ' + found + ' 个数据集，占比仍按全库计算' : '未匹配到数据集')
+    : '点击名称下方的 Data Card 标题可复制数据 ID';
+}
+lookup.hidden = false;
+filterCards();
+search.addEventListener('input',filterCards);
+for(const link of document.querySelectorAll('#categories a')){
+  link.addEventListener('click',()=>{search.value=''; filterCards()});
+}
+for(const button of document.querySelectorAll('.copy')){
+  button.addEventListener('click',async ()=>{
+    const id = button.querySelector('.data-id');
+    try{
+      await navigator.clipboard.writeText(id.textContent);
+      button.classList.add('done');
+      setTimeout(()=>button.classList.remove('done'),1400);
+    }catch{
+      const range=document.createRange();
+      range.selectNodeContents(id);
+      const selection=window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.title='已选中数据 ID，请手动复制';
+    }
+  });
+}
+</script>
+
+</body></html>

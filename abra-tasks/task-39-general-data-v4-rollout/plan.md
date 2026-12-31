@@ -86,6 +86,10 @@
 
 长度与行为指标用于采后统计。自然压缩另计触发、压缩后继续作答且判分通过、最终入选的原轨数。核销资源后交付增量资产及报告，OSS 归档和飞书发布另行授权。
 
+## V5 合版与归档
+
+在本仓库 main 的 `a5b68bc9e1e833f7baa619b832585ce0491385ff` 上接续交付。按[合版程序](../../abra-experiments/task-39-general-data-v4-rollout/combine.py)冻结两个已验收版本的成员，复用三份基础版本的计量证据，种子 39，不放回全取。核对 13,711 个题号、原轨、监督范围、内容及工具配对，逐条对照父版字节摘要。按[配方与复现](../../data-recipes/general_2026_12_31_v5/README.md)完成离线全量回读。2026-12-31 14:08 UTC 已核实 V5 的 1,191 个远端文件，未发卡。V4 本身保持本地交付，Carbon 仍暂停。
+
 ## 执行进展
 
 **2026-12-31 04:21 UTC 暂停核验。** 七批均保留 `pause-controller`，OpenResearcher 控制器于 04:18 UTC 进入暂停状态，后续处理的等待进程已停止。[暂停记录](../../abra-experiments/task-39-general-data-v4-rollout/balance/user-pause.json)核对了已结算六批的回执和 OpenResearcher 全部 85 个 Run 的平台终态，Task-39 零在途。冻结输入、历史回执、有效作答、判分与预约不变。收到恢复通知后先核对运行和资源，独立处理 OpenResearcher 的镜像故障。
