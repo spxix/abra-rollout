@@ -1,6 +1,6 @@
 # Task-39　Carbon V4 接入与采集计划
 
-**七源合版已通过本地全量验收，OpenResearcher 因镜像拉取超时独立停派。** 见[交付报告](report.md)与[合版概览](summary.html)。 共 4,627 题，单题单采。按[任务目标](brief.md)执行，[采集清单](carbon-source-survey.md)列出各数据集的固定版本。
+**按用户要求暂停全部 Carbon 派发、补采及重试，等待明确恢复通知。** 七源合版已通过本地全量验收，OpenResearcher 仍受镜像拉取超时影响。见[交付报告](report.md)与[合版概览](summary.html)。共 4,627 题，单题单采。按[任务目标](brief.md)执行，[采集清单](carbon-source-survey.md)列出各数据集的固定版本。
 
 ## 开跑顺序
 
@@ -87,6 +87,8 @@
 长度与行为指标用于采后统计。自然压缩另计触发、压缩后继续作答且判分通过、最终入选的原轨数。核销资源后交付增量资产及报告，OSS 归档和飞书发布另行授权。
 
 ## 执行进展
+
+**2026-12-31 04:21 UTC 暂停核验。** 七批均保留 `pause-controller`，OpenResearcher 控制器于 04:18 UTC 进入暂停状态，后续处理的等待进程已停止。[暂停记录](../../abra-experiments/task-39-general-data-v4-rollout/balance/user-pause.json)核对了已结算六批的回执和 OpenResearcher 全部 85 个 Run 的平台终态，Task-39 零在途。冻结输入、历史回执、有效作答、判分与预约不变。收到恢复通知后先核对运行和资源，独立处理 OpenResearcher 的镜像故障。
 
 **2026-12-31 01:40 UTC。** [全局回读](../../abra-experiments/task-39-general-data-v4-rollout/balance/readback.json)确认 4,312 次作答提交均已结束，零在途。七源 3,627 题完成判分或异常核验。合计 279 题原地补采，50 题恢复正常回答，3 题耗尽预算，226 题到达三次上限仍无交付。12 条补采轨迹进入本地交付。OpenResearcher 单列，保留 1 题有效作答、126 题待补采和 873 题未派发。未改冻结输入。
 
