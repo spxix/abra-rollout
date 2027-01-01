@@ -1,6 +1,6 @@
 # Task-13 实验入口
 
-[第七轮需求](../../abra-tasks/task-13-omni/brief.md) · [整改与验收方案](../../abra-tasks/task-13-omni/plan.md) · [现行筛选规则](../../abra-tasks/task-13-omni/brief.md#rollout-前后固定筛选规则) · [验收报告](../../abra-tasks/task-13-omni/report.md) · [独立质检](../../abra-tasks/task-13-omni/traj-audit.md) · [第一至第六轮复核](../../abra-tasks/task-13-omni/rollout-readiness-review.md)
+[第七轮需求](../../abra-tasks/task-13-omni/brief.md) · [整改与验收方案](../../abra-tasks/task-13-omni/plan.md) · [第七轮筛选规则](../../abra-tasks/task-13-omni/brief.md#rollout-前后固定筛选规则) · [验收报告](../../abra-tasks/task-13-omni/report.md) · [独立质检](../../abra-tasks/task-13-omni/traj-audit.md) · [第一至第六轮复核](../../abra-tasks/task-13-omni/rollout-readiness-review.md)
 
 本目录保存历轮题单、配置、运行证据及复现入口。新实验使用[通用入口](../../general-rollout/README.md#跨批采集入口)。这里的选题、历轮对照和同题分析只用于本任务。
 

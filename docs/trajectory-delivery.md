@@ -26,12 +26,20 @@
 
 资产目录只保留 `README.md`、`<data_id>.jsonl` 或按序编号的 `part-*.jsonl`、基准来源的 `benchmark_query_ids.txt` 和需要的 `images/`。README 应说明来源、使用范围、模型、筛选、数据量、原件位置和读取方法。避免另建 `occ/`、版本外层目录或 `cards/`。训练侧按文件名排序，逐个读取目标目录内的全部 JSONL，按相对路径读取图片。不要把合版及其基础来源重复加入同一训练输入。
 
+## 训练计量与基础资格
+
+**当前训练筛选与正式交付统一采用 DeepSeek V4.1 Flash 1214（`deepseek-v4.1-flash-1214`）。** 以 [OCC 计量配置](../general-rollout/training/occ/measure.py)锁定分词器、模板和图像展开方式，保留思考。教师推理请求的输出预算和服务端用量另行记录。
+
+[基础资格](../general-rollout/core/decisions.py)要求正常完成、协议满分、原件与复判一致、完整原轨不超过 400,000 tokens、至少一轮非空思考且已返回的思考完整、工具调用与返回配对。长度按分段前的原轨计一次。交付后按[分段计量](#监督范围与全量回读)汇总，重放历史可能增加总长度。
+
+**核对筛选依据。** 新训练实验在顶层指定 `training_tokenizer` 为 `deepseek-v4.1-flash-1214`，[原轨计量](../general-rollout/training/flash.py)与 [OCC 计量](../general-rollout/training/occ/measure.py)复用同一编码器。先核对首次判定长度时实际使用的分词版本，发现版本不符时须从原轨重新计量并复核候选去留。只复算入选索引会漏掉提前排除的原轨。已冻结的历史实验按原版规则复现，跨版本比较时另按统一口径重算。
+
 ## 确认交付输入
 
 在仓库根目录使用 Bash 和可导入项目依赖的 Python 3.12，准备 PyYAML、Pillow、锁定的 tokenizers 与[计量资产](../general-rollout/training/occ/measure.py)，可用 `OCC_MODEL_PATH` 指向同一哈希的参考目录。按[原件定位说明](view-rollout-trajectory.md)核对环境、租户、owner 与分析机读取权限。`$WORK` 是本次交付专用的受限绝对路径，放在 Git 忽略的 `.data/processed/` 下，目录 `0700`、文件 `0600`。它与交付根目录分开，保留原件引用、缓存、逐轨索引和验收证据。
 
 1. 用 `git submodule update --init third_party/train-data-skills` 检出[锁定版本](../general-rollout/training/occ/__init__.py)。核对 `.agents/skills/` 下的 `traj-filter`、`convert-to-occ` 和 `release-data` 相对链接。升级时同步更新子模块和版本锁，运行[回归测试](../general-rollout/tests/test_occ.py)，保持上游脚本原样。
-2. 新训练实验按批运行 `python general-rollout/rollout certify "$BATCH"`，再按实验运行 `python general-rollout/rollout deliver "$CAMPAIGN"`。前者确认[基础资格](../general-rollout/core/decisions.py)，后者执行[整轨筛选](../general-rollout/training/post_rollout.py)和索引回读。已完成时直接核对 `training.json`、`post-rollout/<策略>/report.json`、判定及 `.data/processed/general-rollout/experiments/<实验目录名>/exports/` 内索引的摘要。
+2. 新训练实验按批运行 `python general-rollout/rollout certify "$BATCH"`，再按实验运行 `python general-rollout/rollout deliver "$CAMPAIGN"`。前者确认[基础资格](#训练计量与基础资格)，后者执行[整轨筛选](../general-rollout/training/post_rollout.py)和索引回读。已完成时直接核对 `training.json`、`post-rollout/<策略>/report.json`、判定及 `.data/processed/general-rollout/experiments/<实验目录名>/exports/` 内索引的摘要。
 3. 准备[导入配置](../general-rollout/training/occ/capture.py) `$CONFIG`。同一版本先核对教师配置、Judge 及筛选策略的实际差异。只有已有回溯证据证明对入选结果无影响的历史策略修订，才可按同一口径合并。
 
 | YAML 字段 | 取值 |
@@ -61,7 +69,7 @@ python general-rollout/occ verify "$WORK" --offline
 
 ## 监督范围与全量回读
 
-**以最终 OCC 文件和绑定的计量记录为准。** `measure` 使用 `deepseek-v4.1-flash-1214` 的锁定配置，保留思考并展开图像。整轨 tokens 为同一原轨所有分段完整编码长度之和，含输入和重放历史。有效监督 tokens 只计算未屏蔽的助手目标。`verify` 核对计量版本、输入与输出摘要并全量读取交付文件，复用已绑定的逐段计量。
+**以最终 OCC 文件和绑定的计量记录为准。** `measure` 沿用[训练计量配置](#训练计量与基础资格)。整轨 tokens 为同一原轨所有分段完整编码长度之和，含输入和重放历史。有效监督 tokens 只计算未屏蔽的助手目标。`verify` 核对计量版本、输入与输出摘要并全量读取交付文件，复用已绑定的逐段计量。
 
 | 检查 | 通过条件 |
 | --- | --- |

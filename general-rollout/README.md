@@ -113,7 +113,7 @@ SWE-rebench 和 TMax 在 `prepare` 和 `run` 时也会加载云 SDK。使用上�
 
 跨批配置顶层指定 `harness` 为 `abralite`，`commit` 填已验收的 40 位 SHA。构建时传入对应的干净 Lite 工作树与远端引用，使用安装过锁定依赖的 Node 环境。控制器读取该版本原生预算并核对运行回执。复用构建时绑定同一 Harness、提交、镜像摘要和 `build.json` 摘要。未声明 Harness 的旧配置和回执仍按 AbraNext 处理。Lite 支持 Local 闭卷及 DinD，FC 沿用原入口。
 
-在教师的 `provider.lite_settings` 下只写需要覆盖的项。窗口、输出上限和压缩预留分别用正整数 `contextWindow`、`maxTokens`、`reserveTokens`。布尔开关为 `compaction`、`microcompact`、`warm_cache`、`fallback`、`spill`、`memory`、`time_guard`。不要带入旧的 `compact_threshold`。旧的显式 `single_turn_*` 只影响无工具题，不能与同名义的 Lite 参数重复。
+在教师的 `provider.lite_settings` 下只写需要覆盖的项。窗口、输出上限和压缩预留分别用正整数 `contextWindow`、`maxTokens`、`reserveTokens`。布尔开关为 `compaction`、`microcompact`、`warm_cache`、`fallback`、`spill`、`memory`、`time_guard`。不要带入旧的 `compact_threshold`。单独调整闭卷题时使用 `single_turn_context_window` 和 `single_turn_max_tokens`，不重复设置对应的 Lite 全局参数。[单轮 256K 配方](../eval-recipes/general_eval_v2/README.md)对应 400,000 的窗口和 262,144 的输出上限。
 
 题目协议决定工具及子代理权限。闭卷禁用工具、记忆和提醒。工具结果落盘要求能回读文件。
 
@@ -127,7 +127,7 @@ SWE-rebench 和 TMax 在 `prepare` 和 `run` 时也会加载云 SDK。使用上�
 
 实验配置的 `purpose` 默认为 `collection`。正式训练批次初始化时会锁定账本，按数据集和题号复核历史占用。重复初始化同一批次可接续，其他正式批次不能再次预留同一道题。独立的接入验证实验设为 `validation`，原始题单和结果留在验证账本，任何验证结果都不扣正式题额。未标注的旧批次沿用原有占用，不按目录名推断用途。正式实验内部的 `pilot` 分片仍属于该实验。
 
-配置用 `order` 固定分项顺序，`training` 标明训练分项。框架校验训练分项属于总清单，公开评测和训练来源的划分由配置方负责。`teachers` 分别指定模型和分片，`judge` 单独指定裁判。按批次依次取尚未分配的样本。用 `units`、`exclude` 指定分项，用 `take` 指定每项取数。先验收小批，再用 `pilot` 引用其批名。同一模型、服务的同一逻辑作答只能分到一批。配置还应固定外层提交 `commit`、构建对照使用的 `control`、整题时限、判分协议与共享上限。采样器参数只供题单生产方使用。
+配置用 `order` 固定分项顺序，`training` 标明训练分项。框架校验训练分项属于总清单，公开评测和训练来源的划分由配置方负责。`teachers` 分别指定模型和分片，`judge` 单独指定裁判。按批次依次取尚未分配的样本。用 `units`、`exclude` 指定分项，用 `take` 指定每项取数。正式采集完成提交预检后直接按可用容量派发，不配置首题验收、定标或阶梯放量。同一模型、服务的同一逻辑作答只能分到一批。配置还应固定外层提交 `commit`、构建对照使用的 `control`、整题时限、判分协议与共享上限。采样器参数只供题单生产方使用。
 
 [并发预设](core/units.py)为 128 个作答，跨批实验可在 `limits` 中显式申请最多 256 个作答、16 个独立验证、16 个裁判。沙盒总量和共享服务额度各最多 272。工具作答与普通作答共用作答额度，`tool_reserved` 只统计工具作答及验证占用。复用旧配置新建实验时删去 `tool_slots`，历史批次按冻结源码复现。
 
@@ -138,19 +138,21 @@ SWE-rebench 和 TMax 在 `prepare` 和 `run` 时也会加载云 SDK。使用上�
 | `init ROOT --index INDEX --config CONFIG` | 校验来源和分片覆盖，冻结实验与镜像清单。初始配额为零 |
 | `build ROOT --harness CHECKOUT --upstream REMOTE_REF` | 首次构建校验版本与账号、盘点存量，提交真实构建对照并验证回答和镜像。已有 `build.json` 时复用摘要 |
 | `sync-images ROOT [--dataset NAME]` | 为镜像分项按需同步。可信存量只引用，新增标签有独立归属回执。相同命令可续做 |
-| `prepare ROOT/BATCH` | 按分片固化材料和运行清单。引用首题凭证的批次在首题验收后准备 |
-| `schedule ROOT` | 按冻结的调度配置和定标凭证启动或续接分片，首次使用首级额度 |
-| `scale ROOT --slot-limit N` | 重验凭证后升一级或缩至已配置档位，0 暂停新增作答。实际释放量以控制器确认为准 |
+| `prepare ROOT/BATCH` | 按分片固化材料和运行清单。历史协议中引用首题凭证的批次在首题验收后准备 |
+| `schedule ROOT` | 历史定标批次按冻结的调度配置和定标凭证启动或续接分片，首次使用首级额度 |
+| `scale ROOT --slot-limit N` | 历史定标批次重验凭证后升一级或缩至已配置档位，0 暂停新增作答。实际释放量以控制器确认为准 |
 | `allocate ROOT --changes JSON` | 以批名为键按[服务与额度关系](#环境档位与并发)分配容量。先缩容，等控制器确认且实际占用释放后再扩容。按 `allocation.json` 和 `allocations.jsonl` 查当前及历次占用 |
-| `run ROOT/BATCH` | 持锁执行或恢复。先以并发一跑首题。放量凭证必须匹配模型、清单、版本和适用范围 |
-| `certify ROOT/BATCH` | 回源复判，生成 `decisions.json` 和带分索引。首题通过后另写 `accepted.json`。零分可以通过链路验收 |
+| `run ROOT/BATCH` | 持锁执行或恢复。正式批次按已分配额度直接派发，续接保留原账本 |
+| `certify ROOT/BATCH` | 回源复判，生成 `decisions.json` 和带分索引。历史首题验收另有 `accepted.json` |
 | `report ROOT/BATCH` | 基于生效结论生成统计，分列原常规分、隔离与已审未决 |
 | `deliver ROOT` | 新训练实验先做整轨筛选，再按 Teacher 和原始题序导出索引并独立回读。文件和摘要见 `training.json` |
 | `retire ROOT/BATCH`、`settle ROOT` | 对账终态和执行实例，再对整批镜像、模板与沙盒盘点。仍被冻结协议引用的长期标签留存 |
 
-**跨分片调度。** [配置样例](../abra-experiments/task-16-general-rollout/t16-b01/checks/config.json)的 `scheduler.calibration` 按声明顺序列出各类定标的候选单题片，主片的 `pilot` 引用同组有序候选。`grants` 按分片配置作答权重、独立验证和裁判额度，`steps` 列出作答上限的递增档位，所有档位受 `limits` 约束。任务通过 [calibrate](core/scheduler.py) 提供定标证据核查回调。框架在全局单并发下逐组验收，全部通过后由 `schedule` 协调剩余单题片与主片，镜像依赖按成员匹配。已有调度配置的批次通过 `scale` 调额，历史手工调额入口继续使用 `allocate`。重启保留原目录、凭证、回执、`scale.json` 和容量账。
+**历史定标批次复现。** [配置样例](../abra-experiments/task-16-general-rollout/t16-b01/checks/config.json)的 `scheduler.calibration` 按声明顺序列出各类定标的候选单题片，主片的 `pilot` 引用同组有序候选。`grants` 按分片配置作答权重、独立验证和裁判额度，`steps` 列出作答上限的递增档位，所有档位受 `limits` 约束。任务通过 [calibrate](core/scheduler.py) 提供定标证据核查回调。框架在全局单并发下逐组验收，全部通过后由 `schedule` 协调剩余单题片与主片，镜像依赖按成员匹配。已有调度配置的批次通过 `scale` 调额，历史手工调额入口继续使用 `allocate`。重启保留原目录、凭证、回执、`scale.json` 和容量账。
 
-训练索引在 `.data/processed/general-rollout/experiments/<实验目录名>/exports/`，评测索引在对应批名的 `exports/`。核对候选原件时只需索引、外部核对的 SHA-256、[读取器](training/reader.py)、[锁定资产](training/tokenizer.json)和对应原件的读取权限。用 `read-training INDEX --sha256 HASH` 独立读取，无需批次账本。资产目录由[读取器配置](training/__init__.py)指定。正式 OCC 交付使用 `deepseek-v4.1-flash-1214`，分段计量参见[监督范围与全量回读](../docs/trajectory-delivery.md#监督范围与全量回读)。分词在分析机按真实消息、图片展开和助手监督区间逐一核对。普通评测不加载分词依赖。
+训练索引在 `.data/processed/general-rollout/experiments/<实验目录名>/exports/`，评测索引在对应批名的 `exports/`。核对候选原件时使用索引、外部核对的 SHA-256、[对应版本的计量资产](training/__init__.py)和原件读取权限。用 `read-training INDEX --sha256 HASH` 独立读取，无需批次账本。资产目录由[读取器配置](training/__init__.py)指定。普通评测不加载分词依赖。
+
+**训练计量。** 按[训练计量与基础资格](../docs/trajectory-delivery.md#训练计量与基础资格)统一使用 `deepseek-v4.1-flash-1214`。新训练实验在顶层配置中显式指定 `training_tokenizer: deepseek-v4.1-flash-1214`，由 `certify` 在[首次筛选前计量原轨](training/flash.py)。未指定该字段的历史实验沿用[冻结的计量资产](training/tokenizer.json)。正式 OCC 交付按[监督范围与全量回读](../docs/trajectory-delivery.md#监督范围与全量回读)核验各段。
 
 **整轨筛选。** 新建含训练分项的实验会冻结 [whole-v1.1](training/post_rollout.py)、[源端规则](training/post_scan.py)、读取器和实验裁判配置。`certify` 的六项资格决定候选集，`deliver` 只对候选逐条保留或淘汰，不改评分、分母、原件和监督区间。
 
@@ -244,7 +246,7 @@ R=general-rollout/rollout
 
 在日程中设置每题次数 `samples_per_case`，可用 `samples_per_case_by_dataset` 按项覆盖。同题共用输入，各次作答、判分和故障证据独立保存。完整组按题统计均值、总体方差及不超过采样数的 Pass@k。后者表示从本题样本中不放回抽取 k 次至少一次通过的概率。未决组保留分母，完整组的分布单列。
 
-默认配置 `trajectory_storage=agenticfs` 时，完整轨迹留在分析机。采集在源端核对分段、请求上下文与工具往返，账本保存定位和摘要。判分与恢复按原执行目录回读末答，独立产物仍按摘要核对。`rollout export "$D"` 再次回源，向受限 `exports/<摘要>.jsonl` 写入已结清样本的身份、路径、分数与终止原因。未决和隔离样本另查账本。跨批训练先由 `certify` 核验[六项规则](../abra-tasks/task-13-omni/brief.md#rollout-前后固定筛选规则)，再由 `deliver` 按冻结协议完成整轨筛选和交付，单批导出中的满分或 `--clean` 不足以判断训练资格。使用旧冻结版本的批次仍可读取原有分片和 `.jsonl.gz` 导出。可按 `--min-score`、`--max-score`、`--min-variance` 和 `--clean` 筛选。方差筛选只使用完整组，正方差表示该题存在不同分值。单独使用 `--quarantine` 导出隔离事件。核对导出数、计划数、隔离数及审计状态后再判断覆盖率。受限文件不得入库或复制到公开结果目录。
+默认配置 `trajectory_storage=agenticfs` 时，完整轨迹留在分析机。采集在源端核对分段、请求上下文与工具往返，账本保存定位和摘要。判分与恢复按原执行目录回读末答，独立产物仍按摘要核对。`rollout export "$D"` 再次回源，向受限 `exports/<摘要>.jsonl` 写入已结清样本的身份、路径、分数与终止原因。未决和隔离样本另查账本。跨批训练先由 `certify` 核验[六项资格](../docs/trajectory-delivery.md#训练计量与基础资格)，再由 `deliver` 按冻结协议完成整轨筛选和交付，单批导出中的满分或 `--clean` 不足以判断训练资格。使用旧冻结版本的批次仍可读取原有分片和 `.jsonl.gz` 导出。可按 `--min-score`、`--max-score`、`--min-variance` 和 `--clean` 筛选。方差筛选只使用完整组，正方差表示该题存在不同分值。单独使用 `--quarantine` 导出隔离事件。核对导出数、计划数、隔离数及审计状态后再判断覆盖率。受限文件不得入库或复制到公开结果目录。
 
 IFEvalG 完整导出保留逐约束通过比例。单独生成满分训练候选时使用 `rollout export "$D" --dataset ifevalg --min-score 1`。两次导出分别按内容摘要保存。
 

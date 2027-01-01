@@ -120,11 +120,11 @@ flowchart TD
 
 ### 1. 模型参数与思考预算规则
 
-[backends/abra.py](../general-rollout/backends/abra.py) 根据题目是否启用工具（任意内置工具、`guest` 自定义工具或 `enable_subagent`）自动套用两套上下文和输出预算，并合并思考档位与采样参数：
+下表采用 [general_eval_v2](../eval-recipes/general_eval_v2/README.md) 的 AbraNext 公开评测预算。[模型装配](../general-rollout/backends/abra.py#L138)按工具授权区分单轮与多轮。单轮输出在配置中显式指定为 256K。未指定时 AbraNext 沿用 128K，原始 1214 网关配置按模型登记的上限执行。使用 [AbraLite](../general-rollout/README.md#abralite-运行配置) 时，未覆盖的预算由对应构建给出。
 
 | 推理形态 | 上下文窗口 | 单次最大输出 | 整题作答时限 | 系统提示词策略 | 工具集 |
 |---|---:|---:|---:|---|---|
-| **单轮闭卷**（无工具） | 400,000 | 131,072 | 10,800 秒（单次回复） | 跳过 Pi 默认提示；使用随题 `system_prompt.md`，未提供则为空串 | `[]`（外发请求不含 `tools` 字段） |
+| **单轮闭卷**（无工具） | 400,000 | 262,144（256K） | 10,800 秒（单次回复） | 跳过 Pi 默认提示，使用随题 `system_prompt.md`，未提供则为空串 | `[]`（外发请求不含 `tools` 字段） |
 | **自定义工具容器** | 320,000 | 65,536 | 10,800 秒（按题设 `max_steps`） | 跳过 Pi 默认提示；使用随题 `system_prompt.md`（部分数据集显式为空） | 仅注册题面 JSON 声明的函数，顺序执行，经 `guest.ts` 桥接容器内服务 |
 | **文件与 Shell 容器** | 320,000 | 65,536 | 10,800 秒（默认不另设轮限） | 保留 Pi 原生编码助手系统提示，自动加载工作目录 `AGENTS.md`/`CLAUDE.md` | 默认 `read`、`bash`、`edit`、`write`（可选扩充 `ls`/`find`/`grep`） |
 
@@ -249,7 +249,7 @@ flowchart TD
 
 | 基准 | 框架标识 | 正式题数 | 推理形态与环境 | 轮数 / 网络 | 评分方式与指标 | 与外部公开榜的主要差异 |
 |---|---|---:|---|---|---|---|
-| **ArXivMath** | `arxivmath` | 151 | `local` 单轮闭卷 | 1 轮 / — | 分析机 MathArena 符号等价（0/1） | 共用 400k/131k 预算，单采 |
+| **ArXivMath** | `arxivmath` | 151 | `local` 单轮闭卷 | 1 轮 / — | 分析机 MathArena 符号等价（0/1） | 共用单轮预算，单采 |
 | **Apex 2025** | `apex` | 12 | `local` 单轮闭卷 | 1 轮 / — | 分析机 MathArena 符号等价（0/1） | 共用单轮预算，单采 |
 | **HLE-Diamond** | `hle_diamond` | 1,000 | `local` 单轮图文（272 题附图） | 1 轮 / — | 统一 LLM 裁判（结构化 JSON，0/1） | 独立 DeepSeek 裁判替换上游 o3-mini，裁判不看图 |
 | **AA-OmniScience** | `aa` | 300 | `local` 单轮闭卷 | 1 轮 / — | 统一 LLM 裁判四分类（A +1 / B −1 / C,D 0 净分） | 替换上游裁判模型，保留净分规则 |
@@ -327,7 +327,7 @@ flowchart TD
 
 **先按固定分母结清判分，再从合格原轨制作训练资产。** 入选、质量淘汰和格式排除都保留原答与原分。正式步骤见[训练数据交付手册](trajectory-delivery.md)。
 
-1. **基础资格。** `rollout certify` 在分析机通过[冻结读取器](../general-rollout/training/reader.py)回放。[六项资格](../general-rollout/core/decisions.py)包括正常完结、整题满分、归档与复判一致、原筛选口径整轨不超过 400,000 tokens、思考有效且无错配或遮蔽、工具请求与返回配对。
+1. **基础资格。** `rollout certify` 在分析机通过[冻结读取器](../general-rollout/training/reader.py)回放。按[训练计量与基础资格](trajectory-delivery.md#训练计量与基础资格)核对六项条件，确认使用 DeepSeek 1214 计量分段前的完整原轨。
 2. **整轨筛选。** `rollout deliver` 先执行[源端检查](../general-rollout/training/post_scan.py)，排除凭据泄漏及符合规则的无来源 URL 盲猜。命中评测元词表阈值的候选进入[投机行为审阅](../general-rollout/training/post_rollout.py)，最多三个独立视角。通过后导出训练索引并回读，结果绑定 `training.json`。
 3. **原轨审计和 OCC 交付。** `occ deliver` 按原轨合并上游风险，复用有效审阅。质量首轮综合判断，疑似淘汰或无法有效判断才独立复核一次，分歧单列未决。两类审阅合计最多五次有效判断，独立答案判分和服务重试另计。逐段执行上游校验，按[正式计量口径](trajectory-delivery.md#监督范围与全量回读)核对目标范围。
 4. **交付验收。** `occ verify` 全量回读基础资产。需要通用合版数据时用 `occ mix` 实际生成，再带同一配方执行 `verify`。按[报告与 HTML 规范](trajectory-report.md)分别列出判分及入选变化、最终训练数据分布。
